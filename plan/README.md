@@ -9,7 +9,9 @@ changed (edit the plan in the same commit as the code).
 - Design v3 with the Flask stack: **approved by Mohit on 2026-12-11.**
 - The two design weeks of the roadmap are complete with that approval. Development runs
   as 10 one-week sprints (`roadmap.md`). Owner interviews run alongside sprints 1 and 2.
-- **No code exists yet.** Next step: **[Sprint 1: Foundation](sprints/sprint-01.md)**, not started.
+- **[Sprint 1: Foundation](sprints/sprint-01.md)** is built on branch `sprint-01` and waits for
+  Mohit's review and merge (decision D13). The board lists what Mohit still has to do.
+- How to run the code: the repository's root `README.md`. Deploy steps: `infra/deploy.md`.
 
 ## Read in this order
 

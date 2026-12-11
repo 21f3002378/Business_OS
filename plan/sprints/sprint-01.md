@@ -1,6 +1,7 @@
 # Sprint 1: Foundation
 
-**Status:** in progress (started 2026-12-11, branch `sprint-01`).
+**Status:** built, waiting for Mohit's review (started 2026-12-11, branch `sprint-01`;
+agent work finished 2026-12-12). Open items: S1-14 to S1-17, see "For Mohit" below.
 **Length:** one week, about 14 hours of build time (design-v3 §2, Foundation row).
 **Goal:** a logged-in owner sees a sample company's org chart, on a stack that runs the
 same way locally, in CI and in production.
@@ -50,16 +51,18 @@ Work top to bottom. Mark Status as To do, In progress, Done or Blocked, in the s
 | S1-10 | Frontend | Vite + Vue 3 (JavaScript) + Pinia + Vue Router + PrimeVue (Aura theme); dev server proxies `/api` and `/apidoc` to Flask on port 5000 so the app runs on one origin; `src/api/client.js` is the only `fetch` caller (sends the CSRF header on writes, turns error bodies into `ApiError`); JSDoc-typed modules `api/auth.js`, `api/companies.js`; session store | ESLint clean; build passes | Agent | Done (PrimeVue pinned to 4.x, decision D14) |
 | S1-11 | Frontend | Views: Login; Overview (create-company form when the user has none, otherwise four empty panels: Needs you, Today's brief, Key numbers, Team today); Company (org tree from `/org/graph`, AI or Human tag, department); Employees (list plus placeholder profile); sample banner "Sample company with made-up data" | Creating a sample company shows its org | Agent | Done (checked in headless Edge through Vite and through Flask serving the build) |
 | S1-12 | Tests | pytest on a real PostgreSQL test database built by the migrations; Vitest for the API client, session store and org tree | All green | Agent | Done (pytest: 90; Vitest: 62, including router guards and two components) |
-| S1-13 | Infra | GitHub Actions: backend (ruff check, ruff format check, pytest with PostgreSQL and Redis services) and frontend (lint, test, build); Dockerfile (Node build stage, Python image serving the built Vue files through Flask; web, worker and beat use different start commands); `gunicorn.conf.py` with `gthread` workers | CI green on `main` | Agent | To do |
-| S1-14 | Infra | Root `README.md` with Windows PowerShell run steps | Mohit runs the app locally by following it | Agent, then Mohit | To do |
-| S1-15 | Infra | Deploy to Railway or Render: web, worker, beat, PostgreSQL, Redis, secrets | Checkpoint works on the deployed URL | Mohit (account), agent (steps) | To do |
+| S1-13 | Infra | GitHub Actions: backend (ruff check, ruff format check, pytest with PostgreSQL and Redis services) and frontend (lint, test, build); Dockerfile (Node build stage, Python image serving the built Vue files through Flask; web, worker and beat use different start commands); `gunicorn.conf.py` with `gthread` workers | CI green on `main` | Agent | Done (CI also builds the image and starts web, worker and beat from it; start commands checked on Linux in WSL) |
+| S1-14 | Infra | Root `README.md` with Windows PowerShell run steps | Mohit runs the app locally by following it | Agent, then Mohit | In progress (written; the agent followed it on a throwaway database; Mohit to run it) |
+| S1-15 | Infra | Deploy to Railway or Render: web, worker, beat, PostgreSQL, Redis, secrets | Checkpoint works on the deployed URL | Mohit (account), agent (steps) | Blocked (needs Mohit's hosting account; steps in `infra/deploy.md`) |
 | S1-16 | Research | Book 3 owner interviews (design-v3 §13) | 3 dates booked | Mohit | To do |
 | S1-17 | Decision | D3: first model provider and API key | Key in `.env` before sprint 3 | Mohit | To do |
 
 ## Known pitfalls (found while prototyping this sprint)
 
 - **Windows:** Gunicorn does not run on Windows; use `flask --app wsgi run --debug` locally.
-  Celery's worker needs `-P solo` on Windows. Run PostgreSQL and Redis in Docker.
+  Celery's worker needs `-P solo` on Windows. PostgreSQL and Redis: the installed
+  PostgreSQL plus Redis in WSL, or Docker (D12). WSL Redis is reachable from Windows only
+  while an Ubuntu window is open.
 - **Flask-Security models:** use `flask_security.models.fsqla_v3` with
   `FsModels.set_db_info(db)`. Its columns use `flask_security.datastore.AsaList`, so add
   `import flask_security` to `migrations/script.py.mako`, or generated migrations fail.
@@ -73,8 +76,61 @@ Work top to bottom. Mark Status as To do, In progress, Done or Blocked, in the s
   `.env` in `tests/conftest.py`.
 - **Ruff:** exclude `migrations/` (generated code has long lines).
 - **Library versions move fast** (December 2026: Flask 3.1, Flask-Security-Too 5.9,
-  SpecTree 3.0, Celery 5.7, Pydantic 2.14, Vue 3.5, Vue Router 5, Pinia 4, PrimeVue 5,
+  SpecTree 3.0, Celery 5.7, Pydantic 2.14, Vue 3.5, Vue Router 5, Pinia 4, PrimeVue 4,
   Vite 8, Vitest 5). Check each library's current docs before using an API from memory.
+- **PrimeVue 5 needs a paid licence key** (PrimeUI License); stay on 4.x, which is MIT (D14).
+- **Celery queues:** give each queue its own `Exchange` and routing key. With one shared
+  default exchange, Redis bound both queues to the `background` key, so a job could be
+  delivered twice. Check the queue lines in the worker's start-up banner.
+- **Flask-Migrate's generated `env.py`** calls the deprecated `get_engine()` and its
+  `fileConfig()` silences the app's loggers; both are fixed in `backend/migrations/env.py`.
+- **Vite templates:** `<img src="/file.svg">` becomes a module import in builds and in
+  Vitest; import assets from `src/` or inline the SVG (`BrandMark.vue`).
+- **Vitest with PrimeVue:** jsdom has no `matchMedia`; `frontend/tests/setup.js` adds one.
+
+## Review notes (agent, 2026-12-12)
+
+**How it was checked**
+
+- Backend: 90 pytest tests on PostgreSQL 18 (CI uses 16), `ruff check` and `ruff format --check` clean.
+- Frontend: 62 Vitest tests (API client, session and org stores, org tree, route guards,
+  `OrgTree`, `CreateCompanyForm`), ESLint clean, production build passes.
+- Checkpoint in a real browser (installed Edge, headless, scripted): logged out goes to
+  login; a wrong password gets a plain message; login returns to the requested page; the
+  sample org appears with AI and Human tags; the profile drawer opens; the employees list,
+  the four overview panels, a reload, creating a sample company through the form (its org
+  appears), the phone layout, logout, and a new owner's set-up form all work. Run twice:
+  through the Vite dev server and through Flask serving the production build.
+- Linux check in WSL (no Docker here): Gunicorn 27 with `gunicorn.conf.py` (2 gthread
+  workers) served the API and the app; a Celery worker (prefork, 2 processes) received a
+  tick; beat started.
+- `infra/init-db.sql` ran twice on PostgreSQL 18; the second run changed nothing.
+
+**Not checked here:** `docker compose` and `docker build` (no Docker on this machine; CI
+builds the image and starts web, worker and beat from it), the deploy (needs an account).
+
+**Found and fixed:** the Celery queue binding problem (see Known pitfalls), found in the
+worker's start-up banner; it would have delivered jobs twice.
+
+**Beyond the board, for review:**
+
+- An **Add company** page and a company switcher: the API already lets a user belong to
+  several companies, and an owner may want a sample and a real company side by side.
+- The profile drawer keeps the open employee in the URL (`?member=<id>`), so the back
+  button closes it and a link can open it (Team today will link to it later).
+- If the server cannot be reached, the app shows a "cannot be reached" page with a retry
+  button instead of a blank screen; if a session ends, the next request returns to login.
+- Decisions D11 to D14 were made by the agent and need Mohit's confirmation.
+
+## For Mohit
+
+1. Run `infra/init-db.sql` on your PostgreSQL 18 (root `README.md`, step 1). It needs the
+   `postgres` password, which the agent never asked for.
+2. Keep an Ubuntu window open while working, so Redis stays reachable.
+3. Copy `.env.example` to `.env` and follow the root `README.md`; then mark S1-14 Done.
+4. Create the Railway (or Render) project and follow `infra/deploy.md` (S1-15).
+5. Book 3 owner interviews (S1-16) and choose the model provider and key before sprint 3 (S1-17).
+6. Review branch `sprint-01`; confirm or change D11 to D14; merge it into `main`.
 
 ## Out of scope for this sprint
 
