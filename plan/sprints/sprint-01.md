@@ -1,6 +1,6 @@
 # Sprint 1: Foundation
 
-**Status:** not started. No code exists yet; this sprint creates the repository skeleton.
+**Status:** in progress (started 2026-12-11, branch `sprint-01`).
 **Length:** one week, about 14 hours of build time (design-v3 §2, Foundation row).
 **Goal:** a logged-in owner sees a sample company's org chart, on a stack that runs the
 same way locally, in CI and in production.
@@ -8,13 +8,37 @@ same way locally, in CI and in production.
 
 Before starting, read `plan/README.md`, `plan/conventions.md`, and design-v3 sections 4, 6, 8 and 9.
 
+## Sprint plan (agent, 2026-12-11)
+
+**Order of work.** Each step ends green before the next one starts.
+
+1. Infra skeleton: S1-01.
+2. Backend: S1-02 config and errors, S1-04 models and migration, S1-03 auth, S1-05 isolation,
+   S1-06 templates and `create_company`, S1-07 API, S1-08 Celery tick, S1-09 CLI. Tests are
+   written with each task (backend half of S1-12).
+3. Frontend: S1-10 shell and API client, S1-11 views, Vitest (frontend half of S1-12).
+4. Delivery: S1-13 CI, Dockerfile and Gunicorn; S1-14 README; S1-15 deploy steps.
+5. Review prep: every quality gate, an end-to-end run of the checkpoint, push `sprint-01`
+   for Mohit's review (decision D13).
+
+**Definition of done for a task:** its acceptance check passes and is covered by a test where
+possible; `ruff check`, `ruff format --check`, `pytest`, `npm run lint`, `npm test` and
+`npm run build` are green; its board status changes in the same commit.
+
+**Environment on Mohit's machine:** Python 3.13, Node 22, PostgreSQL 18 as a Windows service,
+Redis inside WSL Ubuntu, no Docker. The agent tested against a throwaway PostgreSQL 18 cluster
+and the WSL Redis (decision D12). CI runs PostgreSQL 16 and Redis 7, as the design specifies.
+
+**Risks watched:** library majors newer than the agent's training (checked against installed
+source, not memory); no Docker locally, so `docker-compose.yml` cannot be run here.
+
 ## Board
 
 Work top to bottom. Mark Status as To do, In progress, Done or Blocked, in the same commit as the work.
 
 | ID | Area | Task | Acceptance check | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| S1-01 | Infra | Repo skeleton per the layout in `plan/README.md`; `.gitignore`; `.env.example`; `docker-compose.yml` with PostgreSQL 16 (databases `businessos` and `businessos_test`) and Redis 7 | `docker compose up -d` starts both | Agent | To do |
+| S1-01 | Infra | Repo skeleton per the layout in `plan/README.md`; `.gitignore`; `.env.example`; `docker-compose.yml` with PostgreSQL 16 (databases `businessos` and `businessos_test`) and Redis 7 | `docker compose up -d` starts both | Agent | Done (compose not run: no Docker here; `infra/init-db.sql` verified on PostgreSQL 18) |
 | S1-02 | Backend | `backend/pyproject.toml` (Flask 3, Flask-SQLAlchemy, SQLAlchemy 2, Flask-Migrate, Flask-Security-Too, Flask-WTF, psycopg 3, Pydantic 2, SpecTree 3, Celery with Redis, python-dotenv; dev: pytest, ruff); Flask app factory; config read only from environment variables; one error format `{"error": {"code", "message"}}` | App starts; production config refuses to start without `SECRET_KEY`, `SECURITY_PASSWORD_SALT`, `DATABASE_URL` (test) | Agent | To do |
 | S1-03 | Backend | Flask-Security-Too in single-page-app mode under `/api/v1/auth`: JSON login and logout, session cookie (HttpOnly, SameSite=Lax), CSRF via `XSRF-TOKEN` cookie and `X-XSRF-Token` header, auth tokens for scripts; unauthenticated API calls answer JSON 401, never a redirect | Login works; a write without the CSRF header is refused; `/api/v1/me` without login is 401 (tests) | Agent | To do |
 | S1-04 | Backend | Models and the first Alembic migration: Flask-Security `user`, `role`, `roles_users`; `companies`, `memberships` (role owner or staff), `company_packs`, `departments`, `members`, `tasks`, `events` (with a monotonic `seq` for SSE replay), `audit_log`. Business tables use a `CompanyScoped` mixin (UUID `id`, `company_id`, `created_at`, `updated_at`, `data_origin`, `attributes` JSONB). Columns per design-v3 §9; tasks also get `next_attempt_at` and `lease_until` | `flask --app wsgi db upgrade` builds the schema; tests run against the migrated schema | Agent | To do |

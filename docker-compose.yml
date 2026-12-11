@@ -1,0 +1,39 @@
+# Local development services: PostgreSQL 16 and Redis 7.
+# Flask and Celery run directly on your machine (see README.md).
+#   docker compose up -d
+name: businessos
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: businessos
+      POSTGRES_PASSWORD: businessos
+      POSTGRES_DB: businessos
+    ports:
+      # Change POSTGRES_PORT in .env if another PostgreSQL already uses 5432
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Creates the businessos_test database on first start
+      - ./infra/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U businessos -d businessos"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7
+    # Redis holds nothing that cannot be rebuilt from PostgreSQL: no persistence
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

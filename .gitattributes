@@ -1,0 +1,17 @@
+# Keep LF line endings in the repository and in checkouts, so files behave the
+# same on Windows, in CI and inside Docker images.
+* text=auto eol=lf
+
+# Windows scripts keep CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
