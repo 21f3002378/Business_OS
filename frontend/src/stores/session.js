@@ -1,0 +1,151 @@
+/**
+ * Who is logged in, which companies they belong to, and which one they are looking at.
+ */
+
+import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
+
+import * as authApi from '@/api/auth.js'
+import { ApiError } from '@/api/client.js'
+
+/** The company the owner last looked at, so a reload opens the same one. */
+export const COMPANY_STORAGE_KEY = 'businessos.companyId'
+
+/** @returns {string | null} */
+function readStoredCompanyId() {
+  try {
+    return localStorage.getItem(COMPANY_STORAGE_KEY)
+  } catch {
+    return null // storage can be blocked by the browser
+  }
+}
+
+/** @param {string | null} companyId */
+function writeStoredCompanyId(companyId) {
+  try {
+    if (companyId) localStorage.setItem(COMPANY_STORAGE_KEY, companyId)
+    else localStorage.removeItem(COMPANY_STORAGE_KEY)
+  } catch {
+    // storage can be blocked by the browser; the choice then lasts until reload
+  }
+}
+
+export const useSessionStore = defineStore('session', () => {
+  /** @type {import('vue').Ref<import('@/api/auth.js').User | null>} */
+  const user = ref(null)
+  /** @type {import('vue').Ref<import('@/api/auth.js').Membership[]>} */
+  const memberships = ref([])
+  /** @type {import('vue').Ref<string | null>} */
+  const selectedCompanyId = ref(readStoredCompanyId())
+  /** True once the server has said whether someone is logged in. */
+  const loaded = ref(false)
+
+  const isLoggedIn = computed(() => user.value !== null)
+  /** The company on screen: the chosen one, else the first; null when there is none. */
+  const currentMembership = computed(
+    () =>
+      memberships.value.find((m) => m.company_id === selectedCompanyId.value) ??
+      memberships.value[0] ??
+      null,
+  )
+  const currentCompanyId = computed(() => currentMembership.value?.company_id ?? null)
+
+  /** @param {import('@/api/auth.js').Me | null} me */
+  function apply(me) {
+    user.value = me?.user ?? null
+    memberships.value = me?.memberships ?? []
+    loaded.value = true
+  }
+
+  /**
+   * Ask the server who is logged in. A 401 only means nobody is.
+   * @throws {ApiError} when the server cannot answer
+   */
+  async function load() {
+    try {
+      apply(await authApi.getMe())
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        apply(null)
+        return
+      }
+      throw error
+    }
+  }
+
+  /** @type {Promise<void> | null} */
+  let pending = null
+  /** Load once; navigations that start while loading share the same request. */
+  function ensureLoaded() {
+    if (loaded.value) return Promise.resolve()
+    pending ??= load().finally(() => {
+      pending = null
+    })
+    return pending
+  }
+
+  /**
+   * @param {string} email
+   * @param {string} password
+   */
+  async function login(email, password) {
+    await authApi.login(email, password)
+    await load()
+  }
+
+  async function logout() {
+    try {
+      await authApi.logout()
+    } catch (error) {
+      // A 401 means the server session had already ended: nothing left to end.
+      if (!(error instanceof ApiError && error.status === 401)) throw error
+    }
+    forget()
+    selectCompany(null)
+  }
+
+  /** Drop what we know about the user, for example after their session ended. */
+  function forget() {
+    apply(null)
+  }
+
+  /** @param {string | null} companyId */
+  function selectCompany(companyId) {
+    selectedCompanyId.value = companyId
+    writeStoredCompanyId(companyId)
+  }
+
+  /**
+   * Show a company the user just created and switch to it.
+   * @param {import('@/api/companies.js').Company} company
+   */
+  function addCompany(company) {
+    memberships.value = [
+      ...memberships.value,
+      {
+        company_id: company.id,
+        company_name: company.name,
+        role: company.role,
+        is_sample: company.is_sample,
+      },
+    ]
+    selectCompany(company.id)
+  }
+
+  return {
+    user,
+    memberships,
+    selectedCompanyId,
+    loaded,
+    isLoggedIn,
+    currentMembership,
+    currentCompanyId,
+    load,
+    ensureLoaded,
+    login,
+    logout,
+    forget,
+    selectCompany,
+    addCompany,
+  }
+})

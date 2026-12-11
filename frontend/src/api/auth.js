@@ -1,0 +1,38 @@
+/** Login, logout and the current user. */
+
+import { api } from './client.js'
+
+/** @typedef {{ id: number, email: string }} User */
+
+/**
+ * @typedef {object} Membership
+ * @property {string} company_id
+ * @property {string} company_name
+ * @property {'owner' | 'staff'} role
+ * @property {boolean} is_sample
+ */
+
+/** @typedef {{ user: User, memberships: Membership[] }} Me */
+
+/**
+ * The logged-in user and their companies. Rejects with status 401 when logged out.
+ * @returns {Promise<Me>}
+ */
+export function getMe() {
+  return api.get('/me')
+}
+
+/**
+ * Start a session. Sets the session cookie and the XSRF-TOKEN cookie.
+ * @param {string} email
+ * @param {string} password
+ * @returns {Promise<{ user: User }>}
+ */
+export function login(email, password) {
+  return api.post('/auth/login', { email, password })
+}
+
+/** @returns {Promise<unknown>} */
+export function logout() {
+  return api.post('/auth/logout')
+}
