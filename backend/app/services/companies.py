@@ -1,0 +1,158 @@
+"""Company workspaces: create one from a template, read it, list a user's memberships."""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass
+
+from sqlalchemy import select
+
+from app.core.errors import NotFoundError
+from app.core.history import Actor, audit, emit_event
+from app.core.scope import COMPANY_NOT_FOUND
+from app.extensions import db
+from app.models.company import Company, CompanyPack, Membership
+from app.models.org import Department, Member
+from app.services.templates import get_template
+
+
+def create_company(
+    *,
+    owner_id: int,
+    name: str,
+    template_key: str,
+    is_sample: bool,
+    actor: Actor,
+) -> Company:
+    """Create a company from a template, with its owner, packs, departments and members.
+
+    The template's content is copied in. In a sample company every copied row is
+    ``generated`` (sample data, design-v3 section 12); in a real company the copied
+    org is ``system`` data and the company itself was ``entered`` by the owner.
+    The company, its audit entry and its ``company.created`` event commit together.
+    """
+    template = get_template(template_key)
+    copied_origin = "generated" if is_sample else "system"
+
+    try:
+        company = Company(
+            id=uuid.uuid4(),
+            name=name.strip(),
+            template_key=template.key,
+            template_version=template.version,
+            is_sample=is_sample,
+            timezone=template.defaults.timezone,
+            currency=template.defaults.currency,
+            settings={
+                "vocabulary": dict(template.vocabulary),
+                "overview": template.overview.model_dump(),
+            },
+            data_origin="generated" if is_sample else "entered",
+        )
+        db.session.add(company)
+        db.session.flush()
+
+        db.session.add(
+            Membership(company_id=company.id, user_id=owner_id, role="owner", data_origin="system")
+        )
+        for pack in template.packs:
+            db.session.add(
+                CompanyPack(
+                    company_id=company.id,
+                    pack_key=pack.key,
+                    version=pack.version,
+                    data_origin=copied_origin,
+                )
+            )
+
+        # Parents and managers are inserted before the rows that point at them.
+        template_order = {d.key: index for index, d in enumerate(template.departments)}
+        department_ids: dict[str, uuid.UUID] = {}
+        for department in template.departments_parents_first():
+            department_ids[department.key] = uuid.uuid4()
+            db.session.add(
+                Department(
+                    id=department_ids[department.key],
+                    company_id=company.id,
+                    key=department.key,
+                    name=department.name,
+                    parent_id=department_ids[department.parent] if department.parent else None,
+                    sort_order=template_order[department.key],
+                    data_origin=copied_origin,
+                )
+            )
+        db.session.flush()
+
+        member_order = {m.key: index for index, m in enumerate(template.members)}
+        member_ids: dict[str, uuid.UUID] = {}
+        for member in template.members_managers_first():
+            member_ids[member.key] = uuid.uuid4()
+            db.session.add(
+                Member(
+                    id=member_ids[member.key],
+                    company_id=company.id,
+                    kind=member.kind,
+                    role_key=member.key,
+                    display_name=member.display_name,
+                    title=member.title,
+                    department_id=department_ids[member.department] if member.department else None,
+                    reports_to_id=member_ids[member.reports_to] if member.reports_to else None,
+                    status="active",
+                    sort_order=member_order[member.key],
+                    data_origin=copied_origin,
+                )
+            )
+        db.session.flush()
+
+        summary = {
+            "template_key": template.key,
+            "template_version": template.version,
+            "is_sample": is_sample,
+            "departments": len(department_ids),
+            "members": len(member_ids),
+        }
+        audit(
+            company.id,
+            "company.created",
+            actor=actor,
+            target_type="company",
+            target_id=company.id,
+            details={"name": company.name, **summary},
+        )
+        emit_event(company.id, "company.created", {"company_id": company.id, **summary})
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+    return company
+
+
+def get_company(company_id: uuid.UUID) -> Company:
+    company = db.session.get(Company, company_id)
+    if company is None:
+        raise NotFoundError(COMPANY_NOT_FOUND, code="company_not_found")
+    return company
+
+
+@dataclass(frozen=True)
+class UserMembership:
+    company_id: uuid.UUID
+    company_name: str
+    role: str
+    is_sample: bool
+
+
+def list_memberships(user_id: int) -> list[UserMembership]:
+    """The companies a user belongs to, oldest first."""
+    rows = db.session.execute(
+        select(Membership.role, Company.id, Company.name, Company.is_sample)
+        .join(Company, Company.id == Membership.company_id)
+        .where(Membership.user_id == user_id)
+        .order_by(Company.created_at, Company.name)
+    ).all()
+    return [
+        UserMembership(
+            company_id=row.id, company_name=row.name, role=row.role, is_sample=row.is_sample
+        )
+        for row in rows
+    ]

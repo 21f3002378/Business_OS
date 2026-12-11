@@ -1,0 +1,147 @@
+"""Application settings, read only from environment variables.
+
+Nothing secret, no URLs and no model names live in code (plan/conventions.md).
+Locally the values come from the repository's `.env` file; on the hosting
+platform they are set as service variables.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any
+
+from kombu import Exchange, Queue
+
+# Each queue gets its own exchange and routing key. Without them Celery binds every
+# declared queue to the default exchange and key, and a job routed to one queue
+# would be delivered to both.
+CELERY_QUEUES = (
+    Queue("interactive", Exchange("interactive", type="direct"), routing_key="interactive"),
+    Queue("background", Exchange("background", type="direct"), routing_key="background"),
+)
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+REPO_DIR = BACKEND_DIR.parent
+
+ENVIRONMENTS = ("development", "testing", "production")
+EXAMPLE_PREFIX = "change-me"
+
+
+class ConfigError(RuntimeError):
+    """Raised at start-up when required settings are missing or unsafe."""
+
+
+def env(name: str, default: str | None = None) -> str | None:
+    """Return an environment variable, treating blank values as missing."""
+    value = os.environ.get(name)
+    if value is None or not value.strip():
+        return default
+    return value.strip()
+
+
+def normalize_database_url(url: str) -> str:
+    """Hosting platforms hand out postgres:// URLs; SQLAlchemy needs the psycopg 3 driver."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix) :]
+    return url
+
+
+def build_config(env_name: str | None = None) -> dict[str, Any]:
+    """Build the Flask config for one environment, or raise ConfigError."""
+    env_name = env_name or env("APP_ENV", "production")
+    if env_name not in ENVIRONMENTS:
+        raise ConfigError(f"APP_ENV must be one of {', '.join(ENVIRONMENTS)}, not {env_name!r}.")
+    is_production = env_name == "production"
+
+    database_var = "TEST_DATABASE_URL" if env_name == "testing" else "DATABASE_URL"
+    required = ["SECRET_KEY", "SECURITY_PASSWORD_SALT", database_var, "REDIS_URL"]
+    missing = [name for name in required if not env(name)]
+    if missing:
+        raise ConfigError(
+            "Missing required environment variables: "
+            + ", ".join(missing)
+            + ". Copy .env.example to .env for local development."
+        )
+    if is_production:
+        unsafe = [
+            name
+            for name in ("SECRET_KEY", "SECURITY_PASSWORD_SALT")
+            if env(name, "").startswith(EXAMPLE_PREFIX)
+        ]
+        if unsafe:
+            raise ConfigError(
+                "Production cannot use the example values for: " + ", ".join(unsafe) + "."
+            )
+
+    redis_url = env("REDIS_URL")
+    return {
+        "APP_ENV": env_name,
+        "TESTING": env_name == "testing",
+        "SECRET_KEY": env("SECRET_KEY"),
+        "LOG_LEVEL": env("LOG_LEVEL", "INFO"),
+        # Database
+        "SQLALCHEMY_DATABASE_URI": normalize_database_url(env(database_var)),
+        "SQLALCHEMY_ENGINE_OPTIONS": {"pool_pre_ping": True},
+        # Redis: Celery broker now, live updates (pub/sub) from sprint 6
+        "REDIS_URL": redis_url,
+        # Files and folders
+        "TEMPLATES_DATA_DIR": env("TEMPLATES_DATA_DIR", str(BACKEND_DIR / "templates_data")),
+        "FRONTEND_DIST_DIR": env("FRONTEND_DIST_DIR", str(REPO_DIR / "frontend" / "dist")),
+        # The API docs page is for development and sample workspaces only
+        "API_DOCS_ENABLED": not is_production,
+        # Behind the hosting platform's proxy, trust one hop of X-Forwarded-* headers
+        "PROXY_FIX": is_production,
+        # Session cookie: HttpOnly, SameSite=Lax, Secure over HTTPS
+        "SESSION_COOKIE_HTTPONLY": True,
+        "SESSION_COOKIE_SAMESITE": "Lax",
+        "SESSION_COOKIE_SECURE": is_production,
+        "REMEMBER_COOKIE_HTTPONLY": True,
+        "REMEMBER_COOKIE_SAMESITE": "Lax",
+        "REMEMBER_COOKIE_SECURE": is_production,
+        # Flask-WTF: CSRF is checked by Flask-Security per authentication mechanism
+        "WTF_CSRF_CHECK_DEFAULT": False,
+        "WTF_CSRF_TIME_LIMIT": None,
+        # Flask-Security in single-page-app mode (design-v3 section 8)
+        "SECURITY_PASSWORD_SALT": env("SECURITY_PASSWORD_SALT"),
+        "SECURITY_URL_PREFIX": "/api/v1/auth",
+        "SECURITY_REDIRECT_BEHAVIOR": "spa",
+        "SECURITY_FLASH_MESSAGES": False,
+        "SECURITY_CSRF_PROTECT_MECHANISMS": ["session", "basic"],
+        "SECURITY_CSRF_IGNORE_UNAUTH_ENDPOINTS": True,
+        "SECURITY_CSRF_COOKIE_NAME": "XSRF-TOKEN",
+        "SECURITY_CSRF_COOKIE": {"samesite": "Strict", "httponly": False, "secure": is_production},
+        "SECURITY_CSRF_HEADER": "X-XSRF-Token",
+        "SECURITY_RETURN_GENERIC_RESPONSES": True,
+        "SECURITY_MSG_GENERIC_AUTHN_FAILED": (
+            "That email and password do not match. Please try again.",
+            "error",
+        ),
+        "SECURITY_TRACKABLE": True,
+        "SECURITY_REGISTERABLE": False,
+        "SECURITY_SEND_REGISTER_EMAIL": False,
+        "SECURITY_EMAIL_VALIDATOR_ARGS": {"check_deliverability": False},
+        # Tests hash with "plaintext" for speed; everything else uses argon2
+        "SECURITY_PASSWORD_HASH": "plaintext" if env_name == "testing" else "argon2",
+        # Celery: jobs carry only ids, PostgreSQL holds all state (design-v3 section 8)
+        "CELERY": {
+            "broker_url": redis_url,
+            "broker_connection_retry_on_startup": True,
+            "broker_transport_options": {"visibility_timeout": 3600},
+            "task_ignore_result": True,
+            "task_acks_late": True,
+            "task_reject_on_worker_lost": True,
+            "worker_prefetch_multiplier": 1,
+            "task_time_limit": 600,
+            "task_default_queue": "background",
+            "task_default_exchange": "background",
+            "task_default_routing_key": "background",
+            "task_queues": CELERY_QUEUES,
+            "task_routes": {"businessos.tick": {"queue": "background"}},
+            "beat_schedule": {
+                "tick-every-minute": {"task": "businessos.tick", "schedule": 60.0},
+            },
+            "include": ["app.worker.tasks"],
+        },
+    }

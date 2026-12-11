@@ -1,0 +1,70 @@
+"""Command-line tools: ``flask --app wsgi <command>``. They call services only."""
+
+from __future__ import annotations
+
+import click
+from flask import Flask
+from flask.cli import with_appcontext
+
+from app.core.errors import AppError
+from app.core.history import Actor
+from app.services.companies import create_company
+from app.services.templates import get_template
+from app.services.users import create_user, get_user_by_email
+
+
+@click.command("create-user")
+@click.argument("email")
+@click.password_option(
+    "--password",
+    envvar="BUSINESSOS_USER_PASSWORD",
+    help="Asked for when not given (or set BUSINESSOS_USER_PASSWORD).",
+)
+@with_appcontext
+def create_user_command(email: str, password: str) -> None:
+    """Create a login that can sign in to the app."""
+    try:
+        user = create_user(email, password)
+    except AppError as error:
+        raise click.ClickException(error.message) from error
+    click.echo(f"Created user {user.email} (id {user.id}).")
+
+
+@click.command("seed-sample")
+@click.argument("email")
+@click.option(
+    "--template",
+    "template_key",
+    default="product_maker",
+    show_default=True,
+    help="Company template to copy.",
+)
+@click.option("--name", default=None, help="Company name. Defaults to the template's sample name.")
+@with_appcontext
+def seed_sample_command(email: str, template_key: str, name: str | None) -> None:
+    """Create a sample company (made-up data) owned by an existing user."""
+    user = get_user_by_email(email)
+    if user is None:
+        raise click.ClickException(
+            f"No user with email {email}. Create one first: flask --app wsgi create-user {email}"
+        )
+    try:
+        template = get_template(template_key)
+        company = create_company(
+            owner_id=user.id,
+            name=name or template.sample.company_name,
+            template_key=template.key,
+            is_sample=True,
+            actor=Actor.system(),
+        )
+    except AppError as error:
+        raise click.ClickException(error.message) from error
+    click.echo(
+        f"Created sample company {company.name!r} (id {company.id}) for {user.email}: "
+        f"{len(template.departments)} departments, {len(template.members)} members."
+    )
+
+
+def register_cli(app: Flask) -> None:
+    app.cli.add_command(create_user_command)
+    app.cli.add_command(seed_sample_command)
