@@ -1,0 +1,58 @@
+# Sprint 1: Foundation
+
+**Status:** not started. No code exists yet; this sprint creates the repository skeleton.
+**Length:** one week, about 14 hours of build time (design-v3 §2, Foundation row).
+**Goal:** a logged-in owner sees a sample company's org chart, on a stack that runs the
+same way locally, in CI and in production.
+**Checkpoint (design-v3 §14):** log in; a sample company's org appears.
+
+Before starting, read `plan/README.md`, `plan/conventions.md`, and design-v3 sections 4, 6, 8 and 9.
+
+## Board
+
+Work top to bottom. Mark Status as To do, In progress, Done or Blocked, in the same commit as the work.
+
+| ID | Area | Task | Acceptance check | Owner | Status |
+| --- | --- | --- | --- | --- | --- |
+| S1-01 | Infra | Repo skeleton per the layout in `plan/README.md`; `.gitignore`; `.env.example`; `docker-compose.yml` with PostgreSQL 16 (databases `businessos` and `businessos_test`) and Redis 7 | `docker compose up -d` starts both | Agent | To do |
+| S1-02 | Backend | `backend/pyproject.toml` (Flask 3, Flask-SQLAlchemy, SQLAlchemy 2, Flask-Migrate, Flask-Security-Too, Flask-WTF, psycopg 3, Pydantic 2, SpecTree 3, Celery with Redis, python-dotenv; dev: pytest, ruff); Flask app factory; config read only from environment variables; one error format `{"error": {"code", "message"}}` | App starts; production config refuses to start without `SECRET_KEY`, `SECURITY_PASSWORD_SALT`, `DATABASE_URL` (test) | Agent | To do |
+| S1-03 | Backend | Flask-Security-Too in single-page-app mode under `/api/v1/auth`: JSON login and logout, session cookie (HttpOnly, SameSite=Lax), CSRF via `XSRF-TOKEN` cookie and `X-XSRF-Token` header, auth tokens for scripts; unauthenticated API calls answer JSON 401, never a redirect | Login works; a write without the CSRF header is refused; `/api/v1/me` without login is 401 (tests) | Agent | To do |
+| S1-04 | Backend | Models and the first Alembic migration: Flask-Security `user`, `role`, `roles_users`; `companies`, `memberships` (role owner or staff), `company_packs`, `departments`, `members`, `tasks`, `events` (with a monotonic `seq` for SSE replay), `audit_log`. Business tables use a `CompanyScoped` mixin (UUID `id`, `company_id`, `created_at`, `updated_at`, `data_origin`, `attributes` JSONB). Columns per design-v3 §9; tasks also get `next_attempt_at` and `lease_until` | `flask --app wsgi db upgrade` builds the schema; tests run against the migrated schema | Agent | To do |
+| S1-05 | Backend | Company isolation: `@company_access(role=...)` decorator (loads membership, sets `g.company_id`, a non-member gets 404) and `scoped(Model)` query helper | Other company answers 404; a test fails if any route containing `<company_id>` lacks the decorator | Agent | To do |
+| S1-06 | Backend | Company templates as JSON in `backend/templates_data/` (`product_maker`: candle-style business with AI CEO, Inventory, Procurement, Sales, Finance and one human production lead; `generic_business`), validated by Pydantic (references exist, exactly one head). Service `create_company` copies the template into the company and writes the audit entry and `company.created` event in the same transaction | Created org has one head and the template's departments; event and audit rows exist; sample rows have `data_origin = generated` (tests) | Agent | To do |
+| S1-07 | Backend | API with SpecTree validation: `GET /api/v1/health` (database and Redis), `GET /me` (user and memberships), `GET /templates`, `POST /companies`, `GET /companies/<id>`, `GET /companies/<id>/org/graph`; Swagger at `/apidoc/swagger` outside production | Endpoints tested; invalid body gives 422 | Agent | To do |
+| S1-08 | Backend | Celery app: jobs carry ids only, `task_ignore_result`, `task_acks_late`, prefetch 1, queues `interactive` and `background`, beat runs `businessos.tick` every 60 s; tick is a stub that counts undispatched events | A worker runs the tick from Redis and reads PostgreSQL | Agent | To do |
+| S1-09 | Backend | CLI: `flask --app wsgi create-user EMAIL` and `seed-sample EMAIL` (sample company from a template) | Both commands work | Agent | To do |
+| S1-10 | Frontend | Vite + Vue 3 (JavaScript) + Pinia + Vue Router + PrimeVue (Aura theme); dev server proxies `/api` and `/apidoc` to Flask on port 5000 so the app runs on one origin; `src/api/client.js` is the only `fetch` caller (sends the CSRF header on writes, turns error bodies into `ApiError`); JSDoc-typed modules `api/auth.js`, `api/companies.js`; session store | ESLint clean; build passes | Agent | To do |
+| S1-11 | Frontend | Views: Login; Overview (create-company form when the user has none, otherwise four empty panels: Needs you, Today's brief, Key numbers, Team today); Company (org tree from `/org/graph`, AI or Human tag, department); Employees (list plus placeholder profile); sample banner "Sample company with made-up data" | Creating a sample company shows its org | Agent | To do |
+| S1-12 | Tests | pytest on a real PostgreSQL test database built by the migrations; Vitest for the API client, session store and org tree | All green | Agent | To do |
+| S1-13 | Infra | GitHub Actions: backend (ruff check, ruff format check, pytest with PostgreSQL and Redis services) and frontend (lint, test, build); Dockerfile (Node build stage, Python image serving the built Vue files through Flask; web, worker and beat use different start commands); `gunicorn.conf.py` with `gthread` workers | CI green on `main` | Agent | To do |
+| S1-14 | Infra | Root `README.md` with Windows PowerShell run steps | Mohit runs the app locally by following it | Agent, then Mohit | To do |
+| S1-15 | Infra | Deploy to Railway or Render: web, worker, beat, PostgreSQL, Redis, secrets | Checkpoint works on the deployed URL | Mohit (account), agent (steps) | To do |
+| S1-16 | Research | Book 3 owner interviews (design-v3 §13) | 3 dates booked | Mohit | To do |
+| S1-17 | Decision | D3: first model provider and API key | Key in `.env` before sprint 3 | Mohit | To do |
+
+## Known pitfalls (found while prototyping this sprint)
+
+- **Windows:** Gunicorn does not run on Windows; use `flask --app wsgi run --debug` locally.
+  Celery's worker needs `-P solo` on Windows. Run PostgreSQL and Redis in Docker.
+- **Flask-Security models:** use `flask_security.models.fsqla_v3` with
+  `FsModels.set_db_info(db)`. Its columns use `flask_security.datastore.AsaList`, so add
+  `import flask_security` to `migrations/script.py.mako`, or generated migrations fail.
+- **Unauthenticated requests:** register `security.unauthn_handler` (and
+  `unauthz_handler`) to return the JSON error body; the default redirects to a login page.
+- **SpecTree:** with `annotations` off, read validated bodies from `request.context.json`.
+  Put `@spec.validate` closest to the function, under `@auth_required` and `@company_access`.
+- **Event sequence:** use `BigInteger` with `Identity()` for `events.seq`;
+  `autoincrement=True` on a non-primary-key column creates no sequence in PostgreSQL.
+- **pytest imports:** set `pythonpath = ["."]` under `[tool.pytest.ini_options]`, and load
+  `.env` in `tests/conftest.py`.
+- **Ruff:** exclude `migrations/` (generated code has long lines).
+- **Library versions move fast** (December 2026: Flask 3.1, Flask-Security-Too 5.9,
+  SpecTree 3.0, Celery 5.7, Pydantic 2.14, Vue 3.5, Vue Router 5, Pinia 4, PrimeVue 5,
+  Vite 8, Vitest 5). Check each library's current docs before using an API from memory.
+
+## Out of scope for this sprint
+
+SSE stream, the task engine logic, employee specs, model calls, contacts, ledger and
+inventory (later sprints; see `roadmap.md`).
