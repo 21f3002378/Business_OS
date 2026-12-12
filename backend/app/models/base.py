@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import DateTime, Enum, ForeignKey, func, text
+from sqlalchemy import BigInteger, DateTime, Enum, ForeignKey, Identity, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, declared_attr, mapped_column
 
@@ -25,6 +25,11 @@ def jsonb_column(*, nullable: bool = False) -> Any:
     if nullable:
         return mapped_column(JSONB, nullable=True)
     return mapped_column(JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb"))
+
+
+def sequence_column() -> Any:
+    """The order rows were written in. Rows of one transaction share ``created_at``."""
+    return mapped_column(BigInteger, Identity(), nullable=False, unique=True)
 
 
 class TimestampMixin:

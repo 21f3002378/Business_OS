@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from datetime import UTC, date, datetime, time
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 
 from app.core.errors import NotFoundError
 from app.core.history import Actor, audit, emit_event
 from app.core.scope import COMPANY_NOT_FOUND
+from app.core.transaction import transaction
 from app.extensions import db
 from app.models.company import Company, CompanyPack, Membership
 from app.models.org import Department, Member
@@ -34,7 +37,7 @@ def create_company(
     template = get_template(template_key)
     copied_origin = "generated" if is_sample else "system"
 
-    try:
+    with transaction():
         company = Company(
             id=uuid.uuid4(),
             name=name.strip(),
@@ -46,6 +49,10 @@ def create_company(
             settings={
                 "vocabulary": dict(template.vocabulary),
                 "overview": template.overview.model_dump(),
+                "fields": {
+                    record_type: [field.model_dump() for field in fields]
+                    for record_type, fields in template.fields.items()
+                },
             },
             data_origin="generated" if is_sample else "entered",
         )
@@ -120,10 +127,6 @@ def create_company(
             details={"name": company.name, **summary},
         )
         emit_event(company.id, "company.created", {"company_id": company.id, **summary})
-        db.session.commit()
-    except Exception:
-        db.session.rollback()
-        raise
     return company
 
 
@@ -132,6 +135,25 @@ def get_company(company_id: uuid.UUID) -> Company:
     if company is None:
         raise NotFoundError(COMPANY_NOT_FOUND, code="company_not_found")
     return company
+
+
+def today_in(company: Company) -> date:
+    """Today's date where the business is, not where the server is."""
+    return datetime.now(ZoneInfo(company.timezone)).date()
+
+
+def moment_on(company: Company, day: date) -> datetime:
+    """When something dated ``day`` happened: now for today, else midday there."""
+    if day == today_in(company):
+        return datetime.now(UTC)
+    return datetime.combine(day, time(12), tzinfo=ZoneInfo(company.timezone))
+
+
+def origin_for(company: Company, actor: Actor) -> str:
+    """Where a new business record comes from. Sample companies hold only generated data."""
+    if company.is_sample:
+        return "generated"
+    return "entered" if actor.kind == "user" else "system"
 
 
 @dataclass(frozen=True)

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Literal
 
 from pydantic_core import to_jsonable_python
@@ -64,14 +65,23 @@ def audit(
 
 
 def emit_event(
-    company_id: uuid.UUID, event_type: str, payload: dict[str, Any] | None = None
+    company_id: uuid.UUID,
+    event_type: str,
+    payload: dict[str, Any] | None = None,
+    *,
+    occurred_at: datetime | None = None,
 ) -> Event:
-    """Write an event to the outbox; the dispatcher (sprint 3) reacts to it."""
+    """Write an event to the outbox; the dispatcher (sprint 3) reacts to it.
+
+    ``occurred_at`` is for records dated in the past; by default it is now.
+    """
     event = Event(
         company_id=company_id,
         type=event_type,
         payload=_jsonable(payload),
         data_origin="system",
     )
+    if occurred_at is not None:
+        event.occurred_at = occurred_at
     db.session.add(event)
     return event

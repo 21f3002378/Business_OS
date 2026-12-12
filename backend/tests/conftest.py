@@ -131,3 +131,9 @@ def owner_client(client: FlaskClient, owner_id: int) -> FlaskClient:
     """A browser session logged in as the owner."""
     login(client)
     return client
+
+
+@pytest.fixture
+def company_id(app: Flask, ctx: None, owner_id: int) -> uuid.UUID:
+    """A sample product business, for calling services directly."""
+    return make_company(app, owner_id)

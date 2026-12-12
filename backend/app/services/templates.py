@@ -23,6 +23,7 @@ from pydantic import (
 )
 
 from app.core.errors import ValidationFailedError
+from app.core.extra_fields import FIELD_TYPES
 
 Key = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$", max_length=64)]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
@@ -74,6 +75,14 @@ class TemplateOverview(_Strict):
     key_numbers: list[Key] = Field(default_factory=list)
 
 
+class TemplateField(_Strict):
+    """An extra field on one record type, for example a credit limit on contacts."""
+
+    key: Key
+    label: Name
+    type: Literal[FIELD_TYPES]
+
+
 class TemplateSample(_Strict):
     company_name: Name
 
@@ -90,6 +99,8 @@ class CompanyTemplate(_Strict):
     members: list[TemplateMember] = Field(min_length=1)
     vocabulary: dict[str, str] = Field(default_factory=dict)
     overview: TemplateOverview = Field(default_factory=TemplateOverview)
+    # Extra fields per record type ("contact", or a pack's record type)
+    fields: dict[Key, list[TemplateField]] = Field(default_factory=dict)
     sample: TemplateSample
 
     @model_validator(mode="after")
@@ -97,6 +108,8 @@ class CompanyTemplate(_Strict):
         department_keys = _unique_keys("department", [d.key for d in self.departments])
         member_keys = _unique_keys("member", [m.key for m in self.members])
         _unique_keys("pack", [p.key for p in self.packs])
+        for record_type, fields in self.fields.items():
+            _unique_keys(f"{record_type} field", [f.key for f in fields])
 
         parents = {}
         for department in self.departments:
