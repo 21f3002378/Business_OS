@@ -164,6 +164,7 @@ def test_post_companies_creates_one_owned_by_the_caller(owner_client):
             "company_name": "Diya Candles",
             "role": "owner",
             "is_sample": True,
+            "packs": ["inventory"],
         }
     ]
 

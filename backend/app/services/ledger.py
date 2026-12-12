@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, exists, func, select
 from sqlalchemy.orm import aliased
 
 from app.core.errors import AppError, NotFoundError, ValidationFailedError
@@ -502,6 +502,14 @@ def open_by_source(
     company_id: uuid.UUID, kind: str, source_type: str, source_ids: list[uuid.UUID]
 ) -> dict[uuid.UUID, int]:
     """What is still to be paid on many records at once, for lists."""
+    query = _with_open_amount(company_id, kind).where(
+        LedgerEntry.source_type == source_type, LedgerEntry.source_id.in_(source_ids)
+    )
+    return {source_id: int(minor) for source_id, minor in db.session.execute(query)}
+
+
+def _with_open_amount(company_id: uuid.UUID, kind: str) -> Select:
+    """Each posted promise as (source_id, open_minor)."""
     payment = aliased(LedgerEntry)
     paid = (
         select(payment.settles_id, func.sum(payment.amount_minor).label("minor"))
@@ -510,16 +518,27 @@ def open_by_source(
         .subquery()
     )
     still_open = LedgerEntry.amount_minor - func.coalesce(paid.c.minor, 0)
-    query = (
-        _posted(select(LedgerEntry.source_id, still_open), company_id)
+    return (
+        _posted(select(LedgerEntry.source_id, still_open.label("open_minor")), company_id)
         .outerjoin(paid, paid.c.settles_id == LedgerEntry.id)
-        .where(
-            LedgerEntry.kind == kind,
-            LedgerEntry.source_type == source_type,
-            LedgerEntry.source_id.in_(source_ids),
-        )
+        .where(LedgerEntry.kind == kind)
     )
-    return {source_id: int(minor) for source_id, minor in db.session.execute(query)}
+
+
+def has_entries(company_id: uuid.UUID) -> bool:
+    """Whether any money was ever recorded. Zero cash and no data are different things."""
+    return bool(db.session.scalar(select(exists().where(LedgerEntry.company_id == company_id))))
+
+
+def open_promises(company_id: uuid.UUID, kind: str) -> tuple[int, int]:
+    """How many commitments or receivables are not fully paid, and what is open on them."""
+    still_open = _with_open_amount(company_id, kind).subquery()
+    count, minor = db.session.execute(
+        select(func.count(), func.coalesce(func.sum(still_open.c.open_minor), 0)).where(
+            still_open.c.open_minor > 0
+        )
+    ).one()
+    return count, int(minor)
 
 
 def customer_balances(company_id: uuid.UUID, *, limit: int = 50) -> list[ContactBalance]:

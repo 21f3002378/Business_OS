@@ -11,6 +11,7 @@ from sqlalchemy import select
 
 from app.core.errors import NotFoundError
 from app.core.history import Actor, audit, emit_event
+from app.core.packs import enabled_packs
 from app.core.scope import COMPANY_NOT_FOUND
 from app.core.transaction import transaction
 from app.extensions import db
@@ -162,6 +163,8 @@ class UserMembership:
     company_name: str
     role: str
     is_sample: bool
+    # Keys of the packs it uses, so the app knows which pages to show
+    packs: list[str]
 
 
 def list_memberships(user_id: int) -> list[UserMembership]:
@@ -174,7 +177,11 @@ def list_memberships(user_id: int) -> list[UserMembership]:
     ).all()
     return [
         UserMembership(
-            company_id=row.id, company_name=row.name, role=row.role, is_sample=row.is_sample
+            company_id=row.id,
+            company_name=row.name,
+            role=row.role,
+            is_sample=row.is_sample,
+            packs=enabled_packs(row.id),
         )
         for row in rows
     ]

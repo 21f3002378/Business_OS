@@ -5,6 +5,8 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
+from sqlalchemy import select
+
 from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.extra_fields import clean_extra_fields
 from app.core.history import Actor, audit, emit_event
@@ -117,6 +119,16 @@ def get_contact(company_id: uuid.UUID, contact_id: uuid.UUID) -> Contact:
     if contact is None:
         raise NotFoundError("We could not find that contact.", code="contact_not_found")
     return contact
+
+
+def contact_names(company_id: uuid.UUID, ids: set[uuid.UUID | None]) -> dict[uuid.UUID, str]:
+    """Names for a list of records that only hold contact ids."""
+    rows = db.session.execute(
+        select(Contact.id, Contact.name).where(
+            Contact.company_id == company_id, Contact.id.in_(ids - {None})
+        )
+    )
+    return {contact_id: name for contact_id, name in rows}
 
 
 def get_contact_for_order(

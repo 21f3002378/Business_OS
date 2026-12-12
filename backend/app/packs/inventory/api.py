@@ -5,14 +5,12 @@ import uuid
 from flask import Blueprint, g, request
 from flask_security import auth_required
 from spectree import Response
-from sqlalchemy import select
 
 from app.api.schemas import ErrorOut, PageIn
 from app.api.spec import spec
 from app.core.packs import pack_required
 from app.core.scope import company_access, scoped
 from app.extensions import db
-from app.models.contact import Contact
 from app.packs.inventory import items as items_service
 from app.packs.inventory import purchasing, sales, stock
 from app.packs.inventory.insights import stock_status
@@ -34,6 +32,7 @@ from app.packs.inventory.schemas import (
 from app.packs.inventory.units import plain
 from app.services import ledger
 from app.services.companies import get_company, today_in
+from app.services.contacts import contact_names
 
 bp = Blueprint("inventory", __name__)
 BASE = "/companies/<uuid:company_id>/inventory"
@@ -111,7 +110,7 @@ def list_purchase_orders(company_id):
         g.company_id, status=query.status, cursor=query.cursor, limit=query.limit
     )
     ids = [order.id for order in page.items]
-    names = _names({order.supplier_id for order in page.items})
+    names = contact_names(g.company_id, {order.supplier_id for order in page.items})
     unpaid = ledger.open_by_source(g.company_id, "commitment", purchasing.PURCHASE_ORDER, ids)
     lines = _lines(purchasing.purchase_order_lines(g.company_id, ids))
     return PurchaseOrderListOut(
@@ -149,7 +148,8 @@ def list_sales_orders(company_id):
         g.company_id, status=query.status, cursor=query.cursor, limit=query.limit
     )
     ids = [order.id for order in page.items]
-    names = _names({i for order in page.items for i in (order.customer_id, order.payer_id)})
+    people = {i for order in page.items for i in (order.customer_id, order.payer_id)}
+    names = contact_names(g.company_id, people)
     unpaid = ledger.open_by_source(g.company_id, "receivable", sales.SALES_ORDER, ids)
     lines = _lines(sales.sales_order_lines(g.company_id, ids))
     return SalesOrderListOut(
@@ -170,15 +170,6 @@ def list_sales_orders(company_id):
         ],
         next_cursor=page.next_cursor,
     )
-
-
-def _names(contact_ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
-    rows = db.session.execute(
-        select(Contact.id, Contact.name).where(
-            Contact.company_id == g.company_id, Contact.id.in_(contact_ids)
-        )
-    )
-    return {contact_id: name for contact_id, name in rows}
 
 
 def _lines(order_lines: list) -> dict[uuid.UUID, list[OrderLineOut]]:
