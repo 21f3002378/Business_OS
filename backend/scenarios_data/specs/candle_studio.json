@@ -1,0 +1,148 @@
+{
+  "key": "candle_studio",
+  "version": 1,
+  "archetype": "handmade_candles",
+  "seed_line": "handmade candles, 3 people, WhatsApp, weekend market and an online marketplace",
+  "company_name": "Kumudini Candle Studio (sample)",
+  "description": "I make candles at home with two helpers. We pour jar candles in rose and sandalwood, small tealight packs, and hand-painted candles that sell mostly around Diwali. Most people message me on WhatsApp. On weekends I take a table at the local market, and I also sell on one online marketplace, which sends me the money later and keeps its fee. Three gift shops buy from me on credit. I buy wax, wicks and colours from a trader in the city, perfumes from another one, and jars and boxes from a third. When the trader has no wax I order it online, which costs more. I write orders in a diary and the stock in a notebook. I always notice too late that the wax is finishing, and before the festivals I never know if I can afford to buy enough.",
+  "team": [
+    {"name": "Kumudini", "job": "Owner, designs and paints"},
+    {"name": "Savita", "job": "Pours and labels"},
+    {"name": "Farida", "job": "Packs and delivers"}
+  ],
+  "opening_cash_minor": 8000000,
+  "orders_per_day": 1.6,
+  "pieces_made_per_day": 36,
+  "materials": [
+    {"key": "soy_wax", "name": "Soy wax", "unit": "kg", "reorder_days": 14, "reorder_at": "5", "opening_stock": "25"},
+    {"key": "rose_fragrance", "name": "Rose fragrance", "unit": "ml", "reorder_days": 18, "reorder_at": "300", "opening_stock": "1200"},
+    {"key": "sandal_fragrance", "name": "Sandalwood fragrance", "unit": "ml", "reorder_days": 18, "reorder_at": "300", "opening_stock": "1000"},
+    {"key": "colour", "name": "Candle colour", "unit": "g", "reorder_days": 14, "reorder_at": "60", "opening_stock": "250"},
+    {"key": "wick", "name": "Cotton wick", "unit": "pcs", "reorder_days": 14, "reorder_at": "100", "opening_stock": "600"},
+    {"key": "jar", "name": "Glass jar", "unit": "pcs", "reorder_days": 16, "reorder_at": "40", "opening_stock": "150", "is_packaging": true},
+    {"key": "box", "name": "Gift box", "unit": "pcs", "reorder_days": 16, "reorder_at": "50", "opening_stock": "200", "is_packaging": true},
+    {"key": "label", "name": "Printed label", "unit": "pcs", "reorder_days": 16, "reorder_at": "60", "opening_stock": "300", "is_packaging": true}
+  ],
+  "products": [
+    {
+      "key": "rose_jar", "name": "Rose jar candle", "sale_price_minor": 44900, "popularity": 35,
+      "keep_ready": 16, "batch_size": 12, "opening_stock": 14,
+      "recipe": [
+        {"material": "soy_wax", "quantity": "180", "unit": "g"},
+        {"material": "rose_fragrance", "quantity": "14", "unit": "ml"},
+        {"material": "wick", "quantity": "1", "unit": "pcs"},
+        {"material": "jar", "quantity": "1", "unit": "pcs"},
+        {"material": "box", "quantity": "1", "unit": "pcs"},
+        {"material": "label", "quantity": "1", "unit": "pcs"}
+      ]
+    },
+    {
+      "key": "sandal_jar", "name": "Sandalwood jar candle", "sale_price_minor": 49900, "popularity": 25,
+      "keep_ready": 12, "batch_size": 12, "opening_stock": 10,
+      "recipe": [
+        {"material": "soy_wax", "quantity": "180", "unit": "g"},
+        {"material": "sandal_fragrance", "quantity": "14", "unit": "ml"},
+        {"material": "wick", "quantity": "1", "unit": "pcs"},
+        {"material": "jar", "quantity": "1", "unit": "pcs"},
+        {"material": "box", "quantity": "1", "unit": "pcs"},
+        {"material": "label", "quantity": "1", "unit": "pcs"}
+      ]
+    },
+    {
+      "key": "tealights", "name": "Tealights, pack of 6", "sale_price_minor": 19900, "popularity": 25,
+      "keep_ready": 12, "batch_size": 10, "opening_stock": 12,
+      "recipe": [
+        {"material": "soy_wax", "quantity": "90", "unit": "g"},
+        {"material": "wick", "quantity": "6", "unit": "pcs"},
+        {"material": "box", "quantity": "1", "unit": "pcs"},
+        {"material": "label", "quantity": "1", "unit": "pcs"}
+      ]
+    },
+    {
+      "key": "painted_candle", "name": "Hand-painted candle", "sale_price_minor": 69900, "popularity": 15,
+      "keep_ready": 6, "batch_size": 6, "opening_stock": 6,
+      "recipe": [
+        {"material": "soy_wax", "quantity": "250", "unit": "g"},
+        {"material": "colour", "quantity": "5.5", "unit": "g"},
+        {"material": "wick", "quantity": "1", "unit": "pcs"},
+        {"material": "box", "quantity": "1", "unit": "pcs"},
+        {"material": "label", "quantity": "1", "unit": "pcs"}
+      ]
+    }
+  ],
+  "suppliers": [
+    {
+      "key": "wax_trader", "name": "Saat Rang Wax Traders", "email": "orders@saatrang.example.com",
+      "lead_days": 5, "pay_after_days": 7,
+      "offers": [
+        {"material": "soy_wax", "price_minor": 32000, "min_quantity": "5"},
+        {"material": "wick", "price_minor": 300, "min_quantity": "100"},
+        {"material": "colour", "price_minor": 120, "min_quantity": "100"}
+      ]
+    },
+    {
+      "key": "perfumer", "name": "Gulab Gali Fragrances", "email": "sales@gulabgali.example.com",
+      "lead_days": 8, "pay_after_days": 0,
+      "offers": [
+        {"material": "rose_fragrance", "price_minor": 260, "min_quantity": "500"},
+        {"material": "sandal_fragrance", "price_minor": 340, "min_quantity": "500"}
+      ]
+    },
+    {
+      "key": "jar_house", "name": "Kaanch Ghar Jars and Boxes", "email": "hello@kaanchghar.example.com",
+      "lead_days": 7, "pay_after_days": 15,
+      "offers": [
+        {"material": "jar", "price_minor": 3500, "min_quantity": "48"},
+        {"material": "box", "price_minor": 1800, "min_quantity": "100"},
+        {"material": "label", "price_minor": 400, "min_quantity": "100"}
+      ]
+    },
+    {
+      "key": "online_store", "name": "Doorstep Craft Supplies (online)", "email": "help@doorstepcraft.example.com",
+      "lead_days": 3, "pay_after_days": 0, "is_backup": true,
+      "offers": [
+        {"material": "soy_wax", "price_minor": 41000, "min_quantity": "5"},
+        {"material": "wick", "price_minor": 420, "min_quantity": "50"},
+        {"material": "colour", "price_minor": 190, "min_quantity": "50"},
+        {"material": "jar", "price_minor": 4600, "min_quantity": "24"}
+      ]
+    }
+  ],
+  "marketplaces": [
+    {
+      "key": "haat_online", "name": "Haat Online Marketplace", "email": "payouts@haatonline.example.com",
+      "fee_percent": 15, "payout_every_days": 7, "payout_after_days": 7
+    }
+  ],
+  "customers": [
+    {"key": "meera", "name": "Meera Pillai", "email": "meera@example.com", "channel": "whatsapp", "frequency": 10, "pieces": [1, 4], "pays": "before", "is_regular": true},
+    {"key": "anil", "name": "Anil Deshmukh", "email": "anil@example.com", "channel": "whatsapp", "frequency": 8, "pieces": [1, 3], "pays": "before"},
+    {"key": "zoya", "name": "Zoya Sheikh", "email": "zoya@example.com", "channel": "whatsapp", "frequency": 8, "pieces": [1, 3], "pays": "before", "is_regular": true},
+    {"key": "harpreet", "name": "Harpreet Gill", "email": "harpreet@example.com", "channel": "whatsapp", "frequency": 6, "pieces": [1, 4], "pays": "half_before"},
+    {"key": "lata", "name": "Lata Kulkarni", "email": "lata@example.com", "channel": "whatsapp", "frequency": 6, "pieces": [1, 3], "pays": "before"},
+    {"key": "joseph", "name": "Joseph Fernandes", "email": "joseph@example.com", "channel": "whatsapp", "frequency": 5, "pieces": [2, 6], "pays": "half_before"},
+    {"key": "market_visitors", "name": "Weekend market customers", "email": "market@example.com", "channel": "weekend_market", "frequency": 22, "pieces": [1, 3], "pays": "on_delivery"},
+    {"key": "online_buyers", "name": "Haat Online buyers", "email": "buyers@example.com", "channel": "haat_online", "frequency": 24, "pieces": [1, 3], "pays": "marketplace"},
+    {"key": "rangoli_gifts", "name": "Rangoli Gift Corner", "email": "rangoli@example.com", "channel": "gift_shop", "frequency": 5, "pieces": [8, 18], "pays": "later", "pay_later_days": 21, "is_regular": true, "credit_limit_minor": 2500000},
+    {"key": "utsav_store", "name": "Utsav Home Store", "email": "utsav@example.com", "channel": "gift_shop", "frequency": 4, "pieces": [6, 15], "pays": "later", "pay_later_days": 30, "is_regular": true, "credit_limit_minor": 2000000},
+    {"key": "diya_boutique", "name": "Diya Boutique", "email": "diya@example.com", "channel": "gift_shop", "frequency": 2, "pieces": [5, 12], "pays": "later", "pay_later_days": 14, "credit_limit_minor": 1000000}
+  ],
+  "monthly_costs": [
+    {"category": "wages", "description": "Helpers' wages", "amount_minor": 1800000, "day": 1},
+    {"category": "rent", "description": "Rent for the workroom", "amount_minor": 700000, "day": 5},
+    {"category": "utilities", "description": "Electricity and gas", "amount_minor": 180000, "day": 10},
+    {"category": "marketing", "description": "Market table and photos", "amount_minor": 250000, "day": 15}
+  ],
+  "incidents": [
+    {"kind": "price_jump", "days_before_end": 75, "supplier": "jar_house", "material": "jar", "percent": 28},
+    {"kind": "supplier_paused", "days_before_end": 55, "supplier": "wax_trader", "for_days": 12},
+    {"kind": "payout_held", "days_before_end": 32, "marketplace": "haat_online", "percent": 75, "for_days": 45},
+    {"kind": "half_payment", "days_before_end": 20, "customer": "joseph", "product": "painted_candle", "pieces": 12, "again_after_days": 18},
+    {"kind": "missed_restock", "days_before_end": 20, "material": "soy_wax"},
+    {"kind": "advance_order", "days_before_end": 6, "customer": "meera", "product": "painted_candle", "pieces": 30, "advance_percent": 100, "deliver_after_days": 20}
+  ],
+  "expectations": {
+    "must_exist": ["leadership", "inventory", "procurement", "production", "sales", "finance"],
+    "must_not_exist": ["legal_matters", "software_development", "appointments", "patient_records"]
+  }
+}

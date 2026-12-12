@@ -1,6 +1,6 @@
 """Quantities: exact decimals with a unit, and exact conversion between units.
 
-Never a float: 0.1 + 0.2 must be 0.3 for wax as well as for money.
+Never a float: 0.1 + 0.2 must be 0.3 for stock as well as for money.
 """
 
 from __future__ import annotations

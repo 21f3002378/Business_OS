@@ -88,6 +88,7 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         "REDIS_URL": redis_url,
         # Files and folders
         "TEMPLATES_DATA_DIR": env("TEMPLATES_DATA_DIR", str(BACKEND_DIR / "templates_data")),
+        "SCENARIOS_DATA_DIR": env("SCENARIOS_DATA_DIR", str(BACKEND_DIR / "scenarios_data")),
         "FRONTEND_DIST_DIR": env("FRONTEND_DIST_DIR", str(REPO_DIR / "frontend" / "dist")),
         # The API docs page is for development and sample workspaces only
         "API_DOCS_ENABLED": not is_production,

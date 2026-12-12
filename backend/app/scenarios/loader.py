@@ -1,0 +1,144 @@
+"""Create a sample company from a scenario and fill it with simulated history."""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass
+from datetime import date, timedelta
+
+from sqlalchemy import func, select, update
+
+from app.core.errors import AppError, ValidationFailedError
+from app.core.history import Actor, audit
+from app.core.transaction import transaction
+from app.extensions import db
+from app.models.company import Company
+from app.models.contact import Contact
+from app.models.history import Event
+from app.packs.inventory.reconcile import Check, check_records
+from app.packs.inventory.stock import ZERO, stock_levels
+from app.packs.inventory.units import plain
+from app.scenarios.simulator import Simulator, Summary
+from app.scenarios.spec import load_spec
+from app.services import ledger
+from app.services.companies import create_company, get_company, today_in
+
+DEFAULT_DAYS = 180
+MAX_DAYS = 730
+DEFAULT_SEED = 1
+
+
+@dataclass(frozen=True)
+class Loaded:
+    company: Company
+    summary: Summary
+    checks: list[Check]
+    start: date
+    end: date
+
+    @property
+    def ok(self) -> bool:
+        return all(check.ok for check in self.checks)
+
+
+def load_scenario(
+    owner_id: int,
+    scenario_key: str,
+    *,
+    actor: Actor,
+    days: int = DEFAULT_DAYS,
+    seed: int = DEFAULT_SEED,
+    until: date | None = None,
+) -> Loaded:
+    """A new sample company with ``days`` of history. All of it is saved, or nothing."""
+    spec, archetype = load_spec(scenario_key)
+    with transaction():
+        company = create_company(
+            owner_id=owner_id,
+            name=spec.company_name,
+            template_key=archetype.template_key,
+            is_sample=True,
+            actor=actor,
+        )
+        return simulate_into(
+            company.id, scenario_key, actor=actor, days=days, seed=seed, until=until
+        )
+
+
+def simulate_into(
+    company_id: uuid.UUID,
+    scenario_key: str,
+    *,
+    actor: Actor,
+    days: int = DEFAULT_DAYS,
+    seed: int = DEFAULT_SEED,
+    until: date | None = None,
+) -> Loaded:
+    """Simulate inside an empty sample company. Real companies are refused."""
+    if not 1 <= days <= MAX_DAYS:
+        raise ValidationFailedError(f"Simulate between 1 and {MAX_DAYS} days.")
+    spec, archetype = load_spec(scenario_key)
+    with transaction():
+        company = get_company(company_id)
+        if not company.is_sample:
+            raise AppError(
+                "Sample data can only be loaded into a sample company.",
+                code="not_a_sample",
+                status=409,
+            )
+        contacts = select(func.count()).select_from(Contact)
+        if db.session.scalar(contacts.where(Contact.company_id == company.id)):
+            raise AppError("This sample company already has records.", code="not_empty", status=409)
+        today = today_in(company)
+        end = until or today
+        if end > today:
+            raise ValidationFailedError("The simulated history cannot end in the future.")
+        start = end - timedelta(days=days - 1)
+        simulator = Simulator(
+            company.id, spec, archetype, start=start, end=end, seed=seed, actor=actor
+        )
+        simulator.run()
+
+        # Old news: the dispatcher (sprint 3) must not react to simulated history (D23)
+        db.session.execute(
+            update(Event)
+            .where(Event.company_id == company.id, Event.dispatched_at.is_(None))
+            .values(dispatched_at=func.now())
+            .execution_options(synchronize_session=False)
+        )
+        about = {"key": spec.key, "version": spec.version, "seed": seed, "days": days}
+        company.settings = company.settings | {"scenario": about | {"until": end.isoformat()}}
+        audit(
+            company.id,
+            "scenario.loaded",
+            actor=actor,
+            target_type="company",
+            target_id=company.id,
+            details=about,
+        )
+        db.session.flush()
+        checks = [*compare_with_book(simulator), *check_records(company.id)]
+    return Loaded(company, simulator.summary, checks, start, end)
+
+
+def compare_with_book(simulator: Simulator) -> list[Check]:
+    """The services' totals against the simulator's own, separate count."""
+    book = simulator.book
+    totals = ledger.totals(simulator.company_id)
+    money = Check("The simulator's own count of money")
+    for what, mine, theirs in (
+        ("cash", book.cash, totals.cash_minor),
+        ("held for customers", book.held, totals.held_minor),
+        ("owed by customers", book.owed, totals.owed_to_you_minor),
+        ("promised to suppliers", book.promised, totals.promised_minor),
+    ):
+        money.expect(mine == theirs, f"{what}: the ledger says {theirs}, the simulator {mine}")
+
+    levels = stock_levels(simulator.company_id)
+    stock = Check("The simulator's own count of stock")
+    for key, item_id in simulator.item_ids.items():
+        mine, theirs = book.stock.get(key, ZERO), levels.get(item_id, ZERO)
+        stock.expect(
+            mine == theirs, f"{key}: stock says {plain(theirs)}, the simulator {plain(mine)}"
+        )
+    return [money, stock]

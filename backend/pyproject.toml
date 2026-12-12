@@ -41,6 +41,7 @@ include = ["app*"]
 pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = ["slow: a long simulated history, about a minute each"]
 
 [tool.ruff]
 line-length = 100
