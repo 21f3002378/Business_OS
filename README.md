@@ -25,7 +25,9 @@ the repository folder.
 
 Type the `postgres` password when asked. This creates the role `businessos` (password
 `businessos`, for local development only) and the databases `businessos` and
-`businessos_test`. Running it again changes nothing.
+`businessos_test`. Running it again changes nothing. You don't need to create a database
+yourself. The file uses `psql` commands, so run it with `psql` as above, not in pgAdmin's
+Query Tool.
 
 ### 2. Redis
 

@@ -1,7 +1,7 @@
 # Sprint 1: Foundation
 
 **Status:** built, waiting for Mohit's review (started 2026-12-11, branch `sprint-01`;
-agent work finished 2026-12-12). Open items: S1-14 to S1-17, see "For Mohit" below.
+agent work finished 2026-12-12). Open items: S1-15 to S1-17, see "For Mohit" below.
 **Length:** one week, about 14 hours of build time (design-v3 §2, Foundation row).
 **Goal:** a logged-in owner sees a sample company's org chart, on a stack that runs the
 same way locally, in CI and in production.
@@ -52,7 +52,7 @@ Work top to bottom. Mark Status as To do, In progress, Done or Blocked, in the s
 | S1-11 | Frontend | Views: Login; Overview (create-company form when the user has none, otherwise four empty panels: Needs you, Today's brief, Key numbers, Team today); Company (org tree from `/org/graph`, AI or Human tag, department); Employees (list plus placeholder profile); sample banner "Sample company with made-up data" | Creating a sample company shows its org | Agent | Done (checked in headless Edge through Vite and through Flask serving the build) |
 | S1-12 | Tests | pytest on a real PostgreSQL test database built by the migrations; Vitest for the API client, session store and org tree | All green | Agent | Done (pytest: 90; Vitest: 62, including router guards and two components) |
 | S1-13 | Infra | GitHub Actions: backend (ruff check, ruff format check, pytest with PostgreSQL and Redis services) and frontend (lint, test, build); Dockerfile (Node build stage, Python image serving the built Vue files through Flask; web, worker and beat use different start commands); `gunicorn.conf.py` with `gthread` workers | CI green on `main` | Agent | Done (CI also builds the image and starts web, worker and beat from it; start commands checked on Linux in WSL) |
-| S1-14 | Infra | Root `README.md` with Windows PowerShell run steps | Mohit runs the app locally by following it | Agent, then Mohit | In progress (written; the agent followed it on a throwaway database; Mohit to run it) |
+| S1-14 | Infra | Root `README.md` with Windows PowerShell run steps | Mohit runs the app locally by following it | Agent, then Mohit | Done (2026-12-12: the agent ran every step on Mohit's machine with his PostgreSQL 18 and WSL Redis; Mohit to log in and look) |
 | S1-15 | Infra | Deploy to Railway or Render: web, worker, beat, PostgreSQL, Redis, secrets | Checkpoint works on the deployed URL | Mohit (account), agent (steps) | Blocked (needs Mohit's hosting account; steps in `infra/deploy.md`) |
 | S1-16 | Research | Book 3 owner interviews (design-v3 §13) | 3 dates booked | Mohit | To do |
 | S1-17 | Decision | D3: first model provider and API key | Key in `.env` before sprint 3 | Mohit | To do |
@@ -105,9 +105,16 @@ Work top to bottom. Mark Status as To do, In progress, Done or Blocked, in the s
   workers) served the API and the app; a Celery worker (prefork, 2 processes) received a
   tick; beat started.
 - `infra/init-db.sql` ran twice on PostgreSQL 18; the second run changed nothing.
+- On Mohit's machine (2026-12-12), following the root `README.md`: `infra/init-db.sql` on
+  his PostgreSQL 18, Redis in WSL, `.env` with random secrets. The 90 tests pass against
+  `businessos_test`; `db upgrade`, `create-user` and `seed-sample` work; Flask, Vite, the
+  worker (`-P solo`) and beat run together; health shows database and Redis ok; the
+  checkpoint passes in the browser; the worker runs beat's tick.
+- CI passed on GitHub for `a725efc`: backend, frontend, and the image job (builds the
+  image, then starts web, worker and beat from it).
 
-**Not checked here:** `docker compose` and `docker build` (no Docker on this machine; CI
-builds the image and starts web, worker and beat from it), the deploy (needs an account).
+**Not checked here:** `docker compose` (no Docker on this machine) and the deploy (needs
+an account).
 
 **Found and fixed:** the Celery queue binding problem (see Known pitfalls), found in the
 worker's start-up banner; it would have delivered jobs twice.
@@ -124,13 +131,13 @@ worker's start-up banner; it would have delivered jobs twice.
 
 ## For Mohit
 
-1. Run `infra/init-db.sql` on your PostgreSQL 18 (root `README.md`, step 1). It needs the
-   `postgres` password, which the agent never asked for.
-2. Keep an Ubuntu window open while working, so Redis stays reachable.
-3. Copy `.env.example` to `.env` and follow the root `README.md`; then mark S1-14 Done.
-4. Create the Railway (or Render) project and follow `infra/deploy.md` (S1-15).
-5. Book 3 owner interviews (S1-16) and choose the model provider and key before sprint 3 (S1-17).
-6. Review branch `sprint-01`; confirm or change D11 to D14; merge it into `main`.
+Done on 2026-12-12: the database script, `.env` and the README steps on your machine (S1-14).
+
+1. Log in at http://localhost:5173 and look around. To make your own login, run
+   `flask --app wsgi create-user <your email>` (root `README.md`, step 4).
+2. Create the Railway (or Render) project and follow `infra/deploy.md` (S1-15).
+3. Book 3 owner interviews (S1-16) and choose the model provider and key before sprint 3 (S1-17).
+4. Review branch `sprint-01`; confirm or change D11 to D14; merge it into `main`.
 
 ## Out of scope for this sprint
 
