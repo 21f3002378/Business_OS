@@ -9,8 +9,12 @@ changed (edit the plan in the same commit as the code).
 - Design v3 with the Flask stack: **approved by Mohit on 2026-12-11.**
 - The two design weeks of the roadmap are complete with that approval. Development runs
   as 10 one-week sprints (`roadmap.md`). Owner interviews run alongside sprints 1 and 2.
-- **[Sprint 1: Foundation](sprints/sprint-01.md)** is built on branch `sprint-01` and waits for
-  Mohit's review and merge (decision D13). The board lists what Mohit still has to do.
+- **[Sprint 1: Foundation](sprints/sprint-01.md)** is done and merged into `main`. Its report, and the
+  design-stage report for weeks 1 and 2, are in [reports/](reports/). Sprint 2 (Data) starts when Mohit says so.
+- **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
+  [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),
+  and read the sprint's brief in [research/sprint-briefs/](research/sprint-briefs/) on each planning day.
+- The deploy moved to sprint 8 (decision D15); until then checkpoints run on Mohit's machine.
 - How to run the code: the repository's root `README.md`. Deploy steps: `infra/deploy.md`.
 
 ## Read in this order
@@ -22,6 +26,8 @@ changed (edit the plan in the same commit as the code).
 | [roadmap.md](roadmap.md) | Sprints 1 to 10, their goals, checkpoints and cut rules. |
 | [conventions.md](conventions.md) | Rules every change must follow (layering, company isolation, money, events, tests). |
 | [sprints/](sprints/) | One board per sprint: tasks, acceptance checks, status. |
+| [reports/](reports/) | Stage and sprint reports: what was done, what is next. |
+| [research/](research/) | Owner research: reports, notes, interview cards, one brief per sprint. Input, not requirements (D16). |
 
 The live design document (with diagrams and wireframes) is
 <https://claude.ai/artifact/QcptgYxbghNFaxC2Xs8QZc>. `design-v3.md` is its text export;
