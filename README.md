@@ -115,13 +115,35 @@ npm run dev
 Open http://localhost:5173 and log in with the user from step 4. The dev server forwards
 `/api` to Flask on port 5000, so both steps must be running.
 
-**Sprint 1 checkpoint:** log in, open **Company**, and the sample company's org chart
-appears. Without `seed-sample`, the app first asks you to set up a company: tick
-"Sample company with made-up data".
+**Company** shows the sample company's org chart. Without `seed-sample`, the app first asks
+you to set up a company: tick "Sample company with made-up data".
 
-### 6. Worker and beat (optional for now)
+### 6. A sample business with history
 
-Background jobs start mattering in sprint 2. To see them run, open two more windows in
+`seed-sample` creates an empty company. `load-scenario` creates one that has been running
+for half a year: a made-up candle studio with customers, suppliers, stock, orders and
+payments. It takes about a minute. In a window in `backend` with the virtual environment
+active (step 4), the same in PowerShell and cmd:
+
+```powershell
+flask --app wsgi load-scenario you@example.com
+```
+
+It ends with "Stock and cash reconcile." and prints the company's id. In the app, reload the
+page, choose "Kumudini Candle Studio (sample)" at the top, and open **Overview**, **Money**
+and **Stock**: they show the same totals. To check the records again at any time:
+
+```powershell
+flask --app wsgi reconcile COMPANY_ID
+```
+
+- Every run creates another sample company. Your other companies are not touched.
+- `--days 30` is quicker, `--seed 2` gives a different history, and `--until 2026-11-30`
+  ends it on an earlier day. The same three values always give the same history.
+
+### 7. Worker and beat (optional for now)
+
+Background jobs start mattering in sprint 3. To see them run, open two more windows in
 `backend` and activate the virtual environment in each (`.\.venv\Scripts\Activate.ps1`
 in PowerShell, `.venv\Scripts\activate.bat` in cmd). The commands are the same in both:
 
@@ -157,7 +179,9 @@ npm run build
 
 All must pass; CI runs the same checks on every push, then builds the production image
 and starts it. `pytest` uses `TEST_DATABASE_URL` and rebuilds that database's tables on
-every run, so never point it at a database with real data.
+every run, so never point it at a database with real data. It takes about 4 minutes,
+because two tests simulate long histories; `pytest -m "not slow"` skips those two while
+you work and takes 1 to 2 minutes.
 
 ## Troubleshooting
 
@@ -167,6 +191,10 @@ every run, so never point it at a database with real data.
 | `password authentication failed for user "businessos"` | Step 1 has not run on this PostgreSQL |
 | Health shows `"redis": "down"` | Open the Ubuntu window (step 2) |
 | The app shows "BusinessOS cannot be reached" | Start Flask (step 4) |
+| The app shows no **Stock** page | That company's type of business has no stock. Choose another company at the top |
+| `No user with email ...` from `load-scenario` | Use the email you gave to `create-user` (step 4) |
+| Errors about a missing table or column after pulling new code | Run `flask --app wsgi db upgrade` in `backend` |
+| VS Code still warns about `baseUrl` in `jsconfig.json` | Ctrl+Shift+P, then "Developer: Reload Window" |
 | `npm run dev` says "Found another Vite dev process" | A frontend dev server is already running (its PID is in the message): use it at http://localhost:5173, or stop it first |
 | `npm install` prints `EBADENGINE` warnings | Harmless; they come from a test-only package. Updating Node to 22.22 or newer removes them |
 | `npm audit` reports moderate vulnerabilities | They are in test-only packages (`@vue/test-utils` → `js-beautify`), not in the app. Don't run `npm audit fix --force`: it downgrades the test library |

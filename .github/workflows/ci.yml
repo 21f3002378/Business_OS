@@ -154,6 +154,13 @@ jobs:
           done
           docker logs worker 2>&1 | grep "undispatched events"
           docker logs beat 2>&1 | grep "beat: Starting"
+      - name: The sample business loads and reconciles
+        run: |
+          docker exec web flask --app wsgi create-user ci@example.com --password "$(openssl rand -hex 12)"
+          docker exec web flask --app wsgi load-scenario ci@example.com | tee load.txt
+          grep --quiet "Stock and cash reconcile." load.txt
+          company=$(grep --only-matching --extended-regexp "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}" load.txt | head -1)
+          docker exec web flask --app wsgi reconcile "$company"
       - name: Logs
         if: always()
         run: |
