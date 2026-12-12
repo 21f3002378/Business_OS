@@ -24,6 +24,15 @@ class ErrorOut(BaseModel):
     error: ErrorDetailOut
 
 
+class PageIn(BaseModel):
+    """Query of every list: pass ``next_cursor`` back as ``cursor`` for the next page."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    cursor: str | None = Field(default=None, max_length=500)
+    limit: int = Field(default=50, ge=1, le=200)
+
+
 class HealthOut(BaseModel):
     status: Literal["ok", "degraded"]
     database: Literal["ok", "down"]

@@ -19,6 +19,7 @@ from datetime import date
 from typing import Any
 
 from sqlalchemy import Select, func, select
+from sqlalchemy.orm import aliased
 
 from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
@@ -495,6 +496,30 @@ def find_promise(company_id: uuid.UUID, kind: str, source: Source) -> LedgerEntr
             LedgerEntry.source_id == source.id,
         )
     )
+
+
+def open_by_source(
+    company_id: uuid.UUID, kind: str, source_type: str, source_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, int]:
+    """What is still to be paid on many records at once, for lists."""
+    payment = aliased(LedgerEntry)
+    paid = (
+        select(payment.settles_id, func.sum(payment.amount_minor).label("minor"))
+        .where(payment.company_id == company_id, payment.settles_id.is_not(None))
+        .group_by(payment.settles_id)
+        .subquery()
+    )
+    still_open = LedgerEntry.amount_minor - func.coalesce(paid.c.minor, 0)
+    query = (
+        _posted(select(LedgerEntry.source_id, still_open), company_id)
+        .outerjoin(paid, paid.c.settles_id == LedgerEntry.id)
+        .where(
+            LedgerEntry.kind == kind,
+            LedgerEntry.source_type == source_type,
+            LedgerEntry.source_id.in_(source_ids),
+        )
+    )
+    return {source_id: int(minor) for source_id, minor in db.session.execute(query)}
 
 
 def customer_balances(company_id: uuid.UUID, *, limit: int = 50) -> list[ContactBalance]:
