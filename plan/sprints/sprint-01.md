@@ -138,7 +138,7 @@ Done on 2026-12-12: the database script, `.env` and the README steps on your mac
 1. Log in at http://localhost:5173 and look around. To make your own login, run
    `flask --app wsgi create-user <your email>` (root `README.md`, step 4).
 2. Choose the model provider and put its key in `.env` before sprint 3 (S1-17, decision D3).
-3. Confirm or change D11 to D16, including whether the deploy goes in sprint 8 or 10 (D15).
+3. Install Docker before sprint 8 (D17). D11 to D16 were confirmed on 2026-12-13, with the deploy in sprint 8.
 
 ## Out of scope for this sprint
 

@@ -3,7 +3,7 @@
 Sprint N = roadmap week N+2 in design-v3 §14. Each sprint ends with a checkpoint that
 must work on the deployed app. Simplified items start only after the sprint 6 checkpoint.
 Decision D15 moves the deploy to the start of sprint 8, so checkpoints of sprints 1 to 7 run on
-Mohit's machine. Each sprint's research brief is in `research/sprint-briefs/`.
+Mohit's machine. Sprint 8 also checks Docker locally, once Mohit has installed it (D17). Each sprint's research brief is in `research/sprint-briefs/`.
 
 | Sprint | Design week | Focus | Checkpoint | Tier |
 | --- | --- | --- | --- | --- |

@@ -101,5 +101,5 @@ The agent writes the full board on sprint 2's first day. The expected tasks, inf
    sprint 3. Either choose the provider early in sprint 2, or write the candle scenario spec as a reviewed
    fixture for now and generate it with the model from sprint 3.
 
-**Mohit's part in sprint 2:** say "start sprint 2"; choose the model provider (S1-17); confirm D11 to D16; review
-and merge `sprint-02`.
+**Mohit's part in sprint 2:** say "start sprint 2"; choose the model provider (S1-17); review and merge
+`sprint-02`. D11 to D16 are confirmed (D17).

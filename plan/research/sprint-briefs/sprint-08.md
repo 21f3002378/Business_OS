@@ -1,7 +1,7 @@
 # Sprint 8 research brief: Polish, voice, trust levels, usability test
 
 **Sprint focus (roadmap):** process lens; voice; performance; trust levels; usability test with 3 owners.
-**Checkpoint:** the full demo works once. Under decision D15 (proposed), this sprint also deploys the app.
+**Checkpoint:** the full demo works once. Under decision D15, this sprint also deploys the app.
 
 ## Voice and language: Hindi matters more than expected
 
@@ -45,10 +45,11 @@ like O3's.
 Only one owner in the whole research gave rupee limits (O3: about ₹5,000 for ads, about ₹10,000 a month for a
 helper), and she then doubted them because together they exceed her monthly income. Every other threshold in the rules is still unvalidated.
 
-## Deploy (D15, proposed)
+## Deploy (D15, confirmed)
 
 The deploy that sprint 1 could not do (no hosting account) moves here, so the usability test and the demo run on a
-real URL. Until then, checkpoints run on Mohit's machine. `infra/deploy.md` has the steps.
+real URL. Until then, checkpoints run on Mohit's machine. `infra/deploy.md` has the steps. Mohit
+installs Docker before this sprint (D17): first run `docker compose up` and the production image locally, then deploy.
 
 ## Not in this sprint
 
