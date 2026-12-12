@@ -138,7 +138,7 @@
     {"kind": "supplier_paused", "days_before_end": 55, "supplier": "wax_trader", "for_days": 12},
     {"kind": "payout_held", "days_before_end": 32, "marketplace": "haat_online", "percent": 75, "for_days": 45},
     {"kind": "half_payment", "days_before_end": 20, "customer": "joseph", "product": "painted_candle", "pieces": 12, "again_after_days": 18},
-    {"kind": "missed_restock", "days_before_end": 20, "material": "soy_wax"},
+    {"kind": "missed_restock", "days_before_end": 18, "material": "soy_wax"},
     {"kind": "advance_order", "days_before_end": 6, "customer": "meera", "product": "painted_candle", "pieces": 30, "advance_percent": 100, "deliver_after_days": 20}
   ],
   "expectations": {

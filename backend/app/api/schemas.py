@@ -85,6 +85,7 @@ class CompanyOut(BaseModel):
     template_key: str
     template_version: int
     is_sample: bool
+    packs: list[str]
     timezone: str
     currency: str
     role: Literal["owner", "staff"] = Field(description="The current user's role here")

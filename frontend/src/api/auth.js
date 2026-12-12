@@ -10,6 +10,7 @@ import { api } from './client.js'
  * @property {string} company_name
  * @property {'owner' | 'staff'} role
  * @property {boolean} is_sample
+ * @property {string[]} packs features this company uses, for example "inventory"
  */
 
 /** @typedef {{ user: User, memberships: Membership[] }} Me */

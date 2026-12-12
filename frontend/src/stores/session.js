@@ -50,6 +50,14 @@ export const useSessionStore = defineStore('session', () => {
   )
   const currentCompanyId = computed(() => currentMembership.value?.company_id ?? null)
 
+  /**
+   * Whether the company on screen uses a feature, for example "inventory".
+   * @param {string} pack
+   */
+  function hasPack(pack) {
+    return currentMembership.value?.packs.includes(pack) ?? false
+  }
+
   /** @param {import('@/api/auth.js').Me | null} me */
   function apply(me) {
     user.value = me?.user ?? null
@@ -127,6 +135,7 @@ export const useSessionStore = defineStore('session', () => {
         company_name: company.name,
         role: company.role,
         is_sample: company.is_sample,
+        packs: company.packs,
       },
     ]
     selectCompany(company.id)
@@ -140,6 +149,7 @@ export const useSessionStore = defineStore('session', () => {
     isLoggedIn,
     currentMembership,
     currentCompanyId,
+    hasPack,
     load,
     ensureLoaded,
     login,

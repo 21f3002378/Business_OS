@@ -7,6 +7,7 @@ from spectree import Response
 from app.api.schemas import CompanyOut, CreateCompanyIn, ErrorOut
 from app.api.spec import spec
 from app.core.history import Actor
+from app.core.packs import enabled_packs
 from app.core.scope import company_access
 from app.models.company import Company
 from app.services import companies as companies_service
@@ -21,6 +22,7 @@ def company_out(company: Company, role: str) -> CompanyOut:
         template_key=company.template_key,
         template_version=company.template_version,
         is_sample=company.is_sample,
+        packs=enabled_packs(company.id),
         timezone=company.timezone,
         currency=company.currency,
         role=role,

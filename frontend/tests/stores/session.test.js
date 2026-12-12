@@ -182,6 +182,7 @@ describe('session store', () => {
       name: 'New Co',
       role: 'owner',
       is_sample: true,
+      packs: ['inventory'],
       template_key: 'product_maker',
       template_version: 1,
       timezone: 'Asia/Kolkata',
@@ -194,6 +195,7 @@ describe('session store', () => {
       company_name: 'New Co',
       role: 'owner',
       is_sample: true,
+      packs: ['inventory'],
     })
   })
 })
