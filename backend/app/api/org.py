@@ -1,0 +1,27 @@
+"""The org chart of one company."""
+
+from flask import Blueprint, g
+from flask_security import auth_required
+from spectree import Response
+
+from app.api.schemas import ErrorOut, OrgDepartmentOut, OrgEdgeOut, OrgGraphOut, OrgMemberOut
+from app.api.spec import spec
+from app.core.scope import company_access
+from app.services.org import get_org_graph
+
+bp = Blueprint("org", __name__)
+
+
+@bp.get("/companies/<uuid:company_id>/org/graph")
+@auth_required()
+@company_access(role="staff")
+@spec.validate(resp=Response(HTTP_200=OrgGraphOut, HTTP_404=ErrorOut), tags=["Organization"])
+def org_graph(company_id):
+    """Departments, members (AI and human) and reporting lines."""
+    graph = get_org_graph(g.company_id)
+    return OrgGraphOut(
+        company_id=graph.company_id,
+        departments=[OrgDepartmentOut.model_validate(d) for d in graph.departments],
+        members=[OrgMemberOut.model_validate(m) for m in graph.members],
+        edges=[OrgEdgeOut(**edge) for edge in graph.edges],
+    )

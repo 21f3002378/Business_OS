@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "businessos"
+version = "0.1.0"
+description = "BusinessOS backend: Flask API, services, Celery workers"
+requires-python = ">=3.12"
+dependencies = [
+    "flask>=3.1,<4",
+    "flask-sqlalchemy>=3.1,<4",
+    "sqlalchemy>=2.0,<3",
+    "flask-migrate>=4.1,<5",
+    # Flask-Security-Too is published as "flask-security" again from 5.x
+    "flask-security[fsqla,common]>=5.9,<6",
+    "flask-wtf>=1.2,<2",
+    "psycopg[binary]>=3.2,<4",
+    "pydantic>=2.11,<3",
+    "spectree>=3.0,<4",
+    "celery[redis]>=5.5,<6",
+    "redis>=5",
+    "python-dotenv>=1.0",
+    # Time zone data for zoneinfo on Windows
+    "tzdata",
+    # Gunicorn does not run on Windows; use `flask run` there
+    "gunicorn>=23; sys_platform != 'win32'",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.15",
+    "fakeredis>=2.30",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "conftest"]

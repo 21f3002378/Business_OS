@@ -1,0 +1,21 @@
+# Keep the build context small and free of local secrets.
+.git
+.github
+.vscode
+.idea
+.env
+.env.*
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.ruff_cache
+**/celerybeat-schedule*
+backend/.venv
+backend/tests
+backend/*.egg-info
+frontend/dist
+frontend/coverage
+frontend/tests
+plan
+infra

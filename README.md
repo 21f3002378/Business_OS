@@ -1,1 +1,143 @@
-# Business_OS
+# BusinessOS
+
+An operating system for small businesses: the owner runs the company with a team of AI
+employees (a CEO and department managers) alongside the people they already have. The
+approved design, roadmap and sprint boards are in [`plan/`](plan/README.md).
+
+| Folder | What it holds |
+| --- | --- |
+| [`backend/`](backend/) | Flask API, database models and migrations, Celery worker, company templates |
+| [`frontend/`](frontend/) | Vue 3 app (Vite, Pinia, Vue Router, PrimeVue) |
+| [`infra/`](infra/) | Local database setup and [deploy steps](infra/deploy.md) |
+| [`plan/`](plan/README.md) | Design, decisions, roadmap and the current sprint board |
+
+## Run it locally on Windows
+
+You need Python 3.13 (3.12 also works), Node 22, Git, PostgreSQL (16 or newer, installed
+as a Windows service) and Redis inside WSL Ubuntu. Commands are for PowerShell, run from
+the repository folder.
+
+### 1. Database (once)
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U postgres -f infra\init-db.sql
+```
+
+Type the `postgres` password when asked. This creates the role `businessos` (password
+`businessos`, for local development only) and the databases `businessos` and
+`businessos_test`. Running it again changes nothing. You don't need to create a database
+yourself. The file uses `psql` commands, so run it with `psql` as above, not in pgAdmin's
+Query Tool.
+
+### 2. Redis
+
+Redis runs in WSL Ubuntu, and WSL stops when no Ubuntu window is open. Open one and leave
+it open while you work:
+
+```powershell
+wsl -d Ubuntu
+```
+
+Check from PowerShell: `wsl -d Ubuntu -- redis-cli ping` answers `PONG`. If Redis is
+missing, install it in Ubuntu with `sudo apt install redis-server`.
+
+### 3. Settings
+
+```powershell
+Copy-Item .env.example .env
+```
+
+The values match steps 1 and 2. `.env` stays on your machine; Git ignores it.
+
+### 4. Backend (first PowerShell window)
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+flask --app wsgi db upgrade
+flask --app wsgi create-user you@example.com
+flask --app wsgi seed-sample you@example.com
+flask --app wsgi run --debug
+```
+
+- `create-user` asks for a password. `seed-sample` is optional: it adds the sample company
+  "Sitara Candles (sample)" with made-up data; you can also create one in the app.
+- If PowerShell refuses to run `Activate.ps1`, run
+  `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or call the tools directly,
+  for example `.\.venv\Scripts\flask.exe`.
+- Check: http://127.0.0.1:5000/api/v1/health shows `"status": "ok"`. The API reference is
+  at http://127.0.0.1:5000/apidoc/swagger/.
+- Next time, only `.\.venv\Scripts\Activate.ps1` and `flask --app wsgi run --debug` are
+  needed (plus `flask --app wsgi db upgrade` after pulling new migrations).
+
+### 5. Frontend (second window)
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 and log in with the user from step 4. The dev server forwards
+`/api` to Flask on port 5000, so both steps must be running.
+
+**Sprint 1 checkpoint:** log in, open **Company**, and the sample company's org chart
+appears. Without `seed-sample`, the app first asks you to set up a company: tick
+"Sample company with made-up data".
+
+### 6. Worker and beat (optional for now)
+
+Background jobs start mattering in sprint 2. To see them run, open two more windows in
+`backend` (activate the virtual environment in each):
+
+```powershell
+celery -A wsgi.celery_app worker -P solo -Q interactive,background -l INFO
+```
+
+```powershell
+celery -A wsgi.celery_app beat -l INFO
+```
+
+On Windows the worker needs `-P solo`. Every minute, beat sends a tick and the worker
+logs `tick: 0 undispatched events` (or another count).
+
+### With Docker instead
+
+If you have Docker Desktop, `docker compose up -d` starts PostgreSQL 16 and Redis 7 with
+both databases created, replacing steps 1 and 2. If your installed PostgreSQL already uses
+port 5432, set `POSTGRES_PORT=5433` in `.env` and use port 5433 in both database URLs.
+
+## Checks before every commit
+
+```powershell
+cd backend
+ruff check .
+ruff format --check .
+pytest
+cd ..\frontend
+npm run lint
+npm test
+npm run build
+```
+
+All must pass; CI runs the same checks on every push, then builds the production image
+and starts it. `pytest` uses `TEST_DATABASE_URL` and rebuilds that database's tables on
+every run, so never point it at a database with real data.
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| `Missing required environment variables` | `.env` is missing; do step 3 in the repository folder |
+| `password authentication failed for user "businessos"` | Step 1 has not run on this PostgreSQL |
+| Health shows `"redis": "down"` | Open the Ubuntu window (step 2) |
+| The app shows "BusinessOS cannot be reached" | Start Flask (step 4) |
+| `npm run dev` says port 5173 is in use | Another dev server is running; close it |
+
+## Production
+
+One Docker image ([`Dockerfile`](Dockerfile)) runs as three processes: web (Gunicorn
+serving the API and the built app on one domain), worker and beat, with PostgreSQL and
+Redis alongside. Steps: [`infra/deploy.md`](infra/deploy.md).

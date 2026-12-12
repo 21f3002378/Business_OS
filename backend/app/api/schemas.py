@@ -1,0 +1,114 @@
+"""Pydantic models for API requests and responses (validated by SpecTree)."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class FieldErrorOut(BaseModel):
+    field: str
+    message: str
+
+
+class ErrorDetailOut(BaseModel):
+    code: str = Field(description="Machine-readable error code, for example company_not_found")
+    message: str = Field(description="Plain-language message the app can show as is")
+    fields: list[FieldErrorOut] | None = None
+
+
+class ErrorOut(BaseModel):
+    error: ErrorDetailOut
+
+
+class HealthOut(BaseModel):
+    status: Literal["ok", "degraded"]
+    database: Literal["ok", "down"]
+    redis: Literal["ok", "down"]
+
+
+class UserOut(BaseModel):
+    id: int
+    email: str
+
+
+class MembershipOut(BaseModel):
+    company_id: uuid.UUID
+    company_name: str
+    role: Literal["owner", "staff"]
+    is_sample: bool
+
+
+class MeOut(BaseModel):
+    user: UserOut
+    memberships: list[MembershipOut]
+
+
+class TemplateOut(BaseModel):
+    key: str
+    version: int
+    name: str
+    description: str
+
+
+class TemplateListOut(BaseModel):
+    templates: list[TemplateOut]
+
+
+class CreateCompanyIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=120)
+    template_key: str = Field(min_length=1, max_length=64)
+    is_sample: bool = False
+
+
+class CompanyOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    template_key: str
+    template_version: int
+    is_sample: bool
+    timezone: str
+    currency: str
+    role: Literal["owner", "staff"] = Field(description="The current user's role here")
+    created_at: datetime
+
+
+class OrgDepartmentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    key: str | None
+    name: str
+    parent_id: uuid.UUID | None
+    sort_order: int
+
+
+class OrgMemberOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    kind: Literal["ai", "human"]
+    role_key: str | None
+    display_name: str
+    title: str
+    department_id: uuid.UUID | None
+    reports_to_id: uuid.UUID | None
+    status: str
+
+
+class OrgEdgeOut(BaseModel):
+    source: uuid.UUID = Field(description="The manager")
+    target: uuid.UUID = Field(description="The member who reports to them")
+    kind: Literal["reports_to"]
+
+
+class OrgGraphOut(BaseModel):
+    company_id: uuid.UUID
+    departments: list[OrgDepartmentOut]
+    members: list[OrgMemberOut]
+    edges: list[OrgEdgeOut]

@@ -1,0 +1,133 @@
+"""Test setup: a real PostgreSQL test database, built by the Alembic migrations.
+
+Settings come from the repository's .env locally and from the workflow in CI;
+TEST_DATABASE_URL must point at a database that tests may wipe.
+"""
+
+from __future__ import annotations
+
+import uuid
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from dotenv import load_dotenv
+from flask import Flask
+from flask.testing import FlaskClient
+from flask_migrate import upgrade
+from sqlalchemy import text
+
+REPO_DIR = Path(__file__).resolve().parents[2]
+load_dotenv(REPO_DIR / ".env")  # real environment variables win
+
+from app import create_app  # noqa: E402
+from app.core.history import Actor  # noqa: E402
+from app.extensions import db  # noqa: E402
+from app.services.companies import create_company  # noqa: E402
+from app.services.users import create_user, get_user_by_email  # noqa: E402
+
+PASSWORD = "correct-horse-battery"
+OWNER_EMAIL = "owner@example.com"
+
+
+@pytest.fixture(scope="session")
+def app() -> Iterator[Flask]:
+    # Never serve a locally built frontend in tests; test_web.py builds its own
+    app = create_app("testing", overrides={"FRONTEND_DIST_DIR": str(REPO_DIR / "no-such-dist")})
+    with app.app_context():
+        # Start from an empty schema and build it with the migrations, as production does
+        db.session.execute(text("DROP SCHEMA public CASCADE"))
+        db.session.execute(text("CREATE SCHEMA public"))
+        db.session.commit()
+        upgrade()
+        db.session.remove()
+    yield app
+
+
+def truncate_all_tables() -> None:
+    tables = ", ".join(f'"{table.name}"' for table in db.metadata.sorted_tables)
+    db.session.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
+    db.session.commit()
+
+
+@pytest.fixture
+def clean_db(app: Flask) -> Iterator[None]:
+    """Empty every table after the test."""
+    yield
+    with app.app_context():
+        db.session.remove()
+        truncate_all_tables()
+        db.session.remove()
+
+
+@pytest.fixture
+def ctx(app: Flask, clean_db: None) -> Iterator[None]:
+    """An app context for calling services directly."""
+    with app.app_context():
+        yield
+        db.session.remove()
+
+
+@pytest.fixture
+def client(app: Flask, clean_db: None) -> FlaskClient:
+    return app.test_client()
+
+
+def make_user(app: Flask, email: str = OWNER_EMAIL, password: str = PASSWORD) -> int:
+    with app.app_context():
+        user_id = create_user(email, password).id
+        db.session.remove()
+    return user_id
+
+
+def make_company(
+    app: Flask,
+    owner_id: int,
+    *,
+    name: str = "Test Candles",
+    template_key: str = "product_maker",
+    is_sample: bool = True,
+) -> uuid.UUID:
+    with app.app_context():
+        company_id = create_company(
+            owner_id=owner_id,
+            name=name,
+            template_key=template_key,
+            is_sample=is_sample,
+            actor=Actor.system(),
+        ).id
+        db.session.remove()
+    return company_id
+
+
+def login(client: FlaskClient, email: str = OWNER_EMAIL, password: str = PASSWORD):
+    response = client.post("/api/v1/auth/login", json={"email": email, "password": password})
+    assert response.status_code == 200, response.get_json()
+    return response
+
+
+def csrf_headers(client: FlaskClient) -> dict[str, str]:
+    """What the Vue API client sends on every write: the XSRF-TOKEN cookie as a header."""
+    cookie = client.get_cookie("XSRF-TOKEN")
+    assert cookie is not None, "login should set the XSRF-TOKEN cookie"
+    return {"X-XSRF-Token": cookie.value}
+
+
+def token_headers(app: Flask, email: str = OWNER_EMAIL) -> dict[str, str]:
+    """What scripts send instead of a session cookie."""
+    with app.app_context():
+        token = get_user_by_email(email).get_auth_token()
+        db.session.remove()
+    return {"Authentication-Token": token}
+
+
+@pytest.fixture
+def owner_id(app: Flask, clean_db: None) -> int:
+    return make_user(app)
+
+
+@pytest.fixture
+def owner_client(client: FlaskClient, owner_id: int) -> FlaskClient:
+    """A browser session logged in as the owner."""
+    login(client)
+    return client

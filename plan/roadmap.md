@@ -1,0 +1,37 @@
+# Roadmap: 10 development sprints
+
+Sprint N = roadmap week N+2 in design-v3 §14. Each sprint ends with a checkpoint that
+must work on the deployed app. Simplified items start only after the sprint 6 checkpoint.
+
+| Sprint | Design week | Focus | Checkpoint | Tier |
+| --- | --- | --- | --- | --- |
+| 1 | 3 | Foundation: repo, CI, deploy; login; company workspaces; org, tasks, events, audit tables; Vue shell with three empty views | Log in; a sample company's org appears | Essential |
+| 2 | 4 | Data: contacts, ledger, inventory pack; Scenario Kit stages 1 to 3 with the candle scenario | Simulated sales; stock and cash reconcile | Essential |
+| 3 | 5 | Engine: tick, dispatcher, Celery queues, workers, atomic claim, retries, reconciler; model gateway (1 adapter); runtime and tools; Inventory Manager | Inventory Manager's report is correct; a job delivered twice runs once | Essential |
+| 4 | 6 | Coordination and control: delegation and resume; approvals and policies; Procurement and Finance; Restock playbook; CEO consolidation | **Hero flow works through the API** | Essential |
+| 5 | 7 | Hiring and supervision: Employee Factory with probation; Business Overview; Employee Profile | Hire by sentence; approve from home screen | Essential |
+| 6 | 8 | Company: onboarding and Company Builder; Company View with live status over SSE and delegation | **Essential MVP complete** | Essential |
+| 7 | 9 | Generality: service-firm (marketing agency) process; demo clock; human task view; benchmark at 20 cases | A second, different business runs a process | Simplified 1 to 3 |
+| 8 | 10 | Polish: process lens; voice; performance; trust levels; usability test with 3 owners | Full demo works once | Simplified 4 to 7 |
+| 9 | 11 | Buffer and hardening: usability fixes; 30+ scenario tests; prompt-injection tests; cost caps | Full demo passes 5 runs in a row | Buffer |
+| 10 | 12 | Competition: feature freeze day 2; reset script; backup video; pitch; rehearsals | **Competition-ready** | Prep |
+
+## Cut rules (design-v3 §14)
+
+- **Cut first, in this order:** second model adapter; CEO suggesting missing roles;
+  documents module; trust levels; performance section; voice; process lens; human task
+  view; demo clock; service-firm process (keep its generated company).
+- **Never cut:** the five capabilities end to end, approvals and audit, Company View with
+  live status and delegation, the Employee Factory, the generated company for a
+  non-product business.
+- **Triggers:** end of sprint 4 without the hero flow through the API, drop Simplified
+  items 7 to 10. End of sprint 6 without Essential complete, sprint 7 continues Essential.
+
+## How each sprint runs (scrum)
+
+1. **Planning (day 1):** Claude writes `sprints/sprint-NN.md` from this roadmap: tasks
+   split into backend, frontend, tests and infra, each with an acceptance check.
+2. **Build (days 1 to 5):** Claude implements tasks with tests; every task ends green
+   (ruff, pytest, ESLint, Vitest, build).
+3. **Review (day 6):** demo against the checkpoint; Mohit reviews; board updated.
+4. **Retro (day 7):** what slowed us; estimate check against design-v3 §2; cut rules applied.
