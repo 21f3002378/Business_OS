@@ -10,7 +10,8 @@ changed (edit the plan in the same commit as the code).
 - The two design weeks of the roadmap are complete with that approval. Development runs
   as 10 one-week sprints (`roadmap.md`). Owner interviews run alongside sprints 1 and 2.
 - **[Sprint 1: Foundation](sprints/sprint-01.md)** is done and merged into `main`. Its report, and the
-  design-stage report for weeks 1 and 2, are in [reports/](reports/). **[Sprint 2: Data](sprints/sprint-02.md)** is in progress on the branch `sprint-02`.
+  design-stage report for weeks 1 and 2, are in [reports/](reports/). **[Sprint 2: Data](sprints/sprint-02.md)** is done on the branch
+  `sprint-02` and waits for Mohit's review ([report](reports/sprint-02-report.md)). Sprint 3 needs an AI provider and key first (S1-17).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
   [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),
   and read the sprint's brief in [research/sprint-briefs/](research/sprint-briefs/) on each planning day.
