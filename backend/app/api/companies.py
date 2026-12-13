@@ -27,6 +27,7 @@ def company_out(company: Company, role: str) -> CompanyOut:
         currency=company.currency,
         role=role,
         created_at=company.created_at,
+        archived_at=company.archived_at,
     )
 
 
@@ -57,3 +58,32 @@ def create_company():
 def get_company(company_id):
     company = companies_service.get_company(g.company_id)
     return company_out(company, role=g.company_role)
+
+
+def _set_archived(archived: bool) -> CompanyOut:
+    company = companies_service.set_archived(
+        g.company_id, archived, actor=Actor.for_user(current_user)
+    )
+    return company_out(company, role=g.company_role)
+
+
+@bp.post("/companies/<uuid:company_id>/archive")
+@auth_required()
+@company_access(role="owner", when_archived=True)
+@spec.validate(
+    resp=Response(HTTP_200=CompanyOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut), tags=["Companies"]
+)
+def archive_company(company_id):
+    """Hide a company and stop its employees. Nothing is deleted."""
+    return _set_archived(True)
+
+
+@bp.post("/companies/<uuid:company_id>/restore")
+@auth_required()
+@company_access(role="owner", when_archived=True)
+@spec.validate(
+    resp=Response(HTTP_200=CompanyOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut), tags=["Companies"]
+)
+def restore_company(company_id):
+    """Bring an archived company back. Its schedules go on from now."""
+    return _set_archived(False)

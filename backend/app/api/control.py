@@ -5,11 +5,14 @@ from flask_security import auth_required, current_user
 from spectree import Response
 
 from app.api.schemas import (
+    ActionOut,
     ApprovalListIn,
     ApprovalListOut,
     ApprovalOut,
     DecideIn,
+    DecisionListOut,
     ErrorOut,
+    PageIn,
     PolicyIn,
     PolicyListOut,
     PolicyOut,
@@ -18,6 +21,7 @@ from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
 from app.services import approvals, policies
+from app.services.companies import get_company
 
 bp = Blueprint("control", __name__)
 BASE = "/companies/<uuid:company_id>"
@@ -37,6 +41,24 @@ def list_approvals(company_id):
     query: ApprovalListIn = request.context.query
     found = approvals.list_approvals(g.company_id, status=query.status)
     return ApprovalListOut(approvals=[ApprovalOut.model_validate(each) for each in found])
+
+
+@bp.get(f"{BASE}/decisions")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    query=PageIn,
+    resp=Response(HTTP_200=DecisionListOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut),
+    tags=TAGS,
+)
+def list_decisions(company_id):
+    """Requests that were answered, or closed in another way, the latest answer first."""
+    query: PageIn = request.context.query
+    page = approvals.past_decisions(g.company_id, cursor=query.cursor, limit=query.limit)
+    return DecisionListOut(
+        decisions=[ApprovalOut.model_validate(each) for each in page.items],
+        next_cursor=page.next_cursor,
+    )
 
 
 @bp.post(f"{BASE}/approvals/<uuid:approval_id>/decide")
@@ -76,9 +98,16 @@ def decide(company_id, approval_id):
     resp=Response(HTTP_200=PolicyListOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut), tags=TAGS
 )
 def list_policies(company_id):
-    """The owner's rules. An action without one is always asked for."""
+    """The owner's rules, and the actions they can be made for. Without a rule the owner is
+    always asked."""
     found = policies.list_rules(g.company_id)
-    return PolicyListOut(policies=[PolicyOut.model_validate(each) for each in found])
+    return PolicyListOut(
+        policies=[PolicyOut.model_validate(each) for each in found],
+        actions=[
+            ActionOut.model_validate(action) for action in policies.actions_with_rules(g.company_id)
+        ],
+        currency=get_company(g.company_id).currency,
+    )
 
 
 @bp.put(f"{BASE}/policies")

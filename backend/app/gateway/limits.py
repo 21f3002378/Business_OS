@@ -20,7 +20,7 @@ from sqlalchemy import func, select, text, update
 from app.core.task_kinds import NeedsHelp, TaskContext, WaitUntil
 from app.core.transaction import transaction
 from app.extensions import db
-from app.gateway.routes import Route
+from app.gateway.routes import LOCAL_PREFIX, Route
 from app.gateway.types import QuotaUsedUp, Usage
 from app.models.company import Company
 from app.models.work import Run, RunStep
@@ -56,8 +56,9 @@ def book_call(
     with transaction():
         db.session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": _LOCK})
         _check_task(context)
-        _check_employee(context, cost, now)
-        _check_app(cost, now)
+        if not route.provider.local:
+            _check_employee(context, cost, now)
+            _check_app(cost, now)
         step = RunStep(
             id=uuid.uuid4(),
             company_id=context.company_id,
@@ -149,7 +150,12 @@ def _check_app(cost: int, now: datetime) -> None:
         func.coalesce(func.sum(RunStep.cost_micros), 0),
     ]
     calls, day_cost, month_cost = db.session.execute(
-        select(*used).where(RunStep.kind == "model", RunStep.created_at >= month)
+        select(*used).where(
+            RunStep.kind == "model",
+            RunStep.created_at >= month,
+            # A model on our own computer is free and has no limit
+            func.coalesce(RunStep.provider, "").not_like(f"{LOCAL_PREFIX}%"),
+        )
     ).one()
     # A monthly limit is looked at again every day, in case it was raised
     tomorrow = _next_day(now, "UTC")

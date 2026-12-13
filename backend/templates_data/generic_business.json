@@ -1,6 +1,6 @@
 {
   "key": "generic_business",
-  "version": 1,
+  "version": 2,
   "name": "Any business",
   "description": "A starting point for any business: leadership, operations, sales and finance, using only the universal modules.",
   "keywords": [],
@@ -16,13 +16,19 @@
     {"key": "finance", "name": "Finance"}
   ],
   "members": [
-    {"key": "ceo", "kind": "ai", "display_name": "Aditi", "title": "CEO", "department": "leadership"},
+    {"key": "ceo", "kind": "ai", "display_name": "Aditi", "title": "CEO", "department": "leadership", "role": "general_manager"},
     {"key": "operations_manager", "kind": "ai", "display_name": "Dev", "title": "Operations Manager", "department": "operations", "reports_to": "ceo"},
     {"key": "sales_assistant", "kind": "ai", "display_name": "Kabir", "title": "Sales Assistant", "department": "sales", "reports_to": "ceo"},
     {"key": "finance_manager", "kind": "ai", "display_name": "Rohan", "title": "Finance Manager", "department": "finance", "reports_to": "ceo"}
   ],
   "vocabulary": {
     "contact": "client"
+  },
+  "fields": {
+    "contact": [
+      {"key": "pay_within_days", "label": "Agreed days to pay", "type": "integer"},
+      {"key": "last_reminded_on", "label": "Last reminded to pay", "type": "date"}
+    ]
   },
   "overview": {
     "key_numbers": ["cash_on_hand", "open_tasks", "unpaid_invoices"]

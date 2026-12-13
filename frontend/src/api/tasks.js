@@ -58,6 +58,8 @@ import { api, withQuery } from './client.js'
  *   runs: Run[],
  *   approval: import('./approvals.js').Approval | null,
  *   parts: Task[],
+ *   owner_mark: 'right' | 'wrong' | null,
+ *   owner_note: string | null,
  * }} TaskDetail approval: the latest request to the owner; parts: what colleagues do for it
  */
 
@@ -112,4 +114,19 @@ export function retryTask(companyId, taskId) {
  */
 export function dismissTask(companyId, taskId) {
   return api.post(`${base(companyId)}/${encodeURIComponent(taskId)}/dismiss`)
+}
+
+/**
+ * Say whether finished work was good. The last word counts.
+ * @param {string} companyId
+ * @param {string} taskId
+ * @param {'right' | 'wrong'} mark
+ * @param {string} [note] needed for "wrong"
+ * @returns {Promise<Task>}
+ */
+export function markTask(companyId, taskId, mark, note) {
+  return api.post(`${base(companyId)}/${encodeURIComponent(taskId)}/mark`, {
+    mark,
+    note: note || null,
+  })
 }

@@ -28,3 +28,6 @@ class EmployeeSpec(CompanyScoped, db.Model):
     status: Mapped[str] = mapped_column(check_enum("employee_spec_status", *SPEC_STATUSES))
     # Where it came from, for example "role:inventory_manager:1"
     created_by: Mapped[str] = mapped_column(String(100), nullable=False)
+    # What the practice run before hiring found, and how the probation ended (design-v3 section 9).
+    # Empty for employees that came with the company
+    probation_report: Mapped[dict[str, Any] | None] = jsonb_column(nullable=True)

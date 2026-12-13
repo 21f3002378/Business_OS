@@ -17,6 +17,7 @@ from app.core.errors import AppError, ForbiddenError, NotFoundError, ValidationF
 from app.core.history import Actor, audit, emit_event
 from app.core.jobs import send_task_after_commit
 from app.core.money import format_money
+from app.core.pagination import Page, paginate
 from app.core.scope import scoped
 from app.core.task_kinds import AskOwner, get_task_kind
 from app.core.tools import Action, Impact, get_action
@@ -284,6 +285,17 @@ def list_approvals(company_id: uuid.UUID, *, status: str | None = None) -> list[
     if status:
         query = query.where(Approval.status == status)
     return list(db.session.scalars(query.order_by(Approval.created_at.desc()).limit(50)))
+
+
+def past_decisions(
+    company_id: uuid.UUID, *, cursor: str | None = None, limit: int | None = None
+) -> Page:
+    """What became of every request that does not wait any more, the latest answer first."""
+    query = scoped(Approval, company_id).where(
+        Approval.status != "pending", Approval.decided_at.is_not(None)
+    )
+    columns = [Approval.decided_at, Approval.id]
+    return paginate(query, columns, cursor=cursor, limit=limit, newest_first=True)
 
 
 def latest_for(task: Task) -> Approval | None:

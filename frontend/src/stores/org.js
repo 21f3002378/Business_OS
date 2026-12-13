@@ -22,7 +22,9 @@ export const useOrgStore = defineStore('org', () => {
   )
 
   /** @param {string | null | undefined} id */
-  const nameOf = (id) => membersById.value.get(id)?.display_name ?? 'An employee'
+  const nameOf = (id) =>
+    (membersById.value.get(id) ?? graph.value?.former?.find((m) => m.id === id))?.display_name ??
+    'An employee'
 
   // Only the latest request may change the state, so switching companies
   // quickly never shows the previous company's team.

@@ -196,6 +196,19 @@ describe('session store', () => {
       role: 'owner',
       is_sample: true,
       packs: ['inventory'],
+      archived: false,
     })
+  })
+  it('keeps archived companies apart, also the one that was on screen', async () => {
+    localStorage.setItem(COMPANY_STORAGE_KEY, 'c-sample')
+    const [sample, real] = ME.memberships
+    authApi.getMe.mockResolvedValue({ ...ME, memberships: [{ ...sample, archived: true }, real] })
+    const session = useSessionStore()
+
+    await session.load()
+
+    expect(session.currentCompanyId).toBe('c-real')
+    expect(session.memberships).toEqual([real])
+    expect(session.archived.map((m) => m.company_id)).toEqual(['c-sample'])
   })
 })

@@ -12,6 +12,7 @@ from app.api.schemas import (
     AskForWorkIn,
     ErrorOut,
     HeldUpOut,
+    MarkIn,
     RunOut,
     StepOut,
     TaskDetailOut,
@@ -28,6 +29,7 @@ from app.services import approvals, asking, task_history
 from app.services import tasks as tasks_service
 from app.services.asking import contacts
 from app.services.delegation import dismiss, held_up_by, parts_of
+from app.services.employees import mark_work
 
 bp = Blueprint("tasks", __name__)
 BASE = "/companies/<uuid:company_id>/tasks"
@@ -68,7 +70,7 @@ def _all_fields(tasks: list[Task]) -> list[dict[str, Any]]:
     return [_fields(task) | {"held_up": held_up.get(task.id)} for task in tasks]
 
 
-def _out(task: Task) -> TaskOut:
+def task_out(task: Task) -> TaskOut:
     return TaskOut(**_all_fields([task])[0])
 
 
@@ -159,7 +161,7 @@ def ask_for_work(company_id):
     task, is_new = asking.ask(
         g.company_id, body.member_id, body.type, actor=Actor.for_user(current_user)
     )
-    return _out(task), 201 if is_new else 200
+    return task_out(task), 201 if is_new else 200
 
 
 @bp.get(f"{BASE}/<uuid:task_id>")
@@ -177,6 +179,8 @@ def get_task(company_id, task_id):
         approval=ApprovalOut.model_validate(approval) if approval else None,
         parts=[TaskOut(**fields) for fields in _all_fields(parts_of(g.company_id, task.id))],
         runs=[_run(task, run, steps) for run, steps in history.runs],
+        owner_mark=None if _hidden(task) else task.owner_mark,
+        owner_note=None if _hidden(task) else task.owner_note,
     )
 
 
@@ -190,7 +194,7 @@ def get_task(company_id, task_id):
 def retry_task(company_id, task_id):
     """Run a task again that needed help."""
     task = tasks_service.try_again(g.company_id, task_id, actor=Actor.for_user(current_user))
-    return _out(task)
+    return task_out(task)
 
 
 @bp.post(f"{BASE}/<uuid:task_id>/dismiss")
@@ -203,4 +207,27 @@ def retry_task(company_id, task_id):
 def dismiss_task(company_id, task_id):
     """Close work that needs help and that nobody wants any more, with all its parts."""
     task = dismiss(g.company_id, task_id, actor=Actor.for_user(current_user))
-    return _out(task)
+    return task_out(task)
+
+
+@bp.post(f"{BASE}/<uuid:task_id>/mark")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    json=MarkIn,
+    resp=Response(
+        HTTP_200=TaskOut,
+        HTTP_403=ErrorOut,
+        HTTP_404=ErrorOut,
+        HTTP_409=ErrorOut,
+        HTTP_422=ErrorOut,
+    ),
+    tags=TAGS,
+)
+def mark_task(company_id, task_id):
+    """Say whether finished work was right or wrong. It counts on the employee's profile."""
+    body: MarkIn = request.context.json
+    task = mark_work(
+        g.company_id, task_id, body.mark, note=body.note, actor=Actor.for_user(current_user)
+    )
+    return task_out(task)

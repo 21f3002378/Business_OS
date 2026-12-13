@@ -11,6 +11,7 @@ import { api } from './client.js'
  * @property {'owner' | 'staff'} role
  * @property {boolean} is_sample
  * @property {string[]} packs features this company uses, for example "inventory"
+ * @property {boolean} archived put away: hidden, and its employees do nothing
  */
 
 /** @typedef {{ user: User, memberships: Membership[] }} Me */

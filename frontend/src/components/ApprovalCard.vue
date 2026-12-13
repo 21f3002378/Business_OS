@@ -6,12 +6,16 @@ import { computed, nextTick, ref, useId } from 'vue'
 
 import { decide } from '@/api/approvals.js'
 import CashAfter from '@/components/CashAfter.vue'
+import JobDescription from '@/components/JobDescription.vue'
 import PurchaseLines from '@/components/PurchaseLines.vue'
+import ReminderTexts from '@/components/ReminderTexts.vue'
+import { endingOf } from '@/lib/decisions.js'
 import { formatMoment } from '@/lib/format.js'
+import { requestWords } from '@/lib/requests.js'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
 
-/** One request of the CEO: what exactly, for how much, what is left, and three answers. */
+/** One request of an employee: what exactly would happen, and three answers. */
 
 const props = defineProps({
   companyId: { type: String, required: true },
@@ -29,23 +33,14 @@ const reasonId = useId()
 
 const card = computed(() => props.approval.card)
 const who = computed(() => org.nameOf(props.approval.requested_by_id))
-const example = computed(() => card.value.orders?.[0]?.lines[0]?.name ?? 'first item')
+const words = computed(() => requestWords(card.value))
 const warnings = computed(() => [...(card.value.over_limit ?? []), ...(card.value.warnings ?? [])])
 const waits = computed(() => props.approval.status === 'pending')
 
-const CLOSED = {
-  approved: { text: 'You approved this.', severity: 'success' },
-  by_rule: { text: 'This was done because your rule allows it.', severity: 'success' },
-  rejected: { text: 'You said no. Nothing was ordered.', severity: 'secondary' },
-  changed: { text: 'You asked for a change. Nothing was ordered.', severity: 'secondary' },
-  outdated: { text: 'Something changed, so nothing was ordered.', severity: 'warn' },
-  expired: { text: 'Nobody answered in time. Nothing was ordered.', severity: 'secondary' },
-  withdrawn: { text: 'This was closed. Nothing was ordered.', severity: 'secondary' },
-}
+const ending = computed(() => endingOf(props.approval))
 const closed = computed(() => {
-  const { text, severity } = CLOSED[props.approval.status] ?? CLOSED.withdrawn
   const more = props.approval.outcome?.headline ?? props.approval.reason
-  return { text: more ? `${text} ${more}` : text, severity }
+  return more ? `${ending.value.text} ${more}` : ending.value.text
 })
 
 const showWhy = ref(false)
@@ -76,8 +71,11 @@ async function send(decision) {
   sending.value = decision
   error.value = ''
   try {
-    const words = decision === 'approve' ? undefined : reason.value.trim()
-    emit('decided', await decide(props.companyId, props.approval.id, decision, words))
+    const why = decision === 'approve' ? undefined : reason.value.trim()
+    const answered = await decide(props.companyId, props.approval.id, decision, why)
+    // Somebody may have joined the team
+    if (card.value.work) org.load(props.companyId, { force: true })
+    emit('decided', answered)
     writing.value = null
   } catch (e) {
     error.value = e.message
@@ -139,6 +137,24 @@ async function send(decision) {
       </ul>
     </Message>
 
+    <JobDescription
+      v-if="card.work"
+      :job="card"
+    />
+    <template v-if="card.reminders">
+      <ReminderTexts
+        :reminders="card.reminders"
+        :currency="card.currency"
+        :can-copy="waits || ending.done"
+      />
+      <p
+        v-if="card.later"
+        class="muted"
+      >
+        {{ card.later === 1 ? '1 more customer is' : `${card.later} more customers are` }} late. They
+        come next time.
+      </p>
+    </template>
     <PurchaseLines
       v-if="card.orders?.length"
       :orders="card.orders"
@@ -188,9 +204,9 @@ async function send(decision) {
 
     <Message
       v-if="!waits"
-      :severity="closed.severity"
+      :severity="ending.severity"
     >
-      {{ closed.text }}
+      {{ closed }}
     </Message>
     <template v-else-if="session.isOwner">
       <form
@@ -213,13 +229,13 @@ async function send(decision) {
           v-if="writing === 'change'"
           class="field-help"
         >
-          This request is closed and nothing is ordered. {{ who }} reads your words and sends you a
-          new request. For example: “half the {{ example }}”.
+          This request is closed and nothing happens yet. {{ who }} reads your words and sends you a
+          new request. For example: “{{ words.example }}”.
         </small>
         <div class="buttons">
           <Button
             type="submit"
-            :label="writing === 'change' ? 'Send the change' : 'Reject it'"
+            :label="writing === 'change' ? 'Send the change' : words.rejectIt"
             :severity="writing === 'change' ? undefined : 'danger'"
             :loading="sending !== null"
           />
@@ -238,7 +254,7 @@ async function send(decision) {
         class="buttons"
       >
         <Button
-          label="Approve"
+          :label="words.approve"
           :loading="sending === 'approve'"
           @click="send('approve')"
         />
@@ -250,7 +266,7 @@ async function send(decision) {
           @click="write('change')"
         />
         <Button
-          label="Reject"
+          :label="words.reject"
           severity="danger"
           outlined
           :disabled="sending !== null"
@@ -258,8 +274,7 @@ async function send(decision) {
         />
       </div>
       <small class="muted">
-        If you approve, BusinessOS writes down these orders and the money you promise. It sends
-        nothing: you still place the orders with the suppliers yourself.
+        {{ words.after }}
       </small>
     </template>
   </article>

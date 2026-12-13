@@ -107,7 +107,7 @@ def _find(company_id: uuid.UUID | None) -> tuple[Company, Playbook]:
         select(Company, Playbook)
         .join(Playbook, Playbook.company_id == Company.id)
         .where(Playbook.definition["lead"]["task_type"].astext == recommendation.RESTOCK)
-        .where(Playbook.enabled, Company.is_sample)
+        .where(Playbook.enabled, Company.is_sample, Company.archived_at.is_(None))
         .order_by(Company.created_at.desc())
     )
     if company_id:

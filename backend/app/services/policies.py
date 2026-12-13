@@ -16,8 +16,9 @@ from sqlalchemy.dialects.postgresql import insert
 from app.core.errors import NotFoundError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
 from app.core.money import format_money
+from app.core.packs import enabled_packs
 from app.core.scope import scoped
-from app.core.tools import Action, Impact, get_action
+from app.core.tools import Action, Impact, get_action, registered_actions
 from app.core.transaction import transaction
 from app.extensions import db
 from app.models.control import APPLIES_TO, RULES, Policy
@@ -36,6 +37,8 @@ class Verdict:
 
 def judge(member: Member, action: Action, impact: Impact) -> Verdict:
     """What happens when this employee wants to do this now."""
+    if action.always_ask:
+        return Verdict("ask")
     rules = list(
         db.session.scalars(
             scoped(Policy, member.company_id).where(
@@ -52,7 +55,8 @@ def judge(member: Member, action: Action, impact: Impact) -> Verdict:
         return Verdict("refuse")
     nearest = max(rules, key=lambda p: APPLIES_TO.index(p.applies_to), default=None)
     over = _over_limits(get_company(member.company_id).currency, rules, impact)
-    if over or nearest is None:
+    if over or nearest is None or member.status == "probation":
+        # On probation every change is asked for, whatever the rules allow (decision D48)
         return Verdict(DEFAULT_RULE, over)
     return Verdict(nearest.rule)
 
@@ -84,6 +88,13 @@ def list_rules(company_id: uuid.UUID) -> list[Policy]:
     return list(db.session.scalars(query))
 
 
+def actions_with_rules(company_id: uuid.UUID) -> list[Action]:
+    """What the owner can make a rule for: everything this company's employees may change,
+    except what is always asked."""
+    packs = {None, *enabled_packs(company_id)}
+    return [a for a in registered_actions() if a.pack in packs and not a.always_ask]
+
+
 def set_rule(
     company_id: uuid.UUID,
     *,
@@ -98,8 +109,11 @@ def set_rule(
     """Make or replace a rule. Requests that wait for the owner are looked at again."""
     from app.services.approvals import check_waiting_requests
 
-    if get_action(tool_key) is None:
+    action = get_action(tool_key)
+    if action is None:
         raise NotFoundError("We could not find that action.", code="action_not_found")
+    if action.always_ask:
+        raise ValidationFailedError("This is always asked. No rule can change that.")
     if rule not in RULES or applies_to not in APPLIES_TO:
         raise ValidationFailedError(f"A rule is one of: {', '.join(RULES)}.")
     if limit_amount_minor is not None and limit_amount_minor < 0:

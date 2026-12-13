@@ -4,7 +4,14 @@ from flask import Blueprint, g
 from flask_security import auth_required
 from spectree import Response
 
-from app.api.schemas import ErrorOut, OrgDepartmentOut, OrgEdgeOut, OrgGraphOut, OrgMemberOut
+from app.api.schemas import (
+    ErrorOut,
+    FormerMemberOut,
+    OrgDepartmentOut,
+    OrgEdgeOut,
+    OrgGraphOut,
+    OrgMemberOut,
+)
 from app.api.spec import spec
 from app.core.scope import company_access
 from app.services.org import get_org_graph
@@ -23,5 +30,6 @@ def org_graph(company_id):
         company_id=graph.company_id,
         departments=[OrgDepartmentOut.model_validate(d) for d in graph.departments],
         members=[OrgMemberOut.model_validate(m) for m in graph.members],
+        former=[FormerMemberOut.model_validate(m) for m in graph.former],
         edges=[OrgEdgeOut(**edge) for edge in graph.edges],
     )

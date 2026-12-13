@@ -9,8 +9,10 @@ from __future__ import annotations
 from datetime import date
 from decimal import ROUND_CEILING, Decimal
 from functools import lru_cache
+from ipaddress import ip_address
 from pathlib import Path
 from typing import Annotated, Self
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from flask import current_app
@@ -19,6 +21,8 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 from app.core.employee_spec import Tier
 from app.gateway.types import Usage
 
+# The record of each call keeps the provider's name, so it also tells which calls were free
+LOCAL_PREFIX = "local_"
 Name = Annotated[str, StringConstraints(min_length=1, max_length=100)]
 
 
@@ -44,15 +48,31 @@ class Price(_Strict):
         return int(cost.to_integral_value(rounding=ROUND_CEILING))
 
 
+def _is_near(url: str) -> bool:
+    host = urlsplit(url).hostname or ""
+    if host == "localhost":
+        return True
+    try:
+        return ip_address(host).is_private
+    except ValueError:
+        return False
+
+
 class Provider(_Strict):
     adapter: Name
     url: str = ""
     # Where the day of the provider's free limit starts
     quota_timezone: str = "UTC"
+    # Runs on our own computer or network: it is free, and no data leaves (decision D47)
+    local: bool = False
+    # One call may take this long; a task's own deadline can make it shorter
+    call_seconds: int = Field(default=60, ge=5, le=540)
 
     @model_validator(mode="after")
-    def check_timezone(self) -> Self:
+    def check(self) -> Self:
         ZoneInfo(self.quota_timezone)
+        if self.local and not _is_near(self.url):
+            raise ValueError(f"{self.url!r} is not an address on our own computer or network")
         return self
 
 
@@ -82,6 +102,12 @@ class RoutesFile(_Strict):
         for name, model in self.models.items():
             if model.provider not in self.providers:
                 raise ValueError(f"model {name!r} has unknown provider {model.provider!r}")
+        for key, provider in self.providers.items():
+            if provider.local != key.startswith(LOCAL_PREFIX):
+                raise ValueError(
+                    f"provider {key!r}: the names of local providers, and only those, start with "
+                    f"{LOCAL_PREFIX!r}"
+                )
         for tier in ("fast", "standard", "reasoning"):
             if not self.tiers.get(tier):
                 raise ValueError(f"tier {tier!r} has no model")

@@ -4,13 +4,15 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import ApprovalCard from '@/components/ApprovalCard.vue'
+import ArchivedCompanies from '@/components/ArchivedCompanies.vue'
+import BriefPanel from '@/components/BriefPanel.vue'
 import CreateCompanyForm from '@/components/CreateCompanyForm.vue'
-import EmptyPanel from '@/components/EmptyPanel.vue'
 import KeyNumbersPanel from '@/components/KeyNumbersPanel.vue'
 import TaskLine from '@/components/TaskLine.vue'
 import TaskPanel from '@/components/TaskPanel.vue'
 import { useOpenTask } from '@/composables/useOpenTask.js'
 import { usePolling } from '@/composables/usePolling.js'
+import { requestWords } from '@/lib/requests.js'
 import { isMoving, pollDelay } from '@/lib/tasks.js'
 import { useOrgStore } from '@/stores/org.js'
 import { useOverviewStore } from '@/stores/overview.js'
@@ -89,10 +91,11 @@ const news = computed(() => {
   if (!answered || approvals.data?.some((waiting) => waiting.task_id === answered.task_id)) return ''
   if (answered.status === 'approved') return answered.outcome?.headline ?? 'You approved this.'
   const task = today.items?.find(({ id }) => id === answered.task_id)
-  if (!task || !isMoving(task)) return task?.status_reason ?? 'Nothing was ordered.'
+  const { nothing } = requestWords(answered.card)
+  if (!task || !isMoving(task)) return task?.status_reason ?? nothing
   const why = answered.status === 'outdated' ? `${answered.reason} ` : ''
   const who = org.nameOf(answered.requested_by_id)
-  return `${why}Nothing was ordered. ${who} is preparing a new request for you. It usually takes about half a minute.`
+  return `${why}${nothing} ${who} is preparing a new request for you. It usually takes about half a minute.`
 })
 
 function showOrg() {
@@ -113,6 +116,7 @@ function showOrg() {
       </p>
     </header>
     <CreateCompanyForm @created="showOrg" />
+    <ArchivedCompanies />
   </section>
 
   <section
@@ -135,6 +139,14 @@ function showOrg() {
         @close="decided = null"
       >
         {{ news }}
+        <button
+          v-if="decided.status === 'approved'"
+          type="button"
+          class="link-button"
+          @click="openTask(decided.task_id)"
+        >
+          See it again
+        </button>
       </Message>
     </div>
     <!-- In this order on a phone too: what needs the owner comes first (design-v3 section 11) -->
@@ -168,9 +180,9 @@ function showOrg() {
           />
         </template>
       </TaskPanel>
-      <EmptyPanel
-        title="Today's brief"
-        text="Each morning your CEO will write a short summary of the business here."
+      <BriefPanel
+        v-if="session.isOwner"
+        @open="openTask"
       />
       <KeyNumbersPanel :company-id="session.currentCompanyId" />
       <TaskPanel

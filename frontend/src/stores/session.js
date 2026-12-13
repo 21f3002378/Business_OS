@@ -35,6 +35,8 @@ export const useSessionStore = defineStore('session', () => {
   const user = ref(null)
   /** @type {import('vue').Ref<import('@/api/auth.js').Membership[]>} */
   const memberships = ref([])
+  /** The companies that were put away. @type {import('vue').Ref<import('@/api/auth.js').Membership[]>} */
+  const archived = ref([])
   /** @type {import('vue').Ref<string | null>} */
   const selectedCompanyId = ref(readStoredCompanyId())
   /** True once the server has said whether someone is logged in. */
@@ -72,7 +74,9 @@ export const useSessionStore = defineStore('session', () => {
   /** @param {import('@/api/auth.js').Me | null} me */
   function apply(me) {
     user.value = me?.user ?? null
-    memberships.value = me?.memberships ?? []
+    const all = me?.memberships ?? []
+    memberships.value = all.filter((m) => !m.archived)
+    archived.value = all.filter((m) => m.archived)
     loaded.value = true
   }
 
@@ -147,6 +151,7 @@ export const useSessionStore = defineStore('session', () => {
         role: company.role,
         is_sample: company.is_sample,
         packs: company.packs,
+        archived: false,
       },
     ]
     selectCompany(company.id)
@@ -155,6 +160,7 @@ export const useSessionStore = defineStore('session', () => {
   return {
     user,
     memberships,
+    archived,
     selectedCompanyId,
     loaded,
     isLoggedIn,

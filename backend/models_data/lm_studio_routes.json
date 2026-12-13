@@ -1,0 +1,21 @@
+{
+  "providers": {
+    "local_lm_studio": {
+      "adapter": "lm_studio",
+      "url": "http://127.0.0.1:1234/v1",
+      "local": true,
+      "call_seconds": 240
+    }
+  },
+  "models": {
+    "qwen/qwen3-8b": {
+      "provider": "local_lm_studio",
+      "prices": [{"valid_from": "2026-01-01", "tokens_in": "0", "tokens_out": "0"}]
+    }
+  },
+  "tiers": {
+    "fast": [{"model": "qwen/qwen3-8b"}],
+    "standard": [{"model": "qwen/qwen3-8b"}],
+    "reasoning": [{"model": "qwen/qwen3-8b"}]
+  }
+}

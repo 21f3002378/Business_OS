@@ -59,3 +59,21 @@ export function movementLabel({ reason, quantity }) {
 export function memberKindLabel(kind) {
   return kind === 'ai' ? 'AI' : 'Human'
 }
+
+const RULE = {
+  ask: 'Ask me',
+  report: 'Do it and tell me',
+  allow: 'Do it',
+  refuse: 'Never do it',
+}
+
+/** What the owner can choose for one kind of change. */
+export const ruleOptions = Object.entries(RULE).map(([value, label]) => ({ value, label }))
+
+/**
+ * @param {string} rule
+ * @returns {string}
+ */
+export function ruleLabel(rule) {
+  return RULE[rule] ?? rule
+}

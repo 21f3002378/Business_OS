@@ -67,6 +67,7 @@ def browse(app):
 ROUTES = [
     ("GET", "/approvals", None),
     ("POST", "/approvals/{approval}/decide", {"decision": "approve"}),
+    ("GET", "/decisions", None),
     ("GET", "/policies", None),
     ("PUT", "/policies", {"tool_key": BUY, "rule": "allow"}),
     ("POST", "/tasks/{task}/dismiss", None),
@@ -125,7 +126,7 @@ def test_a_healthy_task_cannot_be_dismissed(waiting, browse, desk):
 
 def test_rules_can_be_read_and_replaced(waiting, browse, desk):
     web = browse("owner@example.com", desk.company_id)
-    assert web.call("GET", "/policies")[1] == {"policies": []}
+    assert web.call("GET", "/policies")[1]["policies"] == []
 
     for limit in (5_000, 7_000):
         rule = {"tool_key": BUY, "rule": "report", "limit_amount_minor": limit}
@@ -155,7 +156,7 @@ def test_a_rule_that_makes_no_sense_is_refused(waiting, browse, desk, wrong, sta
     web = browse("owner@example.com", desk.company_id)
 
     assert web.call("PUT", "/policies", {"tool_key": BUY, "rule": "ask"} | wrong)[0] == status
-    assert web.call("GET", "/policies")[1] == {"policies": []}
+    assert web.call("GET", "/policies")[1]["policies"] == []
 
 
 def test_staff_see_the_work_but_no_amount(app, waiting, browse, desk):
@@ -177,3 +178,49 @@ def test_staff_see_the_work_but_no_amount(app, waiting, browse, desk):
     seen = owner.call("GET", f"/tasks/{task_id}")[1]
     assert seen["headline"] == "I recommend 10 boxes."
     assert seen["approval"]["amount_minor"] == 10_000
+
+
+def test_past_decisions_come_newest_first_with_the_owners_words(desk, browse):
+    def three(open_desk):
+        return [str(open_desk.request().id) for _ in range(3)]
+
+    first, second, third = desk(three)
+    web = browse("owner@example.com", desk.company_id)
+    assert web.call("GET", "/decisions")[1] == {"decisions": [], "next_cursor": None}
+
+    web.call("POST", f"/approvals/{third}/decide", {"decision": "approve"})
+    web.call("POST", f"/approvals/{first}/decide", {"decision": "reject", "reason": "Too much"})
+
+    page = web.call("GET", "/decisions?limit=1")[1]
+    assert [(each["id"], each["reason"]) for each in page["decisions"]] == [(first, "Too much")]
+    rest = web.call("GET", f"/decisions?cursor={page['next_cursor']}")[1]
+    assert [(each["id"], each["status"]) for each in rest["decisions"]] == [(third, "approved")]
+    assert rest["decisions"][0]["outcome"]["headline"]
+    # The one that still waits is not a decision yet
+    assert second not in str(page) + str(rest)
+
+
+@pytest.mark.parametrize(
+    ("template", "actions"),
+    [
+        (
+            "product_maker",
+            {"inv_order_supplies": ("Order supplies", True), "fin_note_reminders": ()},
+        ),
+        ("generic_business", {"fin_note_reminders": ("Note that customers are reminded", False)}),
+    ],
+)
+def test_rules_can_be_made_for_what_the_company_uses(app, owner_id, browse, template, actions):
+    company_id = make_company(app, owner_id, template_key=template)
+
+    seen = browse("owner@example.com", company_id).call("GET", "/policies")[1]
+
+    found = {a["tool_key"]: (a["label"], a["costs_money"]) for a in seen["actions"]}
+    ours = {key: value for key, value in found.items() if key in actions}
+    assert ours.keys() == actions.keys()
+    assert all(not value or ours[key] == value for key, value in actions.items())
+    # Hiring is always asked, so it is not in the list
+    assert "org_hire" not in found
+    assert seen["currency"] == "INR"
+    if template == "generic_business":
+        assert "inv_order_supplies" not in found

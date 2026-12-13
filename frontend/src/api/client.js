@@ -140,6 +140,8 @@ export const api = {
   post: (path, body, options) => request('POST', path, { ...options, body }),
   /** @param {string} path @param {unknown} [body] @param {{ signal?: AbortSignal }} [options] */
   patch: (path, body, options) => request('PATCH', path, { ...options, body }),
+  /** @param {string} path @param {unknown} [body] @param {{ signal?: AbortSignal }} [options] */
+  put: (path, body, options) => request('PUT', path, { ...options, body }),
   /** @param {string} path @param {{ signal?: AbortSignal }} [options] */
   delete: (path, options) => request('DELETE', path, options),
 }

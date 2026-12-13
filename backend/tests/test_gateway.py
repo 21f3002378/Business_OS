@@ -427,10 +427,11 @@ def test_the_rule_is_set_per_provider(app, context, fake, monkeypatch):
     assert asked == ["fake-large"]
 
 
-def test_gemini_starts_with_samples_only(app, monkeypatch):
-    assert app.config["GEMINI_DATA_POLICY"] == "sample_only"
-    monkeypatch.setenv("GEMINI_DATA_POLICY", "everything")
-    with pytest.raises(ConfigError, match="GEMINI_DATA_POLICY"):
+@pytest.mark.parametrize("name", ["GEMINI_DATA_POLICY", "CLAUDE_DATA_POLICY"])
+def test_every_service_starts_with_samples_only(app, monkeypatch, name):
+    assert app.config[name] == "sample_only"
+    monkeypatch.setenv(name, "everything")
+    with pytest.raises(ConfigError, match=name):
         build_config("testing")
 
 
@@ -438,3 +439,91 @@ def test_tests_use_the_fake_model_for_every_tier(app, ctx):
     tiers = ("fast", "standard", "reasoning")
 
     assert {route.provider.adapter for tier in tiers for route in routes_for(tier)} == {"fake"}
+
+
+# --- S5-25: a model on our own computer -----------------------------------------------------------
+
+
+@pytest.fixture
+def at_home(app, monkeypatch):
+    """The settings file of LM Studio; the stand-in answers in its place."""
+    from app.gateway import adapters
+
+    monkeypatch.setitem(
+        app.config, "MODEL_ROUTES_FILE", BACKEND_DIR / "models_data" / "lm_studio_routes.json"
+    )
+    monkeypatch.setitem(adapters._adapters, "lm_studio", FakeAdapter)
+
+
+def test_local_calls_are_free_and_not_counted(app, context, fake, at_home, monkeypatch):
+    fake(lambda request, route: "Hello.")
+    for limit in ("LIMIT_CALLS_PER_DAY", "LIMIT_DAY_MICROS", "LIMIT_EMPLOYEE_DAY_MICROS"):
+        monkeypatch.setitem(app.config, limit, 0)
+
+    assert gateway.complete(ASK, context).cost_micros == 0
+    assert gateway.complete(ASK, context).provider == "local_lm_studio"
+
+    # Back to the service outside: one call is allowed, and the two at home took nothing of it
+    fake_routes = BACKEND_DIR / "models_data" / "fake_routes.json"
+    monkeypatch.setitem(app.config, "MODEL_ROUTES_FILE", fake_routes)
+    for limit in ("LIMIT_DAY_MICROS", "LIMIT_EMPLOYEE_DAY_MICROS"):
+        monkeypatch.setitem(app.config, limit, 1_000_000)
+    monkeypatch.setitem(app.config, "LIMIT_CALLS_PER_DAY", 1)
+    gateway.complete(ASK, context)
+    with pytest.raises(WaitUntil):
+        gateway.complete(ASK, context)
+
+
+def test_a_task_cannot_ask_a_local_model_for_ever(app, context, fake, at_home, monkeypatch):
+    fake(lambda request, route: "Hello.")
+    monkeypatch.setitem(app.config, "LIMIT_CALLS_PER_TASK", 2)
+    gateway.complete(ASK, context)
+    gateway.complete(ASK, context)
+
+    with pytest.raises(NeedsHelp):
+        gateway.complete(ASK, context)
+
+
+def test_a_local_model_may_see_a_real_company(context, fake, at_home):
+    fake(lambda request, route: "Hello.")
+    db.session.execute(update(Company).values(is_sample=False))
+    db.session.commit()
+
+    assert gateway.complete(ASK, context).turn.text == "Hello."
+
+
+def test_with_lm_studio_closed_the_task_waits(context, fake, at_home):
+    def closed(request, route):
+        raise Transient("ConnectError")
+
+    fake(closed)
+    with pytest.raises(TryAgainLater, match="busy or not reachable"):
+        gateway.complete(ASK, context)
+
+
+@pytest.mark.parametrize(
+    ("key", "url", "local", "good"),
+    [
+        ("local_lm_studio", "http://localhost:1234/v1", True, True),
+        ("local_lm_studio", "http://192.168.1.20:1234/v1", True, True),
+        ("local_lm_studio", "https://models.example.com/v1", True, False),
+        ("local_lm_studio", "http://8.8.8.8/v1", True, False),
+        # Its calls would be left out of the limits, or counted although they are free
+        ("local_lm_studio", "https://models.example.com/v1", False, False),
+        ("lm_studio", "http://localhost:1234/v1", True, False),
+    ],
+)
+def test_only_our_own_computer_is_local(key, url, local, good):
+    """Local models see real companies and have no limits, so the file cannot claim it wrongly."""
+    data = load_routes(BACKEND_DIR / "models_data" / "lm_studio_routes.json").model_dump(
+        mode="json"
+    )
+    data["providers"] = {key: {"adapter": "lm_studio", "url": url, "local": local}}
+    for model in data["models"].values():
+        model["provider"] = key
+
+    if good:
+        assert RoutesFile.model_validate(data).providers[key].local is local
+    else:
+        with pytest.raises(ValidationError):
+            RoutesFile.model_validate(data)

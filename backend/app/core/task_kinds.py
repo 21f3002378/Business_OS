@@ -143,6 +143,9 @@ class TaskKind:
     # It can make a new request when the records changed, or when the owner wants a change
     plans_again: bool = False
     takes_changes: bool = False
+    # A newer success makes older tries that need help superfluous. Not so when each task
+    # is about something else, for example two different people to hire
+    replaces_older: bool = True
 
 
 _kinds: dict[str, TaskKind] = {}
@@ -151,6 +154,12 @@ _kinds: dict[str, TaskKind] = {}
 def register_task_kinds(*kinds: TaskKind) -> None:
     for kind in kinds:
         _kinds[kind.key] = kind
+
+
+def label_of_step(name: str) -> str | None:
+    """The words for a calculation, whichever kind of work it belongs to."""
+    labels = (kind.step_labels.get(name) for kind in _kinds.values())
+    return next((label for label in labels if label), None)
 
 
 def get_task_kind(key: str) -> TaskKind | None:

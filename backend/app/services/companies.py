@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time
+from typing import Any
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
@@ -149,6 +150,38 @@ def get_company(company_id: uuid.UUID) -> Company:
     return company
 
 
+def set_archived(company_id: uuid.UUID, archived: bool, *, actor: Actor) -> Company:
+    """Put a company away, or bring it back. Nothing is deleted (decision D52).
+
+    While it is archived its schedules and events start nothing, and its tasks wait.
+    """
+    from app.services.triggers import restart_schedules
+
+    with transaction():
+        company = db.session.scalar(
+            select(Company)
+            .where(Company.id == company_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        if company is None:
+            raise NotFoundError(COMPANY_NOT_FOUND, code="company_not_found")
+        if (company.archived_at is not None) == archived:
+            return company
+        company.archived_at = datetime.now(UTC) if archived else None
+        if not archived:
+            restart_schedules(company)
+        action = "company.archived" if archived else "company.restored"
+        audit(company.id, action, actor=actor, target_type="company", target_id=company.id)
+        emit_event(company.id, action, {"company_id": company.id})
+    return company
+
+
+def is_open(company_id: Any) -> Any:
+    """A condition for queries over all companies: this one is not archived."""
+    return company_id.in_(select(Company.id).where(Company.archived_at.is_(None)))
+
+
 def today_in(company: Company) -> date:
     """Today's date where the business is, not where the server is."""
     return datetime.now(ZoneInfo(company.timezone)).date()
@@ -176,12 +209,13 @@ class UserMembership:
     is_sample: bool
     # Keys of the packs it uses, so the app knows which pages to show
     packs: list[str]
+    archived: bool
 
 
 def list_memberships(user_id: int) -> list[UserMembership]:
-    """The companies a user belongs to, oldest first."""
+    """The companies a user belongs to, oldest first, with the archived ones."""
     rows = db.session.execute(
-        select(Membership.role, Company.id, Company.name, Company.is_sample)
+        select(Membership.role, Company.id, Company.name, Company.is_sample, Company.archived_at)
         .join(Company, Company.id == Membership.company_id)
         .where(Membership.user_id == user_id)
         .order_by(Company.created_at, Company.name)
@@ -193,6 +227,7 @@ def list_memberships(user_id: int) -> list[UserMembership]:
             role=row.role,
             is_sample=row.is_sample,
             packs=enabled_packs(row.id),
+            archived=row.archived_at is not None,
         )
         for row in rows
     ]

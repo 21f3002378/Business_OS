@@ -56,10 +56,12 @@ class Brief:
     output_schema: dict[str, Any]
     # Returns what is wrong with an answer, in words the model can act on
     check: Callable[[dict[str, Any]], list[str]]
+    # How often the model may try again with what was wrong
+    corrections: int = 1
 
 
 def run_agent(context: TaskContext, brief: Brief) -> dict[str, Any] | None:
-    """The checked answer, or None when it is still wrong after one correction."""
+    """The checked answer, or None when it is still wrong after the corrections."""
     tools = tuple(describe(tool) for tool in allowed_tools(context))
     return _ask(context, brief, brief.instructions, system_prompt(context.spec), tools)
 
@@ -96,7 +98,7 @@ def _ask(
         "output_schema": brief.output_schema,
     }
     messages: list[Message] = [UserText(question)]
-    corrected = False
+    corrections = 0
     while True:
         answer = gateway.complete(ModelRequest(messages=tuple(messages), **request), context)
         messages.append(answer.turn)
@@ -111,9 +113,9 @@ def _ask(
             step.output = {"problems": problems}
         if not problems:
             return answer.output
-        if corrected:
+        if corrections == brief.corrections:
             return None
-        corrected = True
+        corrections += 1
         messages.append(UserText(_correction(problems)))
 
 

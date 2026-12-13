@@ -15,6 +15,7 @@ from string import ascii_uppercase
 from typing import Any
 
 from app.core.fact_check import FactBook, spoken_date
+from app.core.hide import hide_names
 from app.core.money import format_money
 from app.core.scope import scoped
 from app.core.task_kinds import AskOwner, HandOut, NeedsHelp, TaskContext, TaskKind
@@ -308,14 +309,7 @@ class Facts:
         """The owner's own words without the suppliers' names, also when only the first words
         of a name are written."""
         hidden = {name: "another supplier" for name in suppliers}
-        hidden |= {name: alias for alias, name in self.names.items()}
-        for name, alias in hidden.items():
-            words = [re.escape(word) for word in name.split()]
-            # One word alone may mean something else, like the "Paper" of "Paper House"
-            for length in range(len(words), min(len(words), 2) - 1, -1):
-                start = r"\s+".join(words[:length])
-                note = re.sub(rf"(?<!\w){start}(?!\w)", alias, note, flags=re.IGNORECASE)
-        return note
+        return hide_names(note, hidden | {name: alias for alias, name in self.names.items()})
 
     def describe(self, warnings: list[str], changes: list[str]) -> dict[str, Any]:
         def money(amount_minor: int) -> str:

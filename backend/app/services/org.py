@@ -15,22 +15,23 @@ class OrgGraph:
     company_id: uuid.UUID
     departments: list[Department]
     members: list[Member]
+    # Who was let go: not in the team, but their name stands on the work they did
+    former: list[Member]
     edges: list[dict]
 
 
 def get_org_graph(company_id: uuid.UUID) -> OrgGraph:
-    """Everything needed to draw the org chart. Retired members are left out.
+    """Everything needed to draw the org chart. Retired members stand apart.
 
     Live status (working, waiting...) joins this graph in sprint 6.
     """
     departments = db.session.scalars(
         scoped(Department, company_id).order_by(Department.sort_order, Department.name)
     ).all()
-    members = db.session.scalars(
-        scoped(Member, company_id)
-        .where(Member.status != "retired")
-        .order_by(Member.sort_order, Member.display_name)
+    everybody = db.session.scalars(
+        scoped(Member, company_id).order_by(Member.sort_order, Member.display_name)
     ).all()
+    members = [member for member in everybody if member.status != "retired"]
     present = {member.id for member in members}
     edges = [
         {"source": member.reports_to_id, "target": member.id, "kind": "reports_to"}
@@ -40,6 +41,7 @@ def get_org_graph(company_id: uuid.UUID) -> OrgGraph:
     return OrgGraph(
         company_id=company_id,
         departments=list(departments),
-        members=list(members),
+        members=members,
+        former=[member for member in everybody if member.status == "retired"],
         edges=edges,
     )

@@ -6,17 +6,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { decide } from '@/api/approvals.js'
 import { ApiError } from '@/api/client.js'
 import { getOrgGraph } from '@/api/companies.js'
-import { dismissTask, getTask, retryTask } from '@/api/tasks.js'
+import { dismissTask, getTask, markTask, retryTask } from '@/api/tasks.js'
 import TaskDrawer from '@/components/TaskDrawer.vue'
 import { useSessionStore } from '@/stores/session.js'
 
-import { makeApproval, makeTask, ME, ORG_GRAPH, REPORT, RUN } from '../helpers.js'
+import { makeApproval, makeTask, ME, MONEY_REPORT, ORG_GRAPH, REPORT, RUN } from '../helpers.js'
 
 vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn() }))
 vi.mock('@/api/approvals.js', () => ({ decide: vi.fn(), listWaitingApprovals: vi.fn() }))
 vi.mock('@/api/tasks.js', () => ({
   dismissTask: vi.fn(),
   getTask: vi.fn(),
+  markTask: vi.fn(),
   retryTask: vi.fn(),
   listTasks: vi.fn(),
 }))
@@ -295,4 +296,138 @@ it('never shows one task under the address of another', async () => {
 
   expect(text()).toContain('Loading the task...')
   expect(text()).not.toContain('Soy wax')
+})
+
+describe('a money report', () => {
+  const report = (changes) =>
+    detail({ type: 'fin.money_report', result: { ...MONEY_REPORT, ...changes } })
+
+  it('shows the words and every amount behind them', async () => {
+    await open(report())
+    for (const part of [
+      'You earned more than you spent.',
+      'Ask Meera to pay.',
+      'Sales₹1,200',
+      'Nothing went out.',
+      'Held for customers−₹400',
+      'Free to spend₹2,600',
+      'Meera₹500',
+      '7 Dec 2026 to 13 Dec 2026',
+    ]) {
+      expect(text()).toContain(part)
+    }
+    expect(text()).not.toContain('Promised to suppliers')
+  })
+
+  it('calls missing money missing', async () => {
+    await open(report({ free_minor: -10000 }))
+    expect(text()).toContain('Missing₹100')
+  })
+
+  it('shows no empty tables for a company without money records', async () => {
+    const nothing = { came_in: [], went_out: [], owing: [], cash_minor: 0, words_by: 'code' }
+    await open(report({ ...nothing, headline: 'No money is written down yet.' }))
+    expect(text()).toContain('No money is written down yet.')
+    expect(text()).not.toContain('Came in')
+    expect(text()).not.toContain('plain summary')
+  })
+})
+
+describe('an answer to a wish that nobody can be hired for', () => {
+  it('says why, and what is possible', async () => {
+    await open(
+      detail({
+        type: 'org.hire',
+        result: {
+          outcome: 'refused',
+          headline: 'I cannot hire anyone for this.',
+          reason: 'Nobody here moves money.',
+          cannot: ['pay my bills'],
+          possible: ['Check the stock'],
+          wish: 'someone who pays my bills',
+        },
+      }),
+    )
+    for (const part of [
+      'I cannot hire anyone for this.',
+      'Nobody here moves money.',
+      'You wrote: “someone who pays my bills”',
+      'What nobody can do yetpay my bills',
+      'What you can hire somebody forCheck the stock',
+    ]) {
+      expect(text()).toContain(part)
+    }
+  })
+})
+
+describe('a morning brief', () => {
+  it('shows the lists and numbers behind the words', async () => {
+    await open(
+      detail({
+        type: 'org.morning_brief',
+        result: {
+          day: '2026-12-13',
+          headline: 'Two things wait for you.',
+          advice: 'Start with the orders.',
+          words_by: 'model',
+          waiting: { total: 7, first: [{ task_id: 'a', who: 'Aditi', text: 'Order wax.' }] },
+          done: { total: 0, first: [] },
+          numbers: [{ label: 'Cash on hand', value: '₹500', note: '₹200 of it is held' }],
+        },
+      }),
+    )
+    for (const part of [
+      'Two things wait for you.',
+      'Start with the orders.',
+      'Aditi: Order wax.',
+      'and 6 more',
+      'Cash on hand₹500',
+      '₹200 of it is held',
+      'From your records on 13 Dec 2026.',
+    ]) {
+      expect(text()).toContain(part)
+    }
+    expect(text()).not.toContain('Finished since yesterday')
+  })
+})
+
+describe('marking finished work', () => {
+  it('marks as right with one click', async () => {
+    await open(detail({ owner_mark: null, owner_note: null }))
+    expect(text()).toContain('Was this good work?')
+    getTask.mockResolvedValue(detail({ owner_mark: 'right', owner_note: null }))
+
+    await click('Right')
+
+    expect(markTask).toHaveBeenCalledWith('c-sample', 't1', 'right', undefined)
+    expect(text()).toContain('You marked this as right.')
+    expect(button('Right')).toBeUndefined()
+  })
+
+  it('needs a reason for wrong', async () => {
+    await open(detail({ owner_mark: null, owner_note: null }))
+    await click('Wrong')
+    await click('Mark as wrong')
+    expect(text()).toContain('Say what was wrong')
+    expect(markTask).not.toHaveBeenCalled()
+
+    const field = document.querySelector('.p-drawer textarea')
+    field.value = ' The jar is not wax. '
+    field.dispatchEvent(new Event('input'))
+    getTask.mockResolvedValue(detail({ owner_mark: 'wrong', owner_note: 'The jar is not wax.' }))
+    await click('Mark as wrong')
+
+    expect(markTask).toHaveBeenCalledWith('c-sample', 't1', 'wrong', 'The jar is not wax.')
+    expect(text()).toContain('You marked this as wrong: The jar is not wax.')
+  })
+
+  it('is not offered to staff, nor for work that is not finished', async () => {
+    await open(stuck())
+    expect(text()).not.toContain('Was this good work?')
+    wrapper.unmount()
+
+    useSessionStore().selectCompany('c-real')
+    await open(detail())
+    expect(text()).not.toContain('Was this good work?')
+  })
 })

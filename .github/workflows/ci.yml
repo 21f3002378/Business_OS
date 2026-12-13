@@ -171,6 +171,10 @@ jobs:
         run: |
           docker exec --interactive web python - "$company" < .github/check_restock.py
           docker exec web flask --app wsgi reconcile "$company"
+      - name: A sentence becomes one employee, approved twice, who starts work
+        run: |
+          docker exec --interactive web python - "$company" < .github/check_hiring.py
+          docker exec web flask --app wsgi reconcile "$company"
       - name: Logs
         if: always()
         run: |

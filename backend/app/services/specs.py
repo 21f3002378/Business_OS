@@ -10,6 +10,7 @@ from __future__ import annotations
 import uuid
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 from flask import current_app
 
@@ -74,9 +75,18 @@ def get_role(key: str) -> EmployeeSpecDoc:
 
 
 def install_spec(
-    company: Company, member: Member, spec: EmployeeSpecDoc, *, actor: Actor, data_origin: str
+    company: Company,
+    member: Member,
+    spec: EmployeeSpecDoc,
+    *,
+    actor: Actor,
+    data_origin: str,
+    created_by: str | None = None,
+    probation_report: dict[str, Any] | None = None,
 ) -> EmployeeSpec:
-    """Give a member its first job description, with its schedules and event rules."""
+    """Give a member its first job description, with its schedules and event rules.
+
+    With a ``probation_report`` it is the one of a new employee on probation."""
     with transaction():
         row = EmployeeSpec(
             id=uuid.uuid4(),
@@ -84,8 +94,9 @@ def install_spec(
             member_id=member.id,
             version=1,
             spec=spec.model_dump(mode="json"),
-            status="active",
-            created_by=f"role:{spec.role}:{spec.version}",
+            status="probation" if probation_report else "active",
+            created_by=created_by or f"role:{spec.role}:{spec.version}",
+            probation_report=probation_report,
             data_origin=data_origin,
         )
         db.session.add(row)

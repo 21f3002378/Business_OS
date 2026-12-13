@@ -1,12 +1,20 @@
 /** How the result of each type of task is shown. Types without an entry show their headline. */
 
 import FundsCheck from './FundsCheck.vue'
+import HireAnswer from './HireAnswer.vue'
+import MoneyReport from './MoneyReport.vue'
+import MorningBrief from './MorningBrief.vue'
+import PaymentReminders from './PaymentReminders.vue'
 import PurchasePlan from './PurchasePlan.vue'
 import StockReport from './StockReport.vue'
 
 /** @type {Record<string, import('vue').Component>} */
 export const resultViews = {
   'fin.funds_check': FundsCheck,
+  'fin.money_report': MoneyReport,
+  'fin.payment_reminders': PaymentReminders,
   'inv.restock_plan': PurchasePlan,
   'inv.stock_report': StockReport,
+  'org.hire': HireAnswer,
+  'org.morning_brief': MorningBrief,
 }

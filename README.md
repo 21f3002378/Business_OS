@@ -130,7 +130,7 @@ flask --app wsgi load-scenario you@example.com
 ```
 
 It ends with "Stock and cash reconcile." and prints the company's id. In the app, reload the
-page, choose "Kumudini Candle Studio (sample)" at the top, and open **Overview**, **Money**
+page, choose "Kumudini Candle Studio" with today's date at the top, and open **Overview**, **Money**
 and **Stock**: they show the same totals. To check the records again at any time:
 
 ```powershell
@@ -180,16 +180,29 @@ Finance Manager checks the money, and the CEO puts one request under **Needs you
   new request comes. **Reject** closes it. Neither one orders anything.
 
 You ask the CEO, and the CEO passes the work on (decision D43): **Check stock now** is there
-too. To compare several results with the calculation, without the app:
+too.
+
+To hire, write one sentence on **Employees**, for example "I need someone who reminds
+customers to pay". The job description comes to **Needs you** with **Hire**, **Change** and
+**No**. The new employee starts on probation and asks before every change until you end the
+probation in their profile. Reminders are texts to copy; the app sends nothing. Companies made
+before sprint 5 cannot hire: load a new sample (step 6). Put old samples away with **Archive
+this company** on the Company page; **Add company** lists them, to bring them back.
+
+To compare several results with the calculation, without the app:
 
 ```powershell
 flask --app wsgi check-inventory-report --runs 5
 flask --app wsgi check-restock --runs 5
 flask --app wsgi check-restock --runs 1 --change "half the Soy wax"
+flask --app wsgi check-hiring
+flask --app wsgi check-hiring --only 12 --model gemini-3.8-flash
 ```
 
 `check-restock` takes about 5 model calls per run (our own limit is 100 a day), rejects its
-requests and orders nothing.
+requests and orders nothing. `check-hiring` reads 20 test sentences, about one call each, and
+hires nobody. `write-businesses` lets the model describe made-up businesses for later tests
+(`backend/evals/`); a person reads each one before a test uses it.
 
 - **Only sample companies are sent to Gemini** (`GEMINI_DATA_POLICY=sample_only`): on its free
   tier Google may read what it gets. Reports for other companies end in "Needs help".
@@ -201,6 +214,27 @@ requests and orders nothing.
   waits and says why.
 - Without a key, `MODEL_ROUTES_FILE=fake_routes.json` in `.env` uses a stand-in model. Its
   sentences are fillers; the tables are real.
+
+#### Claude instead
+
+Claude has no free tier, so it is off by default (decision D55). Put the key in `.env` as
+`CLAUDE_API_KEY=...`, set `MODEL_ROUTES_FILE=claude_routes.json`, restart the worker and run
+`flask --app wsgi check-models`. The file names the cheapest model, with little thinking. Our own
+limits (`LIMIT_...`) hold here too, and only sample companies are sent (`CLAUDE_DATA_POLICY`).
+
+#### A model on your own computer instead
+
+[LM Studio](https://lmstudio.ai) runs a model on the computer itself: free, without our daily
+limit, and nothing leaves the machine, so it may also work for companies that are not samples
+(decision D47). It is off by default and needs a strong computer: on a laptop with 8 GB of
+memory the small models were too slow and made mistakes.
+
+1. In LM Studio, download the model named in `backend/models_data/lm_studio_routes.json`, or
+   write the name of another one there. Load it with room for at least 8,000 tokens, and start
+   the server (Developer, Start server).
+2. In `.env`, set `MODEL_ROUTES_FILE=lm_studio_routes.json` and `TASK_MAX_SECONDS=540`, then
+   restart the worker.
+3. Run `flask --app wsgi check-models`. While LM Studio is closed, tasks wait and try again.
 
 ### With Docker instead
 
@@ -223,9 +257,9 @@ npm run build
 
 All must pass; CI runs the same checks on every push, then builds the production image
 and starts it. `pytest` uses `TEST_DATABASE_URL` and rebuilds that database's tables on
-every run, so never point it at a database with real data. It takes 2 to 4 minutes,
+every run, so never point it at a database with real data. It takes 6 to 11 minutes,
 because two tests simulate long histories; `pytest -m "not slow"` skips those two while
-you work and takes 1 to 2 minutes.
+you work and is quicker.
 
 ## Troubleshooting
 

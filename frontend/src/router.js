@@ -46,6 +46,18 @@ export const routes = [
         meta: { needsCompany: true, needsOwner: true },
       },
       {
+        path: 'decisions',
+        name: 'decisions',
+        component: () => import('@/views/DecisionsView.vue'),
+        meta: { needsCompany: true, needsOwner: true },
+      },
+      {
+        path: 'rules',
+        name: 'rules',
+        component: () => import('@/views/RulesView.vue'),
+        meta: { needsCompany: true, needsOwner: true },
+      },
+      {
         path: 'stock',
         name: 'stock',
         component: () => import('@/views/StockView.vue'),

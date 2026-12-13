@@ -12,7 +12,7 @@ import { listTasks } from '@/api/tasks.js'
 import { useSessionStore } from '@/stores/session.js'
 import OverviewView from '@/views/OverviewView.vue'
 
-import { makeApproval, makeTask, ME, ORG_GRAPH } from '../helpers.js'
+import { makeApproval, makeHire, makeTask, ME, ORG_GRAPH } from '../helpers.js'
 
 vi.mock('@/api/approvals.js', () => ({ decide: vi.fn(), listWaitingApprovals: vi.fn() }))
 vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn(), createCompany: vi.fn() }))
@@ -92,6 +92,28 @@ describe('Overview', () => {
     expect(panel('Needs you').text()).toContain('Nothing needs you right now.')
     expect(panel('Team today').text()).toContain('Ordered 2 items.')
     expect(getOverview.mock.calls.length).toBeGreaterThan(numbersAsked)
+  })
+
+  it('hires somebody, or nobody, from here', async () => {
+    server.needs_you = [makeTask({ id: 'r1', status: 'waiting_approval', member_id: 'ceo' })]
+    server.approvals = [makeHire()]
+    const router = await mountView()
+    const teamAsked = getOrgGraph.mock.calls.length
+
+    server.needs_you = []
+    server.approvals = []
+    const headline = 'Priya joined the team as Payments Clerk, on probation.'
+    decide.mockResolvedValue(makeHire({ status: 'approved', outcome: { headline } }))
+    const press = (label) =>
+      wrapper.findAll('button').find((b) => b.text() === label).trigger('click')
+    await press('Hire Priya')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain(headline)
+    expect(getOrgGraph.mock.calls.length).toBe(teamAsked + 1)
+    await press('See it again')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ task: 'r1' })
   })
 
   it('shows a new request by itself when the team has finished', async () => {
@@ -230,5 +252,48 @@ describe('Overview', () => {
     await flushPromises()
 
     expect(router.currentRoute.value.query).toEqual({ task: 't1' })
+  })
+})
+
+describe("today's brief", () => {
+  const BRIEF = {
+    task_id: 'b1',
+    headline: 'Priya asks you to remind a customer.',
+    advice: 'Look at it first.',
+    written_at: '2026-12-13T02:30:20Z',
+  }
+
+  it('stands on the home screen and opens the rest', async () => {
+    getOverview.mockResolvedValue({ currency: 'INR', key_numbers: [], brief: BRIEF })
+    const router = await mountView()
+
+    const brief = panel("Today's brief")
+    expect(brief.text()).toContain('Priya asks you to remind a customer.')
+    expect(brief.text()).toContain('Look at it first.')
+    await brief.find('button').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ task: 'b1' })
+  })
+
+  it('says when the next one comes, or that none comes', async () => {
+    getOverview.mockResolvedValue({
+      currency: 'INR',
+      key_numbers: [],
+      brief: null,
+      next_brief_at: '2031-01-06T02:30:00Z',
+    })
+    await mountView()
+    expect(panel("Today's brief").text()).toContain('The next one comes on 6 Jan')
+    wrapper.unmount()
+
+    getOverview.mockResolvedValue({ currency: 'INR', key_numbers: [], brief: null })
+    await mountView()
+    expect(panel("Today's brief").text()).toContain('Nobody writes a morning brief')
+  })
+
+  it('is not for staff', async () => {
+    useSessionStore().selectCompany('c-real')
+    await mountView()
+    expect(panel("Today's brief")).toBeUndefined()
   })
 })

@@ -113,7 +113,10 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
     redis_url = env("REDIS_URL")
     # Tests run against the developer's Redis server; their jobs must never reach its worker
     broker_url = "memory://" if env_name == "testing" else redis_url
-    default_routes = "fake_routes.json" if env_name == "testing" else "routes.json"
+    # Tests use the stand-in model, whatever ``.env`` chooses for the app
+    routes = env("MODEL_ROUTES_FILE", "routes.json")
+    if env_name == "testing":
+        routes = "fake_routes.json"
     return {
         "APP_ENV": env_name,
         "TESTING": env_name == "testing",
@@ -127,6 +130,7 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         # Files and folders
         "TEMPLATES_DATA_DIR": env("TEMPLATES_DATA_DIR", str(BACKEND_DIR / "templates_data")),
         "ROLES_DATA_DIR": env("ROLES_DATA_DIR", str(BACKEND_DIR / "roles_data")),
+        "HIRING_DATA_DIR": env("HIRING_DATA_DIR", str(BACKEND_DIR / "hiring_data")),
         "PLAYBOOKS_DATA_DIR": env("PLAYBOOKS_DATA_DIR", str(BACKEND_DIR / "playbooks_data")),
         "SCENARIOS_DATA_DIR": env("SCENARIOS_DATA_DIR", str(BACKEND_DIR / "scenarios_data")),
         "FRONTEND_DIST_DIR": env("FRONTEND_DIST_DIR", str(REPO_DIR / "frontend" / "dist")),
@@ -166,11 +170,13 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         # Tests hash with "plaintext" for speed; everything else uses argon2
         "SECURITY_PASSWORD_HASH": "plaintext" if env_name == "testing" else "argon2",
         # AI models (design-v3 section 7). Names and prices are in the routes file
-        "MODEL_ROUTES_FILE": str(MODELS_DATA_DIR / env("MODEL_ROUTES_FILE", default_routes)),
-        # Tests can never reach Gemini: they do not even read the key
+        "MODEL_ROUTES_FILE": str(MODELS_DATA_DIR / routes),
+        # Tests can never reach a real model: they do not even read the keys
         "GEMINI_API_KEY": None if env_name == "testing" else env("GEMINI_API_KEY"),
+        "CLAUDE_API_KEY": None if env_name == "testing" else env("CLAUDE_API_KEY"),
         # "all" also sends real companies; only with billing on (decision D27)
         "GEMINI_DATA_POLICY": env_choice("GEMINI_DATA_POLICY", ("sample_only", "all")),
+        "CLAUDE_DATA_POLICY": env_choice("CLAUDE_DATA_POLICY", ("sample_only", "all")),
         # Our own limits, at the paid prices also while a provider is free (decision D26)
         "TASK_MAX_SECONDS": env_int("TASK_MAX_SECONDS", 300),
         "LIMIT_CALLS_PER_TASK": env_int("LIMIT_CALLS_PER_TASK", 8),

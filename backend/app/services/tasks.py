@@ -26,10 +26,10 @@ from app.core.scope import scoped
 from app.core.task_kinds import get_task_kind
 from app.core.transaction import transaction
 from app.extensions import db
-from app.models.org import Member
+from app.models.org import AT_WORK, Member
 from app.models.work import Run, RunStep, Task, TaskDependency
 from app.models.workforce import EmployeeSpec
-from app.services.companies import get_company, origin_for
+from app.services.companies import get_company, is_open, origin_for
 
 logger = logging.getLogger(__name__)
 
@@ -163,10 +163,20 @@ def current_spec(member: Member) -> EmployeeSpec | None:
     return db.session.scalar(query)
 
 
+def spec_doc(member: Member) -> EmployeeSpecDoc | None:
+    """The member's present job description, or None for someone without one."""
+    row = current_spec(member)
+    return EmployeeSpecDoc.model_validate(row.spec) if row else None
+
+
 def _why_not(member: Member, spec: EmployeeSpec | None, type: str) -> str | None:
     """Why this member cannot do this work in the app, in plain words. None: they can."""
     if member.kind == "human":
         return f"This is for {member.display_name} to do."
+    if member.status == "paused":
+        return f"{member.display_name} is paused. Let them go on first."
+    if member.status not in AT_WORK:
+        return f"{member.display_name} does not work here any more."
     if spec is None or get_task_kind(type) is None:
         return f"{member.display_name} cannot do this kind of work yet."
     if EmployeeSpecDoc.model_validate(spec.spec).task_type(type) is None:
@@ -238,12 +248,15 @@ class Claim:
 
 
 def claim_task(task_id: uuid.UUID, *, now: datetime | None = None) -> Claim | None:
-    """Take a ready task, in one statement. None: someone else has it, or it is done."""
+    """Take a ready task, in one statement.
+
+    None: someone else has it, it is done, or its company is archived.
+    """
     now = now or now_utc()
     with transaction():
         row = db.session.execute(
             update(Task)
-            .where(Task.id == task_id, Task.status == "ready")
+            .where(Task.id == task_id, Task.status == "ready", is_open(Task.company_id))
             .values(
                 status="running",
                 lease_until=now + LEASE,
@@ -383,6 +396,9 @@ def after_done(company_id: uuid.UUID, task_id: uuid.UUID) -> None:
     if done.parent_id:
         _start_if_free(Task.id == done.parent_id)
 
+    kind = get_task_kind(done.type)
+    if kind and not kind.replaces_older:
+        return
     replaced = db.session.scalars(
         update(Task)
         .where(
@@ -478,6 +494,7 @@ def wake_due_retries(now: datetime) -> int:
         rows = db.session.execute(
             update(Task)
             .where(Task.status == "retry_scheduled", Task.next_attempt_at <= now)
+            .where(is_open(Task.company_id))
             .values(status="ready", updated_at=now)
             .returning(Task.id, Task.created_by_kind)
             .execution_options(synchronize_session=False)
@@ -522,6 +539,7 @@ def resend_stale_tasks(now: datetime) -> int:
         rows = db.session.execute(
             update(Task)
             .where(Task.status == "ready", Task.updated_at <= now - STALE_READY)
+            .where(is_open(Task.company_id))
             # Counts as sent now, so the next tick does not send it again
             .values(updated_at=now)
             .returning(Task.id, Task.created_by_kind)

@@ -33,6 +33,7 @@ TASK_STATUSES = (
     "failed",
     "cancelled",
 )
+OWNER_MARKS = ("right", "wrong")
 
 
 class Task(CompanyScoped, db.Model):
@@ -77,6 +78,9 @@ class Task(CompanyScoped, db.Model):
     next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # A worker's claim on a running task expires at this time
     lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # What the owner thinks of the finished work, and why
+    owner_mark: Mapped[str | None] = mapped_column(check_enum("task_owner_mark", *OWNER_MARKS))
+    owner_note: Mapped[str | None] = mapped_column(String(500))
 
 
 TRIGGER_KINDS = ("schedule", "event")
