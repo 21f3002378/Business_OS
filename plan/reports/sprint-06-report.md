@@ -106,10 +106,11 @@ agreed. `.env` still says 100.
 
 ## Problems found and fixed
 
-- **Two pushes failed in CI (`9aba35a` and `90f685d`),** because rows saved at the same moment can come back in any order.
-  Once the app relied on luck (tasks handed out together; most likely the first failure), once only a test did (the second).
-  Both are fixed. Then all backend tests ran three times with the rows shuffled on purpose: nothing else depends on luck.
-  CI now also names the test that fails.
+- **CI failed three times by chance** (`9aba35a`, `90f685d` and the first merge, `3ee0464`). Rows saved at the same moment
+  can come back in any order: once the app relied on that (tasks handed out together), once only a test did. And a test that
+  looked for the amount "404" found it in a random id. All three are fixed. All backend tests also ran three times with
+  the rows shuffled on purpose. Which of them caused the first failure is not certain, because CI did not yet name the
+  test that fails. Now it does.
 - **The live connection hung,** because the tool that checks our API documentation read the answer to its end. A test found
   it.
 - **Found in the browser only:** a chart too wide for the screen with several people; an unticked box that counted as "no";

@@ -172,7 +172,8 @@ def test_staff_see_who_works_but_no_reasons_or_amounts(app, client, owner_id):
     assert response.status_code == 200
     states = {each["state"] for each in response.get_json()["members"]}
     assert "waits_for_you" in states
-    assert "404" not in response.get_data(as_text=True)
+    # With the point: "404" alone is sometimes part of a random id
+    assert "404.50" not in response.get_data(as_text=True)
 
 
 @pytest.mark.parametrize("path", ["org/live", "stream"])
