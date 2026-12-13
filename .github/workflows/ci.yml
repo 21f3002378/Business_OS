@@ -167,6 +167,10 @@ jobs:
         run: |
           docker exec --interactive web python - "$company" < .github/check_worker.py
           docker logs worker 2>&1 | grep ": skipped"
+      - name: Low stock becomes one request; approving it twice orders once
+        run: |
+          docker exec --interactive web python - "$company" < .github/check_restock.py
+          docker exec web flask --app wsgi reconcile "$company"
       - name: Logs
         if: always()
         run: |

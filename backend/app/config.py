@@ -127,6 +127,7 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         # Files and folders
         "TEMPLATES_DATA_DIR": env("TEMPLATES_DATA_DIR", str(BACKEND_DIR / "templates_data")),
         "ROLES_DATA_DIR": env("ROLES_DATA_DIR", str(BACKEND_DIR / "roles_data")),
+        "PLAYBOOKS_DATA_DIR": env("PLAYBOOKS_DATA_DIR", str(BACKEND_DIR / "playbooks_data")),
         "SCENARIOS_DATA_DIR": env("SCENARIOS_DATA_DIR", str(BACKEND_DIR / "scenarios_data")),
         "FRONTEND_DIST_DIR": env("FRONTEND_DIST_DIR", str(REPO_DIR / "frontend" / "dist")),
         # The API docs page is for development and sample workspaces only

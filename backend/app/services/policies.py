@@ -1,0 +1,170 @@
+"""The owner's rules: what an employee may change by itself (decision D35).
+
+Without a rule the owner is asked. "Refuse" always wins, the most specific rule comes
+next, and above a limit the owner is asked whatever the rule says.
+"""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass, field
+from decimal import Decimal, InvalidOperation
+
+from sqlalchemy import and_, or_
+from sqlalchemy.dialects.postgresql import insert
+
+from app.core.errors import NotFoundError, ValidationFailedError
+from app.core.history import Actor, audit, emit_event
+from app.core.money import format_money
+from app.core.scope import scoped
+from app.core.tools import Action, Impact, get_action
+from app.core.transaction import transaction
+from app.extensions import db
+from app.models.control import APPLIES_TO, RULES, Policy
+from app.models.org import Member
+from app.services.companies import get_company
+
+DEFAULT_RULE = "ask"
+
+
+@dataclass(frozen=True)
+class Verdict:
+    rule: str
+    # Which limits were passed, in plain words for the owner
+    over_limit: list[str] = field(default_factory=list)
+
+
+def judge(member: Member, action: Action, impact: Impact) -> Verdict:
+    """What happens when this employee wants to do this now."""
+    rules = list(
+        db.session.scalars(
+            scoped(Policy, member.company_id).where(
+                Policy.tool_key == action.name,
+                or_(
+                    Policy.applies_to == "all",
+                    and_(Policy.applies_to == "role", Policy.target == (member.role_key or "-")),
+                    and_(Policy.applies_to == "member", Policy.target == str(member.id)),
+                ),
+            )
+        )
+    )
+    if any(policy.rule == "refuse" for policy in rules):
+        return Verdict("refuse")
+    nearest = max(rules, key=lambda p: APPLIES_TO.index(p.applies_to), default=None)
+    over = _over_limits(get_company(member.company_id).currency, rules, impact)
+    if over or nearest is None:
+        return Verdict(DEFAULT_RULE, over)
+    return Verdict(nearest.rule)
+
+
+def _over_limits(currency: str, rules: list[Policy], impact: Impact) -> list[str]:
+    found = []
+    amounts = [p.limit_amount_minor for p in rules if p.limit_amount_minor is not None]
+    if impact.amount_minor is not None and amounts and impact.amount_minor > min(amounts):
+        found.append(
+            f"{format_money(impact.amount_minor, currency)} is above your limit of "
+            f"{format_money(min(amounts), currency)}."
+        )
+    for wanted in impact.quantities:
+        most = [
+            Decimal(p.limit_quantities[wanted.key])
+            for p in rules
+            if wanted.key in p.limit_quantities
+        ]
+        if most and wanted.quantity > min(most):
+            found.append(
+                f"{wanted.name}: {wanted.quantity:,f} {wanted.unit} is above your limit of "
+                f"{min(most):,f} {wanted.unit}."
+            )
+    return found
+
+
+def list_rules(company_id: uuid.UUID) -> list[Policy]:
+    query = scoped(Policy, company_id).order_by(Policy.tool_key, Policy.applies_to, Policy.target)
+    return list(db.session.scalars(query))
+
+
+def set_rule(
+    company_id: uuid.UUID,
+    *,
+    tool_key: str,
+    rule: str,
+    actor: Actor,
+    applies_to: str = "all",
+    target: str = "",
+    limit_amount_minor: int | None = None,
+    limit_quantities: dict[str, str] | None = None,
+) -> Policy:
+    """Make or replace a rule. Requests that wait for the owner are looked at again."""
+    from app.services.approvals import check_waiting_requests
+
+    if get_action(tool_key) is None:
+        raise NotFoundError("We could not find that action.", code="action_not_found")
+    if rule not in RULES or applies_to not in APPLIES_TO:
+        raise ValidationFailedError(f"A rule is one of: {', '.join(RULES)}.")
+    if limit_amount_minor is not None and limit_amount_minor < 0:
+        raise ValidationFailedError("A limit cannot be below zero.")
+    values = {
+        "rule": rule,
+        "limit_amount_minor": limit_amount_minor,
+        "limit_quantities": _checked(limit_quantities or {}),
+    }
+    with transaction():
+        company = get_company(company_id)
+        _check_target(company_id, applies_to, target)
+        policy_id = db.session.scalar(
+            insert(Policy)
+            .values(
+                id=uuid.uuid4(),
+                company_id=company_id,
+                tool_key=tool_key,
+                applies_to=applies_to,
+                target=target,
+                data_origin="generated" if company.is_sample else "entered",
+                **values,
+            )
+            .on_conflict_do_update(
+                index_elements=["company_id", "tool_key", "applies_to", "target"], set_=values
+            )
+            .returning(Policy.id)
+        )
+        details = {"tool": tool_key, "applies_to": applies_to, "target": target, **values}
+        audit(
+            company_id,
+            "policy.set",
+            actor=actor,
+            target_type="policy",
+            target_id=policy_id,
+            details=details,
+        )
+        emit_event(company_id, "policy.set", {"policy_id": policy_id, **details})
+        check_waiting_requests(company_id, tool_key)
+    return db.session.get_one(Policy, policy_id, populate_existing=True)
+
+
+def _checked(limits: dict[str, str]) -> dict[str, str]:
+    for value in limits.values():
+        try:
+            good = Decimal(value).is_finite() and Decimal(value) >= 0
+        except InvalidOperation:
+            good = False
+        if not good:
+            raise ValidationFailedError("A quantity limit must be a number of zero or more.")
+    return limits
+
+
+def _check_target(company_id: uuid.UUID, applies_to: str, target: str) -> None:
+    query = scoped(Member, company_id)
+    if applies_to == "all":
+        if target:
+            raise ValidationFailedError("A rule for everyone names nobody.")
+        return
+    if applies_to == "role":
+        query = query.where(Member.role_key == target)
+    else:
+        try:
+            query = query.where(Member.id == uuid.UUID(target))
+        except ValueError as error:
+            raise NotFoundError("We could not find that employee.") from error
+    if db.session.scalars(query).first() is None:
+        raise NotFoundError("We could not find that employee.", code="member_not_found")

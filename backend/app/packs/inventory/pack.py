@@ -5,7 +5,10 @@ from app.core.packs import Pack
 from app.packs.inventory import insights
 from app.packs.inventory.api import bp
 from app.packs.inventory.position import STOCK_BELOW_THRESHOLD, STOCK_MOVED, notice_low_stock
+from app.packs.inventory.procurement import RESTOCK_OPTIONS_TOOL, RESTOCK_PLAN_KIND
+from app.packs.inventory.recommendation import RESTOCK_KIND
 from app.packs.inventory.report import STOCK_REPORT_KIND
+from app.packs.inventory.restock import ORDER_SUPPLIES_ACTION
 from app.packs.inventory.stock import STOCK_RECEIPT
 from app.packs.inventory.tools import TOOLS
 
@@ -26,6 +29,7 @@ PACK = Pack(
     record_types=(STOCK_RECEIPT,),
     event_types=(STOCK_BELOW_THRESHOLD,),
     event_handlers={STOCK_MOVED: notice_low_stock},
-    task_kinds=(STOCK_REPORT_KIND,),
-    tools=TOOLS,
+    task_kinds=(STOCK_REPORT_KIND, RESTOCK_PLAN_KIND, RESTOCK_KIND),
+    tools=(*TOOLS, RESTOCK_OPTIONS_TOOL),
+    actions=(ORDER_SUPPLIES_ACTION,),
 )

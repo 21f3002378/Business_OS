@@ -1,0 +1,102 @@
+"""S4-10: what a model wrote is compared with what the code calculated."""
+
+from datetime import date
+from decimal import Decimal
+
+import pytest
+
+from app.core.fact_check import FactBook, spoken_date
+
+
+@pytest.fixture
+def book() -> FactBook:
+    """Two suppliers with their own totals and days, and the money of the business."""
+    book = FactBook(("kg", "pcs"), alias="Supplier", names_only=True)
+    first, second = book.about("Supplier A"), book.about("Supplier B")
+    first.money_minor |= {2_435_740}
+    first.dates |= {date(2026, 12, 18)}
+    first.days |= {Decimal(5)}
+    second.money_minor |= {1_609_160}
+    second.dates |= {date(2026, 12, 22)}
+    wax = book.about("Soy wax")
+    wax.amounts |= {(Decimal("12.5"), "kg")}
+    wax.percents |= {Decimal(8)}
+    book.label(4_044_900, "total", "together")
+    book.label(35_056_765, "left", "remain")
+    book.label(1_200_000, "customer")
+    book.general.days |= {Decimal(30)}
+    return book
+
+
+def wrong(book, text, **more):
+    return book.check("text", text, longest=300, **more)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Supplier A costs ₹24,357.40 and delivers on 18 December.",
+        "Supplier A costs Rs. 24,357 and delivers on 2026-12-18.",
+        "Supplier B costs 16,092 rupees. It delivers on December 22, 2026.",
+        "The total is ₹40,449, and ₹3,50,567.65 is left for 30 days.",
+        "Together Supplier A and Supplier B cost ₹40,449.",
+        "Soy wax: 12.5 kg, 8% more expensive than last time.",
+        "Soy wax is 8 percent more expensive.",
+        "Supplier A is fast.",
+    ],
+)
+def test_true_sentences_pass(book, text):
+    assert wrong(book, text) == []
+
+
+@pytest.mark.parametrize(
+    ("text", "about"),
+    [
+        # A wrong amount, also by a little, also when it belongs to the other one
+        ("Supplier A costs ₹24,358.40.", "24,358.40"),
+        ("Supplier A costs ₹16,091.60.", "16,091.60"),
+        ("Supplier A costs ₹24.4 thousand.", "24.4 thousand"),
+        ("Supplier A costs ₹40,449.", "40,449"),
+        ("Supplier A costs 24357.", "24357"),
+        # An amount with the wrong label
+        ("The total is ₹3,50,567.65.", "3,50,567.65"),
+        ("₹40,449 is left.", "40,449"),
+        ("The total is ₹3,50,567.65, and ₹40,449 is left.", "3,50,567.65"),
+        # A swapped date, in each way of writing it
+        ("Supplier A delivers on 22 December.", "22 December"),
+        ("Supplier A delivers on Dec 22nd.", "Dec 22"),
+        ("Supplier A delivers on 2026-12-22.", "2026-12-22"),
+        ("Supplier A delivers on 18 December 2027.", "18 December 2027"),
+        # An invented supplier
+        ("Supplier C is cheaper.", "Supplier C"),
+        ("We can also ask Ravi Traders.", "Ravi Traders"),
+        # Percent and quantity
+        ("Soy wax is 12% more expensive.", "12%"),
+        ("Soy wax: 125 kg.", "125 kg"),
+        ("Soy wax lasts three weeks.", "3 weeks"),
+        ("I used fin_cash_check.", "tools"),
+    ],
+)
+def test_false_sentences_are_caught(book, text, about):
+    problems = wrong(book, text)
+
+    assert problems
+    assert about in " ".join(problems)
+
+
+def test_a_sentence_without_a_name_is_about_the_one_before(book):
+    assert wrong(book, "Supplier A is fast. It costs ₹24,357.40.") == []
+    assert wrong(book, "Supplier A is fast. It costs ₹16,091.60.")
+    assert wrong(book, "It costs ₹24,357.40.", about="Supplier A") == []
+
+
+def test_a_long_text_is_refused(book):
+    assert "too long" in book.check("why", "Fine. " * 20, longest=50)[0]
+
+
+def test_every_month_is_read():
+    for month in range(1, 13):
+        book = FactBook()
+        book.general.dates.add(date(2026, month, 3))
+        assert wrong(book, f"It arrives on {spoken_date(date(2026, month, 3))}.") == []
+        assert wrong(book, f"It arrives on {spoken_date(date(2026, month, 4))}.")

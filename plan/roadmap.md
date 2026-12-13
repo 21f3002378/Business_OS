@@ -18,6 +18,9 @@ Mohit's machine. Sprint 8 also checks Docker locally, once Mohit has installed i
 | 9 | 11 | Buffer and hardening: Claude adapter (D34); usability fixes; 30+ scenario tests; prompt-injection tests; cost caps | Full demo passes 5 runs in a row | Buffer |
 | 10 | 12 | Competition: feature freeze day 2; reset script; backup video; pitch; rehearsals | **Competition-ready** | Prep |
 
+**Layout talk (D44):** before sprint 9 starts, Mohit and Claude go through the layout of every screen together. What
+comes out of it becomes tasks, and Mohit may add sprints for them. Until then, new screens follow the existing style.
+
 ## Cut rules (design-v3 §14)
 
 - **Cut first, in this order:** LM Studio adapter; CEO suggesting missing roles;

@@ -234,7 +234,7 @@ def test_after_a_delivery_the_next_crossing_counts_again(workshop):
     assert len(low_events()) == 2
 
 
-def test_a_crossing_asks_the_inventory_manager_once_a_day(workshop, sent_jobs):
+def test_a_crossing_starts_one_restock_a_day(workshop, sent_jobs):
     for name in ("Jar", "Lid"):
         workshop.material(name, 100)
         workshop.product(f"{name} thing", {name: 1})
@@ -245,7 +245,7 @@ def test_a_crossing_asks_the_inventory_manager_once_a_day(workshop, sent_jobs):
 
     assert len(low_events()) == 2
     [task] = db.session.scalars(select(Task)).all()
-    assert (task.type, task.status) == (STOCK_REPORT, "ready")
+    assert (task.type, task.status) == ("inv.restock", "ready")
     assert task.input["because"].startswith("When a material drops")
     assert (task.id, "background") in sent_jobs
 

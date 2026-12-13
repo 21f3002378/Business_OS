@@ -21,6 +21,9 @@ export const useOrgStore = defineStore('org', () => {
     () => new Map((graph.value?.departments ?? []).map((d) => [d.id, d])),
   )
 
+  /** @param {string | null | undefined} id */
+  const nameOf = (id) => membersById.value.get(id)?.display_name ?? 'An employee'
+
   // Only the latest request may change the state, so switching companies
   // quickly never shows the previous company's team.
   let latest = 0
@@ -45,5 +48,5 @@ export const useOrgStore = defineStore('org', () => {
     }
   }
 
-  return { graph, loading, error, tree, membersById, departmentsById, load }
+  return { graph, loading, error, tree, membersById, departmentsById, nameOf, load }
 })

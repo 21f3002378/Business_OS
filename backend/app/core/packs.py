@@ -19,7 +19,7 @@ from sqlalchemy import select
 from app.core.errors import NotFoundError
 from app.core.key_numbers import KeyNumber, register_key_numbers
 from app.core.task_kinds import TaskKind, register_task_kinds
-from app.core.tools import Tool, register_tools
+from app.core.tools import Action, Tool, register_actions, register_tools
 from app.extensions import db
 from app.models.company import CompanyPack
 from app.models.history import Event
@@ -39,6 +39,7 @@ class Pack:
     event_handlers: Mapping[str, Callable[[Event], None]] = field(default_factory=dict)
     task_kinds: tuple[TaskKind, ...] = ()
     tools: tuple[Tool, ...] = ()
+    actions: tuple[Action, ...] = ()
 
 
 _packs: dict[str, Pack] = {}
@@ -49,6 +50,7 @@ def register_pack(pack: Pack) -> None:
     register_key_numbers(*pack.key_numbers)
     register_task_kinds(*pack.task_kinds)
     register_tools(*pack.tools)
+    register_actions(*pack.actions)
 
 
 def registered_packs() -> dict[str, Pack]:

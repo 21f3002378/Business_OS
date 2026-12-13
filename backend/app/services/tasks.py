@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import logging
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from pydantic_core import to_jsonable_python
-from sqlalchemy import func, select, update
+from sqlalchemy import and_, exists, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import aliased
 
 from app.core.employee_spec import EmployeeSpecDoc
 from app.core.errors import AppError, NotFoundError
@@ -25,7 +27,7 @@ from app.core.task_kinds import get_task_kind
 from app.core.transaction import transaction
 from app.extensions import db
 from app.models.org import Member
-from app.models.work import Run, RunStep, Task
+from app.models.work import Run, RunStep, Task, TaskDependency
 from app.models.workforce import EmployeeSpec
 from app.services.companies import get_company, origin_for
 
@@ -41,6 +43,7 @@ STALE_READY = timedelta(minutes=2)
 # Nothing will happen to these any more
 FINISHED = ("done", "failed", "cancelled")
 
+REPLACED = "Replaced by a newer one."
 WORKER_LOST = "The work was interrupted several times before it could finish."
 
 
@@ -62,16 +65,21 @@ def create_task(
     idempotency_key: str | None = None,
     priority: int = 0,
     due_at: datetime | None = None,
+    parent_id: uuid.UUID | None = None,
+    playbook_run_id: uuid.UUID | None = None,
+    depends_on: Sequence[uuid.UUID] = (),
 ) -> tuple[Task, bool]:
     """A task for one member of the company, and whether it is new.
 
     The same ``idempotency_key`` gives the task that already exists. Work that nobody in
-    the app can do yet is still recorded, and asks for a person straight away.
+    the app can do yet is still recorded, and asks for a person straight away. A task that
+    depends on others starts when all of them are done.
     """
     with transaction():
         company = get_company(company_id)
         spec = current_spec(member)
         problem = _why_not(member, spec, type)
+        status = "needs_help" if problem else "pending" if depends_on else "ready"
         task_id = db.session.scalar(
             insert(Task)
             .values(
@@ -82,14 +90,18 @@ def create_task(
                 assignee_id=member.id,
                 created_by_kind=actor.kind,
                 created_by_id=actor.id,
-                status="needs_help" if problem else "ready",
+                status=status,
                 status_reason=problem,
                 input=to_jsonable_python(input or {}),
                 idempotency_key=idempotency_key,
                 spec_version=spec.version if spec else None,
                 priority=priority,
                 due_at=due_at,
+                parent_id=parent_id,
+                playbook_run_id=playbook_run_id,
                 data_origin=origin_for(company, actor),
+                # Parts are made in one transaction, whose now() would be the same for all
+                created_at=func.clock_timestamp(),
             )
             .on_conflict_do_nothing(index_elements=["company_id", "idempotency_key"])
             .returning(Task.id)
@@ -98,9 +110,15 @@ def create_task(
             same_key = Task.idempotency_key == idempotency_key
             return db.session.scalars(scoped(Task, company_id).where(same_key)).one(), False
         task = db.session.get_one(Task, task_id)
+        db.session.add_all(
+            TaskDependency(
+                company_id=company_id, task_id=task_id, depends_on_id=other, data_origin="system"
+            )
+            for other in depends_on
+        )
         details = {"type": type, "title": task.title, "member_id": member.id}
-        _history(company_id, task.id, "task.created", actor, {"status": task.status, **details})
-        if not problem:
+        history(company_id, task.id, "task.created", actor, {"status": task.status, **details})
+        if status == "ready":
             send_task_after_commit(task.id, interactive=actor.kind == "user")
     return task, True
 
@@ -172,18 +190,19 @@ def try_again(company_id: uuid.UUID, task_id: uuid.UUID, *, actor: Actor) -> Tas
         problem = _why_not(member, spec, task.type)
         if problem:
             raise AppError(problem, code="cannot_run", status=409)
+        waits = db.session.scalar(select(_waits_for_another(task.id)))
         changed = db.session.scalar(
             update(Task)
             .where(Task.id == task.id, Task.status.in_(("needs_help", "failed")))
             .values(
-                status="ready",
+                status="pending" if waits else "ready",
                 failures=0,
                 status_reason=None,
                 next_attempt_at=None,
                 # A fresh start, so it uses the employee's present job description
                 spec_version=spec.version,
             )
-            .returning(Task.id)
+            .returning(Task.status)
         )
         if changed is None:
             raise AppError(
@@ -191,8 +210,9 @@ def try_again(company_id: uuid.UUID, task_id: uuid.UUID, *, actor: Actor) -> Tas
                 code="task_not_waiting",
                 status=409,
             )
-        _history(company_id, task.id, "task.retried", actor, {})
-        send_task_after_commit(task.id, interactive=True)
+        history(company_id, task.id, "task.retried", actor, {})
+        if changed == "ready":
+            send_task_after_commit(task.id, interactive=True)
     db.session.refresh(task)
     return task
 
@@ -212,6 +232,9 @@ class Claim:
     type: str
     input: dict[str, Any]
     spec_version: int | None
+    parent_id: uuid.UUID | None
+    playbook_run_id: uuid.UUID | None
+    checkpoint: dict[str, Any] | None
 
 
 def claim_task(task_id: uuid.UUID, *, now: datetime | None = None) -> Claim | None:
@@ -235,6 +258,9 @@ def claim_task(task_id: uuid.UUID, *, now: datetime | None = None) -> Claim | No
                 Task.type,
                 Task.input,
                 Task.spec_version,
+                Task.parent_id,
+                Task.playbook_run_id,
+                Task.checkpoint,
             )
             .execution_options(synchronize_session=False)
         ).one_or_none()
@@ -261,21 +287,24 @@ def claim_task(task_id: uuid.UUID, *, now: datetime | None = None) -> Claim | No
             type=row.type,
             input=row.input,
             spec_version=row.spec_version,
+            parent_id=row.parent_id,
+            playbook_run_id=row.playbook_run_id,
+            checkpoint=row.checkpoint,
         )
 
 
 def finish(claim: Claim, result: dict[str, Any]) -> bool:
-    return _conclude(claim, "done", run_status="done", result=result, failures=0)
+    return conclude(claim, "done", run_status="done", result=result, failures=0)
 
 
 def escalate(claim: Claim, reason: str) -> bool:
     """Trying again cannot help: a person has to look."""
-    return _conclude(claim, "needs_help", run_status="failed", reason=reason)
+    return conclude(claim, "needs_help", run_status="failed", reason=reason)
 
 
 def wait_until(claim: Claim, until: datetime, reason: str) -> bool:
     """Nothing failed, it just may not go on yet. Does not use up a retry."""
-    return _conclude(
+    return conclude(
         claim, "retry_scheduled", run_status="waiting", reason=reason, next_attempt_at=until
     )
 
@@ -285,8 +314,8 @@ def fail_for_now(claim: Claim, reason: str, *, now: datetime | None = None) -> b
     now = now or now_utc()
     failures = db.session.scalar(select(Task.failures).where(Task.id == claim.task_id)) + 1
     if failures > len(RETRY_DELAYS):
-        return _conclude(claim, "needs_help", run_status="failed", reason=reason, failures=failures)
-    return _conclude(
+        return conclude(claim, "needs_help", run_status="failed", reason=reason, failures=failures)
+    return conclude(
         claim,
         "retry_scheduled",
         run_status="failed",
@@ -296,12 +325,14 @@ def fail_for_now(claim: Claim, reason: str, *, now: datetime | None = None) -> b
     )
 
 
-def _conclude(
+def conclude(
     claim: Claim, status: str, *, run_status: str, reason: str | None = None, **changes: Any
 ) -> bool:
     """Store how an attempt ended. False: this worker lost its claim, so nothing changed."""
     reason = reason[:500] if reason else None
     with transaction():
+        # Parents first, always: two parts that end together must wait for each other here
+        lock_task(claim.parent_id)
         mine = db.session.scalar(
             update(Task)
             .where(
@@ -320,10 +351,91 @@ def _conclude(
             close_run(claim.run_id, run_status, reason)
             details = {"status": status, "attempt": claim.attempt, "reason": reason}
             actor = Actor(kind="member", id=str(claim.member_id))
-            _history(claim.company_id, claim.task_id, f"task.{status}", actor, details)
+            history(claim.company_id, claim.task_id, f"task.{status}", actor, details)
+            if status == "done":
+                after_done(claim.company_id, claim.task_id)
     if mine is None:
         logger.warning("task %s: attempt %d came too late", claim.task_id, claim.attempt)
     return mine is not None
+
+
+def lock_task(task_id: uuid.UUID | None) -> Task | None:
+    """Nobody else can change this task until the transaction ends."""
+    if task_id is None:
+        return None
+    return db.session.scalar(
+        select(Task)
+        .where(Task.id == task_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+
+
+def after_done(company_id: uuid.UUID, task_id: uuid.UUID) -> None:
+    """A task is done: start what waited for it, and close older tries at the same work.
+
+    The caller holds the parent's lock, so of two parts that end together the second one
+    sees both done.
+    """
+    done = db.session.get_one(Task, task_id, populate_existing=True)
+    followers = select(TaskDependency.task_id).where(TaskDependency.depends_on_id == task_id)
+    _start_if_free(Task.id.in_(followers))
+    if done.parent_id:
+        _start_if_free(Task.id == done.parent_id)
+
+    replaced = db.session.scalars(
+        update(Task)
+        .where(
+            Task.company_id == company_id,
+            Task.assignee_id == done.assignee_id,
+            Task.type == done.type,
+            Task.status == "needs_help",
+            Task.created_at < done.created_at,
+            # A part belongs to its bigger task, which still waits for it
+            Task.parent_id.is_(None),
+        )
+        .values(status="cancelled", status_reason=REPLACED)
+        .returning(Task.id)
+        .execution_options(synchronize_session=False)
+    ).all()
+    for old in replaced:
+        details = {"reason": REPLACED, "replaced_by": task_id}
+        history(company_id, old, "task.cancelled", Actor.system(), details)
+
+
+def _start_if_free(which: Any) -> int:
+    """Tasks that wait for others become ready once all of those are done."""
+    part = aliased(Task)
+    rows = db.session.execute(
+        update(Task)
+        .where(
+            which,
+            or_(
+                and_(Task.status == "pending", ~_waits_for_another(Task.id)),
+                and_(
+                    Task.status == "waiting_children",
+                    exists().where(part.parent_id == Task.id),
+                    ~exists().where(part.parent_id == Task.id, part.status != "done"),
+                ),
+            ),
+        )
+        .values(status="ready", status_reason=None)
+        .returning(Task.id, Task.company_id, Task.created_by_kind)
+        .execution_options(synchronize_session=False)
+    ).all()
+    for row in rows:
+        emit_event(row.company_id, "task.resumed", {"task_id": row.id})
+    _send_all(rows)
+    return len(rows)
+
+
+def _waits_for_another(task_id: Any) -> Any:
+    first = aliased(Task)
+    return exists().where(
+        TaskDependency.task_id == task_id,
+        TaskDependency.depends_on_id == first.id,
+        first.status != "done",
+    )
 
 
 def close_run(run_id: uuid.UUID, status: str, error: str | None) -> None:
@@ -350,7 +462,7 @@ def close_run(run_id: uuid.UUID, status: str, error: str | None) -> None:
     )
 
 
-def _history(
+def history(
     company_id: uuid.UUID, task_id: uuid.UUID, action: str, actor: Actor, details: dict[str, Any]
 ) -> None:
     audit(company_id, action, actor=actor, target_type="task", target_id=task_id, details=details)
@@ -393,9 +505,15 @@ def recover_lost_tasks(now: datetime) -> int:
             for run_id in db.session.scalars(open_runs).all():
                 close_run(run_id, "abandoned", "The worker stopped before it could finish.")
             details = {"status": task.status, "attempt": task.attempts, "reason": "worker lost"}
-            _history(task.company_id, task.id, "task.recovered", Actor.system(), details)
+            history(task.company_id, task.id, "task.recovered", Actor.system(), details)
         _send_all([task for task in lost if task.status == "ready"])
     return len(lost)
+
+
+def resume_waiting_tasks(now: datetime) -> int:
+    """The safety net: tasks whose colleagues are done but that nobody started."""
+    with transaction():
+        return _start_if_free(Task.status.in_(("pending", "waiting_children")))
 
 
 def resend_stale_tasks(now: datetime) -> int:

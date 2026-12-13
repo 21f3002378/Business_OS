@@ -12,6 +12,7 @@ def register_api(app: Flask) -> None:
         account,
         companies,
         contacts,
+        control,
         health,
         ledger,
         members,
@@ -22,7 +23,19 @@ def register_api(app: Flask) -> None:
     )
     from app.core.packs import registered_packs
 
-    core = (health, account, templates, companies, org, overview, contacts, ledger, members, tasks)
+    core = (
+        health,
+        account,
+        templates,
+        companies,
+        org,
+        overview,
+        contacts,
+        ledger,
+        members,
+        tasks,
+        control,
+    )
     for module in core:
         app.register_blueprint(module.bp, url_prefix=API_PREFIX)
     for pack in registered_packs().values():

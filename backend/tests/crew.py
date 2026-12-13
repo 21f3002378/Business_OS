@@ -6,7 +6,7 @@ import uuid
 from collections.abc import Callable
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.core.employee_spec import EmployeeSpecDoc
 from app.core.history import Actor
@@ -15,6 +15,7 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.org import Member
 from app.models.work import Run, Task, Trigger
+from app.models.workforce import EmployeeSpec
 from app.services.specs import install_spec
 from app.services.tasks import create_task
 
@@ -42,6 +43,10 @@ class Crew:
         """Give one of the template's employees the test work."""
         company = db.session.get_one(Company, self.company_id)
         member = self.member(role_key)
+        # Instead of the job the template gives them, if any
+        member.current_spec_id = None
+        db.session.flush()
+        db.session.execute(delete(EmployeeSpec).where(EmployeeSpec.member_id == member.id))
         install_spec(company, member, make_spec(**spec), actor=Actor.system(), data_origin="system")
         return member
 

@@ -1,0 +1,20 @@
+{
+  "key": "restock",
+  "version": 1,
+  "title": "Restock",
+  "lead": {"role": "ceo", "task_type": "inv.restock"},
+  "settings": {"cover_days": 30},
+  "starts_when": [
+    {
+      "key": "stock_below_threshold",
+      "label": "When a material drops to its reorder level, at most once a day",
+      "event_type": "inv.stock_below_threshold",
+      "once_per": "day"
+    }
+  ],
+  "steps": [
+    {"key": "stock", "role": "inventory_manager", "task_type": "inv.stock_report", "only_once": true},
+    {"key": "supply", "role": "procurement_manager", "task_type": "inv.restock_plan", "after": ["stock"]},
+    {"key": "money", "role": "finance_manager", "task_type": "fin.funds_check", "after": ["supply"]}
+  ]
+}

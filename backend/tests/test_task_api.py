@@ -29,9 +29,11 @@ class Api:
     The app context is closed around every request: an open one would share the login.
     """
 
-    def __init__(self, app, client, company_id, member_id) -> None:
+    def __init__(self, app, client, company_id, ceo_id, member_id) -> None:
         self.app, self.client = app, client
         self.company_id, self.member_id = company_id, member_id
+        # Whom the owner asks; the Inventory Manager gets the work from there
+        self.ceo_id = ceo_id
 
     def get(self, path, status=200):
         response = self.client.get(COMPANY.format(self.company_id) + path)
@@ -46,7 +48,7 @@ class Api:
         return response.get_json()
 
     def ask(self, status=201, **changes):
-        body = {"member_id": str(self.member_id), "type": STOCK_REPORT} | changes
+        body = {"member_id": str(self.ceo_id), "type": STOCK_REPORT} | changes
         return self.post("/tasks", body, status)
 
     def work(self, task):
@@ -62,11 +64,9 @@ def api(app, owner_client, owner_id) -> Api:
     with app.app_context():
         shop = build_shop(company_id)
         shop.stock(shop.wax, "20")
-        member_id = db.session.scalar(
-            select(Member.id).where(Member.role_key == "inventory_manager")
-        )
+        ids = dict(db.session.execute(select(Member.role_key, Member.id)).all())
         db.session.remove()
-    return Api(app, owner_client, company_id, member_id)
+    return Api(app, owner_client, company_id, ids["ceo"], ids["inventory_manager"])
 
 
 # --- Asking and reading ---------------------------------------------------------------------
@@ -154,20 +154,17 @@ def test_asking_again_restarts_a_task_that_needed_help(crew):
 
 def test_work_outside_the_job_is_refused_and_not_stored(api):
     error = api.ask(status=409, type="inv.place_order")["error"]
-    assert error["message"].endswith("cannot do this kind of work yet.")
-
-    with api.app.app_context():
-        ceo = db.session.scalar(select(Member.id).where(Member.role_key == "ceo"))
-        db.session.remove()
-    error = api.ask(status=409, member_id=str(ceo))["error"]
     assert error["code"] == "cannot_run"
+    assert error["message"] == "Aditi has nobody who can do this kind of work yet."
     assert api.get("/tasks")["tasks"] == []
 
 
 def test_ids_of_another_company_are_not_found(app, api, owner_id):
     """The same owner, so only the query keeps the two apart."""
     task = api.ask()
-    other = Api(app, api.client, make_company(app, owner_id, name="Second"), api.member_id)
+    other = Api(
+        app, api.client, make_company(app, owner_id, name="Second"), api.ceo_id, api.member_id
+    )
 
     assert other.get(f"/tasks/{task['id']}", 404)["error"]["code"] == "task_not_found"
     assert other.post(f"/tasks/{task['id']}/retry", status=404)["error"]["code"] == "task_not_found"
@@ -183,7 +180,7 @@ def test_staff_read_but_do_not_ask(app, api):
     make_staff(app, api.company_id)
     client = app.test_client()
     login(client, "staff@example.com")
-    staff = Api(app, client, api.company_id, api.member_id)
+    staff = Api(app, client, api.company_id, api.ceo_id, api.member_id)
 
     assert staff.ask(status=403)["error"]["message"] == "Only the company owner can do this."
     staff.post(f"/tasks/{task['id']}/retry", status=403)
@@ -311,21 +308,25 @@ def test_the_profile_says_what_the_employee_does_and_when(api):
     assert profile["mission"].startswith("Make sure the business never runs out")
     assert "Placing orders or talking to suppliers." in profile["out_of_scope"]
     assert profile["may_use"][0] == "See the stock of every item and what is on order"
-    assert profile["work"] == [
-        {"key": STOCK_REPORT, "title": "Stock report", "button": "Check stock now"}
-    ]
-    weekly, event = profile["works_when"]
+    assert profile["work"] == [{"key": STOCK_REPORT, "title": "Stock report"}]
+    [weekly] = profile["works_when"]
     assert weekly["label"] == "Every Monday at 8:00"
     assert datetime.fromisoformat(weekly["next_run_at"]).weekday() == 0
+
+
+def test_the_ceos_profile_says_what_starts_a_restock(api):
+    [event] = api.get(f"/members/{api.ceo_id}")["works_when"]
+
+    assert event["label"].startswith("When a material drops to its reorder level")
     assert event["next_run_at"] is None
 
 
 def test_an_employee_without_a_job_description_cannot_work_yet(api):
     with api.app.app_context():
-        ceo = db.session.scalar(select(Member.id).where(Member.role_key == "ceo"))
+        nobody = db.session.scalar(select(Member.id).where(Member.role_key == "sales_manager"))
         db.session.remove()
 
-    profile = api.get(f"/members/{ceo}")
+    profile = api.get(f"/members/{nobody}")
 
     assert (profile["can_work"], profile["mission"], profile["work"]) == (False, None, [])
 

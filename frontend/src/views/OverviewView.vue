@@ -1,10 +1,13 @@
 <script setup>
-import { computed, watch } from 'vue'
+import Message from 'primevue/message'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
+import ApprovalCard from '@/components/ApprovalCard.vue'
 import CreateCompanyForm from '@/components/CreateCompanyForm.vue'
 import EmptyPanel from '@/components/EmptyPanel.vue'
 import KeyNumbersPanel from '@/components/KeyNumbersPanel.vue'
+import TaskLine from '@/components/TaskLine.vue'
 import TaskPanel from '@/components/TaskPanel.vue'
 import { useOpenTask } from '@/composables/useOpenTask.js'
 import { usePolling } from '@/composables/usePolling.js'
@@ -12,7 +15,12 @@ import { isMoving, pollDelay } from '@/lib/tasks.js'
 import { useOrgStore } from '@/stores/org.js'
 import { useOverviewStore } from '@/stores/overview.js'
 import { useSessionStore } from '@/stores/session.js'
-import { useNeedsYouStore, useOpenTaskStore, useTodayStore } from '@/stores/tasks.js'
+import {
+  useNeedsYouStore,
+  useOpenTaskStore,
+  useTodayStore,
+  useWaitingApprovalsStore,
+} from '@/stores/tasks.js'
 
 const session = useSessionStore()
 const router = useRouter()
@@ -20,16 +28,28 @@ const org = useOrgStore()
 const overview = useOverviewStore()
 const today = useTodayStore()
 const needsYou = useNeedsYouStore()
+const approvals = useWaitingApprovalsStore()
 const shown = useOpenTaskStore()
 const { openTask } = useOpenTask()
 
 const loadToday = () => today.load(session.currentCompanyId, { view: 'today' })
-const loadNeedsYou = () => needsYou.load(session.currentCompanyId, { view: 'needs_you' })
+/** The requests first, so that a task that waits for an answer is drawn with its card. */
+async function loadNeedsYou() {
+  const companyId = session.currentCompanyId
+  if (session.isOwner) await approvals.load(companyId)
+  if (companyId === session.currentCompanyId) await needsYou.load(companyId, { view: 'needs_you' })
+}
+const requestOf = (task) =>
+  (session.isOwner && approvals.data?.find((approval) => approval.task_id === task.id)) || null
 const loadTasks = () => Promise.all([loadToday(), loadNeedsYou()])
+
+/** The request that was answered last: its card is gone, so say what happens now. */
+const decided = ref(null)
 
 watch(
   () => session.currentCompanyId,
   (companyId) => {
+    decided.value = null
     if (!companyId) return
     org.load(companyId)
     loadTasks()
@@ -48,7 +68,31 @@ watch(
 // "Open tasks" is one of the key numbers
 const moving = computed(() => today.items?.filter(isMoving).length ?? 0)
 watch(moving, () => {
-  if (session.currentCompanyId) overview.load(session.currentCompanyId)
+  if (!session.currentCompanyId) return
+  overview.load(session.currentCompanyId)
+  // Whoever just stopped may have done so to ask the owner something
+  loadNeedsYou()
+})
+
+/** Orders change the key numbers, and a change starts new work. */
+async function afterDecision(approval) {
+  overview.load(session.currentCompanyId)
+  await loadTasks()
+  if (!approval) return
+  decided.value = approval
+  // The tall card is gone, which would leave the owner far down the page
+  window.scrollTo({ top: 0 })
+}
+
+const news = computed(() => {
+  const answered = decided.value
+  if (!answered || approvals.data?.some((waiting) => waiting.task_id === answered.task_id)) return ''
+  if (answered.status === 'approved') return answered.outcome?.headline ?? 'You approved this.'
+  const task = today.items?.find(({ id }) => id === answered.task_id)
+  if (!task || !isMoving(task)) return task?.status_reason ?? 'Nothing was ordered.'
+  const why = answered.status === 'outdated' ? `${answered.reason} ` : ''
+  const who = org.nameOf(answered.requested_by_id)
+  return `${why}Nothing was ordered. ${who} is preparing a new request for you. It usually takes about half a minute.`
 })
 
 function showOrg() {
@@ -83,15 +127,47 @@ function showOrg() {
         </p>
       </div>
     </header>
+    <div aria-live="polite">
+      <Message
+        v-if="news"
+        :severity="decided.status === 'approved' ? 'success' : 'info'"
+        closable
+        @close="decided = null"
+      >
+        {{ news }}
+      </Message>
+    </div>
     <!-- In this order on a phone too: what needs the owner comes first (design-v3 section 11) -->
-    <div class="panel-grid">
+    <div
+      class="panel-grid"
+      :class="{ 'with-request': needsYou.items?.some(requestOf) }"
+    >
       <TaskPanel
         title="Needs you"
         empty-text="Nothing needs you right now."
         :list="needsYou"
         @open="openTask"
         @retry="loadNeedsYou"
-      />
+      >
+        <template #task="{ task }">
+          <li
+            v-if="requestOf(task)"
+            class="request"
+          >
+            <ApprovalCard
+              :company-id="session.currentCompanyId"
+              :approval="requestOf(task)"
+              @decided="afterDecision"
+              @open="openTask"
+            />
+          </li>
+          <TaskLine
+            v-else
+            :task="task"
+            @open="openTask"
+          />
+        </template>
+      </TaskPanel>
       <EmptyPanel
         title="Today's brief"
         text="Each morning your CEO will write a short summary of the business here."
@@ -99,7 +175,7 @@ function showOrg() {
       <KeyNumbersPanel :company-id="session.currentCompanyId" />
       <TaskPanel
         title="Team today"
-        empty-text="Nobody has done anything yet today. Work starts by itself, or you can ask for it on an employee's profile."
+        empty-text="Nobody has done anything yet today. Work starts by itself, or you can ask your CEO for it."
         :list="today"
         @open="openTask"
         @retry="loadToday"
@@ -114,5 +190,25 @@ function showOrg() {
   /* Two columns on a laptop (four panels make a square), one on a phone. */
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
   gap: 1rem;
+}
+
+/* A request is tall: beside it, the other panels stand below each other */
+@media (min-width: 60rem) {
+  .with-request {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .with-request > :first-child {
+    grid-row: span 3;
+  }
+}
+
+.request {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--p-content-border-color);
+}
+
+.request:first-child {
+  border-top: 0;
 }
 </style>

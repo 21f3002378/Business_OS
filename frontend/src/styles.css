@@ -141,6 +141,12 @@ p {
   outline-offset: 2px;
 }
 
+/* The theme's yellow on yellow is hard to read */
+
+.p-message.p-message-warn {
+  color: var(--p-yellow-800);
+}
+
 /* Tables, lists and numbers */
 
 .panel {

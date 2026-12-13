@@ -5,9 +5,11 @@ import Message from 'primevue/message'
 import Tag from 'primevue/tag'
 import { computed, ref, watch } from 'vue'
 
-import { retryTask } from '@/api/tasks.js'
+import { dismissTask, retryTask } from '@/api/tasks.js'
+import ApprovalCard from '@/components/ApprovalCard.vue'
 import LoadError from '@/components/LoadError.vue'
 import { resultViews } from '@/components/results/index.js'
+import TaskLine from '@/components/TaskLine.vue'
 import TaskRuns from '@/components/TaskRuns.vue'
 import { usePolling } from '@/composables/usePolling.js'
 import { formatMoment } from '@/lib/format.js'
@@ -22,15 +24,16 @@ const props = defineProps({
   taskId: { type: String, default: null },
 })
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'open'])
 
 const open = useOpenTaskStore()
 const org = useOrgStore()
 const session = useSessionStore()
 
 const showDetails = ref(false)
-const trying = ref(false)
-const tryError = ref('')
+/** 'retry' or 'dismiss' while the server works on it. */
+const acting = ref(null)
+const actError = ref('')
 
 function load() {
   return open.load(props.companyId, props.taskId)
@@ -40,7 +43,7 @@ watch(
   () => props.taskId,
   (taskId) => {
     showDetails.value = false
-    tryError.value = ''
+    actError.value = ''
     if (!taskId) return
     load()
     org.load(props.companyId)
@@ -51,21 +54,26 @@ watch(
 const task = computed(() => (open.data?.id === props.taskId ? open.data : null))
 usePolling(load, () => (task.value ? pollDelay([task.value]) : null))
 
-const who = computed(() => org.membersById.get(task.value?.member_id)?.display_name ?? 'An employee')
+const who = computed(() => org.nameOf(task.value?.member_id))
+const teller = computed(() => org.nameOf(task.value?.contact_id ?? task.value?.member_id))
 const state = computed(() => (task.value ? taskState(task.value) : null))
 const resultView = computed(() => (task.value?.result ? resultViews[task.value.type] : null))
 
-async function tryAgain() {
-  trying.value = true
-  tryError.value = ''
+/**
+ * @param {'retry' | 'dismiss'} name
+ * @param {(companyId: string, taskId: string) => Promise<unknown>} request
+ */
+async function act(name, request) {
+  acting.value = name
+  actError.value = ''
   try {
-    await retryTask(props.companyId, props.taskId)
+    await request(props.companyId, props.taskId)
   } catch (error) {
-    tryError.value = error.message
+    actError.value = error.message
   }
-  // Also after an error: somebody else may have started it already
+  // Also after an error: somebody else may have done it already
   await load()
-  trying.value = false
+  acting.value = null
 }
 
 const visible = computed({
@@ -109,32 +117,70 @@ const visible = computed({
         </span>
       </div>
 
+      <ApprovalCard
+        v-if="task.approval"
+        :key="task.approval.id"
+        :company-id="companyId"
+        :approval="task.approval"
+        @decided="load"
+        @open="emit('open', $event)"
+      />
       <component
         :is="resultView"
-        v-if="resultView"
+        v-else-if="resultView"
         :result="task.result"
       />
       <p
         v-else
         aria-live="polite"
       >
-        {{ taskSentence(task, who) }}
+        {{ taskSentence(task, who, teller, org.nameOf) }}
       </p>
 
       <Message
-        v-if="tryError"
+        v-if="actError"
         severity="error"
       >
-        {{ tryError }}
+        {{ actError }}
       </Message>
-      <div v-if="['needs_help', 'failed'].includes(task.status) && session.isOwner">
+      <div
+        v-if="['needs_help', 'failed'].includes(task.status) && session.isOwner"
+        class="actions"
+      >
         <Button
           label="Try again"
           size="small"
-          :loading="trying"
-          @click="tryAgain"
+          :loading="acting === 'retry'"
+          :disabled="acting !== null"
+          @click="act('retry', retryTask)"
         />
+        <Button
+          v-if="task.status === 'needs_help'"
+          label="Dismiss"
+          size="small"
+          severity="secondary"
+          outlined
+          :loading="acting === 'dismiss'"
+          :disabled="acting !== null"
+          @click="act('dismiss', dismissTask)"
+        />
+        <small class="muted">Dismiss closes this and everything it is a part of.</small>
       </div>
+
+      <section
+        v-if="task.parts?.length"
+        class="details"
+      >
+        <h3>Who does what</h3>
+        <ul class="parts">
+          <TaskLine
+            v-for="part in task.parts"
+            :key="part.id"
+            :task="part"
+            @open="emit('open', $event)"
+          />
+        </ul>
+      </section>
 
       <section
         v-if="task.runs.length"
@@ -169,6 +215,19 @@ const visible = computed({
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .details {

@@ -71,6 +71,8 @@ class TemplateMember(_Strict):
     reports_to: Key | None = None
     # The role file with this employee's job description. Without one it cannot work yet
     role: Key | None = None
+    # The owner may ask this employee for work too. The head always is a contact (D43)
+    owner_contact: bool = False
 
 
 class TemplateOverview(_Strict):
@@ -103,6 +105,8 @@ class CompanyTemplate(_Strict):
     overview: TemplateOverview = Field(default_factory=TemplateOverview)
     # Extra fields per record type ("contact", or a pack's record type)
     fields: dict[Key, list[TemplateField]] = Field(default_factory=dict)
+    # Playbook files: processes that several of the members do together
+    playbooks: list[Key] = Field(default_factory=list)
     sample: TemplateSample
 
     @model_validator(mode="after")

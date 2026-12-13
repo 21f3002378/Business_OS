@@ -49,8 +49,10 @@ class Task(CompanyScoped, db.Model):
     created_by_kind: Mapped[str] = mapped_column(check_enum("task_created_by_kind", *ACTOR_KINDS))
     created_by_id: Mapped[str | None] = mapped_column(String(64))
     parent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tasks.id"), index=True)
-    # Foreign keys arrive with their tables (playbooks in sprint 4, projects later)
-    playbook_run_id: Mapped[uuid.UUID | None] = mapped_column()
+    playbook_run_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("playbook_runs.id"), index=True
+    )
+    # The foreign key arrives with the projects table
     project_id: Mapped[uuid.UUID | None] = mapped_column()
     status: Mapped[str] = mapped_column(
         check_enum("task_status", *TASK_STATUSES, length=32),
@@ -78,9 +80,45 @@ class Task(CompanyScoped, db.Model):
 
 
 TRIGGER_KINDS = ("schedule", "event")
-TRIGGER_ACTIONS = ("create_task",)
+TRIGGER_ACTIONS = ("create_task", "start_playbook")
 RUN_STATUSES = ("running", "done", "failed", "waiting", "abandoned")
 STEP_KINDS = ("model", "tool", "code")
+
+
+class TaskDependency(CompanyScoped, db.Model):
+    """One part of a bigger task that can only start when another part is done."""
+
+    __tablename__ = "task_dependencies"
+    __table_args__ = (UniqueConstraint("task_id", "depends_on_id"),)
+
+    task_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tasks.id"), nullable=False)
+    depends_on_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tasks.id"), nullable=False, index=True
+    )
+
+
+class Playbook(CompanyScoped, db.Model):
+    """A process of the company: who leads it, who does which part, in which order."""
+
+    __tablename__ = "playbooks"
+    __table_args__ = (UniqueConstraint("company_id", "key"),)
+
+    key: Mapped[str] = mapped_column(String(64), nullable=False)
+    version: Mapped[int] = mapped_column(nullable=False)
+    definition: Mapped[dict[str, Any]] = jsonb_column()
+    enabled: Mapped[bool] = mapped_column(nullable=False, default=True, server_default=true())
+
+
+class PlaybookRun(CompanyScoped, db.Model):
+    """One time the process ran. How far it is can be read from the leader's task."""
+
+    __tablename__ = "playbook_runs"
+
+    playbook_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("playbooks.id"), nullable=False, index=True
+    )
+    # What started it, in plain words; None when the owner asked
+    because: Mapped[str | None] = mapped_column(String(300))
 
 
 class Trigger(CompanyScoped, db.Model):
@@ -104,7 +142,7 @@ class Trigger(CompanyScoped, db.Model):
     # Payload values an event must have; empty means every event of the type
     filter: Mapped[dict[str, Any]] = jsonb_column()
     action: Mapped[str] = mapped_column(check_enum("trigger_action", *TRIGGER_ACTIONS))
-    # What to create: task type, title, the member who does it, input
+    # What to create (task type, title, the member who does it), or which playbook to start
     target: Mapped[dict[str, Any]] = jsonb_column()
     enabled: Mapped[bool] = mapped_column(nullable=False, default=True, server_default=true())
 

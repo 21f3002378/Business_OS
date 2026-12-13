@@ -12,10 +12,18 @@ from flask import current_app
 from app.core.employee_spec import EmployeeSpecDoc
 from app.core.errors import AppError
 from app.core.scope import scoped
-from app.core.task_kinds import NeedsHelp, TaskContext, TryAgainLater, WaitUntil, get_task_kind
+from app.core.task_kinds import (
+    AskOwner,
+    HandOut,
+    NeedsHelp,
+    TaskContext,
+    TryAgainLater,
+    WaitUntil,
+    get_task_kind,
+)
 from app.extensions import db
 from app.models.workforce import EmployeeSpec
-from app.services import tasks
+from app.services import approvals, delegation, tasks
 from app.services.tasks import Claim
 
 logger = logging.getLogger(__name__)
@@ -30,6 +38,12 @@ def execute_task(task_id: uuid.UUID) -> str:
         return "skipped"
     try:
         result = _work(claim)
+    except HandOut as stop:
+        db.session.rollback()
+        return _hand_out(claim, stop)
+    except AskOwner as stop:
+        db.session.rollback()
+        return _ask_owner(claim, stop)
     except WaitUntil as stop:
         db.session.rollback()
         tasks.wait_until(claim, stop.until, stop.reason)
@@ -55,6 +69,32 @@ def execute_task(task_id: uuid.UUID) -> str:
     return "done" if tasks.finish(claim, result) else "too late"
 
 
+def _hand_out(claim: Claim, stop: HandOut) -> str:
+    try:
+        handed_out = delegation.hand_out(claim, stop.parts, stop.checkpoint)
+    except Exception:
+        # A mistake in a playbook or in our code: asking again gives the same answer
+        logger.exception("task %s could not be handed out", claim.task_id)
+        db.session.rollback()
+        tasks.escalate(claim, UNEXPECTED)
+        return "needs help"
+    return "waiting for colleagues" if handed_out else "too late"
+
+
+def _ask_owner(claim: Claim, stop: AskOwner) -> str:
+    try:
+        return approvals.propose(claim, stop, may_use=spec_of(claim).tools)
+    except AppError as error:
+        db.session.rollback()
+        tasks.escalate(claim, error.message)
+        return "needs help"
+    except Exception:
+        logger.exception("task %s could not ask the owner", claim.task_id)
+        db.session.rollback()
+        tasks.fail_for_now(claim, UNEXPECTED)
+        return "failed for now"
+
+
 def _work(claim: Claim) -> dict[str, Any]:
     kind = get_task_kind(claim.type)
     spec = spec_of(claim)
@@ -74,6 +114,9 @@ def _work(claim: Claim) -> dict[str, Any]:
             attempt=claim.attempt,
             spec=spec,
             deadline=time.monotonic() + seconds,
+            playbook_run_id=claim.playbook_run_id,
+            checkpoint=claim.checkpoint or {},
+            parts=delegation.results_for(claim),
         )
     )
 

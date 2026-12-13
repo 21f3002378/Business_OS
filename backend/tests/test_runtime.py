@@ -12,7 +12,7 @@ from sqlalchemy import select
 from app.config import BACKEND_DIR
 from app.core import tools as tool_registry
 from app.core.errors import NotFoundError
-from app.core.tools import Tool, get_tool, register_tools
+from app.core.tools import Tool, get_action, get_tool, register_tools
 from app.extensions import db
 from app.gateway.adapters.fake import FakeAdapter, _default
 from app.gateway.types import ModelTurn, ToolResult, UserText
@@ -21,7 +21,15 @@ from app.models.org import Member
 from app.models.work import RunStep, Task, Trigger
 from app.models.workforce import EmployeeSpec
 from app.packs.inventory.tools import TOOLS
-from app.runtime.agent import PREAMBLE, Brief, run_agent, system_prompt
+from app.runtime.agent import (
+    PREAMBLE,
+    PREAMBLE_WITH_FACTS,
+    Brief,
+    answer_from_facts,
+    look_up,
+    run_agent,
+    system_prompt,
+)
 from app.services.execution import execute_task
 from app.services.specs import RoleError, get_role, load_roles
 from app.services.templates import load_templates
@@ -111,7 +119,7 @@ def role_file(tmp_path, **changes):
 
 
 def test_every_role_file_is_valid(app):
-    assert load_roles(app.config["ROLES_DATA_DIR"])["inventory_manager"].version == 1
+    assert load_roles(app.config["ROLES_DATA_DIR"])["inventory_manager"].version == 2
 
 
 @pytest.mark.parametrize(
@@ -152,9 +160,10 @@ def test_every_template_role_exists_and_its_tools_come_with_the_templates_packs(
         for member in template.members:
             if member.role:
                 roles += 1
-                needed = {get_tool(name).pack for name in get_role(member.role).tools}
-                assert needed <= packs
-    assert roles == 1
+                tools = get_role(member.role).tools
+                needed = {(get_tool(name) or get_action(name)).pack for name in tools}
+                assert needed - {None} <= packs
+    assert roles == 4
 
 
 def test_a_new_company_gets_its_employees_first_job_description(ctx, company_id):
@@ -163,16 +172,16 @@ def test_a_new_company_gets_its_employees_first_job_description(ctx, company_id)
             Member.company_id == company_id, Member.role_key == "inventory_manager"
         )
     ).one()
-    spec = db.session.scalars(select(EmployeeSpec)).one()
+    spec = db.session.scalars(select(EmployeeSpec).where(EmployeeSpec.member_id == member.id)).one()
 
     assert member.current_spec_id == spec.id
-    assert (spec.version, spec.status, spec.created_by) == (1, "active", "role:inventory_manager:1")
+    assert (spec.version, spec.status, spec.created_by) == (1, "active", "role:inventory_manager:2")
     triggers = db.session.scalars(select(Trigger).order_by(Trigger.key)).all()
     assert [(t.key, t.kind, t.cron, t.event_type) for t in triggers] == [
-        ("inventory_manager.stock_below_threshold", "event", None, "inv.stock_below_threshold"),
         ("inventory_manager.weekly_stock_report", "schedule", "0 8 * * 1", None),
+        ("restock.stock_below_threshold", "event", None, "inv.stock_below_threshold"),
     ]
-    due = triggers[1].next_run_at.astimezone(UTC)
+    due = triggers[0].next_run_at.astimezone(UTC)
     assert (due.weekday(), due.hour, due.minute) == (0, 2, 30)
 
 
@@ -269,6 +278,48 @@ def test_the_fixed_rules_come_first_and_the_job_follows():
     assert "Your job: tester. Help the tests." in prompt
     assert "You are responsible for:\n- Do the test work." in prompt
     assert "Not your job:\n- Placing orders." in prompt
+
+
+# --- S4-10: one question with the facts ---------------------------------------------------------
+
+
+def ask_with_facts(tool, arguments=None):
+    def work(context):
+        facts = look_up(context, tool, arguments)
+        brief = Brief("Do the test work.", SCHEMA, lambda answer: [])
+        return answer_from_facts(context, brief, facts)
+
+    return work
+
+
+def test_the_code_looks_up_the_facts_and_asks_once(talk):
+    employee = talk()
+    employee.crew.work = ask_with_facts("t_company")
+
+    task = employee.run({"say": "Done."})
+
+    assert (task.status, task.result) == ("done", {"say": "Done."})
+    assert trace() == [
+        ("tool", "t_company", None),
+        ("model", "answer", None),
+        ("code", "check_answer", None),
+    ]
+    (request,) = employee.requests
+    assert request.tools == ()
+    assert request.system.startswith(PREAMBLE_WITH_FACTS)
+    assert str(employee.crew.company_id) in request.messages[0].text
+
+
+@pytest.mark.parametrize("tool", ["t_secret", "t_other_pack", "t_refuse", "t_nothing"])
+def test_facts_that_the_gate_refuses_stop_the_work_before_any_question(talk, tool):
+    employee = talk()
+    employee.crew.work = ask_with_facts(tool, {"word": "x"} if tool == "t_refuse" else None)
+
+    task = employee.run({"say": "Done."})
+
+    assert task.status == "needs_help"
+    assert employee.requests == []
+    assert [name for _, name, error in trace() if error] == [tool]
 
 
 def test_no_model_is_called_in_a_web_request():

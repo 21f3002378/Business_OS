@@ -9,7 +9,7 @@ from datetime import datetime
 from app.core.employee_spec import EmployeeSpecDoc, TaskType
 from app.core.errors import NotFoundError
 from app.core.scope import scoped
-from app.core.tools import get_tool
+from app.core.tools import get_action, get_tool
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Trigger
@@ -50,7 +50,7 @@ def get_profile(company_id: uuid.UUID, member_id: uuid.UUID) -> Profile:
     if row is None:
         return Profile(member, False, None, [], [], [], [], [])
     spec = EmployeeSpecDoc.model_validate(row.spec)
-    tools = [get_tool(name) for name in spec.tools]
+    tools = [get_tool(name) or get_action(name) for name in spec.tools]
     return Profile(
         member=member,
         can_work=True,

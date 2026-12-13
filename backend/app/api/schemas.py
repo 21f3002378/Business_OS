@@ -9,6 +9,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.contact import CONTACT_KINDS, CONTACT_STATUSES
+from app.models.control import APPLIES_TO, APPROVAL_STATUSES, RULES
 from app.models.ledger import LEDGER_KINDS, LEDGER_STATUSES
 from app.models.work import RUN_STATUSES, STEP_KINDS, TASK_STATUSES
 
@@ -203,9 +204,16 @@ class LedgerSummaryOut(BaseModel):
 class WorkOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    key: str = Field(description="Pass it as type to ask for this work")
+    key: str
     title: str
-    button: str | None = Field(description="Null when the owner cannot ask for it directly")
+
+
+class RequestOut(BaseModel):
+    """Something the owner can ask this employee for."""
+
+    key: str = Field(description="Pass it as type to ask for this work")
+    button: str
+    done_by_id: uuid.UUID = Field(description="Who does it; the employee passes it on")
 
 
 class WorkTimeOut(BaseModel):
@@ -223,6 +231,8 @@ class ProfileOut(BaseModel):
     out_of_scope: list[str]
     may_use: list[str]
     work: list[WorkOut]
+    contact_id: uuid.UUID = Field(description="Whom the owner asks: this employee or one above")
+    requests: list[RequestOut] = Field(description="Empty for who is not a contact of the owner")
     works_when: list[WorkTimeOut]
 
 
@@ -238,6 +248,13 @@ class AskForWorkIn(BaseModel):
     type: str = Field(min_length=1, max_length=64)
 
 
+class HeldUpOut(BaseModel):
+    member_id: uuid.UUID | None
+    status: Literal["retry_scheduled", "needs_help"]
+    status_reason: str | None
+    next_attempt_at: datetime | None
+
+
 class TaskOut(BaseModel):
     id: uuid.UUID
     type: str
@@ -247,9 +264,11 @@ class TaskOut(BaseModel):
     headline: str | None = Field(description="The most important sentence of the result")
     because: str | None = Field(description="What started it; null when a person asked")
     member_id: uuid.UUID | None
+    contact_id: uuid.UUID | None = Field(description="Who tells the owner about this task")
     created_at: datetime
     updated_at: datetime
     next_attempt_at: datetime | None = Field(description="When a waiting task goes on")
+    held_up: HeldUpOut | None = Field(description="The colleague this task waits for, if stuck")
 
 
 class TaskListOut(BaseModel):
@@ -281,6 +300,66 @@ class RunOut(BaseModel):
     steps: list[StepOut]
 
 
+class ApprovalOut(BaseModel):
+    """Never edited: what is approved is exactly what is shown."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    task_id: uuid.UUID
+    requested_by_id: uuid.UUID
+    round: int
+    status: Literal[APPROVAL_STATUSES]
+    summary: str
+    amount_minor: int | None
+    card: dict[str, Any] = Field(description="Lines, cash left, limits passed, who found what")
+    created_at: datetime
+    expires_at: datetime
+    decided_at: datetime | None
+    reason: str | None = Field(description="The owner's words, or why it was closed")
+    outcome: dict[str, Any] | None
+
+
 class TaskDetailOut(TaskOut):
     result: dict[str, Any] | None = Field(description="Its fields depend on the type of task")
     runs: list[RunOut] = Field(description="Every attempt, the newest first")
+    approval: ApprovalOut | None = Field(description="The latest request to the owner, if any")
+    parts: list[TaskOut] = Field(description="What colleagues do for this task, in order")
+
+
+class ApprovalListIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    status: Literal[APPROVAL_STATUSES] | None = None
+
+
+class ApprovalListOut(BaseModel):
+    approvals: list[ApprovalOut]
+
+
+class DecideIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    decision: Literal["approve", "reject", "change"]
+    reason: str | None = Field(default=None, max_length=500, description="Needed for a change")
+
+
+class PolicyIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    tool_key: str = Field(min_length=1, max_length=64)
+    rule: Literal[RULES]
+    applies_to: Literal[APPLIES_TO] = "all"
+    target: str = Field(default="", max_length=64, description="A role key or a member id")
+    limit_amount_minor: int | None = Field(default=None, ge=0)
+    limit_quantities: dict[str, str] = Field(default_factory=dict, description="Item id to most")
+
+
+class PolicyOut(PolicyIn):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+
+
+class PolicyListOut(BaseModel):
+    policies: list[PolicyOut]
