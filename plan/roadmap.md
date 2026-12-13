@@ -23,7 +23,7 @@ comes out of it becomes tasks, and Mohit may add sprints for them. Until then, n
 
 ## Cut rules (design-v3 §14)
 
-- **Cut first, in this order:** LM Studio adapter; CEO suggesting missing roles;
+- **Cut first, in this order:** CEO suggesting missing roles;
   documents module; trust levels; performance section; voice; process lens; human task
   view; demo clock; service-firm process (keep its generated company).
 - **Never cut:** the five capabilities end to end, approvals and audit, Company View with
