@@ -8,6 +8,7 @@ platform they are set as service variables.
 from __future__ import annotations
 
 import os
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +24,7 @@ CELERY_QUEUES = (
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 REPO_DIR = BACKEND_DIR.parent
+MODELS_DATA_DIR = BACKEND_DIR / "models_data"
 
 ENVIRONMENTS = ("development", "testing", "production")
 EXAMPLE_PREFIX = "change-me"
@@ -51,6 +53,26 @@ def env_int(name: str, default: int) -> int:
     if number < 0:
         raise ConfigError(f"{name} cannot be below zero.")
     return number
+
+
+def env_usd(name: str, default: str) -> int:
+    """An amount in US dollars, as millionths of a dollar."""
+    value = env(name, default)
+    try:
+        micros = Decimal(value) * 1_000_000
+    except InvalidOperation as error:
+        raise ConfigError(f"{name} must be an amount such as 0.25, not {value!r}.") from error
+    if not micros.is_finite() or micros < 0:
+        raise ConfigError(f"{name} must be an amount of zero or more.")
+    return int(micros)
+
+
+def env_choice(name: str, choices: tuple[str, ...]) -> str:
+    """One of ``choices``; the first one is the default."""
+    value = env(name, choices[0])
+    if value not in choices:
+        raise ConfigError(f"{name} must be one of {', '.join(choices)}, not {value!r}.")
+    return value
 
 
 def normalize_database_url(url: str) -> str:
@@ -91,6 +113,7 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
     redis_url = env("REDIS_URL")
     # Tests run against the developer's Redis server; their jobs must never reach its worker
     broker_url = "memory://" if env_name == "testing" else redis_url
+    default_routes = "fake_routes.json" if env_name == "testing" else "routes.json"
     return {
         "APP_ENV": env_name,
         "TESTING": env_name == "testing",
@@ -140,8 +163,19 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         "SECURITY_EMAIL_VALIDATOR_ARGS": {"check_deliverability": False},
         # Tests hash with "plaintext" for speed; everything else uses argon2
         "SECURITY_PASSWORD_HASH": "plaintext" if env_name == "testing" else "argon2",
-        # How long an employee may work on one task (decision D26)
+        # AI models (design-v3 section 7). Names and prices are in the routes file
+        "MODEL_ROUTES_FILE": str(MODELS_DATA_DIR / env("MODEL_ROUTES_FILE", default_routes)),
+        # Tests can never reach Gemini: they do not even read the key
+        "GEMINI_API_KEY": None if env_name == "testing" else env("GEMINI_API_KEY"),
+        # "all" also sends real companies; only with billing on (decision D27)
+        "GEMINI_DATA_POLICY": env_choice("GEMINI_DATA_POLICY", ("sample_only", "all")),
+        # Our own limits, at the paid prices also while a provider is free (decision D26)
         "TASK_MAX_SECONDS": env_int("TASK_MAX_SECONDS", 300),
+        "LIMIT_CALLS_PER_TASK": env_int("LIMIT_CALLS_PER_TASK", 8),
+        "LIMIT_CALLS_PER_DAY": env_int("LIMIT_CALLS_PER_DAY", 100),
+        "LIMIT_EMPLOYEE_DAY_MICROS": env_usd("LIMIT_EMPLOYEE_DAY_USD", "0.25"),
+        "LIMIT_DAY_MICROS": env_usd("LIMIT_DAY_USD", "0.50"),
+        "LIMIT_MONTH_MICROS": env_usd("LIMIT_MONTH_USD", "5"),
         # Celery: jobs carry only ids, PostgreSQL holds all state (design-v3 section 8)
         "CELERY": {
             "broker_url": broker_url,

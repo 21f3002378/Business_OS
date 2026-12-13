@@ -1,0 +1,422 @@
+"""S3-08, S3-10, S3-11: tiers, substitutes, prices, limits and the data rule."""
+
+import re
+import threading
+import time
+from dataclasses import replace
+from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
+
+import pytest
+from pydantic import ValidationError
+from sqlalchemy import func, select, update
+
+from app import gateway
+from app.config import BACKEND_DIR, ConfigError, build_config
+from app.core.task_kinds import NeedsHelp, TaskContext, TryAgainLater, WaitUntil
+from app.extensions import db
+from app.gateway.adapters.fake import FakeAdapter
+from app.gateway.limits import next_quota_day
+from app.gateway.routes import RoutesFile, load_routes, routes_for
+from app.gateway.types import (
+    InvalidRequest,
+    ModelGone,
+    ModelRequest,
+    QuotaUsedUp,
+    RateLimited,
+    Refused,
+    ToolResult,
+    ToolSpec,
+    Transient,
+    Usage,
+    UserText,
+)
+from app.models.company import Company
+from app.models.work import RunStep
+from app.services import tasks
+from crew import make_spec
+
+ASK = ModelRequest(tier="standard", system="You help.", messages=(UserText("Hello?"),))
+
+
+@pytest.fixture
+def context(crew) -> TaskContext:
+    claim = tasks.claim_task(crew.task(crew.hire()))
+    return TaskContext(
+        company_id=claim.company_id,
+        task_id=claim.task_id,
+        run_id=claim.run_id,
+        member_id=claim.member_id,
+        type=claim.type,
+        input={},
+        attempt=1,
+        spec=make_spec(),
+        deadline=time.monotonic() + 300,
+    )
+
+
+@pytest.fixture
+def fake(monkeypatch):
+    """``fake(script)`` decides what the stand-in model says; returns the models asked."""
+
+    def install(script):
+        asked = []
+
+        def answer(request, route):
+            asked.append(route.model)
+            return script(request, route)
+
+        monkeypatch.setattr(FakeAdapter, "script", staticmethod(answer))
+        return asked
+
+    return install
+
+
+def busy_unless(model: str, error=Transient):
+    def script(request, route):
+        if route.model != model:
+            raise error("503 high demand")
+        return "Hello."
+
+    return script
+
+
+def steps() -> list[RunStep]:
+    return list(db.session.scalars(select(RunStep).order_by(RunStep.seq)))
+
+
+# --- S3-08: routes ---------------------------------------------------------------------------
+
+
+def test_no_model_name_or_address_is_in_the_code():
+    names = set(load_routes(BACKEND_DIR / "models_data" / "routes.json").models)
+    names |= {name.removeprefix("gemini-") for name in names}
+    pattern = re.compile("|".join(map(re.escape, names)) + r"|googleapis\.com")
+    found = [
+        f"{path.name}: {line.strip()}"
+        for path in (BACKEND_DIR / "app").rglob("*.py")
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if pattern.search(line)
+    ]
+    assert found == []
+
+
+def test_the_agreed_models_serve_each_tier(app):
+    data = load_routes(BACKEND_DIR / "models_data" / "routes.json")
+
+    assert {
+        tier: [(r.model, r.thinking) for r in routes] for tier, routes in data.tiers.items()
+    } == {
+        "fast": [("gemini-3.5-flash-lite", "minimal")],
+        "standard": [
+            ("gemini-4-hydrogen", "low"),
+            ("gemini-3.8-flash", "low"),
+            ("gemini-3.5-flash-lite", "low"),
+        ],
+        "reasoning": [("gemini-4-hydrogen", "high"), ("gemini-3.8-flash", "high")],
+    }
+
+
+@pytest.mark.parametrize(
+    ("day", "cost"), [(date(2026, 12, 31), 4_500_000), (date(2027, 1, 1), 9_000_000)]
+)
+def test_a_price_changes_on_its_day(day, cost):
+    """3.8 Flash costs half until the end of 2026."""
+    model = load_routes(BACKEND_DIR / "models_data" / "routes.json").models["gemini-3.8-flash"]
+
+    assert model.price_on(day).cost_micros(Usage(1_000_000, 0, 1_000_000)) == cost
+
+
+def test_cached_input_is_cheaper_and_a_fraction_counts_as_a_whole():
+    model = load_routes(BACKEND_DIR / "models_data" / "routes.json").models["gemini-4-hydrogen"]
+    price = model.price_on(date(2026, 12, 13))
+
+    assert price.tokens_cached == Decimal("0.075")
+    assert price.cost_micros(Usage(tokens_in=1000, tokens_cached=400, tokens_out=10)) == 1005
+    assert price.cost_micros(Usage(tokens_in=1)) == 2
+
+
+@pytest.mark.parametrize(
+    "broken",
+    [
+        {"tiers": {"fast": [{"model": "nobody"}]}},
+        {"tiers": {}},
+        {"models": {"m": {"provider": "nobody", "prices": []}}},
+        {"secret": "x"},
+    ],
+)
+def test_a_broken_routes_file_is_refused(broken):
+    good = load_routes(BACKEND_DIR / "models_data" / "fake_routes.json").model_dump(mode="json")
+    with pytest.raises(ValidationError):
+        RoutesFile.model_validate(good | broken)
+
+
+def test_a_call_goes_to_the_tiers_first_model_and_is_recorded(context, fake):
+    asked = fake(lambda request, route: "Hello.")
+
+    answer = gateway.complete(ASK, context)
+
+    assert asked == ["fake-large"]
+    assert (answer.turn.text, answer.provider, answer.cost_micros) == ("Hello.", "fake", 700)
+    [step] = steps()
+    assert (step.kind, step.tier, step.provider, step.model) == (
+        "model",
+        "standard",
+        "fake",
+        "fake-large",
+    )
+    assert (step.tokens_in, step.tokens_out, step.cost_micros) == (100, 50, 700)
+    assert step.latency_ms is not None
+    assert step.input["messages"] == [{"text": "Hello?"}]
+    assert step.output == {"answer": "Hello."}
+
+
+@pytest.mark.parametrize("error", [Transient, RateLimited, QuotaUsedUp, ModelGone])
+def test_the_next_model_answers_when_the_first_cannot(context, fake, error):
+    asked = fake(busy_unless("fake-small", error))
+
+    answer = gateway.complete(ASK, context)
+
+    assert asked == ["fake-large", "fake-small"]
+    assert answer.turn.model == "fake-small"
+    assert [(s.model, s.error, s.cost_micros) for s in steps()] == [
+        ("fake-large", f"{error.__name__}: 503 high demand", 0),
+        ("fake-small", None, 350),
+    ]
+
+
+def test_a_conversation_stays_with_the_model_that_answered(context, fake):
+    tool = ToolSpec("look", "Look.", {"type": "object", "properties": {}})
+    first_busy = busy_unless("fake-small")
+
+    def script(request, route):
+        if len(request.messages) == 1:
+            first_busy(request, route)
+            return [("look", {})]
+        return "Done."
+
+    asked = fake(script)
+    request = replace(ASK, tools=(tool,))
+    turn = gateway.complete(request, context).turn
+    result = ToolResult(turn.model, turn.tool_calls[0], {"seen": 1})
+    gateway.complete(replace(request, messages=(*ASK.messages, turn, result)), context)
+
+    assert asked == ["fake-large", "fake-small", "fake-small"]
+    # The record shows only what was new
+    assert steps()[-1].input == {"messages": [{"tool": "look", "output": {"seen": 1}}]}
+
+
+@pytest.mark.parametrize("error", [InvalidRequest, Refused])
+def test_an_error_that_cannot_improve_asks_no_other_model(context, fake, error):
+    asked = fake(busy_unless("nobody", error))
+
+    with pytest.raises(NeedsHelp) as stopped:
+        gateway.complete(ASK, context)
+
+    assert stopped.value.reason == error.reason
+    assert asked == ["fake-large"]
+
+
+def test_when_every_model_is_busy_the_task_tries_later(context, fake):
+    fake(busy_unless("nobody"))
+
+    with pytest.raises(TryAgainLater, match="busy"):
+        gateway.complete(ASK, context)
+
+
+def test_when_every_free_limit_is_used_up_the_task_waits_for_the_reset(context, fake):
+    fake(busy_unless("nobody", QuotaUsedUp))
+
+    with pytest.raises(WaitUntil) as waiting:
+        gateway.complete(ASK, context)
+
+    assert timedelta(0) < waiting.value.until - datetime.now(UTC) <= timedelta(days=1, minutes=6)
+
+
+def test_googles_day_starts_at_midnight_in_california():
+    now = datetime(2026, 12, 13, 6, tzinfo=UTC)  # 22:00 on the 12th there
+
+    assert next_quota_day(now, "America/Los_Angeles") == datetime(2026, 12, 13, 8, 5, tzinfo=UTC)
+
+
+def test_when_every_model_is_gone_a_person_has_to_look(context, fake):
+    fake(busy_unless("nobody", ModelGone))
+
+    with pytest.raises(NeedsHelp, match="no longer available"):
+        gateway.complete(ASK, context)
+
+
+def test_no_call_starts_after_the_deadline(context, fake):
+    asked = fake(lambda request, route: "Hello.")
+    context.deadline = time.monotonic() + 1
+
+    with pytest.raises(NeedsHelp, match="longer"):
+        gateway.complete(ASK, context)
+    assert asked == []
+
+
+# --- S3-10: limits ---------------------------------------------------------------------------
+
+
+def limit(app, monkeypatch, **values):
+    for name, value in values.items():
+        monkeypatch.setitem(app.config, name, value)
+
+
+def test_the_call_after_the_task_limit_is_not_made(app, context, fake, monkeypatch):
+    limit(app, monkeypatch, LIMIT_CALLS_PER_TASK=3)
+    asked = fake(lambda request, route: "Hello.")
+    for _ in range(3):
+        gateway.complete(ASK, context)
+
+    with pytest.raises(NeedsHelp, match="within 3 questions"):
+        gateway.complete(ASK, context)
+    assert len(asked) == len(steps()) == 3
+
+
+def test_a_job_description_may_lower_a_limit_but_not_raise_it(app, context, fake, monkeypatch):
+    limit(app, monkeypatch, LIMIT_CALLS_PER_TASK=2)
+    fake(lambda request, route: "Hello.")
+    context.spec = make_spec(limits={"max_model_calls": 50})
+    gateway.complete(ASK, context)
+    context.spec = make_spec(limits={"max_model_calls": 1})
+    with pytest.raises(NeedsHelp, match="within 1 "):
+        gateway.complete(ASK, context)
+    context.spec = make_spec(limits={"max_model_calls": 50})
+    gateway.complete(ASK, context)
+    with pytest.raises(NeedsHelp, match="within 2 "):
+        gateway.complete(ASK, context)
+
+
+@pytest.mark.parametrize(
+    ("name", "value", "words"),
+    [
+        ("LIMIT_CALLS_PER_DAY", 1, "1 AI calls per day"),
+        ("LIMIT_EMPLOYEE_DAY_MICROS", 41_500, "This employee's AI budget for today \\(\\$0.04\\)"),
+        ("LIMIT_DAY_MICROS", 41_500, "The AI budget for today"),
+        ("LIMIT_MONTH_MICROS", 41_500, "The AI budget for this month"),
+    ],
+)
+def test_a_reached_limit_waits_until_tomorrow_and_says_why(
+    app, context, fake, monkeypatch, name, value, words
+):
+    """One call is booked at 40,988 (4,096 tokens at 10 and the question) and costs 700."""
+    limit(app, monkeypatch, **{name: value})
+    asked = fake(lambda request, route: "Hello.")
+    gateway.complete(ASK, context)
+
+    with pytest.raises(WaitUntil, match=words) as waiting:
+        gateway.complete(ASK, context)
+
+    assert len(asked) == len(steps()) == 1
+    assert timedelta(0) < waiting.value.until - datetime.now(UTC) <= timedelta(days=1)
+
+
+def test_yesterdays_calls_do_not_count_today_but_count_this_month(app, context, fake, monkeypatch):
+    limit(app, monkeypatch, LIMIT_CALLS_PER_DAY=1, LIMIT_MONTH_MICROS=10**9)
+    fake(lambda request, route: "Hello.")
+    gateway.complete(ASK, context)
+    now = datetime.now(UTC)
+    db.session.execute(update(RunStep).values(created_at=now - timedelta(days=1)))
+    db.session.commit()
+
+    gateway.complete(ASK, context)
+
+    assert len(steps()) == 2
+
+
+def test_two_workers_at_once_cannot_pass_a_limit_together(app, context, fake, monkeypatch):
+    limit(app, monkeypatch, LIMIT_CALLS_PER_DAY=3)
+    asked = fake(lambda request, route: "Hello.")
+    db.session.commit()
+    workers = 8
+    together = threading.Barrier(workers)
+    ends = []
+
+    def work():
+        with app.app_context():
+            together.wait()
+            try:
+                gateway.complete(ASK, context)
+                ends.append("answered")
+            except WaitUntil:
+                ends.append("waits")
+            db.session.remove()
+
+    threads = [threading.Thread(target=work) for _ in range(workers)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert sorted(ends) == ["answered"] * 3 + ["waits"] * 5
+    assert len(asked) == 3
+
+
+def test_a_call_is_booked_at_its_highest_cost_until_it_ends(context, fake):
+    """If the worker dies during a call, the booking stays and the limit still holds."""
+    booked = []
+
+    def script(request, route):
+        with db.engine.connect() as other:
+            booked.append(other.scalar(select(func.sum(RunStep.cost_micros))))
+        return "Hello."
+
+    fake(script)
+    gateway.complete(ASK, context)
+
+    assert booked[0] >= 4096 * 10
+    assert steps()[0].cost_micros == 700
+
+
+@pytest.mark.parametrize("value", ["-1", "lots", "NaN"])
+def test_a_limit_that_makes_no_sense_stops_the_start(app, monkeypatch, value):
+    monkeypatch.setenv("LIMIT_DAY_USD", value)
+
+    with pytest.raises(ConfigError, match="LIMIT_DAY_USD"):
+        build_config("testing")
+
+
+# --- S3-11: the data rule --------------------------------------------------------------------
+
+
+def make_real(context) -> None:
+    db.session.execute(
+        update(Company).where(Company.id == context.company_id).values(is_sample=False)
+    )
+    db.session.commit()
+
+
+def test_a_real_company_is_refused_before_anything_is_sent(context, fake):
+    asked = fake(lambda request, route: "Hello.")
+    make_real(context)
+
+    with pytest.raises(NeedsHelp, match="sample companies"):
+        gateway.complete(ASK, context)
+
+    assert (asked, steps()) == ([], [])
+
+
+def test_the_rule_is_set_per_provider(app, context, fake, monkeypatch):
+    asked = fake(lambda request, route: "Hello.")
+    make_real(context)
+    monkeypatch.setitem(app.config, "GEMINI_DATA_POLICY", "all")
+    with pytest.raises(NeedsHelp):
+        gateway.complete(ASK, context)
+
+    monkeypatch.setitem(app.config, "FAKE_DATA_POLICY", "all")
+    gateway.complete(ASK, context)
+    assert asked == ["fake-large"]
+
+
+def test_gemini_starts_with_samples_only(app, monkeypatch):
+    assert app.config["GEMINI_DATA_POLICY"] == "sample_only"
+    monkeypatch.setenv("GEMINI_DATA_POLICY", "everything")
+    with pytest.raises(ConfigError, match="GEMINI_DATA_POLICY"):
+        build_config("testing")
+
+
+def test_tests_use_the_fake_model_for_every_tier(app, ctx):
+    tiers = ("fast", "standard", "reasoning")
+
+    assert {route.provider.adapter for tier in tiers for route in routes_for(tier)} == {"fake"}
