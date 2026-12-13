@@ -37,9 +37,10 @@ export function isMoving({ status }) {
  * What happened, as one or two short sentences.
  * @param {Task} task
  * @param {string} who the employee's name
+ * @param {string} [teller] who tells the owner about problems, when that is somebody else
  * @returns {string}
  */
-export function taskSentence(task, who) {
+export function taskSentence(task, who, teller = who) {
   const reason = task.status_reason ? ` ${task.status_reason}` : ''
   switch (task.status) {
     case 'pending':
@@ -56,7 +57,9 @@ export function taskSentence(task, who) {
     case 'waiting_approval':
       return `${who} is waiting for your approval.${reason}`
     case 'needs_help':
-      return `${who} could not finish this.${reason}`
+      return teller === who
+        ? `${who} could not finish this.${reason}`
+        : `${teller} says: ${who} could not finish this.${reason}`
     case 'done':
       return task.headline ?? `${who} finished this.`
     case 'cancelled':

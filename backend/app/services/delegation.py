@@ -89,9 +89,16 @@ def results_for(claim: Claim) -> dict[str, PartResult]:
     done = db.session.scalars(
         scoped(Task, claim.company_id)
         .where(or_(Task.parent_id == claim.task_id, Task.id.in_(before)), Task.status == "done")
-        .order_by(Task.created_at, Task.id)
+        # As they finished; they were all created at the same moment
+        .order_by(Task.updated_at, Task.id)
     )
-    found = [(task.input["part"], PartResult(task.result, task.input["round"])) for task in done]
+    found = [
+        (
+            task.input["part"],
+            PartResult(task.result, task.input["round"], task.id, task.assignee_id),
+        )
+        for task in done
+    ]
     return dict(sorted(found, key=lambda part: part[1].round))
 
 

@@ -1,6 +1,6 @@
 {
   "role": "inventory_manager",
-  "version": 1,
+  "version": 2,
   "mission": "Make sure the business never runs out of what it needs to make and sell its products.",
   "responsibilities": [
     "Check how long the stock of every material lasts.",
@@ -27,15 +27,6 @@
       "label": "Every Monday at 8:00",
       "cron": "0 8 * * 1",
       "task_type": "inv.stock_report"
-    }
-  ],
-  "event_subscriptions": [
-    {
-      "key": "stock_below_threshold",
-      "label": "When a material drops to its reorder level, at most once a day",
-      "event_type": "inv.stock_below_threshold",
-      "task_type": "inv.stock_report",
-      "once_per": "day"
     }
   ]
 }

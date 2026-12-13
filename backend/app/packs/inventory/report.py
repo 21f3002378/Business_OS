@@ -7,18 +7,12 @@ before anyone sees the report.
 
 from __future__ import annotations
 
-import re
-from collections.abc import Iterable
 from decimal import Decimal
 from typing import Any
 
+from app.core.fact_check import FactBook
 from app.core.task_kinds import TaskContext, TaskKind
-from app.packs.inventory.position import (
-    Buildable,
-    ItemPosition,
-    StockPosition,
-    stock_position,
-)
+from app.packs.inventory.position import ItemPosition, StockPosition, stock_position
 from app.packs.inventory.units import UNITS, plain
 from app.runtime.agent import Brief, run_agent
 from app.runtime.steps import record
@@ -192,12 +186,12 @@ def find_mistakes(position: StockPosition, answer: dict[str, Any]) -> list[str]:
             problems.append(f"to_reorder: {name} is listed more than once.")
     problems += [f"to_reorder: {name} is missing." for name in low if name not in named]
 
-    facts = _Facts(position)
-    problems += facts.check("headline", headline)
-    problems += facts.check("production", production)
+    facts = _facts(position)
+    problems += facts.check("headline", headline, longest=MAX_LENGTHS["headline"])
+    problems += facts.check("production", production, longest=MAX_LENGTHS["production"])
     for name, why in entries:
         if name in low:
-            problems += facts.check("why", why, about=name)
+            problems += facts.check("why", why, longest=MAX_LENGTHS["why"], about=name)
     return problems
 
 
@@ -207,111 +201,26 @@ def _text(value: Any) -> str:
     return value.strip()
 
 
-NUMBER_WORDS = {
-    "two": "2",
-    "three": "3",
-    "four": "4",
-    "five": "5",
-    "six": "6",
-    "seven": "7",
-    "eight": "8",
-    "nine": "9",
-    "ten": "10",
-    "eleven": "11",
-    "twelve": "12",
-}
-_WORD = re.compile(rf"\b({'|'.join(NUMBER_WORDS)})\b", re.IGNORECASE)
-_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
-_NUMBER = re.compile(
-    r"(?<![\w.,])(?P<number>\d[\d,]*(?:\.\d+)?)"
-    rf"(?:[\s-]*(?P<unit>days?|weeks?|months?|hours?|pieces?|{'|'.join(UNITS)})\b)?",
-    re.IGNORECASE,
-)
-_SENTENCE_END = re.compile(r"(?<=[.!?;])\s+")
-
-
-class _Facts:
+def _facts(position: StockPosition) -> FactBook:
     """The numbers that are true for each item, and for the report as a whole."""
-
-    def __init__(self, position: StockPosition) -> None:
-        self.days: dict[str, set[Decimal]] = {}
-        self.amounts: dict[str, set[tuple[Decimal, str]]] = {}
-        self.dates: dict[str, set[str]] = {}
-        for item in position.items:
-            self._add_item(item)
-        for product in position.products:
-            self._add_product(product)
-        self.counts = {
-            Decimal(len(group))
-            for group in (position.items, position.low, position.fine, position.products)
-        }
-        # Longest first: one name may be the start of another
-        names = sorted({*self.days, *self.amounts}, key=len, reverse=True)
-        self.names = {name.casefold(): name for name in names}
-        self._any_name = re.compile(
-            "|".join(rf"(?<!\w){re.escape(name)}(?!\w)" for name in names) or r"(?!)",
-            re.IGNORECASE,
-        )
-
-    def _add_item(self, item: ItemPosition) -> None:
-        days = {item.reorder_days}
+    book = FactBook(UNITS)
+    for item in position.items:
+        facts = book.about(item.name)
+        facts.days.add(Decimal(item.reorder_days))
         if item.days_left is not None:
-            days.add(item.days_left)
-        self.days.setdefault(item.name, set()).update(map(Decimal, days))
-        amounts = self.amounts.setdefault(item.name, set())
-        amounts.add((item.on_hand, item.unit))
+            facts.days.add(Decimal(item.days_left))
+        facts.amounts.add((item.on_hand, item.unit))
         if item.on_order:
-            amounts.add((item.on_order.quantity, item.unit))
+            facts.amounts.add((item.on_order.quantity, item.unit))
             if item.on_order.expected_on:
-                self.dates[item.name] = {item.on_order.expected_on.isoformat()}
-
-    def _add_product(self, product: Buildable) -> None:
-        amount = (Decimal(product.quantity), product.unit)
+                facts.dates.add(item.on_order.expected_on)
+    for product in position.products:
         # A sentence about a material may tell how many products it still allows
         for name in (product.name, *product.limited_by):
-            self.amounts.setdefault(name, set()).add(amount)
-
-    def check(self, field: str, text: str, *, about: str | None = None) -> list[str]:
-        """What is wrong with one text. Each sentence answers for the items it names."""
-        problems = []
-        if len(text) > MAX_LENGTHS[field]:
-            problems.append(f"{field}: it is too long. Use one or two short sentences.")
-        if "inv_" in text:
-            problems.append(f"{field}: do not mention tools.")
-        known = [about] if about else []
-        for sentence in _SENTENCE_END.split(text):
-            names = [self.names[found.casefold()] for found in self._any_name.findall(sentence)]
-            if names:
-                known = [*([about] if about else []), *names]
-            # Without the names: "pack of 6" is not a claim
-            rest = self._any_name.sub(" ", sentence)
-            problems += [f"{field}: {p}" for p in self._wrong_numbers(rest, known)]
-        return problems
-
-    def _wrong_numbers(self, sentence: str, names: list[str]) -> Iterable[str]:
-        of = f"for {' or '.join(dict.fromkeys(names))}" if names else "here"
-        for day in _DATE.findall(sentence):
-            if not any(day in self.dates.get(name, ()) for name in names):
-                yield f"the date {day} is not right {of}."
-        sentence = _DATE.sub(" ", sentence)
-        sentence = _WORD.sub(lambda word: NUMBER_WORDS[word[0].lower()], sentence)
-        days = set().union(*(self.days.get(name, ()) for name in names))
-        amounts = set().union(*(self.amounts.get(name, ()) for name in names))
-        for match in _NUMBER.finditer(sentence):
-            value = Decimal(match["number"].replace(",", ""))
-            unit = (match["unit"] or "").lower()
-            if unit.startswith("day"):
-                right = value in days
-            elif unit.startswith("piece"):
-                right = (value, "pcs") in amounts
-            elif unit in UNITS:
-                right = (value, unit) in amounts
-            elif unit:
-                right = False
-            else:
-                right = value in self.counts | days | {amount for amount, _ in amounts}
-            if not right:
-                yield f"the number {match[0].strip()!r} is not right {of}."
+            book.about(name).amounts.add((Decimal(product.quantity), product.unit))
+    groups = (position.items, position.low, position.fine, position.products)
+    book.counts = {Decimal(len(group)) for group in groups}
+    return book
 
 
 STOCK_REPORT_KIND = TaskKind(

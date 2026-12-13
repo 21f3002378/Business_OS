@@ -25,7 +25,7 @@ def test_creating_a_company_copies_the_template(ctx, owner_id):
     )
 
     assert company.name == "Diya Candles"
-    assert (company.template_key, company.template_version) == ("product_maker", 3)
+    assert (company.template_key, company.template_version) == ("product_maker", 4)
     assert (company.currency, company.timezone) == ("INR", "Asia/Kolkata")
 
     departments = db.session.scalars(scoped(Department, company.id)).all()
@@ -44,6 +44,8 @@ def test_creating_a_company_copies_the_template(ctx, owner_id):
     head = heads[0]
     assert head.role_key == "ceo"
     assert all(m.reports_to_id == head.id for m in members if m is not head)
+    # The owner talks to the top only (D43)
+    assert [m.role_key for m in members if m.owner_contact] == ["ceo"]
     assert {m.kind for m in members} == {"ai", "human"}
 
     membership = db.session.scalar(scoped(Membership, company.id))
@@ -52,7 +54,7 @@ def test_creating_a_company_copies_the_template(ctx, owner_id):
     assert [p.pack_key for p in packs] == ["inventory"]
 
 
-def test_creation_is_recorded_with_the_employee_who_can_work(ctx, owner_id):
+def test_creation_is_recorded_with_the_employees_who_can_work(ctx, owner_id):
     company = create_company(
         owner_id=owner_id,
         name="Diya Candles",
@@ -62,13 +64,21 @@ def test_creation_is_recorded_with_the_employee_who_can_work(ctx, owner_id):
     )
 
     events = db.session.scalars(scoped(Event, company.id)).all()
-    assert [e.type for e in events] == ["company.created", "employee.spec_installed"]
+    assert [e.type for e in events] == [
+        "company.created",
+        *["employee.spec_installed"] * 4,
+        "playbook.installed",
+    ]
     assert events[0].payload["company_id"] == str(company.id)
     assert events[0].dispatched_at is None
     assert events[0].seq > 0
 
     entries = db.session.scalars(scoped(AuditEntry, company.id)).all()
-    assert {e.action for e in entries} == {"company.created", "employee.spec_installed"}
+    assert {e.action for e in entries} == {
+        "company.created",
+        "employee.spec_installed",
+        "playbook.installed",
+    }
     entries.sort(key=lambda entry: entry.action)
     assert (entries[0].actor_kind, entries[0].actor_id) == ("user", str(owner_id))
     assert entries[0].target_id == str(company.id)

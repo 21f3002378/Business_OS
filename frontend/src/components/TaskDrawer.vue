@@ -51,7 +51,8 @@ watch(
 const task = computed(() => (open.data?.id === props.taskId ? open.data : null))
 usePolling(load, () => (task.value ? pollDelay([task.value]) : null))
 
-const who = computed(() => org.membersById.get(task.value?.member_id)?.display_name ?? 'An employee')
+const who = computed(() => org.nameOf(task.value?.member_id))
+const teller = computed(() => org.nameOf(task.value?.contact_id ?? task.value?.member_id))
 const state = computed(() => (task.value ? taskState(task.value) : null))
 const resultView = computed(() => (task.value?.result ? resultViews[task.value.type] : null))
 
@@ -118,7 +119,7 @@ const visible = computed({
         v-else
         aria-live="polite"
       >
-        {{ taskSentence(task, who) }}
+        {{ taskSentence(task, who, teller) }}
       </p>
 
       <Message

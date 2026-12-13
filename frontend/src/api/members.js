@@ -10,7 +10,10 @@ import { api } from './client.js'
  * @property {string[]} responsibilities
  * @property {string[]} out_of_scope
  * @property {string[]} may_use
- * @property {{ key: string, title: string, button: string | null }[]} work
+ * @property {{ key: string, title: string }[]} work
+ * @property {string} contact_id whom the owner asks: this employee, or one above
+ * @property {{ key: string, button: string, done_by_id: string }[]} requests what the owner can
+ *   ask this employee for; empty for who is not a contact
  * @property {{ label: string, next_run_at: string | null }[]} works_when
  */
 

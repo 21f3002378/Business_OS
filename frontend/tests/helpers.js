@@ -89,6 +89,7 @@ export function makeTask(changes = {}) {
     headline: 'Soy wax lasts 6 days.',
     because: null,
     member_id: 'isha',
+    contact_id: 'ceo',
     created_at: '2026-12-13T04:00:00Z',
     updated_at: '2026-12-13T04:00:30Z',
     next_attempt_at: null,

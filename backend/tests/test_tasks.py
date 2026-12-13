@@ -365,7 +365,7 @@ def test_a_task_whose_worker_keeps_dying_asks_for_help(crew):
     ("role", "type", "reason"),
     [
         ("production_lead", KIND, "This is for Ravi to do."),
-        ("ceo", KIND, "Aditi cannot do this kind of work yet."),
+        ("ceo", KIND, "This is not part of Aditi's job."),
         ("sales_manager", "test.unknown", "Kabir cannot do this kind of work yet."),
     ],
 )

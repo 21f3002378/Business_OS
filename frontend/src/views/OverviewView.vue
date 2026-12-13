@@ -99,7 +99,7 @@ function showOrg() {
       <KeyNumbersPanel :company-id="session.currentCompanyId" />
       <TaskPanel
         title="Team today"
-        empty-text="Nobody has done anything yet today. Work starts by itself, or you can ask for it on an employee's profile."
+        empty-text="Nobody has done anything yet today. Work starts by itself, or you can ask your CEO for it."
         :list="today"
         @open="openTask"
         @retry="loadToday"

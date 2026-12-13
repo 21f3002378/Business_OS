@@ -85,6 +85,9 @@ class AskOwner(TaskStopped):
 class PartResult:
     result: dict[str, Any]
     round: int
+    task_id: uuid.UUID
+    # Who found it
+    member_id: uuid.UUID
 
 
 class WaitUntil(TaskStopped):

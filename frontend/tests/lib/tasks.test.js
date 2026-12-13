@@ -33,6 +33,15 @@ describe('taskSentence', () => {
     expect(taskSentence(stuck, 'Isha')).toBe('Isha could not finish this. The AI service is busy.')
   })
 
+  it('lets the CEO tell about the problem of an employee below', () => {
+    const stuck = makeTask({ status: 'needs_help', status_reason: 'The AI service is busy.' })
+
+    expect(taskSentence(stuck, 'Isha', 'Aditi')).toBe(
+      'Aditi says: Isha could not finish this. The AI service is busy.',
+    )
+    expect(taskSentence(makeTask(), 'Isha', 'Aditi')).toBe('Soy wax lasts 6 days.')
+  })
+
   it('tells when a waiting task goes on', () => {
     const task = makeTask({ status: 'retry_scheduled', next_attempt_at: '2031-01-05T06:30:00Z' })
 

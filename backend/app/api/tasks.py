@@ -1,5 +1,6 @@
 """Work of the employees: read it, ask for it, try it again."""
 
+import uuid
 from typing import Any
 
 from flask import Blueprint, g, request
@@ -22,8 +23,9 @@ from app.core.history import Actor
 from app.core.scope import company_access
 from app.core.task_kinds import get_task_kind
 from app.models.work import Run, RunStep, Task
-from app.services import approvals, task_history
+from app.services import approvals, asking, task_history
 from app.services import tasks as tasks_service
+from app.services.asking import contacts
 from app.services.delegation import dismiss, parts_of
 
 bp = Blueprint("tasks", __name__)
@@ -37,6 +39,13 @@ def _hidden(task: Task) -> bool:
     return bool(kind and kind.owner_only) and g.company_role != "owner"
 
 
+def _contact_ids() -> dict[uuid.UUID, uuid.UUID]:
+    """Read once per request, however many tasks the answer has."""
+    if "contact_ids" not in g:
+        g.contact_ids = {key: member.id for key, member in contacts(g.company_id).items()}
+    return g.contact_ids
+
+
 def _fields(task: Task) -> dict[str, Any]:
     hidden = _hidden(task)
     return {
@@ -48,6 +57,7 @@ def _fields(task: Task) -> dict[str, Any]:
         "headline": None if hidden else (task.result or {}).get("headline"),
         "because": task.input.get("because"),
         "member_id": task.assignee_id,
+        "contact_id": _contact_ids().get(task.assignee_id),
         "created_at": task.created_at,
         "updated_at": task.updated_at,
         "next_attempt_at": task.next_attempt_at,
@@ -116,9 +126,10 @@ def list_tasks(company_id):
     tags=TAGS,
 )
 def ask_for_work(company_id):
-    """Ask an employee to do something now. While it is at it, you get that task (200)."""
+    """Ask the CEO (or another contact) for something now. The task goes to whoever does it;
+    while that employee is at it, you get the task that is already there (200)."""
     body: AskForWorkIn = request.context.json
-    task, is_new = tasks_service.ask_for_work(
+    task, is_new = asking.ask(
         g.company_id, body.member_id, body.type, actor=Actor.for_user(current_user)
     )
     return TaskOut(**_fields(task)), 201 if is_new else 200

@@ -36,6 +36,7 @@ def create_company(
     The company, its audit entry and its ``company.created`` event commit together.
     """
     # These services need this module themselves
+    from app.services.playbook_files import install_playbook, playbooks_of
     from app.services.specs import get_role, install_spec
 
     template = get_template(template_key)
@@ -109,6 +110,7 @@ def create_company(
                 department_id=department_ids[member.department] if member.department else None,
                 reports_to_id=member_ids[member.reports_to] if member.reports_to else None,
                 status="active",
+                owner_contact=member.owner_contact or member.reports_to is None,
                 sort_order=member_order[member.key],
                 data_origin=copied_origin,
             )
@@ -135,6 +137,8 @@ def create_company(
         emit_event(company.id, "company.created", {"company_id": company.id, **summary})
         for row, role in with_role:
             install_spec(company, row, get_role(role), actor=actor, data_origin=copied_origin)
+        for playbook in playbooks_of(template):
+            install_playbook(company, playbook, actor=actor, data_origin=copied_origin)
     return company
 
 

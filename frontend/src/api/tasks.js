@@ -16,7 +16,8 @@ import { api, withQuery } from './client.js'
  * @property {string | null} status_reason why it waits or needs help, in plain words
  * @property {string | null} headline the most important sentence of the result
  * @property {string | null} because what started it; null when the owner asked
- * @property {string | null} member_id
+ * @property {string | null} member_id who does it
+ * @property {string | null} contact_id who tells the owner about it
  * @property {string} created_at
  * @property {string} updated_at
  * @property {string | null} next_attempt_at when a waiting task goes on
@@ -72,7 +73,8 @@ export function getTask(companyId, taskId) {
 }
 
 /**
- * Ask an employee to do something now. While they are at it, this is that task.
+ * Ask the CEO, or another contact, for something now. The task may go to somebody below. While
+ * they are at it, this is that task.
  * @param {string} companyId
  * @param {{ memberId: string, type: string }} work
  * @returns {Promise<Task>}

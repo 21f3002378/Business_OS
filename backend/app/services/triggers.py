@@ -26,6 +26,7 @@ from app.models.history import Event
 from app.models.org import Member
 from app.models.work import Trigger
 from app.services.companies import get_company
+from app.services.playbooks import start_playbook
 from app.services.tasks import create_task, now_utc
 
 logger = logging.getLogger(__name__)
@@ -148,7 +149,7 @@ def _react(event: Event) -> int:
 
 
 def _fire(trigger: Trigger, event: Event) -> bool:
-    """Create the trigger's task, unless this occasion already has one."""
+    """Create the trigger's task or start its playbook, once per occasion."""
     target = trigger.target
     member = db.session.scalar(
         scoped(Member, trigger.company_id).where(Member.id == uuid.UUID(target["member_id"]))
@@ -164,6 +165,16 @@ def _fire(trigger: Trigger, event: Event) -> bool:
         occasion = event.occurred_at.astimezone(ZoneInfo(company.timezone)).date().isoformat()
     else:
         occasion = str(event.id)
+    if trigger.action == "start_playbook":
+        _, created = start_playbook(
+            trigger.company_id,
+            target["playbook"],
+            actor=Actor.system(),
+            because=target["label"],
+            event=event.payload,
+            idempotency_key=f"trigger:{trigger.key}:{occasion}",
+        )
+        return created
     # A deadline the event carries, for example when a permit expires
     due_at = event.payload.get(target.get("due_at_field", ""))
     _, created = create_task(

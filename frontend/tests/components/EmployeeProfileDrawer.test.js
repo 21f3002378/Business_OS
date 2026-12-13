@@ -25,13 +25,23 @@ const JOB = {
   responsibilities: ['Check the stock.'],
   out_of_scope: ['Placing orders.'],
   may_use: ['See the stock of every item'],
-  work: [
-    { key: 'inv.stock_report', title: 'Stock report', button: 'Check stock now' },
-    { key: 'inv.hidden', title: 'Hidden', button: null },
-  ],
+  work: [{ key: 'inv.stock_report', title: 'Stock report' }],
+  contact_id: 'ceo',
+  requests: [],
   works_when: [
     { label: 'Every Monday at 8:00', next_run_at: '2031-01-06T02:30:00Z' },
     { label: 'When stock is low', next_run_at: null },
+  ],
+}
+/** The CEO's own work, and Isha's that the CEO passes on. */
+const CEO_JOB = {
+  ...JOB,
+  member_id: 'ceo',
+  mission: 'Bring the work together.',
+  work: [{ key: 'inv.restock', title: 'Restock' }],
+  requests: [
+    { key: 'inv.restock', button: 'Prepare a restock', done_by_id: 'ceo' },
+    { key: 'inv.stock_report', button: 'Check stock now', done_by_id: 'isha' },
   ],
 }
 const NO_JOB = {
@@ -57,7 +67,7 @@ beforeEach(() => {
   session.memberships = ME.memberships
   getOrgGraph.mockResolvedValue(ORG_GRAPH)
   getProfile.mockImplementation(async (_, memberId) => ({
-    ...(memberId === 'isha' ? JOB : NO_JOB),
+    ...({ isha: JOB, ceo: CEO_JOB }[memberId] ?? NO_JOB),
     member_id: memberId,
   }))
   listTasks.mockResolvedValue({ items: [], nextCursor: null })
@@ -106,55 +116,14 @@ describe('an employee with a job', () => {
     }
   })
 
-  it('starts a check once, shows it, and offers the next one when it is done', async () => {
-    vi.useFakeTimers()
-    askForWork.mockResolvedValue(makeTask({ status: 'ready' }))
+  it('cannot be asked; the owner is sent to the CEO', async () => {
     await open()
-    listTasks.mockResolvedValue({
-      items: [makeTask({ status: 'running', headline: null })],
-      nextCursor: null,
-    })
 
-    button('Check stock now').click()
-    await flushPromises()
-
-    expect(askForWork).toHaveBeenCalledWith('c-sample', {
-      memberId: 'isha',
-      type: 'inv.stock_report',
-    })
+    expect(text()).toContain('Isha gets work from Aditi.')
     expect(button('Check stock now')).toBeUndefined()
-    expect(button('Working on it').disabled).toBe(true)
-    button('Working on it').click()
+    button('Ask Aditi').click()
     await flushPromises()
-    expect(askForWork).toHaveBeenCalledTimes(1)
-    expect(text()).toContain('Isha is working on it now.')
-
-    listTasks.mockResolvedValue({ items: [makeTask()], nextCursor: null })
-    await vi.advanceTimersByTimeAsync(3000)
-    await flushPromises()
-    expect(text()).toContain('Soy wax lasts 6 days.')
-    expect(button('Check stock now').disabled).toBe(false)
-  })
-
-  it('is busy from the first click, before the server has answered', async () => {
-    askForWork.mockReturnValue(new Promise(() => {}))
-    await open()
-
-    button('Check stock now').click()
-    await flushPromises()
-
-    expect(button('Working on it').disabled).toBe(true)
-  })
-
-  it('explains why a check could not start', async () => {
-    askForWork.mockRejectedValue(new ApiError(409, 'cannot_run', 'Isha cannot do this yet.'))
-    await open()
-
-    button('Check stock now').click()
-    await flushPromises()
-
-    expect(text()).toContain('Isha cannot do this yet.')
-    expect(button('Check stock now').disabled).toBe(false)
+    expect(router.currentRoute.value.query).toEqual({ member: 'ceo' })
   })
 
   it('makes room for the task that is opened', async () => {
@@ -167,21 +136,93 @@ describe('an employee with a job', () => {
     expect(router.currentRoute.value.query).toEqual({ task: 't1' })
   })
 
+})
+
+describe('the CEO, whom the owner talks to', () => {
+  const restock = (changes) =>
+    makeTask({ type: 'inv.restock', title: 'Restock', member_id: 'ceo', ...changes })
+
+  it('starts a restock once, shows it, and offers the next one when it is done', async () => {
+    vi.useFakeTimers()
+    askForWork.mockResolvedValue(restock({ status: 'ready' }))
+    await open('ceo')
+    listTasks.mockResolvedValue({
+      items: [restock({ status: 'running', headline: null })],
+      nextCursor: null,
+    })
+
+    button('Prepare a restock').click()
+    await flushPromises()
+
+    expect(askForWork).toHaveBeenCalledWith('c-sample', { memberId: 'ceo', type: 'inv.restock' })
+    expect(button('Prepare a restock')).toBeUndefined()
+    expect(button('Working on it').disabled).toBe(true)
+    button('Working on it').click()
+    await flushPromises()
+    expect(askForWork).toHaveBeenCalledTimes(1)
+    expect(text()).toContain('Aditi is working on it now.')
+
+    listTasks.mockResolvedValue({
+      items: [restock({ headline: 'Nothing to order.' })],
+      nextCursor: null,
+    })
+    await vi.advanceTimersByTimeAsync(3000)
+    await flushPromises()
+    expect(text()).toContain('Nothing to order.')
+    expect(button('Prepare a restock').disabled).toBe(false)
+  })
+
+  it('passes a stock check on, and the owner sees that task', async () => {
+    askForWork.mockResolvedValue(makeTask({ id: 't9', status: 'ready' }))
+    await open('ceo')
+
+    button('Check stock now').click()
+    await flushPromises()
+
+    expect(askForWork).toHaveBeenCalledWith('c-sample', {
+      memberId: 'ceo',
+      type: 'inv.stock_report',
+    })
+    expect(router.currentRoute.value.query).toEqual({ task: 't9' })
+  })
+
+  it('is busy from the first click, before the server has answered', async () => {
+    askForWork.mockReturnValue(new Promise(() => {}))
+    await open('ceo')
+
+    button('Check stock now').click()
+    await flushPromises()
+
+    expect(button('Working on it').disabled).toBe(true)
+  })
+
+  it('explains why work could not start', async () => {
+    askForWork.mockRejectedValue(new ApiError(409, 'cannot_run', 'Nobody can do this yet.'))
+    await open('ceo')
+
+    button('Check stock now').click()
+    await flushPromises()
+
+    expect(text()).toContain('Nobody can do this yet.')
+    expect(button('Check stock now').disabled).toBe(false)
+  })
+
   it('offers staff no button', async () => {
     const [owner] = ME.memberships
     useSessionStore().memberships = [{ ...owner, role: 'staff' }]
-    await open()
+    await open('ceo')
 
-    expect(text()).toContain('Never run out of stock.')
-    expect(button('Check stock now')).toBeUndefined()
+    expect(text()).toContain('Bring the work together.')
+    expect(button('Prepare a restock')).toBeUndefined()
   })
 })
 
 describe('someone without a job in the app', () => {
   it('says that an AI employee cannot work yet', async () => {
-    await open('ceo')
+    getProfile.mockResolvedValue({ ...NO_JOB, member_id: 'isha' })
+    await open('isha')
 
-    expect(text()).toContain('Aditi cannot work yet.')
+    expect(text()).toContain('Isha cannot work yet.')
     expect(button('Check stock now')).toBeUndefined()
   })
 

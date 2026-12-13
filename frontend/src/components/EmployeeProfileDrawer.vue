@@ -10,6 +10,7 @@ import MemberKindTag from '@/components/MemberKindTag.vue'
 import TaskLine from '@/components/TaskLine.vue'
 import { useOpenTask } from '@/composables/useOpenTask.js'
 import { usePolling } from '@/composables/usePolling.js'
+import { useSelectedMember } from '@/composables/useSelectedMember.js'
 import { formatMoment } from '@/lib/format.js'
 import { memberStatusLabel } from '@/lib/labels.js'
 import { isMoving, pollDelay } from '@/lib/tasks.js'
@@ -32,6 +33,7 @@ const session = useSessionStore()
 const profile = useProfileStore()
 const tasks = useMemberTasksStore()
 const { openTask } = useOpenTask()
+const { openMember } = useSelectedMember()
 
 const member = computed(() => (props.memberId ? (org.membersById.get(props.memberId) ?? null) : null))
 const department = computed(() =>
@@ -62,15 +64,19 @@ usePolling(loadTasks, () => (member.value ? pollDelay(tasks.items ?? []) : null)
 
 const job = computed(() => (profile.data?.member_id === props.memberId ? profile.data : null))
 const buttons = computed(() =>
-  (job.value?.work ?? [])
-    .filter((work) => work.button)
-    .map((work) => ({
-      type: work.key,
-      label: work.button,
-      busy:
-        asking.value === work.key ||
-        (tasks.items ?? []).some((task) => task.type === work.key && isMoving(task)),
-    })),
+  (job.value?.requests ?? []).map((request) => ({
+    type: request.key,
+    label: request.button,
+    busy:
+      asking.value === request.key ||
+      (tasks.items ?? []).some((task) => task.type === request.key && isMoving(task)),
+  })),
+)
+/** Whom to ask instead; null for somebody the owner can ask. */
+const contact = computed(() =>
+  job.value && job.value.contact_id !== props.memberId
+    ? (org.membersById.get(job.value.contact_id) ?? null)
+    : null,
 )
 
 /** @param {string} type */
@@ -78,7 +84,9 @@ async function ask(type) {
   asking.value = type
   askError.value = ''
   try {
-    await askForWork(session.currentCompanyId, { memberId: props.memberId, type })
+    const task = await askForWork(session.currentCompanyId, { memberId: props.memberId, type })
+    // Passed on to a colleague, so it is not in the list below
+    if (task.member_id !== props.memberId) openTask(task.id)
   } catch (error) {
     askError.value = error.message
   }
@@ -149,7 +157,20 @@ const visible = computed({
           another.
         </p>
       </section>
-      <template v-else>
+      <template v-if="job && (job.can_work || buttons.length)">
+        <p
+          v-if="session.isOwner && contact"
+          class="muted"
+        >
+          {{ member.display_name }} gets work from {{ contact.display_name }}.
+          <button
+            type="button"
+            class="link-button"
+            @click="openMember(contact.id)"
+          >
+            Ask {{ contact.display_name }}
+          </button>
+        </p>
         <div
           v-if="session.isOwner && buttons.length"
           class="profile-actions"
@@ -169,7 +190,8 @@ const visible = computed({
         >
           {{ askError }}
         </Message>
-
+      </template>
+      <template v-if="job?.can_work">
         <section class="profile-section">
           <h3>Recent work</h3>
           <LoadError
@@ -212,7 +234,7 @@ const visible = computed({
           v-if="job.may_use.length"
           class="profile-section"
         >
-          <h3>What I may do by myself</h3>
+          <h3>What I may do</h3>
           <ul>
             <li
               v-for="line in job.may_use"

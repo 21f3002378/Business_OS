@@ -204,9 +204,16 @@ class LedgerSummaryOut(BaseModel):
 class WorkOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    key: str = Field(description="Pass it as type to ask for this work")
+    key: str
     title: str
-    button: str | None = Field(description="Null when the owner cannot ask for it directly")
+
+
+class RequestOut(BaseModel):
+    """Something the owner can ask this employee for."""
+
+    key: str = Field(description="Pass it as type to ask for this work")
+    button: str
+    done_by_id: uuid.UUID = Field(description="Who does it; the employee passes it on")
 
 
 class WorkTimeOut(BaseModel):
@@ -224,6 +231,8 @@ class ProfileOut(BaseModel):
     out_of_scope: list[str]
     may_use: list[str]
     work: list[WorkOut]
+    contact_id: uuid.UUID = Field(description="Whom the owner asks: this employee or one above")
+    requests: list[RequestOut] = Field(description="Empty for who is not a contact of the owner")
     works_when: list[WorkTimeOut]
 
 
@@ -248,6 +257,7 @@ class TaskOut(BaseModel):
     headline: str | None = Field(description="The most important sentence of the result")
     because: str | None = Field(description="What started it; null when a person asked")
     member_id: uuid.UUID | None
+    contact_id: uuid.UUID | None = Field(description="Who tells the owner about this task")
     created_at: datetime
     updated_at: datetime
     next_attempt_at: datetime | None = Field(description="When a waiting task goes on")

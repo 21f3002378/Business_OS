@@ -17,7 +17,8 @@ const emit = defineEmits(['open'])
 
 const org = useOrgStore()
 
-const who = computed(() => org.membersById.get(props.task.member_id)?.display_name ?? 'An employee')
+const who = computed(() => org.nameOf(props.task.member_id))
+const teller = computed(() => org.nameOf(props.task.contact_id ?? props.task.member_id))
 const state = computed(() => taskState(props.task))
 </script>
 
@@ -31,7 +32,7 @@ const state = computed(() => taskState(props.task))
       >
         {{ task.title }}
       </button>
-      <p>{{ taskSentence(task, who) }}</p>
+      <p>{{ taskSentence(task, who, teller) }}</p>
       <small class="muted">{{ who }}, {{ formatMoment(task.updated_at) }}</small>
     </div>
     <Tag
