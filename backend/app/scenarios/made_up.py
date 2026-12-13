@@ -12,9 +12,11 @@ import random
 import uuid
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from typing import Any, Literal
+from decimal import Decimal
+from functools import partial
+from typing import Annotated, Any, Literal, Self
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from sqlalchemy import exists, select
 
 from app.core.checks import Check
@@ -28,10 +30,21 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
 from app.models.org import AT_WORK, Member
+from app.models.work import Playbook
+from app.packs.client_work import pack as client_work
+from app.packs.client_work.enquiries import add_enquiry
+from app.packs.client_work.figures import Wanted, count_of, work_out
+from app.packs.client_work.invoices import InvoiceIn, send_invoice
+from app.packs.client_work.jobs import answer_quote, bills_for, mark_part_done, parts_of
+from app.packs.client_work.letter import PLAIN, put_together
+from app.packs.client_work.models import PriceItem
+from app.packs.client_work.prices import add_price_item
+from app.packs.client_work.quotes import QuoteIn, send_quote
+from app.packs.client_work.reconcile import check_jobs
 from app.packs.inventory import pack as inventory
 from app.packs.inventory.reconcile import check_records
 from app.scenarios.archetype import Archetype
-from app.scenarios.base import Key, Name, Strict, read_file
+from app.scenarios.base import Key, Name, Strict, Text, read_file
 from app.scenarios.loader import compare_with_book, mark_as_old_news
 from app.scenarios.simulator import Simulator
 from app.scenarios.spec import (
@@ -57,6 +70,7 @@ FILE = "any_business"
 SEED = 7
 SETTING = "made_up_records"
 FIRST_DAY = "First day of work"
+QUOTE_PLAYBOOK = "quote"
 
 
 class MaterialSlot(Strict):
@@ -133,6 +147,64 @@ class Late(Strict):
     agreed_days: Days
 
 
+class WorkSlot(Strict):
+    """A line of the price list. The first ones get the names of what the owner sells."""
+
+    key: Key
+    name: Annotated[str, Field(min_length=1, max_length=80)]
+    unit: Annotated[str, Field(min_length=1, max_length=20)]
+    price_minor: Amount
+    only_if_named: bool = False
+    never_named: bool = False
+
+
+class PastJob(Strict):
+    """One client from the enquiry on. Every number is "so many days before the last day", and
+    what is not there has not happened yet."""
+
+    client: Name
+    email: Email
+    lines: dict[Key, int] = Field(min_length=1)
+    asked: int
+    quoted: int | None = None
+    accepted: int | None = None
+    # The parts after the start, in their order
+    done: list[int] = Field(default_factory=list)
+    # The invoices in their order. An invoice goes out on the day its part is done
+    paid: list[int] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def in_order(self) -> Self:
+        days = [self.asked, self.quoted, self.accepted, *self.done]
+        there = [day for day in days if day is not None]
+        if days[: len(there)] != there or there != sorted(there, reverse=True) or there[-1] < 0:
+            raise ValueError(f"{self.client}: the days are not in order")
+        invoiced = there[2:]
+        if len(self.paid) > len(invoiced) or any(
+            not 0 <= paid <= day for day, paid in zip(invoiced, self.paid, strict=False)
+        ):
+            raise ValueError(f"{self.client}: paid before there was an invoice")
+        return self
+
+
+class Projects(Strict):
+    """Work for clients, in a company that has the pages for it."""
+
+    line: Key
+    price_list: list[WorkSlot] = Field(min_length=1)
+    # {work} becomes the lines of the price list
+    enquiry: Text
+    jobs: list[PastJob] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def only_lines_that_are_always_there(self) -> Self:
+        always = {slot.key for slot in self.price_list if not slot.only_if_named}
+        for job in self.jobs:
+            if not set(job.lines) <= always:
+                raise ValueError(f"{job.client}: a line is not always in the price list")
+        return self
+
+
 class MadeUp(Strict):
     key: Key
     version: int = Field(ge=1)
@@ -145,6 +217,13 @@ class MadeUp(Strict):
     late: Late
     people: list[Name] = Field(min_length=1)
     stock: Stock
+    projects: Projects
+
+    @model_validator(mode="after")
+    def inside_the_days(self) -> Self:
+        if max(job.asked for job in self.projects.jobs) >= self.days:
+            raise ValueError("a job starts before the first day")
+        return self
 
 
 @dataclass
@@ -199,7 +278,10 @@ def fill_company_with_records(
         filled = Filled(start=end - timedelta(days=data.days - 1), end=end)
         about = company.settings.get("business", {})
         lines = [line["key"] for line in about.get("lines", [])]
-        way = _stock_way(data, lines) if inventory.PACK.key in enabled_packs(company_id) else None
+        packs = enabled_packs(company_id)
+        way = _stock_way(data, lines) if inventory.PACK.key in packs else None
+        # Jobs with quotes and invoices take the place of plain bills
+        with_jobs = client_work.PACK.key in packs and data.projects.line in lines
         if way:
             simulator = Simulator(
                 company_id,
@@ -213,9 +295,14 @@ def fill_company_with_records(
             simulator.run()
             db.session.flush()
             filled.checks += compare_with_book(simulator)
+        no_bills = {way.line if way else None, data.projects.line if with_jobs else None}
         _Bills(company_id, data, about, filled, actor, with_costs=way is None).write(
-            [line for line in lines if not way or line != way.line]
+            [line for line in lines if line not in no_bills]
         )
+        if with_jobs:
+            # In a company with stock, the goods are in the storeroom already
+            named = [] if way else about.get("goods", [])
+            write_jobs(company_id, data, named, until=end, actor=actor)
 
         mark_as_old_news(company_id)
         made = {"version": data.version, "days": data.days, "until": end.isoformat()}
@@ -229,11 +316,19 @@ def fill_company_with_records(
             details=made,
         )
         db.session.flush()
-        filled.checks += check_records(company_id)
+        filled.checks += check_everything(company_id)
         if filled.problems:
             # Better no records than records that do not agree
             raise RuntimeError("; ".join(filled.problems))
     return filled
+
+
+def check_everything(company_id: uuid.UUID) -> list[Check]:
+    """Every check that fits this company."""
+    checks = check_records(company_id)
+    if client_work.PACK.key in enabled_packs(company_id):
+        checks += check_jobs(company_id)
+    return checks
 
 
 def _stock_way(data: MadeUp, lines: list[str]) -> StockWay:
@@ -464,6 +559,163 @@ class _Bills:
 
         # On the same day the bill comes before its payment
         return [(day, 10, owe), *([(paid_on, 20, pay)] if pays else [])]
+
+
+# --- Work for clients ---------------------------------------------------------------------
+
+
+def write_jobs(
+    company_id: uuid.UUID, data: MadeUp, named: list[str], *, until: date, actor: Actor
+) -> None:
+    """A price list, and clients at every point between the enquiry and the last payment."""
+    items = {
+        slot.key: add_price_item(
+            company_id, name=name, unit=slot.unit, price_minor=slot.price_minor, actor=actor
+        )
+        for slot, name in _price_list(data.projects.price_list, named)
+    }
+    plan: list[tuple[date, int, Any]] = []
+    for job in data.projects.jobs:
+        plan += _PastJob(company_id, data, job, items, until, actor).plan()
+    # In the order of the days, because quotes and invoices are numbered
+    for _, _, happens in sorted(plan, key=lambda each: each[:2]):
+        happens()
+
+
+def _price_list(slots: list[WorkSlot], named: list[str]) -> list[tuple[WorkSlot, str]]:
+    own: dict[str, str] = {}
+    for name in named:
+        own.setdefault(name.casefold(), " ".join(name.split())[:80].strip())
+    found: dict[str, tuple[WorkSlot, str]] = {}
+    for slot, name in _with_names(slots, list(own.values()), "{name}"):
+        # What the owner named can be the same as one of our own words
+        found.setdefault(name.casefold(), (slot, name))
+    there = {slot.key for slot, _ in found.values()}
+    missing = [s for s in slots if s.key not in there and not s.only_if_named]
+    return [*found.values(), *((slot, f"{slot.name}, other") for slot in missing)]
+
+
+class _PastJob:
+    """What happened with one client, through the same services as in real life."""
+
+    def __init__(
+        self,
+        company_id: uuid.UUID,
+        data: MadeUp,
+        job: PastJob,
+        items: dict[str, PriceItem],
+        until: date,
+        actor: Actor,
+    ) -> None:
+        self.company_id, self.data, self.job, self.items = company_id, data, job, items
+        self.until, self.actor = until, actor
+        self.enquiry_id: uuid.UUID | None = None
+        self.quote_id: uuid.UUID | None = None
+
+    def plan(self) -> list[tuple[date, int, Any]]:
+        job = self.job
+        # (days before the end, what comes first on the same day, what happens)
+        steps: list[tuple[int | None, int, Any]] = [
+            (job.asked, 0, self._asks),
+            (job.quoted, 1, self._is_quoted),
+            (job.accepted, 2, self._says_yes),
+            *((day, 3, partial(self._part_is_done, number)) for number, day in enumerate(job.done)),
+            *((day, 4, partial(self._pays, number)) for number, day in enumerate(job.paid)),
+        ]
+        return [
+            (self.until - timedelta(days=ago), order, partial(step, self._day(ago)))
+            for ago, order, step in steps
+            if ago is not None
+        ]
+
+    def _day(self, ago: int) -> date:
+        return self.until - timedelta(days=ago)
+
+    def _asks(self, on: date) -> None:
+        work = ", ".join(
+            f"{self.items[key].name} ({count_of(Decimal(number), self.items[key].unit)})"
+            for key, number in self.job.lines.items()
+        )
+        contact = create_contact(
+            self.company_id,
+            kind="client",
+            name=self.job.client,
+            email=self.job.email,
+            actor=self.actor,
+            extra={"pay_within_days": self.data.late.agreed_days},
+        )
+        enquiry, _ = add_enquiry(
+            self.company_id,
+            client=contact.id,
+            text=self.data.projects.enquiry.format(work=work),
+            actor=self.actor,
+            on=on,
+        )
+        self.enquiry_id = enquiry.id
+
+    def _is_quoted(self, on: date) -> None:
+        quotes = scoped(Playbook, self.company_id).where(Playbook.key == QUOTE_PLAYBOOK)
+        settings = db.session.scalars(quotes).one().definition["settings"]
+        company = get_company(self.company_id)
+        figures = work_out(
+            {item.id: item for item in self.items.values()},
+            [Wanted(self.items[key].id, Decimal(n)) for key, n in self.job.lines.items()],
+            discount_percent=0,
+            half_and_half_up_to_minor=settings["half_and_half_up_to_minor"],
+            valid_until=on + timedelta(days=settings["valid_days"]),
+        )
+        letter = put_together(
+            figures,
+            PLAIN,
+            client=self.job.client,
+            company=company.name,
+            currency=company.currency,
+            no_price=[],
+        )
+        saved = send_quote(
+            self.company_id,
+            QuoteIn(
+                enquiry_id=self.enquiry_id,
+                lines=[
+                    {"item_id": li.item_id, "quantity": li.quantity, "price_minor": li.price_minor}
+                    for li in figures.lines
+                ],
+                discount_percent=0,
+                total_minor=figures.total_minor,
+                parts=[{"key": key, "amount_minor": amount} for key, amount in figures.parts],
+                valid_until=figures.valid_until,
+                letter=letter,
+            ),
+            self.actor,
+            on=on,
+        )
+        self.quote_id = uuid.UUID(saved["quote_id"])
+
+    def _says_yes(self, on: date) -> None:
+        answer_quote(self.company_id, self.quote_id, "accepted", actor=self.actor, on=on)
+        self._invoice(0, on)
+
+    def _part_is_done(self, number: int, on: date) -> None:
+        part = parts_of(self.company_id, self.quote_id)[number + 1]
+        mark_part_done(self.company_id, part.id, actor=self.actor, on=on)
+        self._invoice(number + 1, on)
+
+    def _invoice(self, number: int, on: date) -> None:
+        part = parts_of(self.company_id, self.quote_id)[number]
+        wanted = InvoiceIn(part_id=part.id, amount_minor=part.amount_minor)
+        send_invoice(self.company_id, wanted, self.actor, on=on)
+
+    def _pays(self, number: int, on: date) -> None:
+        part = parts_of(self.company_id, self.quote_id)[number]
+        bill = bills_for(self.company_id, [part.id])[part.id]
+        ledger.receive_payment(
+            self.company_id,
+            bill["bill_id"],
+            bill["open_minor"],
+            on=on,
+            description=f"Payment: Invoice {part.invoice_number}",
+            actor=self.actor,
+        )
 
 
 # --- As a task ----------------------------------------------------------------------------

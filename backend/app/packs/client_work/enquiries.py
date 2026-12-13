@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 from sqlalchemy.dialects.postgresql import insert
@@ -44,6 +45,7 @@ def add_enquiry(
     text: str,
     actor: Actor,
     request_id: uuid.UUID | None = None,
+    on: date | None = None,
 ) -> tuple[Enquiry, bool]:
     """The enquiry, and whether it is new. The same ``request_id`` gives the first one."""
     text = text.strip()
@@ -79,7 +81,7 @@ def add_enquiry(
                 company_id=company_id,
                 contact_id=contact.id,
                 text=text,
-                received_on=today_in(company),
+                received_on=on or today_in(company),
                 request_id=request_id,
                 data_origin=origin_for(company, actor),
             )

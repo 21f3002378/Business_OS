@@ -78,9 +78,10 @@ class QuoteIn(_Strict):
         return self
 
 
-def check_quote(company_id: uuid.UUID, wanted: QuoteIn) -> Impact:
+def check_quote(company_id: uuid.UUID, wanted: QuoteIn, on: date | None = None) -> Impact:
     """Raise when something is different since the owner saw the quote."""
     company = get_company(company_id)
+    today = on or today_in(company)
     enquiry = get_enquiry(company_id, wanted.enquiry_id)
     client = get_contact(company_id, enquiry.contact_id)
     if client.status != "active":
@@ -89,7 +90,7 @@ def check_quote(company_id: uuid.UUID, wanted: QuoteIn) -> Impact:
         raise AppError(
             "There is a quote for this enquiry already.", code="already_quoted", status=409
         )
-    if wanted.valid_until < today_in(company):
+    if wanted.valid_until < today:
         raise AppError("This quote is too old by now.", code="changed", status=409)
     items = _items(company_id, wanted)
     for line in wanted.lines:
@@ -119,15 +120,18 @@ def _items(company_id: uuid.UUID, wanted: QuoteIn) -> dict[uuid.UUID, PriceItem]
     }
 
 
-def send_quote(company_id: uuid.UUID, wanted: QuoteIn, actor: Actor) -> dict[str, Any]:
-    """Save the quote with its number. "Send" is what the owner does with the letter."""
+def send_quote(
+    company_id: uuid.UUID, wanted: QuoteIn, actor: Actor, *, on: date | None = None
+) -> dict[str, Any]:
+    """Save the quote with its number. "Send" is what the owner does with the letter.
+    ``on`` is a day in the past, for made-up records."""
     with transaction():
         company = get_company(company_id)
         # Two requests for one enquiry: the second one waits here and finds the first quote
         enquiry = db.session.scalar(
             scoped(Enquiry, company_id).where(Enquiry.id == wanted.enquiry_id).with_for_update()
         )
-        check_quote(company_id, wanted)
+        check_quote(company_id, wanted, on)
         for old in db.session.scalars(
             scoped(Quote, company_id).where(Quote.enquiry_id == enquiry.id, Quote.status == "sent")
         ):
@@ -141,7 +145,7 @@ def send_quote(company_id: uuid.UUID, wanted: QuoteIn, actor: Actor) -> dict[str
             number=next_number(company_id, Quote.number),
             enquiry_id=enquiry.id,
             contact_id=enquiry.contact_id,
-            quoted_on=today_in(company),
+            quoted_on=on or today_in(company),
             valid_until=wanted.valid_until,
             discount_percent=wanted.discount_percent,
             total_minor=wanted.total_minor,

@@ -4,7 +4,7 @@ import threading
 from datetime import date, timedelta
 
 import pytest
-from plans import DANCE, DANCE_SAID, Aditi, said
+from plans import AGENCY, AGENCY_SAID, DANCE, DANCE_SAID, Aditi, said
 from sqlalchemy import func, select
 
 from app.core.errors import AppError
@@ -15,6 +15,9 @@ from app.models.control import Approval
 from app.models.history import Event
 from app.models.ledger import LedgerEntry
 from app.models.work import Task
+from app.packs.client_work.jobs import answer_quote, bills_for, parts_of
+from app.packs.client_work.models import Enquiry, Quote
+from app.packs.client_work.prices import price_list
 from app.packs.inventory.models import Item
 from app.packs.inventory.position import stock_position
 from app.scenarios import made_up
@@ -25,6 +28,7 @@ from app.scenarios.made_up import (
     made_up_data,
 )
 from app.services import ledger
+from app.services.approvals import decide
 from app.services.building_blocks import building_blocks
 from app.services.companies import today_in
 from app.services.execution import execute_task
@@ -128,7 +132,11 @@ def test_somebody_is_late_and_something_runs_low_on_any_day(aditi, monkeypatch, 
     day = date(2026, 12, 13) + timedelta(days=days_later)
     for module in ("app.services.receivables", "app.packs.inventory.position", made_up.__name__):
         monkeypatch.setattr(f"{module}.today_in", lambda company: day)
-    for company in (pottery(aditi), described(aditi, DANCE, DANCE_SAID)):
+    for company in (
+        pottery(aditi),
+        described(aditi, DANCE, DANCE_SAID),
+        described(aditi, AGENCY, AGENCY_SAID),
+    ):
         assert fill_company_with_records(company.id, actor=SYSTEM).problems == []
         assert late_payments(company).to_remind, company.template_key
         assert ledger.totals(company.id).cash_minor > 0
@@ -170,6 +178,104 @@ def test_a_mixed_company_has_stock_and_bills_for_classes(aditi):
         LedgerEntry.company_id == company.id, LedgerEntry.category == "rent"
     )
     assert db.session.scalar(rent) == 2
+
+
+def jobs_of(company_id) -> dict[str, tuple]:
+    """Client by client: the quote, and which parts are done, invoiced and still to be paid."""
+    found = {}
+    for quote in db.session.scalars(select(Quote).where(Quote.company_id == company_id)):
+        parts = parts_of(company_id, quote.id)
+        bills = bills_for(company_id, [part.id for part in parts])
+        client = db.session.get_one(Contact, quote.contact_id).name
+        found[client] = (
+            quote.status,
+            sum(part.done_on is not None for part in parts),
+            len(parts),
+            [bills[part.id]["open_minor"] for part in parts if part.id in bills],
+        )
+    return found
+
+
+def test_an_agency_has_clients_at_every_point_of_a_job(aditi, sent_jobs):
+    company = described(aditi, AGENCY, AGENCY_SAID)
+    sent_jobs.clear()
+    filled = fill_company_with_records(company.id, actor=SYSTEM)
+
+    assert filled.problems == []
+    assert jobs_of(company.id) == {
+        "Blue Door Bakery": ("accepted", 2, 2, [0, 0]),
+        "Sunrise Travels": ("accepted", 2, 3, [0, 30_000_00]),
+        "Nair Dental Care": ("accepted", 1, 2, [0]),
+        "Little Oak School Shop": ("sent", 0, 2, []),
+    }
+    # The fifth client still waits for a quote, which is the first work in this company
+    assert count(Enquiry, company.id) == 5
+    late = late_payments(company).to_remind
+    assert [(each.name, each.late_minor) for each in late] == [("Sunrise Travels", 30_000_00)]
+    # Money for the start of the two jobs that are not finished belongs to the clients
+    assert ledger.totals(company.id).held_minor == 30_000_00 + 19_500_00
+    # Nobody starts to work because of something that is long over
+    assert sent_jobs == []
+    assert count(Task, company.id, Task.type == "cw.invoice") == 0
+    # Jobs take the place of the plain bills, and the costs are there once
+    assert count(LedgerEntry, company.id, LedgerEntry.kind == "receivable") == 5
+    assert count(LedgerEntry, company.id, LedgerEntry.category == "rent") == 2
+
+
+def test_the_price_list_has_the_words_of_the_owner(aditi):
+    goods = AGENCY_SAID | {"goods": ["logos", "websites"]}
+    company = described(aditi, AGENCY, goods)
+    assert fill_company_with_records(company.id, actor=SYSTEM).problems == []
+    names = [item.name for item in price_list(company.id)]
+    assert names == ["Extra work", "Logos", "Monthly care", "Websites"]
+
+
+def test_a_name_of_the_owner_can_be_one_of_our_words(ctx):
+    slots = made_up_data()[0].projects.price_list
+    names = [name for _, name in made_up._price_list(slots, ["monthly care", "Logos", "logos"])]
+    assert names == ["Monthly care", "Logos", "Extra work", "Monthly care, other"]
+
+
+def test_the_next_quote_and_invoice_have_the_next_number(aditi, sent_jobs):
+    company = described(aditi, AGENCY, AGENCY_SAID)
+    fill_company_with_records(company.id, actor=SYSTEM)
+    quote = db.session.scalars(
+        select(Quote).where(Quote.company_id == company.id, Quote.status == "sent")
+    ).one()
+    answer_quote(company.id, quote.id, "accepted", actor=aditi.actor)
+    task = db.session.scalars(
+        select(Task).where(Task.company_id == company.id, Task.type == "cw.invoice")
+    ).one()
+    execute_task(task.id)
+    approval = db.session.scalars(select(Approval).where(Approval.task_id == task.id)).one()
+    decide(company.id, approval.id, "approve", actor=aditi.actor)
+
+    assert parts_of(company.id, quote.id)[0].invoice_number == 6
+    assert [p for check in made_up.check_everything(company.id) for p in check.problems] == []
+
+
+def test_a_maker_with_projects_has_stock_and_jobs(aditi):
+    text = "We make chairs and sell them, and we plan interiors. We buy wood from a supplier."
+    both = said(
+        lines=[("makes", "chairs"), ("projects", "interiors")],
+        yes={"procurement": "We buy wood from a supplier"},
+        goods=["chairs"],
+    )
+    company = aditi.create(aditi.answer(aditi.read(text, both), "department:inventory"))
+    assert fill_company_with_records(company.id, actor=SYSTEM).problems == []
+
+    assert "Chairs" in names_in_stock(company.id)
+    assert "Chairs" not in {item.name for item in price_list(company.id)}
+    assert len(jobs_of(company.id)) == 4
+
+
+def test_without_the_sales_department_projects_are_plain_bills(aditi):
+    seen = aditi.answer(aditi.read(AGENCY, AGENCY_SAID))
+    company = aditi.create(seen, departments=["finance"])
+    assert fill_company_with_records(company.id, actor=SYSTEM).problems == []
+
+    assert count(Enquiry, company.id) == 0
+    assert count(LedgerEntry, company.id, LedgerEntry.kind == "receivable") > 3
 
 
 def test_only_an_empty_sample_can_be_filled(app, aditi):

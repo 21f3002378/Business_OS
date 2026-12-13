@@ -134,14 +134,17 @@ def check_invoice(company_id: uuid.UUID, wanted: InvoiceIn) -> Impact:
     return Impact()
 
 
-def send_invoice(company_id: uuid.UUID, wanted: InvoiceIn, actor: Actor) -> dict[str, Any]:
-    """The next number, and what the client owes from today. Nothing is sent."""
+def send_invoice(
+    company_id: uuid.UUID, wanted: InvoiceIn, actor: Actor, *, on: date | None = None
+) -> dict[str, Any]:
+    """The next number, and what the client owes from today. Nothing is sent.
+    ``on`` is a day in the past, for made-up records."""
     with transaction():
         company = get_company(company_id)
         part, quote = lock_part(company_id, wanted.part_id)
         check_invoice(company_id, wanted)
         client = get_contact(company_id, quote.contact_id)
-        today = today_in(company)
+        today = on or today_in(company)
         number = next_number(company_id, JobPart.invoice_number)
         part.invoice_number, part.invoiced_on = number, today
         db.session.flush()

@@ -1,6 +1,6 @@
 {
   "key": "any_business",
-  "version": 1,
+  "version": 2,
   "archetype": "any_goods",
   "days": 60,
   "opening_cash_minor": 20000000,
@@ -23,6 +23,25 @@
     "Dinesh Yadav", "Sneha Patil", "Rohit Bansal", "Ayesha Siddiqui", "Mahesh Naik", "Kiran Bedi Shah", "Stella D'Souza",
     "Arvind Menon", "Jyoti Chauhan", "Farhan Qureshi", "Lakshmi Reddy", "Suman Ghosh", "Tenzin Dolma"
   ],
+  "projects": {
+    "line": "projects",
+    "price_list": [
+      {"key": "small", "name": "Small project", "unit": "each", "price_minor": 1200000},
+      {"key": "large", "name": "Large project", "unit": "each", "price_minor": 4500000},
+      {"key": "third", "name": "Third kind of project", "unit": "each", "price_minor": 2000000, "only_if_named": true},
+      {"key": "fourth", "name": "Fourth kind of project", "unit": "each", "price_minor": 800000, "only_if_named": true},
+      {"key": "care", "name": "Monthly care", "unit": "month", "price_minor": 1500000, "never_named": true},
+      {"key": "hour", "name": "Extra work", "unit": "hour", "price_minor": 80000, "never_named": true}
+    ],
+    "enquiry": "Hello, we would like to work with you. We need: {work}. What would that cost, and when could you start?",
+    "jobs": [
+      {"client": "Blue Door Bakery", "email": "hello@bluedoorbakery.example.com", "lines": {"small": 1, "hour": 5}, "asked": 56, "quoted": 54, "accepted": 51, "done": [40], "paid": [49, 34]},
+      {"client": "Sunrise Travels", "email": "office@sunrisetravels.example.com", "lines": {"large": 1, "care": 3}, "asked": 46, "quoted": 45, "accepted": 41, "done": [21], "paid": [38]},
+      {"client": "Nair Dental Care", "email": "front@nairdental.example.com", "lines": {"small": 2, "care": 1}, "asked": 22, "quoted": 20, "accepted": 16, "paid": [12]},
+      {"client": "Little Oak School Shop", "email": "shop@littleoak.example.com", "lines": {"large": 1}, "asked": 6, "quoted": 4},
+      {"client": "Kamala Textiles", "email": "kamala@kamalatextiles.example.com", "lines": {"small": 1}, "asked": 1}
+    ]
+  },
   "stock": {
     "orders_per_day": 2.2,
     "pieces_made_per_day": 40,

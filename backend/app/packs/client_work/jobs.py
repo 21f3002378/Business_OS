@@ -5,6 +5,7 @@ each of them makes Rohan prepare the invoice on the same day (research cards IT-
 from __future__ import annotations
 
 import uuid
+from datetime import date
 from typing import Any, Literal
 
 from app.core.errors import AppError, NotFoundError
@@ -39,8 +40,12 @@ def answer_quote(
     *,
     actor: Actor,
     even_if_late: bool = False,
+    on: date | None = None,
 ) -> Quote:
-    """What the client said. The same answer twice changes nothing."""
+    """What the client said. The same answer twice changes nothing.
+
+    ``on`` is a day in the past, for made-up records: nobody starts to work because of it.
+    """
     with transaction():
         quote = get_quote(company_id, quote_id, lock=True)
         if quote.status == answer:
@@ -52,7 +57,7 @@ def answer_quote(
                 "replaced": "There is a newer quote for this enquiry.",
             }
             raise AppError(told[quote.status], code="already_answered", status=409)
-        today = today_in(get_company(company_id))
+        today = on or today_in(get_company(company_id))
         if answer == "accepted" and too_old(quote, today) and not even_if_late:
             raise AppError(
                 f"{expired_text(quote)} Prepare a new quote, or say that you still accept it.",
@@ -67,12 +72,15 @@ def answer_quote(
             if first.key == START:
                 first.done_on = today
                 db.session.flush()
-                _ask_for_invoice(company_id, quote, first, actor=actor)
+                if on is None:
+                    _ask_for_invoice(company_id, quote, first, actor=actor)
     return quote
 
 
-def mark_part_done(company_id: uuid.UUID, part_id: uuid.UUID, *, actor: Actor) -> JobPart:
-    """Half of the work, or all of it, is done. Twice counts once."""
+def mark_part_done(
+    company_id: uuid.UUID, part_id: uuid.UUID, *, actor: Actor, on: date | None = None
+) -> JobPart:
+    """Half of the work, or all of it, is done. Twice counts once. ``on``: see above."""
     with transaction():
         part, quote = lock_part(company_id, part_id)
         if quote.status != "accepted":
@@ -82,13 +90,14 @@ def mark_part_done(company_id: uuid.UUID, part_id: uuid.UUID, *, actor: Actor) -
         before = [p for p in parts_of(company_id, quote.id) if p.position < part.position]
         if not all(each.done_on for each in before):
             raise AppError("Another part comes first.", code="not_yet", status=409)
-        part.done_on = today_in(get_company(company_id))
+        part.done_on = on or today_in(get_company(company_id))
         db.session.flush()
         details = {"quote_id": quote.id, "part": part.key, "on": part.done_on}
         note(company_id, "cw.part_done", JOB_PART, part.id, actor, details)
         if part.key == END:
-            earn_what_is_held(company_id, quote, actor=actor)
-        _ask_for_invoice(company_id, quote, part, actor=actor)
+            earn_what_is_held(company_id, quote, actor=actor, on=on)
+        if on is None:
+            _ask_for_invoice(company_id, quote, part, actor=actor)
     return part
 
 
@@ -130,7 +139,9 @@ def _ask_for_invoice(company_id: uuid.UUID, quote: Quote, part: JobPart, *, acto
 # --- Money for the start ------------------------------------------------------------------
 
 
-def earn_what_is_held(company_id: uuid.UUID, quote: Quote, *, actor: Actor) -> int:
+def earn_what_is_held(
+    company_id: uuid.UUID, quote: Quote, *, actor: Actor, on: date | None = None
+) -> int:
     """The job is finished, so what the client paid before the start is the owner's now (D18)."""
     parts = parts_of(company_id, quote.id)
     if not all(part.done_on for part in parts):
@@ -145,7 +156,7 @@ def earn_what_is_held(company_id: uuid.UUID, quote: Quote, *, actor: Actor) -> i
                     company_id,
                     held,
                     contact_id=quote.contact_id,
-                    on=today_in(get_company(company_id)),
+                    on=on or today_in(get_company(company_id)),
                     description=f"The job of quote {quote.number} is finished",
                     actor=actor,
                     source=source,
