@@ -190,6 +190,13 @@ def test_one_wrong_line_and_nothing_is_saved(real):
     assert count(Contact, real) == count(LedgerEntry, real) == 0
 
 
+def test_all_mistakes_of_a_line_are_named_at_once(real):
+    found = problems(real, "Meera,12,nowhere,5k,31/2/2026,1,")
+    assert [line for line, _ in found] == [2, 2, 2, 2]
+    for part in ("5k", "31/2/2026", "phone number", "email address"):
+        assert any(part in text for _, text in found), part
+
+
 @pytest.mark.parametrize(
     ("text", "says"),
     [

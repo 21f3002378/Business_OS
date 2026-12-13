@@ -2,7 +2,7 @@
 
 import { defineStore } from 'pinia'
 
-import { getLedgerSummary, listLedgerEntries } from '@/api/ledger.js'
+import { getLedgerSummary, listLedgerEntries, listOpenBills } from '@/api/ledger.js'
 import { remoteList, remoteRecord } from '@/lib/remote.js'
 
 export const useLedgerSummaryStore = defineStore('ledgerSummary', () =>
@@ -12,3 +12,5 @@ export const useLedgerSummaryStore = defineStore('ledgerSummary', () =>
 export const useLedgerEntriesStore = defineStore('ledgerEntries', () =>
   remoteList(listLedgerEntries),
 )
+
+export const useOpenBillsStore = defineStore('openBills', () => remoteRecord(listOpenBills))

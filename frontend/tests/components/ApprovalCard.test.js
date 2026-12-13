@@ -10,7 +10,15 @@ import ApprovalCard from '@/components/ApprovalCard.vue'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
 
-import { makeApproval, makeHire, makeReminders, ME, ORG_GRAPH } from '../helpers.js'
+import {
+  makeApproval,
+  makeHire,
+  makeInvoiceRequest,
+  makeQuoteRequest,
+  makeReminders,
+  ME,
+  ORG_GRAPH,
+} from '../helpers.js'
 
 vi.mock('@/api/approvals.js', () => ({ decide: vi.fn() }))
 vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn() }))
@@ -360,5 +368,81 @@ describe('reminders to send', () => {
   it('says how many come next time', () => {
     show(makeReminders({}, { later: 2 }))
     expect(text()).toContain('2 more customers are late. They come next time.')
+  })
+})
+
+describe('a quote', () => {
+  it('shows every line, the total, the parts, the letter, and what has no price', async () => {
+    show(makeQuoteRequest())
+
+    for (const part of [
+      'Quote for Green Leaf Cafe: ₹1,15,000.',
+      'Website page',
+      '7 pages',
+      'Social media',
+      '3 months',
+      'Before the start',
+      '₹38,334',
+      '29 Dec 2026',
+      'Hello Green Leaf Cafe,',
+    ]) {
+      expect(text()).toContain(part)
+    }
+    expect(wrapper.find('.warnings').text()).toContain('no price for this: "photos of our food"')
+    // Nothing goes out before the yes
+    expect(button('Copy')).toBeUndefined()
+
+    expect(text()).not.toContain('Can you also take photos')
+    await click('What did the client write?')
+    expect(text()).toContain('Can you also take photos of our food?')
+  })
+
+  it('shows a discount as its own line', () => {
+    show(
+      makeQuoteRequest(
+        {},
+        { discount_percent: 10, discount_minor: 1150000, total_minor: 10350000 },
+      ),
+    )
+    expect(text()).toContain('10%')
+    expect(text()).toContain('₹11,500')
+    expect(text()).toContain('₹1,03,500')
+  })
+
+  it('can be copied after the yes', async () => {
+    const writeText = vi.fn().mockResolvedValue()
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    show(makeQuoteRequest({ status: 'approved', outcome: { headline: 'Quote 3 is ready.' } }))
+
+    await click('Copy')
+
+    expect(writeText).toHaveBeenCalledWith('Hello Green Leaf Cafe,\n\nTotal: ₹1,15,000')
+    vi.unstubAllGlobals()
+  })
+
+  it('says what did not happen after a no', () => {
+    show(makeQuoteRequest({ status: 'rejected' }))
+    expect(text()).toContain('You said no')
+    expect(button('Copy')).toBeUndefined()
+  })
+})
+
+describe('an invoice', () => {
+  it('has only a yes and a no, and gets its number with the yes', () => {
+    show(makeInvoiceRequest())
+
+    expect(text()).toContain('₹38,333 of ₹1,15,000')
+    expect(text()).toContain('28 Dec 2026')
+    expect(button('Approve')).toBeTruthy()
+    expect(button('Change')).toBeUndefined()
+    expect(button('Copy')).toBeUndefined()
+  })
+
+  it('shows the text with the number after the yes', () => {
+    const outcome = { headline: 'Invoice 4 is ready.', number: 4, text: 'Invoice 4\nTest Studio' }
+    show(makeInvoiceRequest({ status: 'approved', outcome }))
+
+    expect(wrapper.find('blockquote').text()).toBe('Invoice 4\nTest Studio')
+    expect(button('Copy')).toBeTruthy()
   })
 })

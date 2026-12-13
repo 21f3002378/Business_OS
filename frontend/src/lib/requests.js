@@ -6,7 +6,7 @@
  * @property {string} reject the button
  * @property {string} rejectIt the button that confirms the "no"
  * @property {string} nothing what happened when the owner did not say yes
- * @property {string} example of a change that works
+ * @property {string | null} example of a change that works; null when only yes and no make sense
  * @property {string} after what happens after a yes
  */
 
@@ -37,6 +37,31 @@ export function requestWords(card) {
       after:
         'BusinessOS sends nothing: you copy the texts and send them yourself. If you approve, it ' +
         'notes that these customers were reminded today, so nobody reminds them twice.',
+    }
+  }
+  if (card.quote) {
+    return {
+      approve: 'Approve',
+      reject: 'Reject',
+      rejectIt: 'Reject it',
+      nothing: 'There is no quote.',
+      example: '10 percent less',
+      after:
+        'BusinessOS sends nothing: if you approve, you copy the letter and send it yourself. When ' +
+        'the client answers, say so on the page Clients.',
+    }
+  }
+  if (card.invoice) {
+    return {
+      approve: 'Approve',
+      reject: 'Reject',
+      rejectIt: 'Reject it',
+      nothing: 'There is no invoice.',
+      // The amount stands in the quote that the client accepted
+      example: null,
+      after:
+        'If you approve, the invoice gets its number and BusinessOS writes down that the client ' +
+        'owes you this. It sends nothing: you copy the text and send it yourself.',
     }
   }
   return {

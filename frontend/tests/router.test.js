@@ -62,6 +62,20 @@ describe('route guards', () => {
     }
   })
 
+  it('opens Clients only for the owner of a business that sells its work', async () => {
+    const visitAs = (changes) => {
+      setActivePinia(createPinia())
+      authApi.getMe.mockResolvedValue({
+        ...ME,
+        memberships: [{ ...ME.memberships[0], ...changes }],
+      })
+      return visit('/clients')
+    }
+    expect((await visitAs({ packs: ['client_work'] })).name).toBe('clients')
+    expect((await visitAs({ packs: ['client_work'], role: 'staff' })).name).toBe('overview')
+    expect((await visitAs({ packs: ['inventory'] })).name).toBe('overview')
+  })
+
   it('sends a user without a company to the overview to create one', async () => {
     authApi.getMe.mockResolvedValue({ user: ME.user, memberships: [] })
 

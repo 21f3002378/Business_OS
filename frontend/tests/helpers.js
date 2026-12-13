@@ -349,3 +349,79 @@ export class FakeEventSource {
     this.closed = true
   }
 }
+
+const quoteLine = (name, unit, quantity, price, total) => ({
+  item_id: name,
+  name,
+  unit,
+  quantity,
+  price_minor: price,
+  total_minor: total,
+  assumed: false,
+})
+
+/** The quote of the worked example on the sprint 7 board. */
+export const QUOTE_LINES = [
+  quoteLine('Logo', 'each', '1', 1200000, 1200000),
+  quoteLine('Website page', 'page', '7', 700000, 4900000),
+  quoteLine('Social media', 'month', '3', 1800000, 5400000),
+]
+
+export function makeQuoteRequest(changes = {}, quote = {}) {
+  return {
+    ...makeApproval({
+      summary: 'Quote for Green Leaf Cafe: ₹1,15,000.',
+      amount_minor: null,
+      ...changes,
+    }),
+    card: {
+      currency: 'INR',
+      quote: {
+        lines: QUOTE_LINES,
+        subtotal_minor: 11500000,
+        discount_percent: 0,
+        discount_minor: 0,
+        total_minor: 11500000,
+        parts: [
+          { key: 'start', amount_minor: 3833300 },
+          { key: 'middle', amount_minor: 3833300 },
+          { key: 'end', amount_minor: 3833400 },
+        ],
+        valid_until: '2026-12-29',
+        letter: 'Hello Green Leaf Cafe,\n\nTotal: ₹1,15,000',
+        client: 'Green Leaf Cafe',
+        client_wrote: 'Can you also take photos of our food?',
+        no_price: ['photos of our food'],
+        ...quote,
+      },
+      warnings: ['You have no price for this: "photos of our food".'],
+      changes: [],
+      colleagues: [],
+      because: null,
+      question: null,
+    },
+  }
+}
+
+export function makeInvoiceRequest(changes = {}) {
+  return {
+    ...makeApproval({
+      summary: 'Invoice for Green Leaf Cafe: ₹38,333, before the start.',
+      amount_minor: null,
+      ...changes,
+    }),
+    card: {
+      currency: 'INR',
+      headline: 'Invoice for Green Leaf Cafe: ₹38,333, before the start.',
+      invoice: {
+        client: 'Green Leaf Cafe',
+        quote_number: 3,
+        what: 'before the start',
+        amount_minor: 3833300,
+        total_minor: 11500000,
+        pay_by: '2026-12-28',
+        text: 'Invoice\nTest Studio',
+      },
+    },
+  }
+}

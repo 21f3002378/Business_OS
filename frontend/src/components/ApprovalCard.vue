@@ -6,6 +6,8 @@ import { computed, nextTick, ref, useId } from 'vue'
 
 import { decide } from '@/api/approvals.js'
 import CashAfter from '@/components/CashAfter.vue'
+import InvoiceSheet from '@/components/clients/InvoiceSheet.vue'
+import QuoteSheet from '@/components/clients/QuoteSheet.vue'
 import JobDescription from '@/components/JobDescription.vue'
 import PurchaseLines from '@/components/PurchaseLines.vue'
 import ReminderTexts from '@/components/ReminderTexts.vue'
@@ -44,6 +46,7 @@ const closed = computed(() => {
 })
 
 const showWhy = ref(false)
+const showEnquiry = ref(false)
 /** 'reject' or 'change' while the owner writes a few words. */
 const writing = ref(null)
 const reason = ref('')
@@ -155,6 +158,33 @@ async function send(decision) {
         come next time.
       </p>
     </template>
+    <template v-if="card.quote">
+      <section>
+        <button
+          type="button"
+          class="link-button"
+          :aria-expanded="showEnquiry"
+          @click="showEnquiry = !showEnquiry"
+        >
+          {{ showEnquiry ? 'Hide what the client wrote' : 'What did the client write?' }}
+        </button>
+        <blockquote v-if="showEnquiry">
+          {{ card.quote.client_wrote }}
+        </blockquote>
+      </section>
+      <QuoteSheet
+        :quote="card.quote"
+        :currency="card.currency"
+        :client="card.quote.client"
+        :can-copy="ending.done"
+      />
+    </template>
+    <InvoiceSheet
+      v-if="card.invoice"
+      :invoice="card.invoice"
+      :currency="card.currency"
+      :final-text="ending.done ? (approval.outcome?.text ?? null) : null"
+    />
     <PurchaseLines
       v-if="card.orders?.length"
       :orders="card.orders"
@@ -259,6 +289,7 @@ async function send(decision) {
           @click="send('approve')"
         />
         <Button
+          v-if="words.example"
           label="Change"
           severity="secondary"
           outlined
@@ -291,6 +322,14 @@ async function send(decision) {
 .headline {
   font-size: 1.125rem;
   font-weight: 600;
+}
+
+blockquote {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--p-content-border-color);
+  background: var(--p-surface-50);
+  white-space: pre-line;
 }
 
 .warnings,

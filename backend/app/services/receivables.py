@@ -156,10 +156,16 @@ def money_came_in(
         bill_id,
         amount_minor,
         on=on,
-        description="Money came in",
+        description=f"Payment: {_name_of(company_id, bill_id)}"[:200],
         actor=actor,
         request_id=request_id,
     )
+
+
+def _name_of(company_id: uuid.UUID, bill_id: uuid.UUID) -> str:
+    """What the owner knows the bill by. The ledger itself refuses one that is not there."""
+    bill = db.session.scalar(scoped(LedgerEntry, company_id).where(LedgerEntry.id == bill_id))
+    return (bill.attributes.get("reference") or bill.description) if bill else "a bill"
 
 
 def check_still_late(company_id: uuid.UUID, wanted: dict[uuid.UUID, int]) -> None:

@@ -3,6 +3,7 @@ import Button from 'primevue/button'
 import Message from 'primevue/message'
 import { computed, watch } from 'vue'
 
+import AiAgreement from '@/components/AiAgreement.vue'
 import ArchiveCompany from '@/components/ArchiveCompany.vue'
 import FillWithRecords from '@/components/builder/FillWithRecords.vue'
 import EmployeeProfileDrawer from '@/components/EmployeeProfileDrawer.vue'
@@ -132,9 +133,15 @@ function retry() {
       </dl>
     </details>
 
+    <AiAgreement
+      v-if="session.isOwner && !session.currentMembership.is_sample"
+      :key="session.currentCompanyId"
+      :company-id="session.currentCompanyId"
+    />
+
     <ArchiveCompany
       v-if="session.isOwner"
-      :key="session.currentCompanyId"
+      :key="`archive-${session.currentCompanyId}`"
       :company-id="session.currentCompanyId"
       :name="session.currentMembership.company_name"
     />

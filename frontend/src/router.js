@@ -71,6 +71,18 @@ export const routes = [
         component: () => import('@/views/StockView.vue'),
         meta: { needsCompany: true, needsPack: 'inventory' },
       },
+      {
+        path: 'clients',
+        name: 'clients',
+        component: () => import('@/views/ClientsView.vue'),
+        meta: { needsCompany: true, needsOwner: true, needsPack: 'client_work' },
+      },
+      {
+        path: 'import',
+        name: 'import',
+        component: () => import('@/views/ImportView.vue'),
+        meta: { needsCompany: true, needsOwner: true },
+      },
     ],
   },
   {

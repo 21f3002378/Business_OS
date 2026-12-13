@@ -11,9 +11,11 @@ import csv
 import io
 import re
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import select
 
@@ -225,7 +227,7 @@ def _read(company: Company, text: str) -> tuple[Look, list[_Person]]:
         try:
             line = _line(number, row, company)
         except _Unclear as unclear:
-            problems.append(Problem(number, str(unclear)))
+            problems += [Problem(number, text) for text in unclear.args]
         else:
             lines.append(line)
     look = Look(columns, lines, problems)
@@ -318,8 +320,12 @@ def _line(number: int, row: dict[str, str], company: Company) -> Line:
         raise _Unclear("This looks like the sum of the table, not like a customer. Take it out.")
     if len(name) > 120:
         raise _Unclear("This name is too long.")
-    amount = read_amount(row.get("amount", ""))
-    on = read_date(row["date"]) if row.get("date") else None
+    amount, on, phone, email = _read_cells(
+        (read_amount, row.get("amount", "")),
+        (lambda text: read_date(text) if text else None, row.get("date", "")),
+        (_phone, row.get("phone", "")),
+        (_email, row.get("email", "")),
+    )
     if amount and on is None:
         raise _Unclear("An amount needs the date of the bill, for example 5/3/2026.")
     if amount and on > today_in(company):
@@ -333,13 +339,26 @@ def _line(number: int, row: dict[str, str], company: Company) -> Line:
     return Line(
         line=number,
         name=name,
-        phone=_phone(row.get("phone", "")),
-        email=_email(row.get("email", "")),
+        phone=phone,
+        email=email,
         amount_minor=amount or None,
         on=on if amount else None,
         reference=reference if amount else None,
         what=(row.get("what") or None) if amount else None,
     )
+
+
+def _read_cells(*cells: tuple[Callable[[str], Any], str]) -> list[Any]:
+    """Reads them all before it complains, so that the owner corrects a line only once."""
+    found, unclear = [], []
+    for read, text in cells:
+        try:
+            found.append(read(text))
+        except _Unclear as error:
+            unclear += error.args
+    if unclear:
+        raise _Unclear(*unclear)
+    return found
 
 
 def read_amount(text: str) -> int:

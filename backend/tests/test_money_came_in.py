@@ -43,7 +43,7 @@ def paid(till, entry, amount_minor, **more):
 
 def test_all_or_a_part_can_be_paid_and_never_more_than_is_open(till):
     entry = bill(till)
-    paid(till, entry, 20_000)
+    assert paid(till, entry, 20_000).description == "Payment: Invoice 7"
     with pytest.raises(AppError) as refused:
         paid(till, entry, 30_001)
     assert refused.value.code == "more_than_owed"
