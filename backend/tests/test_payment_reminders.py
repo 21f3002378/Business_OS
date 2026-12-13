@@ -263,7 +263,7 @@ def test_approving_twice_notes_it_once(app, joseph, asked):
     before = len(asked)
     task = joseph.work(PAYMENT_REMINDERS)
     assert (task.status, len(asked)) == ("done", before)
-    assert task.result["headline"] == "Everybody who is late was reminded a few days ago."
+    assert task.result["headline"] == "Everybody who is late was reminded in the last 7 days."
 
 
 def test_who_paid_in_the_meantime_is_not_reminded(joseph, asked):

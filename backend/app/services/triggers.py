@@ -72,6 +72,13 @@ def install_triggers(
             add(rule, target, kind="event", event_type=rule.event_type, filter=rule.filter)
 
 
+def restart_schedules(company: Company) -> None:
+    """The company was archived: go on from now, without doing what it missed."""
+    rules = scoped(Trigger, company.id).where(Trigger.kind == "schedule")
+    for rule in db.session.scalars(rules):
+        rule.next_run_at = next_due(rule.cron, company.timezone, now_utc())
+
+
 def emit_due_schedules(now: datetime) -> int:
     """Write one ``schedule.due`` event per due schedule, however often it was missed."""
     with transaction():
@@ -79,6 +86,7 @@ def emit_due_schedules(now: datetime) -> int:
             select(Trigger, Company.timezone)
             .join(Company, Company.id == Trigger.company_id)
             .where(Trigger.enabled, Trigger.kind == "schedule", Trigger.next_run_at <= now)
+            .where(Company.archived_at.is_(None))
             # Another tick that overlaps this one skips the same rows
             .with_for_update(of=Trigger, skip_locked=True)
             .execution_options(populate_existing=True)
@@ -136,6 +144,8 @@ def _react(event: Event) -> int:
         if handler:
             handler(event)
 
+    if get_company(event.company_id).archived_at is not None:
+        return 0
     query = scoped(Trigger, event.company_id).where(Trigger.enabled)
     if event.type == SCHEDULE_DUE:
         query = query.where(Trigger.id == uuid.UUID(event.payload["trigger_id"]))

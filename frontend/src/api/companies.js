@@ -22,6 +22,7 @@ import { api } from './client.js'
  * @property {string} currency
  * @property {'owner' | 'staff'} role the current user's role in this company
  * @property {string} created_at ISO 8601
+ * @property {string | null} archived_at ISO 8601
  */
 
 /**
@@ -78,6 +79,24 @@ export function createCompany({ name, templateKey, isSample }) {
  */
 export function getCompany(companyId) {
   return api.get(`/companies/${encodeURIComponent(companyId)}`)
+}
+
+/**
+ * Hide a company and stop its employees. Nothing is deleted.
+ * @param {string} companyId
+ * @returns {Promise<Company>}
+ */
+export function archiveCompany(companyId) {
+  return api.post(`/companies/${encodeURIComponent(companyId)}/archive`)
+}
+
+/**
+ * Bring an archived company back.
+ * @param {string} companyId
+ * @returns {Promise<Company>}
+ */
+export function restoreCompany(companyId) {
+  return api.post(`/companies/${encodeURIComponent(companyId)}/restore`)
 }
 
 /**

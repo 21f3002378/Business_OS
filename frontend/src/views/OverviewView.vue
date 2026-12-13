@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import ApprovalCard from '@/components/ApprovalCard.vue'
+import ArchivedCompanies from '@/components/ArchivedCompanies.vue'
 import BriefPanel from '@/components/BriefPanel.vue'
 import CreateCompanyForm from '@/components/CreateCompanyForm.vue'
 import KeyNumbersPanel from '@/components/KeyNumbersPanel.vue'
@@ -115,6 +116,7 @@ function showOrg() {
       </p>
     </header>
     <CreateCompanyForm @created="showOrg" />
+    <ArchivedCompanies />
   </section>
 
   <section

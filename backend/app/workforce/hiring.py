@@ -297,11 +297,13 @@ def _outcome(
         return {
             "outcome": "refused",
             "headline": "I cannot hire anyone for this.",
-            "reason": _refusal(answer["forbidden"]),
+            "reason": refusal_reason(answer["forbidden"]),
             "cannot": [],
             "possible": possible,
         }
-    cannot = [text for text in (_short(each) for each in answer["cannot"]) if text]
+    # A weak model writes words of our own lists here, which the owner never said
+    ours = {NONE, USUAL, *offers, *(each.key for each in hiring_data().refusals)}
+    cannot = [text for text in map(_short, answer["cannot"]) if text and text.lower() not in ours]
     if not answer["work"]:
         return {
             "outcome": "not_possible" if cannot else "unclear",
@@ -324,17 +326,19 @@ def _outcome(
         for said in answer["work"]
     ]
     first = offers[chosen[0].key]
+    title = _good_title(answer["title"]) or first.job_title
+    name = _good_name(answer["name"], wish)
     return Choice(
         work=chosen,
-        title=_good_title(answer["title"]) or first.job_title,
+        title=title,
         purpose=_good_purpose(answer["purpose"]) or first.purpose,
-        name=_good_name(answer["name"], wish),
+        name=None if name and name.lower() == title.lower() else name,
         department=None if answer["department"] == USUAL else answer["department"],
         cannot=cannot,
     )
 
 
-def _refusal(key: str) -> str:
+def refusal_reason(key: str) -> str:
     return next(each.reason for each in hiring_data().refusals if each.key == key)
 
 
@@ -443,7 +447,7 @@ def apply_change(
             'Please write it like this: "only on Mondays" or "call this employee Meena".'
         )
     if answer["forbidden"] != NONE:
-        return choice, f"{_refusal(answer['forbidden'])} {SAME_AS_BEFORE}"
+        return choice, f"{refusal_reason(answer['forbidden'])} {SAME_AS_BEFORE}"
     if answer["meaning"] == "something_else":
         return choice, (
             "I can change when this employee works, which work it does, its name and its title, "

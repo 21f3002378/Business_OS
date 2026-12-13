@@ -117,7 +117,7 @@ def _find_company(company_id: uuid.UUID | None) -> tuple[Company, Member]:
         select(Company, Member)
         .join(Member, Member.company_id == Company.id)
         .where(Member.role_key == "inventory_manager", Member.current_spec_id.is_not(None))
-        .where(Company.is_sample)
+        .where(Company.is_sample, Company.archived_at.is_(None))
         .order_by(Company.created_at.desc())
     )
     if company_id:

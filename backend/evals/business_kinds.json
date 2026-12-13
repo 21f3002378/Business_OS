@@ -1,0 +1,75 @@
+{
+  "about": "Made-up businesses for `flask write-businesses` (decision D53). We choose what each business is; the model writes how its owner would tell it and chooses the departments. `must` and `must_not` are our own reading, written before the model was asked, and no answer may go against it.",
+  "departments": {
+    "sales": "Finds customers, writes offers and takes orders",
+    "marketing": "Makes the business known, for example with posts, photos and campaigns",
+    "customer_support": "Answers questions and complaints after the sale",
+    "inventory": "Counts and keeps materials or goods that are in stock",
+    "procurement": "Buys materials or goods from suppliers",
+    "production": "Makes or processes the things that are sold",
+    "service": "Does the work for the customer: classes, repairs, treatments, cleaning, projects",
+    "scheduling": "Plans appointments, classes, visits and who works when",
+    "delivery": "Packs and brings things to the customer",
+    "finance": "Bills, payments, late customers and the money left",
+    "people": "Finds staff, keeps their attendance and leave",
+    "compliance": "Licences, permits, inspections and rules of the trade"
+  },
+  "businesses": [
+    {
+      "key": "pickle_maker",
+      "kind": "food made at home and sold",
+      "facts": ["makes mango and lemon pickles", "3 people", "sells to 11 grocery shops and on WhatsApp", "fruit is bought only in season"],
+      "must": ["production", "inventory", "procurement"],
+      "must_not": ["scheduling"]
+    },
+    {
+      "key": "tailor_shop",
+      "kind": "made to order",
+      "facts": ["stitches blouses and school uniforms to measure", "4 people", "customers bring their own cloth", "before festivals the dates slip"],
+      "must": ["production", "scheduling"],
+      "must_not": ["delivery"]
+    },
+    {
+      "key": "dance_school",
+      "kind": "classes",
+      "facts": ["teaches dance to children and adults", "2 teachers", "84 students pay every month", "some parents forget the fee"],
+      "must": ["service", "scheduling", "finance"],
+      "must_not": ["inventory", "production", "procurement"]
+    },
+    {
+      "key": "appliance_repair",
+      "kind": "service at the customer's home",
+      "facts": ["repairs washing machines and fridges", "5 technicians", "about 12 visits a day", "keeps common spare parts"],
+      "must": ["service", "scheduling", "inventory"],
+      "must_not": ["production"]
+    },
+    {
+      "key": "web_studio",
+      "kind": "projects for companies",
+      "facts": ["builds websites for small companies", "6 people", "works in projects of 4 to 8 weeks", "is paid in three parts"],
+      "must": ["service", "sales", "finance"],
+      "must_not": ["inventory", "production", "delivery"]
+    },
+    {
+      "key": "hardware_store",
+      "kind": "shop",
+      "facts": ["sells paint, pipes and tools", "4 people", "about 900 different things on the shelves", "builders buy on credit"],
+      "must": ["inventory", "procurement", "finance"],
+      "must_not": ["production", "scheduling"]
+    },
+    {
+      "key": "physio_clinic",
+      "kind": "health",
+      "facts": ["physiotherapy after injuries", "3 licensed therapists", "treats about 30 patients a day", "patients miss appointments"],
+      "must": ["service", "scheduling", "compliance"],
+      "must_not": ["production", "inventory", "delivery"]
+    },
+    {
+      "key": "pottery_mixed",
+      "kind": "several businesses in one",
+      "facts": ["makes and sells clay pots", "teaches pottery on weekends", "makes gifts for companies to order", "2 people and 1 helper"],
+      "must": ["production", "service", "inventory", "scheduling"],
+      "must_not": []
+    }
+  ]
+}

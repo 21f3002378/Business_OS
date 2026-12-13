@@ -1,6 +1,7 @@
 <script setup>
 import { useRouter } from 'vue-router'
 
+import ArchivedCompanies from '@/components/ArchivedCompanies.vue'
 import CreateCompanyForm from '@/components/CreateCompanyForm.vue'
 
 const router = useRouter()
@@ -20,5 +21,6 @@ function showOrg() {
       </p>
     </header>
     <CreateCompanyForm @created="showOrg" />
+    <ArchivedCompanies />
   </section>
 </template>

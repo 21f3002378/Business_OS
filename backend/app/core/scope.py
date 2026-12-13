@@ -12,21 +12,26 @@ from collections.abc import Callable
 from functools import wraps
 from typing import Any
 
-from flask import g
+from flask import g, request
 from flask_security import current_user
 from sqlalchemy import Select, select
 
-from app.core.errors import ForbiddenError, NotFoundError, UnauthenticatedError
+from app.core.errors import AppError, ForbiddenError, NotFoundError, UnauthenticatedError
 from app.extensions import db
-from app.models.company import Membership
+from app.models.company import Company, Membership
 
 ROLE_RANK = {"staff": 1, "owner": 2}
 
 COMPANY_NOT_FOUND = "We could not find that company."
+READ_ONLY = ("GET", "HEAD", "OPTIONS")
 
 
-def company_access(role: str = "staff") -> Callable:
-    """Require membership of the company in the URL, with at least ``role``."""
+def company_access(role: str = "staff", *, when_archived: bool = False) -> Callable:
+    """Require membership of the company in the URL, with at least ``role``.
+
+    An archived company can be read but not changed, except by routes that say
+    ``when_archived``.
+    """
     if role not in ROLE_RANK:
         raise ValueError(f"Unknown company role {role!r}")
 
@@ -48,6 +53,14 @@ def company_access(role: str = "staff") -> Callable:
                 raise NotFoundError(COMPANY_NOT_FOUND, code="company_not_found")
             if ROLE_RANK[membership.role] < ROLE_RANK[role]:
                 raise ForbiddenError("Only the company owner can do this.")
+            if request.method not in READ_ONLY and not when_archived:
+                company = db.session.get(Company, company_id)
+                if company.archived_at is not None:
+                    raise AppError(
+                        "This company is archived. Bring it back first.",
+                        code="company_archived",
+                        status=409,
+                    )
             g.company_id = membership.company_id
             g.company_role = membership.role
             return view(*args, **kwargs)

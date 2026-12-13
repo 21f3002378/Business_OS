@@ -187,6 +187,21 @@ def test_a_strange_title_purpose_or_name_is_replaced_by_ours(office):
     assert card["purpose"] == "Make sure customers pay what they owe, and stay friendly with them."
 
 
+def test_words_of_our_own_lists_are_not_shown_as_wishes(office):
+    """Seen with a small local model on 2026-12-13."""
+    read = reading(
+        {"stock_report": {}},
+        cannot=["none", "Move_Money", "stock_report", "posts on Instagram"],
+        title="Stock keeper",
+        name="Stock Keeper",
+    )
+
+    card = office.request(office.ask("A stock keeper who posts on Instagram", read)).card
+
+    assert card["cannot"] == ["posts on Instagram"]
+    assert (card["title"], card["name"]) == ("Stock keeper", "Priya")
+
+
 def test_contact_details_and_names_never_reach_the_model(office):
     create_contact(office.company_id, kind="customer", name="Rangoli Gift Corner", actor=USER)
 

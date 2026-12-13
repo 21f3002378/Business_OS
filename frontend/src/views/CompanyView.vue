@@ -3,6 +3,7 @@ import Button from 'primevue/button'
 import Message from 'primevue/message'
 import { watch } from 'vue'
 
+import ArchiveCompany from '@/components/ArchiveCompany.vue'
 import EmployeeProfileDrawer from '@/components/EmployeeProfileDrawer.vue'
 import MemberKindTag from '@/components/MemberKindTag.vue'
 import OrgTree from '@/components/OrgTree.vue'
@@ -74,6 +75,13 @@ function retry() {
     >
       This company has no employees yet.
     </p>
+
+    <ArchiveCompany
+      v-if="session.isOwner"
+      :key="session.currentCompanyId"
+      :company-id="session.currentCompanyId"
+      :name="session.currentMembership.company_name"
+    />
 
     <EmployeeProfileDrawer
       :member-id="selectedMemberId"

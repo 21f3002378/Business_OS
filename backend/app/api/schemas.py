@@ -56,6 +56,7 @@ class MembershipOut(BaseModel):
     role: Literal["owner", "staff"]
     is_sample: bool
     packs: list[str] = Field(description="Packs this company uses, for example inventory")
+    archived: bool = Field(description="Put away: hidden, and its employees do nothing")
 
 
 class MeOut(BaseModel):
@@ -93,6 +94,7 @@ class CompanyOut(BaseModel):
     currency: str
     role: Literal["owner", "staff"] = Field(description="The current user's role here")
     created_at: datetime
+    archived_at: datetime | None
 
 
 class OrgDepartmentOut(BaseModel):

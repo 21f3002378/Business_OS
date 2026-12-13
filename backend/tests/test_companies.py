@@ -177,6 +177,7 @@ def test_post_companies_creates_one_owned_by_the_caller(owner_client):
             "role": "owner",
             "is_sample": True,
             "packs": ["inventory"],
+            "archived": False,
         }
     ]
 

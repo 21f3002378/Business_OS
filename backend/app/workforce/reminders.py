@@ -28,6 +28,7 @@ from app.runtime.agent import Brief, answer_from_facts, look_up
 from app.runtime.steps import record
 from app.services.companies import get_company
 from app.services.receivables import (
+    REMIND_AGAIN_AFTER_DAYS,
     WHO_PAYS,
     LateCustomer,
     LatePayments,
@@ -71,7 +72,9 @@ def run_payment_reminders(context: TaskContext) -> dict[str, Any]:
     if not late.to_remind:
         headline = "Nobody is late with paying."
         if late.reminded:
-            headline = "Everybody who is late was reminded a few days ago."
+            headline = (
+                f"Everybody who is late was reminded in the last {REMIND_AGAIN_AFTER_DAYS} days."
+            )
         return _tables(late) | {"headline": headline, "reminders": [], "words_by": "code"}
 
     customers = in_this_go(late)
