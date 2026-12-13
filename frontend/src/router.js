@@ -43,7 +43,7 @@ export const routes = [
         path: 'money',
         name: 'money',
         component: () => import('@/views/MoneyView.vue'),
-        meta: { needsCompany: true },
+        meta: { needsCompany: true, needsOwner: true },
       },
       {
         path: 'stock',
@@ -83,7 +83,7 @@ export function installGuards(router) {
       return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
     }
     if (to.meta.needsCompany && !session.currentCompanyId) return { name: 'overview' }
-    if (to.meta.needsPack && !session.hasPack(to.meta.needsPack)) return { name: 'overview' }
+    if (!session.mayOpen(to.meta)) return { name: 'overview' }
     return true
   })
 }

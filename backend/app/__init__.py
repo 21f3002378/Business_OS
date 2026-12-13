@@ -54,3 +54,5 @@ def _configure_logging(app: Flask) -> None:
     app.logger.setLevel(level)
     # Alembic announces each of its plugins at INFO on start-up
     logging.getLogger("alembic.runtime.plugins").setLevel(logging.WARNING)
+    # One line per request with its full address; the gateway logs what matters
+    logging.getLogger("httpx").setLevel(logging.WARNING)

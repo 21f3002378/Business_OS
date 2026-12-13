@@ -4,13 +4,18 @@ import PrimeVue from 'primevue/config'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import { getOrgGraph } from '@/api/companies.js'
+import { getTask } from '@/api/tasks.js'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { useSessionStore } from '@/stores/session.js'
 
 import { ME } from '../helpers.js'
 
+vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn() }))
+vi.mock('@/api/tasks.js', () => ({ getTask: vi.fn(), listTasks: vi.fn(), retryTask: vi.fn() }))
+
 const page = { template: '<p>page</p>' }
-const names = ['overview', 'company', 'employees', 'money', 'new-company', 'login']
+const names = ['overview', 'company', 'employees', 'new-company', 'login']
 
 let session
 
@@ -28,6 +33,7 @@ async function mountLayout(path) {
     history: createMemoryHistory(),
     routes: [
       ...names.map((name) => ({ path: `/${name}`, name, component: page })),
+      { path: '/money', name: 'money', component: page, meta: { needsOwner: true } },
       { path: '/stock', name: 'stock', component: page, meta: { needsPack: 'inventory' } },
     ],
   })
@@ -37,18 +43,18 @@ async function mountLayout(path) {
 }
 
 describe('navigation', () => {
-  it('shows Stock only to a company that has the inventory pack', async () => {
+  it('shows Stock only with the inventory pack, and Money only to the owner', async () => {
     const { links } = await mountLayout('/overview')
     expect(links()).toEqual(['Overview', 'Company', 'Employees', 'Money', 'Stock'])
 
     session.selectCompany('c-real')
     await flushPromises()
 
-    expect(links()).toEqual(['Overview', 'Company', 'Employees', 'Money'])
+    expect(links()).toEqual(['Overview', 'Company', 'Employees'])
   })
 
-  it('leaves the Stock page when the owner switches to a company without stock', async () => {
-    const { router } = await mountLayout('/stock')
+  it.each(['/stock', '/money'])('leaves %s when it is not for the next company', async (path) => {
+    const { router } = await mountLayout(path)
 
     session.selectCompany('c-real')
     await flushPromises()
@@ -56,12 +62,25 @@ describe('navigation', () => {
     expect(router.currentRoute.value.name).toBe('overview')
   })
 
-  it('stays on a page that every company has', async () => {
-    const { router } = await mountLayout('/money')
+  it('closes a task of the company that is no longer on screen', async () => {
+    getTask.mockReturnValue(new Promise(() => {}))
+    getOrgGraph.mockReturnValue(new Promise(() => {}))
+    const { router } = await mountLayout('/employees?task=t1')
+    expect(getTask).toHaveBeenCalledWith('c-sample', 't1')
 
     session.selectCompany('c-real')
     await flushPromises()
 
-    expect(router.currentRoute.value.name).toBe('money')
+    expect(router.currentRoute.value.query).toEqual({})
+    expect(getTask).toHaveBeenCalledTimes(1)
+  })
+
+  it('stays on a page that every company has', async () => {
+    const { router } = await mountLayout('/employees')
+
+    session.selectCompany('c-real')
+    await flushPromises()
+
+    expect(router.currentRoute.value.name).toBe('employees')
   })
 })

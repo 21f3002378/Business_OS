@@ -59,6 +59,29 @@ export function formatDay(day) {
 }
 
 /**
+ * A moment on the user's own clock: "at 9:41 am" today, "on 14 Dec at 8:00 am" otherwise.
+ * @param {string} moment ISO date and time
+ * @param {Date} [now]
+ * @returns {string}
+ */
+export function formatMoment(moment, now = new Date()) {
+  const date = new Date(moment)
+  const time = new Intl.DateTimeFormat(LOCALE, { hour: 'numeric', minute: '2-digit' }).format(date)
+  if (date.toDateString() === now.toDateString()) return `at ${time}`
+  const day = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' }).format(date)
+  return `on ${day} at ${time}`
+}
+
+/**
+ * What the AI cost: millionths of a US dollar, usually less than a cent.
+ * @param {number} micros
+ * @returns {string}
+ */
+export function formatMicros(micros) {
+  return `$${(micros / 1_000_000).toFixed(4)}`
+}
+
+/**
  * @param {number} days
  * @returns {string}
  */

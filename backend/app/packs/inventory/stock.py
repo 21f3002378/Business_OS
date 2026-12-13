@@ -123,13 +123,20 @@ def move_stock(
         ]
         db.session.add_all(movements)
         db.session.flush()
+        numbers = [movement.seq for movement in movements]
         record(
             company_id,
             "inv.stock_moved",
             source.type if source else "inv_item",
             source.id if source else movements[0].item_id,
             actor,
-            {"reason": reason, "date": on, "quantities": quantities_text(changes)},
+            {
+                "reason": reason,
+                "date": on,
+                "quantities": quantities_text(changes),
+                # So that the dispatcher can tell the stock before and after this event
+                "movement_numbers": [min(numbers), max(numbers)],
+            },
             occurred_at=moment_on(company, on),
         )
     return movements
@@ -177,7 +184,9 @@ def available_on(item: Item, on: date) -> Decimal:
     return lowest
 
 
-def stock_levels(company_id: uuid.UUID, *, until: date | None = None) -> dict[uuid.UUID, Decimal]:
+def stock_levels(
+    company_id: uuid.UUID, *, until: date | None = None, before_movement: int | None = None
+) -> dict[uuid.UUID, Decimal]:
     """Stock of every item that ever moved, optionally at the end of a day."""
     query = (
         select(StockMovement.item_id, func.sum(StockMovement.quantity))
@@ -186,6 +195,8 @@ def stock_levels(company_id: uuid.UUID, *, until: date | None = None) -> dict[uu
     )
     if until is not None:
         query = query.where(StockMovement.moved_on <= until)
+    if before_movement is not None:
+        query = query.where(StockMovement.seq < before_movement)
     return {item_id: quantity for item_id, quantity in db.session.execute(query)}
 
 

@@ -1,0 +1,180 @@
+"""Schedules and event rules, and the dispatcher that turns them into tasks.
+
+Plain code and SQL, no AI. A due schedule only writes a ``schedule.due`` event; the
+dispatcher then treats it like any other event (design-v3 section 6).
+"""
+
+from __future__ import annotations
+
+import logging
+import uuid
+from datetime import UTC, datetime
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from cronsim import CronSim
+from sqlalchemy import select
+
+from app.core.employee_spec import SCHEDULE_DUE, EmployeeSpecDoc, EventSubscription, Schedule
+from app.core.history import Actor, emit_event
+from app.core.packs import enabled_packs, registered_packs
+from app.core.scope import scoped
+from app.core.transaction import transaction
+from app.extensions import db
+from app.models.company import Company
+from app.models.history import Event
+from app.models.org import Member
+from app.models.work import Trigger
+from app.services.companies import get_company
+from app.services.tasks import create_task, now_utc
+
+logger = logging.getLogger(__name__)
+
+# Events handled in one tick; the rest wait a minute
+MAX_EVENTS = 500
+
+
+def next_due(cron: str, timezone: str, after: datetime) -> datetime:
+    """The first moment after ``after`` that fits the rule, in the company's time zone."""
+    return next(CronSim(cron, after.astimezone(ZoneInfo(timezone)))).astimezone(UTC)
+
+
+def install_triggers(
+    company: Company, member_id: uuid.UUID, spec: EmployeeSpecDoc, *, data_origin: str
+) -> None:
+    """Give an employee the schedules and event rules of its job description."""
+
+    def add(rule: Schedule | EventSubscription, target: dict[str, Any], **columns: Any) -> None:
+        about = {
+            "member_id": str(member_id),
+            "task_type": rule.task_type,
+            "title": spec.task_type(rule.task_type).title,
+            "label": rule.label,
+        }
+        db.session.add(
+            Trigger(
+                company_id=company.id,
+                key=f"{spec.role}.{rule.key}",
+                action="create_task",
+                target=about | target,
+                data_origin=data_origin,
+                **columns,
+            )
+        )
+
+    with transaction():
+        for rule in spec.schedules:
+            due = next_due(rule.cron, company.timezone, now_utc())
+            add(rule, {}, kind="schedule", cron=rule.cron, next_run_at=due)
+        for rule in spec.event_subscriptions:
+            target = {"once_per": rule.once_per} if rule.once_per else {}
+            add(rule, target, kind="event", event_type=rule.event_type, filter=rule.filter)
+
+
+def emit_due_schedules(now: datetime) -> int:
+    """Write one ``schedule.due`` event per due schedule, however often it was missed."""
+    with transaction():
+        due = db.session.execute(
+            select(Trigger, Company.timezone)
+            .join(Company, Company.id == Trigger.company_id)
+            .where(Trigger.enabled, Trigger.kind == "schedule", Trigger.next_run_at <= now)
+            # Another tick that overlaps this one skips the same rows
+            .with_for_update(of=Trigger, skip_locked=True)
+            .execution_options(populate_existing=True)
+        ).all()
+        for trigger, timezone in due:
+            emit_event(
+                trigger.company_id,
+                SCHEDULE_DUE,
+                {"trigger_id": trigger.id, "due_at": trigger.next_run_at},
+            )
+            trigger.next_run_at = next_due(trigger.cron, timezone, now)
+    return len(due)
+
+
+def dispatch_events(now: datetime, *, limit: int = MAX_EVENTS) -> tuple[int, int]:
+    """Handle new events in order. Returns how many, and how many tasks they created.
+
+    Each event has its own transaction, so one that fails does not hold up the others;
+    it stays in the outbox and is tried again at the next tick.
+    """
+    handled = created = 0
+    failed: list[uuid.UUID] = []
+    while handled + len(failed) < limit:
+        event_id = None
+        try:
+            with transaction():
+                event = db.session.scalar(
+                    select(Event)
+                    .where(Event.dispatched_at.is_(None), Event.id.not_in(failed))
+                    .order_by(Event.seq)
+                    .limit(1)
+                    .with_for_update(skip_locked=True)
+                    .execution_options(populate_existing=True)
+                )
+                if event is None:
+                    break
+                event_id = event.id
+                new_tasks = _react(event)
+                event.dispatched_at = now
+        except Exception:
+            if event_id is None:
+                raise
+            logger.exception("event %s could not be handled", event_id)
+            failed.append(event_id)
+        else:
+            handled += 1
+            created += new_tasks
+    return handled, created
+
+
+def _react(event: Event) -> int:
+    packs = registered_packs()
+    for key in enabled_packs(event.company_id):
+        handler = packs[key].event_handlers.get(event.type) if key in packs else None
+        if handler:
+            handler(event)
+
+    query = scoped(Trigger, event.company_id).where(Trigger.enabled)
+    if event.type == SCHEDULE_DUE:
+        query = query.where(Trigger.id == uuid.UUID(event.payload["trigger_id"]))
+    else:
+        query = query.where(Trigger.kind == "event", Trigger.event_type == event.type)
+    return sum(
+        _fire(trigger, event)
+        for trigger in db.session.scalars(query.order_by(Trigger.key)).all()
+        if trigger.filter.items() <= event.payload.items()
+    )
+
+
+def _fire(trigger: Trigger, event: Event) -> bool:
+    """Create the trigger's task, unless this occasion already has one."""
+    target = trigger.target
+    member = db.session.scalar(
+        scoped(Member, trigger.company_id).where(Member.id == uuid.UUID(target["member_id"]))
+    )
+    # Paused and retired employees skip their schedules and events
+    if member is None or member.status != "active":
+        return False
+
+    if event.type == SCHEDULE_DUE:
+        occasion = event.payload["due_at"]
+    elif target.get("once_per") == "day":
+        company = get_company(trigger.company_id)
+        occasion = event.occurred_at.astimezone(ZoneInfo(company.timezone)).date().isoformat()
+    else:
+        occasion = str(event.id)
+    # A deadline the event carries, for example when a permit expires
+    due_at = event.payload.get(target.get("due_at_field", ""))
+    _, created = create_task(
+        trigger.company_id,
+        type=target["task_type"],
+        title=target["title"],
+        member=member,
+        actor=Actor.system(),
+        input={"because": target.get("label") or event.type, "event": event.payload},
+        idempotency_key=f"trigger:{trigger.key}:{occasion}",
+        priority=target.get("priority", 0),
+        due_at=datetime.fromisoformat(due_at) if due_at else None,
+    )
+    return created

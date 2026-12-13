@@ -1,4 +1,4 @@
-"""Tasks: every piece of work is a row here (design-v3 section 6)."""
+"""Work: tasks, what triggers them, and what happened while they ran (design-v3 section 6)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,16 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import DateTime, ForeignKey, Index, String, UniqueConstraint
+from sqlalchemy import (
+    BigInteger,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    UniqueConstraint,
+    text,
+    true,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.extensions import db
@@ -55,9 +64,94 @@ class Task(CompanyScoped, db.Model):
     result: Mapped[dict[str, Any] | None] = jsonb_column(nullable=True)
     checkpoint: Mapped[dict[str, Any] | None] = jsonb_column(nullable=True)
     idempotency_key: Mapped[str | None] = mapped_column(String(200))
+    # Counts claims. The worker that holds the latest one is the only one that may finish
     attempts: Mapped[int] = mapped_column(nullable=False, default=0, server_default="0")
+    # Failures in a row. Waiting for a limit to reset is not a failure
+    failures: Mapped[int] = mapped_column(nullable=False, default=0, server_default="0")
+    # Why it waits or needs help, in plain words
+    status_reason: Mapped[str | None] = mapped_column(String(500))
     spec_version: Mapped[int | None] = mapped_column()
     # Retries and future work wait here for the tick, never as Celery countdowns
     next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # A worker's claim on a running task expires at this time
     lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+TRIGGER_KINDS = ("schedule", "event")
+TRIGGER_ACTIONS = ("create_task",)
+RUN_STATUSES = ("running", "done", "failed", "waiting", "abandoned")
+STEP_KINDS = ("model", "tool", "code")
+
+
+class Trigger(CompanyScoped, db.Model):
+    """ "When this happens, create this task": a schedule or a kind of event."""
+
+    __tablename__ = "triggers"
+    __table_args__ = (
+        UniqueConstraint("company_id", "key"),
+        # The tick looks for schedules that are due
+        Index(
+            "ix_triggers_due", "next_run_at", postgresql_where=text("enabled AND kind = 'schedule'")
+        ),
+    )
+
+    key: Mapped[str] = mapped_column(String(100), nullable=False)
+    kind: Mapped[str] = mapped_column(check_enum("trigger_kind", *TRIGGER_KINDS))
+    # Five cron fields, read in the company's time zone
+    cron: Mapped[str | None] = mapped_column(String(64))
+    next_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    event_type: Mapped[str | None] = mapped_column(String(64))
+    # Payload values an event must have; empty means every event of the type
+    filter: Mapped[dict[str, Any]] = jsonb_column()
+    action: Mapped[str] = mapped_column(check_enum("trigger_action", *TRIGGER_ACTIONS))
+    # What to create: task type, title, the member who does it, input
+    target: Mapped[dict[str, Any]] = jsonb_column()
+    enabled: Mapped[bool] = mapped_column(nullable=False, default=True, server_default=true())
+
+
+class Run(CompanyScoped, db.Model):
+    """One attempt at a task."""
+
+    __tablename__ = "runs"
+    __table_args__ = (UniqueConstraint("task_id", "attempt"),)
+
+    task_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tasks.id"), nullable=False)
+    member_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("members.id"), index=True)
+    attempt: Mapped[int] = mapped_column(nullable=False)
+    status: Mapped[str] = mapped_column(
+        check_enum("run_status", *RUN_STATUSES), nullable=False, default="running"
+    )
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    tokens_in: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    tokens_out: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    # Millionths of a US dollar at the paid price, also while a provider is free
+    cost_micros: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    error: Mapped[str | None] = mapped_column(String(500))
+
+
+class RunStep(CompanyScoped, db.Model):
+    """One model call, tool call or calculation inside a run."""
+
+    __tablename__ = "run_steps"
+    __table_args__ = (
+        UniqueConstraint("run_id", "seq"),
+        # The limits add up today's and this month's model calls
+        Index("ix_run_steps_kind_created_at", "kind", "created_at"),
+    )
+
+    run_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("runs.id"), nullable=False)
+    seq: Mapped[int] = mapped_column(nullable=False)
+    kind: Mapped[str] = mapped_column(check_enum("run_step_kind", *STEP_KINDS))
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
+    input: Mapped[dict[str, Any] | None] = jsonb_column(nullable=True)
+    output: Mapped[dict[str, Any] | None] = jsonb_column(nullable=True)
+    error: Mapped[str | None] = mapped_column(String(500))
+    # Model calls only
+    tier: Mapped[str | None] = mapped_column(String(16))
+    provider: Mapped[str | None] = mapped_column(String(32))
+    model: Mapped[str | None] = mapped_column(String(100))
+    tokens_in: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    tokens_out: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    cost_micros: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    latency_ms: Mapped[int | None] = mapped_column()

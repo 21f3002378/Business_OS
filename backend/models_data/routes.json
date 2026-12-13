@@ -1,0 +1,41 @@
+{
+  "providers": {
+    "gemini": {
+      "adapter": "gemini",
+      "url": "https://generativelanguage.googleapis.com/v1beta",
+      "quota_timezone": "America/Los_Angeles"
+    }
+  },
+  "models": {
+    "gemini-3.5-flash-lite": {
+      "provider": "gemini",
+      "prices": [{"valid_from": "2026-12-01", "tokens_in": "0.30", "tokens_out": "2.50"}]
+    },
+    "gemini-3.8-flash": {
+      "provider": "gemini",
+      "prices": [
+        {"valid_from": "2026-12-01", "tokens_in": "0.75", "tokens_out": "3.75"},
+        {"valid_from": "2027-01-01", "tokens_in": "1.50", "tokens_out": "7.50"}
+      ]
+    },
+    "gemini-4-hydrogen": {
+      "provider": "gemini",
+      "prices": [
+        {"valid_from": "2026-12-01", "tokens_in": "1.50", "tokens_out": "7.50", "tokens_cached": "0.075"}
+      ]
+    }
+  },
+  "tiers": {
+    "fast": [{"model": "gemini-3.5-flash-lite", "thinking": "minimal"}],
+    "standard": [
+      {"model": "gemini-3.5-flash-lite", "thinking": "low"},
+      {"model": "gemini-4-hydrogen", "thinking": "low"},
+      {"model": "gemini-3.8-flash", "thinking": "low"}
+    ],
+    "reasoning": [
+      {"model": "gemini-3.5-flash-lite", "thinking": "high"},
+      {"model": "gemini-4-hydrogen", "thinking": "high"},
+      {"model": "gemini-3.8-flash", "thinking": "high"}
+    ]
+  }
+}

@@ -69,6 +69,8 @@ class TemplateMember(_Strict):
     title: Name
     department: Key | None = None
     reports_to: Key | None = None
+    # The role file with this employee's job description. Without one it cannot work yet
+    role: Key | None = None
 
 
 class TemplateOverview(_Strict):
@@ -122,6 +124,8 @@ class CompanyTemplate(_Strict):
 
         managers = {}
         for member in self.members:
+            if member.role and member.kind != "ai":
+                raise ValueError(f"member {member.key!r} is a person and cannot have a role file")
             if member.department is not None and member.department not in department_keys:
                 raise ValueError(
                     f"member {member.key!r} is in unknown department {member.department!r}"

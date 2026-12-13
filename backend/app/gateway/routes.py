@@ -1,0 +1,129 @@
+"""Which model answers for a tier, and what it costs. Read from ``models_data/*.json``.
+
+Model names, addresses, thinking levels and prices live in that file only, so a model
+that is retired or gets cheaper is an edit there, followed by ``check-models``.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+from decimal import ROUND_CEILING, Decimal
+from functools import lru_cache
+from pathlib import Path
+from typing import Annotated, Self
+from zoneinfo import ZoneInfo
+
+from flask import current_app
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+
+from app.core.employee_spec import Tier
+from app.gateway.types import Usage
+
+Name = Annotated[str, StringConstraints(min_length=1, max_length=100)]
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class Price(_Strict):
+    """US dollars per million tokens, which is the same as millionths per token."""
+
+    valid_from: date
+    tokens_in: Decimal = Field(ge=0)
+    tokens_out: Decimal = Field(ge=0)
+    tokens_cached: Decimal | None = Field(default=None, ge=0)
+
+    def cost_micros(self, usage: Usage) -> int:
+        cached_price = self.tokens_in if self.tokens_cached is None else self.tokens_cached
+        cost = (
+            (usage.tokens_in - usage.tokens_cached) * self.tokens_in
+            + usage.tokens_cached * cached_price
+            + usage.tokens_out * self.tokens_out
+        )
+        return int(cost.to_integral_value(rounding=ROUND_CEILING))
+
+
+class Provider(_Strict):
+    adapter: Name
+    url: str = ""
+    # Where the day of the provider's free limit starts
+    quota_timezone: str = "UTC"
+
+    @model_validator(mode="after")
+    def check_timezone(self) -> Self:
+        ZoneInfo(self.quota_timezone)
+        return self
+
+
+class Model(_Strict):
+    provider: Name
+    prices: list[Price] = Field(min_length=1)
+
+    def price_on(self, day: date) -> Price:
+        valid = [price for price in self.prices if price.valid_from <= day]
+        # Before the first known price, the first one is the best guess
+        return max(valid, key=lambda p: p.valid_from) if valid else self.prices[0]
+
+
+class TierRoute(_Strict):
+    model: Name
+    thinking: str | None = None
+
+
+class RoutesFile(_Strict):
+    providers: dict[Name, Provider]
+    models: dict[Name, Model]
+    # In order of preference: the next one is used when the first cannot answer
+    tiers: dict[Tier, list[TierRoute]]
+
+    @model_validator(mode="after")
+    def check_references(self) -> Self:
+        for name, model in self.models.items():
+            if model.provider not in self.providers:
+                raise ValueError(f"model {name!r} has unknown provider {model.provider!r}")
+        for tier in ("fast", "standard", "reasoning"):
+            if not self.tiers.get(tier):
+                raise ValueError(f"tier {tier!r} has no model")
+        for tier, routes in self.tiers.items():
+            for route in routes:
+                if route.model not in self.models:
+                    raise ValueError(f"tier {tier!r} uses unknown model {route.model!r}")
+        return self
+
+
+class Route(_Strict):
+    """One model, with everything needed to call it and to know its price."""
+
+    provider_key: str
+    provider: Provider
+    model: str
+    thinking: str | None
+    prices: Model
+
+    def cost_micros(self, usage: Usage, day: date) -> int:
+        return self.prices.price_on(day).cost_micros(usage)
+
+
+def load_routes(path: str | Path) -> RoutesFile:
+    return RoutesFile.model_validate_json(Path(path).read_text(encoding="utf-8"))
+
+
+_cached_routes = lru_cache(maxsize=4)(load_routes)
+
+
+def routes_for(tier: Tier) -> list[Route]:
+    data = _cached_routes(current_app.config["MODEL_ROUTES_FILE"])
+    routes = []
+    for entry in data.tiers[tier]:
+        model = data.models[entry.model]
+        routes.append(
+            Route(
+                provider_key=model.provider,
+                provider=data.providers[model.provider],
+                model=entry.model,
+                thinking=entry.thinking,
+                prices=model,
+            )
+        )
+    return routes

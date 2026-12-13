@@ -41,7 +41,7 @@ class Member(CompanyScoped, db.Model):
     )
     reports_to_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("members.id"), index=True)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("user.id"))
-    # Points at employee_specs from sprint 5; the foreign key is added with that table
+    # The active row of employee_specs. No foreign key: the two tables point at each other
     current_spec_id: Mapped[uuid.UUID | None] = mapped_column()
     status: Mapped[str] = mapped_column(
         check_enum("member_status", *MEMBER_STATUSES),

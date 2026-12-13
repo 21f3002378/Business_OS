@@ -1,14 +1,16 @@
 """The pack contract (design-v3 section 3).
 
-A capability pack adds tables, routes, extra-field record types and key numbers for
-some industries. Packs import the core; the core never imports a pack. It only knows
-what packs registered here (``app.packs.load_packs`` runs when the app starts).
+A capability pack adds tables, routes, extra-field record types, key numbers, events,
+tools and kinds of work for some industries. Packs import the core; the core never imports a pack.
+It only knows what packs registered here (``app.packs.load_packs`` runs when the app
+starts).
 """
 
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
 from functools import wraps
 
 from flask import Blueprint, g
@@ -16,8 +18,11 @@ from sqlalchemy import select
 
 from app.core.errors import NotFoundError
 from app.core.key_numbers import KeyNumber, register_key_numbers
+from app.core.task_kinds import TaskKind, register_task_kinds
+from app.core.tools import Tool, register_tools
 from app.extensions import db
 from app.models.company import CompanyPack
+from app.models.history import Event
 
 
 @dataclass(frozen=True)
@@ -28,6 +33,12 @@ class Pack:
     key_numbers: tuple[KeyNumber, ...] = ()
     # Record types whose extra fields a template may define
     record_types: tuple[str, ...] = ()
+    # Events an employee may react to
+    event_types: tuple[str, ...] = ()
+    # Code the dispatcher runs for an event, for example to notice that stock runs low
+    event_handlers: Mapping[str, Callable[[Event], None]] = field(default_factory=dict)
+    task_kinds: tuple[TaskKind, ...] = ()
+    tools: tuple[Tool, ...] = ()
 
 
 _packs: dict[str, Pack] = {}
@@ -36,6 +47,8 @@ _packs: dict[str, Pack] = {}
 def register_pack(pack: Pack) -> None:
     _packs[pack.key] = pack
     register_key_numbers(*pack.key_numbers)
+    register_task_kinds(*pack.task_kinds)
+    register_tools(*pack.tools)
 
 
 def registered_packs() -> dict[str, Pack]:

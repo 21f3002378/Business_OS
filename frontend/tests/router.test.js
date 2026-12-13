@@ -47,14 +47,15 @@ describe('route guards', () => {
     expect((await visit('/company')).name).toBe('company')
   })
 
-  it('opens Stock only for a company that has the inventory pack', async () => {
+  it('opens Stock only with the inventory pack, and Money only for the owner', async () => {
     authApi.getMe.mockResolvedValue(ME)
     expect((await visit('/stock')).name).toBe('stock')
+    expect((await visit('/money')).name).toBe('money')
 
     setActivePinia(createPinia())
     authApi.getMe.mockResolvedValue({ ...ME, memberships: [ME.memberships[1]] })
     expect((await visit('/stock')).name).toBe('overview')
-    expect((await visit('/money')).name).toBe('money')
+    expect((await visit('/money')).name).toBe('overview')
   })
 
   it('sends a user without a company to the overview to create one', async () => {

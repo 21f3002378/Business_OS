@@ -10,9 +10,8 @@ from werkzeug.routing import UUIDConverter
 from app import create_app
 from app.core.scope import company_access, has_company_access, scoped
 from app.extensions import db
-from app.models.company import Membership
 from app.models.org import Department
-from conftest import REPO_DIR, csrf_headers, login, make_company, make_user
+from conftest import REPO_DIR, csrf_headers, login, make_company, make_staff, make_user
 
 
 def company_route_problems(app: Flask) -> list[str]:
@@ -96,12 +95,8 @@ def test_a_staff_member_cannot_use_owner_only_routes(app, clean_db):
         return {"company_id": str(g.company_id)}
 
     owner = make_user(app, "owner@example.com")
-    staff = make_user(app, "staff@example.com")
     company_id = make_company(app, owner)
-    with app.app_context():
-        db.session.add(Membership(company_id=company_id, user_id=staff, role="staff"))
-        db.session.commit()
-        db.session.remove()
+    make_staff(app, company_id)
 
     client = guarded.test_client()
     login(client, "staff@example.com")

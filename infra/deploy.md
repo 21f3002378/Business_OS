@@ -26,6 +26,8 @@ migrations before each deploy (step 4).
 | `SECURITY_PASSWORD_SALT` | web, worker, beat | Another long random string. **Never change it once users exist**: every password stops working. |
 | `DATABASE_URL` | web, worker, beat | Reference to the PostgreSQL service's private URL. `postgres://` and `postgresql://` URLs are accepted as they are. |
 | `REDIS_URL` | web, worker, beat | Reference to the Redis service's private URL |
+| `GEMINI_API_KEY` | worker | The key of the AI service (decision D24). Only the worker needs it. |
+| `GEMINI_DATA_POLICY`, `LIMIT_...` | optional, worker | See `.env.example`. Keep `sample_only` until billing is on (D27). |
 | `LOG_LEVEL` | optional | `INFO` (default) or `DEBUG` |
 | `WEB_CONCURRENCY` | optional, web | Gunicorn processes, default 2 (each has 50 threads) |
 
@@ -58,7 +60,7 @@ password manager, never in the repository.
 6. **Deploy and check.** When all three are green, open
    `https://<your-domain>/api/v1/health`: it should show
    `{"status": "ok", "database": "ok", "redis": "ok"}`. The worker's log shows
-   `tick: 0 undispatched events` every minute (or another count).
+   `tick: 0 schedules due, 0 events handled, ...` every minute (or other counts).
 7. **First owner.** Open a shell in the `web` service (Railway CLI:
    `railway ssh --service web`) and run:
 

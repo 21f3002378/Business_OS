@@ -1,0 +1,418 @@
+"""The life of a task: created, claimed, finished, tried again or escalated.
+
+PostgreSQL holds all of it. A queue message is only a hint that a task may be ready, so
+losing one or getting it twice changes nothing (design-v3 sections 6 and 8).
+"""
+
+from __future__ import annotations
+
+import logging
+import uuid
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+from pydantic_core import to_jsonable_python
+from sqlalchemy import func, select, update
+from sqlalchemy.dialects.postgresql import insert
+
+from app.core.employee_spec import EmployeeSpecDoc
+from app.core.errors import AppError, NotFoundError
+from app.core.history import Actor, audit, emit_event
+from app.core.jobs import send_task_after_commit
+from app.core.scope import scoped
+from app.core.task_kinds import get_task_kind
+from app.core.transaction import transaction
+from app.extensions import db
+from app.models.org import Member
+from app.models.work import Run, RunStep, Task
+from app.models.workforce import EmployeeSpec
+from app.services.companies import get_company, origin_for
+
+logger = logging.getLogger(__name__)
+
+# Longer than any run may take; afterwards the worker counts as lost
+LEASE = timedelta(minutes=10)
+# The first try, and then up to three more
+RETRY_DELAYS = (timedelta(minutes=1), timedelta(minutes=5), timedelta(minutes=15))
+# A ready task whose job may have been lost is sent again after this long
+STALE_READY = timedelta(minutes=2)
+
+# Nothing will happen to these any more
+FINISHED = ("done", "failed", "cancelled")
+
+WORKER_LOST = "The work was interrupted several times before it could finish."
+
+
+def now_utc() -> datetime:
+    return datetime.now(UTC)
+
+
+# --- Creating -----------------------------------------------------------------------------
+
+
+def create_task(
+    company_id: uuid.UUID,
+    *,
+    type: str,
+    title: str,
+    member: Member,
+    actor: Actor,
+    input: dict[str, Any] | None = None,
+    idempotency_key: str | None = None,
+    priority: int = 0,
+    due_at: datetime | None = None,
+) -> tuple[Task, bool]:
+    """A task for one member of the company, and whether it is new.
+
+    The same ``idempotency_key`` gives the task that already exists. Work that nobody in
+    the app can do yet is still recorded, and asks for a person straight away.
+    """
+    with transaction():
+        company = get_company(company_id)
+        spec = current_spec(member)
+        problem = _why_not(member, spec, type)
+        task_id = db.session.scalar(
+            insert(Task)
+            .values(
+                id=uuid.uuid4(),
+                company_id=company_id,
+                type=type,
+                title=title[:200],
+                assignee_id=member.id,
+                created_by_kind=actor.kind,
+                created_by_id=actor.id,
+                status="needs_help" if problem else "ready",
+                status_reason=problem,
+                input=to_jsonable_python(input or {}),
+                idempotency_key=idempotency_key,
+                spec_version=spec.version if spec else None,
+                priority=priority,
+                due_at=due_at,
+                data_origin=origin_for(company, actor),
+            )
+            .on_conflict_do_nothing(index_elements=["company_id", "idempotency_key"])
+            .returning(Task.id)
+        )
+        if task_id is None:
+            same_key = Task.idempotency_key == idempotency_key
+            return db.session.scalars(scoped(Task, company_id).where(same_key)).one(), False
+        task = db.session.get_one(Task, task_id)
+        details = {"type": type, "title": task.title, "member_id": member.id}
+        _history(company_id, task.id, "task.created", actor, {"status": task.status, **details})
+        if not problem:
+            send_task_after_commit(task.id, interactive=actor.kind == "user")
+    return task, True
+
+
+def ask_for_work(
+    company_id: uuid.UUID, member_id: uuid.UUID, type: str, *, actor: Actor
+) -> tuple[Task, bool]:
+    """The owner asks an employee for a piece of work now. Returns whether it is new.
+
+    While the employee is already at it, the owner gets that task. One that waits for help
+    is tried again, so old problems do not pile up next to the new answer.
+    """
+    with transaction():
+        # Two quick clicks arrive together: the second one waits here and finds the task
+        member = db.session.scalar(
+            scoped(Member, company_id).where(Member.id == member_id).with_for_update()
+        )
+        if member is None:
+            raise NotFoundError("We could not find that employee.", code="member_not_found")
+        spec = current_spec(member)
+        problem = _why_not(member, spec, type)
+        if problem:
+            raise AppError(problem, code="cannot_run", status=409)
+        unfinished = db.session.scalars(
+            scoped(Task, company_id)
+            .where(Task.assignee_id == member.id, Task.type == type)
+            .where(Task.status.not_in(FINISHED))
+            .order_by(Task.status == "needs_help", Task.created_at.desc())
+        ).first()
+        if unfinished is None:
+            title = EmployeeSpecDoc.model_validate(spec.spec).task_type(type).title
+            return create_task(company_id, type=type, title=title, member=member, actor=actor)
+        if unfinished.status == "needs_help":
+            return try_again(company_id, unfinished.id, actor=actor), False
+        return unfinished, False
+
+
+def current_spec(member: Member) -> EmployeeSpec | None:
+    if member.current_spec_id is None:
+        return None
+    query = scoped(EmployeeSpec, member.company_id).where(EmployeeSpec.id == member.current_spec_id)
+    return db.session.scalar(query)
+
+
+def _why_not(member: Member, spec: EmployeeSpec | None, type: str) -> str | None:
+    """Why this member cannot do this work in the app, in plain words. None: they can."""
+    if member.kind == "human":
+        return f"This is for {member.display_name} to do."
+    if spec is None or get_task_kind(type) is None:
+        return f"{member.display_name} cannot do this kind of work yet."
+    if EmployeeSpecDoc.model_validate(spec.spec).task_type(type) is None:
+        return f"This is not part of {member.display_name}'s job."
+    return None
+
+
+def get_task(company_id: uuid.UUID, task_id: uuid.UUID) -> Task:
+    task = db.session.scalar(scoped(Task, company_id).where(Task.id == task_id))
+    if task is None:
+        raise NotFoundError("We could not find that task.", code="task_not_found")
+    return task
+
+
+def try_again(company_id: uuid.UUID, task_id: uuid.UUID, *, actor: Actor) -> Task:
+    """A person looked at a task that needed help and wants it to run once more."""
+    with transaction():
+        task = get_task(company_id, task_id)
+        member = db.session.get_one(Member, task.assignee_id)
+        spec = current_spec(member)
+        problem = _why_not(member, spec, task.type)
+        if problem:
+            raise AppError(problem, code="cannot_run", status=409)
+        changed = db.session.scalar(
+            update(Task)
+            .where(Task.id == task.id, Task.status.in_(("needs_help", "failed")))
+            .values(
+                status="ready",
+                failures=0,
+                status_reason=None,
+                next_attempt_at=None,
+                # A fresh start, so it uses the employee's present job description
+                spec_version=spec.version,
+            )
+            .returning(Task.id)
+        )
+        if changed is None:
+            raise AppError(
+                "This task is already being worked on, or finished.",
+                code="task_not_waiting",
+                status=409,
+            )
+        _history(company_id, task.id, "task.retried", actor, {})
+        send_task_after_commit(task.id, interactive=True)
+    db.session.refresh(task)
+    return task
+
+
+# --- Running ------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Claim:
+    """One worker's right to run and finish one attempt at a task."""
+
+    task_id: uuid.UUID
+    company_id: uuid.UUID
+    run_id: uuid.UUID
+    member_id: uuid.UUID
+    attempt: int
+    type: str
+    input: dict[str, Any]
+    spec_version: int | None
+
+
+def claim_task(task_id: uuid.UUID, *, now: datetime | None = None) -> Claim | None:
+    """Take a ready task, in one statement. None: someone else has it, or it is done."""
+    now = now or now_utc()
+    with transaction():
+        row = db.session.execute(
+            update(Task)
+            .where(Task.id == task_id, Task.status == "ready")
+            .values(
+                status="running",
+                lease_until=now + LEASE,
+                attempts=Task.attempts + 1,
+                status_reason=None,
+                next_attempt_at=None,
+            )
+            .returning(
+                Task.company_id,
+                Task.assignee_id,
+                Task.attempts,
+                Task.type,
+                Task.input,
+                Task.spec_version,
+            )
+            .execution_options(synchronize_session=False)
+        ).one_or_none()
+        if row is None:
+            return None
+        run = Run(
+            id=uuid.uuid4(),
+            company_id=row.company_id,
+            task_id=task_id,
+            member_id=row.assignee_id,
+            attempt=row.attempts,
+            status="running",
+            started_at=now,
+            data_origin="system",
+        )
+        db.session.add(run)
+        emit_event(row.company_id, "task.started", {"task_id": task_id, "attempt": row.attempts})
+        return Claim(
+            task_id=task_id,
+            company_id=row.company_id,
+            run_id=run.id,
+            member_id=row.assignee_id,
+            attempt=row.attempts,
+            type=row.type,
+            input=row.input,
+            spec_version=row.spec_version,
+        )
+
+
+def finish(claim: Claim, result: dict[str, Any]) -> bool:
+    return _conclude(claim, "done", run_status="done", result=result, failures=0)
+
+
+def escalate(claim: Claim, reason: str) -> bool:
+    """Trying again cannot help: a person has to look."""
+    return _conclude(claim, "needs_help", run_status="failed", reason=reason)
+
+
+def wait_until(claim: Claim, until: datetime, reason: str) -> bool:
+    """Nothing failed, it just may not go on yet. Does not use up a retry."""
+    return _conclude(
+        claim, "retry_scheduled", run_status="waiting", reason=reason, next_attempt_at=until
+    )
+
+
+def fail_for_now(claim: Claim, reason: str, *, now: datetime | None = None) -> bool:
+    """A temporary failure: wait 1, 5, then 15 minutes, then ask for help."""
+    now = now or now_utc()
+    failures = db.session.scalar(select(Task.failures).where(Task.id == claim.task_id)) + 1
+    if failures > len(RETRY_DELAYS):
+        return _conclude(claim, "needs_help", run_status="failed", reason=reason, failures=failures)
+    return _conclude(
+        claim,
+        "retry_scheduled",
+        run_status="failed",
+        reason=reason,
+        failures=failures,
+        next_attempt_at=now + RETRY_DELAYS[failures - 1],
+    )
+
+
+def _conclude(
+    claim: Claim, status: str, *, run_status: str, reason: str | None = None, **changes: Any
+) -> bool:
+    """Store how an attempt ended. False: this worker lost its claim, so nothing changed."""
+    reason = reason[:500] if reason else None
+    with transaction():
+        mine = db.session.scalar(
+            update(Task)
+            .where(
+                Task.id == claim.task_id,
+                Task.status == "running",
+                # A later claim has a higher number, and only its result counts
+                Task.attempts == claim.attempt,
+            )
+            .values(status=status, status_reason=reason, lease_until=None, **changes)
+            .returning(Task.id)
+            .execution_options(synchronize_session=False)
+        )
+        if mine is None:
+            close_run(claim.run_id, "abandoned", "It finished too late; another attempt took over.")
+        else:
+            close_run(claim.run_id, run_status, reason)
+            details = {"status": status, "attempt": claim.attempt, "reason": reason}
+            actor = Actor(kind="member", id=str(claim.member_id))
+            _history(claim.company_id, claim.task_id, f"task.{status}", actor, details)
+    if mine is None:
+        logger.warning("task %s: attempt %d came too late", claim.task_id, claim.attempt)
+    return mine is not None
+
+
+def close_run(run_id: uuid.UUID, status: str, error: str | None) -> None:
+    """End a run and add up what its steps used."""
+    tokens_in, tokens_out, cost_micros = db.session.execute(
+        select(
+            func.coalesce(func.sum(RunStep.tokens_in), 0),
+            func.coalesce(func.sum(RunStep.tokens_out), 0),
+            func.coalesce(func.sum(RunStep.cost_micros), 0),
+        ).where(RunStep.run_id == run_id)
+    ).one()
+    db.session.execute(
+        update(Run)
+        .where(Run.id == run_id)
+        .values(
+            status=status,
+            error=error,
+            finished_at=now_utc(),
+            tokens_in=tokens_in,
+            tokens_out=tokens_out,
+            cost_micros=cost_micros,
+        )
+        .execution_options(synchronize_session=False)
+    )
+
+
+def _history(
+    company_id: uuid.UUID, task_id: uuid.UUID, action: str, actor: Actor, details: dict[str, Any]
+) -> None:
+    audit(company_id, action, actor=actor, target_type="task", target_id=task_id, details=details)
+    emit_event(company_id, action, {"task_id": task_id, **details})
+
+
+# --- Keeping things moving (called by the tick) -------------------------------------------
+
+
+def wake_due_retries(now: datetime) -> int:
+    """Tasks whose waiting time is over become ready again."""
+    with transaction():
+        rows = db.session.execute(
+            update(Task)
+            .where(Task.status == "retry_scheduled", Task.next_attempt_at <= now)
+            .values(status="ready", updated_at=now)
+            .returning(Task.id, Task.created_by_kind)
+            .execution_options(synchronize_session=False)
+        ).all()
+        _send_all(rows)
+    return len(rows)
+
+
+def recover_lost_tasks(now: datetime) -> int:
+    """Tasks whose worker disappeared go back to ready, or ask for help if it repeats."""
+    with transaction():
+        lost = db.session.scalars(
+            select(Task)
+            .where(Task.status == "running", Task.lease_until < now)
+            .with_for_update(skip_locked=True)
+            .execution_options(populate_existing=True)
+        ).all()
+        for task in lost:
+            task.failures += 1
+            task.lease_until = None
+            give_up = task.failures > len(RETRY_DELAYS)
+            task.status = "needs_help" if give_up else "ready"
+            task.status_reason = WORKER_LOST if give_up else None
+            open_runs = select(Run.id).where(Run.task_id == task.id, Run.status == "running")
+            for run_id in db.session.scalars(open_runs).all():
+                close_run(run_id, "abandoned", "The worker stopped before it could finish.")
+            details = {"status": task.status, "attempt": task.attempts, "reason": "worker lost"}
+            _history(task.company_id, task.id, "task.recovered", Actor.system(), details)
+        _send_all([task for task in lost if task.status == "ready"])
+    return len(lost)
+
+
+def resend_stale_tasks(now: datetime) -> int:
+    """Ready tasks nobody picked up: their job was probably lost, so send it again."""
+    with transaction():
+        rows = db.session.execute(
+            update(Task)
+            .where(Task.status == "ready", Task.updated_at <= now - STALE_READY)
+            # Counts as sent now, so the next tick does not send it again
+            .values(updated_at=now)
+            .returning(Task.id, Task.created_by_kind)
+            .execution_options(synchronize_session=False)
+        ).all()
+        _send_all(rows)
+    return len(rows)
+
+
+def _send_all(rows: Any) -> None:
+    for row in rows:
+        send_task_after_commit(row.id, interactive=row.created_by_kind == "user")

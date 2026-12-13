@@ -50,6 +50,17 @@ export const useSessionStore = defineStore('session', () => {
   )
   const currentCompanyId = computed(() => currentMembership.value?.company_id ?? null)
 
+  /** Some pages and buttons are for the owner only; the API refuses others anyway. */
+  const isOwner = computed(() => currentMembership.value?.role === 'owner')
+
+  /**
+   * Whether the user may open a page with the company on screen.
+   * @param {import('vue-router').RouteMeta} meta
+   */
+  function mayOpen(meta) {
+    return (!meta.needsPack || hasPack(meta.needsPack)) && (!meta.needsOwner || isOwner.value)
+  }
+
   /**
    * Whether the company on screen uses a feature, for example "inventory".
    * @param {string} pack
@@ -149,7 +160,9 @@ export const useSessionStore = defineStore('session', () => {
     isLoggedIn,
     currentMembership,
     currentCompanyId,
+    isOwner,
     hasPack,
+    mayOpen,
     load,
     ensureLoaded,
     login,

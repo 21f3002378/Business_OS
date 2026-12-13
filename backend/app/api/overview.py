@@ -20,9 +20,10 @@ bp = Blueprint("overview", __name__)
 @company_access(role="staff")
 @spec.validate(resp=Response(HTTP_200=OverviewOut, HTTP_404=ErrorOut), tags=["Overview"])
 def overview(company_id):
-    """The key numbers this kind of business watches, calculated now."""
+    """The key numbers this kind of business watches, calculated now. Amounts: owner only."""
     company = get_company(g.company_id)
+    numbers = key_numbers(company, with_money=g.company_role == "owner")
     return OverviewOut(
         currency=company.currency,
-        key_numbers=[KeyNumberOut(**asdict(number)) for number in key_numbers(company)],
+        key_numbers=[KeyNumberOut(**asdict(number)) for number in numbers],
     )

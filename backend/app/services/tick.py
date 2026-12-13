@@ -1,28 +1,52 @@
-"""The scheduler tick, sent by Celery beat every minute.
+"""The scheduler tick, sent by Celery beat every minute. Plain SQL, no AI.
 
-Sprint 1 stub: it only counts events the dispatcher has not handled yet. From
-sprint 3 it also finds due triggers and retries, expires leases, and re-queues
-tasks left ``ready`` too long (design-v3 section 8, rule 7). Plain SQL, no AI.
+It turns due schedules into events, handles new events, wakes tasks whose waiting time is
+over, recovers tasks whose worker disappeared, and sends jobs again that Redis may have
+lost (design-v3 section 8, rule 7). Two ticks at once are harmless: rows that one of them
+is working on are skipped by the other.
 """
 
 from __future__ import annotations
 
+import logging
+from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
 
-from sqlalchemy import func, select
+from app.services import tasks, triggers
 
-from app.extensions import db
-from app.models.history import Event
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
 class TickResult:
-    undispatched_events: int
+    schedules: int
+    events: int
+    created: int
+    retried: int
+    recovered: int
+    resent: int
 
 
-def run_tick() -> TickResult:
-    # A system job across all companies, so no company scope here.
-    count = db.session.scalar(
-        select(func.count()).select_from(Event).where(Event.dispatched_at.is_(None))
+def run_tick(now: datetime | None = None) -> TickResult:
+    now = now or tasks.now_utc()
+    schedules = _part(triggers.emit_due_schedules, now, 0)
+    events, created = _part(triggers.dispatch_events, now, (0, 0))
+    return TickResult(
+        schedules=schedules,
+        events=events,
+        created=created,
+        retried=_part(tasks.wake_due_retries, now, 0),
+        recovered=_part(tasks.recover_lost_tasks, now, 0),
+        resent=_part(tasks.resend_stale_tasks, now, 0),
     )
-    return TickResult(undispatched_events=count or 0)
+
+
+def _part(work: Callable[[datetime], Any], now: datetime, nothing: Any) -> Any:
+    """One broken part must not stop the others, above all the recovery of lost tasks."""
+    try:
+        return work(now)
+    except Exception:
+        logger.exception("tick: %s failed", work.__name__)
+        return nothing

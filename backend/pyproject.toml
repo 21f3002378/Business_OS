@@ -20,6 +20,10 @@ dependencies = [
     "spectree>=3.0,<4",
     "celery[redis]>=5.5,<6",
     "redis>=5",
+    # Cron expressions for schedules, with time zones
+    "cronsim>=2.7,<3",
+    # Calls to AI models
+    "httpx>=0.28,<1",
     "python-dotenv>=1.0",
     # Time zone data for zoneinfo on Windows
     "tzdata",
@@ -52,4 +56,4 @@ extend-exclude = ["migrations"]
 select = ["E", "F", "W", "I", "B", "UP", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["app", "conftest", "shop"]
+known-first-party = ["app", "conftest", "crew", "shop"]

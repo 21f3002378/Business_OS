@@ -1,4 +1,4 @@
-"""Money in, out, held, owed and promised (read-only, D23)."""
+"""Money in, out, held, owed and promised (read-only, D23). For the owner only (D29)."""
 
 from flask import Blueprint, g, request
 from flask_security import auth_required
@@ -25,9 +25,11 @@ TAGS = ["Ledger"]
 
 @bp.get(BASE)
 @auth_required()
-@company_access(role="staff")
+@company_access(role="owner")
 @spec.validate(
-    query=LedgerListIn, resp=Response(HTTP_200=LedgerListOut, HTTP_404=ErrorOut), tags=TAGS
+    query=LedgerListIn,
+    resp=Response(HTTP_200=LedgerListOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut),
+    tags=TAGS,
 )
 def list_entries(company_id):
     """Ledger entries, newest first."""
@@ -61,8 +63,10 @@ def list_entries(company_id):
 
 @bp.get(f"{BASE}/summary")
 @auth_required()
-@company_access(role="staff")
-@spec.validate(resp=Response(HTTP_200=LedgerSummaryOut, HTTP_404=ErrorOut), tags=TAGS)
+@company_access(role="owner")
+@spec.validate(
+    resp=Response(HTTP_200=LedgerSummaryOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut), tags=TAGS
+)
 def summary(company_id):
     """The four totals and who owes money, all calculated from the entries."""
     totals = ledger.totals(g.company_id)

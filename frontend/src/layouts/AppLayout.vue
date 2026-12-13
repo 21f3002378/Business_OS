@@ -7,22 +7,26 @@ import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 
 import BrandMark from '@/components/BrandMark.vue'
 import SampleBanner from '@/components/SampleBanner.vue'
+import TaskDrawer from '@/components/TaskDrawer.vue'
+import { useOpenTask } from '@/composables/useOpenTask.js'
 import { useSessionStore } from '@/stores/session.js'
 
 const session = useSessionStore()
 const router = useRouter()
 const route = useRoute()
+const { openTaskId, closeTask } = useOpenTask()
 
 const companyOptions = computed(() =>
   session.memberships.map((m) => ({ label: m.company_name, value: m.company_id })),
 )
 
-// The owner can switch to a company that does not use the page on screen
+// The user can switch to a company where the page on screen is not for them
 watch(
   () => session.currentCompanyId,
   () => {
-    const pack = route.meta.needsPack
-    if (pack && !session.hasPack(pack)) router.replace({ name: 'overview' })
+    if (!session.mayOpen(route.meta)) router.replace({ name: 'overview' })
+    // A task belongs to the company that was on screen
+    else if (openTaskId.value) closeTask()
   },
 )
 
@@ -68,7 +72,10 @@ async function logout() {
         <RouterLink :to="{ name: 'employees' }">
           Employees
         </RouterLink>
-        <RouterLink :to="{ name: 'money' }">
+        <RouterLink
+          v-if="session.isOwner"
+          :to="{ name: 'money' }"
+        >
           Money
         </RouterLink>
         <RouterLink
@@ -129,6 +136,13 @@ async function logout() {
     <main>
       <RouterView />
     </main>
+
+    <TaskDrawer
+      v-if="session.currentCompanyId"
+      :company-id="session.currentCompanyId"
+      :task-id="openTaskId"
+      @close="closeTask"
+    />
   </div>
 </template>
 

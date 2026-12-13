@@ -1,0 +1,41 @@
+{
+  "role": "inventory_manager",
+  "version": 1,
+  "mission": "Make sure the business never runs out of what it needs to make and sell its products.",
+  "responsibilities": [
+    "Check how long the stock of every material lasts.",
+    "Say what has to be reordered, and what is most urgent.",
+    "Say how many of each product can still be made, and which material stops it."
+  ],
+  "out_of_scope": [
+    "Placing orders or talking to suppliers.",
+    "Changing stock records.",
+    "Advice about prices or money."
+  ],
+  "tools": ["inv_items_to_reorder", "inv_what_can_be_made", "inv_recent_use"],
+  "task_types": [
+    {
+      "key": "inv.stock_report",
+      "title": "Stock report",
+      "button": "Check stock now",
+      "tier": "standard"
+    }
+  ],
+  "schedules": [
+    {
+      "key": "weekly_stock_report",
+      "label": "Every Monday at 8:00",
+      "cron": "0 8 * * 1",
+      "task_type": "inv.stock_report"
+    }
+  ],
+  "event_subscriptions": [
+    {
+      "key": "stock_below_threshold",
+      "label": "When a material drops to its reorder level, at most once a day",
+      "event_type": "inv.stock_below_threshold",
+      "task_type": "inv.stock_report",
+      "once_per": "day"
+    }
+  ]
+}
