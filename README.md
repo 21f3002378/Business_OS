@@ -248,7 +248,7 @@ port 5432, set `POSTGRES_PORT=5433` in `.env` and use port 5433 in both database
 cd backend
 ruff check .
 ruff format --check .
-pytest
+pytest -n 4
 cd ..\frontend
 npm run lint
 npm test
@@ -257,9 +257,10 @@ npm run build
 
 All must pass; CI runs the same checks on every push, then builds the production image
 and starts it. `pytest` uses `TEST_DATABASE_URL` and rebuilds that database's tables on
-every run, so never point it at a database with real data. It takes 6 to 11 minutes,
-because two tests simulate long histories; `pytest -m "not slow"` skips those two while
-you work and is quicker.
+every run, so never point it at a database with real data. `-n 4` runs the tests side by
+side, each worker with tables of its own in a schema of that database. That takes about 4
+minutes; plain `pytest` runs them one after the other, which takes 6 to 17. Two tests
+simulate long histories, and `-m "not slow"` skips them while you work.
 
 ## Troubleshooting
 

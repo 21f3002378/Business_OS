@@ -35,6 +35,8 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8",
+    # Runs the tests side by side: pytest -n 3
+    "pytest-xdist>=3.6",
     "ruff>=0.15",
     "fakeredis>=2.30",
 ]

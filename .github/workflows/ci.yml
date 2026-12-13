@@ -62,7 +62,7 @@ jobs:
       - name: Format
         run: ruff format --check .
       - name: Test
-        run: pytest -q
+        run: pytest -q -n auto
 
   frontend:
     name: Frontend (lint, test, build)

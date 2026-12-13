@@ -7,6 +7,6 @@
    proposals, not into code. Record any new decision in `plan/decisions.md`.
 4. No hard-coded secrets, URLs, model names or industry data: use `.env`, template JSON
    files or database rows.
-5. Before finishing a task: backend `ruff check . && ruff format --check . && pytest`;
+5. Before finishing a task: backend `ruff check . && ruff format --check . && pytest -n 4`;
    frontend `npm run lint && npm test && npm run build`.
 6. Update the task's status on the sprint board in the same commit.
