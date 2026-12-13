@@ -47,7 +47,14 @@ import { api, withQuery } from './client.js'
  * @property {Step[]} steps
  */
 
-/** @typedef {Task & { result: Record<string, any> | null, runs: Run[] }} TaskDetail */
+/**
+ * @typedef {Task & {
+ *   result: Record<string, any> | null,
+ *   runs: Run[],
+ *   approval: import('./approvals.js').Approval | null,
+ *   parts: Task[],
+ * }} TaskDetail approval: the latest request to the owner; parts: what colleagues do for it
+ */
 
 /** @param {string} companyId */
 const base = (companyId) => `/companies/${encodeURIComponent(companyId)}/tasks`
@@ -90,4 +97,14 @@ export function askForWork(companyId, { memberId, type }) {
  */
 export function retryTask(companyId, taskId) {
   return api.post(`${base(companyId)}/${encodeURIComponent(taskId)}/retry`)
+}
+
+/**
+ * Close work that needs help and that nobody wants any more, with everything it belongs to.
+ * @param {string} companyId
+ * @param {string} taskId
+ * @returns {Promise<Task>}
+ */
+export function dismissTask(companyId, taskId) {
+  return api.post(`${base(companyId)}/${encodeURIComponent(taskId)}/dismiss`)
 }

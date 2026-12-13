@@ -152,3 +152,69 @@ export const RUN = {
 function step(seq, kind, label, changes = {}) {
   return { seq, kind, label, error: null, problems: [], model: null, latency_ms: 10, ...changes }
 }
+
+/** The CEO's request of two orders, as the API sends it. */
+export function makeApproval(changes = {}, card = {}) {
+  return {
+    id: 'a1',
+    task_id: 'r1',
+    requested_by_id: 'ceo',
+    round: 1,
+    status: 'pending',
+    summary: 'I recommend ordering wax and jars for ₹404.50.',
+    amount_minor: 40450,
+    created_at: '2026-12-13T04:05:00Z',
+    expires_at: '2026-12-20T04:05:00Z',
+    decided_at: null,
+    reason: null,
+    outcome: null,
+    ...changes,
+    card: {
+      currency: 'INR',
+      reasons: 'Soy wax runs out first.',
+      orders: [
+        {
+          supplier_id: 's1',
+          supplier_name: 'Deccan Wax',
+          arrives_on: '2026-12-18',
+          total_minor: 30050,
+          why: 'The cheapest in time.',
+          lines: [purchaseLine('wax', 'Soy wax', 'kg', '12.5', 2404, 30050)],
+        },
+        {
+          supplier_id: 's2',
+          supplier_name: 'Glass House',
+          arrives_on: '2026-12-20',
+          total_minor: 10400,
+          why: 'The only supplier.',
+          lines: [purchaseLine('jar', 'Glass jar', 'pcs', '104', 100, 10400)],
+        },
+      ],
+      money: {
+        cash_minor: 100000,
+        held_minor: 20000,
+        promised_minor: 0,
+        purchase_minor: 40450,
+        left_minor: 39550,
+        usual_month_minor: 30000,
+        verdict: 'enough',
+      },
+      warnings: [],
+      over_limit: [],
+      colleagues: [
+        {
+          task_id: 't1',
+          member_id: 'isha',
+          name: 'Isha',
+          title: 'Inventory Manager',
+          says: 'Soy wax lasts 6 days.',
+        },
+      ],
+      ...card,
+    },
+  }
+}
+
+function purchaseLine(id, name, unit, quantity, price, total) {
+  return { item_id: id, name, unit, quantity, price_minor: price, total_minor: total }
+}

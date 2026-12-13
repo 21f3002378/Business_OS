@@ -56,8 +56,9 @@ def run_funds_check(context: TaskContext) -> dict[str, Any]:
     with record(context, "code", "calculate_cash", {"purchase_minor": purchase}) as step:
         check = cash_after(company, purchase)
         step.output = check.as_dict()
+    result = check.as_dict() | {"currency": company.currency}
     if not purchase:
-        return check.as_dict() | {
+        return result | {
             "headline": "There is nothing to pay for.",
             "advice": "",
             "words_by": "code",
@@ -76,7 +77,7 @@ def run_funds_check(context: TaskContext) -> dict[str, Any]:
         said = {key: words[key].strip() for key in SCHEMA["required"]} | {"words_by": "model"}
     else:
         said = plain_words(check, company.currency)
-    return check.as_dict() | said
+    return result | said
 
 
 def plain_words(check: CashCheck, currency: str) -> dict[str, Any]:

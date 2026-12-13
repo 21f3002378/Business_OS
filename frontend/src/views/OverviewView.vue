@@ -2,9 +2,11 @@
 import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
+import ApprovalCard from '@/components/ApprovalCard.vue'
 import CreateCompanyForm from '@/components/CreateCompanyForm.vue'
 import EmptyPanel from '@/components/EmptyPanel.vue'
 import KeyNumbersPanel from '@/components/KeyNumbersPanel.vue'
+import TaskLine from '@/components/TaskLine.vue'
 import TaskPanel from '@/components/TaskPanel.vue'
 import { useOpenTask } from '@/composables/useOpenTask.js'
 import { usePolling } from '@/composables/usePolling.js'
@@ -12,7 +14,12 @@ import { isMoving, pollDelay } from '@/lib/tasks.js'
 import { useOrgStore } from '@/stores/org.js'
 import { useOverviewStore } from '@/stores/overview.js'
 import { useSessionStore } from '@/stores/session.js'
-import { useNeedsYouStore, useOpenTaskStore, useTodayStore } from '@/stores/tasks.js'
+import {
+  useNeedsYouStore,
+  useOpenTaskStore,
+  useTodayStore,
+  useWaitingApprovalsStore,
+} from '@/stores/tasks.js'
 
 const session = useSessionStore()
 const router = useRouter()
@@ -20,11 +27,19 @@ const org = useOrgStore()
 const overview = useOverviewStore()
 const today = useTodayStore()
 const needsYou = useNeedsYouStore()
+const approvals = useWaitingApprovalsStore()
 const shown = useOpenTaskStore()
 const { openTask } = useOpenTask()
 
 const loadToday = () => today.load(session.currentCompanyId, { view: 'today' })
-const loadNeedsYou = () => needsYou.load(session.currentCompanyId, { view: 'needs_you' })
+/** The requests first, so that a task that waits for an answer is drawn with its card. */
+async function loadNeedsYou() {
+  const companyId = session.currentCompanyId
+  if (session.isOwner) await approvals.load(companyId)
+  if (companyId === session.currentCompanyId) await needsYou.load(companyId, { view: 'needs_you' })
+}
+const requestOf = (task) =>
+  (session.isOwner && approvals.data?.find((approval) => approval.task_id === task.id)) || null
 const loadTasks = () => Promise.all([loadToday(), loadNeedsYou()])
 
 watch(
@@ -48,8 +63,17 @@ watch(
 // "Open tasks" is one of the key numbers
 const moving = computed(() => today.items?.filter(isMoving).length ?? 0)
 watch(moving, () => {
-  if (session.currentCompanyId) overview.load(session.currentCompanyId)
+  if (!session.currentCompanyId) return
+  overview.load(session.currentCompanyId)
+  // Whoever just stopped may have done so to ask the owner something
+  loadNeedsYou()
 })
+
+/** Orders change the key numbers, and a change starts new work. */
+function afterDecision() {
+  overview.load(session.currentCompanyId)
+  return loadTasks()
+}
 
 function showOrg() {
   router.push({ name: 'company' })
@@ -84,14 +108,36 @@ function showOrg() {
       </div>
     </header>
     <!-- In this order on a phone too: what needs the owner comes first (design-v3 section 11) -->
-    <div class="panel-grid">
+    <div
+      class="panel-grid"
+      :class="{ 'with-request': needsYou.items?.some(requestOf) }"
+    >
       <TaskPanel
         title="Needs you"
         empty-text="Nothing needs you right now."
         :list="needsYou"
         @open="openTask"
         @retry="loadNeedsYou"
-      />
+      >
+        <template #task="{ task }">
+          <li
+            v-if="requestOf(task)"
+            class="request"
+          >
+            <ApprovalCard
+              :company-id="session.currentCompanyId"
+              :approval="requestOf(task)"
+              @decided="afterDecision"
+              @open="openTask"
+            />
+          </li>
+          <TaskLine
+            v-else
+            :task="task"
+            @open="openTask"
+          />
+        </template>
+      </TaskPanel>
       <EmptyPanel
         title="Today's brief"
         text="Each morning your CEO will write a short summary of the business here."
@@ -114,5 +160,25 @@ function showOrg() {
   /* Two columns on a laptop (four panels make a square), one on a phone. */
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
   gap: 1rem;
+}
+
+/* A request is tall: beside it, the other panels stand below each other */
+@media (min-width: 60rem) {
+  .with-request {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .with-request > :first-child {
+    grid-row: span 3;
+  }
+}
+
+.request {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--p-content-border-color);
+}
+
+.request:first-child {
+  border-top: 0;
 }
 </style>

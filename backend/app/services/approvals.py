@@ -73,7 +73,7 @@ def propose(claim: Claim, ask: AskOwner, *, may_use: list[str]) -> str:
             verdict = judge(member, action, impact)
             if verdict.rule == "refuse":
                 raise AppError(NOT_ALLOWED, code="refused_by_rule", status=409)
-            card = ask.card | {"over_limit": verdict.over_limit}
+            card = ask.card | {"over_limit": verdict.over_limit, "currency": company.currency}
             if impact.amount_minor is not None:
                 card["money"] = cash_after(company, impact.amount_minor).as_dict()
             number = (claim.checkpoint or {}).get("round", 1)

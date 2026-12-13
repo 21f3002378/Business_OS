@@ -74,6 +74,7 @@ def run_restock_plan(context: TaskContext) -> dict[str, Any]:
 def _tables(plan: RestockPlan) -> dict[str, Any]:
     return {
         "day": plan.day.isoformat(),
+        "currency": plan.currency,
         "cover_days": plan.cover_days,
         "total_minor": plan.total_minor,
         "orders": [

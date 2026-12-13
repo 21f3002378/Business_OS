@@ -76,6 +76,7 @@ def run_restock(context: TaskContext) -> dict[str, Any]:
             "orders": [],
             "skipped": plan["skipped"],
             "total_minor": 0,
+            "currency": company.currency,
             "words_by": "code",
         }
 
@@ -90,6 +91,7 @@ def run_restock(context: TaskContext) -> dict[str, Any]:
         "orders": plan["orders"],
         "skipped": plan["skipped"],
         "total_minor": plan["total_minor"],
+        "currency": company.currency,
     }
     raise AskOwner(
         ORDER_SUPPLIES,

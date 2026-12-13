@@ -14,7 +14,7 @@ import { useSessionStore } from '@/stores/session.js'
 const session = useSessionStore()
 const router = useRouter()
 const route = useRoute()
-const { openTaskId, closeTask } = useOpenTask()
+const { openTaskId, openTask, closeTask } = useOpenTask()
 
 const companyOptions = computed(() =>
   session.memberships.map((m) => ({ label: m.company_name, value: m.company_id })),
@@ -142,6 +142,7 @@ async function logout() {
       :company-id="session.currentCompanyId"
       :task-id="openTaskId"
       @close="closeTask"
+      @open="openTask"
     />
   </div>
 </template>

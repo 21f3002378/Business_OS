@@ -3,16 +3,23 @@ import { createPinia, setActivePinia } from 'pinia'
 import PrimeVue from 'primevue/config'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { decide } from '@/api/approvals.js'
 import { ApiError } from '@/api/client.js'
 import { getOrgGraph } from '@/api/companies.js'
-import { getTask, retryTask } from '@/api/tasks.js'
+import { dismissTask, getTask, retryTask } from '@/api/tasks.js'
 import TaskDrawer from '@/components/TaskDrawer.vue'
 import { useSessionStore } from '@/stores/session.js'
 
-import { makeTask, ME, ORG_GRAPH, REPORT, RUN } from '../helpers.js'
+import { makeApproval, makeTask, ME, ORG_GRAPH, REPORT, RUN } from '../helpers.js'
 
 vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn() }))
-vi.mock('@/api/tasks.js', () => ({ getTask: vi.fn(), retryTask: vi.fn(), listTasks: vi.fn() }))
+vi.mock('@/api/approvals.js', () => ({ decide: vi.fn(), listWaitingApprovals: vi.fn() }))
+vi.mock('@/api/tasks.js', () => ({
+  dismissTask: vi.fn(),
+  getTask: vi.fn(),
+  retryTask: vi.fn(),
+  listTasks: vi.fn(),
+}))
 
 let wrapper
 
@@ -162,6 +169,109 @@ describe('a task that is not finished', () => {
     useSessionStore().selectCompany('c-real')
     await open(stuck())
     expect(button('Try again')).toBeUndefined()
+  })
+})
+
+describe('work that several people do together', () => {
+  const restock = (changes = {}) =>
+    detail({
+      type: 'inv.restock',
+      title: 'Restock',
+      member_id: 'ceo',
+      result: null,
+      headline: null,
+      approval: null,
+      parts: [
+        makeTask({ id: 'p1' }),
+        makeTask({ id: 'p2', title: 'Purchase plan', status: 'running', headline: null }),
+      ],
+      ...changes,
+    })
+
+  it('says who works on which part, and opens it', async () => {
+    await open(restock({ status: 'waiting_children' }))
+
+    expect(text()).toContain('With colleagues')
+    expect(text()).toContain('Aditi gave this to colleagues and waits for their answers.')
+    expect(text()).toContain('Soy wax lasts 6 days.')
+    expect(text()).toContain('Isha is working on it now.')
+    await click('Purchase plan')
+    expect(wrapper.emitted('open')).toEqual([['p2']])
+  })
+
+  it('shows the request, and what it became after the decision', async () => {
+    await open(restock({ status: 'waiting_approval', approval: makeApproval() }))
+    expect(text()).toContain('I recommend ordering wax and jars')
+    expect(button('Approve')).toBeDefined()
+    getTask.mockResolvedValue(
+      restock({
+        status: 'done',
+        approval: makeApproval({ status: 'approved', outcome: { headline: 'Ordered 2 items.' } }),
+      }),
+    )
+    decide.mockResolvedValue(makeApproval({ status: 'approved' }))
+
+    await click('Approve')
+
+    expect(text()).toContain('You approved this. Ordered 2 items.')
+    expect(button('Approve')).toBeUndefined()
+  })
+
+  it('dismisses what nobody wants any more', async () => {
+    await open(stuck())
+    getTask.mockResolvedValue(
+      stuck({ status: 'cancelled', status_reason: 'Dismissed by the owner.' }),
+    )
+
+    await click('Dismiss')
+
+    expect(dismissTask).toHaveBeenCalledWith('c-sample', 't1')
+    expect(text()).toContain('This was cancelled. Dismissed by the owner.')
+    expect(button('Dismiss')).toBeUndefined()
+  })
+
+  it('shows the purchase plan with the reasons', async () => {
+    const { orders } = makeApproval().card
+    const result = {
+      day: '2026-12-13',
+      currency: 'INR',
+      cover_days: 30,
+      headline: 'Wax runs out.',
+      orders,
+      total_minor: 40450,
+      skipped: [{ name: 'Ribbon', reason: 'No active supplier has a price for it.' }],
+      words_by: 'model',
+    }
+    await open(detail({ type: 'inv.restock_plan', result }))
+
+    for (const part of [
+      'The cheapest in time.',
+      '12.5 kg at ₹24.04',
+      '₹300.50',
+      'Together₹404.50',
+      'Ribbon. No active supplier has a price for it.',
+      'lasts 30 days',
+    ]) {
+      expect(text()).toContain(part)
+    }
+  })
+
+  it('shows the funds check, and nothing to count when nothing is bought', async () => {
+    const { money } = makeApproval().card
+    const result = {
+      ...money,
+      currency: 'INR',
+      headline: 'There is enough.',
+      advice: 'Fine.',
+      words_by: 'model',
+    }
+    await open(detail({ type: 'fin.funds_check', result }))
+    expect(text()).toContain('Left for the business₹395.50')
+    expect(text()).toContain('A usual month costs ₹300')
+    wrapper.unmount()
+
+    await open(detail({ type: 'fin.funds_check', result: { ...result, purchase_minor: 0 } }))
+    expect(text()).not.toContain('Left for the business')
   })
 })
 

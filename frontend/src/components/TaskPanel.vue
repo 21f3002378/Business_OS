@@ -40,12 +40,17 @@ const emit = defineEmits(['open', 'retry'])
         {{ emptyText }}
       </p>
       <ul v-if="list.items?.length">
-        <TaskLine
+        <slot
           v-for="task in list.items"
           :key="task.id"
+          name="task"
           :task="task"
-          @open="emit('open', $event)"
-        />
+        >
+          <TaskLine
+            :task="task"
+            @open="emit('open', $event)"
+          />
+        </slot>
       </ul>
       <Button
         v-if="list.nextCursor && !list.error"

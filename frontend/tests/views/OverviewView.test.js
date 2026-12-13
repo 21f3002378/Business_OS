@@ -4,6 +4,7 @@ import PrimeVue from 'primevue/config'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import { decide, listWaitingApprovals } from '@/api/approvals.js'
 import { ApiError } from '@/api/client.js'
 import { getOrgGraph } from '@/api/companies.js'
 import { getOverview } from '@/api/overview.js'
@@ -11,8 +12,9 @@ import { listTasks } from '@/api/tasks.js'
 import { useSessionStore } from '@/stores/session.js'
 import OverviewView from '@/views/OverviewView.vue'
 
-import { makeTask, ME, ORG_GRAPH } from '../helpers.js'
+import { makeApproval, makeTask, ME, ORG_GRAPH } from '../helpers.js'
 
+vi.mock('@/api/approvals.js', () => ({ decide: vi.fn(), listWaitingApprovals: vi.fn() }))
 vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn(), createCompany: vi.fn() }))
 vi.mock('@/api/overview.js', () => ({ getOverview: vi.fn() }))
 vi.mock('@/api/tasks.js', () => ({ listTasks: vi.fn(), getTask: vi.fn() }))
@@ -29,7 +31,8 @@ beforeEach(() => {
   const session = useSessionStore()
   session.user = ME.user
   session.memberships = ME.memberships
-  server = { today: [], needs_you: [] }
+  server = { today: [], needs_you: [], approvals: [] }
+  listWaitingApprovals.mockImplementation(async () => server.approvals)
   getOrgGraph.mockResolvedValue(ORG_GRAPH)
   getOverview.mockResolvedValue({ currency: 'INR', key_numbers: [] })
   listTasks.mockImplementation(async (_, { view }) => ({ items: server[view], nextCursor: null }))
@@ -66,8 +69,53 @@ describe('Overview', () => {
     expect(panel('Team today').text()).toContain('Soy wax lasts 6 days.')
     expect(panel('Team today').text()).toContain('Isha, ')
     expect(panel('Needs you').text()).toContain(
-      'Isha could not finish this. The AI service is busy.',
+      'Aditi says: Isha could not finish this. The AI service is busy.',
     )
+  })
+
+  it('lets the owner answer a request without opening anything', async () => {
+    server.needs_you = [makeTask({ id: 'r1', status: 'waiting_approval', member_id: 'ceo' })]
+    server.approvals = [makeApproval()]
+    await mountView()
+    const card = panel('Needs you')
+    expect(card.text()).toContain('I recommend ordering wax and jars for ₹404.50.')
+    const numbersAsked = getOverview.mock.calls.length
+
+    server.needs_you = []
+    server.approvals = []
+    server.today = [makeTask({ id: 'r1', headline: 'Ordered 2 items.', member_id: 'ceo' })]
+    decide.mockResolvedValue(makeApproval({ status: 'approved' }))
+    await card.findAll('button').find((b) => b.text() === 'Approve').trigger('click')
+    await flushPromises()
+
+    expect(decide).toHaveBeenCalledWith('c-sample', 'a1', 'approve', undefined)
+    expect(panel('Needs you').text()).toContain('Nothing needs you right now.')
+    expect(panel('Team today').text()).toContain('Ordered 2 items.')
+    expect(getOverview.mock.calls.length).toBeGreaterThan(numbersAsked)
+  })
+
+  it('shows a new request by itself when the team has finished', async () => {
+    server.today = [makeTask({ id: 'r1', status: 'waiting_children', headline: null })]
+    await mountView()
+
+    server.today = [makeTask({ id: 'r1', status: 'waiting_approval', headline: null })]
+    server.needs_you = server.today
+    server.approvals = [makeApproval()]
+    await vi.advanceTimersByTimeAsync(3000)
+    await flushPromises()
+
+    expect(panel('Needs you').text()).toContain('I recommend ordering wax and jars')
+  })
+
+  it('does not ask for requests that staff may not see', async () => {
+    const [owner] = ME.memberships
+    useSessionStore().memberships = [{ ...owner, role: 'staff' }]
+    server.needs_you = [makeTask({ id: 'r1', status: 'waiting_approval', headline: null })]
+
+    await mountView()
+
+    expect(listWaitingApprovals).not.toHaveBeenCalled()
+    expect(panel('Needs you').text()).toContain('Isha is waiting for an answer.')
   })
 
   it('says so when there is nothing', async () => {

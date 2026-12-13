@@ -100,6 +100,8 @@ def create_task(
                 parent_id=parent_id,
                 playbook_run_id=playbook_run_id,
                 data_origin=origin_for(company, actor),
+                # Parts are made in one transaction, whose now() would be the same for all
+                created_at=func.clock_timestamp(),
             )
             .on_conflict_do_nothing(index_elements=["company_id", "idempotency_key"])
             .returning(Task.id)

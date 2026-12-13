@@ -8,7 +8,7 @@ const STATES = {
   pending: { label: 'Starts soon', severity: 'info' },
   ready: { label: 'Starts soon', severity: 'info' },
   running: { label: 'Working', severity: 'info' },
-  waiting_children: { label: 'Waiting', severity: 'secondary' },
+  waiting_children: { label: 'With colleagues', severity: 'info' },
   retry_scheduled: { label: 'Waiting', severity: 'secondary' },
   waiting_approval: { label: 'Needs your approval', severity: 'warn' },
   needs_help: { label: 'Needs help', severity: 'warn' },
@@ -53,9 +53,9 @@ export function taskSentence(task, who, teller = who) {
         ? `${who} continues ${formatMoment(task.next_attempt_at)}.${reason}`
         : `${who} continues soon.${reason}`
     case 'waiting_children':
-      return `${who} is waiting for a colleague.${reason}`
+      return `${who} gave this to colleagues and waits for their answers.${reason}`
     case 'waiting_approval':
-      return `${who} is waiting for your approval.${reason}`
+      return `${who} is waiting for an answer.${reason}`
     case 'needs_help':
       return teller === who
         ? `${who} could not finish this.${reason}`
