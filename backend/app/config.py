@@ -175,9 +175,12 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         # Tests can never reach a real model: they do not even read the keys
         "GEMINI_API_KEY": None if env_name == "testing" else env("GEMINI_API_KEY"),
         "CLAUDE_API_KEY": None if env_name == "testing" else env("CLAUDE_API_KEY"),
-        # "all" also sends real companies; only with billing on (decision D27)
+        # "all" also sends real companies; only with billing on (decision D27). With
+        # "owner_agrees" the owner of each real company decides on a page (decision D68)
         "GEMINI_DATA_POLICY": env_choice("GEMINI_DATA_POLICY", ("sample_only", "all")),
-        "CLAUDE_DATA_POLICY": env_choice("CLAUDE_DATA_POLICY", ("sample_only", "all")),
+        "CLAUDE_DATA_POLICY": env_choice(
+            "CLAUDE_DATA_POLICY", ("owner_agrees", "sample_only", "all")
+        ),
         # Our own limits, at the paid prices also while a provider is free (decision D26)
         "TASK_MAX_SECONDS": env_int("TASK_MAX_SECONDS", 300),
         "LIMIT_CALLS_PER_TASK": env_int("LIMIT_CALLS_PER_TASK", 8),

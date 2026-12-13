@@ -61,7 +61,8 @@ class Brief:
 
 
 def run_agent(context: TaskContext, brief: Brief) -> dict[str, Any] | None:
-    """The checked answer, or None when it is still wrong after the corrections."""
+    """The checked answer. None when it is still wrong after the corrections, and when no
+    model may read this company."""
     tools = tuple(describe(tool) for tool in allowed_tools(context))
     return _ask(context, brief, brief.instructions, system_prompt(context.spec), tools)
 
@@ -91,8 +92,14 @@ def look_up(
 def _ask(
     context: TaskContext, brief: Brief, question: str, system: str, tools: tuple[ToolSpec, ...]
 ) -> dict[str, Any] | None:
+    tier = context.spec.task_type(context.type).tier
+    if not gateway.some_model_may_read(context.company_id, tier):
+        # A real company whose owner has not allowed it (decision D68). The work goes on in the
+        # plain words that every kind of work has for an answer that is wrong
+        with record(context, "code", "no_ai"):
+            return None
     request = {
-        "tier": context.spec.task_type(context.type).tier,
+        "tier": tier,
         "system": system,
         "tools": tools,
         "output_schema": brief.output_schema,

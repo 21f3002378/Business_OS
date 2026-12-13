@@ -409,7 +409,7 @@ def test_a_real_company_is_refused_before_anything_is_sent(context, fake):
     asked = fake(lambda request, route: "Hello.")
     make_real(context)
 
-    with pytest.raises(NeedsHelp, match="sample companies"):
+    with pytest.raises(NeedsHelp, match="you have not allowed it"):
         gateway.complete(ASK, context)
 
     assert (asked, steps()) == ([], [])
@@ -427,9 +427,12 @@ def test_the_rule_is_set_per_provider(app, context, fake, monkeypatch):
     assert asked == ["fake-large"]
 
 
-@pytest.mark.parametrize("name", ["GEMINI_DATA_POLICY", "CLAUDE_DATA_POLICY"])
-def test_every_service_starts_with_samples_only(app, monkeypatch, name):
-    assert app.config[name] == "sample_only"
+@pytest.mark.parametrize(
+    ("name", "first"),
+    [("GEMINI_DATA_POLICY", "sample_only"), ("CLAUDE_DATA_POLICY", "owner_agrees")],
+)
+def test_no_service_starts_with_every_company(app, monkeypatch, name, first):
+    assert app.config[name] == first
     monkeypatch.setenv(name, "everything")
     with pytest.raises(ConfigError, match=name):
         build_config("testing")

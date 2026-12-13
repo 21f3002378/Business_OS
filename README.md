@@ -234,7 +234,12 @@ call each, and creates none. `write-businesses` lets the model describe made-up 
 Claude has no free tier, so it is off by default (decision D55). Put the key in `.env` as
 `CLAUDE_API_KEY=...`, set `MODEL_ROUTES_FILE=claude_routes.json`, restart the worker and run
 `flask --app wsgi check-models`. The file names the cheapest model, with little thinking. Our own
-limits (`LIMIT_...`) hold here too, and only sample companies are sent (`CLAUDE_DATA_POLICY`).
+limits (`LIMIT_...`) hold here too.
+
+Sample companies may be sent to Claude. A real company is sent only after its owner agreed to it
+on the page "Company" (`CLAUDE_DATA_POLICY=owner_agrees`, decision D68), and no longer after they
+took that back. Without it the company works on without AI: the figures and the records are the
+same, and the sentences come from the code.
 
 #### A model on your own computer instead
 

@@ -58,6 +58,26 @@ def _is_near(url: str) -> bool:
         return False
 
 
+class Link(_Strict):
+    label: Name
+    url: Annotated[str, StringConstraints(pattern=r"^https://", max_length=500)]
+
+
+class Terms(_Strict):
+    """What the owner of a real company reads before they agree to this service (decision D68).
+    A new ``version`` asks everybody again."""
+
+    version: int = Field(ge=1)
+    # "Claude" and "Anthropic"
+    service: Name
+    company: Name
+    # What the company behind the service promises, in simple words
+    promises: list[Annotated[str, StringConstraints(min_length=1, max_length=300)]]
+    links: list[Link]
+    # Filled in by the gateway
+    provider: str = ""
+
+
 class Provider(_Strict):
     adapter: Name
     url: str = ""
@@ -67,6 +87,7 @@ class Provider(_Strict):
     local: bool = False
     # One call may take this long; a task's own deadline can make it shorter
     call_seconds: int = Field(default=60, ge=5, le=540)
+    terms: Terms | None = None
 
     @model_validator(mode="after")
     def check(self) -> Self:
