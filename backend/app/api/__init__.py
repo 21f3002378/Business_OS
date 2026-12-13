@@ -14,6 +14,7 @@ def register_api(app: Flask) -> None:
         contacts,
         control,
         health,
+        hiring,
         ledger,
         members,
         org,
@@ -35,6 +36,7 @@ def register_api(app: Flask) -> None:
         members,
         tasks,
         control,
+        hiring,
     )
     for module in core:
         app.register_blueprint(module.bp, url_prefix=API_PREFIX)

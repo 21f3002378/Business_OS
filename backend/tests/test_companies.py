@@ -25,7 +25,7 @@ def test_creating_a_company_copies_the_template(ctx, owner_id):
     )
 
     assert company.name == "Diya Candles"
-    assert (company.template_key, company.template_version) == ("product_maker", 4)
+    assert (company.template_key, company.template_version) == ("product_maker", 5)
     assert (company.currency, company.timezone) == ("INR", "Asia/Kolkata")
 
     departments = db.session.scalars(scoped(Department, company.id)).all()

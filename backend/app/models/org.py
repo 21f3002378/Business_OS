@@ -14,6 +14,9 @@ MEMBER_KINDS = ("ai", "human")
 # AI lifecycle (design-v3 section 5) plus "invited" for people who have not joined yet
 MEMBER_STATUSES = ("draft", "probation", "active", "paused", "retired", "invited")
 
+# These do their work; everybody else skips their schedules
+AT_WORK = ("probation", "active")
+
 
 class Department(CompanyScoped, db.Model):
     __tablename__ = "departments"

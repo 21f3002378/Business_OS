@@ -1,34 +1,69 @@
-"""One employee: what it does, may use and when it works."""
+"""One employee: what it does, may use and when it works, and how long it stays."""
 
-from flask import Blueprint, g
-from flask_security import auth_required
+import uuid
+
+from flask import Blueprint, g, request
+from flask_security import auth_required, current_user
 from spectree import Response
 
-from app.api.schemas import ErrorOut, ProfileOut, RequestOut, WorkOut, WorkTimeOut
+from app.api.schemas import (
+    ErrorOut,
+    EvidenceOut,
+    MemberStepIn,
+    ProfileOut,
+    RequestOut,
+    SupervisionOut,
+    WorkOut,
+    WorkTimeOut,
+)
 from app.api.spec import spec
+from app.core.history import Actor
 from app.core.scope import company_access
 from app.services.asking import contacts, requests_to
-from app.services.profile import get_profile
+from app.services.employees import evidence, possible_steps, take_step
+from app.services.profile import Profile, get_profile
 
 bp = Blueprint("members", __name__)
+PATH = "/companies/<uuid:company_id>/members/<uuid:member_id>"
+TAGS = ["Organization"]
 
 
-@bp.get("/companies/<uuid:company_id>/members/<uuid:member_id>")
+@bp.get(PATH)
 @auth_required()
 @company_access(role="staff")
-@spec.validate(resp=Response(HTTP_200=ProfileOut, HTTP_404=ErrorOut), tags=["Organization"])
+@spec.validate(resp=Response(HTTP_200=ProfileOut, HTTP_404=ErrorOut), tags=TAGS)
 def member_profile(company_id, member_id):
     """The employee's job description, in the words the owner reads."""
-    profile = get_profile(g.company_id, member_id)
+    return _out(g.company_id, member_id)
+
+
+@bp.post(f"{PATH}/step")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    json=MemberStepIn,
+    resp=Response(HTTP_200=ProfileOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut, HTTP_409=ErrorOut),
+    tags=TAGS,
+)
+def step(company_id, member_id):
+    """End the probation, pause, go on, or let go. Work that is done stays in the records."""
+    body: MemberStepIn = request.context.json
+    take_step(g.company_id, member_id, body.step, actor=Actor.for_user(current_user))
+    return _out(g.company_id, member_id)
+
+
+def _out(company_id: uuid.UUID, member_id: uuid.UUID) -> ProfileOut:
+    profile = get_profile(company_id, member_id)
     return ProfileOut(
         member_id=profile.member.id,
+        status=profile.member.status,
         can_work=profile.can_work,
         mission=profile.mission,
         responsibilities=profile.responsibilities,
         out_of_scope=profile.out_of_scope,
         may_use=profile.may_use,
         work=[WorkOut.model_validate(work) for work in profile.work],
-        contact_id=contacts(g.company_id)[profile.member.id].id,
+        contact_id=contacts(company_id)[profile.member.id].id,
         requests=[
             RequestOut(
                 key=request.work.key, button=request.work.button, done_by_id=request.done_by.id
@@ -36,4 +71,17 @@ def member_profile(company_id, member_id):
             for request in requests_to(profile.member)
         ],
         works_when=[WorkTimeOut.model_validate(when) for when in profile.works_when],
+        supervision=_supervision(profile) if g.company_role == "owner" else None,
+    )
+
+
+def _supervision(profile: Profile) -> SupervisionOut | None:
+    if not profile.can_work:
+        return None
+    probation = profile.probation or {}
+    return SupervisionOut(
+        evidence=EvidenceOut.model_validate(evidence(profile.member)),
+        steps=possible_steps(profile.member),
+        started_on=probation.get("started_on"),
+        ended_on=probation.get("ended_on"),
     )

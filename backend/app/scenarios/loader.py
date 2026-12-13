@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select, update
 
@@ -22,6 +23,7 @@ from app.scenarios.simulator import Simulator, Summary
 from app.scenarios.spec import load_spec
 from app.services import ledger
 from app.services.companies import create_company, get_company, today_in
+from app.services.templates import get_template
 
 DEFAULT_DAYS = 180
 MAX_DAYS = 730
@@ -55,7 +57,7 @@ def load_scenario(
     with transaction():
         company = create_company(
             owner_id=owner_id,
-            name=spec.company_name,
+            name=_with_the_day(spec.company_name, archetype.template_key),
             template_key=archetype.template_key,
             is_sample=True,
             actor=actor,
@@ -63,6 +65,13 @@ def load_scenario(
         return simulate_into(
             company.id, scenario_key, actor=actor, days=days, seed=seed, until=until
         )
+
+
+def _with_the_day(name: str, template_key: str) -> str:
+    """ "My Studio, 15 Dec (sample)": samples of different days are easy to tell apart."""
+    today = datetime.now(ZoneInfo(get_template(template_key).defaults.timezone)).date()
+    start, bracket, end = name.partition(" (sample)")
+    return f"{start}, {today.day} {today:%b}{bracket}{end}"
 
 
 def simulate_into(

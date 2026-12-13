@@ -14,7 +14,7 @@ from app.core.errors import AppError, NotFoundError
 from app.core.history import Actor
 from app.core.scope import scoped
 from app.extensions import db
-from app.models.org import Member
+from app.models.org import AT_WORK, Member
 from app.models.work import Task
 from app.models.workforce import EmployeeSpec
 from app.services import tasks
@@ -68,7 +68,7 @@ def requests_to(contact: Member) -> list[Request]:
         scoped(Member, contact.company_id)
         .join(EmployeeSpec, EmployeeSpec.id == Member.current_spec_id)
         .add_columns(EmployeeSpec.spec)
-        .where(Member.status == "active")
+        .where(Member.status.in_(AT_WORK))
         .order_by(Member.id != contact.id, Member.sort_order, Member.display_name)
     ).all()
     return [

@@ -23,7 +23,7 @@ from app.core.transaction import transaction
 from app.extensions import db
 from app.models.company import Company
 from app.models.history import Event
-from app.models.org import Member
+from app.models.org import AT_WORK, Member
 from app.models.work import Trigger
 from app.services.companies import get_company
 from app.services.playbooks import start_playbook
@@ -155,7 +155,7 @@ def _fire(trigger: Trigger, event: Event) -> bool:
         scoped(Member, trigger.company_id).where(Member.id == uuid.UUID(target["member_id"]))
     )
     # Paused and retired employees skip their schedules and events
-    if member is None or member.status != "active":
+    if member is None or member.status not in AT_WORK:
         return False
 
     if event.type == SCHEDULE_DUE:

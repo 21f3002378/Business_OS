@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from app.core.employee_spec import EmployeeSpecDoc, TaskType
 from app.core.errors import NotFoundError
@@ -35,6 +36,8 @@ class Profile:
     may_use: list[str]
     work: list[TaskType]
     works_when: list[WorkTime]
+    # The practice run and the end of the probation, for somebody who was hired
+    probation: dict[str, Any] | None = None
 
 
 def get_member(company_id: uuid.UUID, member_id: uuid.UUID) -> Member:
@@ -60,6 +63,7 @@ def get_profile(company_id: uuid.UUID, member_id: uuid.UUID) -> Profile:
         may_use=[tool.allows for tool in tools if tool],
         work=spec.task_types,
         works_when=_works_when(company_id, member_id),
+        probation=row.probation_report,
     )
 
 

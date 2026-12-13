@@ -303,6 +303,26 @@ def test_every_kind_of_tampering_is_found_and_named(ctx, owner_id):
 # --- The commands -------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize("days_ago", [0, 1, 2, 4, 8, 15])
+def test_somebody_is_late_with_paying_on_any_day(app, ctx, owner_id, days_ago, monkeypatch):
+    """S5-18: whoever loads the sample finds work for the payment reminders."""
+    from app.services import receivables
+    from app.services.companies import today_in
+    from app.services.receivables import late_payments
+
+    company = db.session.get_one(Company, make_company(app, owner_id))
+    day = today_in(company) - timedelta(days=days_ago)
+    simulate_into(company.id, "candle_studio", actor=Actor.system(), until=day)
+    monkeypatch.setattr(receivables, "today_in", lambda company: day)
+
+    late = late_payments(company)
+
+    assert late.to_remind
+    agreed = {c.name: c.pay_later_days for c in load_spec("candle_studio")[0].customers}
+    for customer in late.to_remind:
+        assert customer.agreed_days == (agreed[customer.name] or 14)
+
+
 def test_load_scenario_and_reconcile_commands(app, clean_db):
     runner = app.test_cli_runner()
     runner.invoke(args=["create-user", "cli@example.com", "--password", PASSWORD])
@@ -311,7 +331,7 @@ def test_load_scenario_and_reconcile_commands(app, clean_db):
         args=["load-scenario", "cli@example.com", "--days", "15", "--until", UNTIL.isoformat()]
     )
     assert loaded.exit_code == 0, loaded.output
-    assert "Kumudini Candle Studio (sample)" in loaded.output
+    assert "Kumudini Candle Studio, " in loaded.output
     assert "Stock and cash reconcile." in loaded.output
     assert loaded.output.isascii(), "some Windows consoles cannot print the rupee sign"
 

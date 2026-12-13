@@ -12,7 +12,7 @@ from sqlalchemy import or_, select
 
 from app.core.pagination import Page, paginate
 from app.core.scope import scoped
-from app.core.task_kinds import get_task_kind
+from app.core.task_kinds import get_task_kind, label_of_step
 from app.core.tools import get_tool
 from app.extensions import db
 from app.models.work import Run, RunStep, Task
@@ -77,8 +77,9 @@ def step_label(task: Task, step: RunStep) -> str:
         tool = get_tool(step.name)
         return tool.label if tool else "Asked for something that does not exist"
     kind = get_task_kind(task.type)
-    own = kind.step_labels if kind else {}
-    return own.get(step.name) or RUNTIME_STEPS.get(step.name, "Calculated something")
+    own = kind.step_labels.get(step.name) if kind else None
+    # A practice run before hiring does other kinds of work inside one task
+    return own or RUNTIME_STEPS.get(step.name) or label_of_step(step.name) or "Calculated something"
 
 
 RUNTIME_STEPS = {"check_answer": "Compared the answer with the records"}

@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.models.contact import CONTACT_KINDS, CONTACT_STATUSES
 from app.models.control import APPLIES_TO, APPROVAL_STATUSES, RULES
 from app.models.ledger import LEDGER_KINDS, LEDGER_STATUSES
+from app.models.org import MEMBER_STATUSES
 from app.models.work import RUN_STATUSES, STEP_KINDS, TASK_STATUSES
 
 
@@ -123,10 +124,19 @@ class OrgEdgeOut(BaseModel):
     kind: Literal["reports_to"]
 
 
+class FormerMemberOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    display_name: str
+    title: str
+
+
 class OrgGraphOut(BaseModel):
     company_id: uuid.UUID
     departments: list[OrgDepartmentOut]
     members: list[OrgMemberOut]
+    former: list[FormerMemberOut] = Field(description="Who was let go; their work stays")
     edges: list[OrgEdgeOut]
 
 
@@ -223,8 +233,56 @@ class WorkTimeOut(BaseModel):
     next_run_at: datetime | None = Field(description="Null when an event starts it")
 
 
+class EvidenceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    done: int
+    approved: int
+    changed: int
+    rejected: int
+    waiting: int
+    corrected: int = Field(description="Tasks where the app corrected the AI's answer")
+    marked_right: int
+    marked_wrong: int
+
+
+class SupervisionOut(BaseModel):
+    """How the employee is doing, and what the owner can decide. For the owner only."""
+
+    evidence: EvidenceOut
+    steps: list[Literal["end_probation", "pause", "go_on", "let_go"]]
+    started_on: date | None = Field(description="Null for employees that came with the company")
+    ended_on: date | None = Field(description="When the probation ended")
+
+
+class MemberStepIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    step: Literal["end_probation", "pause", "go_on", "let_go"]
+
+
+class HireIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    wish: str = Field(min_length=3, max_length=500, description="Whom you need, in your words")
+
+
+class HiringOut(BaseModel):
+    can_hire: bool
+    member_id: uuid.UUID | None = Field(description="Who hires: the head of the company")
+    offers: list[str] = Field(description="The work that somebody can be hired for")
+
+
+class MarkIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    mark: Literal["right", "wrong"]
+    note: str | None = Field(default=None, max_length=500, description='Needed for "wrong"')
+
+
 class ProfileOut(BaseModel):
     member_id: uuid.UUID
+    status: Literal[MEMBER_STATUSES]
     can_work: bool = Field(description="False: no job description in the app yet")
     mission: str | None
     responsibilities: list[str]
@@ -234,6 +292,7 @@ class ProfileOut(BaseModel):
     contact_id: uuid.UUID = Field(description="Whom the owner asks: this employee or one above")
     requests: list[RequestOut] = Field(description="Empty for who is not a contact of the owner")
     works_when: list[WorkTimeOut]
+    supervision: SupervisionOut | None = Field(description="Null for staff")
 
 
 class TaskListIn(PageIn):
@@ -325,6 +384,8 @@ class TaskDetailOut(TaskOut):
     runs: list[RunOut] = Field(description="Every attempt, the newest first")
     approval: ApprovalOut | None = Field(description="The latest request to the owner, if any")
     parts: list[TaskOut] = Field(description="What colleagues do for this task, in order")
+    owner_mark: Literal["right", "wrong"] | None
+    owner_note: str | None
 
 
 class ApprovalListIn(BaseModel):

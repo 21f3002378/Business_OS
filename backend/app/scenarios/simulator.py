@@ -164,6 +164,7 @@ class Simulator:
         for customer in self.spec.customers:
             extra = {"is_regular": customer.is_regular}
             extra["credit_limit_minor"] = customer.credit_limit_minor
+            extra["pay_within_days"] = customer.pay_later_days
             self.contact_ids[customer.key] = create_contact(
                 self.company_id,
                 kind="customer",
