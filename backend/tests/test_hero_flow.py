@@ -158,6 +158,26 @@ def test_a_rejected_or_changed_request_does_nothing(owner, decision, reason):
     assert owner.bought() == (0, 0, 0)
 
 
+def test_the_restock_says_which_colleague_is_held_up_and_until_when(owner, app, monkeypatch):
+    monkeypatch.setitem(app.config, "LIMIT_CALLS_PER_DAY", 0)
+    owner.inside(lambda street: street.large_order())
+    ceo = member_id(owner, "ceo")
+    task = owner.call("POST", "/tasks", {"member_id": ceo, "type": "inv.restock"}, 201)
+    assert task["held_up"] is None
+
+    owner.inside(lambda street: street.work())
+
+    listed = {each["type"]: each for each in owner.call("GET", "/tasks?view=today")["tasks"]}
+    held_up = listed["inv.restock"]["held_up"]
+    assert listed["inv.restock"]["status"] == "waiting_children"
+    assert held_up["member_id"] == member_id(owner, "inventory_manager")
+    assert held_up["status"] == "retry_scheduled"
+    assert held_up["status_reason"].startswith("The limit of 0 AI calls per day is reached.")
+    assert held_up["next_attempt_at"] is not None
+    assert listed["inv.restock_plan"]["held_up"] is None
+    assert owner.call("GET", f"/tasks/{task['id']}")["held_up"] == held_up
+
+
 def test_staff_see_who_works_but_no_amount(app, owner, client):
     request = owner.sell()
     make_staff(app, owner.company_id)

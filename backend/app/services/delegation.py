@@ -102,6 +102,16 @@ def results_for(claim: Claim) -> dict[str, PartResult]:
     return dict(sorted(found, key=lambda part: part[1].round))
 
 
+def held_up_by(company_id: uuid.UUID, task_ids: list[uuid.UUID]) -> dict[uuid.UUID, Task]:
+    """For each of these tasks the part that cannot go on now, if there is one."""
+    query = scoped(Task, company_id).where(
+        Task.parent_id.in_(task_ids), Task.status.in_(("retry_scheduled", "needs_help"))
+    )
+    # The last one counts, so one that needs the owner comes after one that goes on by itself
+    stuck = db.session.scalars(query.order_by(Task.status.desc(), Task.created_at))
+    return {task.parent_id: task for task in stuck}
+
+
 def parts_of(company_id: uuid.UUID, task_id: uuid.UUID) -> list[Task]:
     """The parts of a task in the order they were handed out."""
     query = scoped(Task, company_id).where(Task.parent_id == task_id)

@@ -69,7 +69,7 @@ the stand-in model, which the limit counts too. No change is needed for normal w
 | The owner talks to the top (S4-23) | Asking Isha for work is refused and points to Aditi. Problems and requests come from Aditi |
 | Change (S4-15) | The model says which item and how much less. Code checks that the owner's sentence really says so and calculates. Anything unclear, more than planned, or about something else is asked again. At most three rounds |
 | Screens (S4-17, S4-18) | The request card, the purchase plan, the funds check, and who does which part |
-| Checks and delivery (S4-19, S4-20) | 786 backend and 186 frontend tests (542 and 155 after sprint 3), none of which can reach Google. `check-restock` checks the real model. CI runs the whole flow with a real worker and approves twice |
+| Checks and delivery (S4-19, S4-20) | 787 backend and 188 frontend tests (542 and 155 after sprint 3), none of which can reach Google. `check-restock` checks the real model. CI runs the whole flow with a real worker and approves twice |
 
 ## Not done, or worth knowing
 
@@ -82,6 +82,9 @@ the stand-in model, which the limit counts too. No change is needed for normal w
 - **Only new companies have the new team.** Existing companies keep theirs. One small thing changed in all of them,
   also in "Mohit kumar": a new column marks the head of the company as the person the owner talks to. No other data there
   was touched.
+- **Every new sample looks the same in the list of companies.** There are five candle samples from our tests; only
+  the newest, the last in the list, matters. Proposal for sprint 5: show the date in a sample's name, and let the owner
+  archive a company.
 - **Rules can be changed only through the API.** A screen for them comes in sprint 5.
 - **Real companies cannot use this yet:** only samples may be sent to Google while billing is off.
 - **After a rejected request,** the next one comes when stock drops again on another day, or when you ask.
@@ -90,6 +93,8 @@ the stand-in model, which the limit counts too. No change is needed for normal w
 
 - In the browser, the page said nothing after "Change" while the team worked for half a minute. It now says that Aditi
   is preparing a new request.
+- **Found by Mohit at the review:** his restock waited for the next day because the limit of 100 calls was reached, but
+  its line only said that Aditi waits for her colleagues. It now says who is held up, why, and until when.
 - A long card left a tall empty box beside it, and the yellow warning text was hard to read.
 - "Rs. 24,357" was read as the end of a sentence by the number check, which would have refused right answers.
 - The backend tests now take 6 to 10 minutes on the laptop. CI is faster. Worth watching.
@@ -133,7 +138,7 @@ generator.
 2. **Press "Why?" on the card,** then try **Change** with your own words, and **Approve**. Then look at **Stock**.
 3. **Judge the card as an owner.** Is something missing that you would want to know before saying yes?
 4. **Confirm or change "enough for 30 days".**
-5. **Review and merge** `sprint-04` into `main`, then start sprint 5 with the prompt below.
+5. **Start sprint 5** in a new chat with the prompt below. `sprint-04` is merged into `main`.
 
 ## Prompt for sprint 5
 
@@ -164,6 +169,8 @@ Rules:
 - The owner talks to the CEO or another top post, not to the employees below (D43).
 - Google Gemini only, the small model gemini-3.5-flash-lite first (D34). LM Studio is added in this sprint (D33) and is
   the first thing to cut. Claude waits for sprint 9.
+- The layout of the screens is not settled: we talk about it together before sprint 9 (D44). Until then follow the
+  existing style and keep new screens simple.
 - Our limit is 100 model calls a day for the whole app, and stand-in calls count too. Plan the real runs.
 - Billing stays off. Only sample companies may be sent to Gemini. The key is GEMINI_API_KEY in .env: never print it,
   log it or commit it. Model names go in configuration, never in code.

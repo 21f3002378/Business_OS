@@ -248,6 +248,13 @@ class AskForWorkIn(BaseModel):
     type: str = Field(min_length=1, max_length=64)
 
 
+class HeldUpOut(BaseModel):
+    member_id: uuid.UUID | None
+    status: Literal["retry_scheduled", "needs_help"]
+    status_reason: str | None
+    next_attempt_at: datetime | None
+
+
 class TaskOut(BaseModel):
     id: uuid.UUID
     type: str
@@ -261,6 +268,7 @@ class TaskOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     next_attempt_at: datetime | None = Field(description="When a waiting task goes on")
+    held_up: HeldUpOut | None = Field(description="The colleague this task waits for, if stuck")
 
 
 class TaskListOut(BaseModel):

@@ -49,6 +49,28 @@ describe('taskSentence', () => {
   })
 })
 
+describe('a task that waits for a colleague who is held up', () => {
+  const held_up = {
+    member_id: 'isha',
+    status: 'retry_scheduled',
+    status_reason: 'The limit of 100 AI calls per day is reached.',
+    next_attempt_at: '2031-01-05T06:30:00Z',
+  }
+  const task = makeTask({ status: 'waiting_children', headline: null, held_up })
+
+  it('says who, until when and why', () => {
+    expect(taskSentence(task, 'Aditi', 'Aditi', () => 'Isha')).toMatch(
+      /^Aditi waits for Isha\. Isha continues on 5 Jan at .*m\. The limit of 100 AI calls per day/,
+    )
+    expect(taskState(task).label).toBe('Waiting')
+  })
+
+  it('is asked about rarely, with the parts that come after', () => {
+    expect(pollDelay([task, { status: 'retry_scheduled' }, { status: 'pending' }])).toBe(30000)
+    expect(pollDelay([task, { status: 'running' }])).toBe(3000)
+  })
+})
+
 describe('pollDelay', () => {
   it('asks often while somebody works, rarely while they wait, and else never', () => {
     const tasks = (...statuses) => statuses.map((status) => ({ status }))

@@ -21,6 +21,11 @@ import { api, withQuery } from './client.js'
  * @property {string} created_at
  * @property {string} updated_at
  * @property {string | null} next_attempt_at when a waiting task goes on
+ * @property {HeldUp | null} [held_up] the colleague this task waits for, if that one is stuck
+ */
+
+/**
+ * @typedef {Pick<Task, 'member_id' | 'status' | 'status_reason' | 'next_attempt_at'>} HeldUp
  */
 
 /**

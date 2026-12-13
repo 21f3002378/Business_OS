@@ -11,6 +11,7 @@ from app.api.schemas import (
     ApprovalOut,
     AskForWorkIn,
     ErrorOut,
+    HeldUpOut,
     RunOut,
     StepOut,
     TaskDetailOut,
@@ -26,7 +27,7 @@ from app.models.work import Run, RunStep, Task
 from app.services import approvals, asking, task_history
 from app.services import tasks as tasks_service
 from app.services.asking import contacts
-from app.services.delegation import dismiss, parts_of
+from app.services.delegation import dismiss, held_up_by, parts_of
 
 bp = Blueprint("tasks", __name__)
 BASE = "/companies/<uuid:company_id>/tasks"
@@ -44,6 +45,31 @@ def _contact_ids() -> dict[uuid.UUID, uuid.UUID]:
     if "contact_ids" not in g:
         g.contact_ids = {key: member.id for key, member in contacts(g.company_id).items()}
     return g.contact_ids
+
+
+def _held_up(tasks: list[Task]) -> dict[uuid.UUID, HeldUpOut]:
+    """Why tasks that wait for colleagues do not go on now."""
+    waiting = [task.id for task in tasks if task.status == "waiting_children"]
+    if not waiting:
+        return {}
+    return {
+        task_id: HeldUpOut(
+            member_id=part.assignee_id,
+            status=part.status,
+            status_reason=None if _hidden(part) else part.status_reason,
+            next_attempt_at=part.next_attempt_at,
+        )
+        for task_id, part in held_up_by(g.company_id, waiting).items()
+    }
+
+
+def _all_fields(tasks: list[Task]) -> list[dict[str, Any]]:
+    held_up = _held_up(tasks)
+    return [_fields(task) | {"held_up": held_up.get(task.id)} for task in tasks]
+
+
+def _out(task: Task) -> TaskOut:
+    return TaskOut(**_all_fields([task])[0])
 
 
 def _fields(task: Task) -> dict[str, Any]:
@@ -107,7 +133,8 @@ def list_tasks(company_id):
         limit=query.limit,
     )
     return TaskListOut(
-        tasks=[TaskOut(**_fields(task)) for task in page.items], next_cursor=page.next_cursor
+        tasks=[TaskOut(**fields) for fields in _all_fields(page.items)],
+        next_cursor=page.next_cursor,
     )
 
 
@@ -132,7 +159,7 @@ def ask_for_work(company_id):
     task, is_new = asking.ask(
         g.company_id, body.member_id, body.type, actor=Actor.for_user(current_user)
     )
-    return TaskOut(**_fields(task)), 201 if is_new else 200
+    return _out(task), 201 if is_new else 200
 
 
 @bp.get(f"{BASE}/<uuid:task_id>")
@@ -145,10 +172,10 @@ def get_task(company_id, task_id):
     task = history.task
     approval = approvals.latest_for(task) if g.company_role == "owner" else None
     return TaskDetailOut(
-        **_fields(task),
+        **_all_fields([task])[0],
         result=None if _hidden(task) else task.result,
         approval=ApprovalOut.model_validate(approval) if approval else None,
-        parts=[TaskOut(**_fields(part)) for part in parts_of(g.company_id, task.id)],
+        parts=[TaskOut(**fields) for fields in _all_fields(parts_of(g.company_id, task.id))],
         runs=[_run(task, run, steps) for run, steps in history.runs],
     )
 
@@ -163,7 +190,7 @@ def get_task(company_id, task_id):
 def retry_task(company_id, task_id):
     """Run a task again that needed help."""
     task = tasks_service.try_again(g.company_id, task_id, actor=Actor.for_user(current_user))
-    return TaskOut(**_fields(task))
+    return _out(task)
 
 
 @bp.post(f"{BASE}/<uuid:task_id>/dismiss")
@@ -176,4 +203,4 @@ def retry_task(company_id, task_id):
 def dismiss_task(company_id, task_id):
     """Close work that needs help and that nobody wants any more, with all its parts."""
     task = dismiss(g.company_id, task_id, actor=Actor.for_user(current_user))
-    return TaskOut(**_fields(task))
+    return _out(task)

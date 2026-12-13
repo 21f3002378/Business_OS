@@ -1,6 +1,6 @@
 # Sprint 4: Coordination and control
 
-**Status:** done, waiting for Mohit's review ([report](../reports/sprint-04-report.md)). Mohit agreed to the plan on 2026-12-13 and added one rule: the owner talks to the CEO or
+**Status:** done and merged into `main` ([report](../reports/sprint-04-report.md)). Mohit agreed to the plan on 2026-12-13 and added one rule: the owner talks to the CEO or
 another top post, not to the employees below (Question 7). Decisions D35 to D43.
 **Length:** one week. The tasks below add up to about 41 hours; sprint 3 was planned at about 30. So this sprint is
 about 11 hours too full, and "What to cut first" says what goes.

@@ -32,7 +32,7 @@ const state = computed(() => taskState(props.task))
       >
         {{ task.title }}
       </button>
-      <p>{{ taskSentence(task, who, teller) }}</p>
+      <p>{{ taskSentence(task, who, teller, org.nameOf) }}</p>
       <small class="muted">{{ who }}, {{ formatMoment(task.updated_at) }}</small>
     </div>
     <Tag

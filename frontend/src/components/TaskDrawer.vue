@@ -134,7 +134,7 @@ const visible = computed({
         v-else
         aria-live="polite"
       >
-        {{ taskSentence(task, who, teller) }}
+        {{ taskSentence(task, who, teller, org.nameOf) }}
       </p>
 
       <Message
