@@ -1,7 +1,6 @@
 # Sprint 2: Data
 
-**Status:** done and reviewed by Mohit on 2026-12-13; the merge into `main` is next. S1-17: Gemini is chosen (D24), its API still has to be
-switched on.
+**Status:** done, reviewed by Mohit and merged into `main` on 2026-12-13. S1-17 is done too: Gemini is chosen (D24) and its key works.
 Sprint report: `plan/reports/sprint-02-report.md`. The plan was agreed on 2026-12-13 (D18 to D23).
 **Length:** one week, about 22 hours of build time (design-v3 §2: the contacts, ledger and inventory part of
 "Data model", plus 8 hours for the Scenario Kit).
@@ -138,7 +137,7 @@ Work top to bottom. Mark Status as To do, In progress, Done or Blocked, in the s
 | S2-19 | Infra | The CI image job also loads the candle scenario and runs `reconcile` inside the production image | CI fails if the scenario files are missing from the image or a check fails | Agent | Done |
 | S2-20 | Infra | Root `README.md`: the new commands, for Command Prompt and PowerShell; troubleshooting if anything new comes up | Every new step run on Mohit's machine | Agent | Done |
 | S2-21 | Review | Run the database, backend, frontend, worker and beat on Mohit's machine and check the checkpoint in a real browser; write `plan/reports/sprint-02-report.md` | Screens match the `reconcile` output; CI green on the last commit | Agent, then Mohit | Done (Mohit to review) |
-| S1-17 | Decision | Carried over: D3, the AI provider and its key in `.env`. **Not needed in this sprint; sprint 3 cannot finish without it** | Key in `.env` before sprint 3 starts | Mohit | In progress: Gemini chosen, key in `.env` (D24). Google refuses the key (403) until the Gemini API is enabled in the key's Google project |
+| S1-17 | Decision | Carried over: D3, the AI provider and its key in `.env`. **Not needed in this sprint; sprint 3 cannot finish without it** | Key in `.env` before sprint 3 starts | Mohit | Done (D24). Tested 2026-12-13: Flash and Flash-Lite answer, and Flash calls a tool; the Pro model is refused (429, quota) on this key |
 
 ## Data model
 
