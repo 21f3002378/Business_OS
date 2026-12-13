@@ -1,6 +1,6 @@
 # Sprint 4: Coordination and control
 
-**Status:** in progress. Mohit agreed to the plan on 2026-12-13 and added one rule: the owner talks to the CEO or
+**Status:** done, waiting for Mohit's review ([report](../reports/sprint-04-report.md)). Mohit agreed to the plan on 2026-12-13 and added one rule: the owner talks to the CEO or
 another top post, not to the employees below (Question 7). Decisions D35 to D43.
 **Length:** one week. The tasks below add up to about 41 hours; sprint 3 was planned at about 30. So this sprint is
 about 11 hours too full, and "What to cut first" says what goes.
@@ -192,9 +192,9 @@ estimates and include tests.
 | S4-17 | Frontend | **Approval card** in "Needs you" and in the task, with Approve, Change, Reject and "Why?" | Works on a laptop and a phone; a double click sends one decision; "already decided" and "the price changed" read well; the card says the owner still sends the order (tests) | 3 | Done |
 | S4-18 | Frontend | **Results and parts:** Neha's plan, Rohan's check, who is working on which part; Dismiss; "Prepare a restock" | Each state reads well: working, waiting for a colleague, waiting for you, approved, rejected, dismissed (tests) | 2.5 | Done |
 | S4-19 | Backend | **Check of the real model**, apart from the tests: `check-restock --runs 5` compares plan, amounts and sentences with a new calculation, and prints calls, time and cost | 5 of 5 right on the candle sample. It never approves anything. CI never runs it | 1 | Done |
-| S4-20 | Infra | CI's image job runs the hero flow through the real worker with the stand-in model, and approves twice; README updated | CI fails if a second approval makes a second order; no Gemini key exists in CI | 1 | To do |
-| S4-21 | Review | Run everything on Mohit's machine with the real model, in the browser: approve one, change one, reject one; kill the worker during a flow; empty our Redis queues | The card equals the calculation; the killed flow ends with one request; nothing is lost or done twice | 1.5 | To do |
-| S4-22 | Review | `plan/reports/sprint-04-report.md`: done, not done, measured cost and reliability, sprint 5 preview and prompt | CI green on the last commit | 0.5 | To do |
+| S4-20 | Infra | CI's image job runs the hero flow through the real worker with the stand-in model, and approves twice; README updated | CI fails if a second approval makes a second order; no Gemini key exists in CI | 1 | Done |
+| S4-21 | Review | Run everything on Mohit's machine with the real model, in the browser: approve one, change one, reject one; kill the worker during a flow; empty our Redis queues | The card equals the calculation; the killed flow ends with one request; nothing is lost or done twice | 1.5 | Done |
+| S4-22 | Review | `plan/reports/sprint-04-report.md`: done, not done, measured cost and reliability, sprint 5 preview and prompt | CI green on the last commit | 0.5 | Done |
 
 ## The correct answer today
 

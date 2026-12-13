@@ -12,8 +12,8 @@ changed (edit the plan in the same commit as the code).
 - **[Sprint 1: Foundation](sprints/sprint-01.md)** is done and merged into `main`. Its report, and the
   design-stage report for weeks 1 and 2, are in [reports/](reports/). **[Sprint 2: Data](sprints/sprint-02.md)** is done and
   merged into `main` ([report](reports/sprint-02-report.md)). **[Sprint 3: Engine](sprints/sprint-03.md)** is done and
-  merged into `main` ([report](reports/sprint-03-report.md)). **[Sprint 4: Coordination and control](sprints/sprint-04.md)** is in progress. The model provider is
-  Google Gemini, the small model first while we test (D24, D34).
+  merged into `main` ([report](reports/sprint-03-report.md)). **[Sprint 4: Coordination and control](sprints/sprint-04.md)** is done and
+  waits for Mohit's review ([report](reports/sprint-04-report.md)). The model provider is Google Gemini, the small model first while we test (D24, D34).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
   [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),
   and read the sprint's brief in [research/sprint-briefs/](research/sprint-briefs/) on each planning day.
