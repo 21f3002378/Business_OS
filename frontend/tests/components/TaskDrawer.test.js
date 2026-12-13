@@ -1,0 +1,188 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import PrimeVue from 'primevue/config'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { ApiError } from '@/api/client.js'
+import { getOrgGraph } from '@/api/companies.js'
+import { getTask, retryTask } from '@/api/tasks.js'
+import TaskDrawer from '@/components/TaskDrawer.vue'
+import { useSessionStore } from '@/stores/session.js'
+
+import { makeTask, ME, ORG_GRAPH, REPORT, RUN } from '../helpers.js'
+
+vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn() }))
+vi.mock('@/api/tasks.js', () => ({ getTask: vi.fn(), retryTask: vi.fn(), listTasks: vi.fn() }))
+
+let wrapper
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  localStorage.clear()
+  setActivePinia(createPinia())
+  const session = useSessionStore()
+  session.user = ME.user
+  session.memberships = ME.memberships
+  getOrgGraph.mockResolvedValue(ORG_GRAPH)
+})
+
+afterEach(() => {
+  wrapper?.unmount()
+  vi.useRealTimers()
+})
+
+const detail = (changes = {}) => ({ ...makeTask(), result: REPORT, runs: [RUN], ...changes })
+const stuck = (changes = {}) =>
+  detail({
+    status: 'needs_help',
+    status_reason: 'It did not finish.',
+    result: null,
+    headline: null,
+    ...changes,
+  })
+
+async function open(task) {
+  if (task) getTask.mockResolvedValue(task)
+  wrapper = mount(TaskDrawer, {
+    props: { companyId: 'c-sample', taskId: 't1' },
+    attachTo: document.body,
+    global: { plugins: [PrimeVue] },
+  })
+  await flushPromises()
+}
+
+const text = () => document.querySelector('.p-drawer').textContent.replace(/\s+/g, ' ')
+const button = (label) =>
+  [...document.querySelectorAll('.p-drawer button')].find((b) => b.textContent.trim() === label)
+
+async function click(label) {
+  button(label).click()
+  await flushPromises()
+}
+
+describe('a finished report', () => {
+  it('shows the sentences and the calculated tables', async () => {
+    await open(detail({ because: 'Every Monday at 8:00' }))
+
+    expect(getTask).toHaveBeenCalledWith('c-sample', 't1')
+    expect(text()).toContain('Started by: Every Monday at 8:00.')
+    expect(text()).toContain('Soy wax lasts 6 days.')
+    expect(text()).toContain('It stops the rose candle first.')
+    expect(text()).toContain('18.25 kg left. Reorder at 14 days. 50 kg on order, expected 16 Dec 2026.')
+    expect(text()).toContain('1,101 pcs')
+    expect(text()).toContain('Soy wax and Lid')
+    expect(text()).toContain('Glass jar (not used lately)')
+    expect(text()).not.toContain('plain summary')
+    expect(button('Try again')).toBeUndefined()
+  })
+
+  it('says when the words are not the AI’s', async () => {
+    await open(detail({ result: { ...REPORT, words_by: 'code' } }))
+    expect(text()).toContain('you see a plain summary instead')
+  })
+
+  it('does not blame the AI when there was nothing to check', async () => {
+    const nothing = { ...REPORT, to_reorder: [], enough: [], can_make: [], words_by: 'code' }
+    await open(detail({ result: nothing }))
+    expect(text()).not.toContain('plain summary')
+  })
+
+  it('shows the steps only when asked', async () => {
+    await open(detail())
+    expect(text()).not.toContain('Asked the AI model')
+
+    await click('Show details')
+
+    expect(text()).toContain('Asked the AI model some-model, 4.2 s')
+    expect(text()).toContain('This model did not answer. Transient: 503')
+    expect(text()).toContain('the number 9 is wrong.')
+    expect(text()).toContain('5,706 tokens, worth about $0.0096.')
+  })
+
+  it('shows staff no cost', async () => {
+    await open(detail({ runs: [{ ...RUN, cost_micros: null }] }))
+    await click('Show details')
+    expect(text()).toContain('5,706 tokens.')
+    expect(text()).not.toContain('$')
+  })
+
+  it('shows the headline of a result it has no page for', async () => {
+    await open(detail({ type: 'new.kind', result: { headline: 'All good.' }, headline: 'All good.' }))
+    expect(text()).toContain('All good.')
+  })
+})
+
+describe('a task that is not finished', () => {
+  it('follows a running task until it is done', async () => {
+    vi.useFakeTimers()
+    await open(detail({ status: 'running', result: null, headline: null }))
+    expect(text()).toContain('Isha is working on it now.')
+
+    getTask.mockResolvedValue(detail())
+    await vi.advanceTimersByTimeAsync(3000)
+    await flushPromises()
+    expect(text()).toContain('Soy wax lasts 6 days.')
+
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(getTask).toHaveBeenCalledTimes(2)
+  })
+
+  it('stops following a running task when the drawer is closed', async () => {
+    vi.useFakeTimers()
+    await open(detail({ status: 'running', result: null }))
+
+    await wrapper.setProps({ taskId: null })
+    await vi.advanceTimersByTimeAsync(60_000)
+
+    expect(getTask).toHaveBeenCalledTimes(1)
+  })
+
+  it('says why it needs help and tries again', async () => {
+    await open(stuck())
+    expect(text()).toContain('Isha could not finish this. It did not finish.')
+    getTask.mockResolvedValue(stuck({ status: 'ready', status_reason: null }))
+
+    await click('Try again')
+
+    expect(retryTask).toHaveBeenCalledWith('c-sample', 't1')
+    expect(text()).toContain('Isha is about to start.')
+    expect(button('Try again')).toBeUndefined()
+  })
+
+  it('shows why it could not be tried again', async () => {
+    await open(stuck())
+    retryTask.mockRejectedValue(new ApiError(409, 'cannot_run', 'This is not part of the job.'))
+
+    await click('Try again')
+
+    expect(text()).toContain('This is not part of the job.')
+  })
+
+  it('offers staff no button, because the API would refuse', async () => {
+    useSessionStore().selectCompany('c-real')
+    await open(stuck())
+    expect(button('Try again')).toBeUndefined()
+  })
+})
+
+it('explains an error and loads again', async () => {
+  getTask.mockRejectedValueOnce(new ApiError(404, 'task_not_found', 'We could not find that task.'))
+  getTask.mockResolvedValueOnce(detail())
+  await open()
+  expect(text()).toContain('We could not find that task.')
+
+  await click('Try again')
+
+  expect(text()).toContain('Soy wax lasts 6 days.')
+})
+
+it('never shows one task under the address of another', async () => {
+  await open(detail())
+  getTask.mockReturnValue(new Promise(() => {}))
+
+  await wrapper.setProps({ taskId: 't2' })
+  await flushPromises()
+
+  expect(text()).toContain('Loading the task...')
+  expect(text()).not.toContain('Soy wax')
+})

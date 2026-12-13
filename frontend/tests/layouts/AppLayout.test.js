@@ -4,10 +4,15 @@ import PrimeVue from 'primevue/config'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import { getOrgGraph } from '@/api/companies.js'
+import { getTask } from '@/api/tasks.js'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { useSessionStore } from '@/stores/session.js'
 
 import { ME } from '../helpers.js'
+
+vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn() }))
+vi.mock('@/api/tasks.js', () => ({ getTask: vi.fn(), listTasks: vi.fn(), retryTask: vi.fn() }))
 
 const page = { template: '<p>page</p>' }
 const names = ['overview', 'company', 'employees', 'new-company', 'login']
@@ -55,6 +60,19 @@ describe('navigation', () => {
     await flushPromises()
 
     expect(router.currentRoute.value.name).toBe('overview')
+  })
+
+  it('closes a task of the company that is no longer on screen', async () => {
+    getTask.mockReturnValue(new Promise(() => {}))
+    getOrgGraph.mockReturnValue(new Promise(() => {}))
+    const { router } = await mountLayout('/employees?task=t1')
+    expect(getTask).toHaveBeenCalledWith('c-sample', 't1')
+
+    session.selectCompany('c-real')
+    await flushPromises()
+
+    expect(router.currentRoute.value.query).toEqual({})
+    expect(getTask).toHaveBeenCalledTimes(1)
   })
 
   it('stays on a page that every company has', async () => {

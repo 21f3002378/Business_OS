@@ -77,3 +77,77 @@ export function member(id, name, title, kind, departmentId, reportsToId) {
     status: 'active',
   }
 }
+
+/** A task of Isha's in the sample company. */
+export function makeTask(changes = {}) {
+  return {
+    id: 't1',
+    type: 'inv.stock_report',
+    title: 'Stock report',
+    status: 'done',
+    status_reason: null,
+    headline: 'Soy wax lasts 6 days.',
+    because: null,
+    member_id: 'isha',
+    created_at: '2026-12-13T04:00:00Z',
+    updated_at: '2026-12-13T04:00:30Z',
+    next_attempt_at: null,
+    ...changes,
+  }
+}
+
+export const REPORT = {
+  day: '2026-12-13',
+  headline: 'Soy wax lasts 6 days.',
+  to_reorder: [
+    {
+      item_id: 'wax',
+      name: 'Soy wax',
+      unit: 'kg',
+      on_hand: '18.25',
+      days_left: 6,
+      reorder_days: 14,
+      on_order: '50',
+      expected_on: '2026-12-16',
+      why: 'It stops the rose candle first.',
+    },
+  ],
+  enough: [
+    {
+      item_id: 'jar',
+      name: 'Glass jar',
+      unit: 'pcs',
+      on_hand: '400',
+      days_left: null,
+      reorder_days: 14,
+      on_order: null,
+      expected_on: null,
+    },
+  ],
+  can_make: [
+    { item_id: 'rose', name: 'Rose candle', unit: 'pcs', quantity: 1101, limited_by: ['Soy wax', 'Lid'] },
+  ],
+  production: 'Rose candle stops first.',
+  words_by: 'model',
+}
+
+export const RUN = {
+  attempt: 1,
+  status: 'done',
+  started_at: '2026-12-13T04:00:00Z',
+  finished_at: '2026-12-13T04:00:30Z',
+  error: null,
+  tokens_in: 5000,
+  tokens_out: 706,
+  cost_micros: 9600,
+  steps: [
+    step(1, 'code', 'Calculated the stock'),
+    step(2, 'model', 'Asked the AI model', { model: 'some-model', latency_ms: 4200 }),
+    step(3, 'model', 'Asked the AI model', { model: 'busy-model', error: 'Transient: 503' }),
+    step(4, 'code', 'Compared the answer with the records', { problems: ['the number 9 is wrong.'] }),
+  ],
+}
+
+function step(seq, kind, label, changes = {}) {
+  return { seq, kind, label, error: null, problems: [], model: null, latency_ms: 10, ...changes }
+}

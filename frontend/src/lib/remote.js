@@ -10,7 +10,8 @@ import { ref, shallowRef } from 'vue'
 
 /**
  * @template T
- * @param {(companyId: string) => Promise<T>} fetchOne
+ * @param {(companyId: string, id?: string) => Promise<T>} fetchOne `id` when the company
+ *   has more than one of these
  */
 export function remoteRecord(fetchOne) {
   /** @type {import('vue').ShallowRef<T | null>} */
@@ -21,15 +22,19 @@ export function remoteRecord(fetchOne) {
   let shownFor = null
   let latest = 0
 
-  /** @param {string} companyId */
-  async function load(companyId) {
+  /**
+   * @param {string} companyId
+   * @param {string} [id]
+   */
+  async function load(companyId, id) {
     const request = ++latest
-    if (companyId !== shownFor) data.value = null
-    shownFor = companyId
+    const wanted = id ? `${companyId}/${id}` : companyId
+    if (wanted !== shownFor) data.value = null
+    shownFor = wanted
     loading.value = true
     error.value = null
     try {
-      const result = await fetchOne(companyId)
+      const result = await (id ? fetchOne(companyId, id) : fetchOne(companyId))
       if (request === latest) data.value = result
     } catch (e) {
       if (request === latest) error.value = /** @type {any} */ (e)

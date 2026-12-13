@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest'
+
+import { formatMicros, formatMoment } from '@/lib/format.js'
+import { pollDelay, taskSentence, taskState } from '@/lib/tasks.js'
+
+import { makeTask } from '../helpers.js'
+
+const STATUSES = [
+  'pending',
+  'ready',
+  'running',
+  'done',
+  'waiting_children',
+  'waiting_approval',
+  'retry_scheduled',
+  'needs_help',
+  'failed',
+  'cancelled',
+]
+
+describe('taskSentence', () => {
+  it.each(STATUSES)('says %s in plain words', (status) => {
+    const sentence = taskSentence(makeTask({ status, headline: null }), 'Isha')
+
+    expect(sentence).toMatch(/^(Isha|This) .*\.$/)
+    expect(sentence).not.toContain('_')
+    expect(taskState({ status }).label).not.toContain('_')
+  })
+
+  it('tells the result when there is one, and the reason when there is none', () => {
+    expect(taskSentence(makeTask(), 'Isha')).toBe('Soy wax lasts 6 days.')
+    const stuck = makeTask({ status: 'needs_help', status_reason: 'The AI service is busy.' })
+    expect(taskSentence(stuck, 'Isha')).toBe('Isha could not finish this. The AI service is busy.')
+  })
+
+  it('tells when a waiting task goes on', () => {
+    const task = makeTask({ status: 'retry_scheduled', next_attempt_at: '2031-01-05T06:30:00Z' })
+
+    expect(taskSentence(task, 'Isha')).toMatch(/^Isha continues on 5 Jan at \d/)
+  })
+})
+
+describe('pollDelay', () => {
+  it('asks often while somebody works, rarely while they wait, and else never', () => {
+    const tasks = (...statuses) => statuses.map((status) => ({ status }))
+
+    expect(pollDelay(tasks('done', 'running'))).toBe(3000)
+    expect(pollDelay(tasks('retry_scheduled', 'ready'))).toBe(3000)
+    expect(pollDelay(tasks('retry_scheduled', 'done'))).toBe(30000)
+    expect(pollDelay(tasks('done', 'needs_help', 'waiting_approval', 'failed'))).toBeNull()
+    expect(pollDelay([])).toBeNull()
+  })
+})
+
+describe('moments and small costs', () => {
+  it('leaves out the day when it is today', () => {
+    const now = new Date(2026, 11, 13, 18, 0)
+
+    expect(formatMoment(new Date(2026, 11, 13, 9, 5).toISOString(), now)).toBe('at 9:05 am')
+    expect(formatMoment(new Date(2026, 11, 14, 8, 0).toISOString(), now)).toBe(
+      'on 14 Dec at 8:00 am',
+    )
+  })
+
+  it('shows parts of a cent', () => {
+    expect(formatMicros(9600)).toBe('$0.0096')
+  })
+})

@@ -13,7 +13,7 @@ const props = defineProps({
 
 const overview = useOverviewStore()
 
-watch(() => props.companyId, overview.load, { immediate: true })
+watch(() => props.companyId, (companyId) => overview.load(companyId), { immediate: true })
 
 /** @param {import('@/api/overview.js').KeyNumber} number */
 function text({ value, unit }) {
