@@ -11,6 +11,7 @@ import LoadError from '@/components/LoadError.vue'
 import { resultViews } from '@/components/results/index.js'
 import TaskLine from '@/components/TaskLine.vue'
 import TaskRuns from '@/components/TaskRuns.vue'
+import WorkMark from '@/components/WorkMark.vue'
 import { usePolling } from '@/composables/usePolling.js'
 import { formatMoment } from '@/lib/format.js'
 import { pollDelay, taskSentence, taskState } from '@/lib/tasks.js'
@@ -166,6 +167,15 @@ const visible = computed({
         />
         <small class="muted">Dismiss closes this and everything it is a part of.</small>
       </div>
+
+      <WorkMark
+        v-if="task.status === 'done' && task.member_id && session.isOwner"
+        :key="task.id"
+        class="details"
+        :company-id="companyId"
+        :task="task"
+        @marked="load"
+      />
 
       <section
         v-if="task.parts?.length"

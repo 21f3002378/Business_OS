@@ -12,7 +12,7 @@ import { listTasks } from '@/api/tasks.js'
 import { useSessionStore } from '@/stores/session.js'
 import OverviewView from '@/views/OverviewView.vue'
 
-import { makeApproval, makeTask, ME, ORG_GRAPH } from '../helpers.js'
+import { makeApproval, makeHire, makeTask, ME, ORG_GRAPH } from '../helpers.js'
 
 vi.mock('@/api/approvals.js', () => ({ decide: vi.fn(), listWaitingApprovals: vi.fn() }))
 vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn(), createCompany: vi.fn() }))
@@ -92,6 +92,28 @@ describe('Overview', () => {
     expect(panel('Needs you').text()).toContain('Nothing needs you right now.')
     expect(panel('Team today').text()).toContain('Ordered 2 items.')
     expect(getOverview.mock.calls.length).toBeGreaterThan(numbersAsked)
+  })
+
+  it('hires somebody, or nobody, from here', async () => {
+    server.needs_you = [makeTask({ id: 'r1', status: 'waiting_approval', member_id: 'ceo' })]
+    server.approvals = [makeHire()]
+    const router = await mountView()
+    const teamAsked = getOrgGraph.mock.calls.length
+
+    server.needs_you = []
+    server.approvals = []
+    const headline = 'Priya joined the team as Payments Clerk, on probation.'
+    decide.mockResolvedValue(makeHire({ status: 'approved', outcome: { headline } }))
+    const press = (label) =>
+      wrapper.findAll('button').find((b) => b.text() === label).trigger('click')
+    await press('Hire Priya')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain(headline)
+    expect(getOrgGraph.mock.calls.length).toBe(teamAsked + 1)
+    await press('See it again')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ task: 'r1' })
   })
 
   it('shows a new request by itself when the team has finished', async () => {

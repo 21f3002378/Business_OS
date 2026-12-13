@@ -5,6 +5,7 @@ import Message from 'primevue/message'
 import { computed, ref, watch } from 'vue'
 
 import { askForWork } from '@/api/tasks.js'
+import EmployeeSupervision from '@/components/EmployeeSupervision.vue'
 import LoadError from '@/components/LoadError.vue'
 import MemberKindTag from '@/components/MemberKindTag.vue'
 import TaskLine from '@/components/TaskLine.vue'
@@ -52,8 +53,10 @@ const asking = ref(null)
 
 watch(
   () => member.value?.id,
-  (id) => {
+  (id, before) => {
     askError.value = ''
+    // Somebody who was let go is not in the team any more
+    if (!id && before && props.memberId) emit('close')
     if (!id) return
     loadProfile()
     loadTasks()
@@ -92,6 +95,11 @@ async function ask(type) {
   }
   await loadTasks()
   asking.value = null
+}
+
+function afterStep() {
+  loadProfile()
+  loadTasks()
 }
 
 const visible = computed({
@@ -191,6 +199,17 @@ const visible = computed({
           {{ askError }}
         </Message>
       </template>
+      <EmployeeSupervision
+        v-if="job?.can_work && job.supervision"
+        :key="member.id"
+        class="profile-section"
+        :company-id="session.currentCompanyId"
+        :member-id="member.id"
+        :name="member.display_name"
+        :status="job.status"
+        :supervision="job.supervision"
+        @changed="afterStep"
+      />
       <template v-if="job?.can_work">
         <section class="profile-section">
           <h3>Recent work</h3>

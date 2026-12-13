@@ -6,7 +6,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { ApiError } from '@/api/client.js'
 import { getOrgGraph } from '@/api/companies.js'
-import { getProfile } from '@/api/members.js'
+import { getProfile, takeStep } from '@/api/members.js'
 import { askForWork, listTasks } from '@/api/tasks.js'
 import EmployeeProfileDrawer from '@/components/EmployeeProfileDrawer.vue'
 import { useOrgStore } from '@/stores/org.js'
@@ -15,7 +15,7 @@ import { useSessionStore } from '@/stores/session.js'
 import { makeTask, ME, ORG_GRAPH } from '../helpers.js'
 
 vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn() }))
-vi.mock('@/api/members.js', () => ({ getProfile: vi.fn() }))
+vi.mock('@/api/members.js', () => ({ getProfile: vi.fn(), takeStep: vi.fn() }))
 vi.mock('@/api/tasks.js', () => ({ askForWork: vi.fn(), listTasks: vi.fn() }))
 
 const JOB = {
@@ -230,5 +230,130 @@ describe('someone without a job in the app', () => {
     await open('ravi')
 
     expect(text()).toContain('Ravi is a person')
+  })
+})
+
+describe('probation, pause and letting go', () => {
+  const NOTHING = {
+    done: 0,
+    approved: 0,
+    changed: 0,
+    rejected: 0,
+    waiting: 0,
+    corrected: 0,
+    marked_right: 0,
+    marked_wrong: 0,
+  }
+  function employee(status, steps, evidence = {}, dates = {}) {
+    return {
+      ...JOB,
+      status,
+      supervision: {
+        evidence: { ...NOTHING, ...evidence },
+        steps,
+        started_on: '2026-12-13',
+        ended_on: null,
+        ...dates,
+      },
+    }
+  }
+  const trial = (evidence) => employee('probation', ['end_probation', 'pause', 'let_go'], evidence)
+
+  it('shows what the records say about the work', async () => {
+    getProfile.mockResolvedValue(
+      trial({
+        done: 6,
+        approved: 3,
+        changed: 1,
+        waiting: 1,
+        corrected: 1,
+        marked_right: 4,
+        marked_wrong: 1,
+      }),
+    )
+    await open()
+
+    for (const part of [
+      'On probation since 13 Dec 2026: Isha asks you before every change.',
+      '6 tasks finished.',
+      'Requests to you: 3 approved, 1 changed, 1 waiting for you.',
+      'In 1 task the app found a mistake before you saw it',
+      'You marked 4 as right and 1 as wrong.',
+    ]) {
+      expect(text()).toContain(part)
+    }
+  })
+
+  it('ends the probation and shows the new state', async () => {
+    getProfile.mockResolvedValue(trial())
+    await open()
+    expect(text()).toContain('0 tasks finished.')
+    expect(text()).toContain('You have not marked any work yet.')
+    const over = employee('active', ['pause', 'let_go'], {}, { ended_on: '2026-12-20' })
+    takeStep.mockResolvedValue(over)
+    getProfile.mockResolvedValue(over)
+
+    button('End probation').click()
+    button('End probation').click()
+    await flushPromises()
+
+    expect(takeStep).toHaveBeenCalledTimes(1)
+    expect(takeStep).toHaveBeenCalledWith('c-sample', 'isha', 'end_probation')
+    expect(text()).toContain('You ended the probation on 20 Dec 2026.')
+    expect(button('End probation')).toBeUndefined()
+  })
+
+  it('pauses and goes on', async () => {
+    getProfile.mockResolvedValue(employee('paused', ['go_on', 'let_go']))
+    await open()
+
+    expect(text()).toContain('Isha is paused and does no work until you say so.')
+    button('Go on working').click()
+    await flushPromises()
+    expect(takeStep).toHaveBeenCalledWith('c-sample', 'isha', 'go_on')
+  })
+
+  it('asks once more before letting somebody go, then closes the profile', async () => {
+    getProfile.mockResolvedValue(trial())
+    await open()
+
+    button('Let go').click()
+    await flushPromises()
+    expect(takeStep).not.toHaveBeenCalled()
+    expect(text()).toContain('You cannot take this back')
+    button('Back').click()
+    await flushPromises()
+    button('Let go').click()
+    await flushPromises()
+    getOrgGraph.mockResolvedValue({
+      ...ORG_GRAPH,
+      members: ORG_GRAPH.members.filter(({ id }) => id !== 'isha'),
+      former: [{ id: 'isha', display_name: 'Isha', title: 'Inventory Manager' }],
+    })
+    button('Yes, let Isha go').click()
+    await flushPromises()
+
+    expect(takeStep).toHaveBeenCalledWith('c-sample', 'isha', 'let_go')
+    expect(wrapper.emitted('close')).toBeTruthy()
+    expect(useOrgStore().nameOf('isha')).toBe('Isha')
+  })
+
+  it('explains why a step is not possible', async () => {
+    getProfile.mockResolvedValue(trial())
+    takeStep.mockRejectedValue(new ApiError(409, 'not_possible', 'Isha is not on probation.'))
+    await open()
+
+    button('End probation').click()
+    await flushPromises()
+
+    expect(text()).toContain('Isha is not on probation.')
+  })
+
+  it('shows staff none of this', async () => {
+    getProfile.mockResolvedValue({ ...trial(), supervision: null })
+    await open()
+
+    expect(text()).not.toContain('How Isha is doing')
+    expect(button('Pause')).toBeUndefined()
   })
 })

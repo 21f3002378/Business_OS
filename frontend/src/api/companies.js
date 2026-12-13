@@ -52,6 +52,8 @@ import { api } from './client.js'
  * @property {string} company_id
  * @property {OrgDepartment[]} departments
  * @property {OrgMember[]} members
+ * @property {{ id: string, display_name: string, title: string }[]} former who was let go; their
+ *   names still stand on the work they did
  * @property {OrgEdge[]} edges
  */
 

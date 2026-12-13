@@ -6,7 +6,9 @@ import Message from 'primevue/message'
 import { computed, watch } from 'vue'
 
 import EmployeeProfileDrawer from '@/components/EmployeeProfileDrawer.vue'
+import HireBox from '@/components/HireBox.vue'
 import MemberKindTag from '@/components/MemberKindTag.vue'
+import { useOpenTask } from '@/composables/useOpenTask.js'
 import { useSelectedMember } from '@/composables/useSelectedMember.js'
 import { memberStatusLabel } from '@/lib/labels.js'
 import { useOrgStore } from '@/stores/org.js'
@@ -15,6 +17,7 @@ import { useSessionStore } from '@/stores/session.js'
 const session = useSessionStore()
 const org = useOrgStore()
 const { selectedMemberId, openMember, closeMember } = useSelectedMember()
+const { openTask } = useOpenTask()
 
 watch(
   () => session.currentCompanyId,
@@ -113,6 +116,12 @@ function retry() {
         header="Status"
       />
     </DataTable>
+
+    <HireBox
+      v-if="session.isOwner && session.currentCompanyId"
+      :company-id="session.currentCompanyId"
+      @asked="openTask($event.id)"
+    />
 
     <EmployeeProfileDrawer
       :member-id="selectedMemberId"

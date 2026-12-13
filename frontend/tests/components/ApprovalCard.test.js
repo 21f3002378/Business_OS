@@ -10,7 +10,7 @@ import ApprovalCard from '@/components/ApprovalCard.vue'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
 
-import { makeApproval, ME, ORG_GRAPH } from '../helpers.js'
+import { makeApproval, makeHire, makeReminders, ME, ORG_GRAPH } from '../helpers.js'
 
 vi.mock('@/api/approvals.js', () => ({ decide: vi.fn() }))
 vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn() }))
@@ -222,7 +222,7 @@ describe('after the decision', () => {
     ['approved', { outcome: { headline: 'Ordered 2 items.' } }, 'You approved this. Ordered 2 items.'],
     ['rejected', { reason: 'Too much' }, 'You said no. Nothing was ordered. Too much'],
     ['rejected', {}, 'You said no. Nothing was ordered.'],
-    ['outdated', { reason: 'The price of wax changed.' }, 'nothing was ordered. The price of wax'],
+    ['outdated', { reason: 'The price of wax changed.' }, 'Something changed in the meantime. Nothing was ordered. The price of wax'],
     ['expired', {}, 'Nobody answered in time.'],
     ['by_rule', {}, 'This was done because your rule allows it.'],
   ])('says what became of a request that is %s', (status, changes, sentence) => {
@@ -230,5 +230,135 @@ describe('after the decision', () => {
 
     expect(text()).toContain(sentence)
     expect(button('Approve')).toBeUndefined()
+  })
+})
+
+describe('somebody to hire', () => {
+  it('shows the whole job before the owner decides', () => {
+    show(makeHire())
+
+    for (const part of [
+      'Hire Priya as Payments Clerk.',
+      'Make sure customers pay what they owe.',
+      'Payment reminders',
+      'Every Monday at 9:00',
+      'Rohan (Finance Manager)',
+      'See which customers owe money',
+      'Only with your yes',
+      'Sending messages. You send them yourself.',
+      'Remind 1 customer to pay ₹500.',
+      'Nothing was saved or sent.',
+      'Priya starts on probation',
+    ]) {
+      expect(text()).toContain(part)
+    }
+    expect(text()).not.toContain('orders')
+    expect(button('Approve')).toBeUndefined()
+  })
+
+  it('names the part of the wish that nobody can do, and practice that failed', () => {
+    const [trial] = makeHire().card.practice
+    show(
+      makeHire(
+        {},
+        {
+          cannot: ['call the customers'],
+          notes: ['Isha does this already.'],
+          practice: [{ ...trial, ok: false, says: 'The AI service is busy.', result: null }],
+        },
+      ),
+    )
+
+    expect(text()).toContain('Nobody can do this part of your wish yet:call the customers')
+    expect(text()).toContain('Isha does this already.')
+    expect(text()).toContain('This did not work. The AI service is busy.')
+    expect(button('See the result')).toBeUndefined()
+    expect(button('Hire Priya')).toBeTruthy()
+  })
+
+  it('opens the result of the practice, without a button to copy', async () => {
+    show(makeHire())
+    expect(text()).not.toContain('Hello Meera')
+
+    await click('See the result')
+
+    expect(text()).toContain('Hello Meera, ₹500 is late.')
+    expect(button('Copy')).toBeUndefined()
+  })
+
+  it('hires once for a double click, and reads the team again', async () => {
+    let answer
+    decide.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    show(makeHire())
+    const hire = button('Hire Priya').element
+    const asked = getOrgGraph.mock.calls.length
+
+    hire.click()
+    hire.click()
+    answer(makeHire({ status: 'approved' }))
+    await flushPromises()
+
+    expect(decide).toHaveBeenCalledTimes(1)
+    expect(getOrgGraph.mock.calls.length).toBe(asked + 1)
+  })
+
+  it('says no, or asks for a change, in words about hiring', async () => {
+    show(makeHire())
+    await click('Change')
+    expect(text()).toContain('For example: “only on Mondays”.')
+    await click('Back')
+    await click('No')
+    expect(button('Hire nobody')).toBeTruthy()
+
+    wrapper.unmount()
+    show(makeHire({ status: 'rejected' }))
+    expect(text()).toContain('You said no. Nobody was hired.')
+  })
+})
+
+describe('reminders to send', () => {
+  const copied = vi.fn()
+  beforeEach(() => {
+    copied.mockReset()
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText: copied } })
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('copies exactly the text on screen and says that the owner sends it', async () => {
+    copied.mockResolvedValue()
+    show(makeReminders())
+    expect(text()).toContain('Not paid since 23 Nov 2026: 5 days later than agreed.')
+    expect(text()).toContain('you copy the texts and send them yourself')
+
+    await click('Copy')
+
+    expect(copied).toHaveBeenCalledWith(wrapper.find('blockquote').element.textContent)
+    expect(copied).toHaveBeenCalledWith('Hello Meera, ₹500 is late.')
+    expect(text()).toContain('Now send it to Meera.')
+  })
+
+  it('tells what to do when the browser does not allow copying', async () => {
+    copied.mockRejectedValue(new Error('no'))
+    show(makeReminders())
+
+    await click('Copy')
+
+    expect(text()).toContain('Please select the text and copy it yourself.')
+    expect(button('Copied')).toBeUndefined()
+  })
+
+  it('keeps the texts after a yes, but not after a no', () => {
+    show(makeReminders({ status: 'approved', outcome: { headline: '1 reminder is ready.' } }))
+    expect(button('Copy')).toBeTruthy()
+    wrapper.unmount()
+
+    show(makeReminders({ status: 'rejected' }))
+    expect(text()).toContain('You said no. No reminder was noted.')
+    expect(button('Copy')).toBeUndefined()
+  })
+
+  it('says how many come next time', () => {
+    show(makeReminders({}, { later: 2 }))
+    expect(text()).toContain('2 more customers are late. They come next time.')
   })
 })

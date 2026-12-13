@@ -218,3 +218,94 @@ export function makeApproval(changes = {}, card = {}) {
 function purchaseLine(id, name, unit, quantity, price, total) {
   return { item_id: id, name, unit, quantity, price_minor: price, total_minor: total }
 }
+
+const REMINDER = {
+  contact_id: 'meera',
+  name: 'Meera',
+  late_minor: 50000,
+  since: '2026-11-23',
+  agreed_days: 15,
+  days_late: 5,
+  text: 'Hello Meera, ₹500 is late.',
+}
+
+/** A request to note reminders that the owner sends. */
+export function makeReminders(changes = {}, card = {}) {
+  return {
+    ...makeApproval({ summary: 'Remind 1 customer to pay ₹500.', amount_minor: null, ...changes }),
+    card: {
+      currency: 'INR',
+      headline: 'Remind 1 customer to pay ₹500.',
+      reminders: [REMINDER],
+      total_minor: 50000,
+      later: 0,
+      because: null,
+      question: null,
+      over_limit: [],
+      ...card,
+    },
+  }
+}
+
+/** The CEO's request to hire somebody, as the API sends it. */
+export function makeHire(changes = {}, card = {}) {
+  return {
+    ...makeApproval({ summary: 'Hire Priya as Payments Clerk.', amount_minor: null, ...changes }),
+    card: {
+      currency: 'INR',
+      headline: 'Hire Priya as Payments Clerk.',
+      name: 'Priya',
+      title: 'Payments Clerk',
+      purpose: 'Make sure customers pay what they owe.',
+      responsibilities: ['Find the customers who are late with paying.'],
+      out_of_scope: ['Sending messages. You send them yourself.'],
+      may_see: ['See which customers owe money'],
+      must_ask: ['Note that a customer was reminded'],
+      work: [{ title: 'Payment reminders', when: 'Every Monday at 9:00' }],
+      department: 'Finance',
+      reports_to: 'Rohan (Finance Manager)',
+      wish: 'someone who reminds customers',
+      cannot: [],
+      notes: [],
+      practice: [
+        {
+          type: 'fin.payment_reminders',
+          title: 'Payment reminders',
+          ok: true,
+          says: 'Remind 1 customer to pay ₹500.',
+          result: {
+            headline: 'Remind 1 customer to pay ₹500.',
+            reminders: [REMINDER],
+            currency: 'INR',
+            day: '2026-12-13',
+            words_by: 'model',
+          },
+        },
+      ],
+      because: null,
+      question: null,
+      over_limit: [],
+      ...card,
+    },
+  }
+}
+
+export const MONEY_REPORT = {
+  day: '2026-12-13',
+  since: '2026-12-07',
+  days: 7,
+  currency: 'INR',
+  headline: 'You earned more than you spent.',
+  advice: 'Ask Meera to pay.',
+  came_in: [{ key: 'sales', label: 'Sales', amount_minor: 120000 }],
+  in_minor: 120000,
+  went_out: [],
+  out_minor: 0,
+  cash_minor: 300000,
+  held_minor: 40000,
+  promised_minor: 0,
+  free_minor: 260000,
+  owed_to_you_minor: 50000,
+  owing: [{ contact_id: 'meera', name: 'Meera', owed_minor: 50000 }],
+  words_by: 'model',
+}
