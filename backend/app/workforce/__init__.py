@@ -1,11 +1,18 @@
 """Work that employees of any business can do. Packs add the work of one industry."""
 
 from app.core.task_kinds import register_task_kinds
-from app.core.tools import register_tools
+from app.core.tools import register_actions, register_tools
 
 
 def load_workforce() -> None:
-    from app.workforce import finance
+    from app.workforce import finance, money_report, reminders
 
-    register_task_kinds(finance.FUNDS_CHECK_KIND)
-    register_tools(finance.CASH_CHECK_TOOL)
+    register_task_kinds(
+        finance.FUNDS_CHECK_KIND,
+        money_report.MONEY_REPORT_KIND,
+        reminders.PAYMENT_REMINDERS_KIND,
+    )
+    register_tools(
+        finance.CASH_CHECK_TOOL, money_report.MONEY_SUMMARY_TOOL, reminders.LATE_PAYMENTS_TOOL
+    )
+    register_actions(reminders.NOTE_REMINDERS_ACTION)

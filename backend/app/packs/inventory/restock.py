@@ -380,6 +380,7 @@ def _count(number: int, what: str) -> str:
 
 ORDER_SUPPLIES_ACTION = Action(
     name=ORDER_SUPPLIES,
+    label="Order supplies",
     allows="Order supplies, after you say yes",
     arguments=OrderSuppliesIn,
     impact=what_it_costs,

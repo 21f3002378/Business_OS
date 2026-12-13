@@ -60,6 +60,16 @@ class ContactBalance:
     owed_to_you_minor: int
 
 
+@dataclass(frozen=True)
+class OpenEntry:
+    """A commitment or receivable that is not fully paid."""
+
+    id: uuid.UUID
+    contact_id: uuid.UUID | None
+    entry_date: date
+    open_minor: int
+
+
 # --- Recording ----------------------------------------------------------------------------
 
 
@@ -508,8 +518,8 @@ def open_by_source(
     return {source_id: int(minor) for source_id, minor in db.session.execute(query)}
 
 
-def _with_open_amount(company_id: uuid.UUID, kind: str) -> Select:
-    """Each posted promise as (source_id, open_minor)."""
+def _with_open_amount(company_id: uuid.UUID, kind: str, *more: Any) -> Select:
+    """Each posted promise as (source_id, open_minor), and ``more`` columns."""
     payment = aliased(LedgerEntry)
     paid = (
         select(payment.settles_id, func.sum(payment.amount_minor).label("minor"))
@@ -519,10 +529,25 @@ def _with_open_amount(company_id: uuid.UUID, kind: str) -> Select:
     )
     still_open = LedgerEntry.amount_minor - func.coalesce(paid.c.minor, 0)
     return (
-        _posted(select(LedgerEntry.source_id, still_open.label("open_minor")), company_id)
+        _posted(select(LedgerEntry.source_id, still_open.label("open_minor"), *more), company_id)
         .outerjoin(paid, paid.c.settles_id == LedgerEntry.id)
         .where(LedgerEntry.kind == kind)
     )
+
+
+def open_entries(company_id: uuid.UUID, kind: str) -> list[OpenEntry]:
+    """Every commitment or receivable that is not fully paid, the oldest first."""
+    columns = (LedgerEntry.id, LedgerEntry.contact_id, LedgerEntry.entry_date)
+    rows = db.session.execute(
+        _with_open_amount(company_id, kind, *columns).order_by(
+            LedgerEntry.entry_date, LedgerEntry.seq
+        )
+    )
+    return [
+        OpenEntry(row.id, row.contact_id, row.entry_date, int(row.open_minor))
+        for row in rows
+        if row.open_minor > 0
+    ]
 
 
 def has_entries(company_id: uuid.UUID) -> bool:

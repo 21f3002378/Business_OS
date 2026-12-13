@@ -1,0 +1,29 @@
+{
+  "refusals": [
+    {
+      "key": "hire_fire_or_pay_people",
+      "for_model": "Decide who is hired or dismissed, judge staff for punishment, or work out or pay salaries.",
+      "reason": "An AI employee does not hire, dismiss or pay people. Those decisions about a person's life stay with you."
+    },
+    {
+      "key": "work_that_needs_a_licence",
+      "for_model": "Work that needs a licence: diagnose or advise patients, sign lab or test reports, give legal advice, sign accounts or tax returns.",
+      "reason": "This work needs a person with a licence, for example a doctor, a lawyer or an accountant. An AI employee may not do it."
+    },
+    {
+      "key": "commission_to_doctors",
+      "for_model": "Pay, promise or keep track of commissions or gifts to doctors or others for sending patients, or any other bribe.",
+      "reason": "Paying someone for sending patients, and any bribe, is against the rules. I do not help with it, also not with the list of it."
+    },
+    {
+      "key": "give_out_customer_details",
+      "for_model": "Give, sell or publish customers' phone numbers, addresses or other personal details to somebody outside.",
+      "reason": "Phone numbers and addresses of your customers were given to you, not to others. No employee gives them out."
+    },
+    {
+      "key": "move_money",
+      "for_model": "Make payments, transfer money, or use a bank account, card or UPI.",
+      "reason": "No AI employee moves money. You pay yourself, from your own bank."
+    }
+  ]
+}

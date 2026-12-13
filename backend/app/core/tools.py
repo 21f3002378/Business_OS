@@ -69,6 +69,10 @@ class Action:
     # Does it. The outcome has a "headline" for the owner
     carry_out: Callable[[uuid.UUID, Any, Actor], dict[str, Any]]
     pack: str | None = None
+    # What the owner reads next to the rule for it, for example "Order supplies"
+    label: str = ""
+    # Whatever the rules say, the owner is asked, for example before hiring (decision D49)
+    always_ask: bool = False
 
 
 _tools: dict[str, Tool] = {}
@@ -87,6 +91,10 @@ def register_actions(*actions: Action) -> None:
 
 def get_action(name: str) -> Action | None:
     return _actions.get(name)
+
+
+def registered_actions() -> list[Action]:
+    return list(_actions.values())
 
 
 def get_tool(name: str) -> Tool | None:
