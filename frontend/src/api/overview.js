@@ -11,7 +11,21 @@ import { api } from './client.js'
  * @property {string | null} note
  */
 
-/** @typedef {{ currency: string, key_numbers: KeyNumber[] }} Overview */
+/**
+ * @typedef {object} Brief the CEO's summary of this morning
+ * @property {string} task_id
+ * @property {string} headline
+ * @property {string} advice
+ * @property {string} written_at
+ */
+
+/**
+ * @typedef {object} Overview
+ * @property {string} currency
+ * @property {KeyNumber[]} key_numbers
+ * @property {Brief | null} brief null until today's is written, and for staff
+ * @property {string | null} next_brief_at null when nobody writes one here
+ */
 
 /**
  * @param {string} companyId

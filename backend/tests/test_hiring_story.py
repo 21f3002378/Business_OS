@@ -116,6 +116,26 @@ def test_the_whole_story(app, owner):
     assert "Priya" not in owner.team()
 
 
+def test_only_the_owner_reads_the_morning_brief(app, owner):
+    aditi = owner.team()["Aditi"]["id"]
+    assert owner.call("GET", "/overview")["brief"] is None
+    task = owner.call("POST", "/tasks", {"member_id": aditi, "type": "org.morning_brief"}, 201)
+    owner.work()
+
+    seen = owner.call("GET", "/overview")
+    assert seen["brief"]["task_id"] == task["id"]
+    assert seen["brief"]["headline"] and seen["brief"]["advice"]
+    assert seen["next_brief_at"] is not None
+
+    make_staff(app, owner.company_id)
+    owner.client = app.test_client()
+    login(owner.client, "staff@example.com")
+    seen = owner.call("GET", "/overview")
+    assert (seen["brief"], seen["next_brief_at"]) == (None, None)
+    detail = owner.call("GET", f"/tasks/{task['id']}")
+    assert (detail["result"], detail["headline"]) == (None, None)
+
+
 def template_of(owner) -> str:
     return owner.call("GET", "")["template_key"]
 

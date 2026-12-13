@@ -9,6 +9,7 @@ import CashAfter from '@/components/CashAfter.vue'
 import JobDescription from '@/components/JobDescription.vue'
 import PurchaseLines from '@/components/PurchaseLines.vue'
 import ReminderTexts from '@/components/ReminderTexts.vue'
+import { endingOf } from '@/lib/decisions.js'
 import { formatMoment } from '@/lib/format.js'
 import { requestWords } from '@/lib/requests.js'
 import { useOrgStore } from '@/stores/org.js'
@@ -36,21 +37,10 @@ const words = computed(() => requestWords(card.value))
 const warnings = computed(() => [...(card.value.over_limit ?? []), ...(card.value.warnings ?? [])])
 const waits = computed(() => props.approval.status === 'pending')
 
-const CLOSED = {
-  approved: { text: 'You approved this.', severity: 'success', done: true },
-  by_rule: { text: 'This was done because your rule allows it.', severity: 'success', done: true },
-  rejected: { text: 'You said no.', severity: 'secondary' },
-  changed: { text: 'You asked for a change.', severity: 'secondary' },
-  outdated: { text: 'Something changed in the meantime.', severity: 'warn' },
-  expired: { text: 'Nobody answered in time.', severity: 'secondary' },
-  withdrawn: { text: 'This was closed.', severity: 'secondary' },
-}
-const ending = computed(() => CLOSED[props.approval.status] ?? CLOSED.withdrawn)
+const ending = computed(() => endingOf(props.approval))
 const closed = computed(() => {
-  const { severity, done } = ending.value
-  const text = done ? ending.value.text : `${ending.value.text} ${words.value.nothing}`
   const more = props.approval.outcome?.headline ?? props.approval.reason
-  return { text: more ? `${text} ${more}` : text, severity }
+  return more ? `${ending.value.text} ${more}` : ending.value.text
 })
 
 const showWhy = ref(false)
@@ -214,9 +204,9 @@ async function send(decision) {
 
     <Message
       v-if="!waits"
-      :severity="closed.severity"
+      :severity="ending.severity"
     >
-      {{ closed.text }}
+      {{ closed }}
     </Message>
     <template v-else-if="session.isOwner">
       <form

@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.extra_fields import clean_extra_fields
+from app.core.hide import hide_contact_details, hide_names
 from app.core.history import Actor, audit, emit_event
 from app.core.pagination import Page, paginate
 from app.core.scope import scoped
@@ -17,6 +18,7 @@ from app.extensions import db
 from app.models.contact import CONTACT_KINDS, CONTACT_STATUSES, Contact
 from app.services.companies import get_company, origin_for
 
+_IN_OTHER_WORDS = {"supplier": "a supplier", "partner": "a partner"}
 _TEXT_LIMITS = {"name": 120, "email": 254, "phone": 32, "notes": 5000}
 
 
@@ -129,6 +131,16 @@ def contact_names(company_id: uuid.UUID, ids: set[uuid.UUID | None]) -> dict[uui
         )
     )
     return {contact_id: name for contact_id, name in rows}
+
+
+def without_people(company_id: uuid.UUID, text: str) -> str:
+    """A text as a model may read it: no phone numbers, email addresses or names of contacts
+    (decision D27)."""
+    names = {
+        contact.name: _IN_OTHER_WORDS.get(contact.kind, "a customer")
+        for contact in db.session.scalars(scoped(Contact, company_id))
+    }
+    return hide_names(hide_contact_details(text), names)
 
 
 def get_contact_for_order(

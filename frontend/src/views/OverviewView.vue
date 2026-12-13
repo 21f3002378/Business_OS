@@ -4,8 +4,8 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import ApprovalCard from '@/components/ApprovalCard.vue'
+import BriefPanel from '@/components/BriefPanel.vue'
 import CreateCompanyForm from '@/components/CreateCompanyForm.vue'
-import EmptyPanel from '@/components/EmptyPanel.vue'
 import KeyNumbersPanel from '@/components/KeyNumbersPanel.vue'
 import TaskLine from '@/components/TaskLine.vue'
 import TaskPanel from '@/components/TaskPanel.vue'
@@ -178,9 +178,9 @@ function showOrg() {
           />
         </template>
       </TaskPanel>
-      <EmptyPanel
-        title="Today's brief"
-        text="Each morning your CEO will write a short summary of the business here."
+      <BriefPanel
+        v-if="session.isOwner"
+        @open="openTask"
       />
       <KeyNumbersPanel :company-id="session.currentCompanyId" />
       <TaskPanel

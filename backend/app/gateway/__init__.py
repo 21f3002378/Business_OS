@@ -36,8 +36,6 @@ from app.models.company import Company
 
 logger = logging.getLogger(__name__)
 
-# One call may take this long; a task's own deadline can make it shorter
-CALL_SECONDS = 60
 # Not worth starting a call with less time left than this
 LEAST_SECONDS = 5
 
@@ -57,7 +55,7 @@ def complete(request: ModelRequest, context: TaskContext) -> ModelAnswer:
             if limits.quota_used_up(route):
                 # Asking again before the limit resets would only waste one of our calls
                 raise QuotaUsedUp("known from an earlier call today")
-            return _call(request, context, route, min(seconds, CALL_SECONDS))
+            return _call(request, context, route, min(seconds, route.provider.call_seconds))
         except ModelError as error:
             logger.warning("%s: %s %s", route.model, type(error).__name__, error.detail)
             if not error.try_next:
@@ -75,7 +73,10 @@ def complete(request: ModelRequest, context: TaskContext) -> ModelAnswer:
 
 
 def check_data_rule(context: TaskContext, route: Route) -> None:
-    """Only made-up companies go to a provider that may read what it gets (decision D27)."""
+    """Only made-up companies go to a provider that may read what it gets (decision D27).
+    A model on our own computer may see every company (decision D47)."""
+    if route.provider.local:
+        return
     policy = current_app.config.get(f"{route.provider_key.upper()}_DATA_POLICY", "sample_only")
     if policy == "all":
         return

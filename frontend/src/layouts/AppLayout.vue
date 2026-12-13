@@ -84,6 +84,14 @@ async function logout() {
         >
           Stock
         </RouterLink>
+        <template v-if="session.isOwner">
+          <RouterLink :to="{ name: 'decisions' }">
+            Decisions
+          </RouterLink>
+          <RouterLink :to="{ name: 'rules' }">
+            Rules
+          </RouterLink>
+        </template>
       </nav>
 
       <div class="app-header-end">

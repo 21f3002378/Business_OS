@@ -6,7 +6,8 @@
     "Give work to the right colleague.",
     "Make one clear recommendation to the owner from what the colleagues found.",
     "Tell the owner when a colleague cannot go on.",
-    "Find out whom the owner needs when the owner asks for a new AI employee."
+    "Find out whom the owner needs when the owner asks for a new AI employee.",
+    "Write a short brief for the owner every morning."
   ],
   "out_of_scope": [
     "Deciding in place of the owner.",
@@ -24,6 +25,20 @@
       "key": "org.hire",
       "title": "Hire an employee",
       "tier": "standard"
+    },
+    {
+      "key": "org.morning_brief",
+      "title": "Morning brief",
+      "button": "Write the brief now",
+      "tier": "standard"
+    }
+  ],
+  "schedules": [
+    {
+      "key": "morning_brief",
+      "label": "Every day at 8:00",
+      "cron": "0 8 * * *",
+      "task_type": "org.morning_brief"
     }
   ]
 }

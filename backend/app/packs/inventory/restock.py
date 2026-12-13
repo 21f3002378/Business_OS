@@ -386,4 +386,5 @@ ORDER_SUPPLIES_ACTION = Action(
     impact=what_it_costs,
     carry_out=order_supplies,
     pack="inventory",
+    costs_money=True,
 )

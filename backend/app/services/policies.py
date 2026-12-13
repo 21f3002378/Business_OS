@@ -16,8 +16,9 @@ from sqlalchemy.dialects.postgresql import insert
 from app.core.errors import NotFoundError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
 from app.core.money import format_money
+from app.core.packs import enabled_packs
 from app.core.scope import scoped
-from app.core.tools import Action, Impact, get_action
+from app.core.tools import Action, Impact, get_action, registered_actions
 from app.core.transaction import transaction
 from app.extensions import db
 from app.models.control import APPLIES_TO, RULES, Policy
@@ -85,6 +86,13 @@ def _over_limits(currency: str, rules: list[Policy], impact: Impact) -> list[str
 def list_rules(company_id: uuid.UUID) -> list[Policy]:
     query = scoped(Policy, company_id).order_by(Policy.tool_key, Policy.applies_to, Policy.target)
     return list(db.session.scalars(query))
+
+
+def actions_with_rules(company_id: uuid.UUID) -> list[Action]:
+    """What the owner can make a rule for: everything this company's employees may change,
+    except what is always asked."""
+    packs = {None, *enabled_packs(company_id)}
+    return [a for a in registered_actions() if a.pack in packs and not a.always_ask]
 
 
 def set_rule(

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Iterator
+from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
@@ -116,6 +117,32 @@ class FactBook:
     def label(self, amount_minor: int, *words: str) -> None:
         self._labelled.append(_Labelled(amount_minor, words))
 
+    def learn(self, text: str, *, year: int, money_next_to: tuple[str, ...] = ()) -> None:
+        """Take every number of a text that is known to be true, for example a colleague's
+        sentence. With ``money_next_to`` its amounts count only beside one of those words."""
+        for match in _DAY_FIRST.finditer(text):
+            with suppress(ValueError):
+                found = date(int(match[3] or year), _month_number(match[2]), int(match[1]))
+                self.general.dates.add(found)
+        for pattern in (_ISO_DATE, _DAY_FIRST, _MONTH_FIRST):
+            text = pattern.sub(" ", text)
+        for match in _MONEY.finditer(text):
+            amount_minor = int(_decimal(match["before"] or match["after"]) * 100)
+            if money_next_to:
+                self.label(amount_minor, *money_next_to)
+            else:
+                self.general.money_minor.add(amount_minor)
+        text = _MONEY.sub(" ", text)
+        self.general.percents |= {_decimal(match[1]) for match in _PERCENT.finditer(text)}
+        for match in self._number.finditer(_PERCENT.sub(" ", text)):
+            value, unit = _decimal(match["number"]), (match["unit"] or "").lower()
+            if unit.startswith("day"):
+                self.general.days.add(value)
+            elif unit.startswith("piece"):
+                self.general.amounts.add((value, "pcs"))
+            else:
+                self.counts.add(value)
+
     def check(self, field: str, text: str, *, longest: int, about: str | None = None) -> list[str]:
         """What is wrong with one text. Each sentence answers for the things it names, or
         for those of the sentence before when it names none."""
@@ -209,6 +236,13 @@ class FactBook:
             if found:
                 return found
         return set()
+
+
+def proper_names(text: str) -> list[str]:
+    """What looks like the name of someone or something, without the months of dates."""
+    for pattern in (_DAY_FIRST, _MONTH_FIRST):
+        text = pattern.sub(" ", text)
+    return _PROPER_NAME.findall(text)
 
 
 def spoken_date(day: date) -> str:

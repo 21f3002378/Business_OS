@@ -148,9 +148,18 @@ class KeyNumberOut(BaseModel):
     note: str | None
 
 
+class BriefOut(BaseModel):
+    task_id: uuid.UUID
+    headline: str
+    advice: str
+    written_at: datetime
+
+
 class OverviewOut(BaseModel):
     currency: str
     key_numbers: list[KeyNumberOut]
+    brief: BriefOut | None = Field(description="Today's, once it is written. Null for staff")
+    next_brief_at: datetime | None = Field(description="Null when nobody writes one here")
 
 
 class ContactListIn(PageIn):
@@ -398,6 +407,11 @@ class ApprovalListOut(BaseModel):
     approvals: list[ApprovalOut]
 
 
+class DecisionListOut(BaseModel):
+    decisions: list[ApprovalOut]
+    next_cursor: str | None
+
+
 class DecideIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -422,5 +436,15 @@ class PolicyOut(PolicyIn):
     id: uuid.UUID
 
 
+class ActionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    tool_key: str = Field(validation_alias="name")
+    label: str
+    costs_money: bool = Field(description="Whether a limit in money makes sense")
+
+
 class PolicyListOut(BaseModel):
     policies: list[PolicyOut]
+    actions: list[ActionOut] = Field(description="What a rule can be made for")
+    currency: str

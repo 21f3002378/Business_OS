@@ -5,13 +5,14 @@ from app.core.tools import register_actions, register_tools
 
 
 def load_workforce() -> None:
-    from app.workforce import finance, hiring, money_report, reminders
+    from app.workforce import brief, finance, hiring, money_report, reminders
 
     register_task_kinds(
         finance.FUNDS_CHECK_KIND,
         money_report.MONEY_REPORT_KIND,
         reminders.PAYMENT_REMINDERS_KIND,
         hiring.HIRE_KIND,
+        brief.MORNING_BRIEF_KIND,
     )
     register_tools(
         finance.CASH_CHECK_TOOL, money_report.MONEY_SUMMARY_TOOL, reminders.LATE_PAYMENTS_TOOL

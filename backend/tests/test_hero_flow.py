@@ -240,6 +240,7 @@ def test_the_profile_says_whom_to_ask_and_for_what(owner):
 
     assert [(r["button"], r["done_by_id"]) for r in top["requests"]] == [
         ("Prepare a restock", ceo),
+        ("Write the brief now", ceo),
         ("Check stock now", isha),
     ]
     assert (top["contact_id"], below["contact_id"]) == (ceo, ceo)
@@ -260,4 +261,4 @@ def test_another_contact_is_asked_for_the_work_below(owner):
 
     assert task["contact_id"] == isha
     top = owner.call("GET", f"/members/{member_id(owner, 'ceo')}")
-    assert [r["button"] for r in top["requests"]] == ["Prepare a restock"]
+    assert [r["button"] for r in top["requests"]] == ["Prepare a restock", "Write the brief now"]

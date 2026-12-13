@@ -254,3 +254,46 @@ describe('Overview', () => {
     expect(router.currentRoute.value.query).toEqual({ task: 't1' })
   })
 })
+
+describe("today's brief", () => {
+  const BRIEF = {
+    task_id: 'b1',
+    headline: 'Priya asks you to remind a customer.',
+    advice: 'Look at it first.',
+    written_at: '2026-12-13T02:30:20Z',
+  }
+
+  it('stands on the home screen and opens the rest', async () => {
+    getOverview.mockResolvedValue({ currency: 'INR', key_numbers: [], brief: BRIEF })
+    const router = await mountView()
+
+    const brief = panel("Today's brief")
+    expect(brief.text()).toContain('Priya asks you to remind a customer.')
+    expect(brief.text()).toContain('Look at it first.')
+    await brief.find('button').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ task: 'b1' })
+  })
+
+  it('says when the next one comes, or that none comes', async () => {
+    getOverview.mockResolvedValue({
+      currency: 'INR',
+      key_numbers: [],
+      brief: null,
+      next_brief_at: '2031-01-06T02:30:00Z',
+    })
+    await mountView()
+    expect(panel("Today's brief").text()).toContain('The next one comes on 6 Jan')
+    wrapper.unmount()
+
+    getOverview.mockResolvedValue({ currency: 'INR', key_numbers: [], brief: null })
+    await mountView()
+    expect(panel("Today's brief").text()).toContain('Nobody writes a morning brief')
+  })
+
+  it('is not for staff', async () => {
+    useSessionStore().selectCompany('c-real')
+    await mountView()
+    expect(panel("Today's brief")).toBeUndefined()
+  })
+})

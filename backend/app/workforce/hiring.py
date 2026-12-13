@@ -16,18 +16,17 @@ from typing import Any
 
 from app.core.employee_spec import EmployeeSpecDoc, TaskType
 from app.core.errors import AppError
-from app.core.hide import hide_contact_details, hide_names
 from app.core.history import Actor, audit, emit_event
 from app.core.scope import scoped
 from app.core.task_kinds import AskOwner, TaskContext, TaskKind, TaskStopped, get_task_kind
 from app.core.tools import Action, Impact
 from app.core.transaction import transaction
 from app.extensions import db
-from app.models.contact import Contact
 from app.models.control import Approval
 from app.models.org import Department
 from app.runtime.agent import Brief, answer_from_facts
 from app.runtime.steps import record
+from app.services.contacts import without_people
 from app.services.hiring import (
     CRON_DAYS,
     HIRE,
@@ -124,7 +123,7 @@ def run_hire(context: TaskContext) -> dict[str, Any]:
     note = context.checkpoint.get("note")
     question = None
     if before is None:
-        wish = _without_details(context.company_id, context.input["wish"])
+        wish = without_people(context.company_id, context.input["wish"])
         found = read_wish(context, offers, wish)
         if isinstance(found, dict):
             return found
@@ -132,7 +131,7 @@ def run_hire(context: TaskContext) -> dict[str, Any]:
     else:
         choice = Choice.model_validate(before["choice"])
         if note:
-            words = _without_details(context.company_id, note)
+            words = without_people(context.company_id, note)
             choice, question = read_change(context, offers, choice, words)
 
     plan = plan_hire(context.company_id, choice)
@@ -149,16 +148,6 @@ def _last_card(context: TaskContext) -> dict[str, Any] | None:
         .order_by(Approval.round.desc())
         .limit(1)
     )
-
-
-def _without_details(company_id: uuid.UUID, text: str) -> str:
-    """Decision D27: no phone numbers, email addresses or names of contacts."""
-    kinds = {"supplier": "a supplier", "partner": "a partner"}
-    names = {
-        contact.name: kinds.get(contact.kind, "a customer")
-        for contact in db.session.scalars(scoped(Contact, company_id))
-    }
-    return hide_names(hide_contact_details(text), names)
 
 
 def _ask_owner(

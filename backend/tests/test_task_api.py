@@ -314,9 +314,10 @@ def test_the_profile_says_what_the_employee_does_and_when(api):
     assert datetime.fromisoformat(weekly["next_run_at"]).weekday() == 0
 
 
-def test_the_ceos_profile_says_what_starts_a_restock(api):
-    [event] = api.get(f"/members/{api.ceo_id}")["works_when"]
+def test_the_ceos_profile_says_what_starts_its_work(api):
+    brief, event = api.get(f"/members/{api.ceo_id}")["works_when"]
 
+    assert brief["label"] == "Every day at 8:00"
     assert event["label"].startswith("When a material drops to its reorder level")
     assert event["next_run_at"] is None
 

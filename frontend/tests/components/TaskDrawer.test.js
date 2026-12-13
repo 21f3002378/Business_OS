@@ -360,6 +360,37 @@ describe('an answer to a wish that nobody can be hired for', () => {
   })
 })
 
+describe('a morning brief', () => {
+  it('shows the lists and numbers behind the words', async () => {
+    await open(
+      detail({
+        type: 'org.morning_brief',
+        result: {
+          day: '2026-12-13',
+          headline: 'Two things wait for you.',
+          advice: 'Start with the orders.',
+          words_by: 'model',
+          waiting: { total: 7, first: [{ task_id: 'a', who: 'Aditi', text: 'Order wax.' }] },
+          done: { total: 0, first: [] },
+          numbers: [{ label: 'Cash on hand', value: '₹500', note: '₹200 of it is held' }],
+        },
+      }),
+    )
+    for (const part of [
+      'Two things wait for you.',
+      'Start with the orders.',
+      'Aditi: Order wax.',
+      'and 6 more',
+      'Cash on hand₹500',
+      '₹200 of it is held',
+      'From your records on 13 Dec 2026.',
+    ]) {
+      expect(text()).toContain(part)
+    }
+    expect(text()).not.toContain('Finished since yesterday')
+  })
+})
+
 describe('marking finished work', () => {
   it('marks as right with one click', async () => {
     await open(detail({ owner_mark: null, owner_note: null }))

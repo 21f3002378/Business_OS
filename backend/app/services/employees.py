@@ -238,6 +238,12 @@ def mark_work(
             raise AppError("Only finished work can be marked.", code="not_finished", status=409)
         if (task.owner_mark, task.owner_note) == (mark, note):
             return task
-        task.owner_mark, task.owner_note = mark, note
+        # The work itself did not change, so it must not look like the work of today
+        db.session.execute(
+            update(Task)
+            .where(Task.id == task.id)
+            .values(owner_mark=mark, owner_note=note, updated_at=Task.updated_at)
+        )
+        db.session.refresh(task)
         tasks.history(company_id, task.id, "task.marked", actor, {"mark": mark, "note": note})
     return task

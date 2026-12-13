@@ -51,7 +51,9 @@ def check_models_command() -> None:
         for number, route in enumerate(routes_for(tier), 1):
             started = time.monotonic()
             try:
-                answer = get_adapter(route.provider.adapter).answer(QUESTION, route, seconds=60)
+                answer = get_adapter(route.provider.adapter).answer(
+                    QUESTION, route, seconds=route.provider.call_seconds
+                )
                 right = answer.output == {"red_blocks": 12}
                 result = "OK" if right else f"WRONG ANSWER {answer.output}"
             except ModelError as error:

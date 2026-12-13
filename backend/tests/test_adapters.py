@@ -13,6 +13,7 @@ from app.config import BACKEND_DIR, build_config
 from app.gateway.adapters import get_adapter
 from app.gateway.adapters.fake import FakeAdapter, fill
 from app.gateway.adapters.gemini import GeminiAdapter
+from app.gateway.adapters.lm_studio import LMStudioAdapter
 from app.gateway.routes import Route, load_routes
 from app.gateway.types import (
     InvalidRequest,
@@ -69,6 +70,27 @@ def said(text: str) -> dict:
     return {"type": "model_output", "content": [{"type": "text", "text": text}]}
 
 
+def local(finish: str = "stop", **message) -> dict:
+    """An answer as LM Studio writes it."""
+    said = {"role": "assistant", "content": ""} | message
+    return {
+        "id": "chatcmpl-1",
+        "object": "chat.completion",
+        "choices": [{"index": 0, "finish_reason": finish, "message": said}],
+        "usage": {"prompt_tokens": 120, "completion_tokens": 42, "total_tokens": 162},
+    }
+
+
+LOCAL_CALL = {
+    "id": "365174485",
+    "type": "function",
+    "function": {"name": "stock_level", "arguments": '{"item": "toy blocks"}'},
+}
+LOCAL = {
+    "text": local(content="There are 37."),
+    "tool": local("tool_calls", tool_calls=[LOCAL_CALL]),
+    "structured": local(content=json.dumps(ANSWER)),
+}
 RECORDED = {
     "text": recorded("completed", said("There are 37.")),
     "tool": recorded("requires_action", CALL),
@@ -77,8 +99,8 @@ RECORDED = {
 
 
 def route(provider: str, model: str | None = None) -> Route:
-    name = "routes.json" if provider == "gemini" else "fake_routes.json"
-    data = load_routes(BACKEND_DIR / "models_data" / name)
+    names = {"gemini": "routes.json", "local_lm_studio": "lm_studio_routes.json"}
+    data = load_routes(BACKEND_DIR / "models_data" / names.get(provider, "fake_routes.json"))
     entry = next(r for r in data.tiers["standard"] if model in (None, r.model))
     return Route(
         provider_key=provider,
@@ -90,7 +112,7 @@ def route(provider: str, model: str | None = None) -> Route:
 
 
 class Google:
-    """Answers like the real service and keeps what it was sent."""
+    """Answers like the real service, or like LM Studio, and keeps what it was sent."""
 
     def __init__(self) -> None:
         self.answers: list = []
@@ -122,13 +144,26 @@ def google(app, ctx, monkeypatch) -> Google:
     return server
 
 
-@pytest.fixture(params=["fake", "gemini"])
-def provider(request, google, monkeypatch):
+@pytest.fixture
+def lm_studio(app, ctx, monkeypatch) -> Google:
+    server = Google()
+    monkeypatch.setattr(
+        LMStudioAdapter,
+        "_client",
+        lambda self, seconds: httpx.Client(transport=httpx.MockTransport(server.handle)),
+    )
+    return server
+
+
+@pytest.fixture(params=["fake", "gemini", "local_lm_studio"])
+def provider(request, google, lm_studio, monkeypatch):
     """An adapter that will answer in the way the test asks for."""
 
     def prepare(kind: str):
         if request.param == "gemini":
             google.answers = [(200, RECORDED[kind])]
+        elif request.param == "local_lm_studio":
+            lm_studio.answers = [(200, LOCAL[kind])]
         else:
             answers = {
                 "text": "There are 37.",
@@ -136,7 +171,8 @@ def provider(request, google, monkeypatch):
                 "structured": ANSWER,
             }
             monkeypatch.setattr(FakeAdapter, "script", staticmethod(lambda r, _: answers[kind]))
-        return get_adapter(request.param), route(request.param)
+        to = route(request.param)
+        return get_adapter(to.provider.adapter), to
 
     return prepare
 
@@ -361,6 +397,105 @@ def test_the_key_never_shows_in_an_error_or_a_log(google, caplog, answer):
     assert KEY not in shown
     # Neither does an error page that prints the original error
     assert raised.value.__suppress_context__ or raised.value.__context__ is None
+
+
+# --- LM Studio ---------------------------------------------------------------------------------
+
+
+def test_lm_studio_gets_a_schema_it_can_force(lm_studio):
+    lm_studio.answers = [(200, LOCAL["structured"])]
+    to = route("local_lm_studio")
+
+    LMStudioAdapter().answer(ask(output_schema=SCHEMA, max_output_tokens=500), to, seconds=5)
+
+    [request] = lm_studio.requests
+    assert str(request.url) == f"{to.provider.url}/chat/completions"
+    assert lm_studio.body() == {
+        "model": to.model,
+        "max_tokens": 500,
+        "stream": False,
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": "answer", "strict": True, "schema": SCHEMA},
+        },
+        "messages": [
+            {"role": "system", "content": "You keep a toy shop."},
+            {"role": "user", "content": QUESTION.text},
+        ],
+    }
+
+
+def test_with_tools_the_schema_is_told_instead(lm_studio):
+    """A forced schema would leave the model no way to ask for a tool."""
+    lm_studio.answers = [(200, LOCAL["tool"]), (200, LOCAL["structured"])]
+    adapter, to = LMStudioAdapter(), route("local_lm_studio")
+    asked = ask(tools=(TOOL,), output_schema=SCHEMA)
+    turn = adapter.answer(asked, to, seconds=5).turn
+    result = ToolResult(turn.model, turn.tool_calls[0], {"pieces": 37})
+
+    answer = adapter.answer(
+        ask(tools=(TOOL,), output_schema=SCHEMA, messages=(QUESTION, turn, result)), to, seconds=5
+    )
+
+    assert answer.output == ANSWER
+    body = lm_studio.body()
+    assert "response_format" not in body
+    assert body["tools"][0]["function"]["parameters"] == TOOL.parameters
+    assert body["messages"][0]["content"].endswith(json.dumps(SCHEMA))
+    assert body["messages"][2:] == [
+        {"role": "assistant", "content": None, "tool_calls": [LOCAL_CALL]},
+        {"role": "tool", "tool_call_id": "365174485", "content": '{"pieces": 37}'},
+    ]
+
+
+def test_what_the_local_model_thinks_is_left_out(lm_studio):
+    text = f"<think>\nHow many? 12?\n</think>\n\n{json.dumps(ANSWER)}"
+    lm_studio.answers = [(200, local(content=text))]
+
+    answer = LMStudioAdapter().answer(
+        ask(output_schema=SCHEMA), route("local_lm_studio"), seconds=5
+    )
+
+    assert answer.output == ANSWER
+    assert "think" not in answer.turn.raw["content"]
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "expected"),
+    [
+        # LM Studio is closed, or the model is still thinking when the time is over
+        (0, httpx.ConnectError("refused"), Transient),
+        (0, httpx.ReadTimeout("slow"), Transient),
+        (404, problem("model_not_found"), ModelGone),
+        (400, problem("model_not_found"), ModelGone),
+        (400, {"error": "bad schema"}, InvalidRequest),
+        (500, problem("crashed"), Transient),
+        (200, {"error": "Model was unloaded"}, Transient),
+        (200, "", Transient),
+        (200, "<html>", Transient),
+        (200, local("length", content="There a"), Transient),
+        (200, local(content="There are 37."), Transient),
+        (200, local(content="[1, 2]"), Transient),
+        (
+            200,
+            local(tool_calls=[{"id": "1", "function": {"name": "stock_level", "arguments": "{"}}]),
+            Transient,
+        ),
+    ],
+)
+def test_every_local_error_gets_its_kind_after_one_try(lm_studio, status, body, expected):
+    lm_studio.answers = [body if isinstance(body, Exception) else (status, body)]
+
+    with pytest.raises(ModelError) as raised:
+        LMStudioAdapter().answer(ask(output_schema=SCHEMA), route("local_lm_studio"), seconds=5)
+
+    assert type(raised.value) is expected
+    assert len(lm_studio.requests) == 1
+
+
+def test_tests_cannot_reach_lm_studio(ctx):
+    with pytest.raises(InvalidRequest, match="never call a real model"):
+        LMStudioAdapter().answer(ask(), route("local_lm_studio"), seconds=5)
 
 
 # --- The stand-in --------------------------------------------------------------------------------

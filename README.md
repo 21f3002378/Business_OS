@@ -202,6 +202,20 @@ requests and orders nothing.
 - Without a key, `MODEL_ROUTES_FILE=fake_routes.json` in `.env` uses a stand-in model. Its
   sentences are fillers; the tables are real.
 
+#### A model on your own computer instead
+
+[LM Studio](https://lmstudio.ai) runs a model on the computer itself: free, without our daily
+limit, and nothing leaves the machine, so it may also work for companies that are not samples
+(decision D47). It is off by default and needs a strong computer: on a laptop with 8 GB of
+memory the small models were too slow and made mistakes.
+
+1. In LM Studio, download the model named in `backend/models_data/lm_studio_routes.json`, or
+   write the name of another one there. Load it with room for at least 8,000 tokens, and start
+   the server (Developer, Start server).
+2. In `.env`, set `MODEL_ROUTES_FILE=lm_studio_routes.json` and `TASK_MAX_SECONDS=540`, then
+   restart the worker.
+3. Run `flask --app wsgi check-models`. While LM Studio is closed, tasks wait and try again.
+
 ### With Docker instead
 
 If you have Docker Desktop, `docker compose up -d` starts PostgreSQL 16 and Redis 7 with

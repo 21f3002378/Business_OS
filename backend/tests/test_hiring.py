@@ -226,7 +226,7 @@ def test_two_clicks_on_the_same_wish_are_one_task(office):
 def test_a_company_from_before_cannot_hire(office):
     """Its CEO has the job description of back then (design-v3 section 3)."""
     ceo = spec_doc(office.member("ceo"))
-    older = ceo.model_copy(update={"task_types": ceo.task_types[:1]})
+    older = ceo.model_copy(update={"task_types": ceo.task_types[:1], "schedules": []})
     row = db.session.get_one(EmployeeSpec, office.member("ceo").current_spec_id)
     row.spec = older.model_dump(mode="json")
     db.session.commit()

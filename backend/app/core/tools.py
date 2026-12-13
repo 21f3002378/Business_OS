@@ -71,6 +71,8 @@ class Action:
     pack: str | None = None
     # What the owner reads next to the rule for it, for example "Order supplies"
     label: str = ""
+    # It costs money, so the owner can set a limit in the company's currency
+    costs_money: bool = False
     # Whatever the rules say, the owner is asked, for example before hiring (decision D49)
     always_ask: bool = False
 

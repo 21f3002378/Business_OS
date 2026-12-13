@@ -33,7 +33,12 @@ async function mountLayout(path) {
     history: createMemoryHistory(),
     routes: [
       ...names.map((name) => ({ path: `/${name}`, name, component: page })),
-      { path: '/money', name: 'money', component: page, meta: { needsOwner: true } },
+      ...['money', 'decisions', 'rules'].map((name) => ({
+        path: `/${name}`,
+        name,
+        component: page,
+        meta: { needsOwner: true },
+      })),
       { path: '/stock', name: 'stock', component: page, meta: { needsPack: 'inventory' } },
     ],
   })
@@ -43,9 +48,17 @@ async function mountLayout(path) {
 }
 
 describe('navigation', () => {
-  it('shows Stock only with the inventory pack, and Money only to the owner', async () => {
+  it('shows Stock only with the inventory pack, and some pages only to the owner', async () => {
     const { links } = await mountLayout('/overview')
-    expect(links()).toEqual(['Overview', 'Company', 'Employees', 'Money', 'Stock'])
+    expect(links()).toEqual([
+      'Overview',
+      'Company',
+      'Employees',
+      'Money',
+      'Stock',
+      'Decisions',
+      'Rules',
+    ])
 
     session.selectCompany('c-real')
     await flushPromises()
