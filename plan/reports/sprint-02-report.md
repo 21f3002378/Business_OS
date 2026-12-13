@@ -42,7 +42,7 @@ record in 13 different ways; the checks notice each one and name the record.
 ## Not done, or worth knowing
 
 - **S1-17, the AI provider (D3).** Update after the review: Mohit chose Google Gemini for now (D24) and the key is in
-  `.env`. Google still refuses it until the Gemini API is enabled in the key's Google project.
+  `.env`. Flash and Flash-Lite answer; the Pro model is refused on this key (quota), so sprint 3 must plan the `reasoning` tier around that.
 - **The sample ages.** Its history ends on the day it is loaded, so "Orders this week" drops to 0 a week later. Load a
   new one for a demo. The demo clock in sprint 7 solves this properly.
 - **Other seeds tell other stories.** With seed 1 the wax lasts about 11 more days; with seed 2 it has run out and 18
