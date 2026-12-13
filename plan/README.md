@@ -11,8 +11,8 @@ changed (edit the plan in the same commit as the code).
   as 10 one-week sprints (`roadmap.md`). Owner interviews run alongside sprints 1 and 2.
 - **[Sprint 1: Foundation](sprints/sprint-01.md)** is done and merged into `main`. Its report, and the
   design-stage report for weeks 1 and 2, are in [reports/](reports/). **[Sprint 2: Data](sprints/sprint-02.md)** is done and
-  merged into `main` ([report](reports/sprint-02-report.md)). **[Sprint 3: Engine](sprints/sprint-03.md)** is done on the
-  branch `sprint-03` ([report](reports/sprint-03-report.md)) and waits for Mohit's review and merge. The model provider is
+  merged into `main` ([report](reports/sprint-02-report.md)). **[Sprint 3: Engine](sprints/sprint-03.md)** is done and
+  merged into `main` ([report](reports/sprint-03-report.md)). Sprint 4 is next. The model provider is
   Google Gemini, the small model first while we test (D24, D34).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
   [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),

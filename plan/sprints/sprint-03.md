@@ -1,6 +1,6 @@
 # Sprint 3: Engine
 
-**Status:** done on 2026-12-13, waiting for Mohit's review ([report](../reports/sprint-03-report.md)). Mohit agreed to the six recommendations on 2026-12-13 (D25 to D33).
+**Status:** done on 2026-12-13 and merged into `main` ([report](../reports/sprint-03-report.md)). Mohit agreed to the six recommendations on 2026-12-13 (D25 to D33).
 **Length:** one week, about 30 hours of build time. design-v3 §2 gives the task engine 17 hours and the gateway, runtime
 and tools 19 hours over weeks 5 and 6; resuming after delegation and the tools that change things are sprint 4's part.
 **Branch:** `sprint-03`, from `main` after `sprint-02` was merged.
