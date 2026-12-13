@@ -1,5 +1,6 @@
 <script setup>
-import { computed, watch } from 'vue'
+import Message from 'primevue/message'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import ApprovalCard from '@/components/ApprovalCard.vue'
@@ -42,9 +43,13 @@ const requestOf = (task) =>
   (session.isOwner && approvals.data?.find((approval) => approval.task_id === task.id)) || null
 const loadTasks = () => Promise.all([loadToday(), loadNeedsYou()])
 
+/** The request that was answered last: its card is gone, so say what happens now. */
+const decided = ref(null)
+
 watch(
   () => session.currentCompanyId,
   (companyId) => {
+    decided.value = null
     if (!companyId) return
     org.load(companyId)
     loadTasks()
@@ -70,10 +75,25 @@ watch(moving, () => {
 })
 
 /** Orders change the key numbers, and a change starts new work. */
-function afterDecision() {
+async function afterDecision(approval) {
   overview.load(session.currentCompanyId)
-  return loadTasks()
+  await loadTasks()
+  if (!approval) return
+  decided.value = approval
+  // The tall card is gone, which would leave the owner far down the page
+  window.scrollTo({ top: 0 })
 }
+
+const news = computed(() => {
+  const answered = decided.value
+  if (!answered || approvals.data?.some((waiting) => waiting.task_id === answered.task_id)) return ''
+  if (answered.status === 'approved') return answered.outcome?.headline ?? 'You approved this.'
+  const task = today.items?.find(({ id }) => id === answered.task_id)
+  if (!task || !isMoving(task)) return task?.status_reason ?? 'Nothing was ordered.'
+  const why = answered.status === 'outdated' ? `${answered.reason} ` : ''
+  const who = org.nameOf(answered.requested_by_id)
+  return `${why}Nothing was ordered. ${who} is preparing a new request for you. It usually takes about half a minute.`
+})
 
 function showOrg() {
   router.push({ name: 'company' })
@@ -107,6 +127,16 @@ function showOrg() {
         </p>
       </div>
     </header>
+    <div aria-live="polite">
+      <Message
+        v-if="news"
+        :severity="decided.status === 'approved' ? 'success' : 'info'"
+        closable
+        @close="decided = null"
+      >
+        {{ news }}
+      </Message>
+    </div>
     <!-- In this order on a phone too: what needs the owner comes first (design-v3 section 11) -->
     <div
       class="panel-grid"

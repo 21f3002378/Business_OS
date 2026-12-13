@@ -10,7 +10,7 @@ import re
 import uuid
 from decimal import Decimal
 from string import ascii_uppercase
-from typing import Any
+from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -40,22 +40,30 @@ already made: do not change it and do not suggest another one.
 MAX_LENGTHS = {"headline": 250, "why": 400}
 
 
-class CoverDays(BaseModel):
+class PlanFor(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     cover_days: int = Field(ge=1, le=365, description="For how many days the stock must last")
+    wanted: dict[uuid.UUID, Annotated[Decimal, Field(ge=0)]] | None = Field(
+        default=None, description="Exact quantities the owner asked for instead, by item"
+    )
 
 
 def run_restock_plan(context: TaskContext) -> dict[str, Any]:
-    cover_days = CoverDays(cover_days=context.input["cover_days"]).cover_days
-    with record(context, "code", "plan_restock", {"cover_days": cover_days}) as step:
-        plan = restock_plan(get_company(context.company_id), cover_days=cover_days)
+    asked = {key: context.input[key] for key in PlanFor.model_fields if key in context.input}
+    plan_for = PlanFor.model_validate(asked)
+    with record(context, "code", "plan_restock", asked) as step:
+        plan = restock_plan(
+            get_company(context.company_id),
+            cover_days=plan_for.cover_days,
+            wanted=plan_for.wanted,
+        )
         tables = _tables(plan)
         step.output = tables
     if not plan.orders:
         return tables | _plain_words(plan)
 
-    facts = look_up(context, RESTOCK_OPTIONS, {"cover_days": cover_days})
+    facts = look_up(context, RESTOCK_OPTIONS, asked)
     words = answer_from_facts(
         context,
         Brief(
@@ -135,7 +143,8 @@ def _plain_words(plan: RestockPlan) -> dict[str, Any]:
         items = len(plan.buys)
         headline = (
             f"{items} {'item' if items == 1 else 'items'} to buy from {suppliers} "
-            f"{'supplier' if suppliers == 1 else 'suppliers'}, enough for {plan.cover_days} days."
+            f"{'supplier' if suppliers == 1 else 'suppliers'}, "
+            + (f"enough for {plan.cover_days} days." if plan.cover_days else "as the owner asked.")
         )
     elif plan.skipped:
         headline = "Nothing can be ordered now. See why below."
@@ -206,11 +215,17 @@ def aliases(plan: RestockPlan) -> dict[uuid.UUID, str]:
     }
 
 
-def restock_options(company_id: uuid.UUID, wanted: CoverDays) -> dict[str, Any]:
-    plan = restock_plan(get_company(company_id), cover_days=wanted.cover_days)
+def restock_options(company_id: uuid.UUID, plan_for: PlanFor) -> dict[str, Any]:
+    plan = restock_plan(
+        get_company(company_id), cover_days=plan_for.cover_days, wanted=plan_for.wanted
+    )
     letters = aliases(plan)
-    return {
-        "stock_must_last_days": plan.cover_days,
+    how_much = (
+        {"stock_must_last_days": plan.cover_days}
+        if plan.cover_days
+        else {"how_much": "The owner chose these quantities."}
+    )
+    return how_much | {
         "plan": [
             {
                 "supplier": letters[order.supplier_id],
@@ -311,7 +326,8 @@ def find_mistakes(plan: RestockPlan, answer: dict[str, Any]) -> list[str]:
 def _facts(plan: RestockPlan) -> FactBook:
     letters = aliases(plan)
     book = FactBook(UNITS, alias=ALIAS, names_only=True)
-    book.general.days.add(Decimal(plan.cover_days))
+    if plan.cover_days:
+        book.general.days.add(Decimal(plan.cover_days))
     book.counts = {Decimal(len(plan.orders)), Decimal(len(plan.buys))}
     book.label(plan.total_minor, "total", "together", "altogether", "in all")
 
@@ -362,7 +378,7 @@ RESTOCK_OPTIONS_TOOL = Tool(
     allows="See what suppliers ask and how fast they deliver",
     run=restock_options,
     pack="inventory",
-    arguments=CoverDays,
+    arguments=PlanFor,
 )
 RESTOCK_PLAN_KIND = TaskKind(
     RESTOCK_PLAN,

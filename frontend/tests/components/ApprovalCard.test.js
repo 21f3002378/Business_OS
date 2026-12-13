@@ -100,6 +100,38 @@ describe('what the owner reads before deciding', () => {
   })
 })
 
+describe('a new version after a change', () => {
+  it('says what was asked and what is different now', () => {
+    show(
+      makeApproval(
+        { round: 2 },
+        {
+          because: 'You asked: "Only half the wax"',
+          changes: ['Soy wax: 12.5 kg instead of 25 kg.'],
+          question: null,
+        },
+      ),
+    )
+
+    expect(text()).toContain('This is a new version of an earlier request.')
+    expect(text()).toContain('You asked: "Only half the wax"')
+    expect(text()).toContain('Soy wax: 12.5 kg instead of 25 kg.')
+  })
+
+  it('asks again when the words were not clear', () => {
+    show(
+      makeApproval(
+        { round: 2 },
+        { because: 'You asked: "Hmm"', changes: [], question: 'I am not sure what to change.' },
+      ),
+    )
+
+    expect(text()).toContain('You asked: "Hmm"')
+    expect(text()).toContain('I am not sure what to change.')
+    expect(button('Change')).toBeTruthy()
+  })
+})
+
 describe('deciding', () => {
   it('sends one decision for a double click', async () => {
     let answer

@@ -170,13 +170,26 @@ per model, in `backend` with the virtual environment active (PowerShell and cmd)
 flask --app wsgi check-models
 ```
 
-Now open the company from step 6, **Employees**, the Inventory Manager, and select **Check
-stock now**. The report appears within about 10 seconds. To compare several reports with
-the calculation, without the app:
+Now open the company from step 6, **Employees**, the CEO, and select **Prepare a restock**.
+The Inventory Manager looks at the stock, the Procurement Manager plans what to buy, the
+Finance Manager checks the money, and the CEO puts one request under **Needs you**:
+
+- **Approve** writes down exactly those purchase orders and the money they cost. Nothing is
+  sent: you still place the orders with the suppliers yourself.
+- **Change** closes the request. Say what should be less, for example "half the wax", and a
+  new request comes. **Reject** closes it. Neither one orders anything.
+
+You ask the CEO, and the CEO passes the work on (decision D43): **Check stock now** is there
+too. To compare several results with the calculation, without the app:
 
 ```powershell
 flask --app wsgi check-inventory-report --runs 5
+flask --app wsgi check-restock --runs 5
+flask --app wsgi check-restock --runs 1 --change "half the Soy wax"
 ```
+
+`check-restock` takes about 5 model calls per run (our own limit is 100 a day), rejects its
+requests and orders nothing.
 
 - **Only sample companies are sent to Gemini** (`GEMINI_DATA_POLICY=sample_only`): on its free
   tier Google may read what it gets. Reports for other companies end in "Needs help".

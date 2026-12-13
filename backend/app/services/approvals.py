@@ -143,7 +143,7 @@ def decide(
             _approve(approval, task, actor)
         elif decision == "reject":
             _close(approval, "rejected", reason, actor)
-            told = f'You said no: "{reason}".' if reason else "You said no."
+            told = f"You said no: {_quote(reason)}" if reason else "You said no."
             _cancel(task, f"{told} Nothing was done.", actor)
         else:
             _close(approval, "changed", reason, actor)
@@ -151,7 +151,7 @@ def decide(
             if kind and kind.takes_changes:
                 _next_round(task, approval, actor, note=reason)
             else:
-                _cancel(task, f'You asked for a change: "{reason}". Nothing was done.', actor)
+                _cancel(task, f"You asked for a change: {_quote(reason)} Nothing was done.", actor)
     return approval
 
 
@@ -213,7 +213,9 @@ def _next_round(task: Task, approval: Approval, actor: Actor, *, note: str | Non
             task, f"This was tried {MAX_ROUNDS} times. Nothing was done. Start it again.", actor
         )
         return
-    task.checkpoint = {"round": approval.round + 1, "note": note, "why": approval.reason}
+    about = {"round": approval.round + 1, "note": note, "why": approval.reason}
+    # What earlier rounds settled stays true, for example quantities the owner asked for
+    task.checkpoint = (task.checkpoint or {}) | about
     _set(task, "ready", None, actor)
     send_task_after_commit(task.id, interactive=True)
 
@@ -304,6 +306,11 @@ def _lock(approval: Approval) -> tuple[Approval, Task]:
         .execution_options(populate_existing=True)
     )
     return locked, task
+
+
+def _quote(words: str) -> str:
+    """The owner's words as the end of a sentence, with one full stop."""
+    return f'"{words}"' if words[-1] in ".!?" else f'"{words}".'
 
 
 def _close(approval: Approval, status: str, reason: str | None, actor: Actor) -> None:

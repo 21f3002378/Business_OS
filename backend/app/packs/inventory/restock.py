@@ -100,7 +100,8 @@ class Skipped:
 class RestockPlan:
     day: date
     currency: str
-    cover_days: int
+    # None when the owner said how much to buy
+    cover_days: int | None
     # The largest first
     orders: tuple[SupplierOrder, ...]
     skipped: tuple[Skipped, ...]
@@ -118,8 +119,13 @@ class RestockPlan:
         return format_money(amount_minor, self.currency)
 
 
-def restock_plan(company: Company, *, cover_days: int) -> RestockPlan:
-    """Enough of everything that is low to last ``cover_days`` from today."""
+def restock_plan(
+    company: Company, *, cover_days: int, wanted: dict[uuid.UUID, Decimal] | None = None
+) -> RestockPlan:
+    """Enough of everything that is low to last ``cover_days`` from today.
+
+    ``wanted`` are exact quantities the owner asked for instead, 0 for an item to leave out.
+    """
     position = stock_position(company)
     usage = usage_per_day(company.id, on=position.day)
     suppliers = {
@@ -133,6 +139,15 @@ def restock_plan(company: Company, *, cover_days: int) -> RestockPlan:
     buys: list[Buy] = []
     skipped: list[Skipped] = []
     for item in position.low:
+        exactly = None
+        if wanted is not None:
+            if item.item_id not in wanted:
+                reason = "It was not part of the request that you changed."
+                skipped.append(Skipped(item, reason))
+                continue
+            exactly = wanted[item.item_id]
+            if exactly == 0:
+                continue
         per_day = usage.get(item.item_id)
         if per_day is None:
             reason = "It was not used in the last four weeks, so nobody can tell how much to buy."
@@ -143,9 +158,13 @@ def restock_plan(company: Company, *, cover_days: int) -> RestockPlan:
         if needed <= 0:
             skipped.append(Skipped(item, _already_coming(item)))
             continue
-        offers = _offers(company.id, item, needed, suppliers, position.day)
+        offers = _offers(company.id, item, needed, suppliers, position.day, exactly=exactly)
         if not offers:
-            reason = "No active supplier has a price for it."
+            reason = (
+                f"No active supplier sells only {plain(exactly)} {item.unit} of it."
+                if exactly
+                else "No active supplier has a price for it."
+            )
             skipped.append(Skipped(item, reason))
             continue
         offer, chosen = _choose(offers, suppliers)
@@ -168,7 +187,12 @@ def restock_plan(company: Company, *, cover_days: int) -> RestockPlan:
     ]
     orders.sort(key=lambda order: (-order.total_minor, order.supplier_name))
     return RestockPlan(
-        position.day, company.currency, cover_days, tuple(orders), tuple(skipped), suppliers
+        position.day,
+        company.currency,
+        cover_days if wanted is None else None,
+        tuple(orders),
+        tuple(skipped),
+        suppliers,
     )
 
 
@@ -187,14 +211,19 @@ def _offers(
     needed: Decimal,
     suppliers: Iterable[uuid.UUID],
     day: date,
+    *,
+    exactly: Decimal | None,
 ) -> list[Offer]:
     found = []
     for supplier_id in suppliers:
         price = current_price(company_id, supplier_id, item.item_id, on=day)
         if price is None:
             continue
+        least = price.min_quantity or 0
+        if exactly and least > exactly:
+            continue
         # Whole units, because nobody orders 12.37 kg
-        quantity = max(needed, price.min_quantity or 0).to_integral_value(rounding=ROUND_CEILING)
+        quantity = exactly or max(needed, least).to_integral_value(rounding=ROUND_CEILING)
         found.append(
             Offer(
                 supplier_id=supplier_id,

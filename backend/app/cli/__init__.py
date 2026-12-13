@@ -7,6 +7,7 @@ from flask import Flask
 from flask.cli import with_appcontext
 
 from app.cli.ai import check_inventory_report_command, check_models_command
+from app.cli.restock import check_restock_command
 from app.cli.scenarios import load_scenario_command, reconcile_command
 from app.core.errors import AppError
 from app.core.history import Actor
@@ -74,3 +75,4 @@ def register_cli(app: Flask) -> None:
     app.cli.add_command(reconcile_command)
     app.cli.add_command(check_models_command)
     app.cli.add_command(check_inventory_report_command)
+    app.cli.add_command(check_restock_command)

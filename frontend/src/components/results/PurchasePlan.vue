@@ -47,8 +47,13 @@ defineProps({
     </section>
 
     <small class="muted">
-      Calculated from your records on {{ formatDay(result.day) }}, so that the stock lasts
-      {{ result.cover_days }} days.
+      Calculated from your records on {{ formatDay(result.day) }},
+      <template v-if="result.cover_days">
+        so that the stock lasts {{ result.cover_days }} days.
+      </template>
+      <template v-else>
+        with the quantities you asked for.
+      </template>
     </small>
   </div>
 </template>

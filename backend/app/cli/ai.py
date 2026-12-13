@@ -88,7 +88,7 @@ def check_inventory_report_command(runs: int, company_id: uuid.UUID | None) -> N
         run, steps, task = _one_report(company, member)
         models = [step for step in steps if step.kind == "model"]
         busy = sum(step.error is not None for step in models)
-        right, about = _judge(company, task)
+        right, about = judge_report(company, task)
         good += right
         calls += len(models)
         cost += run.cost_micros
@@ -101,7 +101,7 @@ def check_inventory_report_command(runs: int, company_id: uuid.UUID | None) -> N
             f"{', '.join(dict.fromkeys(step.model for step in models if not step.error)) or 'none'}"
         )
         if task.status == "done":
-            click.echo(f"   {_ascii(task.result['headline'])}")
+            click.echo(f"   {in_ascii(task.result['headline'])}")
     click.echo(
         f"\n{good} of {runs} reports are right. "
         f"{calls} calls, ${cost / 1_000_000:.4f} at paid prices."
@@ -154,7 +154,7 @@ def _one_report(company: Company, member: Member) -> tuple[Run, list[RunStep], T
     return run, list(steps), task
 
 
-def _judge(company: Company, task: Task) -> tuple[bool, str]:
+def judge_report(company: Company, task: Task) -> tuple[bool, str]:
     """Compare with a new calculation, not with the one the report was made from."""
     if task.status != "done":
         return False, f"NO REPORT ({task.status}): {task.status_reason}"
@@ -176,6 +176,6 @@ def _judge(company: Company, task: Task) -> tuple[bool, str]:
     return not mistakes, "RIGHT" if not mistakes else f"WRONG: {' '.join(mistakes)}"
 
 
-def _ascii(text: str) -> str:
+def in_ascii(text: str) -> str:
     """Some Windows consoles cannot print every character."""
     return text.encode("ascii", "replace").decode()

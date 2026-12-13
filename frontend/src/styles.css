@@ -143,7 +143,7 @@ p {
 
 /* The theme's yellow on yellow is hard to read */
 
-.p-message-warn {
+.p-message.p-message-warn {
   color: var(--p-yellow-800);
 }
 

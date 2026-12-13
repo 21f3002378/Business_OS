@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 import uuid
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from string import ascii_uppercase
@@ -18,7 +19,9 @@ from app.core.money import format_money
 from app.core.scope import scoped
 from app.core.task_kinds import AskOwner, HandOut, NeedsHelp, TaskContext, TaskKind
 from app.extensions import db
+from app.models.contact import Contact
 from app.models.org import Member
+from app.packs.inventory.change import read_change
 from app.packs.inventory.procurement import ALIAS
 from app.packs.inventory.restock import ORDER_SUPPLIES
 from app.packs.inventory.units import UNITS
@@ -56,19 +59,14 @@ SCHEMA = {
 
 def run_restock(context: TaskContext) -> dict[str, Any]:
     if context.checkpoint.get("handed_out") != context.round:
-        if context.playbook_run_id is None:
-            raise NeedsHelp("This has to be started as a restock, not as a task of its own.")
-        state = {"round": context.round, "handed_out": context.round}
-        raise HandOut(next_parts(context), context.checkpoint | state)
+        _hand_out(context)
 
-    results = {key: part.result for key, part in context.parts.items()}
-    if SUPPLY not in results:
-        raise NeedsHelp("Nobody made a purchase plan.")
-    plan, money = results[SUPPLY], _money(results.get(MONEY))
+    plan, money = _what_colleagues_found(context)
     company = get_company(context.company_id)
+    changes = _what_is_different(context.checkpoint.get("before"), plan)
     with record(context, "code", "read_colleagues") as step:
         warnings = _warnings(plan, money, company.currency)
-        step.output = {"parts": sorted(results), "warnings": warnings}
+        step.output = {"parts": sorted(context.parts), "warnings": warnings, "changes": changes}
     if not plan["orders"]:
         return {
             "headline": plan["headline"],
@@ -80,26 +78,114 @@ def run_restock(context: TaskContext) -> dict[str, Any]:
             "words_by": "code",
         }
 
-    facts = _Facts(plan, money, company.currency)
+    facts = Facts(plan, money, company.currency, context.checkpoint.get("before"))
     answer = answer_from_facts(
         context,
         Brief(instructions=INSTRUCTIONS, output_schema=SCHEMA, check=facts.find_mistakes),
-        facts.describe(warnings),
+        facts.describe(warnings, changes),
     )
     words = facts.with_names(answer) if answer else _plain_words(plan, money, company.currency)
+    raise _ask_owner(context, plan, words, warnings=warnings, changes=changes)
+
+
+def _hand_out(context: TaskContext) -> None:
+    """Give the colleagues their parts. In a later round the owner may have said what should
+    be different; then the same purchase is planned again with exactly those quantities."""
+    if context.playbook_run_id is None:
+        raise NeedsHelp("This has to be started as a restock, not as a task of its own.")
+    state = {"round": context.round, "handed_out": context.round}
+    note = context.checkpoint.get("note")
+    if note:
+        plan, money = _what_colleagues_found(context)
+        currency = get_company(context.company_id).currency
+        facts = Facts(plan, money, currency)
+        change = read_change(
+            context, facts.lines_by_alias(), facts.hide_names(note, _suppliers(context))
+        )
+        with record(context, "code", "change_plan") as step:
+            step.output = {"wanted": change.wanted, "question": change.question}
+        if change.question:
+            raise _ask_owner(
+                context,
+                plan,
+                _plain_words(plan, money, currency),
+                warnings=_warnings(plan, money, currency),
+                changes=_what_is_different(context.checkpoint.get("before"), plan),
+                question=change.question,
+            )
+        state["wanted"] = change.wanted
+        state["before"] = [
+            {key: line[key] for key in ("item_id", "name", "unit", "quantity")}
+            for line in _lines(plan)
+        ]
+    checkpoint = context.checkpoint | state
+    parts = next_parts(context)
+    if checkpoint.get("wanted"):
+        parts = [
+            replace(part, input=part.input | {"wanted": checkpoint["wanted"]})
+            if part.key == SUPPLY
+            else part
+            for part in parts
+        ]
+    raise HandOut(parts, checkpoint)
+
+
+def _suppliers(context: TaskContext) -> list[str]:
+    query = scoped(Contact, context.company_id).where(Contact.kind == "supplier")
+    return [supplier.name for supplier in db.session.scalars(query)]
+
+
+def _what_colleagues_found(context: TaskContext) -> tuple[dict[str, Any], CashCheck | None]:
+    results = {key: part.result for key, part in context.parts.items()}
+    if SUPPLY not in results:
+        raise NeedsHelp("Nobody made a purchase plan.")
+    return results[SUPPLY], _money(results.get(MONEY))
+
+
+def _ask_owner(
+    context: TaskContext,
+    plan: dict[str, Any],
+    words: dict[str, Any],
+    *,
+    warnings: list[str],
+    changes: list[str],
+    question: str | None = None,
+) -> AskOwner:
     recommendation = words | {
         "orders": plan["orders"],
         "skipped": plan["skipped"],
         "total_minor": plan["total_minor"],
-        "currency": company.currency,
+        "currency": plan["currency"],
     }
-    raise AskOwner(
+    note = context.checkpoint.get("note")
+    card = recommendation | {
+        "warnings": warnings,
+        "colleagues": _colleagues(context),
+        # Why there is a new request, and how it differs from the one before
+        "because": f'You asked: "{note}"' if note else context.checkpoint.get("why"),
+        "changes": changes,
+        "question": question,
+    }
+    return AskOwner(
         ORDER_SUPPLIES,
         exact_action(plan),
         summary=words["headline"],
-        card=recommendation | {"warnings": warnings, "colleagues": _colleagues(context)},
+        card=card,
         result=recommendation,
     )
+
+
+def _what_is_different(before: list[dict[str, Any]] | None, plan: dict[str, Any]) -> list[str]:
+    """Compares the two plans, so it is true whatever the model read in the owner's words."""
+    now = {line["item_id"]: line["quantity"] for line in _lines(plan)}
+    found = []
+    for line in before or []:
+        name, unit, quantity = line["name"], line["unit"], now.get(line["item_id"])
+        if quantity is None:
+            found.append(f"{name} is left out. It was {line['quantity']} {unit}.")
+        elif quantity != line["quantity"]:
+            found.append(f"{name}: {quantity} {unit} instead of {line['quantity']} {unit}.")
+    return found
 
 
 def exact_action(plan: dict[str, Any]) -> dict[str, Any]:
@@ -195,24 +281,48 @@ def _plain_words(plan: dict[str, Any], money: CashCheck | None, currency: str) -
     return {"headline": headline, "reasons": " ".join(reasons), "words_by": "code"}
 
 
-class _Facts:
+class Facts:
     """The colleagues' results as the model may see them, and the check of what it wrote."""
 
-    def __init__(self, plan: dict[str, Any], money: CashCheck | None, currency: str) -> None:
+    def __init__(
+        self,
+        plan: dict[str, Any],
+        money: CashCheck | None,
+        currency: str,
+        before: list[dict[str, Any]] | None = None,
+    ) -> None:
         self.plan, self.money, self.currency = plan, money, currency
+        # The quantities of the request before this one, if the owner changed it
+        self.before = before or []
         # Decision D27: the names of suppliers stay here
         self.names = {
             f"{ALIAS} {letter}": order["supplier_name"]
             for letter, order in zip(ascii_uppercase, plan["orders"], strict=False)
         }
 
-    def describe(self, warnings: list[str]) -> dict[str, Any]:
+    def lines_by_alias(self) -> dict[str, list[dict[str, Any]]]:
+        orders = zip(self.names, self.plan["orders"], strict=False)
+        return {alias: order["lines"] for alias, order in orders}
+
+    def hide_names(self, note: str, suppliers: list[str]) -> str:
+        """The owner's own words without the suppliers' names, also when only the first words
+        of a name are written."""
+        hidden = {name: "another supplier" for name in suppliers}
+        hidden |= {name: alias for alias, name in self.names.items()}
+        for name, alias in hidden.items():
+            words = [re.escape(word) for word in name.split()]
+            # One word alone may mean something else, like the "Paper" of "Paper House"
+            for length in range(len(words), min(len(words), 2) - 1, -1):
+                start = r"\s+".join(words[:length])
+                note = re.sub(rf"(?<!\w){start}(?!\w)", alias, note, flags=re.IGNORECASE)
+        return note
+
+    def describe(self, warnings: list[str], changes: list[str]) -> dict[str, Any]:
         def money(amount_minor: int) -> str:
             return format_money(amount_minor, self.currency)
 
         facts: dict[str, Any] = {
             "total_of_the_purchase": money(self.plan["total_minor"]),
-            "enough_for_days": self.plan["cover_days"],
             "orders": [
                 {
                     "supplier": alias,
@@ -232,6 +342,10 @@ class _Facts:
             ],
             "warnings": [self._without_names(warning) for warning in warnings],
         }
+        if self.plan["cover_days"]:
+            facts["enough_for_days"] = self.plan["cover_days"]
+        if changes:
+            facts["changed_as_the_owner_asked"] = changes
         if self.money:
             about = {
                 "free_to_spend_now": money(free_minor(self.money)),
@@ -261,7 +375,10 @@ class _Facts:
         book = FactBook(UNITS, alias=ALIAS, names_only=True)
         lines = _lines(self.plan)
         book.counts = {Decimal(len(lines)), Decimal(len(self.plan["orders"]))}
-        book.general.days.add(Decimal(self.plan["cover_days"]))
+        if self.plan["cover_days"]:
+            book.general.days.add(Decimal(self.plan["cover_days"]))
+        for line in self.before:
+            book.about(line["name"]).amounts.add((Decimal(line["quantity"]), line["unit"]))
         # The total has no supplier of its own, so it needs one of these words
         book.label(self.plan["total_minor"], "total", "cost", "order", "purchase", "for", "buy")
         arrivals = {date.fromisoformat(order["arrives_on"]) for order in self.plan["orders"]}
@@ -304,7 +421,11 @@ class _Facts:
 RESTOCK_KIND = TaskKind(
     RESTOCK,
     run_restock,
-    step_labels={"read_colleagues": "Read what the colleagues found"},
+    step_labels={
+        "read_colleagues": "Read what the colleagues found",
+        "change_plan": "Worked out the change you asked for",
+    },
     owner_only=True,
     plans_again=True,
+    takes_changes=True,
 )

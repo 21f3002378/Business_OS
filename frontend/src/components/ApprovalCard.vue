@@ -29,6 +29,7 @@ const reasonId = useId()
 
 const card = computed(() => props.approval.card)
 const who = computed(() => org.nameOf(props.approval.requested_by_id))
+const example = computed(() => card.value.orders?.[0]?.lines[0]?.name ?? 'first item')
 const warnings = computed(() => [...(card.value.over_limit ?? []), ...(card.value.warnings ?? [])])
 const waits = computed(() => props.approval.status === 'pending')
 
@@ -102,6 +103,27 @@ async function send(decision) {
         <template v-if="approval.round > 1">This is a new version of an earlier request.</template>
       </small>
     </div>
+
+    <Message
+      v-if="card.because"
+      :severity="card.question ? 'warn' : 'info'"
+    >
+      <p>{{ card.because }}</p>
+      <p v-if="card.question">
+        {{ card.question }}
+      </p>
+      <ul
+        v-else-if="card.changes?.length"
+        class="changes"
+      >
+        <li
+          v-for="change in card.changes"
+          :key="change"
+        >
+          {{ change }}
+        </li>
+      </ul>
+    </Message>
 
     <Message
       v-if="warnings.length"
@@ -191,7 +213,8 @@ async function send(decision) {
           v-if="writing === 'change'"
           class="field-help"
         >
-          This request is closed and nothing is ordered.
+          This request is closed and nothing is ordered. {{ who }} reads your words and sends you a
+          new request. For example: “half the {{ example }}”.
         </small>
         <div class="buttons">
           <Button
@@ -255,7 +278,8 @@ async function send(decision) {
   font-weight: 600;
 }
 
-.warnings {
+.warnings,
+.changes {
   margin: 0;
   padding-left: 1.125rem;
 }
