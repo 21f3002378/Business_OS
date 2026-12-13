@@ -62,9 +62,9 @@ years.
 | Probation (S5-09, S5-10, S5-13) | Every change is asked for until the owner ends it. Pause, go on, let go. The profile shows the work, the requests and the owner's marks |
 | Home screen (S5-12, S5-14 to S5-17) | The hiring card, the reminder to copy, the morning brief, past decisions, the screen for the rules |
 | Companies (S5-18, S5-19) | A new sample has its date in the name; a company can be archived and brought back |
-| Models (S5-25, S5-26) | LM Studio and Claude, both off until `.env` chooses them |
+| Models (S5-25, S5-26) | LM Studio and Claude; `.env` chooses. Since the review it chooses Claude on Mohit's machine |
 | For sprint 6 (S5-20) | 8 made-up businesses of 8 kinds, with the departments that must and must not be there |
-| Checks and delivery (S5-11, S5-21, S5-22) | 1098 backend and 235 frontend tests (787 and 188 after sprint 4), none of which can reach a model. CI hires with a real worker and approves twice |
+| Checks and delivery (S5-11, S5-21, S5-22) | 1099 backend and 235 frontend tests (787 and 188 after sprint 4), none of which can reach a model. CI hires with a real worker and approves twice |
 
 ## Not done, or worth knowing
 
@@ -131,8 +131,8 @@ rules; Company View shows live who is working on what and who gave it to whom.
    "Hire an AI employee". Write it your own way, also in Hindi. Then look at **Overview**.
 2. **Ask for something that is not allowed,** and judge whether the refusal sounds right.
 3. **Read the 8 businesses** in `backend/evals/businesses.json`. Do they sound like real owners?
-4. **Decide which model does the daily work.** Recommendation: **Claude Haiku 5.5**. It was right more often, reads Hindi
-   better, and costs at most about 3 cents a day. Gemini stays as the free choice.
+4. **Decided at the review:** Claude Haiku 5.5 does the daily work from now on (D56); Gemini stays as the free choice. That
+   the owner can choose the AI on the dashboard is talked through before sprint 9 (D57).
 5. **Merge `sprint-05` into `main`** when you are satisfied, then start sprint 6 in a new chat with the prompt below.
 
 ## Prompt for sprint 6
@@ -163,9 +163,10 @@ Steps:
 
 Rules:
 - The owner talks to the CEO or another top post, not to the employees below (D43).
-- Models: the cheapest Claude model with little thinking (claude_routes.json), or Gemini's small model (routes.json).
-  Use Claude only when a real answer is needed, and build with the stand-in model. Tell me before you use a more
-  expensive model, and what it will cost. I have 25 dollars of credit (D55).
+- Models: the cheapest Claude model with little thinking does the daily work; .env already chooses it (D56). Gemini's
+  small model is the free choice (routes.json). Build with the stand-in model, and use Claude only when a real answer
+  is needed. Tell me before you use a more expensive model, and what it will cost. I have 25 dollars of credit (D55).
+- That the owner chooses the AI on the dashboard (D57) is not part of this sprint: we talk about it after sprint 8.
 - The layout of the screens is not settled: we talk about it together before sprint 9 (D44). Until then follow the
   existing style and keep new screens simple.
 - Our limit is 100 model calls a day for the whole app, and stand-in calls count too. Plan the real runs, and ask me

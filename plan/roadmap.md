@@ -20,6 +20,7 @@ Mohit's machine. Sprint 8 also checks Docker locally, once Mohit has installed i
 
 **Layout talk (D44):** before sprint 9 starts, Mohit and Claude go through the layout of every screen together. What
 comes out of it becomes tasks, and Mohit may add sprints for them. Until then, new screens follow the existing style.
+**Also in this talk (D57):** a place on the dashboard where the owner chooses which AI does the work.
 
 ## Cut rules (design-v3 §14)
 

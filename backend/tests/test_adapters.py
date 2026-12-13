@@ -433,6 +433,12 @@ def test_the_testing_environment_never_reads_the_key(monkeypatch, name):
     assert build_config("testing")[name] is None
 
 
+def test_the_testing_environment_always_uses_the_stand_in(monkeypatch):
+    monkeypatch.setenv("MODEL_ROUTES_FILE", "claude_routes.json")
+
+    assert build_config("testing")["MODEL_ROUTES_FILE"].endswith("fake_routes.json")
+
+
 def test_tests_cannot_reach_gemini(app, ctx):
     """Without a key the adapter stops before it opens a connection."""
     with pytest.raises(InvalidRequest, match="GEMINI_API_KEY is not set"):

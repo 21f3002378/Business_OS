@@ -13,7 +13,7 @@ changed (edit the plan in the same commit as the code).
   design-stage report for weeks 1 and 2, are in [reports/](reports/). **[Sprint 2: Data](sprints/sprint-02.md)** is done and
   merged into `main` ([report](reports/sprint-02-report.md)). **[Sprint 3: Engine](sprints/sprint-03.md)** is done and
   merged into `main` ([report](reports/sprint-03-report.md)). **[Sprint 4: Coordination and control](sprints/sprint-04.md)** is done and
-  merged into `main` ([report](reports/sprint-04-report.md)). The model provider is Google Gemini, the small model first while we test (D24, D34). Claude can be chosen instead (D55).
+  merged into `main` ([report](reports/sprint-04-report.md)). The model provider is Google Gemini, the small model first while we test (D24, D34). Mohit's machine uses Claude Haiku 5.5 (D55, D56).
   **[Sprint 5: Hiring and supervision](sprints/sprint-05.md)** is done and waits for Mohit's review
   ([report](reports/sprint-05-report.md)).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in

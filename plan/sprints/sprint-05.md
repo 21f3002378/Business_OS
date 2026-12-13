@@ -1,7 +1,7 @@
 # Sprint 5: Hiring and supervision
 
 **Status:** done on 2026-12-13, ready for Mohit's review ([report](../reports/sprint-05-report.md)). Mohit agreed to the
-plan with one change: LM Studio support is built (Question 3). Claude support came on top (D55). Decisions D45 to D55.
+plan with one change: LM Studio support is built (Question 3). Claude support came on top (D55). Decisions D45 to D57.
 **Length:** one week. The tasks below add up to about 48 hours; sprint 4 was planned at 41 and nothing was cut. "What to
 cut first" says what goes if it is too much.
 **Branch:** `sprint-05`, from `main` after `sprint-04` was merged.
@@ -286,5 +286,6 @@ No new table if possible. Every table keeps the common columns.
 Sending messages; editing the job of a working employee; trust levels (sprint 8); the CEO suggesting whom to hire; human
 employees with a login; live arrows (sprint 6); asking Aditi free questions; recruiting or payroll for people.
 
-**Proposals, not planned:** an employee that drafts social media posts, the second wish of owner O3; hiding customers'
+**Proposals, not planned:** the owner chooses on the dashboard which AI does the work (D57, talked through before
+sprint 9); an employee that drafts social media posts, the second wish of owner O3; hiding customers'
 phone numbers from staff (research rule 35), to be settled before the first staff login.

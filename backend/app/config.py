@@ -113,7 +113,10 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
     redis_url = env("REDIS_URL")
     # Tests run against the developer's Redis server; their jobs must never reach its worker
     broker_url = "memory://" if env_name == "testing" else redis_url
-    default_routes = "fake_routes.json" if env_name == "testing" else "routes.json"
+    # Tests use the stand-in model, whatever ``.env`` chooses for the app
+    routes = env("MODEL_ROUTES_FILE", "routes.json")
+    if env_name == "testing":
+        routes = "fake_routes.json"
     return {
         "APP_ENV": env_name,
         "TESTING": env_name == "testing",
@@ -167,7 +170,7 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         # Tests hash with "plaintext" for speed; everything else uses argon2
         "SECURITY_PASSWORD_HASH": "plaintext" if env_name == "testing" else "argon2",
         # AI models (design-v3 section 7). Names and prices are in the routes file
-        "MODEL_ROUTES_FILE": str(MODELS_DATA_DIR / env("MODEL_ROUTES_FILE", default_routes)),
+        "MODEL_ROUTES_FILE": str(MODELS_DATA_DIR / routes),
         # Tests can never reach a real model: they do not even read the keys
         "GEMINI_API_KEY": None if env_name == "testing" else env("GEMINI_API_KEY"),
         "CLAUDE_API_KEY": None if env_name == "testing" else env("CLAUDE_API_KEY"),
