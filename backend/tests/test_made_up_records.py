@@ -73,6 +73,24 @@ def work(sent_jobs) -> list[str]:
     return ended
 
 
+def names_in_stock(company_id) -> set[str]:
+    return set(db.session.scalars(select(Item.name).where(Item.company_id == company_id)))
+
+
+def test_without_named_goods_the_product_is_called_after_the_line_of_business(aditi):
+    text = "We run a lunch box service. We cook, and buy vegetables every two days."
+    says = said(
+        lines=[("makes", "lunch box service")],
+        yes={"procurement": "buy vegetables every two days", "inventory": "buy vegetables"},
+        materials=["vegetables"],
+    )
+    company = described(aditi, text, says)
+    assert fill_company_with_records(company.id, actor=SYSTEM).problems == []
+    names = names_in_stock(company.id)
+    assert {"Lunch box service", "Vegetables"} <= names
+    assert "Our product" not in names
+
+
 def test_every_line_of_business_has_bills(ctx):
     data, _ = made_up_data()
     lines = [line.key for line in building_blocks().lines]

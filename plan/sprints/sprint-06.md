@@ -1,6 +1,6 @@
 # Sprint 6: Company Builder and Company View
 
-**Status:** in progress. Mohit agreed on 2026-12-13, with two changes: department names are fixed, and HR and sub-companies
+**Status:** done, see [the report](../reports/sprint-06-report.md). Mohit agreed on 2026-12-13, with two changes: department names are fixed, and HR and sub-companies
 come later. Decisions D58 to D64.
 **Length:** one week. The tasks below add up to about 49 hours; sprint 5 was planned at 48 and nothing was cut. "What to
 cut first" says what goes if it is too much.
@@ -222,8 +222,8 @@ Mark Status as To do, In progress, Done or Blocked, in the same commit as the wo
 | S6-18 | Frontend | **Company View:** status on each card, arrows with "asked for ...", the running processes with their step, the lines of business | A restock can be followed from start to "Waits for you" without a reload; an arrow opens the task; readable on a phone, and without the movement for people who switched it off (tests) | 4.5 | Done |
 | S6-19 | Backend | **Check of the real model,** apart from the tests: `check-builder` runs the 12 businesses and prints missing, wrong, limits, calls and cost; 4 new descriptions | Question 1 is answered with numbers. It creates no company. CI never runs it | 2 | Done (run 1 missed the bar: one wrong department; after one clearer description, runs 2 and 3 met it: 11 of 12 complete, none wrong, no limit missed) |
 | S6-20 | Infra | CI's image job describes a business, creates it twice and reads the stream through the production server; README updated | CI fails if a second company appears or the stream stays silent; no key exists in CI | 1.5 | Done |
-| S6-21 | Review | Run everything on Mohit's machine with the real model, in the browser: describe, change, create, first day, restock live, approve, hire | The five capabilities end to end in a company that was described in plain words; time from text to company measured (design: under 5 minutes) | 2 | To do |
-| S6-22 | Review | `plan/reports/sprint-06-report.md`: done, not done, measured quality, is the Essential MVP complete, sprint 7 preview and prompt | CI green on the last commit | 0.5 | To do |
+| S6-21 | Review | Run everything on Mohit's machine with the real model, in the browser: describe, change, create, first day, restock live, approve, hire | The five capabilities end to end in a company that was described in plain words; time from text to company measured (design: under 5 minutes) | 2 | Done (text to company in 6 to 12 seconds; one fix: the product is called after what the owner sells) |
+| S6-22 | Review | `plan/reports/sprint-06-report.md`: done, not done, measured quality, is the Essential MVP complete, sprint 7 preview and prompt | CI green on the last commit | 0.5 | Done |
 
 ## The right answer for one test business
 

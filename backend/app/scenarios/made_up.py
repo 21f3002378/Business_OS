@@ -241,9 +241,16 @@ def _stock_way(data: MadeUp, lines: list[str]) -> StockWay:
     return next((way for way in ways if way.line in lines), ways[-1])
 
 
+def _subject(label: str) -> str:
+    """What is sold or done in a line of business, when the owner named it."""
+    return label.partition(": ")[2]
+
+
 def stock_spec(data: MadeUp, way: StockWay, about: dict[str, Any]) -> ScenarioSpec:
     """A scenario for the simulator, with the owner's goods and materials in it."""
-    goods, named = about.get("goods", []), about.get(way.materials_from, [])
+    sold = [_subject(line["label"]) for line in about.get("lines", []) if line["key"] == way.line]
+    about = {**about, "goods": about.get("goods") or [what for what in sold if what][:1]}
+    goods, named = about["goods"], about.get(way.materials_from, [])
     materials = _with_names(way.materials, named, way.material_name) + [
         (slot, slot.name) for slot in way.always
     ]
@@ -399,7 +406,7 @@ class _Bills:
     def _bills(self, bill: Bill, *, late: int) -> list[tuple[date, int, Any]]:
         label = self.labels.get(bill.line, "")
         # "Teaches: pottery classes" becomes "Pottery classes, monthly fee"
-        subject = label.partition(": ")[2]
+        subject = _subject(label)
         text = _capital(f"{subject}, {bill.what}" if subject else bill.what)
         plan = []
         for number in range(bill.customers):
