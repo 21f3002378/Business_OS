@@ -1,7 +1,7 @@
 """The job description of an AI employee (design-v3 section 5).
 
 Only the fields the runtime uses today. Anything unknown in a file is refused, so a
-misspelt limit or tool is found when the app starts and not while an employee works.
+misspelt limit or tool is found when the file is loaded, not while an employee works.
 """
 
 from __future__ import annotations

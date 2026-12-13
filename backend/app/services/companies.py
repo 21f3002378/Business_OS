@@ -35,6 +35,9 @@ def create_company(
     org is ``system`` data and the company itself was ``entered`` by the owner.
     The company, its audit entry and its ``company.created`` event commit together.
     """
+    # These services need this module themselves
+    from app.services.specs import get_role, install_spec
+
     template = get_template(template_key)
     copied_origin = "generated" if is_sample else "system"
 
@@ -93,23 +96,25 @@ def create_company(
 
         member_order = {m.key: index for index, m in enumerate(template.members)}
         member_ids: dict[str, uuid.UUID] = {}
+        with_role: list[tuple[Member, str]] = []
         for member in template.members_managers_first():
             member_ids[member.key] = uuid.uuid4()
-            db.session.add(
-                Member(
-                    id=member_ids[member.key],
-                    company_id=company.id,
-                    kind=member.kind,
-                    role_key=member.key,
-                    display_name=member.display_name,
-                    title=member.title,
-                    department_id=department_ids[member.department] if member.department else None,
-                    reports_to_id=member_ids[member.reports_to] if member.reports_to else None,
-                    status="active",
-                    sort_order=member_order[member.key],
-                    data_origin=copied_origin,
-                )
+            row = Member(
+                id=member_ids[member.key],
+                company_id=company.id,
+                kind=member.kind,
+                role_key=member.key,
+                display_name=member.display_name,
+                title=member.title,
+                department_id=department_ids[member.department] if member.department else None,
+                reports_to_id=member_ids[member.reports_to] if member.reports_to else None,
+                status="active",
+                sort_order=member_order[member.key],
+                data_origin=copied_origin,
             )
+            db.session.add(row)
+            if member.role:
+                with_role.append((row, member.role))
         db.session.flush()
 
         summary = {
@@ -128,6 +133,8 @@ def create_company(
             details={"name": company.name, **summary},
         )
         emit_event(company.id, "company.created", {"company_id": company.id, **summary})
+        for row, role in with_role:
+            install_spec(company, row, get_role(role), actor=actor, data_origin=copied_origin)
     return company
 
 

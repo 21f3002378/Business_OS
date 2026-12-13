@@ -14,7 +14,7 @@ from app.core.task_kinds import TaskKind, register_task_kinds
 from app.extensions import db
 from app.models.company import Company
 from app.models.org import Member
-from app.models.work import Run, Task
+from app.models.work import Run, Task, Trigger
 from app.services.specs import install_spec
 from app.services.tasks import create_task
 
@@ -30,6 +30,9 @@ class Crew:
         self.runs: list[int] = []
         self.work: Callable[[Any], dict] = lambda context: {"answer": "done"}
         register_task_kinds(TaskKind(KIND, self._run))
+        # Only the rules a test asks for, not the template's own
+        db.session.execute(Trigger.__table__.delete())
+        db.session.commit()
 
     def _run(self, context: Any) -> dict:
         self.runs.append(context.attempt)

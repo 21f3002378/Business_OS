@@ -1,6 +1,6 @@
 {
   "key": "product_maker",
-  "version": 2,
+  "version": 3,
   "name": "Product maker",
   "description": "A business that makes and sells physical products, such as handmade candles, soaps or snacks. It tracks materials, stock, purchases and sales.",
   "keywords": ["make", "handmade", "manufacture", "products", "candles", "stock", "materials", "batches"],
@@ -21,7 +21,7 @@
   ],
   "members": [
     {"key": "ceo", "kind": "ai", "display_name": "Aditi", "title": "CEO", "department": "leadership"},
-    {"key": "inventory_manager", "kind": "ai", "display_name": "Isha", "title": "Inventory Manager", "department": "inventory", "reports_to": "ceo"},
+    {"key": "inventory_manager", "kind": "ai", "display_name": "Isha", "title": "Inventory Manager", "department": "inventory", "reports_to": "ceo", "role": "inventory_manager"},
     {"key": "procurement_manager", "kind": "ai", "display_name": "Neha", "title": "Procurement Manager", "department": "procurement", "reports_to": "ceo"},
     {"key": "production_lead", "kind": "human", "display_name": "Ravi", "title": "Production Lead", "department": "production", "reports_to": "ceo"},
     {"key": "sales_manager", "kind": "ai", "display_name": "Kabir", "title": "Sales Manager", "department": "sales", "reports_to": "ceo"},

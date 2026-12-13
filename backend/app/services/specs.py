@@ -8,15 +8,65 @@ already works (design-v3 sections 3 and 5).
 from __future__ import annotations
 
 import uuid
+from functools import lru_cache
+from pathlib import Path
+
+from flask import current_app
 
 from app.core.employee_spec import EmployeeSpecDoc
 from app.core.history import Actor, audit, emit_event
+from app.core.packs import registered_packs
+from app.core.task_kinds import get_task_kind
+from app.core.tools import get_tool
 from app.core.transaction import transaction
 from app.extensions import db
 from app.models.company import Company
 from app.models.org import Member
 from app.models.workforce import EmployeeSpec
 from app.services.triggers import install_triggers
+
+
+class RoleError(ValueError):
+    """A role file is broken. Raised when it is loaded; the tests load every one."""
+
+
+def load_roles(directory: str | Path) -> dict[str, EmployeeSpecDoc]:
+    """Read every ``*.json`` role and check that everything it names exists."""
+    roles = {}
+    for path in sorted(Path(directory).glob("*.json")):
+        try:
+            role = EmployeeSpecDoc.model_validate_json(path.read_text(encoding="utf-8"))
+        except ValueError as error:
+            raise RoleError(f"{path.name} is not a valid role: {error}") from error
+        if role.role != path.stem:
+            raise RoleError(f"{path.name}: the role {role.role!r} must match the file name")
+        check_names(role)
+        roles[role.role] = role
+    return roles
+
+
+def check_names(spec: EmployeeSpecDoc) -> None:
+    """Tools, events and kinds of work are registered by the core and the packs."""
+    events = {event for pack in registered_packs().values() for event in pack.event_types}
+    unknown = [f"tool {name!r}" for name in spec.tools if get_tool(name) is None]
+    unknown += [f"work {t.key!r}" for t in spec.task_types if get_task_kind(t.key) is None]
+    unknown += [
+        f"event {rule.event_type!r}"
+        for rule in spec.event_subscriptions
+        if rule.event_type not in events
+    ]
+    if unknown:
+        raise RoleError(f"{spec.role}: unknown {', '.join(unknown)}")
+
+
+_cached_roles = lru_cache(maxsize=4)(load_roles)
+
+
+def get_role(key: str) -> EmployeeSpecDoc:
+    role = _cached_roles(current_app.config["ROLES_DATA_DIR"]).get(key)
+    if role is None:
+        raise RoleError(f"there is no role file for {key!r}")
+    return role
 
 
 def install_spec(

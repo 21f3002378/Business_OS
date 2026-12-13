@@ -30,13 +30,16 @@ class StockStatus:
     reorder: bool
 
 
-def usage_per_day(company_id: uuid.UUID, *, on: date) -> dict[uuid.UUID, Decimal]:
+def usage_per_day(
+    company_id: uuid.UUID, *, on: date, before_movement: int | None = None
+) -> dict[uuid.UUID, Decimal]:
     """Average daily use (sold or put into products) of each item used lately."""
     start = on - timedelta(days=USAGE_WINDOW_DAYS - 1)
+    known = [] if before_movement is None else [StockMovement.seq < before_movement]
     first_day = dict(
         db.session.execute(
             select(StockMovement.item_id, func.min(StockMovement.moved_on))
-            .where(StockMovement.company_id == company_id)
+            .where(StockMovement.company_id == company_id, *known)
             .group_by(StockMovement.item_id)
         ).all()
     )
@@ -47,6 +50,7 @@ def usage_per_day(company_id: uuid.UUID, *, on: date) -> dict[uuid.UUID, Decimal
             StockMovement.reason.in_(("sale", "production")),
             StockMovement.quantity < 0,
             StockMovement.moved_on.between(start, on),
+            *known,
         )
         .group_by(StockMovement.item_id)
     )
@@ -57,10 +61,15 @@ def usage_per_day(company_id: uuid.UUID, *, on: date) -> dict[uuid.UUID, Decimal
     }
 
 
-def stock_status(company_id: uuid.UUID, items: list[Item], *, on: date) -> dict:
-    """``StockStatus`` per item id."""
-    levels = stock_levels(company_id, until=on)
-    usage = usage_per_day(company_id, on=on)
+def stock_status(
+    company_id: uuid.UUID, items: list[Item], *, on: date, before_movement: int | None = None
+) -> dict[uuid.UUID, StockStatus]:
+    """``StockStatus`` per item id.
+
+    ``before_movement`` (a movement's ``seq``) gives the status as it was before that one.
+    """
+    levels = stock_levels(company_id, until=on, before_movement=before_movement)
+    usage = usage_per_day(company_id, on=on, before_movement=before_movement)
     result = {}
     for item in items:
         on_hand = levels.get(item.id, ZERO)

@@ -1,7 +1,7 @@
 """The pack contract (design-v3 section 3).
 
-A capability pack adds tables, routes, extra-field record types, key numbers, events and
-kinds of work for some industries. Packs import the core; the core never imports a pack.
+A capability pack adds tables, routes, extra-field record types, key numbers, events,
+tools and kinds of work for some industries. Packs import the core; the core never imports a pack.
 It only knows what packs registered here (``app.packs.load_packs`` runs when the app
 starts).
 """
@@ -19,6 +19,7 @@ from sqlalchemy import select
 from app.core.errors import NotFoundError
 from app.core.key_numbers import KeyNumber, register_key_numbers
 from app.core.task_kinds import TaskKind, register_task_kinds
+from app.core.tools import Tool, register_tools
 from app.extensions import db
 from app.models.company import CompanyPack
 from app.models.history import Event
@@ -37,6 +38,7 @@ class Pack:
     # Code the dispatcher runs for an event, for example to notice that stock runs low
     event_handlers: Mapping[str, Callable[[Event], None]] = field(default_factory=dict)
     task_kinds: tuple[TaskKind, ...] = ()
+    tools: tuple[Tool, ...] = ()
 
 
 _packs: dict[str, Pack] = {}
@@ -46,6 +48,7 @@ def register_pack(pack: Pack) -> None:
     _packs[pack.key] = pack
     register_key_numbers(*pack.key_numbers)
     register_task_kinds(*pack.task_kinds)
+    register_tools(*pack.tools)
 
 
 def registered_packs() -> dict[str, Pack]:
