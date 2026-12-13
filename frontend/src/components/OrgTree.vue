@@ -61,6 +61,9 @@ const observer = new ResizeObserver(draw)
 onMounted(() => {
   observer.observe(canvas.value)
   draw()
+  // A chart that is wider than the page starts with whoever is at the top, in the middle
+  const frame = canvas.value.parentElement
+  frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2
 })
 onBeforeUnmount(() => observer.disconnect())
 </script>
@@ -160,6 +163,17 @@ onBeforeUnmount(() => observer.disconnect())
   }
 }
 
+/* People without a team of their own stand below each other, not in a long row */
+.org-chart .org-stack {
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0;
+}
+
+.org-chart .org-stack > li {
+  padding: 0;
+}
+
 /* Who was asked for what: on the line down to the card */
 .org-chart .org-person {
   position: relative;
@@ -217,24 +231,24 @@ onBeforeUnmount(() => observer.disconnect())
   overflow-wrap: anywhere;
 }
 
-.org-chart .is-working,
-.org-chart .is-with_colleagues {
+.org-chart .member-card.is-working,
+.org-chart .member-card.is-with_colleagues {
   border-color: var(--p-primary-color);
 }
 
-.org-chart .is-working .member-now {
+.org-chart .member-card.is-working .member-now {
   color: var(--p-primary-700);
   font-weight: 500;
 }
 
-.org-chart .is-waits_for_you,
-.org-chart .is-needs_help {
+.org-chart .member-card.is-waits_for_you,
+.org-chart .member-card.is-needs_help {
   border-color: var(--p-amber-500);
   background: var(--p-amber-50);
 }
 
-.org-chart .is-waits_for_you .member-now,
-.org-chart .is-needs_help .member-now {
+.org-chart .member-card.is-waits_for_you .member-now,
+.org-chart .member-card.is-needs_help .member-now {
   color: var(--p-amber-900);
   font-weight: 600;
 }

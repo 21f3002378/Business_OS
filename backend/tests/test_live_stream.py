@@ -48,6 +48,16 @@ def heard(text: str) -> tuple[str, dict]:
     return name.removeprefix("event: "), json.loads(data.removeprefix("data: "))
 
 
+def told(messages) -> list[tuple[str, dict]]:
+    """Everything until the stream ends, without the signs of life in between."""
+    return [each for each in map(heard, messages) if each[0] != "ping"]
+
+
+def next_change(messages) -> dict:
+    """On a busy computer some signs of life may come first."""
+    return next(data for name, data in map(heard, messages) if name == "changed")
+
+
 def listen(company_id, user_id=1, may_still_look=lambda: True):
     messages = iter(Stream(company_id, user_id, may_still_look))
     assert next(messages) == "retry: 3000\n\n"
@@ -66,7 +76,7 @@ def test_a_saved_change_is_told_once_however_many_events_it_has(company_id, redi
     messages = listen(company_id)
     change(company_id, "task.done", "approval.asked", "task.started")
 
-    assert heard(next(messages)) == ("changed", {"what": ["approval", "task"]})
+    assert next_change(messages) == {"what": ["approval", "task"]}
     assert heard(next(messages)) == ("ping", {})
 
 
@@ -94,7 +104,7 @@ def test_the_stream_ends_at_logout_and_when_the_user_may_not_look_any_more(
     end_streams_of(8)
     assert heard(next(messages)) == ("ping", {})
     end_streams_of(7)
-    assert list(messages) == []
+    assert told(messages) == []
 
     monkeypatch.setattr(live, "CHECK_SECONDS", 0)
     assert list(listen(company_id, may_still_look=lambda: False)) == []

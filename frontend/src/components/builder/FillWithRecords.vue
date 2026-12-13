@@ -2,9 +2,12 @@
 import Button from 'primevue/button'
 import Card from 'primevue/card'
 import Message from 'primevue/message'
-import { ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 
 import { fillWithMadeUpRecords, getMadeUpRecords } from '@/api/builder.js'
+import { getTask } from '@/api/tasks.js'
+import { useFollowing } from '@/composables/useFollowing.js'
+import { isMoving } from '@/lib/tasks.js'
 
 /** A described sample company is empty: nobody has anything to do before there are records. */
 
@@ -15,7 +18,9 @@ const props = defineProps({
 const emit = defineEmits(['asked'])
 
 const possible = ref(false)
-const asked = ref(false)
+/** The work of writing them. @type {import('vue').ShallowRef<import('@/api/tasks.js').Task | null>} */
+const task = shallowRef(null)
+const writing = computed(() => task.value !== null && isMoving(task.value))
 const sending = ref(false)
 const error = ref('')
 
@@ -23,7 +28,7 @@ watch(
   () => props.companyId,
   async (companyId) => {
     possible.value = false
-    asked.value = false
+    task.value = null
     error.value = ''
     try {
       const answer = await getMadeUpRecords(companyId)
@@ -35,16 +40,33 @@ watch(
   { immediate: true },
 )
 
+async function look() {
+  const { companyId } = props
+  try {
+    const now = await getTask(companyId, task.value.id)
+    if (companyId === props.companyId) task.value = now
+  } catch {
+    // The next look may work again
+  }
+}
+const OFTEN = 2_000
+useFollowing(
+  look,
+  () => OFTEN,
+  () => writing.value,
+)
+
 async function fill() {
   if (sending.value) return
   sending.value = true
   error.value = ''
   const companyId = props.companyId
   try {
-    const task = await fillWithMadeUpRecords(companyId)
+    const asked = await fillWithMadeUpRecords(companyId)
     if (companyId !== props.companyId) return
-    asked.value = true
-    emit('asked', task)
+    task.value = asked
+    possible.value = false
+    emit('asked')
   } catch (e) {
     error.value = e.message
   } finally {
@@ -55,10 +77,16 @@ async function fill() {
 
 <template>
   <Message
-    v-if="asked"
-    severity="success"
+    v-if="writing"
+    severity="info"
   >
     The made-up records are being written. Then your team starts with its first reports.
+  </Message>
+  <Message
+    v-else-if="task?.status_reason"
+    severity="warn"
+  >
+    The made-up records could not be written. {{ task.status_reason }}
   </Message>
   <Card v-else-if="possible">
     <template #title>

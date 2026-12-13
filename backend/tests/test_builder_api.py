@@ -1,12 +1,11 @@
 """S6-04, S6-08, S6-12: the whole story through the API, and who may take part in it."""
 
-import json
 import uuid
 
 import pytest
 from plans import DANCE, DANCE_SAID, POTTERY, POTTERY_SAID, Aditi, said
 
-from app.config import BACKEND_DIR
+from app.cli.builder import load_businesses
 from app.extensions import db
 from app.models.company import Company
 from app.packs.inventory.reconcile import check_records
@@ -14,7 +13,7 @@ from app.services.execution import execute_task
 from conftest import csrf_headers, login, make_staff, make_user
 
 API = "/api/v1"
-BUSINESSES = json.loads((BACKEND_DIR / "evals" / "businesses.json").read_text("utf-8"))
+BUSINESSES = load_businesses()
 
 
 class Browser:
@@ -191,9 +190,11 @@ def test_a_real_company_is_made_by_ticking(app, browser, aditi):
     plan = browser.start(is_sample=False)
     assert (plan["state"], plan["by_hand"], plan["ai_may_read"]) == ("questions", True, False)
 
-    answers = {"line:classes": True, "department:service": True}
+    answers = {"line:classes": True, "department:service": False}
     path = f"/companies/{plan['company_id']}/plan/answers"
     plan = browser.send("post", path, {"answers": answers}).get_json()
+    service = next(d for d in plan["proposal"]["departments"] if d["key"] == "service")
+    assert service["included"]
     company = browser.create(plan).get_json()
 
     assert not company["is_sample"]
@@ -214,6 +215,7 @@ def _perfect(business: dict) -> dict:
         "shop": "resells",
         "projects for companies": "projects",
         "health": "visits",
+        "by appointment": "visits",
         "service at the customer's home": "visits",
     }
     return said(

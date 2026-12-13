@@ -90,7 +90,9 @@ def live_status(company_id: uuid.UUID) -> LiveStatus:
 
 def _open_tasks(company_id: uuid.UUID) -> list[Task]:
     query = scoped(Task, company_id).where(Task.status.in_(OPEN), Task.assignee_id.is_not(None))
-    return list(db.session.scalars(query.order_by(Task.created_at, Task.id)))
+    found = db.session.scalars(query)
+    # Parts that are handed out together have the same time: who works comes before who waits
+    return sorted(found, key=lambda task: (task.created_at, OPEN.index(task.status), task.id))
 
 
 def _member_now(member: Member, tasks: list[Task], handovers: list[Handover]) -> MemberNow:

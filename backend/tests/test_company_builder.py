@@ -281,12 +281,12 @@ def test_by_hand_the_ticks_give_a_whole_proposal_without_a_call(aditi, sent_jobs
 
     with pytest.raises(ValidationFailedError, match="at least one thing"):
         aditi.answer(seen, "department:sales")
-    ticks = ("line:visits", "department:sales", "department:service", "limit:health")
+    ticks = ("line:visits", "limit:health")
     proposal = aditi.answer(seen, *ticks).proposal
 
     assert aditi.asked == sent_jobs == []
-    # Scheduling was not ticked, which is a no; the limit for health brings its department
-    assert included(proposal) == {"sales", "service", "finance", "compliance"}
+    # An empty box is not a no: the visits bring what they need, and the limit its department
+    assert included(proposal) == {"sales", "service", "scheduling", "finance", "compliance"}
     assert [line.label for line in proposal.lines] == ["Works for customers by appointment"]
 
 

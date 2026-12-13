@@ -21,6 +21,15 @@ const emit = defineEmits({
   open: (taskId) => typeof taskId === 'string',
 })
 
+/** One leaf beside the others is fine; several people make the chart too wide. */
+const people = computed(() => {
+  const leaves = props.node.children.filter(
+    (child) => child.member.kind === 'human' && !child.children.length,
+  )
+  return leaves.length > 1 ? leaves : []
+})
+const inRow = computed(() => props.node.children.filter((child) => !people.value.includes(child)))
+
 const now = computed(() => props.live?.members.get(props.node.member.id) ?? null)
 const asked = computed(
   () => props.live?.pairs.filter((pair) => pair.to_id === props.node.member.id) ?? [],
@@ -73,13 +82,25 @@ const asked = computed(
       class="org-children"
     >
       <OrgTreeNode
-        v-for="child in node.children"
+        v-for="child in inRow"
         :key="child.member.id"
         :node="child"
         :live="live"
         @select="emit('select', $event)"
         @open="emit('open', $event)"
       />
+      <li v-if="people.length">
+        <ul class="org-stack">
+          <OrgTreeNode
+            v-for="child in people"
+            :key="child.member.id"
+            :node="child"
+            :live="live"
+            @select="emit('select', $event)"
+            @open="emit('open', $event)"
+          />
+        </ul>
+      </li>
     </ul>
   </li>
 </template>

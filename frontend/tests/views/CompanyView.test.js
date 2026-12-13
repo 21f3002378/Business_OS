@@ -7,6 +7,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { fillWithMadeUpRecords, getMadeUpRecords } from '@/api/builder.js'
 import { getOrgGraph } from '@/api/companies.js'
 import { getLive } from '@/api/live.js'
+import { getTask } from '@/api/tasks.js'
 import { useStreamStore } from '@/stores/live.js'
 import { useSessionStore } from '@/stores/session.js'
 import CompanyView from '@/views/CompanyView.vue'
@@ -15,6 +16,7 @@ import { makeTask, ME, ORG_GRAPH } from '../helpers.js'
 
 vi.mock('@/api/builder.js', () => ({ getMadeUpRecords: vi.fn(), fillWithMadeUpRecords: vi.fn() }))
 vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn(), archiveCompany: vi.fn() }))
+vi.mock('@/api/tasks.js', () => ({ getTask: vi.fn(), listTasks: vi.fn() }))
 vi.mock('@/api/live.js', () => ({ getLive: vi.fn(), openStream: vi.fn() }))
 
 const NOTHING = { members: [], handovers: [], processes: [] }
@@ -120,7 +122,7 @@ describe('Company', () => {
 
     await changed(restock('waiting_children'))
     expect(wrapper.text()).toContain('What is going on')
-    expect(wrapper.text()).toContain('Started by: soy wax runs low.')
+    expect(wrapper.text()).toContain('Why: soy wax runs low.')
     expect(wrapper.get('[data-member-id="ceo"]').text()).toContain('Waits for Isha: Restock')
     expect(wrapper.get('[data-member-id="isha"]').text()).toContain('Working: Stock report')
     expect(wrapper.get('.ask').text()).toContain('asked for Stock report')
@@ -155,7 +157,7 @@ describe('Company', () => {
 
   it('offers made-up records to an empty sample company, once', async () => {
     getMadeUpRecords.mockResolvedValue({ possible: true })
-    fillWithMadeUpRecords.mockResolvedValue(makeTask())
+    fillWithMadeUpRecords.mockResolvedValue(makeTask({ status: 'ready' }))
     await open()
     const fill = wrapper
       .findAll('button')
@@ -166,5 +168,9 @@ describe('Company', () => {
 
     expect(fillWithMadeUpRecords).toHaveBeenCalledTimes(1)
     expect(wrapper.text()).toContain('The made-up records are being written.')
+
+    getTask.mockResolvedValue(makeTask())
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(wrapper.text()).not.toContain('made-up records')
   })
 })

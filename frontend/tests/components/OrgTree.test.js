@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import OrgTree from '@/components/OrgTree.vue'
 import { buildOrgTree } from '@/lib/orgTree.js'
 
-import { ORG_GRAPH } from '../helpers.js'
+import { member, ORG_GRAPH } from '../helpers.js'
 
 function mountTree(props = {}) {
   return mount(OrgTree, {
@@ -35,6 +35,18 @@ describe('OrgTree', () => {
 
     const reports = wrapper.findAll('.org-roots > li > .org-children > li > .org-person > .member-card')
     expect(reports.map((card) => card.get('.member-name').text())).toEqual(['Isha', 'Ravi'])
+  })
+
+  it('puts several people below each other', () => {
+    const graph = {
+      ...ORG_GRAPH,
+      members: [...ORG_GRAPH.members, member('tara', 'Tara', 'Helper', 'human', null, 'ceo')],
+    }
+    const wrapper = mountTree({ roots: buildOrgTree(graph) })
+
+    const names = (cards) => cards.map((card) => card.text())
+    expect(names(wrapper.findAll('.org-stack .member-name'))).toEqual(['Ravi', 'Tara'])
+    expect(wrapper.findAll('.org-children > li')).toHaveLength(2)
   })
 
   it('asks to open a profile when a card is selected', async () => {

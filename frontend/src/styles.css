@@ -73,7 +73,8 @@ p {
   gap: 0.75rem 1.5rem;
 }
 
-.page-header p {
+.page-header p,
+.page > header p {
   margin-top: 0.25rem;
 }
 

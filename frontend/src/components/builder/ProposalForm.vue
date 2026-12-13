@@ -225,6 +225,8 @@ function create() {
             :options="places"
             option-label="label"
             option-value="value"
+            placeholder="No department"
+            class="place"
             :aria-label="`Department of person ${index + 1}`"
             size="small"
             @update:model-value="person.department = $event"
@@ -344,6 +346,11 @@ function create() {
 .person > input {
   flex: 1 1 10rem;
   max-width: 16rem;
+  min-width: 0;
+}
+
+.place {
+  flex: 0 1 12rem;
   min-width: 0;
 }
 

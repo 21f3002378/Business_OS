@@ -193,7 +193,9 @@ def check_answers(answers: Answers, asked: list[Question], *, by_hand: bool) -> 
             code="no_business",
             fields=[{"field": "lines", "message": "Tick at least one."}],
         )
-    # What was not ticked is a no
+    if by_hand:
+        # An empty box is not a no: who ticks only "classes" still needs somebody for them
+        return {key: True for key in sorted(keys) if answers.get(key)}
     return {key: bool(answers.get(key)) for key in sorted(keys)}
 
 

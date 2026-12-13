@@ -26,11 +26,14 @@ export const routes = [
         path: 'new-company',
         name: 'new-company',
         component: () => import('@/views/NewCompanyView.vue'),
+        meta: { otherCompany: true },
       },
       {
         path: 'new-company/:companyId',
         name: 'plan',
         component: () => import('@/views/PlanView.vue'),
+        // Not about the company whose name stands in the header
+        meta: { otherCompany: true },
       },
       {
         path: 'company',

@@ -133,7 +133,7 @@ async function logout() {
       </div>
     </header>
 
-    <SampleBanner v-if="session.currentMembership?.is_sample" />
+    <SampleBanner v-if="session.currentMembership?.is_sample && !route.meta.otherCompany" />
 
     <Message
       v-if="logoutError"

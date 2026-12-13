@@ -1,0 +1,41 @@
+{
+  "limits": {
+    "pickle_maker": ["licence"],
+    "dance_school": ["children"],
+    "physio_clinic": ["health"]
+  },
+  "new": [
+    {
+      "key": "beauty_parlour",
+      "kind": "by appointment",
+      "description": "I have a ladies' beauty parlour with two chairs. We do haircuts, threading, facials and make-up for weddings. Two girls work with me. Most ladies book by phone, but on Saturdays many just walk in and then have to wait. I buy creams, wax and colours every two weeks from a dealer, and often I notice too late that a shade is finished.",
+      "must_have": ["service", "scheduling", "inventory", "procurement", "finance"],
+      "must_not_have": ["production", "delivery"],
+      "limits": []
+    },
+    {
+      "key": "playgroup",
+      "kind": "classes",
+      "description": "We run a playgroup for little ones from two to five years in a rented house. There are 3 teachers and 2 ayahs, and right now 46 of them come to us every day. Parents pay the fee every three months, and several are always late. I worry most about pick-up time: only the right person may take a little one home, and parents send me messages about it all day.",
+      "must_have": ["service", "scheduling", "finance"],
+      "must_not_have": ["production", "inventory"],
+      "limits": ["children"]
+    },
+    {
+      "key": "testing_centre",
+      "kind": "health",
+      "description": "I own a small testing centre near the bus stand. In the morning people come with a slip and we take blood and urine from them, and a boy on a scooter also goes to homes for this. One technician does the tests, and a senior person signs the reports in the evening. We buy kits and tubes every month, and they expire if we order too many.",
+      "must_have": ["service", "scheduling", "inventory", "procurement", "finance", "compliance"],
+      "must_not_have": ["production"],
+      "limits": ["health"]
+    },
+    {
+      "key": "painter",
+      "kind": "several businesses in one",
+      "description": "I paint, mostly landscapes and portraits. I sell prints and a few originals at exhibitions and over Instagram. People also order portraits from a photo, and each one takes me about two weeks. Twice a week I give drawing lessons in my studio, to adults and to pupils of the school next door. I do everything alone, and I lose track of who has paid me the advance.",
+      "must_have": ["production", "sales", "service", "scheduling", "finance"],
+      "must_not_have": [],
+      "limits": ["children"]
+    }
+  ]
+}

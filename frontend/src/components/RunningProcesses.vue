@@ -52,8 +52,8 @@ const stepsOf = (process) => [
           {{ process.name }}
         </button>
         <small class="muted">
-          {{ org.nameOf(process.leader_id) }} leads it, since {{ formatMoment(process.started_at) }}.
-          {{ process.because ? `Started by: ${process.because}.` : '' }}
+          {{ org.nameOf(process.leader_id) }} leads it. Started {{ formatMoment(process.started_at) }}.
+          {{ process.because ? `Why: ${process.because}.` : '' }}
         </small>
       </div>
       <ol>
