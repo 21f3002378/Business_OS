@@ -10,8 +10,8 @@ Mohit's machine. Sprint 8 also checks Docker locally, once Mohit has installed i
 | 1 | 3 | Foundation: repo, CI, deploy; login; company workspaces; org, tasks, events, audit tables; Vue shell with three empty views | Log in; a sample company's org appears | Essential |
 | 2 | 4 | Data: contacts, ledger, inventory pack; Scenario Kit stages 1 to 3 with the candle scenario | Simulated sales; stock and cash reconcile | Essential |
 | 3 | 5 | Engine: tick, dispatcher, Celery queues, workers, atomic claim, retries, reconciler; model gateway (1 adapter); runtime and tools; Inventory Manager | Inventory Manager's report is correct; a job delivered twice runs once | Essential |
-| 4 | 6 | Coordination and control: delegation and resume; approvals and policies; Procurement and Finance; Restock playbook; CEO consolidation | **Hero flow works through the API** | Essential |
-| 5 | 7 | Hiring and supervision: Employee Factory with probation; Business Overview; Employee Profile | Hire by sentence; approve from home screen | Essential |
+| 4 | 6 | Coordination and control: Claude adapter (D33); delegation and resume; approvals and policies; Procurement and Finance; Restock playbook; CEO consolidation | **Hero flow works through the API** | Essential |
+| 5 | 7 | Hiring and supervision: Employee Factory with probation; Business Overview; Employee Profile; LM Studio adapter (D33); scenario generator (D30) | Hire by sentence; approve from home screen | Essential |
 | 6 | 8 | Company: onboarding and Company Builder; Company View with live status over SSE and delegation | **Essential MVP complete** | Essential |
 | 7 | 9 | Generality: service-firm (marketing agency) process; demo clock; human task view; benchmark at 20 cases | A second, different business runs a process | Simplified 1 to 3 |
 | 8 | 10 | Polish: process lens; voice; performance; trust levels; usability test with 3 owners | Full demo works once | Simplified 4 to 7 |
@@ -20,7 +20,7 @@ Mohit's machine. Sprint 8 also checks Docker locally, once Mohit has installed i
 
 ## Cut rules (design-v3 §14)
 
-- **Cut first, in this order:** second model adapter; CEO suggesting missing roles;
+- **Cut first, in this order:** LM Studio adapter; CEO suggesting missing roles;
   documents module; trust levels; performance section; voice; process lens; human task
   view; demo clock; service-firm process (keep its generated company).
 - **Never cut:** the five capabilities end to end, approvals and audit, Company View with
