@@ -140,4 +140,7 @@ def _list(title: str, lines: list[str]) -> str:
 
 
 def _correction(problems: list[str]) -> str:
-    return _list("Your answer has mistakes. Correct them and answer again in full:", problems)
+    return (
+        _list("Your answer has mistakes. Correct them and answer again in full:", problems)
+        + "\nThe reader never sees the first answer: do not write about it or about corrections."
+    )

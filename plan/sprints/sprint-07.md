@@ -1,6 +1,6 @@
 # Sprint 7: Generality, a service business runs a process of its own
 
-**Status:** in progress. Mohit agreed with all recommendations on 2026-12-13. Decisions D66 to D74.
+**Status:** done, see the [report](../reports/sprint-07-report.md). Mohit agreed with all recommendations on 2026-12-13. Decisions D66 to D74.
 **Length:** one week. The tasks below add up to about 52 hours; sprint 6 was planned at 49 and nothing was cut. "What to
 cut first" says what goes if it is too much.
 **Branch:** `sprint-07`, from `main` after `sprint-06` was merged.
@@ -209,8 +209,8 @@ Mark Status as To do, In progress, Done or Blocked, in the same commit as the wo
 | S7-19 | Frontend | **Import, agreement and "Money came in"** | Nothing is saved before the owner has seen it; the agreement is in simple words and has a "No" that is as easy as the "Yes" (tests) | 3 | Done |
 | S7-20 | Backend | **The two checks of the real model** (Question 7): 8 new businesses, 15 enquiries | Question 7 is answered with numbers. Nothing is created. CI never runs it | 3.5 | Done |
 | S7-21 | Infra | **The story in CI:** enquiry, quote, approved twice, yes, invoice, money, through the production server; README updated | CI fails if a second quote or invoice appears; no key exists in CI | 2 | Done |
-| S7-22 | Review | Run everything on Mohit's machine with the real model, in the browser | An agency that was described in plain words goes from the enquiry to the reminder; the import is tried with made-up customers on `businessos_test` | 2 | To do |
-| S7-23 | Review | `plan/reports/sprint-07-report.md`: done, not done, measured quality, sprint 8 preview with what Mohit prepares for the deploy, and the prompt | CI green on the last commit | 1 | To do |
+| S7-22 | Review | Run everything on Mohit's machine with the real model, in the browser | An agency that was described in plain words goes from the enquiry to the reminder; the import is tried with made-up customers on `businessos_test` | 2 | Done |
+| S7-23 | Review | `plan/reports/sprint-07-report.md`: done, not done, measured quality, sprint 8 preview with what Mohit prepares for the deploy, and the prompt | CI green on the last commit | 1 | Done |
 
 ## The right answer for one enquiry
 

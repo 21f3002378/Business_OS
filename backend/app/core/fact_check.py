@@ -154,8 +154,9 @@ class FactBook:
         # Longest first: one name may be the start of another
         names = sorted(self._about, key=len, reverse=True)
         exact = {name.casefold(): name for name in names}
+        # "Glass jars" also names the item "Glass jar"
         any_name = re.compile(
-            "|".join(rf"(?<!\w){re.escape(name)}(?!\w)" for name in names) or r"(?!)",
+            rf"(?<!\w)({'|'.join(map(re.escape, names))})(?:e?s)?(?!\w)" if names else r"(?!)",
             re.IGNORECASE,
         )
         always = [about] if about else []

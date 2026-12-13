@@ -126,7 +126,7 @@ def add_cash(book: FactBook, check: CashCheck) -> None:
     if check.left_minor < 0:
         book.label(-check.left_minor, "missing", "short", "enough", "lack")
     else:
-        book.label(check.left_minor, "left", "remain", "leave", "keep", "afterwards")
+        book.label(check.left_minor, "left", "remain", "leave", "keep", "still")
     book.general.days.add(Decimal(USUAL_DAYS))
 
 

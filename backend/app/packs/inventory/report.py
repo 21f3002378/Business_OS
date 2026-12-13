@@ -32,7 +32,8 @@ First look up what has to be reordered and what can still be made. Then answer:
 - production: one or two sentences about the products that will stop first and the material that
   stops them.
 
-Give times in days, as you find them. Do not write numbers as words. Do not count things."""
+Give times in days, as you find them. Do not write numbers as words. Do not count things. Say
+nothing about what you were not told."""
 
 MAX_LENGTHS = {"headline": 250, "why": 350, "production": 500}
 
