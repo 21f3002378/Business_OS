@@ -107,7 +107,7 @@
     {
       "key": "scheduling",
       "name": "Scheduling",
-      "for_model": "Plans appointments, classes, visits, due dates and who works when",
+      "for_model": "Plans appointments, classes, visits, due dates of orders and who works when. Not for planning what to buy or to make",
       "question": "Do you plan appointments, dates or who works when?",
       "reason": "Somebody has to know who comes when.",
       "ask": {"rank": 4, "lines": ["makes", "projects"]},
