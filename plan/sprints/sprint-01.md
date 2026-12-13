@@ -56,7 +56,7 @@ Work top to bottom. Mark Status as To do, In progress, Done or Blocked, in the s
 | S1-14 | Infra | Root `README.md` with Windows PowerShell run steps | Mohit runs the app locally by following it | Agent, then Mohit | Done (2026-12-12: the agent ran every step on Mohit's machine with his PostgreSQL 18 and WSL Redis; Mohit to log in and look) |
 | S1-15 | Infra | Deploy to Railway or Render: web, worker, beat, PostgreSQL, Redis, secrets | Checkpoint works on the deployed URL | Mohit (account), agent (steps) | Moved to sprint 8 (D15; steps ready in `infra/deploy.md`) |
 | S1-16 | Research | Book 3 owner interviews (design-v3 §13) | 3 dates booked | Mohit | Done (3 held and recorded by 2026-12-12; transcribed on Mohit's laptop; anonymous cards in `plan/research/interviews/owner-interviews.md`; public-source research in `plan/research/`) |
-| S1-17 | Decision | D3: first model provider and API key | Key in `.env` before sprint 3 | Mohit | To do (carried into sprint 2; recommendation in the sprint 1 report) |
+| S1-17 | Decision | D3: first model provider and API key | Key in `.env` before sprint 3 | Mohit | Moved to the sprint 2 board (Gemini chosen, D24) |
 
 ## Known pitfalls (found while prototyping this sprint)
 
