@@ -7,6 +7,7 @@ from flask import Flask
 from flask.cli import with_appcontext
 
 from app.cli.ai import check_inventory_report_command, check_models_command
+from app.cli.builder import check_builder_command
 from app.cli.businesses import write_businesses_command
 from app.cli.hiring import check_hiring_command
 from app.cli.restock import check_restock_command
@@ -79,4 +80,5 @@ def register_cli(app: Flask) -> None:
     app.cli.add_command(check_inventory_report_command)
     app.cli.add_command(check_restock_command)
     app.cli.add_command(check_hiring_command)
+    app.cli.add_command(check_builder_command)
     app.cli.add_command(write_businesses_command)

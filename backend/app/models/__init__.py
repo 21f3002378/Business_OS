@@ -1,7 +1,7 @@
 """All models, imported here so Alembic and the app see every table."""
 
 from app.models.auth import Role, User
-from app.models.company import Company, CompanyPack, Membership
+from app.models.company import Company, CompanyPack, CompanyPlan, Membership
 from app.models.contact import Contact
 from app.models.control import Approval, Policy
 from app.models.history import AuditEntry, Event
@@ -23,6 +23,7 @@ __all__ = [
     "AuditEntry",
     "Company",
     "CompanyPack",
+    "CompanyPlan",
     "Contact",
     "Department",
     "EmployeeSpec",

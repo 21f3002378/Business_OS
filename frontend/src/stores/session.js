@@ -37,6 +37,8 @@ export const useSessionStore = defineStore('session', () => {
   const memberships = ref([])
   /** The companies that were put away. @type {import('vue').Ref<import('@/api/auth.js').Membership[]>} */
   const archived = ref([])
+  /** Companies that were described and not created yet. @type {import('vue').Ref<import('@/api/auth.js').Draft[]>} */
+  const drafts = ref([])
   /** @type {import('vue').Ref<string | null>} */
   const selectedCompanyId = ref(readStoredCompanyId())
   /** True once the server has said whether someone is logged in. */
@@ -77,6 +79,7 @@ export const useSessionStore = defineStore('session', () => {
     const all = me?.memberships ?? []
     memberships.value = all.filter((m) => !m.archived)
     archived.value = all.filter((m) => m.archived)
+    drafts.value = me?.drafts ?? []
     loaded.value = true
   }
 
@@ -143,8 +146,10 @@ export const useSessionStore = defineStore('session', () => {
    * @param {import('@/api/companies.js').Company} company
    */
   function addCompany(company) {
+    forgetDraft(company.id)
     memberships.value = [
-      ...memberships.value,
+      // "Create" from a description gives the same company again after a second click
+      ...memberships.value.filter((m) => m.company_id !== company.id),
       {
         company_id: company.id,
         company_name: company.name,
@@ -157,10 +162,24 @@ export const useSessionStore = defineStore('session', () => {
     selectCompany(company.id)
   }
 
+  /** @param {import('@/api/builder.js').Plan} plan */
+  function addDraft(plan) {
+    forgetDraft(plan.company_id)
+    const { company_id, description, is_sample } = plan
+    const started_at = new Date().toISOString()
+    drafts.value = [{ company_id, description, is_sample, started_at }, ...drafts.value]
+  }
+
+  /** It was created or thrown away. @param {string} companyId */
+  function forgetDraft(companyId) {
+    drafts.value = drafts.value.filter((draft) => draft.company_id !== companyId)
+  }
+
   return {
     user,
     memberships,
     archived,
+    drafts,
     selectedCompanyId,
     loaded,
     isLoggedIn,
@@ -176,5 +195,7 @@ export const useSessionStore = defineStore('session', () => {
     forget,
     selectCompany,
     addCompany,
+    addDraft,
+    forgetDraft,
   }
 })

@@ -1,0 +1,250 @@
+{
+  "lines": [
+    {
+      "key": "makes",
+      "for_model": "Makes, cooks, sews or builds things itself and sells them, from stock or to order",
+      "label": "Makes and sells things",
+      "with_what": "Makes and sells",
+      "question": "You make things yourself and sell them",
+      "departments": ["sales", "production"]
+    },
+    {
+      "key": "resells",
+      "for_model": "Buys goods that are ready and sells them on, like a shop or a trader",
+      "label": "Buys goods and sells them",
+      "with_what": "Buys and sells",
+      "question": "You buy goods and sell them on, as a shop does",
+      "departments": ["sales", "inventory"]
+    },
+    {
+      "key": "classes",
+      "for_model": "Teaches: classes, courses, lessons, coaching, also a school or preschool",
+      "label": "Gives classes",
+      "with_what": "Teaches",
+      "question": "You give classes or lessons",
+      "departments": ["service", "scheduling"]
+    },
+    {
+      "key": "visits",
+      "for_model": "Works for one customer at a time at an agreed time: treatments, repairs, cleaning, beauty, tests, also at the customer's home",
+      "label": "Works for customers by appointment",
+      "with_what": "By appointment",
+      "question": "Customers come to you, or you go to them, for a treatment, a repair or a visit",
+      "departments": ["service", "scheduling"]
+    },
+    {
+      "key": "projects",
+      "for_model": "Works for days or weeks on one job for one client, such as a website, an event or a building. Not for goods that somebody orders",
+      "label": "Does projects for clients",
+      "with_what": "Projects",
+      "question": "You work for days or weeks on one job for a client",
+      "departments": ["service", "sales"]
+    }
+  ],
+  "departments": [
+    {
+      "key": "sales",
+      "name": "Sales",
+      "for_model": "Finds customers, writes offers and takes orders",
+      "question": "Do you look for customers, write offers or take orders?",
+      "reason": "Every business needs customers and orders.",
+      "presence": "usual",
+      "without": "Nobody looks after customers and orders."
+    },
+    {
+      "key": "marketing",
+      "name": "Marketing",
+      "for_model": "Makes the business known, for example with posts, photos and campaigns",
+      "question": "Do you make your business known with posts, photos or advertisements?",
+      "reason": "You make your business known.",
+      "ask": {"rank": 8}
+    },
+    {
+      "key": "customer_support",
+      "name": "Customer Support",
+      "for_model": "Answers questions and complaints after the sale",
+      "question": "Do customers often ask or complain after they bought something?",
+      "reason": "Customers come back with questions.",
+      "ask": {"rank": 7, "lines": ["makes", "resells", "projects"]}
+    },
+    {
+      "key": "inventory",
+      "name": "Inventory",
+      "for_model": "Counts and keeps materials, goods or spare parts that are in stock",
+      "question": "Do you keep materials, goods or parts in stock?",
+      "reason": "You keep things in stock.",
+      "pack": "inventory",
+      "brings": ["procurement"],
+      "ask": {"rank": 1, "lines": ["makes", "visits"]},
+      "without": "Nobody counts the stock, and nobody tells you when something runs out."
+    },
+    {
+      "key": "procurement",
+      "name": "Procurement",
+      "for_model": "Buys materials or goods from suppliers",
+      "question": "Do you buy materials or goods from suppliers?",
+      "reason": "What is used up has to be bought again.",
+      "ask": {"rank": 3, "lines": ["makes"]},
+      "without": "Nobody prepares restocks."
+    },
+    {
+      "key": "production",
+      "name": "Production",
+      "for_model": "Makes or processes the things that are sold",
+      "question": "Do you make or process the things you sell?",
+      "reason": "You make what you sell.",
+      "without": "Nobody is responsible for making your products."
+    },
+    {
+      "key": "service",
+      "name": "Service",
+      "names": {"classes": "Classes", "visits": "Customer Visits", "projects": "Projects"},
+      "for_model": "Does the work for the customer: classes, repairs, treatments, cleaning, projects",
+      "question": "Do you do work for customers, such as classes, repairs, treatments or projects?",
+      "reason": "This is the work your customers pay for.",
+      "without": "Nobody is responsible for the work your customers pay for."
+    },
+    {
+      "key": "scheduling",
+      "name": "Scheduling",
+      "for_model": "Plans appointments, classes, visits, due dates of orders and who works when. Not for planning what to buy or to make",
+      "question": "Do you plan appointments, dates or who works when?",
+      "reason": "Somebody has to know who comes when.",
+      "ask": {"rank": 4, "lines": ["makes", "projects"]},
+      "without": "Nobody plans appointments and dates."
+    },
+    {
+      "key": "delivery",
+      "name": "Delivery",
+      "for_model": "Packs goods and brings or sends them to the customer",
+      "question": "Do you bring or send things to your customers?",
+      "reason": "Your goods have to reach the customer.",
+      "ask": {"rank": 2, "lines": ["makes", "resells"]},
+      "without": "Nobody is responsible for bringing things to your customers."
+    },
+    {
+      "key": "finance",
+      "name": "Finance",
+      "for_model": "Bills, payments, late customers and the money left",
+      "question": "Do you write bills and watch who has paid?",
+      "reason": "Every business has to know who has paid and what is left.",
+      "presence": "always"
+    },
+    {
+      "key": "people",
+      "name": "People",
+      "for_model": "Finds staff, keeps their attendance and leave",
+      "question": "Do you keep attendance and leave for people who work for you?",
+      "reason": "People work for you.",
+      "ask": {"rank": 6}
+    },
+    {
+      "key": "compliance",
+      "name": "Licences and Rules",
+      "for_model": "Licences, permits, inspections and rules of the trade",
+      "question": "Does your work need a licence, a permit or inspections?",
+      "reason": "Your trade has licences and rules to keep.",
+      "ask": {"rank": 5, "lines": ["makes", "resells", "visits"]},
+      "without": "Nobody is responsible for licences and inspections."
+    }
+  ],
+  "leadership": {"key": "leadership", "name": "Leadership"},
+  "members": [
+    {
+      "key": "ceo",
+      "name": "Aditi",
+      "title": "CEO",
+      "department": "leadership",
+      "jobs": [
+        {"role": "ceo", "needs": ["inventory", "procurement"]},
+        {"role": "general_manager"}
+      ]
+    },
+    {
+      "key": "inventory_manager",
+      "name": "Isha",
+      "title": "Inventory Manager",
+      "department": "inventory",
+      "jobs": [{"role": "inventory_manager", "needs": ["inventory"]}]
+    },
+    {
+      "key": "procurement_manager",
+      "name": "Neha",
+      "title": "Procurement Manager",
+      "department": "procurement",
+      "jobs": [{"role": "procurement_manager", "needs": ["inventory", "procurement"]}]
+    },
+    {
+      "key": "finance_manager",
+      "name": "Rohan",
+      "title": "Finance Manager",
+      "department": "finance",
+      "jobs": [
+        {"role": "finance_lead_with_stock", "needs": ["inventory", "procurement"]},
+        {"role": "finance_lead"}
+      ]
+    }
+  ],
+  "builder_role": "company_builder",
+  "only_in_samples": {"key": "org.fill_records", "title": "Made-up records", "tier": "fast"},
+  "templates": [
+    {"template": "product_maker", "needs": ["inventory"]},
+    {"template": "generic_business"}
+  ],
+  "playbooks": [{"playbook": "restock", "needs": ["inventory", "procurement"]}],
+  "limits": [
+    {
+      "key": "health",
+      "title": "Health",
+      "for_model": "People come because of their health: doctors, therapists, dentists, nursing, medicine, laboratory tests",
+      "text": "Questions about an illness, a treatment or a medicine, and test reports, go to you or the licensed person. No AI employee answers them.",
+      "for_jobs": [
+        "Saying anything about an illness, a treatment or a medicine. That goes to the licensed person.",
+        "Writing, changing or explaining test reports."
+      ],
+      "question": "Do you treat people, or do you test samples for their health?",
+      "brings": ["compliance"],
+      "words": [
+        "patient", "clinic", "hospital", "doctor", "dentist", "dental", "physio", "physiotherapy", "physiotherapist",
+        "therapist", "nurse", "nursing", "medicine", "medical", "pharmacy", "pathology", "laboratory", "diagnostic",
+        "diagnostics", "blood test", "blood sample", "blood samples", "x-ray", "ayurvedic", "homeopathy", "surgery", "mareez"
+      ]
+    },
+    {
+      "key": "children",
+      "title": "Children",
+      "for_model": "Children are looked after or taught: preschool, day care, tuition, classes for kids",
+      "text": "Who works with children, accidents, video recordings and the police: only you decide and speak about these.",
+      "for_jobs": [
+        "Deciding who works with children, or saying that somebody is fit for it.",
+        "Speaking with parents or the police about an accident or a complaint about a child.",
+        "Giving out photos, video recordings or details of a child."
+      ],
+      "question": "Do children come to you?",
+      "ask_for_lines": ["classes"],
+      "words": [
+        "children", "child", "kid", "kids", "toddler", "toddlers", "preschool", "pre-school", "playschool", "play school",
+        "kindergarten", "creche", "day care", "daycare", "montessori", "anganwadi", "tuition", "tuitions", "bachche",
+        "bachcho", "bachchon"
+      ]
+    },
+    {
+      "key": "licence",
+      "title": "Licence",
+      "for_model": "Any other trade that needs a licence or is inspected: food, law, accounts and taxes, driving, security, transport of people",
+      "text": "Signing, filing and talking to inspectors: only you or the licensed person do this.",
+      "for_jobs": [
+        "Signing or filing anything for a licence, a tax or an inspection.",
+        "Talking to inspectors or authorities, or promising them anything."
+      ],
+      "question": "Does your trade need another licence, for example for food, law, taxes or driving?",
+      "from_departments": ["compliance"],
+      "words": [
+        "licence", "licences", "license", "licenses", "licensed", "fssai", "inspector", "inspection", "inspections",
+        "restaurant", "catering", "bakery", "tiffin", "food", "pickle", "pickles", "sweets", "snacks", "lawyer", "advocate",
+        "legal", "chartered accountant", "tax return", "tax returns", "driving school", "security guards"
+      ]
+    }
+  ],
+  "most_questions": 4
+}

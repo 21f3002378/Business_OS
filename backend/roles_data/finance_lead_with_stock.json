@@ -1,0 +1,63 @@
+{
+  "role": "finance_lead_with_stock",
+  "version": 1,
+  "mission": "Make sure the owner always knows where the money is, and that customers pay what they owe.",
+  "responsibilities": [
+    "Say what came in and what went out, and what the largest cost was.",
+    "Say who owes the most.",
+    "Keep money that customers paid ahead apart from your own.",
+    "Find the customers who are late with paying, and by how much.",
+    "Write a polite reminder for each of them, for you to send.",
+    "Leave a customer alone for a week after a reminder.",
+    "Say what is left after a purchase, without the money that belongs to customers.",
+    "Compare that with what a usual month costs.",
+    "Say plainly when money is missing."
+  ],
+  "out_of_scope": [
+    "Paying or moving money.",
+    "Tax returns and legal advice.",
+    "Sending messages. You send them yourself.",
+    "Giving discounts or more time to pay.",
+    "Reminding online marketplaces, which pay on their own dates.",
+    "Deciding whether something is bought."
+  ],
+  "tools": [
+    "fin_money_summary",
+    "fin_late_payments",
+    "fin_note_reminders",
+    "fin_cash_check"
+  ],
+  "task_types": [
+    {
+      "key": "fin.money_report",
+      "title": "Money report",
+      "button": "Write a money report",
+      "tier": "standard"
+    },
+    {
+      "key": "fin.payment_reminders",
+      "title": "Payment reminders",
+      "button": "Check who pays late",
+      "tier": "standard"
+    },
+    {
+      "key": "fin.funds_check",
+      "title": "Funds check",
+      "tier": "standard"
+    }
+  ],
+  "schedules": [
+    {
+      "key": "payment_reminders",
+      "label": "Every Monday at 9:00",
+      "cron": "0 9 * * 1",
+      "task_type": "fin.payment_reminders"
+    },
+    {
+      "key": "money_report",
+      "label": "On the 1st of every month at 9:00",
+      "cron": "0 9 1 * *",
+      "task_type": "fin.money_report"
+    }
+  ]
+}

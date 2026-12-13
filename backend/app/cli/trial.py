@@ -47,6 +47,8 @@ class Asked:
     stopped: str | None
     calls: int
     seconds: float
+    # Millionths of a US dollar, at the paid price
+    cost_micros: int = 0
 
 
 @contextmanager
@@ -166,10 +168,12 @@ def ask_once(
     finally:
         db.session.rollback()
         conclude(claim, "cancelled", run_status="done", reason="Only a check.")
-    calls = db.session.scalar(
-        select(func.count()).where(RunStep.run_id == claim.run_id, RunStep.kind == "model")
-    )
-    return Asked(found, stopped, calls, time.monotonic() - started)
+    calls, cost = db.session.execute(
+        select(func.count(), func.coalesce(func.sum(RunStep.cost_micros), 0)).where(
+            RunStep.run_id == claim.run_id, RunStep.kind == "model"
+        )
+    ).one()
+    return Asked(found, stopped, calls, time.monotonic() - started, int(cost))
 
 
 def _until_free(work: Callable[[TaskContext], Any], context: TaskContext) -> Any:

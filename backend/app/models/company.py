@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import DateTime, ForeignKey, String, UniqueConstraint, false, true
+from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint, false, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.extensions import db
@@ -26,8 +27,30 @@ class Company(EntityMixin, db.Model):
     timezone: Mapped[str] = mapped_column(String(64), nullable=False)
     currency: Mapped[str] = mapped_column(String(3), nullable=False)
     settings: Mapped[dict[str, Any]] = jsonb_column()
+    # Only a description so far: the owner has not created the company yet
+    draft: Mapped[bool] = mapped_column(nullable=False, default=False, server_default=false())
     # Hidden and asleep, but nothing is deleted (decision D52)
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class CompanyPlan(CompanyScoped, db.Model):
+    """How a company came to be: what the owner wrote, answered and chose.
+
+    What was read in the text is the result of the task. How far the plan is, and what is
+    proposed, is worked out from all this each time (app/services/drafts.py).
+    """
+
+    __tablename__ = "company_plans"
+    __table_args__ = (UniqueConstraint("company_id"),)
+
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    # The owner ticks everything; no model reads the text
+    by_hand: Mapped[bool] = mapped_column(nullable=False, default=False, server_default=false())
+    task_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tasks.id"))
+    # Yes or no to each question that was asked; null until they are answered
+    answers: Mapped[dict[str, Any] | None] = jsonb_column(nullable=True)
+    # What the owner pressed "Create" with
+    chosen: Mapped[dict[str, Any] | None] = jsonb_column(nullable=True)
 
 
 class Membership(CompanyScoped, db.Model):

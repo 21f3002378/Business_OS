@@ -73,7 +73,8 @@ p {
   gap: 0.75rem 1.5rem;
 }
 
-.page-header p {
+.page-header p,
+.page > header p {
   margin-top: 0.25rem;
 }
 
@@ -116,6 +117,13 @@ p {
 
 .check-field .field-help {
   font-weight: 400;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 /* A button that looks like a link, for names in lists */

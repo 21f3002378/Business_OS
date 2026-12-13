@@ -62,7 +62,7 @@ jobs:
       - name: Format
         run: ruff format --check .
       - name: Test
-        run: pytest -q
+        run: pytest -q -n auto
 
   frontend:
     name: Frontend (lint, test, build)
@@ -157,7 +157,10 @@ jobs:
           docker logs beat 2>&1 | grep "beat: Starting"
       - name: The sample business loads and reconciles
         run: |
-          docker exec web flask --app wsgi create-user ci@example.com --password "$(openssl rand -hex 12)"
+          password=$(openssl rand -hex 12)
+          echo "::add-mask::$password"
+          echo "PASSWORD=$password" >> "$GITHUB_ENV"
+          docker exec web flask --app wsgi create-user ci@example.com --password "$password"
           docker exec web flask --app wsgi load-scenario ci@example.com | tee load.txt
           grep --quiet "Stock and cash reconcile." load.txt
           company=$(grep --only-matching --extended-regexp "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}" load.txt | head -1)
@@ -175,6 +178,12 @@ jobs:
         run: |
           docker exec --interactive web python - "$company" < .github/check_hiring.py
           docker exec web flask --app wsgi reconcile "$company"
+      - name: A description becomes one company, created twice, and the stream tells of its work
+        run: |
+          docker exec --interactive --env PASSWORD web \
+            python - ci@example.com http://localhost:8000 < .github/check_builder.py | tee builder.txt
+          described=$(grep --only-matching --perl-regexp "(?<=^company=).*" builder.txt)
+          docker exec web flask --app wsgi reconcile "$described"
       - name: Logs
         if: always()
         run: |

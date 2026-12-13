@@ -1,0 +1,65 @@
+/** What is going on now, and the stream that says when to look again. */
+
+import { api, API_BASE } from './client.js'
+
+/**
+ * @typedef {object} MemberNow an AI employee; people have no live status
+ * @property {string} member_id
+ * @property {'working' | 'needs_help' | 'waits_for_you' | 'with_colleagues' | 'waiting'
+ *   | 'comes_next' | 'free' | 'paused'} state
+ * @property {string | null} task_id
+ * @property {string | null} title
+ * @property {string | null} given_by_id the colleague who asked for it
+ * @property {string[]} waits_for_ids
+ * @property {number} more other open tasks
+ */
+
+/**
+ * @typedef {object} Handover somebody asked a colleague for something and still waits for it
+ * @property {string} task_id
+ * @property {string} title
+ * @property {string} from_id
+ * @property {string} to_id
+ * @property {import('./tasks.js').TaskStatus} status
+ */
+
+/**
+ * @typedef {object} Process work that several employees do together
+ * @property {string} task_id
+ * @property {string} name
+ * @property {string | null} because
+ * @property {string} leader_id
+ * @property {import('./tasks.js').TaskStatus} status
+ * @property {string} started_at
+ * @property {{ task_id: string, title: string, member_id: string | null,
+ *   status: import('./tasks.js').TaskStatus }[]} steps
+ */
+
+/** @typedef {{ members: MemberNow[], handovers: Handover[], processes: Process[] }} Live */
+
+/** @param {string} companyId */
+const base = (companyId) => `/companies/${encodeURIComponent(companyId)}`
+
+/**
+ * @param {string} companyId
+ * @returns {Promise<Live>}
+ */
+export function getLive(companyId) {
+  return api.get(`${base(companyId)}/org/live`)
+}
+
+/**
+ * Listen to one company. The browser connects again by itself after a break, but not after a
+ * refusal, for example while live updates are not available.
+ * @param {string} companyId
+ * @param {{ changed: (what: string[]) => void, alive: () => void,
+ *   broken: (refused: boolean) => void }} on
+ * @returns {() => void} stops listening
+ */
+export function openStream(companyId, on) {
+  const source = new EventSource(`${API_BASE}${base(companyId)}/stream`)
+  source.addEventListener('changed', (event) => on.changed(JSON.parse(event.data).what))
+  source.addEventListener('ping', on.alive)
+  source.addEventListener('error', () => on.broken(source.readyState === EventSource.CLOSED))
+  return () => source.close()
+}

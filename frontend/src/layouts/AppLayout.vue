@@ -9,12 +9,14 @@ import BrandMark from '@/components/BrandMark.vue'
 import SampleBanner from '@/components/SampleBanner.vue'
 import TaskDrawer from '@/components/TaskDrawer.vue'
 import { useOpenTask } from '@/composables/useOpenTask.js'
+import { useStream } from '@/composables/useStream.js'
 import { useSessionStore } from '@/stores/session.js'
 
 const session = useSessionStore()
 const router = useRouter()
 const route = useRoute()
 const { openTaskId, openTask, closeTask } = useOpenTask()
+useStream()
 
 const companyOptions = computed(() =>
   session.memberships.map((m) => ({ label: m.company_name, value: m.company_id })),
@@ -131,7 +133,7 @@ async function logout() {
       </div>
     </header>
 
-    <SampleBanner v-if="session.currentMembership?.is_sample" />
+    <SampleBanner v-if="session.currentMembership?.is_sample && !route.meta.otherCompany" />
 
     <Message
       v-if="logoutError"

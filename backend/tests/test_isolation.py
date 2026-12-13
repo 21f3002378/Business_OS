@@ -11,7 +11,7 @@ from app import create_app
 from app.core.scope import company_access, has_company_access, scoped
 from app.extensions import db
 from app.models.org import Department
-from conftest import REPO_DIR, csrf_headers, login, make_company, make_staff, make_user
+from conftest import OWN_TABLES, REPO_DIR, csrf_headers, login, make_company, make_staff, make_user
 
 
 def company_route_problems(app: Flask) -> list[str]:
@@ -86,7 +86,9 @@ def test_a_malformed_company_id_is_404(owner_client):
 
 
 def test_a_staff_member_cannot_use_owner_only_routes(app, clean_db):
-    guarded = create_app("testing", overrides={"FRONTEND_DIST_DIR": str(REPO_DIR / "no-dist")})
+    guarded = create_app(
+        "testing", overrides=OWN_TABLES | {"FRONTEND_DIST_DIR": str(REPO_DIR / "no-dist")}
+    )
 
     @guarded.post("/api/v1/companies/<uuid:company_id>/owner-only")
     @auth_required()

@@ -6,9 +6,10 @@ from flask import Blueprint
 from flask_security import auth_required, current_user
 from spectree import Response
 
-from app.api.schemas import ErrorOut, MembershipOut, MeOut, UserOut
+from app.api.schemas import DraftOut, ErrorOut, MembershipOut, MeOut, UserOut
 from app.api.spec import spec
 from app.services.companies import list_memberships
+from app.services.drafts import list_drafts
 
 bp = Blueprint("account", __name__)
 
@@ -21,4 +22,5 @@ def me():
     return MeOut(
         user=UserOut(id=current_user.id, email=current_user.email),
         memberships=[MembershipOut(**asdict(membership)) for membership in memberships],
+        drafts=[DraftOut.model_validate(draft) for draft in list_drafts(current_user.id)],
     )

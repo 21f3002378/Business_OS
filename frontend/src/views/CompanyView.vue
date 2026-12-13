@@ -1,26 +1,52 @@
 <script setup>
 import Button from 'primevue/button'
 import Message from 'primevue/message'
-import { watch } from 'vue'
+import { computed, watch } from 'vue'
 
 import ArchiveCompany from '@/components/ArchiveCompany.vue'
+import FillWithRecords from '@/components/builder/FillWithRecords.vue'
 import EmployeeProfileDrawer from '@/components/EmployeeProfileDrawer.vue'
 import MemberKindTag from '@/components/MemberKindTag.vue'
 import OrgTree from '@/components/OrgTree.vue'
+import RunningProcesses from '@/components/RunningProcesses.vue'
+import { useFollowing } from '@/composables/useFollowing.js'
+import { useOpenTask } from '@/composables/useOpenTask.js'
 import { useSelectedMember } from '@/composables/useSelectedMember.js'
+import { livePollDelay, pairsOf } from '@/lib/live.js'
+import { useLiveStatusStore } from '@/stores/live.js'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
 
 const session = useSessionStore()
 const org = useOrgStore()
+const live = useLiveStatusStore()
+const { openTask } = useOpenTask()
 const { selectedMemberId, openMember, closeMember } = useSelectedMember()
 
 watch(
   () => session.currentCompanyId,
   (companyId) => {
-    if (companyId) org.load(companyId)
+    if (!companyId) return
+    org.load(companyId)
+    live.load(companyId)
   },
   { immediate: true },
+)
+const look = () => live.load(session.currentCompanyId)
+useFollowing(
+  look,
+  () => livePollDelay(live.data),
+  () => Boolean(session.currentCompanyId),
+)
+
+/** Null until it is known: the chart is drawn without it. */
+const now = computed(
+  () =>
+    live.data && {
+      members: new Map(live.data.members.map((member) => [member.member_id, member])),
+      pairs: pairsOf(live.data.handovers),
+      nameOf: org.nameOf,
+    },
 )
 
 function retry() {
@@ -34,7 +60,10 @@ function retry() {
       <div>
         <h1>Company</h1>
         <p class="muted">
-          Who works here and who reports to whom. Select someone to see their profile.
+          Who works here, and what they are doing now. Select someone to see their profile.
+        </p>
+        <p v-if="org.graph?.lines.length">
+          {{ org.graph.lines.join(' · ') }}
         </p>
       </div>
       <div
@@ -45,6 +74,18 @@ function retry() {
         <span class="legend-item"><MemberKindTag kind="human" /> Person</span>
       </div>
     </header>
+
+    <FillWithRecords
+      v-if="session.isOwner && session.currentMembership.is_sample"
+      :company-id="session.currentCompanyId"
+      @asked="look"
+    />
+
+    <RunningProcesses
+      v-if="live.data?.processes.length"
+      :processes="live.data.processes"
+      @open="openTask"
+    />
 
     <Message
       v-if="org.error"
@@ -67,7 +108,9 @@ function retry() {
     <OrgTree
       v-else-if="org.tree.length"
       :roots="org.tree"
+      :live="now"
       @select="openMember"
+      @open="openTask"
     />
     <p
       v-else
@@ -75,6 +118,19 @@ function retry() {
     >
       This company has no employees yet.
     </p>
+
+    <details v-if="org.graph?.limits.length">
+      <summary>What no AI employee may ever do here</summary>
+      <dl>
+        <template
+          v-for="limit in org.graph.limits"
+          :key="limit.title"
+        >
+          <dt>{{ limit.title }}</dt>
+          <dd>{{ limit.text }}</dd>
+        </template>
+      </dl>
+    </details>
 
     <ArchiveCompany
       v-if="session.isOwner"
@@ -98,6 +154,21 @@ function retry() {
   gap: 0.5rem 1rem;
   color: var(--p-text-muted-color);
   font-size: 0.875rem;
+}
+
+summary {
+  color: var(--p-primary-color);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+dt {
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
 }
 
 .legend-item {

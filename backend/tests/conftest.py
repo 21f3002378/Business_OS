@@ -1,15 +1,18 @@
 """Test setup: a real PostgreSQL test database, built by the Alembic migrations.
 
 Settings come from the repository's .env locally and from the workflow in CI;
-TEST_DATABASE_URL must point at a database that tests may wipe.
+TEST_DATABASE_URL must point at a database that tests may wipe. With ``pytest -n 3`` the
+tests run side by side: each worker has tables of its own, in its own schema of that database.
 """
 
 from __future__ import annotations
 
+import os
 import uuid
 from collections.abc import Iterator
 from pathlib import Path
 
+import fakeredis
 import pytest
 from dotenv import load_dotenv
 from flask import Flask
@@ -32,16 +35,30 @@ from shop import Shop, build_shop  # noqa: E402
 
 PASSWORD = "correct-horse-battery"
 OWNER_EMAIL = "owner@example.com"
+# "gw0", "gw1", ... when the tests run side by side
+WORKER = os.environ.get("PYTEST_XDIST_WORKER")
+SCHEMA = f"test_{WORKER}" if WORKER else "public"
+# For every app that a test creates and that uses the database
+OWN_TABLES = {
+    "SQLALCHEMY_ENGINE_OPTIONS": {
+        "pool_pre_ping": True,
+        "connect_args": {"options": f"-csearch_path={SCHEMA}"},
+    }
+}
 
 
 @pytest.fixture(scope="session")
 def app() -> Iterator[Flask]:
     # Never serve a locally built frontend in tests; test_web.py builds its own
-    app = create_app("testing", overrides={"FRONTEND_DIST_DIR": str(REPO_DIR / "no-such-dist")})
+    app = create_app(
+        "testing", overrides=OWN_TABLES | {"FRONTEND_DIST_DIR": str(REPO_DIR / "no-such-dist")}
+    )
+    # Nothing that a test changes is told to the developer's open pages
+    app.extensions["redis"] = fakeredis.FakeRedis()
     with app.app_context():
         # Start from an empty schema and build it with the migrations, as production does
-        db.session.execute(text("DROP SCHEMA public CASCADE"))
-        db.session.execute(text("CREATE SCHEMA public"))
+        db.session.execute(text(f"DROP SCHEMA IF EXISTS {SCHEMA} CASCADE"))
+        db.session.execute(text(f"CREATE SCHEMA {SCHEMA}"))
         db.session.commit()
         upgrade()
         db.session.remove()

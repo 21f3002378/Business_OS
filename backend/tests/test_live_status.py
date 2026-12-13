@@ -1,0 +1,189 @@
+"""S6-15: what each AI employee does now, read from the tasks."""
+
+import uuid
+
+import pytest
+from sqlalchemy import update
+
+from app.core.task_kinds import HandOut, NeedsHelp, Part
+from app.extensions import db
+from app.models.org import Member
+from app.models.work import Task
+from app.services.execution import execute_task
+from app.services.live_status import OPEN, live_status
+from conftest import OWNER_EMAIL, login, make_company, make_staff, make_user
+from crew import KIND
+
+API = "/api/v1"
+
+
+@pytest.fixture
+def team(crew):
+    """The CEO asks two colleagues, one after the other."""
+    crew.ceo = crew.hire("ceo").id
+    crew.neha = crew.hire("procurement_manager").id
+    crew.rohan = crew.hire("finance_manager").id
+    crew.problem = None
+
+    def work(context):
+        if crew.problem and context.input.get("part") == "prices":
+            raise crew.problem
+        if "part" in context.input or context.parts:
+            return {"headline": "Found."}
+        raise HandOut(
+            [
+                Part("prices", crew.neha, KIND, "Restock plan"),
+                Part("money", crew.rohan, KIND, "Money check", after=("prices",)),
+            ],
+            {},
+        )
+
+    crew.work = work
+    return crew
+
+
+def now(team) -> dict:
+    db.session.expire_all()
+    status = live_status(team.company_id)
+    team.status = status
+    return {member.member_id: member for member in status.members}
+
+
+def test_everybody_is_free_when_there_is_no_work(team):
+    members = now(team)
+    assert {member.state for member in members.values()} == {"free"}
+    assert (team.status.handovers, team.status.processes) == ([], [])
+
+
+def test_people_have_no_status(team):
+    human = Member(
+        company_id=team.company_id,
+        kind="human",
+        display_name="Ravi",
+        title="Helper",
+        data_origin="system",
+    )
+    db.session.add(human)
+    db.session.commit()
+    assert human.id not in now(team)
+
+
+def test_a_process_can_be_followed_from_the_first_part_to_the_end(team):
+    task_id = team.task(team.member("ceo"))
+    assert now(team)[team.ceo].state == "working"
+    execute_task(task_id)
+
+    members = now(team)
+    assert members[team.ceo].state == "with_colleagues"
+    assert members[team.ceo].waits_for_ids == [team.neha, team.rohan]
+    assert (members[team.neha].state, members[team.neha].given_by_id) == ("working", team.ceo)
+    assert members[team.neha].task.title == "Restock plan"
+    assert members[team.rohan].state == "comes_next"
+    assert [(each.from_id, each.to_id) for each in team.status.handovers] == [
+        (team.ceo, team.neha),
+        (team.ceo, team.rohan),
+    ]
+    (process,) = team.status.processes
+    assert (process.task.id, process.name) == (task_id, "Test work")
+    assert [(step.title, step.status) for step in process.steps] == [
+        ("Restock plan", "ready"),
+        ("Money check", "pending"),
+    ]
+
+    while team.sent:
+        execute_task(team.sent.pop(0)[0])
+    assert {member.state for member in now(team).values()} == {"free"}
+    assert (team.status.handovers, team.status.processes) == ([], [])
+
+
+def test_a_colleague_who_is_stuck_is_seen(team):
+    team.problem = NeedsHelp("The price list is missing.")
+    execute_task(team.task(team.member("ceo")))
+    while team.sent:
+        execute_task(team.sent.pop(0)[0])
+
+    members = now(team)
+    assert members[team.neha].state == "needs_help"
+    assert members[team.ceo].state == "with_colleagues"
+
+
+@pytest.mark.parametrize(
+    ("status", "state"),
+    [
+        ("ready", "working"),
+        ("running", "working"),
+        ("pending", "comes_next"),
+        ("waiting_children", "with_colleagues"),
+        ("waiting_approval", "waits_for_you"),
+        ("retry_scheduled", "waiting"),
+        ("needs_help", "needs_help"),
+        ("done", "free"),
+        ("failed", "free"),
+        ("cancelled", "free"),
+    ],
+)
+def test_every_state_of_a_task_has_its_meaning(team, status, state):
+    team.task(team.member("ceo"))
+    db.session.execute(update(Task).values(status=status))
+    db.session.commit()
+    assert now(team)[team.ceo].state == state
+
+
+def test_the_most_important_work_is_shown_and_the_rest_is_counted(team):
+    ids = [team.task(team.member("ceo"), idempotency_key=status) for status in OPEN]
+    for task_id, status in zip(ids, reversed(OPEN), strict=True):
+        db.session.execute(update(Task).where(Task.id == task_id).values(status=status))
+    db.session.commit()
+
+    ceo = now(team)[team.ceo]
+    assert (ceo.state, ceo.task.status, ceo.more) == ("working", "running", len(OPEN) - 1)
+
+    db.session.execute(update(Member).where(Member.id == team.ceo).values(status="paused"))
+    db.session.commit()
+    assert now(team)[team.ceo].state == "paused"
+
+
+def test_staff_see_who_works_but_no_reasons_or_amounts(app, client, owner_id):
+    company_id = make_company(app, owner_id)
+    make_staff(app, company_id)
+    with app.app_context():
+        member = db.session.scalars(
+            db.select(Member).where(Member.company_id == company_id, Member.role_key == "ceo")
+        ).one()
+        db.session.add(
+            Task(
+                company_id=company_id,
+                type="inv.restock",
+                title="Restock",
+                assignee_id=member.id,
+                created_by_kind="user",
+                status="waiting_approval",
+                status_reason="Approve ₹404.50?",
+                input={},
+                data_origin="system",
+            )
+        )
+        db.session.commit()
+        db.session.remove()
+    login(client, "staff@example.com")
+
+    response = client.get(f"{API}/companies/{company_id}/org/live")
+
+    assert response.status_code == 200
+    states = {each["state"] for each in response.get_json()["members"]}
+    assert "waits_for_you" in states
+    assert "404" not in response.get_data(as_text=True)
+
+
+@pytest.mark.parametrize("path", ["org/live", "stream"])
+def test_another_company_is_not_there(app, client, owner_id, path):
+    other = make_company(app, make_user(app, "other@example.com"))
+    login(client, OWNER_EMAIL)
+    for company_id in (other, uuid.uuid4()):
+        assert client.get(f"{API}/companies/{company_id}/{path}").status_code == 404
+
+
+def test_the_company_page_knows_the_lines_and_the_limits(app, owner_client, company_id):
+    """A company from a ready-made template has neither."""
+    graph = owner_client.get(f"{API}/companies/{company_id}/org/graph").get_json()
+    assert (graph["lines"], graph["limits"]) == ([], [])

@@ -14,6 +14,7 @@ from typing import Any, Literal
 
 from pydantic_core import to_jsonable_python
 
+from app.core.live import announce
 from app.extensions import db
 from app.models.history import AuditEntry, Event
 
@@ -71,7 +72,8 @@ def emit_event(
     *,
     occurred_at: datetime | None = None,
 ) -> Event:
-    """Write an event to the outbox; the dispatcher (sprint 3) reacts to it.
+    """Write an event to the outbox; the dispatcher reacts to it, and open pages hear that
+    something changed.
 
     ``occurred_at`` is for records dated in the past; by default it is now.
     """
@@ -84,4 +86,5 @@ def emit_event(
     if occurred_at is not None:
         event.occurred_at = occurred_at
     db.session.add(event)
+    announce(company_id, event_type)
     return event

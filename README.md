@@ -118,6 +118,17 @@ Open http://localhost:5173 and log in with the user from step 4. The dev server 
 **Company** shows the sample company's org chart. Without `seed-sample`, the app first asks
 you to set up a company: tick "Sample company with made-up data".
 
+**Add company** builds a company from your own words: describe the business, answer a few
+yes-or-no questions, look through the proposed team and press **Create my company**. Nothing
+exists before that, and **Throw away** removes a draft. The worker must be running (step 7).
+A real company starts empty; a sample company can be filled with made-up records on **Company**.
+Until the app may send real companies to a model, describe a real one by ticking boxes: the
+page offers that itself.
+
+**Company** is live: each card shows what that employee does now, and an arrow shows who gave
+the work to whom. This needs Redis. Without it the page still works and looks again by itself
+every few seconds.
+
 ### 6. A sample business with history
 
 `seed-sample` creates an empty company. `load-scenario` creates one that has been running
@@ -197,11 +208,14 @@ flask --app wsgi check-restock --runs 5
 flask --app wsgi check-restock --runs 1 --change "half the Soy wax"
 flask --app wsgi check-hiring
 flask --app wsgi check-hiring --only 12 --model gemini-3.8-flash
+flask --app wsgi check-builder --say
+flask --app wsgi check-builder --only dance_school
 ```
 
 `check-restock` takes about 5 model calls per run (our own limit is 100 a day), rejects its
 requests and orders nothing. `check-hiring` reads 20 test sentences, about one call each, and
-hires nobody. `write-businesses` lets the model describe made-up businesses for later tests
+hires nobody. `check-builder` proposes a company for each of 12 test descriptions, about one
+call each, and creates none. `write-businesses` lets the model describe made-up businesses for later tests
 (`backend/evals/`); a person reads each one before a test uses it.
 
 - **Only sample companies are sent to Gemini** (`GEMINI_DATA_POLICY=sample_only`): on its free
@@ -248,7 +262,7 @@ port 5432, set `POSTGRES_PORT=5433` in `.env` and use port 5433 in both database
 cd backend
 ruff check .
 ruff format --check .
-pytest
+pytest -n 4
 cd ..\frontend
 npm run lint
 npm test
@@ -257,9 +271,10 @@ npm run build
 
 All must pass; CI runs the same checks on every push, then builds the production image
 and starts it. `pytest` uses `TEST_DATABASE_URL` and rebuilds that database's tables on
-every run, so never point it at a database with real data. It takes 6 to 11 minutes,
-because two tests simulate long histories; `pytest -m "not slow"` skips those two while
-you work and is quicker.
+every run, so never point it at a database with real data. `-n 4` runs the tests side by
+side, each worker with tables of its own in a schema of that database. That takes 4 to 5
+minutes; plain `pytest` runs them one after the other, which takes 6 to 17. Two tests
+simulate long histories, and `-m "not slow"` skips them while you work.
 
 ## Troubleshooting
 
