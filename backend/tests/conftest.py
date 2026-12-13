@@ -24,6 +24,7 @@ from app import create_app  # noqa: E402
 from app.core import jobs  # noqa: E402
 from app.core.history import Actor  # noqa: E402
 from app.extensions import db  # noqa: E402
+from app.models.company import Membership  # noqa: E402
 from app.services.companies import create_company  # noqa: E402
 from app.services.users import create_user, get_user_by_email  # noqa: E402
 from crew import Crew  # noqa: E402
@@ -121,6 +122,16 @@ def make_company(
         ).id
         db.session.remove()
     return company_id
+
+
+def make_staff(app: Flask, company_id: uuid.UUID, email: str = "staff@example.com") -> int:
+    """A login that works in the company but does not own it."""
+    user_id = make_user(app, email)
+    with app.app_context():
+        db.session.add(Membership(company_id=company_id, user_id=user_id, role="staff"))
+        db.session.commit()
+        db.session.remove()
+    return user_id
 
 
 def login(client: FlaskClient, email: str = OWNER_EMAIL, password: str = PASSWORD):

@@ -8,10 +8,21 @@ API_PREFIX = "/api/v1"
 
 
 def register_api(app: Flask) -> None:
-    from app.api import account, companies, contacts, health, ledger, org, overview, templates
+    from app.api import (
+        account,
+        companies,
+        contacts,
+        health,
+        ledger,
+        members,
+        org,
+        overview,
+        tasks,
+        templates,
+    )
     from app.core.packs import registered_packs
 
-    core = (health, account, templates, companies, org, overview, contacts, ledger)
+    core = (health, account, templates, companies, org, overview, contacts, ledger, members, tasks)
     for module in core:
         app.register_blueprint(module.bp, url_prefix=API_PREFIX)
     for pack in registered_packs().values():

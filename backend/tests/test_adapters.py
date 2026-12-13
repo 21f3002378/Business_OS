@@ -287,6 +287,8 @@ def problem(code: str, message: str = "made-up message") -> dict:
         (404, problem("model_not_found"), ModelGone),
         (429, problem("rate_limit_exceeded"), RateLimited),
         (429, problem("quota_exceeded"), QuotaUsedUp),
+        (429, problem("too_many_requests", "limit: 20 requests per day on Free"), QuotaUsedUp),
+        (429, problem("too_many_requests", "limit: 5 requests per minute on Free"), RateLimited),
         (500, problem("api_error"), Transient),
         (503, problem("service_unavailable"), Transient),
         (504, problem("deadline_exceeded"), Transient),

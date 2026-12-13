@@ -1,0 +1,74 @@
+"""What an AI employee does, may use and when it works, for its profile."""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass
+from datetime import datetime
+
+from app.core.employee_spec import EmployeeSpecDoc, TaskType
+from app.core.errors import NotFoundError
+from app.core.scope import scoped
+from app.core.tools import get_tool
+from app.extensions import db
+from app.models.org import Member
+from app.models.work import Trigger
+from app.services.tasks import current_spec
+
+
+@dataclass(frozen=True)
+class WorkTime:
+    label: str
+    # None for work that starts when something happens
+    next_run_at: datetime | None
+
+
+@dataclass(frozen=True)
+class Profile:
+    """``mission`` and the lists are empty for someone without a job description."""
+
+    member: Member
+    can_work: bool
+    mission: str | None
+    responsibilities: list[str]
+    out_of_scope: list[str]
+    may_use: list[str]
+    work: list[TaskType]
+    works_when: list[WorkTime]
+
+
+def get_member(company_id: uuid.UUID, member_id: uuid.UUID) -> Member:
+    member = db.session.scalar(scoped(Member, company_id).where(Member.id == member_id))
+    if member is None:
+        raise NotFoundError("We could not find that employee.", code="member_not_found")
+    return member
+
+
+def get_profile(company_id: uuid.UUID, member_id: uuid.UUID) -> Profile:
+    member = get_member(company_id, member_id)
+    row = current_spec(member)
+    if row is None:
+        return Profile(member, False, None, [], [], [], [], [])
+    spec = EmployeeSpecDoc.model_validate(row.spec)
+    tools = [get_tool(name) for name in spec.tools]
+    return Profile(
+        member=member,
+        can_work=True,
+        mission=spec.mission,
+        responsibilities=spec.responsibilities,
+        out_of_scope=spec.out_of_scope,
+        may_use=[tool.allows for tool in tools if tool],
+        work=spec.task_types,
+        works_when=_works_when(company_id, member_id),
+    )
+
+
+def _works_when(company_id: uuid.UUID, member_id: uuid.UUID) -> list[WorkTime]:
+    """Read from the rules that really start work, not from the job description."""
+    mine = Trigger.target["member_id"].astext == str(member_id)
+    rules = db.session.scalars(
+        scoped(Trigger, company_id)
+        .where(Trigger.enabled, mine)
+        .order_by(Trigger.kind.desc(), Trigger.next_run_at, Trigger.key)
+    )
+    return [WorkTime(rule.target["label"], rule.next_run_at) for rule in rules]

@@ -38,6 +38,9 @@ RETRY_DELAYS = (timedelta(minutes=1), timedelta(minutes=5), timedelta(minutes=15
 # A ready task whose job may have been lost is sent again after this long
 STALE_READY = timedelta(minutes=2)
 
+# Nothing will happen to these any more
+FINISHED = ("done", "failed", "cancelled")
+
 WORKER_LOST = "The work was interrupted several times before it could finish."
 
 
@@ -100,6 +103,39 @@ def create_task(
         if not problem:
             send_task_after_commit(task.id, interactive=actor.kind == "user")
     return task, True
+
+
+def ask_for_work(
+    company_id: uuid.UUID, member_id: uuid.UUID, type: str, *, actor: Actor
+) -> tuple[Task, bool]:
+    """The owner asks an employee for a piece of work now. Returns whether it is new.
+
+    While the employee is already at it, the owner gets that task. One that waits for help
+    is tried again, so old problems do not pile up next to the new answer.
+    """
+    with transaction():
+        # Two quick clicks arrive together: the second one waits here and finds the task
+        member = db.session.scalar(
+            scoped(Member, company_id).where(Member.id == member_id).with_for_update()
+        )
+        if member is None:
+            raise NotFoundError("We could not find that employee.", code="member_not_found")
+        spec = current_spec(member)
+        problem = _why_not(member, spec, type)
+        if problem:
+            raise AppError(problem, code="cannot_run", status=409)
+        unfinished = db.session.scalars(
+            scoped(Task, company_id)
+            .where(Task.assignee_id == member.id, Task.type == type)
+            .where(Task.status.not_in(FINISHED))
+            .order_by(Task.status == "needs_help", Task.created_at.desc())
+        ).first()
+        if unfinished is None:
+            title = EmployeeSpecDoc.model_validate(spec.spec).task_type(type).title
+            return create_task(company_id, type=type, title=title, member=member, actor=actor)
+        if unfinished.status == "needs_help":
+            return try_again(company_id, unfinished.id, actor=actor), False
+        return unfinished, False
 
 
 def current_spec(member: Member) -> EmployeeSpec | None:

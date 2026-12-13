@@ -44,10 +44,17 @@ def test_tools():
         raise NotFoundError("There is no such word.")
 
     made = (
-        Tool("t_company", "Which company", "Looked", lambda c, _: {"company": str(c)}),
-        Tool("t_refuse", "Refuses", "Asked", refuse, arguments=Word),
-        Tool("t_secret", "Not for everyone", "Peeked", lambda c, _: {"secret": True}),
-        Tool("t_other_pack", "Of another pack", "Looked", lambda c, _: {}, pack="nobody_has_it"),
+        Tool("t_company", "Which company", "Looked", "Look", lambda c, _: {"company": str(c)}),
+        Tool("t_refuse", "Refuses", "Asked", "Ask", refuse, arguments=Word),
+        Tool("t_secret", "Not for everyone", "Peeked", "Peek", lambda c, _: {"secret": True}),
+        Tool(
+            "t_other_pack",
+            "Of another pack",
+            "Looked",
+            "Look",
+            lambda c, _: {},
+            pack="nobody_has_it",
+        ),
     )
     register_tools(*made)
     yield

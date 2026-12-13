@@ -1,5 +1,6 @@
 """S2-13 and S2-14: contacts, ledger, stock, orders and key numbers over the API."""
 
+import re
 import uuid
 
 import pytest
@@ -15,7 +16,7 @@ from app.packs.inventory.orders import Line
 from app.services import ledger
 from app.services.contacts import create_contact
 from app.services.templates import list_templates
-from conftest import login, make_company, make_user
+from conftest import csrf_headers, login, make_company, make_staff, make_user
 from shop import DAY, USER, Shop, build_shop
 
 COMPANY = "/api/v1/companies/{}"
@@ -28,13 +29,13 @@ def read(client, company_id, path: str, status: int = 200) -> dict:
     return response.get_json()
 
 
-def company_read_paths(app: Flask) -> list[str]:
-    """Every GET route below a company, with a made-up id for anything else in the URL."""
+def company_paths(app: Flask, method: str = "GET") -> list[str]:
+    """Every route below a company, with a made-up id for anything else in the URL."""
     prefix = "/api/v1/companies/<uuid:company_id>"
     return sorted(
-        rule.rule.removeprefix(prefix).replace("<uuid:item_id>", str(uuid.uuid4()))
+        re.sub(r"<uuid:\w+>", str(uuid.uuid4()), rule.rule.removeprefix(prefix))
         for rule in app.url_map.iter_rules()
-        if rule.rule.startswith(prefix) and "GET" in rule.methods
+        if rule.rule.startswith(prefix) and method in rule.methods
     )
 
 
@@ -86,7 +87,7 @@ def busy_shop(app, owner_id) -> Shop:
 
 
 def test_no_route_shows_another_company(app, client, busy_shop):
-    paths = company_read_paths(app)
+    paths = company_paths(app)
     assert {"/ledger", "/ledger/summary", "/contacts", "/overview", "/inventory/items"} < set(paths)
     make_user(app, "stranger@example.com")
     login(client, "stranger@example.com")
@@ -96,8 +97,21 @@ def test_no_route_shows_another_company(app, client, busy_shop):
         assert error["code"] == "company_not_found", path
 
 
+def test_no_route_changes_another_company(app, client, busy_shop):
+    paths = company_paths(app, "POST")
+    assert "/tasks" in paths
+    make_user(app, "stranger@example.com")
+    login(client, "stranger@example.com")
+
+    for path in paths:
+        url = COMPANY.format(busy_shop.company_id) + path
+        response = client.post(url, json={}, headers=csrf_headers(client))
+        assert response.status_code == 404, path
+        assert response.get_json()["error"]["code"] == "company_not_found", path
+
+
 def test_nobody_reads_without_logging_in(app, client, busy_shop):
-    for path in company_read_paths(app):
+    for path in company_paths(app):
         assert read(client, busy_shop.company_id, path, status=401), path
 
 
@@ -303,6 +317,29 @@ def test_unpaid_invoices_and_open_tasks(app, owner_client, owner_id):
 
     assert found["unpaid_invoices"] == (1, "₹500 to collect")
     assert found["open_tasks"] == (2, "1 waiting for you")
+
+    make_staff(app, company_id)
+    staff = app.test_client()
+    login(staff, "staff@example.com")
+    numbers = read(staff, company_id, "/overview")["key_numbers"]
+    found = {number["key"]: (number["value"], number["note"]) for number in numbers}
+    assert found["unpaid_invoices"] == (1, None)
+    assert found["open_tasks"] == (2, "1 waiting for you")
+
+
+def test_staff_see_no_amounts_of_money(app, client, busy_shop):
+    """Decision D29: orders keep their prices, everything else about money is the owner's."""
+    make_staff(app, busy_shop.company_id)
+    login(client, "staff@example.com")
+
+    for path in ("/ledger", "/ledger/summary"):
+        error = read(client, busy_shop.company_id, path, status=403)["error"]
+        assert error["message"] == "Only the company owner can do this."
+    numbers = {n["key"]: n for n in read(client, busy_shop.company_id, "/overview")["key_numbers"]}
+    assert numbers
+    assert "cash_on_hand" not in numbers
+    assert "₹" not in str(numbers)
+    assert read(client, busy_shop.company_id, "/inventory/sales-orders")["sales_orders"]
 
 
 def test_numbers_of_a_switched_off_pack_are_left_out(app, owner_client, busy_shop):

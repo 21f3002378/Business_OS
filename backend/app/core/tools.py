@@ -25,6 +25,8 @@ class Tool:
     description: str
     # What the owner reads, for example "Looked up what has to be reordered"
     label: str
+    # What the owner reads on the employee's profile, for example "See what is low"
+    allows: str
     run: Callable[[uuid.UUID, Any], dict[str, Any]]
     # The pack a company must use; None for tools of the core
     pack: str | None = None

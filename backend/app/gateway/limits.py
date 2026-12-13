@@ -21,7 +21,7 @@ from app.core.task_kinds import NeedsHelp, TaskContext, WaitUntil
 from app.core.transaction import transaction
 from app.extensions import db
 from app.gateway.routes import Route
-from app.gateway.types import Usage
+from app.gateway.types import QuotaUsedUp, Usage
 from app.models.company import Company
 from app.models.work import Run, RunStep
 
@@ -177,6 +177,18 @@ def _next_day(now: datetime, timezone: str) -> datetime:
 
 def _dollars(micros: int) -> str:
     return f"${micros / 1_000_000:.2f}"
+
+
+def quota_used_up(route: Route, *, now: datetime | None = None) -> bool:
+    """Whether the provider already said today that this model's daily limit is reached."""
+    now = now or datetime.now(UTC)
+    refused = select(RunStep.id).where(
+        RunStep.kind == "model",
+        RunStep.model == route.model,
+        RunStep.created_at >= _day_start(now, route.provider.quota_timezone),
+        RunStep.error.startswith(f"{QuotaUsedUp.__name__}:"),
+    )
+    return db.session.scalar(refused.limit(1)) is not None
 
 
 def next_quota_day(now: datetime, timezone: str) -> datetime:

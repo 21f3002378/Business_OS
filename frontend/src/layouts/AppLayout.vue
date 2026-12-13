@@ -17,12 +17,11 @@ const companyOptions = computed(() =>
   session.memberships.map((m) => ({ label: m.company_name, value: m.company_id })),
 )
 
-// The owner can switch to a company that does not use the page on screen
+// The user can switch to a company where the page on screen is not for them
 watch(
   () => session.currentCompanyId,
   () => {
-    const pack = route.meta.needsPack
-    if (pack && !session.hasPack(pack)) router.replace({ name: 'overview' })
+    if (!session.mayOpen(route.meta)) router.replace({ name: 'overview' })
   },
 )
 
@@ -68,7 +67,10 @@ async function logout() {
         <RouterLink :to="{ name: 'employees' }">
           Employees
         </RouterLink>
-        <RouterLink :to="{ name: 'money' }">
+        <RouterLink
+          v-if="session.isOwner"
+          :to="{ name: 'money' }"
+        >
           Money
         </RouterLink>
         <RouterLink

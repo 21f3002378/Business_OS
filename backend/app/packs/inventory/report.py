@@ -314,4 +314,8 @@ class _Facts:
                 yield f"the number {match[0].strip()!r} is not right {of}."
 
 
-STOCK_REPORT_KIND = TaskKind(STOCK_REPORT, run_stock_report)
+STOCK_REPORT_KIND = TaskKind(
+    STOCK_REPORT,
+    run_stock_report,
+    step_labels={"calculate_stock": "Calculated the stock and what can still be made"},
+)

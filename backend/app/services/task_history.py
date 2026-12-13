@@ -1,0 +1,84 @@
+"""Reading tasks: the lists on the home screen and what happened inside one task."""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, time
+from typing import Literal
+from zoneinfo import ZoneInfo
+
+from sqlalchemy import or_, select
+
+from app.core.pagination import Page, paginate
+from app.core.scope import scoped
+from app.core.task_kinds import get_task_kind
+from app.core.tools import get_tool
+from app.extensions import db
+from app.models.work import Run, RunStep, Task
+from app.services.companies import get_company, today_in
+from app.services.tasks import get_task
+
+# Nobody has to do anything; these go on by themselves
+MOVING = ("pending", "ready", "running", "waiting_children", "retry_scheduled")
+NEEDS_YOU = ("needs_help", "waiting_approval")
+
+View = Literal["today", "needs_you"]
+
+
+def list_tasks(
+    company_id: uuid.UUID,
+    *,
+    view: View | None = None,
+    member_id: uuid.UUID | None = None,
+    cursor: str | None = None,
+    limit: int | None = None,
+) -> Page:
+    """Newest first. ``today``: what goes on now, and what changed since midnight there."""
+    query = scoped(Task, company_id)
+    if view == "needs_you":
+        query = query.where(Task.status.in_(NEEDS_YOU))
+    elif view == "today":
+        company = get_company(company_id)
+        midnight = datetime.combine(today_in(company), time(), tzinfo=ZoneInfo(company.timezone))
+        query = query.where(or_(Task.status.in_(MOVING), Task.updated_at >= midnight))
+    if member_id:
+        query = query.where(Task.assignee_id == member_id)
+    columns = [Task.created_at, Task.id]
+    return paginate(query, columns, cursor=cursor, limit=limit, newest_first=True)
+
+
+@dataclass(frozen=True)
+class TaskHistory:
+    task: Task
+    # Newest first, each with its steps in order
+    runs: list[tuple[Run, list[RunStep]]]
+
+
+def task_history(company_id: uuid.UUID, task_id: uuid.UUID) -> TaskHistory:
+    task = get_task(company_id, task_id)
+    runs = db.session.scalars(
+        scoped(Run, company_id).where(Run.task_id == task.id).order_by(Run.attempt.desc())
+    ).all()
+    steps: dict[uuid.UUID, list[RunStep]] = {run.id: [] for run in runs}
+    found = scoped(RunStep, company_id).where(
+        RunStep.run_id.in_(select(Run.id).where(Run.task_id == task.id))
+    )
+    for step in db.session.scalars(found.order_by(RunStep.seq)):
+        steps[step.run_id].append(step)
+    return TaskHistory(task, [(run, steps[run.id]) for run in runs])
+
+
+def step_label(task: Task, step: RunStep) -> str:
+    """What a step did, in plain words."""
+    if step.kind == "model":
+        return "Asked the AI model"
+    if step.kind == "tool":
+        tool = get_tool(step.name)
+        return tool.label if tool else "Asked for something that does not exist"
+    kind = get_task_kind(task.type)
+    own = kind.step_labels if kind else {}
+    return own.get(step.name) or RUNTIME_STEPS.get(step.name, "Calculated something")
+
+
+RUNTIME_STEPS = {"check_answer": "Compared the answer with the records"}

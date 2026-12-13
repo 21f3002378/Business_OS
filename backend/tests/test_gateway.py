@@ -16,7 +16,7 @@ from app.config import BACKEND_DIR, ConfigError, build_config
 from app.core.task_kinds import NeedsHelp, TaskContext, TryAgainLater, WaitUntil
 from app.extensions import db
 from app.gateway.adapters.fake import FakeAdapter
-from app.gateway.limits import next_quota_day
+from app.gateway.limits import next_quota_day, quota_used_up
 from app.gateway.routes import RoutesFile, load_routes, routes_for
 from app.gateway.types import (
     InvalidRequest,
@@ -231,6 +231,19 @@ def test_when_every_free_limit_is_used_up_the_task_waits_for_the_reset(context, 
         gateway.complete(ASK, context)
 
     assert timedelta(0) < waiting.value.until - datetime.now(UTC) <= timedelta(days=1, minutes=6)
+
+
+def test_a_model_without_quota_is_not_asked_again_until_its_day_starts(context, fake):
+    asked = fake(busy_unless("fake-small", QuotaUsedUp))
+
+    for _ in range(3):
+        assert gateway.complete(ASK, context).turn.model == "fake-small"
+    assert asked == ["fake-large", "fake-small", "fake-small", "fake-small"]
+
+    large = routes_for("standard")[0]
+    today = datetime.now(UTC)
+    assert quota_used_up(large, now=today)
+    assert not quota_used_up(large, now=today + timedelta(days=1))
 
 
 def test_googles_day_starts_at_midnight_in_california():

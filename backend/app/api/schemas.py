@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.contact import CONTACT_KINDS, CONTACT_STATUSES
 from app.models.ledger import LEDGER_KINDS, LEDGER_STATUSES
+from app.models.work import RUN_STATUSES, STEP_KINDS, TASK_STATUSES
 
 
 class FieldErrorOut(BaseModel):
@@ -197,3 +198,89 @@ class LedgerSummaryOut(BaseModel):
     owed_to_you_minor: int
     promised_minor: int = Field(description="Ordered from suppliers and not paid yet")
     customers: list[ContactBalanceOut] = Field(description="Who owes money, the largest first")
+
+
+class WorkOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    key: str = Field(description="Pass it as type to ask for this work")
+    title: str
+    button: str | None = Field(description="Null when the owner cannot ask for it directly")
+
+
+class WorkTimeOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    label: str
+    next_run_at: datetime | None = Field(description="Null when an event starts it")
+
+
+class ProfileOut(BaseModel):
+    member_id: uuid.UUID
+    can_work: bool = Field(description="False: no job description in the app yet")
+    mission: str | None
+    responsibilities: list[str]
+    out_of_scope: list[str]
+    may_use: list[str]
+    work: list[WorkOut]
+    works_when: list[WorkTimeOut]
+
+
+class TaskListIn(PageIn):
+    view: Literal["today", "needs_you"] | None = None
+    member_id: uuid.UUID | None = None
+
+
+class AskForWorkIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    member_id: uuid.UUID
+    type: str = Field(min_length=1, max_length=64)
+
+
+class TaskOut(BaseModel):
+    id: uuid.UUID
+    type: str
+    title: str
+    status: Literal[TASK_STATUSES]
+    status_reason: str | None = Field(description="Why it waits or needs help, in plain words")
+    headline: str | None = Field(description="The most important sentence of the result")
+    because: str | None = Field(description="What started it; null when a person asked")
+    member_id: uuid.UUID | None
+    created_at: datetime
+    updated_at: datetime
+    next_attempt_at: datetime | None = Field(description="When a waiting task goes on")
+
+
+class TaskListOut(BaseModel):
+    tasks: list[TaskOut]
+    next_cursor: str | None
+
+
+class StepOut(BaseModel):
+    seq: int
+    kind: Literal[STEP_KINDS]
+    label: str = Field(description="What it did, in plain words")
+    error: str | None
+    problems: list[str] = Field(description="Mistakes found in the AI's answer")
+    model: str | None
+    latency_ms: int | None
+
+
+class RunOut(BaseModel):
+    attempt: int
+    status: Literal[RUN_STATUSES]
+    started_at: datetime
+    finished_at: datetime | None
+    error: str | None
+    tokens_in: int
+    tokens_out: int
+    cost_micros: int | None = Field(
+        description="Millionths of a US dollar at the paid price; null for staff"
+    )
+    steps: list[StepOut]
+
+
+class TaskDetailOut(TaskOut):
+    result: dict[str, Any] | None = Field(description="Its fields depend on the type of task")
+    runs: list[RunOut] = Field(description="Every attempt, the newest first")

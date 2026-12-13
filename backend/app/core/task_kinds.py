@@ -8,7 +8,7 @@ stores the result, or reacts to one of the three exceptions below.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -64,8 +64,12 @@ class TaskContext:
 
 @dataclass(frozen=True)
 class TaskKind:
+    """``run`` returns the result. Its ``headline``, if any, is shown in lists of tasks."""
+
     key: str
     run: Callable[[TaskContext], dict[str, Any]]
+    # What the owner reads for the calculations it records, by step name
+    step_labels: Mapping[str, str] = field(default_factory=dict)
 
 
 _kinds: dict[str, TaskKind] = {}

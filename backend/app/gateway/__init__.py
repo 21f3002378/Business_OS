@@ -54,6 +54,9 @@ def complete(request: ModelRequest, context: TaskContext) -> ModelAnswer:
             raise NeedsHelp("It took longer than an employee may work on one task.")
         try:
             check_data_rule(context, route)
+            if limits.quota_used_up(route):
+                # Asking again before the limit resets would only waste one of our calls
+                raise QuotaUsedUp("known from an earlier call today")
             return _call(request, context, route, min(seconds, CALL_SECONDS))
         except ModelError as error:
             logger.warning("%s: %s %s", route.model, type(error).__name__, error.detail)

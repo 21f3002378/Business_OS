@@ -188,7 +188,8 @@ def _error(status: int, error: Any, key: str) -> ModelError:
     detail = f"{status} {code}: {error.get('message') or 'no message'}".replace(key, "[key]")[:400]
     if code in REFUSED:
         return Refused(detail)
-    if code == "quota_exceeded":
+    # The free tier's daily limit comes as an ordinary 429; only its text says "per day"
+    if code == "quota_exceeded" or (status == 429 and "per day" in detail):
         return QuotaUsedUp(detail)
     if code in CONFUSED:
         return Transient(detail)

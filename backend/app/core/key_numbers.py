@@ -21,6 +21,8 @@ class KeyNumberValue:
 
     value: int | None
     note: str | None = None
+    # The note tells an amount of money, so only the owner may read it (decision D29)
+    note_is_money: bool = False
 
 
 @dataclass(frozen=True)

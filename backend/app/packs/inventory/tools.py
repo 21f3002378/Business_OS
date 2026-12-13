@@ -101,6 +101,7 @@ TOOLS = (
             "on order, split into those that must be reordered and those that are enough."
         ),
         label="Looked up what has to be reordered",
+        allows="See the stock of every item and what is on order",
         run=items_to_reorder,
         pack=PACK,
     ),
@@ -111,6 +112,7 @@ TOOLS = (
             "and which material stops it."
         ),
         label="Looked up what can still be made",
+        allows="See how many of each product can still be made",
         run=what_can_be_made,
         pack=PACK,
     ),
@@ -118,6 +120,7 @@ TOOLS = (
         name="inv_recent_use",
         description="How much of one item was used in each of the last four weeks.",
         label="Looked up how much of an item was used",
+        allows="See how much of an item was used each week",
         run=recent_use,
         pack=PACK,
         arguments=ItemName,
