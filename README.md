@@ -122,8 +122,8 @@ you to set up a company: tick "Sample company with made-up data".
 yes-or-no questions, look through the proposed team and press **Create my company**. Nothing
 exists before that, and **Throw away** removes a draft. The worker must be running (step 7).
 A real company starts empty; a sample company can be filled with made-up records on **Company**.
-Until the app may send real companies to a model, describe a real one by ticking boxes: the
-page offers that itself.
+A real company is described by ticking boxes, and no AI reads the text: its owner has not agreed
+to that yet (step 8).
 
 **Company** is live: each card shows what that employee does now, and an arrow shows who gave
 the work to whom. This needs Redis. Without it the page still works and looks again by itself
@@ -171,6 +171,28 @@ logs `tick: 0 schedules due, 0 events handled, ...` (or other counts). Without b
 retries and reactions to low stock do not start. Restart the worker after changing code or
 `.env`.
 
+#### A business that sells its work
+
+Describe one under **Add company**, for example "We design logos and websites. Somebody writes to
+us, we tell them a price, and when they say yes we do the work and send the bill." Its employees
+prepare quotes, and the menu has a page **Clients**:
+
+1. Write your price list. Every price in a quote comes from there; what is not in it is named and
+   never priced.
+2. **New enquiry**: paste what the client wrote, and press **Prepare a quote**. Or choose the lines
+   yourself; then no AI reads the text.
+3. The quote comes to **Needs you** with every line, the parts in which it is paid, and the letter.
+   **Approve**, **Change** (for example "10 percent less") or **Reject**. After the yes you copy
+   the letter and send it yourself.
+4. Press **The client said yes**. The Finance Manager prepares the first invoice, and the next one
+   on the day you say that a part of the work is done. An invoice gets its number with your yes. It
+   is not a tax invoice: no GST is calculated.
+5. Note a payment with **Money came in**. Who pays late gets a reminder, with the number of the
+   invoice.
+
+A real company can bring in its customers and unpaid bills: **Money**, **Bring in customers and
+bills**, and paste the table from Excel. You see everything before it is saved.
+
 ### 8. The AI service
 
 The employees use Google Gemini. Make a key at https://aistudio.google.com/apikey and put it
@@ -210,12 +232,15 @@ flask --app wsgi check-hiring
 flask --app wsgi check-hiring --only 12 --model gemini-3.8-flash
 flask --app wsgi check-builder --say
 flask --app wsgi check-builder --only dance_school
+flask --app wsgi check-enquiries --say
 ```
 
 `check-restock` takes about 5 model calls per run (our own limit is 100 a day), rejects its
 requests and orders nothing. `check-hiring` reads 20 test sentences, about one call each, and
-hires nobody. `check-builder` proposes a company for each of 12 test descriptions, about one
-call each, and creates none. `write-businesses` lets the model describe made-up businesses for later tests
+hires nobody. `check-builder` proposes a company for each of 16 test descriptions, about one
+call each, and creates none. `check-enquiries` reads 10 test enquiries of clients, about one call
+each, and makes no quote. Both keep a few texts aside that nobody looks at while the questions are
+improved; `--aside` adds them (20 and 15 in all). `write-businesses` lets the model describe made-up businesses for later tests
 (`backend/evals/`); a person reads each one before a test uses it.
 
 - **Only sample companies are sent to Gemini** (`GEMINI_DATA_POLICY=sample_only`): on its free

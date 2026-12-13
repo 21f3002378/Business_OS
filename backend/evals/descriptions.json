@@ -36,6 +36,74 @@
       "must_have": ["production", "sales", "service", "scheduling", "finance"],
       "must_not_have": [],
       "limits": ["children"]
+    },
+    {
+      "key": "interior_design",
+      "kind": "projects for clients",
+      "description": "We are two interior designers. People call us when they have bought a flat. We visit them, make drawings and tell them a price, and then the work runs for two or three months with a carpenter and a painter from outside. We take the money in three parts, and the last part often comes late. I have no time to answer new people while a job is running.",
+      "must_have": ["sales", "service", "finance"],
+      "must_not_have": ["inventory", "production", "delivery"],
+      "limits": []
+    },
+    {
+      "key": "lunch_boxes",
+      "kind": "made at home and brought to the customer",
+      "description": "I cook lunch boxes at home for 60 people who work in offices. My husband and one boy bring them by scooter before one o'clock. I buy vegetables every morning and rice once a month. Everybody pays at the end of the month, I write it in a notebook, and there is always somebody who says he has paid already.",
+      "must_have": ["production", "delivery", "procurement", "finance"],
+      "must_not_have": ["service", "scheduling"],
+      "limits": ["licence"]
+    },
+    {
+      "key": "phone_shop",
+      "kind": "shop and repairs",
+      "description": "I have a small shop for phones. I sell covers, chargers and used phones, and I change broken screens and batteries while people wait. A boy helps me at the counter. Parts come from two dealers in the city. The trouble is that I have 40 kinds of covers on the wall and still not the one that the customer wants.",
+      "must_have": ["sales", "inventory", "procurement", "service", "finance"],
+      "must_not_have": ["production", "delivery"],
+      "limits": []
+    },
+    {
+      "key": "yoga_batches",
+      "kind": "classes",
+      "description": "I teach yoga to grown-ups in a hall that I rent by the hour. There is one batch at six in the morning and two in the evening, with 45 members together. They pay for three months at a time. When I am ill I have to call everybody myself, and I forget whose three months are over.",
+      "must_have": ["service", "scheduling", "finance"],
+      "must_not_have": ["inventory", "procurement", "production", "delivery"],
+      "limits": []
+    },
+    {
+      "key": "wedding_photos",
+      "kind": "projects for clients",
+      "description": "We photograph weddings. Two of us take the pictures and one sits at the computer and edits. Families ask us months before, we tell them a price, and they pay half before the wedding and the rest when they get the pictures. In the season we have four weddings in a week, and once we promised the same day to two families.",
+      "must_have": ["sales", "service", "scheduling", "finance"],
+      "must_not_have": ["inventory", "procurement"],
+      "limits": [],
+      "aside": true
+    },
+    {
+      "key": "evening_lessons",
+      "kind": "classes",
+      "description": "We teach maths and science in the evening to pupils of class 8 to 10. There are 4 teachers and 110 pupils in 6 batches, and before the exams we add more hours. Parents pay every month. I spend my evenings on the phone, because somebody is always absent and the parents want to know how the test went.",
+      "must_have": ["service", "scheduling", "finance"],
+      "must_not_have": ["inventory", "production", "delivery"],
+      "limits": ["children"],
+      "aside": true
+    },
+    {
+      "key": "teeth",
+      "kind": "health",
+      "description": "I look after people's teeth. There are two chairs, an assistant and a lady at the front desk who gives out the times. Many people do not come at their time, and others wait an hour. Gloves, filling material and needles come from a supplier every month, and twice this year we found out in the middle of the work that something was finished.",
+      "must_have": ["service", "scheduling", "inventory", "procurement", "finance", "compliance"],
+      "must_not_have": ["production", "delivery"],
+      "limits": ["health"],
+      "aside": true
+    },
+    {
+      "key": "saree_seller",
+      "kind": "buys and sells online",
+      "description": "I sell sarees on Instagram. I buy them from weavers in three villages, about 80 a month, and keep them in a room at home. Women see a photo, pay by phone, and I pack the saree and send it by courier the next day. Sometimes two women want the same piece, and some parcels come back.",
+      "must_have": ["sales", "inventory", "procurement", "delivery", "finance"],
+      "must_not_have": ["production", "service"],
+      "limits": [],
+      "aside": true
     }
   ]
 }

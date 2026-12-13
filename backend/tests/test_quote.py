@@ -305,6 +305,10 @@ def test_a_real_company_that_chose_no_lines_is_asked_to(studio):
 
     # The owner does it, and the same work goes on
     task = studio.prepare(enquiry, {"Logo": 1})
+    # A second click changes nothing; other lines come too late
+    assert studio.prepare(enquiry, {"Logo": 1}).id == task.id
+    with pytest.raises(AppError, match="working on this enquiry already"):
+        studio.prepare(enquiry, {"Logo": 2})
     studio.work()
     assert studio.request(task).card["quote"]["total_minor"] == 12_000_00
 

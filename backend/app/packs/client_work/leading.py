@@ -100,7 +100,12 @@ def _checked_lines(company_id: uuid.UUID, lines: list[dict[str, Any]]) -> list[d
 def _take_over(company_id: uuid.UUID, task: Task, chosen: list[dict[str, Any]]) -> None:
     """The owner read the text instead of the employee who got stuck."""
     for part in parts_of(company_id, task.id):
-        if part.input["part"] == READING and part.status in ("needs_help", "failed"):
+        if part.input["part"] != READING:
+            continue
+        if part.input.get("lines") == chosen:
+            # A second click
+            return
+        if part.status in ("needs_help", "failed"):
             locked = tasks.lock_task(part.id)
             locked.input = locked.input | {"lines": chosen}
             return

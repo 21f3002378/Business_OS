@@ -26,7 +26,7 @@ IDS = {item.name: item.id for item in ITEMS}
 
 def test_the_right_reading_of_the_example_passes():
     assert find_mistakes(ITEMS, CAFE_WRITES, CAFE_READING) == []
-    read = understood(ITEMS, CAFE_WRITES, CAFE_READING)
+    read = understood(ITEMS, CAFE_READING)
     assert [(line["name"], line["quantity"], line["assumed"]) for line in read["lines"]] == [
         ("Logo", "1", True),
         ("Website page", "7", False),

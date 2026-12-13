@@ -96,30 +96,35 @@ def run_read_enquiry(context: TaskContext) -> dict[str, Any]:
     with record(context, "code", "hide_names") as step:
         step.output = {"text": text}
     try:
-        answer = answer_from_facts(
-            context,
-            Brief(
-                instructions=INSTRUCTIONS,
-                output_schema=answer_schema([item.name for item in items]),
-                check=lambda answer: find_mistakes(items, text, answer),
-            ),
-            {
-                "price_list": [{"item": item.name, "unit": item.unit} for item in items],
-                "client_wrote": text,
-            },
-        )
+        result = read_text(context, items, text)
     except WaitUntil as stop:
         # A client does not wait until tomorrow
         raise NeedsHelp(f"{stop.reason} Or do not wait: {CHOOSE_YOURSELF.lower()}") from None
-    if answer is None:
+    if result is None:
         raise NeedsHelp(f"I could not read this enquiry well enough. {CHOOSE_YOURSELF}")
-    result = understood(items, text, answer)
     if not result["lines"]:
         raise NeedsHelp(
             f"I found nothing of your price list in this text. {CHOOSE_YOURSELF} Or add what is "
             "missing to the price list, and try again."
         )
     return result
+
+
+def read_text(context: TaskContext, items: list[PriceItem], text: str) -> dict[str, Any] | None:
+    """What the client asks for, or None when no answer fits the text."""
+    answer = answer_from_facts(
+        context,
+        Brief(
+            instructions=INSTRUCTIONS,
+            output_schema=answer_schema([item.name for item in items]),
+            check=lambda answer: find_mistakes(items, text, answer),
+        ),
+        {
+            "price_list": [{"item": item.name, "unit": item.unit} for item in items],
+            "client_wrote": text,
+        },
+    )
+    return understood(items, answer) if answer else None
 
 
 def as_the_model_reads_it(enquiry: Enquiry) -> str:
@@ -221,7 +226,7 @@ def as_number(value: Any) -> Decimal:
     return number
 
 
-def understood(items: list[PriceItem], text: str, answer: dict[str, Any]) -> dict[str, Any]:
+def understood(items: list[PriceItem], answer: dict[str, Any]) -> dict[str, Any]:
     """The checked answer in our own terms."""
     by_name = {item.name: item for item in items}
     lines = []
