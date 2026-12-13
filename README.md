@@ -180,8 +180,9 @@ flask --app wsgi check-inventory-report --runs 5
 
 - **Only sample companies are sent to Gemini** (`GEMINI_DATA_POLICY=sample_only`): on its free
   tier Google may read what it gets. Reports for other companies end in "Needs help".
-- The free tier allows only about 20 questions a day to each of the two better models; a report
-  needs two. After that a smaller model writes the reports, until the limit starts again at
+- A small model does the work while we test (decision D34); the order is in
+  `backend/models_data/routes.json`. Two better models step in when it is busy. Google's free
+  tier allows about 20 questions a day to each of those two, and starts counting again at
   midnight in California (13:30 in India in winter, 12:30 in summer).
 - `.env` also holds our own limits on calls and cost (`LIMIT_...`). A task that reaches one
   waits and says why.

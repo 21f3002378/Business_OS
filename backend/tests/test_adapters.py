@@ -198,9 +198,10 @@ def test_usage_is_reported(provider):
 
 def test_gemini_gets_the_documented_request(google):
     google.answers = [(200, RECORDED["structured"])]
+    to = route("gemini")
 
     GeminiAdapter().answer(
-        ask(tools=(TOOL,), output_schema=SCHEMA, max_output_tokens=500), route("gemini"), seconds=5
+        ask(tools=(TOOL,), output_schema=SCHEMA, max_output_tokens=500), to, seconds=5
     )
 
     [request] = google.requests
@@ -209,7 +210,7 @@ def test_gemini_gets_the_documented_request(google):
     assert request.headers["x-goog-api-key"] == KEY
     assert KEY not in str(request.url)
     assert google.body() == {
-        "model": "gemini-4-hydrogen",
+        "model": to.model,
         "store": False,
         "system_instruction": "You keep a toy shop.",
         "generation_config": {"max_output_tokens": 500, "thinking_level": "low"},

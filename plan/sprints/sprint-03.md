@@ -132,17 +132,19 @@ who buy and sell need them. A switch to allow more comes with invitations; nobod
 
 ### Added by Mohit: Claude and LM Studio as well
 
+**Changed at the review (D34):** Claude moves to sprint 9, and the small model comes first in every tier while we test.
+
 Mohit has $25 of Claude credit and LM Studio on his laptop. The gateway of this sprint is built for several providers:
 each route names its provider, and each provider has its own key setting and its own data rule.
 
 | Provider | When | Why then |
 | --- | --- | --- |
-| **Claude** | Sprint 4, first task (about 3 hours) | The CEO's consolidation is the first job for the `reasoning` tier. If it works well, Gemini billing may never be needed |
+| **Claude** | Sprint 9 (D34; first planned as the first task of sprint 4), about 3 hours | The CEO's consolidation is the first job for the `reasoning` tier. If it works well, Gemini billing may never be needed |
 | **LM Studio** (runs on the laptop) | Sprint 5 (about 2 hours) | Free, and data never leaves the laptop, so it may also serve real companies. LM Studio offers a Claude-compatible address, so the Claude adapter may serve both; the conformance checks decide |
 
 - **Limits matter more with Claude**, because that is real money. At the list prices in the sprint 1 report, one stock
   report would cost about $0.002 with Haiku 5.5, $0.04 with Sonnet 5.5 and $0.08 with Opus 5.5 (estimates).
-- **To check before sprint 4:** whether the $25 is API credit in the Claude Console. Credit in the Claude app does not
+- **To check before sprint 9:** whether the $25 is API credit in the Claude Console. Credit in the Claude app does not
   pay for API calls from our code.
 - **The laptop has 8 GB of memory and no separate graphics card**, so only small models fit. Expect slow answers and
   weaker tool use; the number check of this sprint protects the report either way.
@@ -257,7 +259,7 @@ Every table has the common columns. `tasks`, `events` and `audit_log` exist sinc
 
 Delegation and resuming after it, approvals, policies, Procurement, Finance, the Restock playbook and the CEO (sprint 4);
 any tool that changes business records; probation and editing of employees (sprint 5); live updates over SSE (sprint 6);
-the demo clock (sprint 7); the Claude and LM Studio adapters (sprints 4 and 5); messages to anyone outside.
+the demo clock (sprint 7); the LM Studio and Claude adapters (sprints 5 and 9, D34); messages to anyone outside.
 
 ## Sources
 

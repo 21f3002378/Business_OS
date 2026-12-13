@@ -10,8 +10,9 @@ machine with the real model, and in CI with a stand-in model.
 All 25 sprint tasks are done and nothing was cut. The first AI employee works: Isha, the Inventory Manager, checks the
 stock when the owner asks, every Monday at 8:00, and when a material drops to its reorder level. The numbers in the
 report are calculated by code; the AI writes the sentences, and code compares every number in them, and the list of
-items, with the calculation before anyone sees them. One thing needs a decision before sprint 4: **Google's free tier allows only 20
-questions a day to each of the two better models**, which is too few for four employees working together.
+items, with the calculation before anyone sees them. Google's free tier allows only 20 questions a day to each of the two
+better models. **Mohit's decision at the review (D34): the small model does the work while we test, and Claude is added in
+sprint 9.**
 
 ## The checkpoint, as run on Mohit's machine
 
@@ -106,13 +107,12 @@ model on planning day led to the substitutes, and without them eight of the ten 
 
 ## Sprint 4 preview: Coordination and control (design week 6)
 
-**Goal (roadmap):** the Claude adapter; delegation and resume; approvals and policies; Procurement and Finance; the
+**Goal (roadmap):** delegation and resume; approvals and policies; Procurement and Finance; the
 Restock playbook; the CEO's summary.
 **Checkpoint:** the hero flow works through the API: low stock leads to one recommendation, and the owner approves it.
 
 | Area | Expected work |
 | --- | --- |
-| Claude adapter (D33) | First, so that the rest is built and tested with a dependable model |
 | Delegation and resume | A task hands parts to colleagues, waits, and continues when they are done |
 | Approvals and policies | Tools that change something; rules decide what is allowed, asked or refused; the exact action and amount are fixed when the owner approves |
 | Procurement and Finance | Compare suppliers and prices; check cash, without the money held for customers |
@@ -121,14 +121,14 @@ Restock playbook; the CEO's summary.
 **This is the fullest sprint so far, and the one with the roadmap's first trigger to cut** (the hero flow not working by
 its end). Planning will propose what to leave out first.
 
+**Model (settled, D34):** the small model answers first in every tier; billing stays off. One hero flow needs roughly 10
+questions (an estimate: four employees, two or three each). The small model's own daily limit is not known yet.
+
 **To settle at sprint 4 planning:**
 
-1. **Which model does the daily work?** One hero flow needs roughly 10 questions (an estimate: four employees, two or three
-   each), so the free limit allows about four good ones a day. Recommendation: use the Claude credit for
-   development, and keep Gemini as the substitute. Gemini's billing can then stay off in sprint 4.
-2. **The five proposals of the [research brief](../research/sprint-briefs/sprint-04.md)** for approval rules, for example
+1. **The five proposals of the [research brief](../research/sprint-briefs/sprint-04.md)** for approval rules, for example
    "act and report" between allow and ask, and limits on quantity as well as money.
-3. **What happens to a task nobody wants any more:** a "dismiss" button, or automatically when a newer one succeeds.
+2. **What happens to a task nobody wants any more:** a "dismiss" button, or automatically when a newer one succeeds.
 
 ## For Mohit
 
@@ -136,6 +136,4 @@ its end). Planning will propose what to leave out first.
    **Overview**, then a report under "Team today", then "Show details". Then **Employees**, Isha, **Check stock now**.
 2. **Read one report as an owner would.** Is it what you would want on a Monday morning? Is anything missing?
 3. **Review Isha's job description** in `backend/roles_data/inventory_manager.json`.
-4. **Check the Claude credit:** is the $25 in the Claude Console (platform.claude.com), where API keys are made? Credit
-   in the Claude app cannot be used by BusinessOS.
-5. **Review and merge** `sprint-03` into `main`, then say "start sprint 4".
+4. **Review and merge** `sprint-03` into `main`, then say "start sprint 4".

@@ -102,6 +102,7 @@ def test_no_model_name_or_address_is_in_the_code():
 
 
 def test_the_agreed_models_serve_each_tier(app):
+    """Decision D34: the small model first while we test."""
     data = load_routes(BACKEND_DIR / "models_data" / "routes.json")
 
     assert {
@@ -109,11 +110,15 @@ def test_the_agreed_models_serve_each_tier(app):
     } == {
         "fast": [("gemini-3.5-flash-lite", "minimal")],
         "standard": [
+            ("gemini-3.5-flash-lite", "low"),
             ("gemini-4-hydrogen", "low"),
             ("gemini-3.8-flash", "low"),
-            ("gemini-3.5-flash-lite", "low"),
         ],
-        "reasoning": [("gemini-4-hydrogen", "high"), ("gemini-3.8-flash", "high")],
+        "reasoning": [
+            ("gemini-3.5-flash-lite", "high"),
+            ("gemini-4-hydrogen", "high"),
+            ("gemini-3.8-flash", "high"),
+        ],
     }
 
 
