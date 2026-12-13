@@ -1,27 +1,113 @@
+<script>
+/**
+ * What everybody does now, for the cards and the arrows.
+ * @typedef {object} Now
+ * @property {Map<string, import('@/api/live.js').MemberNow>} members
+ * @property {(import('@/api/live.js').Handover & { more: number })[]} pairs
+ * @property {(memberId: string) => string} nameOf
+ */
+</script>
+
 <script setup>
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
 import OrgTreeNode from '@/components/OrgTreeNode.vue'
 
-defineProps({
+const props = defineProps({
   /** @type {import('vue').PropType<import('@/lib/orgTree.js').OrgNode[]>} */
   roots: { type: Array, required: true },
+  /** @type {import('vue').PropType<Now | null>} */
+  live: { type: Object, default: null },
 })
 
 const emit = defineEmits({
   /** @param {string} memberId */
   select: (memberId) => typeof memberId === 'string',
+  /** @param {string} taskId */
+  open: (taskId) => typeof taskId === 'string',
 })
+
+/** @type {import('vue').Ref<HTMLElement | null>} */
+const canvas = ref(null)
+/** One line from each card to the words above the card of who was asked. */
+const arrows = ref([])
+
+function draw() {
+  if (!canvas.value) return
+  const origin = canvas.value.getBoundingClientRect()
+  arrows.value = [...canvas.value.querySelectorAll('[data-ask-from]')].flatMap((ask) => {
+    const card = canvas.value.querySelector(`[data-member-id="${ask.dataset.askFrom}"]`)
+    if (!card) return []
+    const from = card.getBoundingClientRect()
+    const to = ask.getBoundingClientRect()
+    const below = to.top >= from.bottom
+    const x1 = from.left + from.width / 2 - origin.left
+    const y1 = (below ? from.bottom : from.top) - origin.top
+    const x2 = to.left + to.width / 2 - origin.left
+    const y2 = to.top - origin.top
+    // Down to somebody below; over the top to somebody beside or above
+    const bend = below ? (y2 - y1) / 2 : -40
+    const path = `M ${x1} ${y1} C ${x1} ${y1 + bend}, ${x2} ${y2 - Math.abs(bend)}, ${x2} ${y2 - 3}`
+    return [{ key: `${ask.dataset.askFrom}-${x2}-${y2}`, path }]
+  })
+}
+
+// The words on the cards change their height, so every change can move the lines
+watch(
+  () => [props.roots, props.live],
+  () => nextTick(draw),
+)
+const observer = new ResizeObserver(draw)
+onMounted(() => {
+  observer.observe(canvas.value)
+  draw()
+})
+onBeforeUnmount(() => observer.disconnect())
 </script>
 
 <template>
   <div class="org-chart">
-    <ul class="org-roots">
-      <OrgTreeNode
-        v-for="node in roots"
-        :key="node.member.id"
-        :node="node"
-        @select="emit('select', $event)"
-      />
-    </ul>
+    <div
+      ref="canvas"
+      class="org-canvas"
+    >
+      <ul class="org-roots">
+        <OrgTreeNode
+          v-for="node in roots"
+          :key="node.member.id"
+          :node="node"
+          :live="live"
+          @select="emit('select', $event)"
+          @open="emit('open', $event)"
+        />
+      </ul>
+      <!-- The words say it already, so a screen reader can skip the lines -->
+      <svg
+        v-if="arrows.length"
+        class="org-arrows"
+        aria-hidden="true"
+      >
+        <defs>
+          <marker
+            id="org-arrow"
+            viewBox="0 0 8 8"
+            refX="6"
+            refY="4"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M 0 0 L 8 4 L 0 8 z" />
+          </marker>
+        </defs>
+        <path
+          v-for="arrow in arrows"
+          :key="arrow.key"
+          :d="arrow.path"
+          marker-end="url(#org-arrow)"
+        />
+      </svg>
+    </div>
   </div>
 </template>
 
@@ -29,10 +115,128 @@ const emit = defineEmits({
 <style>
 .org-chart {
   --org-line: var(--p-surface-300);
-  --org-gap: 1.5rem;
+  --org-gap: 2rem;
 
   overflow-x: auto;
   padding: 0.5rem 0 1rem;
+}
+
+.org-chart .org-canvas {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+}
+
+.org-chart .org-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.org-chart .org-arrows > path {
+  fill: none;
+  stroke: var(--p-primary-color);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  animation: org-flow 0.8s linear infinite;
+}
+
+.org-chart .org-arrows marker path {
+  fill: var(--p-primary-color);
+}
+
+@keyframes org-flow {
+  to {
+    stroke-dashoffset: -11;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .org-chart .org-arrows > path {
+    animation: none;
+  }
+}
+
+/* Who was asked for what: on the line down to the card */
+.org-chart .org-person {
+  position: relative;
+}
+
+.org-chart .asks {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% - 0.375rem);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 12rem;
+  transform: translateX(-50%);
+}
+
+.org-chart .ask {
+  max-width: 100%;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--p-primary-color);
+  border-radius: 999px;
+  background: var(--p-primary-50);
+  color: var(--p-primary-700);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.org-chart .ask:hover {
+  background: var(--p-primary-100);
+}
+
+.org-chart .ask:focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: 2px;
+}
+
+/* The arrow shows who asked; on a phone there is none */
+.org-chart .ask-from {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.org-chart .member-now {
+  margin-top: 0.375rem;
+  padding-top: 0.375rem;
+  border-top: 1px solid var(--p-content-border-color);
+  width: 100%;
+  color: var(--p-text-muted-color);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.org-chart .is-working,
+.org-chart .is-with_colleagues {
+  border-color: var(--p-primary-color);
+}
+
+.org-chart .is-working .member-now {
+  color: var(--p-primary-700);
+  font-weight: 500;
+}
+
+.org-chart .is-waits_for_you,
+.org-chart .is-needs_help {
+  border-color: var(--p-amber-500);
+  background: var(--p-amber-50);
+}
+
+.org-chart .is-waits_for_you .member-now,
+.org-chart .is-needs_help .member-now {
+  color: var(--p-amber-900);
+  font-weight: 600;
 }
 
 .org-chart ul {
@@ -161,6 +365,33 @@ const emit = defineEmits({
 
 /* Phones: an indented list instead of a wide chart. */
 @media (max-width: 40rem) {
+  .org-chart .org-canvas {
+    width: auto;
+  }
+
+  .org-chart .org-arrows {
+    display: none;
+  }
+
+  .org-chart .asks {
+    position: static;
+    align-items: flex-start;
+    width: auto;
+    margin-bottom: 0.25rem;
+    transform: none;
+  }
+
+  .org-chart .ask {
+    text-align: left;
+  }
+
+  .org-chart .ask-from {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
   .org-chart ul,
   .org-chart .org-roots {
     display: block;

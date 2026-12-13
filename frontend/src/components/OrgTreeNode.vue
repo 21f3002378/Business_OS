@@ -1,35 +1,73 @@
 <script setup>
-import MemberKindTag from '@/components/MemberKindTag.vue'
+import { computed } from 'vue'
 
-defineProps({
+import MemberKindTag from '@/components/MemberKindTag.vue'
+import { nowSentence } from '@/lib/live.js'
+
+const props = defineProps({
   /** @type {import('vue').PropType<import('@/lib/orgTree.js').OrgNode>} */
   node: { type: Object, required: true },
+  /**
+   * What everybody does now, and who asked whom. Without it only the chart is drawn.
+   * @type {import('vue').PropType<import('@/components/OrgTree.vue').Now | null>}
+   */
+  live: { type: Object, default: null },
 })
 
 const emit = defineEmits({
   /** @param {string} memberId */
   select: (memberId) => typeof memberId === 'string',
+  /** @param {string} taskId */
+  open: (taskId) => typeof taskId === 'string',
 })
+
+const now = computed(() => props.live?.members.get(props.node.member.id) ?? null)
+const asked = computed(
+  () => props.live?.pairs.filter((pair) => pair.to_id === props.node.member.id) ?? [],
+)
 </script>
 
 <template>
   <li class="org-node">
-    <button
-      type="button"
-      class="member-card"
-      :data-member-id="node.member.id"
-      @click="emit('select', node.member.id)"
-    >
-      <span class="member-name">{{ node.member.display_name }}</span>
-      <span class="member-title">{{ node.member.title }}</span>
-      <span class="member-meta">
-        <MemberKindTag :kind="node.member.kind" />
+    <div class="org-person">
+      <div
+        v-if="asked.length"
+        class="asks"
+      >
+        <button
+          v-for="pair in asked"
+          :key="pair.task_id"
+          type="button"
+          class="ask"
+          :data-ask-from="pair.from_id"
+          @click="emit('open', pair.task_id)"
+        >
+          <span class="ask-from">{{ live.nameOf(pair.from_id) }}</span>
+          {{ `asked for ${pair.title}${pair.more ? ` and ${pair.more} more` : ''}` }}
+        </button>
+      </div>
+      <button
+        type="button"
+        class="member-card"
+        :class="now && `is-${now.state}`"
+        :data-member-id="node.member.id"
+        @click="emit('select', node.member.id)"
+      >
+        <span class="member-name">{{ node.member.display_name }}</span>
+        <span class="member-title">{{ node.member.title }}</span>
+        <span class="member-meta">
+          <MemberKindTag :kind="node.member.kind" />
+          <span
+            v-if="node.department"
+            class="member-department"
+          >{{ node.department.name }}</span>
+        </span>
         <span
-          v-if="node.department"
-          class="member-department"
-        >{{ node.department.name }}</span>
-      </span>
-    </button>
+          v-if="now"
+          class="member-now"
+        >{{ nowSentence(now, live.nameOf) }}{{ now.more ? ` (and ${now.more} more)` : '' }}</span>
+      </button>
+    </div>
     <ul
       v-if="node.children.length"
       class="org-children"
@@ -38,7 +76,9 @@ const emit = defineEmits({
         v-for="child in node.children"
         :key="child.member.id"
         :node="child"
+        :live="live"
         @select="emit('select', $event)"
+        @open="emit('open', $event)"
       />
     </ul>
   </li>

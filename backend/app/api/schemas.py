@@ -13,6 +13,7 @@ from app.models.control import APPLIES_TO, APPROVAL_STATUSES, RULES
 from app.models.ledger import LEDGER_KINDS, LEDGER_STATUSES
 from app.models.org import MEMBER_STATUSES
 from app.models.work import RUN_STATUSES, STEP_KINDS, TASK_STATUSES
+from app.services.builder import Chosen
 
 
 class FieldErrorOut(BaseModel):
@@ -59,9 +60,21 @@ class MembershipOut(BaseModel):
     archived: bool = Field(description="Put away: hidden, and its employees do nothing")
 
 
+class DraftOut(BaseModel):
+    """A company that the user described and did not create yet."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    company_id: uuid.UUID
+    description: str
+    is_sample: bool
+    started_at: datetime
+
+
 class MeOut(BaseModel):
     user: UserOut
     memberships: list[MembershipOut]
+    drafts: list[DraftOut]
 
 
 class TemplateOut(BaseModel):
@@ -95,6 +108,122 @@ class CompanyOut(BaseModel):
     role: Literal["owner", "staff"] = Field(description="The current user's role here")
     created_at: datetime
     archived_at: datetime | None
+
+
+class DescribeIn(BaseModel):
+    """The owner's own words. Phone numbers and email addresses never reach a model."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    text: str = Field(min_length=1, max_length=3000)
+
+
+class StartDraftIn(DescribeIn):
+    is_sample: bool = True
+    by_hand: bool = Field(default=False, description="Tick everything; no AI reads the text")
+
+
+class AnswersIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    answers: dict[str, bool] = Field(description="By question key. Not mentioned means no")
+
+
+class QuestionOut(BaseModel):
+    key: str
+    group: Literal["line", "department", "limit"]
+    text: str
+    answer: bool | None = Field(description="What the owner said before, if anything")
+
+
+class ProposedLineOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    key: str
+    label: str
+
+
+class ProposedLimitOut(BaseModel):
+    """A hard limit. It cannot be removed."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    key: str
+    title: str
+    text: str
+
+
+class ProposedDepartmentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    key: str
+    name: str
+    reason: str
+    quoted: bool = Field(description="The reason is in the owner's own words")
+    included: bool
+    always: bool = Field(description="It cannot be left out")
+    without: str | None = Field(description="What is missing when it is left out")
+    limits: list[ProposedLimitOut] = Field(description="Limits that come with it")
+
+
+class ProposedJobOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    needs: list[str] = Field(description="Departments that must be there for this job")
+    work: list[str]
+
+
+class ProposedMemberOut(BaseModel):
+    """An AI employee. The first job that fits the departments counts; without one, nobody."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    key: str
+    name: str
+    title: str
+    department: str
+    jobs: list[ProposedJobOut]
+
+
+class ProposedPersonOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str | None
+    job: str
+    department: str | None
+
+
+class ProposalOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    company_name: str | None
+    lines: list[ProposedLineOut]
+    departments: list[ProposedDepartmentOut] = Field(description="All we have; see included")
+    members: list[ProposedMemberOut]
+    people: list[ProposedPersonOut]
+    limits: list[ProposedLimitOut]
+    outside: list[str] = Field(description="Services the owner uses that we cannot reach")
+
+
+class PlanOut(BaseModel):
+    company_id: uuid.UUID
+    head_name: str = Field(description="Who reads the text: the future head of the company")
+    state: Literal["reading", "waiting", "unclear", "questions", "proposal", "created"]
+    description: str
+    is_sample: bool
+    by_hand: bool
+    ai_may_read: bool = Field(description="False for a real company, while that is our rule")
+    problem: str | None = Field(description="Why the AI cannot read the text now")
+    questions: list[QuestionOut]
+    proposal: ProposalOut | None
+
+
+class CreateFromPlanIn(Chosen):
+    """Exactly what is on the owner's screen. Names of departments cannot be changed."""
+
+
+class MadeUpOut(BaseModel):
+    possible: bool = Field(description="Only for an empty sample company that was described")
 
 
 class OrgDepartmentOut(BaseModel):
@@ -134,12 +263,75 @@ class FormerMemberOut(BaseModel):
     title: str
 
 
+class OrgLimitOut(BaseModel):
+    title: str
+    text: str
+
+
 class OrgGraphOut(BaseModel):
     company_id: uuid.UUID
     departments: list[OrgDepartmentOut]
     members: list[OrgMemberOut]
     former: list[FormerMemberOut] = Field(description="Who was let go; their work stays")
     edges: list[OrgEdgeOut]
+    lines: list[str] = Field(description="What the business does, if it was described")
+    limits: list[OrgLimitOut] = Field(description="What no AI employee may ever do here")
+
+
+class MemberNowOut(BaseModel):
+    """What an AI employee does now: the first of their open tasks that says most."""
+
+    member_id: uuid.UUID
+    state: Literal[
+        "working",
+        "needs_help",
+        "waits_for_you",
+        "with_colleagues",
+        "waiting",
+        "comes_next",
+        "free",
+        "paused",
+    ]
+    task_id: uuid.UUID | None
+    title: str | None
+    given_by_id: uuid.UUID | None = Field(description="The colleague who asked for it")
+    waits_for_ids: list[uuid.UUID]
+    more: int = Field(description="Other open tasks of this employee")
+
+
+class HandoverOut(BaseModel):
+    """Somebody asked a colleague for something and still waits for it."""
+
+    task_id: uuid.UUID
+    title: str
+    from_id: uuid.UUID
+    to_id: uuid.UUID
+    status: str
+
+
+class ProcessStepOut(BaseModel):
+    task_id: uuid.UUID
+    title: str
+    member_id: uuid.UUID | None
+    status: str
+
+
+class ProcessOut(BaseModel):
+    """Work that several employees do together, with its parts in order."""
+
+    task_id: uuid.UUID
+    name: str
+    because: str | None = Field(description="What started it; null when the owner asked")
+    leader_id: uuid.UUID
+    status: str
+    started_at: datetime
+    steps: list[ProcessStepOut]
+
+
+class LiveOut(BaseModel):
+    members: list[MemberNowOut] = Field(description="AI employees only")
+    handovers: list[HandoverOut]
+    processes: list[ProcessOut]
 
 
 class KeyNumberOut(BaseModel):

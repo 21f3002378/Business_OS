@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import time
+import uuid
 from datetime import UTC, datetime
 from typing import Any
 
@@ -75,16 +76,24 @@ def complete(request: ModelRequest, context: TaskContext) -> ModelAnswer:
 def check_data_rule(context: TaskContext, route: Route) -> None:
     """Only made-up companies go to a provider that may read what it gets (decision D27).
     A model on our own computer may see every company (decision D47)."""
-    if route.provider.local:
-        return
-    policy = current_app.config.get(f"{route.provider_key.upper()}_DATA_POLICY", "sample_only")
-    if policy == "all":
-        return
-    is_sample = db.session.scalar(select(Company.is_sample).where(Company.id == context.company_id))
-    if not is_sample:
+    if not _may_read(route, context.company_id):
         raise NotAllowed(
             "The AI service may only see sample companies for now, so it was not asked."
         )
+
+
+def some_model_may_read(company_id: uuid.UUID, tier: str) -> bool:
+    """Whether any model of this tier may see what belongs to this company."""
+    return any(_may_read(route, company_id) for route in routes_for(tier))
+
+
+def _may_read(route: Route, company_id: uuid.UUID) -> bool:
+    if route.provider.local:
+        return True
+    policy = current_app.config.get(f"{route.provider_key.upper()}_DATA_POLICY", "sample_only")
+    if policy == "all":
+        return True
+    return bool(db.session.scalar(select(Company.is_sample).where(Company.id == company_id)))
 
 
 def _in_order(request: ModelRequest) -> list[Route]:

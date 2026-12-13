@@ -12,7 +12,7 @@ import { resultViews } from '@/components/results/index.js'
 import TaskLine from '@/components/TaskLine.vue'
 import TaskRuns from '@/components/TaskRuns.vue'
 import WorkMark from '@/components/WorkMark.vue'
-import { usePolling } from '@/composables/usePolling.js'
+import { useFollowing } from '@/composables/useFollowing.js'
 import { formatMoment } from '@/lib/format.js'
 import { pollDelay, taskSentence, taskState } from '@/lib/tasks.js'
 import { useOrgStore } from '@/stores/org.js'
@@ -53,7 +53,11 @@ watch(
 )
 
 const task = computed(() => (open.data?.id === props.taskId ? open.data : null))
-usePolling(load, () => (task.value ? pollDelay([task.value]) : null))
+useFollowing(
+  load,
+  () => pollDelay([task.value]),
+  () => task.value !== null,
+)
 
 const who = computed(() => org.nameOf(task.value?.member_id))
 const teller = computed(() => org.nameOf(task.value?.contact_id ?? task.value?.member_id))

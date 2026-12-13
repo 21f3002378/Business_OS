@@ -9,8 +9,8 @@ import EmployeeSupervision from '@/components/EmployeeSupervision.vue'
 import LoadError from '@/components/LoadError.vue'
 import MemberKindTag from '@/components/MemberKindTag.vue'
 import TaskLine from '@/components/TaskLine.vue'
+import { useFollowing } from '@/composables/useFollowing.js'
 import { useOpenTask } from '@/composables/useOpenTask.js'
-import { usePolling } from '@/composables/usePolling.js'
 import { useSelectedMember } from '@/composables/useSelectedMember.js'
 import { formatMoment } from '@/lib/format.js'
 import { memberStatusLabel } from '@/lib/labels.js'
@@ -63,7 +63,11 @@ watch(
   },
   { immediate: true },
 )
-usePolling(loadTasks, () => (member.value ? pollDelay(tasks.items ?? []) : null))
+useFollowing(
+  loadTasks,
+  () => pollDelay(tasks.items ?? []),
+  () => Boolean(member.value),
+)
 
 const job = computed(() => (profile.data?.member_id === props.memberId ? profile.data : null))
 const buttons = computed(() =>

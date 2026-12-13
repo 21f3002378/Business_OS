@@ -11,9 +11,11 @@ from __future__ import annotations
 from typing import Any
 
 from flask import Flask, jsonify, request
+from flask_login import user_logged_out
 from flask_security import Security, SQLAlchemyUserDatastore
 
 from app.core.errors import CSRF_MESSAGE, HTTP_ERRORS, error_body, error_response
+from app.core.live import end_streams_of
 from app.extensions import db
 from app.models.auth import Role, User
 
@@ -65,4 +67,9 @@ def init_security(app: Flask) -> Security:
     security.unauthn_handler(_unauthenticated)
     security.unauthz_handler(_unauthorized)
     security.render_json(_render_json)
+    user_logged_out.connect(_after_logout, app)
     return security
+
+
+def _after_logout(app: Flask, user: User, **more: Any) -> None:
+    end_streams_of(user.id)

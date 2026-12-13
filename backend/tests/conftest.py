@@ -12,6 +12,7 @@ import uuid
 from collections.abc import Iterator
 from pathlib import Path
 
+import fakeredis
 import pytest
 from dotenv import load_dotenv
 from flask import Flask
@@ -52,6 +53,8 @@ def app() -> Iterator[Flask]:
     app = create_app(
         "testing", overrides=OWN_TABLES | {"FRONTEND_DIST_DIR": str(REPO_DIR / "no-such-dist")}
     )
+    # Nothing that a test changes is told to the developer's open pages
+    app.extensions["redis"] = fakeredis.FakeRedis()
     with app.app_context():
         # Start from an empty schema and build it with the migrations, as production does
         db.session.execute(text(f"DROP SCHEMA IF EXISTS {SCHEMA} CASCADE"))

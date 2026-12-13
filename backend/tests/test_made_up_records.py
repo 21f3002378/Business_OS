@@ -1,0 +1,255 @@
+"""S6-10 and S6-11: a described sample company gets made-up records, and can start to work."""
+
+import threading
+from datetime import date, timedelta
+
+import pytest
+from plans import DANCE, DANCE_SAID, Aditi, said
+from sqlalchemy import func, select
+
+from app.core.errors import AppError
+from app.core.history import Actor
+from app.extensions import db
+from app.models.contact import Contact
+from app.models.control import Approval
+from app.models.history import Event
+from app.models.ledger import LedgerEntry
+from app.models.work import Task
+from app.packs.inventory.models import Item
+from app.packs.inventory.position import stock_position
+from app.scenarios import made_up
+from app.scenarios.made_up import (
+    ask_to_fill,
+    can_fill,
+    fill_company_with_records,
+    made_up_data,
+)
+from app.services import ledger
+from app.services.building_blocks import building_blocks
+from app.services.companies import today_in
+from app.services.execution import execute_task
+from app.services.playbooks import start_playbook
+from app.services.receivables import late_payments
+from conftest import make_company, make_user
+
+SYSTEM = Actor.system()
+SHOP = "We have a small shop and sell paint, pipes and tools. Builders buy on credit."
+SHOP_SAID = said(
+    lines=[("resells", "paint, pipes and tools")],
+    yes={"inventory": "sell paint, pipes and tools"},
+    goods=["paint", "pipes", "tools"],
+)
+REPAIR = "We repair washing machines at home. We keep belts and door seals in a small room."
+REPAIR_SAID = said(
+    lines=[("visits", "repair washing machines")],
+    yes={"inventory": "We keep belts and door seals"},
+    materials=["belts", "door seals"],
+)
+
+
+@pytest.fixture
+def aditi(app, ctx, monkeypatch) -> Aditi:
+    return Aditi(make_user(app), monkeypatch)
+
+
+def pottery(aditi):
+    return aditi.create(aditi.answer(aditi.read(), "department:inventory"))
+
+
+def described(aditi, text, says):
+    return aditi.create(aditi.answer(aditi.read(text, says)))
+
+
+def count(model, company_id, *where) -> int:
+    query = select(func.count()).select_from(model).where(model.company_id == company_id, *where)
+    return db.session.scalar(query)
+
+
+def work(sent_jobs) -> list[str]:
+    """What the worker does with every job."""
+    ended = []
+    while sent_jobs:
+        ended.append(execute_task(sent_jobs.pop(0)[0]))
+    return ended
+
+
+def test_every_line_of_business_has_bills(ctx):
+    data, _ = made_up_data()
+    lines = [line.key for line in building_blocks().lines]
+    assert sorted(bill.line for bill in data.bills) == sorted(lines)
+    assert {way.line for way in data.stock.ways} <= set(lines)
+    # Enough names when a company has every line
+    assert len(data.people) >= 20
+
+
+def test_a_company_without_stock_gets_customers_and_money(aditi):
+    company = described(aditi, DANCE, DANCE_SAID)
+    filled = fill_company_with_records(company.id, actor=SYSTEM)
+
+    assert filled.problems == []
+    assert count(Item, company.id) == 0
+    totals = ledger.totals(company.id)
+    assert totals.cash_minor > 0
+    assert totals.owed_to_you_minor > 0
+    texts = db.session.scalars(
+        select(LedgerEntry.description).where(
+            LedgerEntry.company_id == company.id, LedgerEntry.kind == "receivable"
+        )
+    )
+    assert set(texts) == {"Dance class, monthly fee"}
+    # Made up, and the dispatcher does not react to it
+    assert count(LedgerEntry, company.id, LedgerEntry.data_origin != "generated") == 0
+    assert count(Event, company.id, Event.dispatched_at.is_(None)) == 0
+    emails = db.session.scalars(select(Contact.email).where(Contact.company_id == company.id))
+    assert all(email.endswith("@example.com") for email in emails)
+
+
+@pytest.mark.parametrize("days_later", range(0, 35, 5))
+def test_somebody_is_late_and_something_runs_low_on_any_day(aditi, monkeypatch, days_later):
+    """Whichever weekday and day of the month it is when the button is pressed."""
+    day = date(2026, 12, 13) + timedelta(days=days_later)
+    for module in ("app.services.receivables", "app.packs.inventory.position", made_up.__name__):
+        monkeypatch.setattr(f"{module}.today_in", lambda company: day)
+    for company in (pottery(aditi), described(aditi, DANCE, DANCE_SAID)):
+        assert fill_company_with_records(company.id, actor=SYSTEM).problems == []
+        assert late_payments(company).to_remind, company.template_key
+        assert ledger.totals(company.id).cash_minor > 0
+        if company.template_key == "product_maker":
+            assert stock_position(company).low
+
+
+@pytest.mark.parametrize(
+    ("text", "says", "items"),
+    [
+        (
+            SHOP,
+            SHOP_SAID,
+            {"Paint", "Paint (storeroom)", "Pipes", "Pipes (storeroom)", "Tools"}
+            | {"Tools (storeroom)"},
+        ),
+        (REPAIR, REPAIR_SAID, {"Customer visit", "Belts", "Door seals"}),
+    ],
+)
+def test_the_items_have_the_names_from_the_text(aditi, text, says, items):
+    company = described(aditi, text, says)
+    filled = fill_company_with_records(company.id, actor=SYSTEM)
+
+    assert filled.problems == []
+    found = set(db.session.scalars(select(Item.name).where(Item.company_id == company.id)))
+    assert found == items
+
+
+def test_a_mixed_company_has_stock_and_bills_for_classes(aditi):
+    company = pottery(aditi)
+    fill_company_with_records(company.id, actor=SYSTEM)
+
+    names = set(db.session.scalars(select(Item.name).where(Item.company_id == company.id)))
+    assert names == {"Clay pots", "Clay", "Packing box"}
+    fees = LedgerEntry.description == "Pottery classes, monthly fee"
+    assert count(LedgerEntry, company.id, fees) > 10
+    # Rent is paid once, not once for each line of business
+    rent = select(func.count()).where(
+        LedgerEntry.company_id == company.id, LedgerEntry.category == "rent"
+    )
+    assert db.session.scalar(rent) == 2
+
+
+def test_only_an_empty_sample_can_be_filled(app, aditi):
+    real = aditi.read(is_sample=False)
+    ticks = ("line:classes", "department:service", "department:scheduling")
+    real = aditi.create(aditi.answer(real, *ticks))
+    with pytest.raises(AppError, match="only go into a sample company"):
+        fill_company_with_records(real.id, actor=SYSTEM)
+    assert not can_fill(real.id)
+
+    # A company from a template has nobody who does this
+    old = make_company(app, aditi.user_id)
+    assert not can_fill(old)
+    with pytest.raises(AppError, match="that you described"):
+        ask_to_fill(old, actor=aditi.actor)
+
+    used = described(aditi, DANCE, DANCE_SAID)
+    made_up.create_contact(used.id, kind="customer", name="Meera", actor=aditi.actor)
+    assert not can_fill(used.id)
+    with pytest.raises(AppError, match="already has records"):
+        ask_to_fill(used.id, actor=aditi.actor)
+
+
+def test_the_button_fills_once_and_then_everybody_starts(aditi, sent_jobs):
+    company = described(aditi, DANCE, DANCE_SAID)
+    sent_jobs.clear()
+    assert can_fill(company.id)
+
+    first, is_new = ask_to_fill(company.id, actor=aditi.actor)
+    again, is_new_again = ask_to_fill(company.id, actor=aditi.actor)
+    assert (first.id, is_new, is_new_again) == (again.id, True, False)
+    # The job comes twice, as queues may do
+    execute_task(first.id)
+    entries = count(LedgerEntry, company.id)
+    assert execute_task(first.id) == "skipped"
+
+    assert not can_fill(company.id)
+    assert db.session.get_one(Task, first.id).result["days"] == 60
+    assert count(LedgerEntry, company.id) == entries
+    started = db.session.scalars(
+        select(Task.type)
+        .where(Task.company_id == company.id, Task.created_by_kind == "system")
+        .order_by(Task.created_at)
+    ).all()
+    assert sorted(started[:2]) == ["fin.money_report", "fin.payment_reminders"]
+    # The brief comes last, so that it knows what the others found
+    assert started[2:] == ["org.morning_brief"]
+    assert "failed for now" not in work(sent_jobs)
+    # Asked again afterwards, it is still the same task and nothing new is written
+    assert ask_to_fill(company.id, actor=aditi.actor)[0].id == first.id
+    assert fill_company_with_records(company.id, actor=SYSTEM) is None
+
+
+def test_two_workers_at_the_same_moment_fill_it_once(app, aditi):
+    company_id = described(aditi, DANCE, DANCE_SAID).id
+    db.session.remove()
+    ended = []
+
+    def fill():
+        with app.app_context():
+            ended.append(fill_company_with_records(company_id, actor=SYSTEM) is not None)
+            db.session.remove()
+
+    threads = [threading.Thread(target=fill) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert sorted(ended) == [False, True]
+
+
+def test_nothing_stays_when_the_records_do_not_agree(aditi, monkeypatch):
+    company = described(aditi, DANCE, DANCE_SAID)
+    wrong = made_up.Check("money", problems=["one rupee is missing"])
+    monkeypatch.setattr(made_up, "check_records", lambda company_id: [wrong])
+
+    with pytest.raises(RuntimeError, match="one rupee is missing"):
+        fill_company_with_records(company.id, actor=SYSTEM)
+
+    assert count(LedgerEntry, company.id) == count(Contact, company.id) == 0
+    assert can_fill(company.id)
+
+
+@pytest.mark.parametrize(("text", "says"), [(None, None), (SHOP, SHOP_SAID)])
+def test_the_restock_of_a_described_company_ends_in_one_request(aditi, sent_jobs, text, says):
+    company = described(aditi, text, says) if text else pottery(aditi)
+    fill_company_with_records(company.id, actor=SYSTEM)
+    sent_jobs.clear()
+
+    start_playbook(company.id, "restock", actor=aditi.actor, because="a test")
+    work(sent_jobs)
+
+    requests = db.session.scalars(select(Approval).where(Approval.company_id == company.id)).all()
+    assert [request.status for request in requests] == ["pending"]
+    card = requests[0].card
+    low = [item.name for item in stock_position(company).low if not item.on_order]
+    assert low
+    assert all(name in str(card) for name in low)
+    assert requests[0].amount_minor > 0
+    assert today_in(company) == date.today()

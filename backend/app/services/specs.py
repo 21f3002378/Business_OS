@@ -17,6 +17,7 @@ from flask import current_app
 from app.core.employee_spec import EmployeeSpecDoc
 from app.core.history import Actor, audit, emit_event
 from app.core.packs import registered_packs
+from app.core.scope import scoped
 from app.core.task_kinds import get_task_kind
 from app.core.tools import get_action, get_tool
 from app.core.transaction import transaction
@@ -74,6 +75,15 @@ def get_role(key: str) -> EmployeeSpecDoc:
     return role
 
 
+def with_limits(spec: EmployeeSpecDoc, company: Company) -> EmployeeSpecDoc:
+    """What nobody in this company may do is in every job description (decision D63)."""
+    limits = company.settings.get("limits", [])
+    lines = [line for limit in limits for line in limit["for_jobs"]]
+    return spec.model_copy(
+        update={"out_of_scope": list(dict.fromkeys([*spec.out_of_scope, *lines]))}
+    )
+
+
 def install_spec(
     company: Company,
     member: Member,
@@ -84,15 +94,25 @@ def install_spec(
     created_by: str | None = None,
     probation_report: dict[str, Any] | None = None,
 ) -> EmployeeSpec:
-    """Give a member its first job description, with its schedules and event rules.
+    """Give a member a job description, with its schedules and event rules.
 
-    With a ``probation_report`` it is the one of a new employee on probation."""
+    The hard limits of the company always become part of it. An earlier job description is
+    kept, but no longer used; its schedules have to be gone already. With a
+    ``probation_report`` it is the one of a new employee on probation."""
+    spec = with_limits(spec, company)
     with transaction():
+        before = db.session.scalars(
+            scoped(EmployeeSpec, company.id)
+            .where(EmployeeSpec.member_id == member.id)
+            .order_by(EmployeeSpec.version.desc())
+        ).first()
+        if before:
+            before.status = "retired"
         row = EmployeeSpec(
             id=uuid.uuid4(),
             company_id=company.id,
             member_id=member.id,
-            version=1,
+            version=before.version + 1 if before else 1,
             spec=spec.model_dump(mode="json"),
             status="probation" if probation_report else "active",
             created_by=created_by or f"role:{spec.role}:{spec.version}",

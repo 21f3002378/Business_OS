@@ -30,7 +30,7 @@ from app.models.workforce import EmployeeSpec
 from app.services import tasks
 from app.services.companies import get_company, origin_for, today_in
 from app.services.job_offers import JobOffer, WorkTime, hiring_data, offers_for
-from app.services.specs import install_spec
+from app.services.specs import install_spec, with_limits
 
 HIRE = "org.hire"
 CRON_DAYS = {
@@ -164,7 +164,8 @@ def plan_hire(company_id: uuid.UUID, choice: Choice) -> Plan:
         title=choice.title,
         department=department,
         manager=_manager(department, everybody),
-        job=job,
+        # The owner sees the limits of the company on the request too
+        job=with_limits(job, get_company(company_id)),
     )
 
 

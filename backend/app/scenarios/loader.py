@@ -108,13 +108,7 @@ def simulate_into(
         )
         simulator.run()
 
-        # Old news: the dispatcher (sprint 3) must not react to simulated history (D23)
-        db.session.execute(
-            update(Event)
-            .where(Event.company_id == company.id, Event.dispatched_at.is_(None))
-            .values(dispatched_at=func.now())
-            .execution_options(synchronize_session=False)
-        )
+        mark_as_old_news(company.id)
         about = {"key": spec.key, "version": spec.version, "seed": seed, "days": days}
         company.settings = company.settings | {"scenario": about | {"until": end.isoformat()}}
         audit(
@@ -128,6 +122,17 @@ def simulate_into(
         db.session.flush()
         checks = [*compare_with_book(simulator), *check_records(company.id)]
     return Loaded(company, simulator.summary, checks, start, end)
+
+
+def mark_as_old_news(company_id: uuid.UUID) -> None:
+    """The dispatcher must not react to simulated history (decision D23)."""
+    db.session.flush()
+    db.session.execute(
+        update(Event)
+        .where(Event.company_id == company_id, Event.dispatched_at.is_(None))
+        .values(dispatched_at=func.now())
+        .execution_options(synchronize_session=False)
+    )
 
 
 def compare_with_book(simulator: Simulator) -> list[Check]:

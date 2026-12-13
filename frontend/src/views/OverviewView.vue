@@ -1,17 +1,15 @@
 <script setup>
 import Message from 'primevue/message'
 import { computed, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
 
 import ApprovalCard from '@/components/ApprovalCard.vue'
-import ArchivedCompanies from '@/components/ArchivedCompanies.vue'
 import BriefPanel from '@/components/BriefPanel.vue'
-import CreateCompanyForm from '@/components/CreateCompanyForm.vue'
+import AddCompany from '@/components/builder/AddCompany.vue'
 import KeyNumbersPanel from '@/components/KeyNumbersPanel.vue'
 import TaskLine from '@/components/TaskLine.vue'
 import TaskPanel from '@/components/TaskPanel.vue'
+import { useFollowing } from '@/composables/useFollowing.js'
 import { useOpenTask } from '@/composables/useOpenTask.js'
-import { usePolling } from '@/composables/usePolling.js'
 import { requestWords } from '@/lib/requests.js'
 import { isMoving, pollDelay } from '@/lib/tasks.js'
 import { useOrgStore } from '@/stores/org.js'
@@ -25,7 +23,6 @@ import {
 } from '@/stores/tasks.js'
 
 const session = useSessionStore()
-const router = useRouter()
 const org = useOrgStore()
 const overview = useOverviewStore()
 const today = useTodayStore()
@@ -58,7 +55,11 @@ watch(
   },
   { immediate: true },
 )
-usePolling(loadTasks, () => (session.currentCompanyId ? pollDelay(today.items ?? []) : null))
+useFollowing(
+  loadTasks,
+  () => pollDelay(today.items ?? []),
+  () => Boolean(session.currentCompanyId),
+)
 
 // The drawer saw a change first, for example after "Try again"
 watch(
@@ -97,10 +98,6 @@ const news = computed(() => {
   const who = org.nameOf(answered.requested_by_id)
   return `${why}${nothing} ${who} is preparing a new request for you. It usually takes about half a minute.`
 })
-
-function showOrg() {
-  router.push({ name: 'company' })
-}
 </script>
 
 <template>
@@ -111,12 +108,11 @@ function showOrg() {
     <header>
       <h1>Set up your company</h1>
       <p class="muted">
-        Pick the type of business closest to yours. BusinessOS sets up its departments and an AI
-        team to match.
+        Tell us about your business in your own words. Your new CEO reads it and shows you the
+        departments and the AI team that fit; nothing is created before you say so.
       </p>
     </header>
-    <CreateCompanyForm @created="showOrg" />
-    <ArchivedCompanies />
+    <AddCompany />
   </section>
 
   <section

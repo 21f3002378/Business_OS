@@ -56,6 +56,8 @@ import { api } from './client.js'
  * @property {{ id: string, display_name: string, title: string }[]} former who was let go; their
  *   names still stand on the work they did
  * @property {OrgEdge[]} edges
+ * @property {string[]} lines what the business does, if it was described
+ * @property {{ title: string, text: string }[]} limits what no AI employee may ever do here
  */
 
 /** @returns {Promise<Template[]>} */

@@ -10,6 +10,7 @@ from app.api.schemas import (
     OrgDepartmentOut,
     OrgEdgeOut,
     OrgGraphOut,
+    OrgLimitOut,
     OrgMemberOut,
 )
 from app.api.spec import spec
@@ -32,4 +33,6 @@ def org_graph(company_id):
         members=[OrgMemberOut.model_validate(m) for m in graph.members],
         former=[FormerMemberOut.model_validate(m) for m in graph.former],
         edges=[OrgEdgeOut(**edge) for edge in graph.edges],
+        lines=graph.lines,
+        limits=[OrgLimitOut(**limit) for limit in graph.limits],
     )

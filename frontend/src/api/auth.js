@@ -14,7 +14,12 @@ import { api } from './client.js'
  * @property {boolean} archived put away: hidden, and its employees do nothing
  */
 
-/** @typedef {{ user: User, memberships: Membership[] }} Me */
+/**
+ * A company that the user described and did not create yet.
+ * @typedef {{ company_id: string, description: string, is_sample: boolean, started_at: string }} Draft
+ */
+
+/** @typedef {{ user: User, memberships: Membership[], drafts: Draft[] }} Me */
 
 /**
  * The logged-in user and their companies. Rejects with status 401 when logged out.

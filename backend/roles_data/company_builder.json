@@ -1,0 +1,20 @@
+{
+  "role": "company_builder",
+  "version": 1,
+  "mission": "Understand the business of a new owner, so that the software can set up the right company.",
+  "responsibilities": [
+    "Read what the owner wrote about the business.",
+    "Say which parts a company like this needs, in the owner's own words."
+  ],
+  "out_of_scope": [
+    "Deciding in place of the owner.",
+    "Adding anything that the owner did not write."
+  ],
+  "task_types": [
+    {
+      "key": "org.plan_company",
+      "title": "Plan the new company",
+      "tier": "standard"
+    }
+  ]
+}

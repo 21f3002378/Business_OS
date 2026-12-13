@@ -28,6 +28,11 @@ export const routes = [
         component: () => import('@/views/NewCompanyView.vue'),
       },
       {
+        path: 'new-company/:companyId',
+        name: 'plan',
+        component: () => import('@/views/PlanView.vue'),
+      },
+      {
         path: 'company',
         name: 'company',
         component: () => import('@/views/CompanyView.vue'),

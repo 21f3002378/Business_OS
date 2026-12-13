@@ -130,6 +130,7 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         # Files and folders
         "TEMPLATES_DATA_DIR": env("TEMPLATES_DATA_DIR", str(BACKEND_DIR / "templates_data")),
         "ROLES_DATA_DIR": env("ROLES_DATA_DIR", str(BACKEND_DIR / "roles_data")),
+        "BUILDER_DATA_DIR": env("BUILDER_DATA_DIR", str(BACKEND_DIR / "builder_data")),
         "HIRING_DATA_DIR": env("HIRING_DATA_DIR", str(BACKEND_DIR / "hiring_data")),
         "PLAYBOOKS_DATA_DIR": env("PLAYBOOKS_DATA_DIR", str(BACKEND_DIR / "playbooks_data")),
         "SCENARIOS_DATA_DIR": env("SCENARIOS_DATA_DIR", str(BACKEND_DIR / "scenarios_data")),

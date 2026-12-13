@@ -1,0 +1,184 @@
+{
+  "key": "any_goods",
+  "version": 1,
+  "name": "Any small business with goods",
+  "template_key": "product_maker",
+  "offering": "product",
+  "value_chain": [
+    "buy",
+    "make_or_store",
+    "sell",
+    "collect_payment"
+  ],
+  "team_size": {
+    "low": 1,
+    "high": 50,
+    "source": "assumption"
+  },
+  "sale_price_minor": {
+    "low": 10000,
+    "high": 250000,
+    "source": "assumption"
+  },
+  "demand": {
+    "season": {
+      "1": {
+        "value": 1.0,
+        "source": "assumption"
+      },
+      "2": {
+        "value": 1.0,
+        "source": "assumption"
+      },
+      "3": {
+        "value": 1.0,
+        "source": "assumption"
+      },
+      "4": {
+        "value": 1.0,
+        "source": "assumption"
+      },
+      "5": {
+        "value": 1.0,
+        "source": "assumption"
+      },
+      "6": {
+        "value": 1.0,
+        "source": "assumption"
+      },
+      "7": {
+        "value": 1.0,
+        "source": "assumption"
+      },
+      "8": {
+        "value": 1.0,
+        "source": "assumption"
+      },
+      "9": {
+        "value": 1.0,
+        "source": "assumption"
+      },
+      "10": {
+        "value": 1.0,
+        "source": "assumption"
+      },
+      "11": {
+        "value": 1.0,
+        "source": "assumption"
+      },
+      "12": {
+        "value": 1.0,
+        "source": "assumption"
+      }
+    },
+    "weekday": {
+      "mon": {
+        "value": 0.8,
+        "source": "assumption"
+      },
+      "tue": {
+        "value": 0.8,
+        "source": "assumption"
+      },
+      "wed": {
+        "value": 0.9,
+        "source": "assumption"
+      },
+      "thu": {
+        "value": 0.9,
+        "source": "assumption"
+      },
+      "fri": {
+        "value": 1.0,
+        "source": "assumption"
+      },
+      "sat": {
+        "value": 1.4,
+        "source": "assumption"
+      },
+      "sun": {
+        "value": 1.2,
+        "source": "assumption"
+      }
+    },
+    "orders_per_day": {
+      "low": 0.1,
+      "high": 20,
+      "source": "assumption"
+    }
+  },
+  "supply": {
+    "lead_days": {
+      "low": 3,
+      "high": 14,
+      "source": "H2"
+    },
+    "stock_check": {
+      "key": "monday",
+      "source": "H2",
+      "text": "Stock is checked every Monday. Order more when the stock lasts no longer than the delivery time plus a safety buffer."
+    },
+    "cover_days": {
+      "value": 30,
+      "source": "assumption",
+      "note": "A restock lasts about a month."
+    },
+    "max_packaging_order": {
+      "value": 1000,
+      "source": "H5",
+      "note": "The owner capped the first packaging run at 1,000 boxes while cash was tight."
+    }
+  },
+  "payment": {
+    "advance_percent": {
+      "low": 50,
+      "high": 100,
+      "source": "O3",
+      "note": "O3 now takes full payment first, after customers who paid half bargained over the rest."
+    },
+    "pay_later_days": {
+      "low": 7,
+      "high": 60,
+      "source": "assumption",
+      "note": "Gift shops buying on credit."
+    },
+    "payout_after_days": {
+      "low": 1,
+      "high": 15,
+      "source": "assumption"
+    },
+    "platform_fee_percent": {
+      "low": 5,
+      "high": 25,
+      "source": "assumption"
+    },
+    "held_payout_percent": {
+      "low": 50,
+      "high": 75,
+      "source": "H8",
+      "note": "Reserves of 75% of sales. The low end is a guess."
+    },
+    "held_payout_days": {
+      "low": 14,
+      "high": 45,
+      "source": "H8",
+      "note": "45 days in H8. The low end is a guess."
+    }
+  },
+  "patience_days": {
+    "value": 21,
+    "source": "assumption"
+  },
+  "common_problems": [
+    {
+      "key": "input_runs_out",
+      "source": "H2, O3",
+      "text": "The owner notices too late that something is nearly finished."
+    },
+    {
+      "key": "half_payment",
+      "source": "O3",
+      "text": "A customer pays half, then keeps the rest back."
+    }
+  ]
+}

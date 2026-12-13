@@ -1,4 +1,4 @@
-"""Redis client for the web process (health check now, live updates from sprint 6)."""
+"""Redis client for the health check and for live updates (app/core/live.py)."""
 
 from __future__ import annotations
 

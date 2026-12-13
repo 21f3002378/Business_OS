@@ -55,6 +55,8 @@ export const ORG_GRAPH = {
     { source: 'ceo', target: 'isha', kind: 'reports_to' },
     { source: 'ceo', target: 'ravi', kind: 'reports_to' },
   ],
+  lines: [],
+  limits: [],
 }
 
 /**
@@ -308,4 +310,42 @@ export const MONEY_REPORT = {
   owed_to_you_minor: 50000,
   owing: [{ contact_id: 'meera', name: 'Meera', owed_minor: 50000 }],
   words_by: 'model',
+}
+
+/** The browser's EventSource, played by the test. */
+export class FakeEventSource {
+  static CLOSED = 2
+  /** @type {FakeEventSource[]} */
+  static all = []
+
+  constructor(url) {
+    this.url = url
+    this.readyState = 1
+    this.closed = false
+    this.listeners = {}
+    FakeEventSource.all.push(this)
+  }
+
+  static get last() {
+    return FakeEventSource.all.at(-1)
+  }
+
+  addEventListener(name, listener) {
+    this.listeners[name] = listener
+  }
+
+  /** @param {string} name @param {object} [data] */
+  say(name, data = {}) {
+    this.listeners[name]({ data: JSON.stringify(data) })
+  }
+
+  /** @param {boolean} refused false: the browser tries again by itself */
+  fail(refused) {
+    this.readyState = refused ? 2 : 0
+    this.listeners.error({})
+  }
+
+  close() {
+    this.closed = true
+  }
 }

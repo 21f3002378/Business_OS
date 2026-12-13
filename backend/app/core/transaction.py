@@ -68,6 +68,21 @@ def after_commit(callback: Callable[[], None]) -> None:
     info[_AFTER].append(callback)
 
 
+def pending[T: Callable[[], None]](kind: type[T]) -> T | None:
+    """The one callback of this kind for the current transaction, made when it is first needed.
+
+    None outside of a transaction. It must not raise: the callbacks after it would not run.
+    """
+    info = db.session().info
+    if not info.get(_DEPTH, 0):
+        return None
+    for callback in info[_AFTER]:
+        if isinstance(callback, kind):
+            return callback
+    info[_AFTER].append(callback := kind())
+    return callback
+
+
 def _run(callbacks: list[Callable[[], None]]) -> None:
     for done, callback in enumerate(callbacks):
         try:

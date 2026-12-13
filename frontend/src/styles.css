@@ -118,6 +118,13 @@ p {
   font-weight: 400;
 }
 
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 /* A button that looks like a link, for names in lists */
 
 .link-button {

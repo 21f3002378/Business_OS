@@ -1,0 +1,216 @@
+"""What a company can be built from: the parts of a business and its hard limits (D58 to D64).
+
+Configuration in ``builder_data``. The Company Builder only combines these parts, so a weak
+answer of a model can leave a part out, which the owner sees, but never invent one.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal, Self
+
+from flask import current_app
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.core.employee_spec import Key, Sentence, TaskType
+from app.core.errors import AppError
+from app.core.packs import registered_packs
+from app.core.task_kinds import get_task_kind
+from app.core.tools import get_action, get_tool
+from app.services.specs import RoleError, get_role
+from app.services.templates import Name, TemplateDepartment, TemplateError, get_template
+
+
+class BuildingBlocksError(ValueError):
+    """The file in ``builder_data`` is broken. Raised when it is loaded; the tests load it."""
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class Line(_Strict):
+    """A way to earn money. One company can have several of them."""
+
+    key: Key
+    for_model: Sentence
+    # What the owner reads, and the start of the line when we know what is sold
+    label: Name
+    with_what: Name
+    question: Sentence
+    departments: list[Key] = Field(min_length=1)
+
+
+class Ask(_Strict):
+    """Asked when the owner's text does not say it. The smallest rank comes first."""
+
+    rank: int = Field(ge=1)
+    # Only for these lines of business; empty means always
+    lines: list[Key] = Field(default_factory=list)
+
+
+class DepartmentBlock(_Strict):
+    key: Key
+    name: Name
+    # What the owner calls it, by line of business: "Classes" instead of "Service"
+    names: dict[Key, Name] = Field(default_factory=dict)
+    for_model: Sentence
+    question: Sentence
+    reason: Sentence
+    # "usual": there unless the owner says no
+    presence: Literal["always", "usual", "if_needed"] = "if_needed"
+    pack: Key | None = None
+    # Departments that hardly any business with this one does without
+    brings: list[Key] = Field(default_factory=list)
+    ask: Ask | None = None
+    # What is missing when the owner leaves it out
+    without: Sentence | None = None
+
+
+class Job(_Strict):
+    """A role file, and the departments it needs to be useful."""
+
+    role: Key
+    needs: list[Key] = Field(default_factory=list)
+
+
+class MemberBlock(_Strict):
+    key: Key
+    name: Name
+    title: Name
+    department: Key
+    # The first one whose needs are met. None fits: this employee is not created
+    jobs: list[Job] = Field(min_length=1)
+
+
+class TemplateChoice(_Strict):
+    template: Key
+    needs: list[Key] = Field(default_factory=list)
+
+
+class PlaybookChoice(_Strict):
+    playbook: Key
+    needs: list[Key] = Field(default_factory=list)
+
+
+class Limit(_Strict):
+    """A hard limit that the owner sees and cannot remove."""
+
+    key: Key
+    title: Name
+    for_model: Sentence
+    text: Sentence
+    # Goes into "not your job" of everybody in this company
+    for_jobs: list[Sentence] = Field(min_length=1)
+    question: Sentence
+    ask_for_lines: list[Key] = Field(default_factory=list)
+    brings: list[Key] = Field(default_factory=list)
+    from_departments: list[Key] = Field(default_factory=list)
+    # One of these in the owner's text is enough, whatever a model says
+    words: list[Sentence] = Field(min_length=1)
+
+
+class BuildingBlocks(_Strict):
+    lines: list[Line] = Field(min_length=1)
+    departments: list[DepartmentBlock] = Field(min_length=1)
+    leadership: TemplateDepartment
+    members: list[MemberBlock] = Field(min_length=1)
+    # The job of the head while the company is only a description
+    builder_role: Key
+    # Work of the head that a real company never has
+    only_in_samples: TaskType
+    templates: list[TemplateChoice] = Field(min_length=1)
+    playbooks: list[PlaybookChoice] = Field(default_factory=list)
+    limits: list[Limit] = Field(min_length=1)
+    most_questions: int = Field(ge=1, le=6)
+
+    @model_validator(mode="after")
+    def check_references(self) -> Self:
+        lines = _keys("line", self.lines)
+        departments = _keys("department", self.departments) | {self.leadership.key}
+        _keys("limit", self.limits)
+        _keys("member", self.members)
+
+        def known(what: str, used: list[str], there: set[str]) -> None:
+            unknown = sorted(set(used) - there)
+            if unknown:
+                raise ValueError(f"{what}: there is no {unknown[0]!r}")
+
+        for line in self.lines:
+            known(f"line {line.key}", line.departments, departments)
+        for block in self.departments:
+            known(f"department {block.key}", block.brings, departments)
+            known(f"names of {block.key}", list(block.names), lines)
+            known(f"question of {block.key}", block.ask.lines if block.ask else [], lines)
+        for limit in self.limits:
+            known(f"limit {limit.key}", limit.brings + limit.from_departments, departments)
+            known(f"question of {limit.key}", limit.ask_for_lines, lines)
+        for member in self.members:
+            needs = [key for job in member.jobs for key in job.needs]
+            known(f"member {member.key}", [member.department, *needs], departments)
+        for choice in (*self.templates, *self.playbooks):
+            known("needs", choice.needs, departments)
+        if self.members[0].department != self.leadership.key or self.members[0].jobs[-1].needs:
+            raise ValueError("the first member leads every company")
+        if self.templates[-1].needs:
+            raise ValueError("the last template has to fit every company")
+        return self
+
+    @property
+    def head(self) -> MemberBlock:
+        return self.members[0]
+
+    def line(self, key: str) -> Line:
+        return next(line for line in self.lines if line.key == key)
+
+    def department(self, key: str) -> DepartmentBlock:
+        return next(block for block in self.departments if block.key == key)
+
+    def limit(self, key: str) -> Limit:
+        return next(limit for limit in self.limits if limit.key == key)
+
+
+def _keys(what: str, blocks: list) -> set[str]:
+    keys = [block.key for block in blocks]
+    twice = sorted({key for key in keys if keys.count(key) > 1})
+    if twice:
+        raise ValueError(f"{what} {twice[0]!r} is there twice")
+    return set(keys)
+
+
+def load_building_blocks(directory: str | Path) -> BuildingBlocks:
+    """Read the file, and check that the roles, packs and templates it names exist."""
+    path = Path(directory) / "company.json"
+    try:
+        blocks = BuildingBlocks.model_validate_json(path.read_text(encoding="utf-8"))
+        for choice in blocks.templates:
+            get_template(choice.template)
+        get_role(blocks.builder_role)
+        if get_task_kind(blocks.only_in_samples.key) is None:
+            raise ValueError(f"there is no work {blocks.only_in_samples.key!r}")
+        packs = {block.key: block.pack for block in blocks.departments if block.pack}
+        unknown = set(packs.values()) - set(registered_packs())
+        if unknown:
+            raise ValueError(f"there is no pack {sorted(unknown)[0]!r}")
+        for member in blocks.members:
+            for job in member.jobs:
+                _check_job(job, {packs[key] for key in job.needs if key in packs})
+    except (OSError, ValueError, RoleError, TemplateError, AppError) as error:
+        raise BuildingBlocksError(f"{path.name} is not valid: {error}") from error
+    return blocks
+
+
+def _check_job(job: Job, packs: set[str]) -> None:
+    """A job whose tools need a pack is only for companies that have it."""
+    for name in get_role(job.role).tools:
+        tool = get_tool(name) or get_action(name)
+        if tool.pack and tool.pack not in packs:
+            raise ValueError(f"{job.role}: {name!r} needs the pack {tool.pack!r}")
+
+
+_cached = lru_cache(maxsize=4)(load_building_blocks)
+
+
+def building_blocks() -> BuildingBlocks:
+    return _cached(current_app.config["BUILDER_DATA_DIR"])

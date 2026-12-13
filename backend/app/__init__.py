@@ -30,12 +30,14 @@ def create_app(env_name: str | None = None, overrides: dict[str, Any] | None = N
     from app.core.errors import register_error_handlers
     from app.extensions import csrf, db, migrate
     from app.packs import load_packs
+    from app.scenarios import load_made_up_records
     from app.web import register_frontend
     from app.worker import celery_init_app
     from app.workforce import load_workforce
 
     load_workforce()
     load_packs()  # before the API and the migrations, so both see the packs' tables
+    load_made_up_records()
     db.init_app(app)
     migrate.init_app(app, db, directory=str(BACKEND_DIR / "migrations"))
     csrf.init_app(app)

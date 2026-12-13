@@ -26,11 +26,14 @@ COMPANY_NOT_FOUND = "We could not find that company."
 READ_ONLY = ("GET", "HEAD", "OPTIONS")
 
 
-def company_access(role: str = "staff", *, when_archived: bool = False) -> Callable:
+def company_access(
+    role: str = "staff", *, when_archived: bool = False, draft: bool = False
+) -> Callable:
     """Require membership of the company in the URL, with at least ``role``.
 
     An archived company can be read but not changed, except by routes that say
-    ``when_archived``.
+    ``when_archived``. While a company is only a draft, nothing but the routes that say
+    ``draft`` answers.
     """
     if role not in ROLE_RANK:
         raise ValueError(f"Unknown company role {role!r}")
@@ -43,24 +46,29 @@ def company_access(role: str = "staff", *, when_archived: bool = False) -> Calla
             company_id = kwargs.get("company_id")
             if not isinstance(company_id, uuid.UUID):
                 raise NotFoundError(COMPANY_NOT_FOUND, code="company_not_found")
-            membership = db.session.scalar(
-                select(Membership).where(
+            found = db.session.execute(
+                select(Membership, Company.archived_at, Company.draft)
+                .join(Company, Company.id == Membership.company_id)
+                .where(
                     Membership.company_id == company_id,
                     Membership.user_id == current_user.id,
                 )
-            )
-            if membership is None:
+            ).one_or_none()
+            if found is None:
                 raise NotFoundError(COMPANY_NOT_FOUND, code="company_not_found")
+            membership, archived_at, is_draft = found
             if ROLE_RANK[membership.role] < ROLE_RANK[role]:
                 raise ForbiddenError("Only the company owner can do this.")
-            if request.method not in READ_ONLY and not when_archived:
-                company = db.session.get(Company, company_id)
-                if company.archived_at is not None:
-                    raise AppError(
-                        "This company is archived. Bring it back first.",
-                        code="company_archived",
-                        status=409,
-                    )
+            if is_draft and not draft:
+                raise AppError(
+                    "This company is not created yet.", code="company_is_draft", status=409
+                )
+            if archived_at and request.method not in READ_ONLY and not when_archived:
+                raise AppError(
+                    "This company is archived. Bring it back first.",
+                    code="company_archived",
+                    status=409,
+                )
             g.company_id = membership.company_id
             g.company_role = membership.role
             return view(*args, **kwargs)

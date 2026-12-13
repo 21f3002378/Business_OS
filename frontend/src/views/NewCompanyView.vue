@@ -1,14 +1,5 @@
 <script setup>
-import { useRouter } from 'vue-router'
-
-import ArchivedCompanies from '@/components/ArchivedCompanies.vue'
-import CreateCompanyForm from '@/components/CreateCompanyForm.vue'
-
-const router = useRouter()
-
-function showOrg() {
-  router.push({ name: 'company' })
-}
+import AddCompany from '@/components/builder/AddCompany.vue'
 </script>
 
 <template>
@@ -16,11 +7,10 @@ function showOrg() {
     <header>
       <h1>Add a company</h1>
       <p class="muted">
-        Each company has its own team and records. A sample company keeps its made-up data
-        separate from your real one.
+        Tell us about it in your own words. Your new CEO reads it and shows you the company first;
+        nothing is created before you say so.
       </p>
     </header>
-    <CreateCompanyForm @created="showOrg" />
-    <ArchivedCompanies />
+    <AddCompany />
   </section>
 </template>

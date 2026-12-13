@@ -7,9 +7,9 @@ import { buildOrgTree } from '@/lib/orgTree.js'
 
 import { ORG_GRAPH } from '../helpers.js'
 
-function mountTree() {
+function mountTree(props = {}) {
   return mount(OrgTree, {
-    props: { roots: buildOrgTree(ORG_GRAPH) },
+    props: { roots: buildOrgTree(ORG_GRAPH), ...props },
     global: { plugins: [PrimeVue] },
   })
 }
@@ -33,7 +33,7 @@ describe('OrgTree', () => {
   it('draws reports under their manager', () => {
     const wrapper = mountTree()
 
-    const reports = wrapper.findAll('.org-roots > li > .org-children > li > .member-card')
+    const reports = wrapper.findAll('.org-roots > li > .org-children > li > .org-person > .member-card')
     expect(reports.map((card) => card.get('.member-name').text())).toEqual(['Isha', 'Ravi'])
   })
 
@@ -43,5 +43,41 @@ describe('OrgTree', () => {
     await wrapper.get('[data-member-id="ravi"]').trigger('click')
 
     expect(wrapper.emitted('select')).toEqual([['ravi']])
+  })
+
+  it('shows what everybody does, and who asked for what', async () => {
+    const now = (member_id, state, changes = {}) => ({
+      member_id,
+      state,
+      task_id: 't-plan',
+      title: 'Restock plan',
+      given_by_id: null,
+      waits_for_ids: [],
+      more: 0,
+      ...changes,
+    })
+    const wrapper = mountTree({
+      live: {
+        members: new Map([
+          ['ceo', now('ceo', 'with_colleagues', { title: 'Restock', waits_for_ids: ['isha'] })],
+          ['isha', now('isha', 'working', { more: 1 })],
+        ]),
+        pairs: [
+          { task_id: 't-plan', title: 'Restock plan', from_id: 'ceo', to_id: 'isha', more: 0 },
+        ],
+        nameOf: (id) => ({ ceo: 'Aditi', isha: 'Isha' })[id],
+      },
+    })
+
+    expect(wrapper.get('[data-member-id="ceo"]').text()).toContain('Waits for Isha: Restock')
+    expect(wrapper.get('[data-member-id="isha"]').text()).toContain(
+      'Working: Restock plan (and 1 more)',
+    )
+    // The app does not know what people do
+    expect(wrapper.get('[data-member-id="ravi"]').find('.member-now').exists()).toBe(false)
+    expect(wrapper.get('.ask').text()).toBe('Aditi asked for Restock plan')
+
+    await wrapper.get('.ask').trigger('click')
+    expect(wrapper.emitted('open')).toEqual([['t-plan']])
   })
 })
