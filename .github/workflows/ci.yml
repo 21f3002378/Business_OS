@@ -124,6 +124,7 @@ jobs:
           SECURITY_PASSWORD_SALT=ci-only-password-salt
           DATABASE_URL=postgresql://businessos:businessos@localhost:5432/businessos
           REDIS_URL=redis://localhost:6379/0
+          MODEL_ROUTES_FILE=fake_routes.json
           ENV
       - name: Start the web process as production would
         run: |
@@ -161,6 +162,11 @@ jobs:
           grep --quiet "Stock and cash reconcile." load.txt
           company=$(grep --only-matching --extended-regexp "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}" load.txt | head -1)
           docker exec web flask --app wsgi reconcile "$company"
+          echo "company=$company" >> "$GITHUB_ENV"
+      - name: The worker writes a stock report; the same job delivered many times runs once
+        run: |
+          docker exec --interactive web python - "$company" < .github/check_worker.py
+          docker logs worker 2>&1 | grep ": skipped"
       - name: Logs
         if: always()
         run: |

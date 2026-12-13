@@ -141,9 +141,9 @@ flask --app wsgi reconcile COMPANY_ID
 - `--days 30` is quicker, `--seed 2` gives a different history, and `--until 2026-11-30`
   ends it on an earlier day. The same three values always give the same history.
 
-### 7. Worker and beat (optional for now)
+### 7. Worker and beat: the AI employees at work
 
-Background jobs start mattering in sprint 3. To see them run, open two more windows in
+The AI employees work in the worker, never in the web server. Open two more windows in
 `backend` and activate the virtual environment in each (`.\.venv\Scripts\Activate.ps1`
 in PowerShell, `.venv\Scripts\activate.bat` in cmd). The commands are the same in both:
 
@@ -156,7 +156,37 @@ celery -A wsgi.celery_app beat -l INFO
 ```
 
 On Windows the worker needs `-P solo`. Every minute, beat sends a tick and the worker
-logs `tick: 0 undispatched events` (or another count).
+logs `tick: 0 schedules due, 0 events handled, ...` (or other counts). Without beat, schedules,
+retries and reactions to low stock do not start. Restart the worker after changing code or
+`.env`.
+
+### 8. The AI service
+
+The employees use Google Gemini. Make a key at https://aistudio.google.com/apikey and put it
+in `.env` as `GEMINI_API_KEY=...`, then restart the worker. Check it with one tiny question
+per model, in `backend` with the virtual environment active (PowerShell and cmd):
+
+```powershell
+flask --app wsgi check-models
+```
+
+Now open the company from step 6, **Employees**, the Inventory Manager, and select **Check
+stock now**. The report appears within about 10 seconds. To compare several reports with
+the calculation, without the app:
+
+```powershell
+flask --app wsgi check-inventory-report --runs 5
+```
+
+- **Only sample companies are sent to Gemini** (`GEMINI_DATA_POLICY=sample_only`): on its free
+  tier Google may read what it gets. Reports for other companies end in "Needs help".
+- The free tier allows only about 20 questions a day to each of the two better models; a report
+  needs two. After that a smaller model writes the reports, until the limit starts again at
+  midnight in California (13:30 in India in winter, 12:30 in summer).
+- `.env` also holds our own limits on calls and cost (`LIMIT_...`). A task that reaches one
+  waits and says why.
+- Without a key, `MODEL_ROUTES_FILE=fake_routes.json` in `.env` uses a stand-in model. Its
+  sentences are fillers; the tables are real.
 
 ### With Docker instead
 
@@ -179,7 +209,7 @@ npm run build
 
 All must pass; CI runs the same checks on every push, then builds the production image
 and starts it. `pytest` uses `TEST_DATABASE_URL` and rebuilds that database's tables on
-every run, so never point it at a database with real data. It takes about 4 minutes,
+every run, so never point it at a database with real data. It takes 2 to 4 minutes,
 because two tests simulate long histories; `pytest -m "not slow"` skips those two while
 you work and takes 1 to 2 minutes.
 
@@ -194,6 +224,9 @@ you work and takes 1 to 2 minutes.
 | The app shows no **Stock** page | That company's type of business has no stock. Choose another company at the top |
 | `No user with email ...` from `load-scenario` | Use the email you gave to `create-user` (step 4) |
 | Errors about a missing table or column after pulling new code | Run `flask --app wsgi db upgrade` in `backend` |
+| `Vitest failed to find the runner` | The window started in `c:\...` with a small c. Run `cd /d C:\...\frontend` in cmd, or `cd C:\...\frontend` in PowerShell, with a capital C |
+| An employee stays at "Starts soon" | The worker (step 7) or Redis (step 2) is not running |
+| A task "Needs help" with "settings need a look" | `GEMINI_API_KEY` in `.env` is missing or wrong; run `check-models` (step 8) |
 | VS Code still warns about `baseUrl` in `jsconfig.json` | Ctrl+Shift+P, then "Developer: Reload Window" |
 | `npm run dev` says "Found another Vite dev process" | A frontend dev server is already running (its PID is in the message): use it at http://localhost:5173, or stop it first |
 | `npm install` prints `EBADENGINE` warnings | Harmless; they come from a test-only package. Updating Node to 22.22 or newer removes them |
