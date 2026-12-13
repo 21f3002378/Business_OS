@@ -1,6 +1,6 @@
 # Sprint 3: Engine
 
-**Status:** in progress. Mohit agreed to the six recommendations on 2026-12-13 (D25 to D33).
+**Status:** done on 2026-12-13, waiting for Mohit's review ([report](../reports/sprint-03-report.md)). Mohit agreed to the six recommendations on 2026-12-13 (D25 to D33).
 **Length:** one week, about 30 hours of build time. design-v3 §2 gives the task engine 17 hours and the gateway, runtime
 and tools 19 hours over weeks 5 and 6; resuming after delegation and the tools that change things are sprint 4's part.
 **Branch:** `sprint-03`, from `main` after `sprint-02` was merged.
@@ -206,8 +206,8 @@ Work top to bottom. Mark Status as To do, In progress, Done or Blocked, in the s
 | S3-21 | Frontend | **Task drawer:** the report's tables and sentences, the state in plain words, "Try again" when help is needed, and "Show details" with the steps | Works on a laptop and a phone; a failed, waiting and finished task each read well (tests) | Agent | Done |
 | S3-22 | Frontend | **Employee Profile:** what the employee does and may use, when it works, its recent tasks, and "Check stock now". Employees without a specification say they cannot work yet | The button shows the running task and cannot start two (tests) | Agent | Done |
 | S3-23 | Infra | CI's image job runs a stock report for the candle sample through the real worker with the fake adapter, and delivers one job twice; `.env.example` and the README get the new settings and commands, for cmd and PowerShell | CI fails if the second delivery runs, or if the role, route or template files are missing from the image; no Gemini key exists in CI | Agent | Done |
-| S3-24 | Review | Run PostgreSQL, Redis, Flask, Vite, worker and beat on Mohit's machine with the real model; check the report in the browser against the calculated answer; kill the worker during a task; empty our Redis queues | The report equals the calculation; the killed task finishes once; nothing is lost | Agent | To do |
-| S3-25 | Review | `plan/reports/sprint-03-report.md`: done, not done, measured cost and reliability, sprint 4 preview | CI green on the last commit | Agent, then Mohit | To do |
+| S3-24 | Review | Run PostgreSQL, Redis, Flask, Vite, worker and beat on Mohit's machine with the real model; check the report in the browser against the calculated answer; kill the worker during a task; empty our Redis queues | The report equals the calculation; the killed task finishes once; nothing is lost | Agent | Done |
+| S3-25 | Review | `plan/reports/sprint-03-report.md`: done, not done, measured cost and reliability, sprint 4 preview | CI green on the last commit | Agent, then Mohit | Done |
 
 ## The correct answer today
 
@@ -242,6 +242,8 @@ Every table has the common columns. `tasks`, `events` and `audit_log` exist sinc
 
 - **A check that cannot fail.** Comparing the report with the code that made it proves nothing. S3-16 compares with the
   simulator's own count, which never reads the database, and breaks reports on purpose.
+- **Free limit, found in S3-19:** 20 requests a day each for Hydrogen and 3.8 Flash, so about 20 stock reports a day
+  before Flash-Lite takes over. Sprint 4 planning decides which model does the daily work.
 - **Free capacity.** Hydrogen refused half of the test calls on planning day. Substitute models, retries and S3-19's measurements
   tell us whether to turn on billing.
 - **Windows.** The worker runs with `-P solo`, which handles one job at a time and ignores Celery's time limit. The
