@@ -25,7 +25,7 @@ def test_creating_a_company_copies_the_template(ctx, owner_id):
     )
 
     assert company.name == "Diya Candles"
-    assert (company.template_key, company.template_version) == ("product_maker", 1)
+    assert (company.template_key, company.template_version) == ("product_maker", 2)
     assert (company.currency, company.timezone) == ("INR", "Asia/Kolkata")
 
     departments = db.session.scalars(scoped(Department, company.id)).all()
@@ -155,6 +155,7 @@ def test_post_companies_creates_one_owned_by_the_caller(owner_client):
     assert company["name"] == "Diya Candles"
     assert company["role"] == "owner"
     assert company["is_sample"] is True
+    assert company["packs"] == ["inventory"]
 
     me = owner_client.get("/api/v1/me").get_json()
     assert me["user"]["email"] == OWNER_EMAIL
@@ -164,6 +165,7 @@ def test_post_companies_creates_one_owned_by_the_caller(owner_client):
             "company_name": "Diya Candles",
             "role": "owner",
             "is_sample": True,
+            "packs": ["inventory"],
         }
     ]
 

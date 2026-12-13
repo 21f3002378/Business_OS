@@ -1,0 +1,14 @@
+/** The company's money: the totals and the entries behind them. */
+
+import { defineStore } from 'pinia'
+
+import { getLedgerSummary, listLedgerEntries } from '@/api/ledger.js'
+import { remoteList, remoteRecord } from '@/lib/remote.js'
+
+export const useLedgerSummaryStore = defineStore('ledgerSummary', () =>
+  remoteRecord(getLedgerSummary),
+)
+
+export const useLedgerEntriesStore = defineStore('ledgerEntries', () =>
+  remoteList(listLedgerEntries),
+)

@@ -1,0 +1,77 @@
+{
+  "key": "handmade_candles",
+  "version": 1,
+  "name": "Handmade candle maker",
+  "template_key": "product_maker",
+  "offering": "product",
+  "value_chain": ["buy_materials", "make_batches", "sell", "deliver", "collect_payment"],
+  "team_size": {
+    "low": 1, "high": 6, "source": "O3, H1",
+    "note": "O3 works with two helpers. H1 is a couple who add seasonal helpers; the upper end is a guess."
+  },
+  "sale_price_minor": {
+    "low": 10000, "high": 250000, "source": "assumption",
+    "note": "₹100 to ₹2,500 a piece. No card gives an Indian candle price."
+  },
+  "demand": {
+    "season": {
+      "1": {"value": 1.2, "source": "assumption"},
+      "2": {"value": 1.2, "source": "assumption", "note": "Weddings and Valentine's gifts."},
+      "3": {"value": 1.0, "source": "assumption"},
+      "4": {"value": 1.0, "source": "H1", "note": "The slow summer pace is the base."},
+      "5": {"value": 1.0, "source": "H1"},
+      "6": {"value": 1.0, "source": "H1"},
+      "7": {"value": 1.0, "source": "H1"},
+      "8": {"value": 1.0, "source": "H1"},
+      "9": {"value": 1.6, "source": "assumption", "note": "Shops order ahead in September and October (H1)."},
+      "10": {"value": 3.0, "source": "H1", "note": "Q4 runs at 3 to 5 times the summer pace. O3 also sells around Diwali, in October or November."},
+      "11": {"value": 3.5, "source": "H1"},
+      "12": {"value": 4.0, "source": "H1", "note": "A US business. H6, a soap maker, sees a milder peak: a third of the year's income in Q4."}
+    },
+    "weekday": {
+      "mon": {"value": 0.8, "source": "assumption"},
+      "tue": {"value": 0.8, "source": "assumption"},
+      "wed": {"value": 0.9, "source": "assumption"},
+      "thu": {"value": 0.9, "source": "assumption"},
+      "fri": {"value": 1.0, "source": "assumption"},
+      "sat": {"value": 1.4, "source": "assumption", "note": "Weekend markets and gift shopping."},
+      "sun": {"value": 1.2, "source": "assumption"}
+    },
+    "orders_per_day": {
+      "low": 0.1, "high": 20, "source": "O3",
+      "note": "In a slow month. O3 has 2 to 4 customers a month; the upper end is a guess for a shop with helpers."
+    }
+  },
+  "supply": {
+    "lead_days": {"low": 3, "high": 14, "source": "H2"},
+    "stock_check": {
+      "key": "monday", "source": "H2",
+      "text": "Stock is checked every Monday. Order more when the stock lasts no longer than the delivery time plus a safety buffer."
+    },
+    "cover_days": {"value": 30, "source": "assumption", "note": "A restock lasts about a month."},
+    "max_packaging_order": {
+      "value": 1000, "source": "H5",
+      "note": "The owner capped the first packaging run at 1,000 boxes while cash was tight."
+    }
+  },
+  "payment": {
+    "advance_percent": {
+      "low": 50, "high": 100, "source": "O3",
+      "note": "O3 now takes full payment first, after customers who paid half bargained over the rest."
+    },
+    "pay_later_days": {"low": 7, "high": 60, "source": "assumption", "note": "Gift shops buying on credit."},
+    "payout_after_days": {"low": 1, "high": 15, "source": "assumption"},
+    "platform_fee_percent": {"low": 5, "high": 25, "source": "assumption"},
+    "held_payout_percent": {"low": 50, "high": 75, "source": "H8", "note": "Reserves of 75% of sales. The low end is a guess."},
+    "held_payout_days": {"low": 14, "high": 45, "source": "H8", "note": "45 days in H8. The low end is a guess."}
+  },
+  "patience_days": {"value": 21, "source": "assumption"},
+  "common_problems": [
+    {"key": "seasonal_spike", "source": "H1", "text": "Supplies are planned from the slow summer months and run out in November."},
+    {"key": "bestseller_input_runs_out", "source": "H2, O3", "text": "The owner notices low wax or fragrance only when it is nearly finished."},
+    {"key": "input_price_jump", "source": "H1", "text": "A shortage means buying containers at a retail price."},
+    {"key": "supplier_out_of_stock", "source": "O3", "text": "The local market is out of wax, so it is bought online instead."},
+    {"key": "payout_held", "source": "H8", "text": "A marketplace holds most of the payouts for weeks."},
+    {"key": "half_payment", "source": "O3", "text": "A customer pays half, then bargains over the rest."}
+  ]
+}

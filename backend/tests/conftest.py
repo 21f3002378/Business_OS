@@ -25,6 +25,7 @@ from app.core.history import Actor  # noqa: E402
 from app.extensions import db  # noqa: E402
 from app.services.companies import create_company  # noqa: E402
 from app.services.users import create_user, get_user_by_email  # noqa: E402
+from shop import Shop, build_shop  # noqa: E402
 
 PASSWORD = "correct-horse-battery"
 OWNER_EMAIL = "owner@example.com"
@@ -44,9 +45,10 @@ def app() -> Iterator[Flask]:
     yield app
 
 
-def truncate_all_tables() -> None:
-    tables = ", ".join(f'"{table.name}"' for table in db.metadata.sorted_tables)
-    db.session.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
+def empty_all_tables() -> None:
+    """Children before parents. Much faster than TRUNCATE for a few rows per table."""
+    for table in reversed(db.metadata.sorted_tables):
+        db.session.execute(table.delete())
     db.session.commit()
 
 
@@ -56,7 +58,7 @@ def clean_db(app: Flask) -> Iterator[None]:
     yield
     with app.app_context():
         db.session.remove()
-        truncate_all_tables()
+        empty_all_tables()
         db.session.remove()
 
 
@@ -131,3 +133,15 @@ def owner_client(client: FlaskClient, owner_id: int) -> FlaskClient:
     """A browser session logged in as the owner."""
     login(client)
     return client
+
+
+@pytest.fixture
+def company_id(app: Flask, ctx: None, owner_id: int) -> uuid.UUID:
+    """A sample product business, for calling services directly."""
+    return make_company(app, owner_id)
+
+
+@pytest.fixture
+def shop(company_id: uuid.UUID) -> Shop:
+    """The same company with a tiny candle business in it."""
+    return build_shop(company_id)

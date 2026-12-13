@@ -2,8 +2,8 @@
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import Select from 'primevue/select'
-import { computed, ref } from 'vue'
-import { RouterLink, RouterView, useRouter } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 
 import BrandMark from '@/components/BrandMark.vue'
 import SampleBanner from '@/components/SampleBanner.vue'
@@ -11,9 +11,19 @@ import { useSessionStore } from '@/stores/session.js'
 
 const session = useSessionStore()
 const router = useRouter()
+const route = useRoute()
 
 const companyOptions = computed(() =>
   session.memberships.map((m) => ({ label: m.company_name, value: m.company_id })),
+)
+
+// The owner can switch to a company that does not use the page on screen
+watch(
+  () => session.currentCompanyId,
+  () => {
+    const pack = route.meta.needsPack
+    if (pack && !session.hasPack(pack)) router.replace({ name: 'overview' })
+  },
 )
 
 const loggingOut = ref(false)
@@ -57,6 +67,15 @@ async function logout() {
         </RouterLink>
         <RouterLink :to="{ name: 'employees' }">
           Employees
+        </RouterLink>
+        <RouterLink :to="{ name: 'money' }">
+          Money
+        </RouterLink>
+        <RouterLink
+          v-if="session.hasPack('inventory')"
+          :to="{ name: 'stock' }"
+        >
+          Stock
         </RouterLink>
       </nav>
 

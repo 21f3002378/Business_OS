@@ -17,6 +17,7 @@ import { api } from './client.js'
  * @property {string} template_key
  * @property {number} template_version
  * @property {boolean} is_sample
+ * @property {string[]} packs
  * @property {string} timezone
  * @property {string} currency
  * @property {'owner' | 'staff'} role the current user's role in this company

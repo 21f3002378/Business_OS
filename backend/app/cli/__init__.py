@@ -6,6 +6,7 @@ import click
 from flask import Flask
 from flask.cli import with_appcontext
 
+from app.cli.scenarios import load_scenario_command, reconcile_command
 from app.core.errors import AppError
 from app.core.history import Actor
 from app.services.companies import create_company
@@ -68,3 +69,5 @@ def seed_sample_command(email: str, template_key: str, name: str | None) -> None
 def register_cli(app: Flask) -> None:
     app.cli.add_command(create_user_command)
     app.cli.add_command(seed_sample_command)
+    app.cli.add_command(load_scenario_command)
+    app.cli.add_command(reconcile_command)

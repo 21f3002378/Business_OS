@@ -123,6 +123,16 @@ export async function request(method, path, { body, signal } = {}) {
   return data
 }
 
+/**
+ * @param {string} path
+ * @param {Record<string, string | null | undefined>} query empty values are left out
+ * @returns {string}
+ */
+export function withQuery(path, query) {
+  const given = Object.entries(query).filter(([, value]) => value)
+  return given.length ? `${path}?${new URLSearchParams(given)}` : path
+}
+
 export const api = {
   /** @param {string} path @param {{ signal?: AbortSignal }} [options] */
   get: (path, options) => request('GET', path, options),

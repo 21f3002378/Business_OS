@@ -5,11 +5,11 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, DateTime, Identity, Index, String, func, text
+from sqlalchemy import DateTime, Index, String, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.extensions import db
-from app.models.base import ACTOR_KINDS, CompanyScoped, check_enum, jsonb_column
+from app.models.base import ACTOR_KINDS, CompanyScoped, check_enum, jsonb_column, sequence_column
 
 
 class Event(CompanyScoped, db.Model):
@@ -24,7 +24,7 @@ class Event(CompanyScoped, db.Model):
     )
 
     # Monotonic position for Server-Sent Events replay (Last-Event-ID)
-    seq: Mapped[int] = mapped_column(BigInteger, Identity(), nullable=False, unique=True)
+    seq: Mapped[int] = sequence_column()
     type: Mapped[str] = mapped_column(String(64), nullable=False)
     payload: Mapped[dict[str, Any]] = jsonb_column()
     occurred_at: Mapped[datetime] = mapped_column(

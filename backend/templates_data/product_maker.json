@@ -1,6 +1,6 @@
 {
   "key": "product_maker",
-  "version": 1,
+  "version": 2,
   "name": "Product maker",
   "description": "A business that makes and sells physical products, such as handmade candles, soaps or snacks. It tracks materials, stock, purchases and sales.",
   "keywords": ["make", "handmade", "manufacture", "products", "candles", "stock", "materials", "batches"],
@@ -30,6 +30,13 @@
   "vocabulary": {
     "contact": "customer",
     "item": "product"
+  },
+  "fields": {
+    "contact": [
+      {"key": "is_regular", "label": "Regular customer", "type": "boolean"},
+      {"key": "credit_limit_minor", "label": "Credit limit", "type": "money"},
+      {"key": "is_backup_supplier", "label": "Approved backup supplier", "type": "boolean"}
+    ]
   },
   "overview": {
     "key_numbers": ["cash_on_hand", "stock_days_left", "orders_this_week", "open_purchase_orders"]

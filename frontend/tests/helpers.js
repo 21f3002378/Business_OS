@@ -26,8 +26,15 @@ export const ME = {
       company_name: 'Sitara Candles (sample)',
       role: 'owner',
       is_sample: true,
+      packs: ['inventory'],
     },
-    { company_id: 'c-real', company_name: 'Asha Home Services', role: 'staff', is_sample: false },
+    {
+      company_id: 'c-real',
+      company_name: 'Asha Home Services',
+      role: 'staff',
+      is_sample: false,
+      packs: [],
+    },
   ],
 }
 

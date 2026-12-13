@@ -1,7 +1,8 @@
 # Sprint 1: Foundation
 
-**Status:** built, waiting for Mohit's review (started 2026-12-11, branch `sprint-01`;
-agent work finished 2026-12-12). Open items: S1-15 to S1-17, see "For Mohit" below.
+**Status:** done and merged into `main` (PR #1, 2026-12-12). Closed on 2026-12-12: S1-15 moved to
+sprint 8 (D15), S1-16 done (3 interviews, workflow cards O1 to O3). Still open, carried into sprint 2:
+S1-17 (model provider and key, needed before sprint 3). Sprint report: `plan/reports/sprint-01-report.md`.
 **Length:** one week, about 14 hours of build time (design-v3 §2, Foundation row).
 **Goal:** a logged-in owner sees a sample company's org chart, on a stack that runs the
 same way locally, in CI and in production.
@@ -53,9 +54,9 @@ Work top to bottom. Mark Status as To do, In progress, Done or Blocked, in the s
 | S1-12 | Tests | pytest on a real PostgreSQL test database built by the migrations; Vitest for the API client, session store and org tree | All green | Agent | Done (pytest: 90; Vitest: 62, including router guards and two components) |
 | S1-13 | Infra | GitHub Actions: backend (ruff check, ruff format check, pytest with PostgreSQL and Redis services) and frontend (lint, test, build); Dockerfile (Node build stage, Python image serving the built Vue files through Flask; web, worker and beat use different start commands); `gunicorn.conf.py` with `gthread` workers | CI green on `main` | Agent | Done (CI also builds the image and starts web, worker and beat from it; start commands checked on Linux in WSL) |
 | S1-14 | Infra | Root `README.md` with Windows PowerShell run steps | Mohit runs the app locally by following it | Agent, then Mohit | Done (2026-12-12: the agent ran every step on Mohit's machine with his PostgreSQL 18 and WSL Redis; Mohit to log in and look) |
-| S1-15 | Infra | Deploy to Railway or Render: web, worker, beat, PostgreSQL, Redis, secrets | Checkpoint works on the deployed URL | Mohit (account), agent (steps) | Blocked (needs Mohit's hosting account; steps in `infra/deploy.md`) |
-| S1-16 | Research | Book 3 owner interviews (design-v3 §13) | 3 dates booked | Mohit | To do |
-| S1-17 | Decision | D3: first model provider and API key | Key in `.env` before sprint 3 | Mohit | To do |
+| S1-15 | Infra | Deploy to Railway or Render: web, worker, beat, PostgreSQL, Redis, secrets | Checkpoint works on the deployed URL | Mohit (account), agent (steps) | Moved to sprint 8 (D15; steps ready in `infra/deploy.md`) |
+| S1-16 | Research | Book 3 owner interviews (design-v3 §13) | 3 dates booked | Mohit | Done (3 held and recorded by 2026-12-12; transcribed on Mohit's laptop; anonymous cards in `plan/research/interviews/owner-interviews.md`; public-source research in `plan/research/`) |
+| S1-17 | Decision | D3: first model provider and API key | Key in `.env` before sprint 3 | Mohit | Moved to the sprint 2 board (Gemini chosen, D24) |
 
 ## Known pitfalls (found while prototyping this sprint)
 
@@ -131,13 +132,13 @@ worker's start-up banner; it would have delivered jobs twice.
 
 ## For Mohit
 
-Done on 2026-12-12: the database script, `.env` and the README steps on your machine (S1-14).
+Done on 2026-12-12: the database script, `.env` and the README steps on your machine (S1-14);
+`sprint-01` merged into `main` (PR #1); 3 interviews recorded (S1-16).
 
 1. Log in at http://localhost:5173 and look around. To make your own login, run
    `flask --app wsgi create-user <your email>` (root `README.md`, step 4).
-2. Create the Railway (or Render) project and follow `infra/deploy.md` (S1-15).
-3. Book 3 owner interviews (S1-16) and choose the model provider and key before sprint 3 (S1-17).
-4. Review branch `sprint-01`; confirm or change D11 to D14; merge it into `main`.
+2. Choose the model provider and put its key in `.env` before sprint 3 (S1-17, decision D3).
+3. Install Docker before sprint 8 (D17). D11 to D16 were confirmed on 2026-12-13, with the deploy in sprint 8.
 
 ## Out of scope for this sprint
 

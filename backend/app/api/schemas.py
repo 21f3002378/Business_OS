@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
-from typing import Literal
+from datetime import date, datetime
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.models.contact import CONTACT_KINDS, CONTACT_STATUSES
+from app.models.ledger import LEDGER_KINDS, LEDGER_STATUSES
 
 
 class FieldErrorOut(BaseModel):
@@ -22,6 +25,15 @@ class ErrorDetailOut(BaseModel):
 
 class ErrorOut(BaseModel):
     error: ErrorDetailOut
+
+
+class PageIn(BaseModel):
+    """Query of every list: pass ``next_cursor`` back as ``cursor`` for the next page."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    cursor: str | None = Field(default=None, max_length=500)
+    limit: int = Field(default=50, ge=1, le=200)
 
 
 class HealthOut(BaseModel):
@@ -40,6 +52,7 @@ class MembershipOut(BaseModel):
     company_name: str
     role: Literal["owner", "staff"]
     is_sample: bool
+    packs: list[str] = Field(description="Packs this company uses, for example inventory")
 
 
 class MeOut(BaseModel):
@@ -72,6 +85,7 @@ class CompanyOut(BaseModel):
     template_key: str
     template_version: int
     is_sample: bool
+    packs: list[str]
     timezone: str
     currency: str
     role: Literal["owner", "staff"] = Field(description="The current user's role here")
@@ -112,3 +126,74 @@ class OrgGraphOut(BaseModel):
     departments: list[OrgDepartmentOut]
     members: list[OrgMemberOut]
     edges: list[OrgEdgeOut]
+
+
+class KeyNumberOut(BaseModel):
+    key: str
+    label: str
+    unit: Literal["money", "count", "days"] = Field(description="money is in paise")
+    value: int | None = Field(description="Null when there is no data yet")
+    note: str | None
+
+
+class OverviewOut(BaseModel):
+    currency: str
+    key_numbers: list[KeyNumberOut]
+
+
+class ContactListIn(PageIn):
+    kind: Literal[CONTACT_KINDS] | None = None
+    status: Literal[CONTACT_STATUSES] | None = None
+
+
+class ContactOut(BaseModel):
+    id: uuid.UUID
+    kind: Literal[CONTACT_KINDS]
+    name: str
+    email: str | None
+    phone: str | None
+    status: Literal[CONTACT_STATUSES]
+    details: dict[str, Any] = Field(description="Extra fields that the company's template defines")
+
+
+class ContactListOut(BaseModel):
+    contacts: list[ContactOut]
+    next_cursor: str | None
+
+
+class LedgerListIn(PageIn):
+    kind: Literal[LEDGER_KINDS] | None = None
+    contact_id: uuid.UUID | None = None
+
+
+class LedgerEntryOut(BaseModel):
+    id: uuid.UUID
+    entry_date: date
+    kind: Literal[LEDGER_KINDS] = Field(description="Only income and expense move cash")
+    category: str
+    amount_minor: int = Field(description="Always positive, in paise")
+    description: str
+    contact_name: str | None
+    reference: str | None = Field(description="The bank's or marketplace's number, if known")
+    status: Literal[LEDGER_STATUSES]
+
+
+class LedgerListOut(BaseModel):
+    entries: list[LedgerEntryOut]
+    next_cursor: str | None
+
+
+class ContactBalanceOut(BaseModel):
+    contact_id: uuid.UUID
+    name: str
+    owed_to_you_minor: int
+
+
+class LedgerSummaryOut(BaseModel):
+    currency: str
+    cash_minor: int
+    held_minor: int = Field(description="Part of the cash that belongs to customers until delivery")
+    yours_minor: int = Field(description="Cash minus what is held for customers")
+    owed_to_you_minor: int
+    promised_minor: int = Field(description="Ordered from suppliers and not paid yet")
+    customers: list[ContactBalanceOut] = Field(description="Who owes money, the largest first")

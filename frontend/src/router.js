@@ -39,6 +39,18 @@ export const routes = [
         component: () => import('@/views/EmployeesView.vue'),
         meta: { needsCompany: true },
       },
+      {
+        path: 'money',
+        name: 'money',
+        component: () => import('@/views/MoneyView.vue'),
+        meta: { needsCompany: true },
+      },
+      {
+        path: 'stock',
+        name: 'stock',
+        component: () => import('@/views/StockView.vue'),
+        meta: { needsCompany: true, needsPack: 'inventory' },
+      },
     ],
   },
   {
@@ -71,6 +83,7 @@ export function installGuards(router) {
       return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
     }
     if (to.meta.needsCompany && !session.currentCompanyId) return { name: 'overview' }
+    if (to.meta.needsPack && !session.hasPack(to.meta.needsPack)) return { name: 'overview' }
     return true
   })
 }

@@ -3,6 +3,7 @@ import { useRouter } from 'vue-router'
 
 import CreateCompanyForm from '@/components/CreateCompanyForm.vue'
 import EmptyPanel from '@/components/EmptyPanel.vue'
+import KeyNumbersPanel from '@/components/KeyNumbersPanel.vue'
 import { useSessionStore } from '@/stores/session.js'
 
 const session = useSessionStore()
@@ -20,11 +21,7 @@ const panels = [
     title: "Today's brief",
     text: 'Each morning your CEO will write a short summary of the business here.',
   },
-  {
-    key: 'numbers',
-    title: 'Key numbers',
-    text: 'The numbers that matter most for your kind of business will appear here.',
-  },
+  { key: 'numbers' },
   {
     key: 'team',
     title: 'Team today',
@@ -65,12 +62,20 @@ function showOrg() {
       </div>
     </header>
     <div class="panel-grid">
-      <EmptyPanel
+      <template
         v-for="panel in panels"
         :key="panel.key"
-        :title="panel.title"
-        :text="panel.text"
-      />
+      >
+        <KeyNumbersPanel
+          v-if="panel.key === 'numbers'"
+          :company-id="session.currentCompanyId"
+        />
+        <EmptyPanel
+          v-else
+          :title="panel.title"
+          :text="panel.text"
+        />
+      </template>
     </div>
   </section>
 </template>
