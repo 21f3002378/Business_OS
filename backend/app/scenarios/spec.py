@@ -15,7 +15,8 @@ from typing import Annotated, Literal, Self
 
 from pydantic import Field, StringConstraints, model_validator
 
-from app.packs.inventory.units import UNITS, line_total_minor, to_item_unit
+from app.core.quantities import line_total_minor
+from app.packs.inventory.units import UNITS, to_item_unit
 from app.scenarios.archetype import Archetype, Range
 from app.scenarios.base import Key, Name, ScenarioError, Strict, Text, read_file
 

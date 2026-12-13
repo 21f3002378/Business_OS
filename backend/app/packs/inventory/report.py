@@ -11,9 +11,10 @@ from decimal import Decimal
 from typing import Any
 
 from app.core.fact_check import FactBook
+from app.core.quantities import plain
 from app.core.task_kinds import TaskContext, TaskKind
 from app.packs.inventory.position import ItemPosition, StockPosition, stock_position
-from app.packs.inventory.units import UNITS, plain
+from app.packs.inventory.units import UNITS
 from app.runtime.agent import Brief, run_agent
 from app.runtime.steps import record
 from app.services.companies import get_company

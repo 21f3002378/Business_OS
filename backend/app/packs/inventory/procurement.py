@@ -15,11 +15,12 @@ from typing import Annotated, Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.fact_check import FactBook, Facts, spoken_date
+from app.core.quantities import plain
 from app.core.task_kinds import TaskContext, TaskKind
 from app.core.tools import Tool
 from app.packs.inventory.position import ItemPosition
 from app.packs.inventory.restock import Buy, Offer, RestockPlan, SupplierOrder, restock_plan
-from app.packs.inventory.units import UNITS, plain
+from app.packs.inventory.units import UNITS
 from app.runtime.agent import Brief, answer_from_facts, look_up
 from app.runtime.steps import record
 from app.services.companies import get_company

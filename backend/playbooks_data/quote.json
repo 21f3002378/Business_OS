@@ -1,0 +1,13 @@
+{
+  "key": "quote",
+  "version": 1,
+  "title": "Quote",
+  "one_for_each": "enquiry_id",
+  "lead": {"role": "ceo", "task_type": "cw.quote"},
+  "settings": {"valid_days": 15, "half_and_half_up_to_minor": 5000000},
+  "steps": [
+    {"key": "read", "role": "sales_manager", "task_type": "cw.read_enquiry", "only_once": true},
+    {"key": "client", "role": "finance_manager", "task_type": "cw.client_check", "only_once": true},
+    {"key": "draft", "role": "sales_manager", "task_type": "cw.write_quote", "after": ["read"]}
+  ]
+}

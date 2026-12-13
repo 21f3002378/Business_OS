@@ -5,7 +5,7 @@ Never a float: 0.1 + 0.2 must be 0.3 for stock as well as for money.
 
 from __future__ import annotations
 
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation
 
 from app.core.errors import ValidationFailedError
 
@@ -52,14 +52,3 @@ def to_item_unit(quantity: Quantity, item_unit: str, given_unit: str | None = No
     if measures == "count" and value != value.to_integral_value():
         raise ValidationFailedError("Pieces are counted in whole numbers.")
     return rounded
-
-
-def plain(quantity: Decimal) -> str:
-    """``Decimal("5.000000")`` as ``"5"``: no trailing zeros, no exponent."""
-    text = format(quantity, "f")
-    return (text.rstrip("0").rstrip(".") if "." in text else text) or "0"
-
-
-def line_total_minor(quantity: Decimal, price_minor: int) -> int:
-    """Rounded once per order line, half up, to whole paise."""
-    return int((quantity * price_minor).quantize(Decimal(1), rounding=ROUND_HALF_UP))

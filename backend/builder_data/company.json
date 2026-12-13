@@ -158,7 +158,16 @@
       "jobs": [
         {"role": "ceo", "needs": ["inventory", "procurement"]},
         {"role": "general_manager"}
-      ]
+      ],
+      "also": [{"role": "quote_lead", "lines": ["projects"], "needs": ["sales"]}]
+    },
+    {
+      "key": "sales_manager",
+      "name": "Kabir",
+      "title": "Sales Manager",
+      "department": "sales",
+      "lines": ["projects"],
+      "jobs": [{"role": "sales_manager", "needs": ["sales"]}]
     },
     {
       "key": "inventory_manager",
@@ -182,16 +191,21 @@
       "jobs": [
         {"role": "finance_lead_with_stock", "needs": ["inventory", "procurement"]},
         {"role": "finance_lead"}
-      ]
+      ],
+      "also": [{"role": "client_finance", "lines": ["projects"], "needs": ["sales"]}]
     }
   ],
   "builder_role": "company_builder",
   "only_in_samples": {"key": "org.fill_records", "title": "Made-up records", "tier": "fast"},
   "templates": [
     {"template": "product_maker", "needs": ["inventory"]},
+    {"template": "service_firm", "needs": ["sales"], "lines": ["projects"]},
     {"template": "generic_business"}
   ],
-  "playbooks": [{"playbook": "restock", "needs": ["inventory", "procurement"]}],
+  "playbooks": [
+    {"playbook": "restock", "needs": ["inventory", "procurement"]},
+    {"playbook": "quote", "needs": ["sales"], "lines": ["projects"], "pack": "client_work"}
+  ],
   "limits": [
     {
       "key": "health",

@@ -8,9 +8,10 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from app.core.errors import AppError, ValidationFailedError
+from app.core.quantities import line_total_minor
 from app.packs.inventory.items import get_item
 from app.packs.inventory.models import Item
-from app.packs.inventory.units import Quantity, line_total_minor, to_item_unit
+from app.packs.inventory.units import Quantity, to_item_unit
 
 
 @dataclass(frozen=True)

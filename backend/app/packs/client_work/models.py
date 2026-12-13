@@ -1,0 +1,155 @@
+"""Tables of the client work pack, all prefixed ``cw_`` (decision D74).
+
+What was quoted never changes: a quote keeps the names and prices of its day. Money is not
+kept here. An invoice is a receivable in the ledger with the part of the job behind it.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import date
+from decimal import Decimal
+
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    Date,
+    ForeignKey,
+    Index,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    text,
+)
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.extensions import db
+from app.models.base import CompanyScoped, check_enum, sequence_column
+
+PRICE_ITEM_STATUSES = ("active", "archived")
+# "replaced": the client never answered, and a newer quote was approved
+QUOTE_STATUSES = ("sent", "accepted", "declined", "replaced")
+# What has to happen before the money for it is asked
+PART_KEYS = ("start", "middle", "end")
+
+
+class PriceItem(CompanyScoped, db.Model):
+    """One kind of work and what one unit of it costs."""
+
+    __tablename__ = "cw_price_items"
+    __table_args__ = (
+        CheckConstraint("price_minor > 0", name="price_positive"),
+        # Kabir chooses by name, so one name means one line
+        Index(
+            "uq_cw_price_items_company_id_name",
+            "company_id",
+            text("lower(name)"),
+            unique=True,
+            postgresql_where=text("status = 'active'"),
+        ),
+    )
+
+    name: Mapped[str] = mapped_column(String(80), nullable=False)
+    # What is counted: "each", "page", "month"
+    unit: Mapped[str] = mapped_column(String(20), nullable=False)
+    price_minor: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    status: Mapped[str] = mapped_column(
+        check_enum("cw_price_item_status", *PRICE_ITEM_STATUSES),
+        nullable=False,
+        default="active",
+        server_default="active",
+    )
+
+
+class Enquiry(CompanyScoped, db.Model):
+    """What a client wrote. How far it is comes from its task and its quotes."""
+
+    __tablename__ = "cw_enquiries"
+    __table_args__ = (UniqueConstraint("company_id", "request_id"),)
+
+    seq: Mapped[int] = sequence_column()
+    contact_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("contacts.id"), nullable=False, index=True
+    )
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    received_on: Mapped[date] = mapped_column(Date, nullable=False)
+    # Made by the page, so that a double click gives one enquiry
+    request_id: Mapped[uuid.UUID | None] = mapped_column()
+
+
+class Quote(CompanyScoped, db.Model):
+    """What the owner approved, word for word."""
+
+    __tablename__ = "cw_quotes"
+    __table_args__ = (
+        UniqueConstraint("company_id", "number"),
+        CheckConstraint("total_minor > 0", name="total_positive"),
+        CheckConstraint("discount_percent BETWEEN 0 AND 100", name="discount_is_a_percentage"),
+        Index(
+            "uq_cw_quotes_one_at_a_time",
+            "enquiry_id",
+            unique=True,
+            postgresql_where=text("status IN ('sent', 'accepted')"),
+        ),
+    )
+
+    number: Mapped[int] = mapped_column(nullable=False)
+    enquiry_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("cw_enquiries.id"), nullable=False)
+    contact_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("contacts.id"), nullable=False, index=True
+    )
+    quoted_on: Mapped[date] = mapped_column(Date, nullable=False)
+    valid_until: Mapped[date] = mapped_column(Date, nullable=False)
+    discount_percent: Mapped[int] = mapped_column(nullable=False, default=0, server_default="0")
+    total_minor: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    letter: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(
+        check_enum("cw_quote_status", *QUOTE_STATUSES),
+        nullable=False,
+        default="sent",
+        server_default="sent",
+    )
+    answered_on: Mapped[date | None] = mapped_column(Date)
+
+
+class QuoteLine(CompanyScoped, db.Model):
+    """One line of a quote, with the name and price of that day."""
+
+    __tablename__ = "cw_quote_lines"
+    __table_args__ = (
+        UniqueConstraint("quote_id", "position"),
+        CheckConstraint("quantity > 0", name="quantity_positive"),
+        CheckConstraint("price_minor > 0", name="price_positive"),
+    )
+
+    quote_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("cw_quotes.id"), nullable=False)
+    position: Mapped[int] = mapped_column(nullable=False)
+    price_item_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("cw_price_items.id"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(80), nullable=False)
+    unit: Mapped[str] = mapped_column(String(20), nullable=False)
+    quantity: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    price_minor: Mapped[int] = mapped_column(BigInteger, nullable=False)
+
+
+class JobPart(CompanyScoped, db.Model):
+    """One part of what the client pays, and when it is due. The job is an accepted quote."""
+
+    __tablename__ = "cw_job_parts"
+    __table_args__ = (
+        UniqueConstraint("quote_id", "position"),
+        # Numbers without gaps, each one once
+        UniqueConstraint("company_id", "invoice_number"),
+        CheckConstraint("amount_minor > 0", name="amount_positive"),
+    )
+
+    quote_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("cw_quotes.id"), nullable=False)
+    position: Mapped[int] = mapped_column(nullable=False)
+    key: Mapped[str] = mapped_column(check_enum("cw_job_part_key", *PART_KEYS), nullable=False)
+    amount_minor: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    # The start is "done" when the client says yes
+    done_on: Mapped[date | None] = mapped_column(Date)
+    invoice_number: Mapped[int | None] = mapped_column()
+    invoiced_on: Mapped[date | None] = mapped_column(Date)

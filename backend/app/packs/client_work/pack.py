@@ -1,0 +1,27 @@
+"""What the client work pack adds to the product (the pack contract, app/core/packs.py)."""
+
+from app.core.key_numbers import KeyNumber
+from app.core.packs import Pack
+from app.packs.client_work import insights
+from app.packs.client_work.api import bp
+from app.packs.client_work.client_check import CLIENT_CHECK_KIND
+from app.packs.client_work.drafting import WRITE_QUOTE_KIND
+from app.packs.client_work.invoices import INVOICE_KIND, SEND_INVOICE_ACTION
+from app.packs.client_work.jobs import notice_late_start_money
+from app.packs.client_work.leading import QUOTE_KIND
+from app.packs.client_work.quotes import PACK as KEY
+from app.packs.client_work.quotes import SEND_QUOTE_ACTION
+from app.packs.client_work.reading import READ_ENQUIRY_KIND
+
+PACK = Pack(
+    key=KEY,
+    version=1,
+    blueprints=(bp,),
+    key_numbers=(
+        KeyNumber("open_enquiries", "Enquiries without a quote", "count", insights.open_enquiries),
+        KeyNumber("running_jobs", "Running jobs", "count", insights.running_jobs),
+    ),
+    event_handlers={"ledger.entry_recorded": notice_late_start_money},
+    task_kinds=(READ_ENQUIRY_KIND, CLIENT_CHECK_KIND, WRITE_QUOTE_KIND, QUOTE_KIND, INVOICE_KIND),
+    actions=(SEND_QUOTE_ACTION, SEND_INVOICE_ACTION),
+)

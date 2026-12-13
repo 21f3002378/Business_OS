@@ -63,6 +63,13 @@ DANCE_SAID = said(
 )
 
 
+AGENCY = (
+    "We are 3 people and design logos and websites for small shops. Somebody writes to us, we "
+    "tell them a price, and when they say yes we do the work and send the bill. Some pay late."
+)
+AGENCY_SAID = said(lines=[("projects", "logos and websites")], yes={"finance": "send the bill"})
+
+
 class Aditi:
     """Reads descriptions as the test says."""
 

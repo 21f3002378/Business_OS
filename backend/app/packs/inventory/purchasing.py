@@ -13,6 +13,7 @@ from typing import Any
 from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.history import Actor
 from app.core.pagination import Page, paginate
+from app.core.quantities import plain
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.extensions import db
@@ -27,7 +28,7 @@ from app.packs.inventory.items import (
 from app.packs.inventory.models import PurchaseOrder, PurchaseOrderLine
 from app.packs.inventory.orders import Line, check_lines
 from app.packs.inventory.stock import ZERO, move_stock, moved_by_source
-from app.packs.inventory.units import Quantity, plain, to_item_unit
+from app.packs.inventory.units import Quantity, to_item_unit
 from app.services import ledger
 from app.services.companies import get_company, moment_on, origin_for
 from app.services.contacts import get_contact, get_contact_for_order

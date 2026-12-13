@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.errors import ValidationFailedError
+from app.core.packs import registered_packs
 from app.services.building_blocks import (
     BuildingBlocks,
     DepartmentBlock,
@@ -21,9 +22,10 @@ from app.services.building_blocks import (
     Limit,
     MemberBlock,
     building_blocks,
+    fits,
 )
 from app.services.playbook_files import playbooks_of
-from app.services.specs import get_role
+from app.services.specs import get_job
 from app.services.templates import CompanyTemplate, TemplateMember, get_template
 
 MOST_PEOPLE = 20
@@ -211,7 +213,11 @@ def propose(reading: Reading, answers: Answers, text: str) -> Proposal:
             _proposed_department(blocks, block, reading, lines, included)
             for block in blocks.departments
         ],
-        members=[_proposed_member(member) for member in blocks.members],
+        members=[
+            found
+            for member in blocks.members
+            if (found := _proposed_member(member, {line.key for line in lines}))
+        ],
         people=[
             person
             if person.department in included
@@ -310,7 +316,11 @@ def _proposed_department(
     )
 
 
-def _proposed_member(member: MemberBlock) -> ProposedMember:
+def _proposed_member(member: MemberBlock, lines: set[str]) -> ProposedMember | None:
+    """None: there is nothing to do for this employee in such a business."""
+    jobs = member.jobs_in(lines)
+    if not jobs:
+        return None
     return ProposedMember(
         key=member.key,
         name=member.name,
@@ -318,9 +328,10 @@ def _proposed_member(member: MemberBlock) -> ProposedMember:
         department=member.department,
         jobs=[
             ProposedJob(
-                needs=job.needs, work=[work.title for work in get_role(job.role).task_types]
+                needs=job.needs,
+                work=[work.title for work in get_job(job.role, job.also).task_types],
             )
-            for job in member.jobs
+            for job in jobs
         ],
     )
 
@@ -346,8 +357,8 @@ class Chosen(_Strict):
     people: list[ChosenPerson] = Field(default_factory=list, max_length=MOST_PEOPLE)
 
 
-def first_fitting(jobs: list, departments: set[str]):
-    """The first job, template or playbook whose departments are all there."""
+def first_fitting(jobs: list[Job], departments: set[str]) -> Job | None:
+    """The first job whose departments are all there."""
     return next((job for job in jobs if set(job.needs) <= departments), None)
 
 
@@ -355,13 +366,16 @@ def build_template(proposal: Proposal, chosen: Chosen) -> CompanyTemplate:
     """Our own parts, put together as the owner wants them, and checked like every template."""
     blocks = building_blocks()
     kept = _kept_departments(blocks, chosen)
-    base = get_template(first_fitting(blocks.templates, kept).template)
+    lines = {line.key for line in proposal.lines}
+    base = get_template(next(c for c in blocks.templates if fits(c, kept, lines)).template)
+    playbooks = [choice for choice in blocks.playbooks if fits(choice, kept, lines)]
     names = {each.key: each.name for each in proposal.departments}
-    members = _members(blocks, kept, chosen)
+    members = _members(blocks, kept, lines, chosen)
     packs = {block.pack for block in blocks.departments if block.key in kept and block.pack}
+    packs |= {choice.pack for choice in playbooks if choice.pack}
     template = CompanyTemplate(
         **base.model_dump(exclude={"packs", "departments", "members", "playbooks"}),
-        packs=[pack for pack in base.packs if pack.key in packs],
+        packs=[{"key": key, "version": registered_packs()[key].version} for key in sorted(packs)],
         departments=[
             blocks.leadership,
             *(
@@ -371,7 +385,7 @@ def build_template(proposal: Proposal, chosen: Chosen) -> CompanyTemplate:
             ),
         ],
         members=members,
-        playbooks=[each.playbook for each in blocks.playbooks if set(each.needs) <= kept],
+        playbooks=[choice.playbook for choice in playbooks],
     )
     playbooks_of(template)
     return template
@@ -403,9 +417,11 @@ def _kept_departments(blocks: BuildingBlocks, chosen: Chosen) -> set[str]:
     return set(chosen.departments) | always
 
 
-def _members(blocks: BuildingBlocks, kept: set[str], chosen: Chosen) -> list[TemplateMember]:
+def _members(
+    blocks: BuildingBlocks, kept: set[str], lines: set[str], chosen: Chosen
+) -> list[TemplateMember]:
     jobs: dict[str, Job | None] = {
-        member.key: first_fitting(member.jobs, kept) for member in blocks.members
+        member.key: first_fitting(member.jobs_in(lines), kept) for member in blocks.members
     }
     unknown = sorted(set(chosen.names) - set(jobs))
     if unknown:
@@ -424,6 +440,7 @@ def _members(blocks: BuildingBlocks, kept: set[str], chosen: Chosen) -> list[Tem
             department=member.department,
             reports_to=None if member.key == head else head,
             role=jobs[member.key].role,
+            also=jobs[member.key].also,
         )
         for member in blocks.members
         if jobs[member.key]

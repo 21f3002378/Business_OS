@@ -7,6 +7,7 @@ from decimal import Decimal
 import pytest
 
 from app.core.errors import AppError, NotFoundError, ValidationFailedError
+from app.core.quantities import line_total_minor, plain
 from app.extensions import db
 from app.models import AuditEntry
 from app.packs.inventory.insights import stock_status
@@ -21,7 +22,7 @@ from app.packs.inventory.items import (
 )
 from app.packs.inventory.models import StockMovement
 from app.packs.inventory.stock import adjust_stock, list_movements, make_product, stock_levels
-from app.packs.inventory.units import line_total_minor, plain, to_item_unit
+from app.packs.inventory.units import to_item_unit
 from app.services.contacts import set_contact_status
 from conftest import make_company
 from shop import DAY, USER

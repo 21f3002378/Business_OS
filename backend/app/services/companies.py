@@ -19,7 +19,7 @@ from app.core.transaction import transaction
 from app.extensions import db
 from app.models.company import Company, CompanyPack, Membership
 from app.models.org import Department, Member
-from app.services.templates import CompanyTemplate, get_template
+from app.services.templates import CompanyTemplate, TemplateMember, get_template
 
 
 def create_company(
@@ -82,7 +82,7 @@ def fill_company(
     """
     # These services need this module themselves
     from app.services.playbook_files import install_playbook, playbooks_of
-    from app.services.specs import get_role, install_spec
+    from app.services.specs import get_job, install_spec
 
     copied_origin = "generated" if company.is_sample else "system"
     with transaction():
@@ -126,7 +126,7 @@ def fill_company(
 
         member_order = {m.key: index for index, m in enumerate(template.members)}
         member_ids: dict[str, uuid.UUID] = {}
-        with_role: list[tuple[Member, str]] = []
+        with_role: list[tuple[Member, TemplateMember]] = []
         for member in template.members_managers_first():
             row = head if head and member.reports_to is None else None
             if row is None:
@@ -143,7 +143,7 @@ def fill_company(
             row.sort_order = member_order[member.key]
             member_ids[member.key] = row.id
             if member.role:
-                with_role.append((row, member.role))
+                with_role.append((row, member))
         db.session.flush()
 
         summary = {
@@ -162,8 +162,8 @@ def fill_company(
             details={"name": company.name, **summary},
         )
         emit_event(company.id, "company.created", {"company_id": company.id, **summary})
-        for row, role in with_role:
-            spec = get_role(role)
+        for row, member in with_role:
+            spec = get_job(member.role, member.also)
             if head_also_does and row.reports_to_id is None:
                 spec = spec.model_copy(update={"task_types": [*spec.task_types, head_also_does]})
             install_spec(company, row, spec, actor=actor, data_origin=copied_origin)

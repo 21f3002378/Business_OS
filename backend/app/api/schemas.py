@@ -404,6 +404,31 @@ class ContactBalanceOut(BaseModel):
     owed_to_you_minor: int
 
 
+class OpenBillOut(BaseModel):
+    id: uuid.UUID
+    contact_name: str
+    reference: str | None = Field(description="What the bill is called, for example Invoice 3")
+    description: str
+    entry_date: date
+    amount_minor: int
+    open_minor: int
+    pay_by: date
+    is_late: bool
+
+
+class OpenBillListOut(BaseModel):
+    currency: str
+    bills: list[OpenBillOut]
+
+
+class MoneyCameInIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    amount_minor: int = Field(gt=0)
+    on: date
+    request_id: uuid.UUID = Field(description="Made by the page; a second click sends the same")
+
+
 class LedgerSummaryOut(BaseModel):
     currency: str
     cash_minor: int

@@ -31,7 +31,7 @@ from app.runtime.agent import (
     system_prompt,
 )
 from app.services.execution import execute_task
-from app.services.specs import RoleError, get_role, load_roles
+from app.services.specs import RoleError, get_job, load_roles
 from app.services.templates import load_templates
 from conftest import make_company
 from crew import make_spec, reload
@@ -160,10 +160,10 @@ def test_every_template_role_exists_and_its_tools_come_with_the_templates_packs(
         for member in template.members:
             if member.role:
                 roles += 1
-                tools = get_role(member.role).tools
+                tools = get_job(member.role, member.also).tools
                 needed = {(get_tool(name) or get_action(name)).pack for name in tools}
                 assert needed - {None} <= packs
-    assert roles == 5
+    assert roles == 8
 
 
 def test_a_new_company_gets_its_employees_first_job_description(ctx, company_id):

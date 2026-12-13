@@ -17,6 +17,7 @@ from typing import Any, Literal
 from pydantic import Field
 from sqlalchemy import exists, select
 
+from app.core.checks import Check
 from app.core.errors import AppError
 from app.core.history import Actor, audit
 from app.core.packs import enabled_packs
@@ -28,7 +29,7 @@ from app.models.company import Company
 from app.models.contact import Contact
 from app.models.org import AT_WORK, Member
 from app.packs.inventory import pack as inventory
-from app.packs.inventory.reconcile import Check, check_records
+from app.packs.inventory.reconcile import check_records
 from app.scenarios.archetype import Archetype
 from app.scenarios.base import Key, Name, Strict, read_file
 from app.scenarios.loader import compare_with_book, mark_as_old_news

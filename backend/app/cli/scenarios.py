@@ -8,10 +8,11 @@ from datetime import date
 import click
 from flask.cli import with_appcontext
 
+from app.core.checks import Check
 from app.core.errors import AppError
 from app.core.history import Actor
 from app.core.money import format_money
-from app.packs.inventory.reconcile import Check, check_records
+from app.packs.inventory.reconcile import check_records
 from app.scenarios.base import ScenarioError
 from app.scenarios.loader import DEFAULT_DAYS, DEFAULT_SEED, load_scenario
 from app.services import ledger

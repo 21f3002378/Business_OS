@@ -17,12 +17,13 @@ from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.extra_fields import clean_extra_fields
 from app.core.history import Actor
 from app.core.pagination import Page, paginate
+from app.core.quantities import plain
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.extensions import db
 from app.packs.inventory.items import get_item, quantities_text, recipe_of, record
 from app.packs.inventory.models import Item, StockMovement
-from app.packs.inventory.units import STEP, Quantity, plain, to_item_unit
+from app.packs.inventory.units import STEP, Quantity, to_item_unit
 from app.services.companies import get_company, moment_on, origin_for
 from app.services.ledger import Source
 
