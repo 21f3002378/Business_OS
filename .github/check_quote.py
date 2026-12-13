@@ -8,7 +8,6 @@ cat .github/browser.py .github/check_quote.py |
 
 import sys
 import uuid
-from datetime import date
 
 TEXT = "We design logos and websites for small shops. They write to us, and we send a price."
 WROTE = "We need a logo and a website with 7 pages. What does it cost?"
@@ -102,7 +101,8 @@ def main(email: str, server: str) -> None:
         f"/ledger/open-bills/{start['bill_id']}/payments",
         {
             "amount_minor": start["amount_minor"],
-            "on": date.today().isoformat(),
+            # The computer of CI can still live in yesterday
+            "on": start["invoiced_on"],
             "request_id": str(uuid.uuid4()),
         },
     )

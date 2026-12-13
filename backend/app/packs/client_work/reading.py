@@ -39,7 +39,8 @@ for, so that the software can work out a quote.
 
 - lines: one entry for each line of the price list that the client clearly asks for.
   - item: the name in the price list. Choose a line only if it is the same kind of work.
-  - quantity: how many of its unit, if the client says a number. Give 1 when no number is said.
+  - quantity: how many of its unit, if the client says a number. Give 1 when no number is said. A
+    time is counted in the unit of the line: "for half a year" is 6 of something sold by the month.
   - words: the client's own words for it, copied letter by letter from the text, with the number
     if there is one.
 - no_price: work the client asks for that no line of the price list covers. Never put it under a
@@ -187,6 +188,11 @@ def find_mistakes(items: list[PriceItem], text: str, answer: dict[str, Any]) -> 
                 f"lines: the words for {name} do not say {plain(quantity)}. Copy the words with "
                 "the number, or give 1 if the client says no number."
             )
+        elif quantity == 1 and (longer := _in_the_unit(words, units[name])):
+            problems.append(
+                f"lines: {words!r} is a longer time than 1 {units[name]}. Count it: "
+                f"{' or '.join(plain(each) for each in sorted(longer))}."
+            )
     for words in others:
         if words.strip() and not is_in(words, text):
             problems.append(f"{words!r} is not in the text. Copy the client's words.")
@@ -211,10 +217,27 @@ def numbers_in(words: str, unit: str, *, also_together: bool = True) -> set[Deci
     # Not with \w: the vowel signs of Hindi are no letters for Python
     said += [Decimal(_WORDS[word]) for word in _BETWEEN.split(text) if word in _WORDS]
     found = {*said, *([sum(said)] if also_together else [])} - {0}
-    for longer, times in _LONGER.get(unit.casefold(), {}).items():
-        if re.search(rf"(?<!\w){longer}s?(?!\w)", text):
-            found |= {number * times for number in found} | {Decimal(times)}
+    for times in _longer_times(text, unit):
+        found |= {number * times for number in found} | {Decimal(times)}
     return found
+
+
+def _longer_times(text: str, unit: str) -> list[int]:
+    """12 for a text with "year" about something that is sold by the month."""
+    return [
+        times
+        for longer, times in _LONGER.get(unit.casefold(), {}).items()
+        if re.search(rf"(?<!\w){longer}s?(?!\w)", text.casefold())
+    ]
+
+
+def _in_the_unit(words: str, unit: str) -> set[Decimal]:
+    """How many months "half a year" can be. Empty when the words name no longer time, or also
+    say 1 of the unit: "one month first, later perhaps a year"."""
+    found = numbers_in(words, unit)
+    if not _longer_times(words, unit) or re.search(rf"(?<!\w){re.escape(unit)}", words.casefold()):
+        return set()
+    return {each for each in found if each > 1}
 
 
 def as_number(value: Any) -> Decimal:

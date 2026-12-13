@@ -379,3 +379,21 @@ def test_without_the_ai_only_a_discount_is_understood(studio):
     assert card["question"].startswith("The AI may not read texts of this company")
     assert ask_for(studio, "5 percent less")["quote"]["total_minor"] == 22_800_00
     assert studio.asked == []
+
+
+@pytest.mark.parametrize(
+    ("words", "quantity", "says"),
+    [
+        ("does our Instagram for half a year", 1, "Count it: 6 or 12"),
+        ("does our Instagram for half a year", 6, None),
+        ("social media for a year", 1, "Count it: 12"),
+        ("social media for one month, later for a year", 1, None),
+        ("social media", 1, None),
+    ],
+)
+def test_a_longer_time_is_counted_in_the_unit_of_the_line(words, quantity, says):
+    problems = find_mistakes(ITEMS, words, reading({"Social media": (quantity, words)}))
+    if says:
+        assert says in problems[0]
+    else:
+        assert problems == []

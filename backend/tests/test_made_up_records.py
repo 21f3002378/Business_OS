@@ -30,7 +30,6 @@ from app.scenarios.made_up import (
 from app.services import ledger
 from app.services.approvals import decide
 from app.services.building_blocks import building_blocks
-from app.services.companies import today_in
 from app.services.execution import execute_task
 from app.services.playbooks import start_playbook
 from app.services.receivables import late_payments
@@ -376,4 +375,3 @@ def test_the_restock_of_a_described_company_ends_in_one_request(aditi, sent_jobs
     assert low
     assert all(name in str(card) for name in low)
     assert requests[0].amount_minor > 0
-    assert today_in(company) == date.today()
