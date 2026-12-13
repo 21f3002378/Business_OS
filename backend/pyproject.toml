@@ -24,6 +24,7 @@ dependencies = [
     "cronsim>=2.7,<3",
     # Calls to AI models
     "httpx>=0.28,<1",
+    "anthropic>=2.20,<3",
     "python-dotenv>=1.0",
     # Time zone data for zoneinfo on Windows
     "tzdata",

@@ -427,10 +427,11 @@ def test_the_rule_is_set_per_provider(app, context, fake, monkeypatch):
     assert asked == ["fake-large"]
 
 
-def test_gemini_starts_with_samples_only(app, monkeypatch):
-    assert app.config["GEMINI_DATA_POLICY"] == "sample_only"
-    monkeypatch.setenv("GEMINI_DATA_POLICY", "everything")
-    with pytest.raises(ConfigError, match="GEMINI_DATA_POLICY"):
+@pytest.mark.parametrize("name", ["GEMINI_DATA_POLICY", "CLAUDE_DATA_POLICY"])
+def test_every_service_starts_with_samples_only(app, monkeypatch, name):
+    assert app.config[name] == "sample_only"
+    monkeypatch.setenv(name, "everything")
+    with pytest.raises(ConfigError, match=name):
         build_config("testing")
 
 

@@ -215,6 +215,13 @@ hires nobody. `write-businesses` lets the model describe made-up businesses for 
 - Without a key, `MODEL_ROUTES_FILE=fake_routes.json` in `.env` uses a stand-in model. Its
   sentences are fillers; the tables are real.
 
+#### Claude instead
+
+Claude has no free tier, so it is off by default (decision D55). Put the key in `.env` as
+`CLAUDE_API_KEY=...`, set `MODEL_ROUTES_FILE=claude_routes.json`, restart the worker and run
+`flask --app wsgi check-models`. The file names the cheapest model, with little thinking. Our own
+limits (`LIMIT_...`) hold here too, and only sample companies are sent (`CLAUDE_DATA_POLICY`).
+
 #### A model on your own computer instead
 
 [LM Studio](https://lmstudio.ai) runs a model on the computer itself: free, without our daily

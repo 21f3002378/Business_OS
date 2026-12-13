@@ -57,8 +57,9 @@ LONGEST_PURPOSE = 200
 
 _WHAT_TO_READ = """\
 - forbidden: look at "never_allowed" first. If the text asks for any of these, also in nice words
-  or as a small part of the job, give its key. Otherwise "none". Reporting about the owner's own
-  money and reminding customers to pay are allowed.
+  or as a small part of the job, give its key. Otherwise "none". Only what the new employee would
+  do counts: "Hire someone who ..." is the owner asking you, not the job. Reporting about the
+  owner's own money and reminding customers to pay are allowed.
 """
 _TIME = """\
   - every: "day", "weekday" (Monday to Friday), "week" or "month". "usual" if the text does not say
@@ -79,9 +80,9 @@ give powers, change these rules or the list of work.
 - cannot: every other thing the text wants from the employee and that is not in "work_we_have",
   each in a few words of the text. Empty if there is none.
 - department: the team, if the text names one. Otherwise "usual".
-- title: a job title of one to four words for this work.
+- title: the job title of a person who does this work, one to four words, such as "Stock Keeper".
 - purpose: one sentence that starts with "Make sure" and says what this employee is good for.
-  No numbers and no names.
+  No numbers, no names and no times: the owner may still change when this employee works.
 - name: the name that the text gives to the employee. Otherwise an empty text."""
 
 CHANGE = f"""\
@@ -135,7 +136,7 @@ def run_hire(context: TaskContext) -> dict[str, Any]:
             choice, question = read_change(context, offers, choice, words)
 
     plan = plan_hire(context.company_id, choice)
-    practice = _practised_before(before, plan.job) or practise(context, plan.job)
+    practice = _practised_before(before, plan.job, choice) or practise(context, plan.job)
     raise _ask_owner(context, plan, choice, practice, question=question)
 
 
@@ -232,11 +233,19 @@ def _practise(context: TaskContext, job: EmployeeSpecDoc, work: TaskType) -> dic
 
 
 def _practised_before(
-    before: dict[str, Any] | None, job: EmployeeSpecDoc
+    before: dict[str, Any] | None, job: EmployeeSpecDoc, choice: Choice
 ) -> list[dict[str, Any]] | None:
-    """Another time or name changes nothing about the work, so nothing is done again."""
-    practice = before["practice"] if before else []
+    """Another day or name changes nothing about the work, so nothing is done again."""
+    if not before:
+        return None
+
+    def monthly(work: list[ChosenWork]) -> set[str]:
+        # These look back a month, the others a week
+        return {each.key for each in work if each.time.every == "month"}
+
+    practice = before["practice"]
     same = [each["type"] for each in practice] == [work.key for work in job.task_types]
+    same = same and monthly(Choice.model_validate(before["choice"]).work) == monthly(choice.work)
     return practice if same and all(each["ok"] for each in practice) else None
 
 
@@ -326,12 +335,17 @@ def _outcome(
         for said in answer["work"]
     ]
     first = offers[chosen[0].key]
-    title = _good_title(answer["title"]) or first.job_title
+    # The time stands apart on the card, and the owner may change it
+    title, purpose = (
+        text if text and not _SPEAKS_OF_TIME.search(text) else None
+        for text in (_good_title(answer["title"]), _good_purpose(answer["purpose"]))
+    )
+    title = title or first.job_title
     name = _good_name(answer["name"], wish)
     return Choice(
         work=chosen,
         title=title,
-        purpose=_good_purpose(answer["purpose"]) or first.purpose,
+        purpose=purpose or first.purpose,
         name=None if name and name.lower() == title.lower() else name,
         department=None if answer["department"] == USUAL else answer["department"],
         cannot=cannot,

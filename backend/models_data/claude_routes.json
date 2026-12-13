@@ -1,0 +1,21 @@
+{
+  "providers": {
+    "claude": {
+      "adapter": "claude",
+      "url": "https://api.anthropic.com"
+    }
+  },
+  "models": {
+    "claude-haiku-5-5": {
+      "provider": "claude",
+      "prices": [
+        {"valid_from": "2026-12-01", "tokens_in": "0.10", "tokens_out": "0.50", "tokens_cached": "0.01"}
+      ]
+    }
+  },
+  "tiers": {
+    "fast": [{"model": "claude-haiku-5-5", "thinking": "low"}],
+    "standard": [{"model": "claude-haiku-5-5", "thinking": "low"}],
+    "reasoning": [{"model": "claude-haiku-5-5", "thinking": "medium"}]
+  }
+}

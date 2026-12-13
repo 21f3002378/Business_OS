@@ -168,10 +168,12 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         "SECURITY_PASSWORD_HASH": "plaintext" if env_name == "testing" else "argon2",
         # AI models (design-v3 section 7). Names and prices are in the routes file
         "MODEL_ROUTES_FILE": str(MODELS_DATA_DIR / env("MODEL_ROUTES_FILE", default_routes)),
-        # Tests can never reach Gemini: they do not even read the key
+        # Tests can never reach a real model: they do not even read the keys
         "GEMINI_API_KEY": None if env_name == "testing" else env("GEMINI_API_KEY"),
+        "CLAUDE_API_KEY": None if env_name == "testing" else env("CLAUDE_API_KEY"),
         # "all" also sends real companies; only with billing on (decision D27)
         "GEMINI_DATA_POLICY": env_choice("GEMINI_DATA_POLICY", ("sample_only", "all")),
+        "CLAUDE_DATA_POLICY": env_choice("CLAUDE_DATA_POLICY", ("sample_only", "all")),
         # Our own limits, at the paid prices also while a provider is free (decision D26)
         "TASK_MAX_SECONDS": env_int("TASK_MAX_SECONDS", 300),
         "LIMIT_CALLS_PER_TASK": env_int("LIMIT_CALLS_PER_TASK", 8),

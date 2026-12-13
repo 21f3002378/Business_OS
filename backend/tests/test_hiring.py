@@ -419,6 +419,28 @@ def test_only_on_mondays_changes_only_the_time(office, late):
     assert len(office.asked) == calls + 1
 
 
+def test_title_and_purpose_hold_when_the_time_changes(office):
+    """Claude wrote "Monthly Money Report", and the owner then asked for Thursdays."""
+    said = reading(
+        {"money_report": {"every": "month"}},
+        title="Monthly Money Report",
+        purpose="Make sure the owner knows each month where the money goes.",
+    )
+    task = office.ask("Every month, where the money goes", said)
+    before = office.request(task).card
+    office.reads = [change(times={"money_report": {"weekday": "thursday"}})]
+
+    office.decide(task, "change", reason="On Thursdays")
+    office.run(task.id)
+
+    after = office.request(task).card
+    assert before["title"] == after["title"] == "Bookkeeper"
+    assert after["purpose"] == "Make sure the owner always knows where the money goes."
+    # A weekly report is about a week, so the old practice would show the wrong days
+    days = [card["practice"][0]["result"]["since"] for card in (before, after)]
+    assert days[0] < days[1]
+
+
 @pytest.mark.parametrize(
     ("note", "reads", "question"),
     [

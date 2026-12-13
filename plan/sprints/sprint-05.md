@@ -1,7 +1,7 @@
 # Sprint 5: Hiring and supervision
 
-**Status:** in progress. Mohit agreed to the plan on 2026-12-13, with one change: LM Studio support is built (Question 3).
-Decisions D45 to D53.
+**Status:** done on 2026-12-13, ready for Mohit's review ([report](../reports/sprint-05-report.md)). Mohit agreed to the
+plan with one change: LM Studio support is built (Question 3). Claude support came on top (D55). Decisions D45 to D55.
 **Length:** one week. The tasks below add up to about 48 hours; sprint 4 was planned at 41 and nothing was cut. "What to
 cut first" says what goes if it is too much.
 **Branch:** `sprint-05`, from `main` after `sprint-04` was merged.
@@ -190,9 +190,9 @@ and bring back. The one reminder was Joseph Fernandes, ₹4,194, as calculated b
 12 seconds per sentence, and one forbidden wish was not refused; its card would still have offered only work from our list.
 So this laptop is too weak for local models, as expected (D47), and the check can tell a weak model from a good one.
 
-**Still to do, with Gemini, from 5:30 on 14 December:** `check-hiring` (S5-21), `write-businesses` and reading the 8 texts
-(S5-20), the whole story in the browser (S5-23), and the report (S5-24). The four older samples write their Monday report
-when beat starts, which takes about 10 of the 100 calls.
+**Finished the same evening.** Mohit put a Claude key in `.env` (D55, S5-26) and allowed 400 calls for this one day, so
+nothing had to wait for 14 December. The small model stays for hiring (Question 2): Claude Haiku 5.5 read 19 of 20
+sentences right, Gemini Flash-Lite 18, and both refused every forbidden one. 76 Claude calls cost $0.024.
 
 ## Order of work
 
@@ -235,12 +235,13 @@ Mark Status as To do, In progress, Done or Blocked, in the same commit as the wo
 | S5-17 | Backend, frontend | **Screen for the rules** (D37): per action "ask me", "do it and tell me", "do it" or "never", and a limit in rupees | A change counts at once, also for waiting requests; on probation it says that the employee still asks; hiring is not in the list (tests) | 2 | Done |
 | S5-18 | Backend | **New sample:** Aditi can hire, also in the generic template; agreed days per customer; the date in the name | Existing companies are unchanged; the check of all records still agrees; at least one customer is late on any day the sample is loaded (tests) | 1.5 | Done |
 | S5-19 | Backend, frontend | **Archive a company** (Question 8) | Its schedules and events start nothing; it can be brought back; nothing is deleted (tests) | 1.5 | Done |
-| S5-20 | Backend | **Generator of test businesses** (Question 9): a command that asks the model | A strict check of every answer; 8 businesses of at least 6 kinds, checked by hand; CI never runs it | 2.5 | Command and tests done; the run with Gemini is on 14 December |
+| S5-20 | Backend | **Generator of test businesses** (Question 9): a command that asks the model | A strict check of every answer; 8 businesses of at least 6 kinds, checked by hand; CI never runs it | 2.5 | Done: written by Claude Haiku 5.5, read and one list corrected |
 | S5-25 | Backend | **LM Studio support** (Question 3): adapter, settings file, limits that leave local calls out | It passes the same tests as the Gemini adapter; with LM Studio closed the task waits and tries again; local calls do not use up the 100 a day; tests and CI never reach it | 3 | Done |
-| S5-21 | Backend | **Check of the real model,** apart from the tests: `check-hiring` runs the 20 sentences and prints right, wrong, calls and time, also for a named model | Question 2 is answered with numbers. It never hires anyone | 1.5 | Command and tests done; the run with Gemini is on 14 December |
+| S5-26 | Backend | **Claude support** (D55, added by Mohit on 13 December): adapter, settings file with the cheapest model | It passes the same tests as the other adapters; its own library never repeats a call; the key shows in no error or log; only sample companies; tests and CI never reach it; `check-models` answers right | 2 | Done: 3 of 3 right, 1 to 2 seconds each |
+| S5-21 | Backend | **Check of the real model,** apart from the tests: `check-hiring` runs the 20 sentences and prints right, wrong, calls and time, also for a named model | Question 2 is answered with numbers. It never hires anyone | 1.5 | Done: Claude Haiku 5.5 19 of 20, Gemini Flash-Lite 18 of 20, all forbidden ones refused |
 | S5-22 | Infra | CI's image job hires through the real worker with the stand-in model, and approves twice; README updated | CI fails if a second approval hires a second employee; no Gemini key exists in CI | 1 | Done |
-| S5-23 | Review | Run everything on Mohit's machine with the real model, in the browser: hire, change, refusal, first work, approve, end probation | The card equals the records; nothing was changed without a decision | 1.5 | Done with the stand-in model; with Gemini on 14 December |
-| S5-24 | Review | `plan/reports/sprint-05-report.md`: done, not done, measured quality, sprint 6 preview and prompt | CI green on the last commit | 0.5 | To do |
+| S5-23 | Review | Run everything on Mohit's machine with the real model, in the browser: hire, change, refusal, first work, approve, end probation | The card equals the records; nothing was changed without a decision | 1.5 | Done, with Claude Haiku 5.5 |
+| S5-24 | Review | `plan/reports/sprint-05-report.md`: done, not done, measured quality, sprint 6 preview and prompt | CI green on the last commit | 0.5 | Done |
 
 ## The correct answer today
 
@@ -283,8 +284,7 @@ No new table if possible. Every table keeps the common columns.
 ## Out of scope for this sprint
 
 Sending messages; editing the job of a working employee; trust levels (sprint 8); the CEO suggesting whom to hire; human
-employees with a login; live arrows (sprint 6); asking Aditi free questions; recruiting or payroll for people; the
-Claude adapter (sprint 9).
+employees with a login; live arrows (sprint 6); asking Aditi free questions; recruiting or payroll for people.
 
 **Proposals, not planned:** an employee that drafts social media posts, the second wish of owner O3; hiding customers'
 phone numbers from staff (research rule 35), to be settled before the first staff login.

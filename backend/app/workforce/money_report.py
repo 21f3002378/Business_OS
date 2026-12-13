@@ -58,7 +58,7 @@ Write a short money report for the owner about the last days. The facts say how 
   owes the most. Say it if customers paid ahead, because that money is not the owner's yet.
 
 Say in the same sentence what an amount is, for example "came in", "went out", "free to
-spend" or "owed"."""
+spend" or "owed". Write whole sentences, such as "Most of it went out for rent, ₹100"."""
 
 MAX_LENGTHS = {"headline": 250, "advice": 600}
 SCHEMA = {

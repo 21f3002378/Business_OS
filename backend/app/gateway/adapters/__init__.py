@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Protocol
 
+from app.gateway.adapters.claude import ClaudeAdapter
 from app.gateway.adapters.fake import FakeAdapter
 from app.gateway.adapters.gemini import GeminiAdapter
 from app.gateway.adapters.lm_studio import LMStudioAdapter
@@ -20,6 +21,7 @@ class Adapter(Protocol):
 
 _adapters: dict[str, Callable[[], Adapter]] = {
     "gemini": GeminiAdapter,
+    "claude": ClaudeAdapter,
     "lm_studio": LMStudioAdapter,
     "fake": FakeAdapter,
 }
