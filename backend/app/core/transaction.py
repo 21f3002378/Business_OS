@@ -4,17 +4,23 @@ Every service wraps its work in ``with transaction():``. Called on its own, it c
 at the end. Called by another service, it joins the outer transaction and only the
 outermost one commits, so a delivery (stock, ledger, audit, events) lands whole or not
 at all (plan/conventions.md, design-v3 section 6).
+
+``after_commit`` adds something to do once that has happened, such as sending a job.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+import logging
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 
 from app.extensions import db
 
 _DEPTH = "businessos_transaction_depth"
 _BROKEN = "businessos_transaction_broken"
+_AFTER = "businessos_transaction_after"
+
+logger = logging.getLogger(__name__)
 
 
 @contextmanager
@@ -34,6 +40,7 @@ def transaction() -> Iterator[None]:
 
     info[_DEPTH] = 1
     info[_BROKEN] = False
+    info[_AFTER] = []
     try:
         yield
         if info[_BROKEN]:
@@ -44,3 +51,32 @@ def transaction() -> Iterator[None]:
         raise
     finally:
         info[_DEPTH] = 0
+        callbacks = info.pop(_AFTER)
+    # Only reached after a commit; a rolled-back change sends nothing
+    _run(callbacks)
+
+
+def after_commit(callback: Callable[[], None]) -> None:
+    """Run ``callback`` once the outermost transaction has committed.
+
+    Only for messages that may be lost: the change itself is already saved, so a failure
+    is logged and the remaining callbacks are left to the reconciler.
+    """
+    info = db.session().info
+    if not info.get(_DEPTH, 0):
+        raise RuntimeError("after_commit() needs a surrounding transaction().")
+    info[_AFTER].append(callback)
+
+
+def _run(callbacks: list[Callable[[], None]]) -> None:
+    for done, callback in enumerate(callbacks):
+        try:
+            callback()
+        except Exception as error:
+            logger.warning(
+                "%d of %d messages not sent after the commit (%s); the tick sends them later",
+                len(callbacks) - done,
+                len(callbacks),
+                type(error).__name__,
+            )
+            return

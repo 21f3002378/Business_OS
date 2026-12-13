@@ -6,7 +6,8 @@ from app.models.contact import Contact
 from app.models.history import AuditEntry, Event
 from app.models.ledger import LedgerEntry
 from app.models.org import Department, Member
-from app.models.work import Task
+from app.models.work import Run, RunStep, Task, Trigger
+from app.models.workforce import EmployeeSpec
 
 __all__ = [
     "AuditEntry",
@@ -14,11 +15,15 @@ __all__ = [
     "CompanyPack",
     "Contact",
     "Department",
+    "EmployeeSpec",
     "Event",
     "LedgerEntry",
     "Member",
     "Membership",
     "Role",
+    "Run",
+    "RunStep",
     "Task",
+    "Trigger",
     "User",
 ]

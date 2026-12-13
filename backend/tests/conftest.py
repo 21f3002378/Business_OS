@@ -21,10 +21,12 @@ REPO_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(REPO_DIR / ".env")  # real environment variables win
 
 from app import create_app  # noqa: E402
+from app.core import jobs  # noqa: E402
 from app.core.history import Actor  # noqa: E402
 from app.extensions import db  # noqa: E402
 from app.services.companies import create_company  # noqa: E402
 from app.services.users import create_user, get_user_by_email  # noqa: E402
+from crew import Crew  # noqa: E402
 from shop import Shop, build_shop  # noqa: E402
 
 PASSWORD = "correct-horse-battery"
@@ -60,6 +62,25 @@ def clean_db(app: Flask) -> Iterator[None]:
         db.session.remove()
         empty_all_tables()
         db.session.remove()
+
+
+_real_send = jobs._send
+
+
+@pytest.fixture
+def real_send():
+    """The function that ``sent_jobs`` replaces, for the test of the message itself."""
+    return _real_send
+
+
+@pytest.fixture(autouse=True)
+def sent_jobs() -> Iterator[list[tuple[uuid.UUID, str]]]:
+    """Collects (task id, queue) instead of sending jobs."""
+    sent: list[tuple[uuid.UUID, str]] = []
+    # Its own patch: sharing the test's one would keep that alive during clean-up
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(jobs, "_send", lambda task_id, queue: sent.append((task_id, queue)))
+        yield sent
 
 
 @pytest.fixture
@@ -145,3 +166,9 @@ def company_id(app: Flask, ctx: None, owner_id: int) -> uuid.UUID:
 def shop(company_id: uuid.UUID) -> Shop:
     """The same company with a tiny candle business in it."""
     return build_shop(company_id)
+
+
+@pytest.fixture
+def crew(company_id: uuid.UUID, sent_jobs: list[tuple[uuid.UUID, str]]) -> Crew:
+    """The same company with an employee who does whatever the test says."""
+    return Crew(company_id, sent_jobs)

@@ -149,10 +149,10 @@ jobs:
           docker run --rm --network host --env-file ci.env businessos:ci \
             celery --app wsgi.celery_app call businessos.tick
           for attempt in $(seq 1 30); do
-            docker logs worker 2>&1 | grep --quiet "undispatched events" && break
+            docker logs worker 2>&1 | grep --quiet "events handled" && break
             sleep 2
           done
-          docker logs worker 2>&1 | grep "undispatched events"
+          docker logs worker 2>&1 | grep "events handled"
           docker logs beat 2>&1 | grep "beat: Starting"
       - name: The sample business loads and reconciles
         run: |

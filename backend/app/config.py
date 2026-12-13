@@ -40,6 +40,19 @@ def env(name: str, default: str | None = None) -> str | None:
     return value.strip()
 
 
+def env_int(name: str, default: int) -> int:
+    value = env(name)
+    if value is None:
+        return default
+    try:
+        number = int(value)
+    except ValueError as error:
+        raise ConfigError(f"{name} must be a whole number, not {value!r}.") from error
+    if number < 0:
+        raise ConfigError(f"{name} cannot be below zero.")
+    return number
+
+
 def normalize_database_url(url: str) -> str:
     """Hosting platforms hand out postgres:// URLs; SQLAlchemy needs the psycopg 3 driver."""
     for prefix in ("postgres://", "postgresql://"):
@@ -76,6 +89,8 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
             )
 
     redis_url = env("REDIS_URL")
+    # Tests run against the developer's Redis server; their jobs must never reach its worker
+    broker_url = "memory://" if env_name == "testing" else redis_url
     return {
         "APP_ENV": env_name,
         "TESTING": env_name == "testing",
@@ -125,11 +140,14 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         "SECURITY_EMAIL_VALIDATOR_ARGS": {"check_deliverability": False},
         # Tests hash with "plaintext" for speed; everything else uses argon2
         "SECURITY_PASSWORD_HASH": "plaintext" if env_name == "testing" else "argon2",
+        # How long an employee may work on one task (decision D26)
+        "TASK_MAX_SECONDS": env_int("TASK_MAX_SECONDS", 300),
         # Celery: jobs carry only ids, PostgreSQL holds all state (design-v3 section 8)
         "CELERY": {
-            "broker_url": redis_url,
+            "broker_url": broker_url,
             "broker_connection_retry_on_startup": True,
-            "broker_transport_options": {"visibility_timeout": 3600},
+            # A web request must not hang when Redis is down: the job is sent again later
+            "broker_transport_options": {"visibility_timeout": 3600, "socket_connect_timeout": 2},
             "task_ignore_result": True,
             "task_acks_late": True,
             "task_reject_on_worker_lost": True,
