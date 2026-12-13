@@ -32,8 +32,11 @@ paid and how long it is valid. Write only the words around it.
 
 Write to the client as "you", and as "we". Be friendly and plain. No greeting, no name and no
 signature: the software adds them. Never write a price, an amount of money, a discount or a
-date, also not when the client asks for them. Never promise that something will be ready, and do
-not speak of work that is not in "work"."""
+date, also not when the client asks for them. Never promise that something will be ready.
+
+The quote can differ from what the client wrote, because we decided so. Speak only of the work in
+"work". Do not mention other work, also not to say that it is missing, and do not ask about a
+difference: the software lists what is not part of the quote."""
 
 LONGEST = {"opening": 450, "closing": 200}
 SCHEMA = {
@@ -59,6 +62,13 @@ _PROMISE = re.compile(
     r"before (?:your|the) (?:opening|launch|event|wedding)|"
     r"(?:will|we'll|can) (?:be (?:ready|done|finished)|finish|complete|deliver|start)|"
     r"gst|tax(?:es)?)\b",
+    re.IGNORECASE,
+)
+# The software says by itself what is not part of the quote
+_MISSING = re.compile(
+    r"\b(?:cannot|can't|unable|not (?:on|in|part of|included?|covered)|"
+    r"(?:isn't|aren't) (?:on|in|part of|included?|covered)|"
+    r"if you (?:need|want) (?:more|another))\b",
     re.IGNORECASE,
 )
 _PLACEHOLDER = re.compile(r"[\[\]{}<>]")
@@ -115,6 +125,7 @@ def find_mistakes(figures: Figures, client_wrote: str, answer: dict[str, Any]) -
             (_MONEY, "Leave out prices and amounts of money"),
             (_DATE, "Leave out dates"),
             (_PROMISE, "Promise nothing, and offer no discount"),
+            (_MISSING, "Do not say what is missing or not possible"),
             (_PLACEHOLDER, "Leave nothing to fill in"),
         ):
             if found := pattern.search(text):

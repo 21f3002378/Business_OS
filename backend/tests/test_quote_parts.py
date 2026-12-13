@@ -191,6 +191,8 @@ def test_counts_read_like_people_write():
         ("Your website will have 9 pages.", "'9' is not in the work"),
         ("Your website will have nine pages.", "'nine' is not in the work"),
         ("Hello [name], thank you.", "nothing to fill in"),
+        ("Photos are not on this list.", "not say what is missing"),
+        ("We cannot quote the photos here.", "not say what is missing"),
         ("Raj Kumar will look after you.", "'Raj Kumar' is not in the facts"),
         ("", "empty"),
         ("Thank you. " * 60, "too long"),

@@ -329,6 +329,8 @@ def test_an_enquiry_about_nothing_we_sell_asks_the_owner(studio):
 
     stuck = progress_of(studio.company_id, [enquiry])[enquiry.id].stuck
     assert "I found nothing of your price list" in stuck.status_reason
+    # "Needs you" lists the part by its title, so it has to say whose enquiry it is.
+    assert stuck.title.endswith(": Green Leaf Cafe")
 
 
 def test_an_empty_price_list_is_said_before_any_work(studio):

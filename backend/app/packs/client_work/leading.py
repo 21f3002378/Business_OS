@@ -128,7 +128,10 @@ def _hand_out(context: TaskContext) -> None:
     and what the client owes were looked at already."""
     if context.playbook_run_id is None:
         raise NeedsHelp("This has to be started from an enquiry, not as a task of its own.")
-    parts = next_parts(context)
+    # With several quotes at once, the owner has to see whose part got stuck
+    enquiry = get_enquiry(context.company_id, uuid.UUID(context.input["enquiry_id"]))
+    client = get_contact(context.company_id, enquiry.contact_id)
+    parts = [replace(part, title=f"{part.title}: {client.name}") for part in next_parts(context)]
     state: dict[str, Any] = {"round": context.round, "handed_out": context.round}
     if context.round > 1:
         reading, _, draft = _what_colleagues_found(context)
