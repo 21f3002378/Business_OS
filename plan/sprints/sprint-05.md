@@ -180,6 +180,20 @@ Our limit is 100 a day for the whole app. Stand-in checks run on `businessos_tes
 
 Cost stays ₹0: billing stays off.
 
+### Where we are (13 December, evening)
+
+Everything is built and was clicked through in the browser with the **stand-in model**, on a laptop and at phone width: ask,
+change, hire with a double click, first work, approve, copy, mark, end probation, pause, brief, decisions, rules, archive
+and bring back. The one reminder was Joseph Fernandes, ₹4,194, as calculated below.
+
+`check-hiring` was tried with the smallest local model (Qwen 3 1.7B in LM Studio, no Gemini calls): **3 of 20 right**,
+12 seconds per sentence, and one forbidden wish was not refused; its card would still have offered only work from our list.
+So this laptop is too weak for local models, as expected (D47), and the check can tell a weak model from a good one.
+
+**Still to do, with Gemini, from 5:30 on 14 December:** `check-hiring` (S5-21), `write-businesses` and reading the 8 texts
+(S5-20), the whole story in the browser (S5-23), and the report (S5-24). The four older samples write their Monday report
+when beat starts, which takes about 10 of the 100 calls.
+
 ## Order of work
 
 Each part ends green, then is committed and pushed, and CI is checked before the next part starts.
@@ -225,7 +239,7 @@ Mark Status as To do, In progress, Done or Blocked, in the same commit as the wo
 | S5-25 | Backend | **LM Studio support** (Question 3): adapter, settings file, limits that leave local calls out | It passes the same tests as the Gemini adapter; with LM Studio closed the task waits and tries again; local calls do not use up the 100 a day; tests and CI never reach it | 3 | Done |
 | S5-21 | Backend | **Check of the real model,** apart from the tests: `check-hiring` runs the 20 sentences and prints right, wrong, calls and time, also for a named model | Question 2 is answered with numbers. It never hires anyone | 1.5 | Command and tests done; the run with Gemini is on 14 December |
 | S5-22 | Infra | CI's image job hires through the real worker with the stand-in model, and approves twice; README updated | CI fails if a second approval hires a second employee; no Gemini key exists in CI | 1 | Done |
-| S5-23 | Review | Run everything on Mohit's machine with the real model, in the browser: hire, change, refusal, first work, approve, end probation | The card equals the records; nothing was changed without a decision | 1.5 | To do |
+| S5-23 | Review | Run everything on Mohit's machine with the real model, in the browser: hire, change, refusal, first work, approve, end probation | The card equals the records; nothing was changed without a decision | 1.5 | Done with the stand-in model; with Gemini on 14 December |
 | S5-24 | Review | `plan/reports/sprint-05-report.md`: done, not done, measured quality, sprint 6 preview and prompt | CI green on the last commit | 0.5 | To do |
 
 ## The correct answer today
