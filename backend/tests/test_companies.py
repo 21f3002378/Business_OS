@@ -63,7 +63,7 @@ def test_creation_is_recorded_with_the_employees_who_can_work(ctx, owner_id):
         actor=Actor(kind="user", id=str(owner_id)),
     )
 
-    events = db.session.scalars(scoped(Event, company.id)).all()
+    events = db.session.scalars(scoped(Event, company.id).order_by(Event.seq)).all()
     assert [e.type for e in events] == [
         "company.created",
         *["employee.spec_installed"] * 4,

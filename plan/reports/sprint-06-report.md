@@ -106,8 +106,10 @@ agreed. `.env` still says 100.
 
 ## Problems found and fixed
 
-- **One push failed in CI (`9aba35a`).** Most likely cause: tasks handed out at the same moment came back in random order.
-  The order is now fixed. CI has been green since, and it now names the test that fails.
+- **Two pushes failed in CI (`9aba35a` and `90f685d`),** because rows saved at the same moment can come back in any order.
+  Once the app relied on luck (tasks handed out together; most likely the first failure), once only a test did (the second).
+  Both are fixed. Then all backend tests ran three times with the rows shuffled on purpose: nothing else depends on luck.
+  CI now also names the test that fails.
 - **The live connection hung,** because the tool that checks our API documentation read the answer to its end. A test found
   it.
 - **Found in the browser only:** a chart too wide for the screen with several people; an unticked box that counted as "no";
