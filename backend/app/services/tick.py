@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from app.services import tasks, triggers
+from app.services import approvals, tasks, triggers
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +26,9 @@ class TickResult:
     created: int
     retried: int
     recovered: int
+    resumed: int
     resent: int
+    expired: int
 
 
 def run_tick(now: datetime | None = None) -> TickResult:
@@ -39,7 +41,9 @@ def run_tick(now: datetime | None = None) -> TickResult:
         created=created,
         retried=_part(tasks.wake_due_retries, now, 0),
         recovered=_part(tasks.recover_lost_tasks, now, 0),
+        resumed=_part(tasks.resume_waiting_tasks, now, 0),
         resent=_part(tasks.resend_stale_tasks, now, 0),
+        expired=_part(approvals.close_unanswered, now, 0),
     )
 
 

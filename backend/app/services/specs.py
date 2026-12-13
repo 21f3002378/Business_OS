@@ -17,7 +17,7 @@ from app.core.employee_spec import EmployeeSpecDoc
 from app.core.history import Actor, audit, emit_event
 from app.core.packs import registered_packs
 from app.core.task_kinds import get_task_kind
-from app.core.tools import get_tool
+from app.core.tools import get_action, get_tool
 from app.core.transaction import transaction
 from app.extensions import db
 from app.models.company import Company
@@ -48,7 +48,11 @@ def load_roles(directory: str | Path) -> dict[str, EmployeeSpecDoc]:
 def check_names(spec: EmployeeSpecDoc) -> None:
     """Tools, events and kinds of work are registered by the core and the packs."""
     events = {event for pack in registered_packs().values() for event in pack.event_types}
-    unknown = [f"tool {name!r}" for name in spec.tools if get_tool(name) is None]
+    unknown = [
+        f"tool {name!r}"
+        for name in spec.tools
+        if get_tool(name) is None and get_action(name) is None
+    ]
     unknown += [f"work {t.key!r}" for t in spec.task_types if get_task_kind(t.key) is None]
     unknown += [
         f"event {rule.event_type!r}"

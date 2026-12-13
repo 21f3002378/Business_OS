@@ -3,13 +3,23 @@
 from app.models.auth import Role, User
 from app.models.company import Company, CompanyPack, Membership
 from app.models.contact import Contact
+from app.models.control import Approval, Policy
 from app.models.history import AuditEntry, Event
 from app.models.ledger import LedgerEntry
 from app.models.org import Department, Member
-from app.models.work import Run, RunStep, Task, Trigger
+from app.models.work import (
+    Playbook,
+    PlaybookRun,
+    Run,
+    RunStep,
+    Task,
+    TaskDependency,
+    Trigger,
+)
 from app.models.workforce import EmployeeSpec
 
 __all__ = [
+    "Approval",
     "AuditEntry",
     "Company",
     "CompanyPack",
@@ -20,10 +30,14 @@ __all__ = [
     "LedgerEntry",
     "Member",
     "Membership",
+    "Playbook",
+    "PlaybookRun",
+    "Policy",
     "Role",
     "Run",
     "RunStep",
     "Task",
+    "TaskDependency",
     "Trigger",
     "User",
 ]

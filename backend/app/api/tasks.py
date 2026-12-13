@@ -7,6 +7,7 @@ from flask_security import auth_required, current_user
 from spectree import Response
 
 from app.api.schemas import (
+    ApprovalOut,
     AskForWorkIn,
     ErrorOut,
     RunOut,
@@ -19,23 +20,32 @@ from app.api.schemas import (
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
+from app.core.task_kinds import get_task_kind
 from app.models.work import Run, RunStep, Task
-from app.services import task_history
+from app.services import approvals, task_history
 from app.services import tasks as tasks_service
+from app.services.delegation import dismiss, parts_of
 
 bp = Blueprint("tasks", __name__)
 BASE = "/companies/<uuid:company_id>/tasks"
 TAGS = ["Tasks"]
 
 
+def _hidden(task: Task) -> bool:
+    """Staff see that this work happens, but none of its amounts (decision D29)."""
+    kind = get_task_kind(task.type)
+    return bool(kind and kind.owner_only) and g.company_role != "owner"
+
+
 def _fields(task: Task) -> dict[str, Any]:
+    hidden = _hidden(task)
     return {
         "id": task.id,
         "type": task.type,
         "title": task.title,
         "status": task.status,
-        "status_reason": task.status_reason,
-        "headline": (task.result or {}).get("headline"),
+        "status_reason": None if hidden else task.status_reason,
+        "headline": None if hidden else (task.result or {}).get("headline"),
         "because": task.input.get("because"),
         "member_id": task.assignee_id,
         "created_at": task.created_at,
@@ -49,8 +59,10 @@ def _step(task: Task, step: RunStep) -> StepOut:
         seq=step.seq,
         kind=step.kind,
         label=task_history.step_label(task, step),
-        error=step.error,
-        problems=(step.output or {}).get("problems", []) if step.kind == "code" else [],
+        error=None if _hidden(task) else step.error,
+        problems=(step.output or {}).get("problems", [])
+        if step.kind == "code" and not _hidden(task)
+        else [],
         model=step.model,
         latency_ms=step.latency_ms,
     )
@@ -62,7 +74,7 @@ def _run(task: Task, run: Run, steps: list[RunStep]) -> RunOut:
         status=run.status,
         started_at=run.started_at,
         finished_at=run.finished_at,
-        error=run.error,
+        error=None if _hidden(task) else run.error,
         tokens_in=run.tokens_in,
         tokens_out=run.tokens_out,
         cost_micros=run.cost_micros if g.company_role == "owner" else None,
@@ -120,9 +132,12 @@ def get_task(company_id, task_id):
     """One task with its result and every attempt, step by step."""
     history = task_history.task_history(g.company_id, task_id)
     task = history.task
+    approval = approvals.latest_for(task) if g.company_role == "owner" else None
     return TaskDetailOut(
         **_fields(task),
-        result=task.result,
+        result=None if _hidden(task) else task.result,
+        approval=ApprovalOut.model_validate(approval) if approval else None,
+        parts=[TaskOut(**_fields(part)) for part in parts_of(g.company_id, task.id)],
         runs=[_run(task, run, steps) for run, steps in history.runs],
     )
 
@@ -137,4 +152,17 @@ def get_task(company_id, task_id):
 def retry_task(company_id, task_id):
     """Run a task again that needed help."""
     task = tasks_service.try_again(g.company_id, task_id, actor=Actor.for_user(current_user))
+    return TaskOut(**_fields(task))
+
+
+@bp.post(f"{BASE}/<uuid:task_id>/dismiss")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    resp=Response(HTTP_200=TaskOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut, HTTP_409=ErrorOut),
+    tags=TAGS,
+)
+def dismiss_task(company_id, task_id):
+    """Close work that needs help and that nobody wants any more, with all its parts."""
+    task = dismiss(g.company_id, task_id, actor=Actor.for_user(current_user))
     return TaskOut(**_fields(task))

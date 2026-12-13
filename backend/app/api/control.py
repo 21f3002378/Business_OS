@@ -1,0 +1,98 @@
+"""The owner's control: requests that wait for a decision, and the rules behind them."""
+
+from flask import Blueprint, g, request
+from flask_security import auth_required, current_user
+from spectree import Response
+
+from app.api.schemas import (
+    ApprovalListIn,
+    ApprovalListOut,
+    ApprovalOut,
+    DecideIn,
+    ErrorOut,
+    PolicyIn,
+    PolicyListOut,
+    PolicyOut,
+)
+from app.api.spec import spec
+from app.core.history import Actor
+from app.core.scope import company_access
+from app.services import approvals, policies
+
+bp = Blueprint("control", __name__)
+BASE = "/companies/<uuid:company_id>"
+TAGS = ["Control"]
+
+
+@bp.get(f"{BASE}/approvals")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    query=ApprovalListIn,
+    resp=Response(HTTP_200=ApprovalListOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut),
+    tags=TAGS,
+)
+def list_approvals(company_id):
+    """What employees asked for, newest first: the exact action, amount and cash left."""
+    query: ApprovalListIn = request.context.query
+    found = approvals.list_approvals(g.company_id, status=query.status)
+    return ApprovalListOut(approvals=[ApprovalOut.model_validate(each) for each in found])
+
+
+@bp.post(f"{BASE}/approvals/<uuid:approval_id>/decide")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    json=DecideIn,
+    resp=Response(
+        HTTP_200=ApprovalOut,
+        HTTP_403=ErrorOut,
+        HTTP_404=ErrorOut,
+        HTTP_409=ErrorOut,
+        HTTP_422=ErrorOut,
+    ),
+    tags=TAGS,
+)
+def decide(company_id, approval_id):
+    """Approve, reject or change. Only "approve" does something, and only once.
+
+    The answer can be "outdated": the records changed, so nothing was done.
+    """
+    body: DecideIn = request.context.json
+    approval = approvals.decide(
+        g.company_id,
+        approval_id,
+        body.decision,
+        reason=body.reason,
+        actor=Actor.for_user(current_user),
+    )
+    return ApprovalOut.model_validate(approval)
+
+
+@bp.get(f"{BASE}/policies")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    resp=Response(HTTP_200=PolicyListOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut), tags=TAGS
+)
+def list_policies(company_id):
+    """The owner's rules. An action without one is always asked for."""
+    found = policies.list_rules(g.company_id)
+    return PolicyListOut(policies=[PolicyOut.model_validate(each) for each in found])
+
+
+@bp.put(f"{BASE}/policies")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    json=PolicyIn,
+    resp=Response(HTTP_200=PolicyOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut, HTTP_422=ErrorOut),
+    tags=TAGS,
+)
+def set_policy(company_id):
+    """Make or replace one rule. Waiting requests that it forbids are closed."""
+    body: PolicyIn = request.context.json
+    policy = policies.set_rule(
+        g.company_id, **body.model_dump(), actor=Actor.for_user(current_user)
+    )
+    return PolicyOut.model_validate(policy)

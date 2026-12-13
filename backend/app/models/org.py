@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 
-from sqlalchemy import ForeignKey, String, UniqueConstraint
+from sqlalchemy import ForeignKey, String, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.extensions import db
@@ -41,6 +41,10 @@ class Member(CompanyScoped, db.Model):
     )
     reports_to_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("members.id"), index=True)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("user.id"))
+    # Someone the owner talks to: the head of the company, or marked in the template (D43)
+    owner_contact: Mapped[bool] = mapped_column(
+        nullable=False, default=False, server_default=false()
+    )
     # The active row of employee_specs. No foreign key: the two tables point at each other
     current_spec_id: Mapped[uuid.UUID | None] = mapped_column()
     status: Mapped[str] = mapped_column(

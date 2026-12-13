@@ -2,7 +2,7 @@
 
 Packs (and later the core) register a kind with the function that does the work. The
 engine knows nothing about what happens inside: it claims the task, calls ``run`` and
-stores the result, or reacts to one of the three exceptions below.
+stores the result, or reacts to one of the exceptions below.
 """
 
 from __future__ import annotations
@@ -32,6 +32,61 @@ class NeedsHelp(TaskStopped):
     """Trying again cannot help. A person has to look at it."""
 
 
+@dataclass(frozen=True)
+class Part:
+    """One piece of work for a colleague. ``after`` names the parts that come first."""
+
+    key: str
+    member_id: uuid.UUID
+    type: str
+    title: str
+    input: dict[str, Any] = field(default_factory=dict)
+    after: tuple[str, ...] = ()
+
+
+class HandOut(TaskStopped):
+    """Colleagues do the next parts. The task runs again when all of them are done.
+
+    Nothing of this run is kept except ``checkpoint``: the next run may be on another
+    worker, and gets it together with the results of the parts.
+    """
+
+    def __init__(self, parts: list[Part], checkpoint: dict[str, Any] | None = None) -> None:
+        self.parts = parts
+        self.checkpoint = checkpoint or {}
+        super().__init__("Waiting for colleagues.")
+
+
+class AskOwner(TaskStopped):
+    """The work is done except for one action that changes something.
+
+    The owner's rules decide whether it is done now or the owner is asked first. ``card``
+    is what the owner sees next to ``summary``; cash and limits are added by the engine.
+    """
+
+    def __init__(
+        self,
+        action: str,
+        arguments: dict[str, Any],
+        *,
+        summary: str,
+        card: dict[str, Any],
+        result: dict[str, Any],
+    ) -> None:
+        self.action = action
+        self.arguments = arguments
+        self.summary = summary
+        self.card = card
+        self.result = result
+        super().__init__("Waiting for the owner.")
+
+
+@dataclass(frozen=True)
+class PartResult:
+    result: dict[str, Any]
+    round: int
+
+
 class WaitUntil(TaskStopped):
     """Nothing failed, but it may not go on before ``until``, for example a daily limit."""
 
@@ -55,7 +110,17 @@ class TaskContext:
     spec: EmployeeSpecDoc
     # time.monotonic() value after which nothing new may start
     deadline: float
+    playbook_run_id: uuid.UUID | None = None
+    # What an earlier run of this task left for this one
+    checkpoint: dict[str, Any] = field(default_factory=dict)
+    # What colleagues found: the task's own parts, and the parts it had to wait for
+    parts: dict[str, PartResult] = field(default_factory=dict)
     _steps: int = field(default=0, repr=False)
+
+    @property
+    def round(self) -> int:
+        """1, and one more each time the owner wants something else."""
+        return self.checkpoint.get("round", 1)
 
     def next_step(self) -> int:
         self._steps += 1
@@ -70,6 +135,11 @@ class TaskKind:
     run: Callable[[TaskContext], dict[str, Any]]
     # What the owner reads for the calculations it records, by step name
     step_labels: Mapping[str, str] = field(default_factory=dict)
+    # Its result tells amounts of money, which only the owner sees (decision D29)
+    owner_only: bool = False
+    # It can make a new request when the records changed, or when the owner wants a change
+    plans_again: bool = False
+    takes_changes: bool = False
 
 
 _kinds: dict[str, TaskKind] = {}

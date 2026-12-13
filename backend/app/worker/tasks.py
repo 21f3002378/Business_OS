@@ -20,13 +20,15 @@ def tick() -> None:
     result = run_tick()
     logger.info(
         "tick: %d schedules due, %d events handled, %d tasks created, "
-        "%d retried, %d recovered, %d sent again",
+        "%d retried, %d recovered, %d resumed, %d sent again, %d closed unanswered",
         result.schedules,
         result.events,
         result.created,
         result.retried,
         result.recovered,
+        result.resumed,
         result.resent,
+        result.expired,
     )
 
 

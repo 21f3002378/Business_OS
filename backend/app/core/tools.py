@@ -9,9 +9,12 @@ from __future__ import annotations
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict
+
+from app.core.history import Actor
 
 
 class NoArguments(BaseModel):
@@ -33,12 +36,57 @@ class Tool:
     arguments: type[BaseModel] = NoArguments
 
 
+@dataclass(frozen=True)
+class ItemQuantity:
+    key: str
+    name: str
+    quantity: Decimal
+    unit: str
+
+
+@dataclass(frozen=True)
+class Impact:
+    """What an action would do, for the owner's rules and limits."""
+
+    amount_minor: int | None = None
+    quantities: tuple[ItemQuantity, ...] = ()
+
+
+@dataclass(frozen=True)
+class Action:
+    """A tool that changes something. A model never sees or calls it.
+
+    The code behind a piece of work proposes it with exact arguments; the owner's rules,
+    and usually the owner, decide (services/approvals.py).
+    """
+
+    name: str
+    # What the owner reads on the employee's profile, for example "Order supplies"
+    allows: str
+    arguments: type[BaseModel]
+    # Changes nothing. Raises AppError when the arguments do not fit today's records
+    impact: Callable[[uuid.UUID, Any], Impact]
+    # Does it. The outcome has a "headline" for the owner
+    carry_out: Callable[[uuid.UUID, Any, Actor], dict[str, Any]]
+    pack: str | None = None
+
+
 _tools: dict[str, Tool] = {}
+_actions: dict[str, Action] = {}
 
 
 def register_tools(*tools: Tool) -> None:
     for tool in tools:
         _tools[tool.name] = tool
+
+
+def register_actions(*actions: Action) -> None:
+    for action in actions:
+        _actions[action.name] = action
+
+
+def get_action(name: str) -> Action | None:
+    return _actions.get(name)
 
 
 def get_tool(name: str) -> Tool | None:
