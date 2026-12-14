@@ -5,7 +5,7 @@ decides in the [talk](../../talks/before-sprint-9.md). Hours are guesses.
 
 | Owner | Test | Realism, 1 to 5 |
 | --- | --- | --- |
-| 1: art, craft and candles | 2026-12-14, built a company and filled it with made-up records. Later prepared a restock; the card still waits for an answer | Not asked yet |
+| 1: art, craft and candles | 2026-12-14, built a company and filled it with made-up records. Later prepared a restock; the card still waits for an answer | **3** |
 | 2: IT service, starting up | Not yet | |
 | 3: not started yet | Not yet | |
 
@@ -47,7 +47,32 @@ take seconds.** To ask: why was it not used?
 
 - The job of a helper stands in the chart as a whole sentence that stops in the middle of a word.
 
-### Still to ask Owner 1
+### The answers of Owner 1
 
-Realism 1 to 5; the limit in rupees; Hindi, English or listening; would Owner 1 open it tomorrow, and for what; why the own app has
-no entries.
+**Realism: 3 of 5.** The bar was 4 on average (D84). It looks like a company, and the split into departments is right: "that is how it
+should be". But today the owner does almost everything alone. One family member looks after social media and a listing on a
+marketplace, without orders so far. Two helpers need to be taught every step and make mistakes when the owner is not there.
+**So the chart shows the company the owner wants, not the one that exists.**
+
+**How much may be spent without asking?** Not a fixed amount. "It depends on how much money I have": with ₹50,000 in hand, 20,000
+may go; when 30,000 is left, less or nothing, because it may be needed later. The owner wants to set this on the own
+dashboard, change it at any time, and set it for each employee, because marketing spends differently. The CEO should decide
+where the money goes, and ask the owner in the end.
+
+**Why is nothing written in the own app?** Not for lack of time. It looks good, but it was too much to handle alone: first a
+product, then what goes into it, then the recipe, then how much to make. On paper the owner only noted **how much was spent each
+day**, not what was used or for what.
+
+### What this changes
+
+| Finding | Proposal | Hours |
+| --- | --- | --- |
+| **The amount counts for each order, so several small orders can use up the cash** | **"Always keep ₹ ... in hand",** set on the home screen. Nobody goes below it without asking, whatever their own limit is. With 30,000 kept and 50,000 in hand, 20,000 is free, exactly the owner's example. Code calculates it | 5 |
+| **An amount for each employee or department** | A budget for each month, shared out by the CEO and confirmed by the owner. After the point above | 6 |
+| **Writing down failed because of too many steps** | Start with what the owner already does: **one sentence a day about what was spent.** No product, recipe or set-up is needed first. The app asks one question at most, and the rest comes step by step. This changes "Write it down" above: fewer forms | in the 14 above |
+| **The chart shows posts that nobody fills** | Show who really does a post today, also when it is the owner: "You do this now" | 3 |
+| **Helpers make mistakes when the owner is away** | Simple steps for a piece of work, written once, for the helper to follow. Belongs to "Tasks for people" (D71) | later |
+
+### Still open
+
+One question to the CEO, and cash and UPI at the end of the day. Owner 1 will look at the next version again.
