@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import ListenButton from '@/components/ListenButton.vue'
 import { sayRequest } from '@/lib/readAloud.js'
+import { forgetFrame } from '@/lib/speech.js'
 
 import {
   makeApproval,
@@ -34,6 +35,9 @@ beforeEach(() => {
 
 afterEach(() => {
   wrapper?.unmount()
+  forgetFrame()
+  vi.restoreAllMocks()
+  vi.useRealTimers()
   delete window.speechSynthesis
   delete globalThis.SpeechSynthesisUtterance
 })
@@ -87,6 +91,38 @@ describe('reading a request aloud', () => {
     window.speechSynthesis.dispatchEvent(new Event('voiceschanged'))
     await flushPromises()
     expect(labels()).toEqual(['Listen in Hindi'])
+  })
+
+  it('finds the Hindi voice that Chrome forgot, and reads with it', async () => {
+    vi.useFakeTimers()
+    voices = [voice('en-IN', true)]
+    const inside = {
+      speechSynthesis: Object.assign(new EventTarget(), {
+        getVoices: () => [voice('hi-IN', false), voice('en-IN', true)],
+        speak: vi.fn(),
+        cancel: vi.fn(),
+      }),
+      SpeechSynthesisUtterance: globalThis.SpeechSynthesisUtterance,
+    }
+    vi.spyOn(HTMLIFrameElement.prototype, 'contentWindow', 'get').mockReturnValue(inside)
+    show()
+    expect(labels()).toEqual(['Listen in English'])
+
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(labels()).toEqual(['Listen in Hindi', 'Listen in English'])
+    await wrapper.findAll('button')[0].trigger('click')
+    expect(inside.speechSynthesis.speak).toHaveBeenCalled()
+    expect(window.speechSynthesis.speak).not.toHaveBeenCalled()
+    await wrapper.find('button').trigger('click')
+    expect(inside.speechSynthesis.cancel).toHaveBeenCalled()
+  })
+
+  it('does not look for voices from the internet in a real company', async () => {
+    vi.useFakeTimers()
+    const look = vi.spyOn(document, 'createElement')
+    show(false)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(look).not.toHaveBeenCalledWith('iframe')
   })
 })
 

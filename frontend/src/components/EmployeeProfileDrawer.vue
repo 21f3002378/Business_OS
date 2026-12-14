@@ -3,6 +3,7 @@ import Button from 'primevue/button'
 import Drawer from 'primevue/drawer'
 import Message from 'primevue/message'
 import { computed, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import { askForWork } from '@/api/tasks.js'
 import EmployeeSupervision from '@/components/EmployeeSupervision.vue'
@@ -48,6 +49,8 @@ const loadProfile = () => profile.load(session.currentCompanyId, props.memberId)
 const loadTasks = () => tasks.load(session.currentCompanyId, { memberId: props.memberId })
 
 const askError = ref('')
+/** Something was asked for here: say where the answer comes. */
+const asked = ref(false)
 /** The type of work that was just asked for, until the server has answered. */
 const asking = ref(null)
 
@@ -55,6 +58,7 @@ watch(
   () => member.value?.id,
   (id, before) => {
     askError.value = ''
+    asked.value = false
     // Somebody who was let go is not in the team any more
     if (!id && before && props.memberId) emit('close')
     if (!id) return
@@ -92,6 +96,7 @@ async function ask(type) {
   askError.value = ''
   try {
     const task = await askForWork(session.currentCompanyId, { memberId: props.memberId, type })
+    asked.value = true
     // Passed on to a colleague, so it is not in the list below
     if (task.member_id !== props.memberId) openTask(task.id)
   } catch (error) {
@@ -196,6 +201,15 @@ const visible = computed({
             @click="ask(button.type)"
           />
         </div>
+        <Message
+          v-if="asked && !askError"
+          severity="info"
+        >
+          This takes about half a minute. Then you find the answer, and any question for you, on the
+          page <RouterLink :to="{ path: '/' }">
+            Overview
+          </RouterLink>.
+        </Message>
         <Message
           v-if="askError"
           severity="error"

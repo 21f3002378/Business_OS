@@ -1,8 +1,8 @@
 <script setup>
 import Button from 'primevue/button'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { LANGUAGES, voiceFor } from '@/lib/speech.js'
+import { LANGUAGES, lookAgain, voiceFor, voiceOver } from '@/lib/speech.js'
 
 /** Reads sentences aloud, in Hindi or English. */
 
@@ -12,11 +12,27 @@ const props = defineProps({
   isSample: { type: Boolean, required: true },
 })
 
-const speech = window.speechSynthesis
 /** The browser knows its voices only after a moment. */
 const ready = ref(0)
 const look = () => (ready.value += 1)
-onMounted(() => speech?.addEventListener('voiceschanged', look))
+watch(
+  () => voiceOver().synthesis,
+  (now, before) => {
+    before?.removeEventListener('voiceschanged', look)
+    now?.addEventListener('voiceschanged', look)
+  },
+  { immediate: true },
+)
+
+const PATIENCE = 1000
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let later
+onMounted(() => {
+  later = setTimeout(() => {
+    const missing = choices.value.length < LANGUAGES.length
+    if (missing && props.isSample && !reading.value) lookAgain()
+  }, PATIENCE)
+})
 
 const choices = computed(() =>
   ready.value < 0 ? [] : LANGUAGES.filter(({ value }) => voiceFor(value, props.isSample)),
@@ -25,13 +41,17 @@ const choices = computed(() =>
 const reading = ref(null)
 /** Every start has its own number, so an old one cannot end a new one. */
 let turn = 0
+/** Who reads now. */
+let speech = voiceOver().synthesis
 
 /** @param {string} lang */
 function read(lang) {
   stop()
   const mine = turn
+  const { synthesis, Utterance } = voiceOver()
+  speech = synthesis
   const all = props.sentences(lang).map(({ lang: own, text }) => {
-    const part = new SpeechSynthesisUtterance(text)
+    const part = new Utterance(text)
     const voice = voiceFor(own, props.isSample) ?? voiceFor(lang, props.isSample)
     part.voice = voice
     part.lang = voice.lang
@@ -50,7 +70,8 @@ function stop() {
 }
 
 onBeforeUnmount(() => {
-  speech?.removeEventListener('voiceschanged', look)
+  clearTimeout(later)
+  voiceOver().synthesis?.removeEventListener('voiceschanged', look)
   stop()
 })
 </script>

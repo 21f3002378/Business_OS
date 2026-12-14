@@ -1,6 +1,6 @@
 /** Speaking and listening with what the browser has (decisions D80 and D81). */
 
-import { ref, watch } from 'vue'
+import { ref, shallowRef, watch } from 'vue'
 
 export const LANGUAGES = [
   { value: 'hi-IN', label: 'Hindi' },
@@ -68,6 +68,32 @@ export function joined(text, said, longest) {
 
 // --- Reading aloud ------------------------------------------------------------------------
 
+/** The window that speaks: the page itself, or the hidden frame of `lookAgain`. */
+const speaker = shallowRef(/** @type {any} */ (window))
+
+/** @returns {{ synthesis: SpeechSynthesis | undefined, Utterance: any }} */
+export const voiceOver = () => ({
+  synthesis: speaker.value.speechSynthesis,
+  Utterance: speaker.value.SpeechSynthesisUtterance,
+})
+
+/**
+ * A page that was opened right after Chrome started knows only the voices of the computer, and
+ * never hears of the others: the Hindi one is missing. A new frame in the same page has them all.
+ */
+export function lookAgain() {
+  if (speaker.value !== window) return
+  const frame = document.createElement('iframe')
+  frame.hidden = true
+  document.body.append(frame)
+  const inside = /** @type {any} */ (frame.contentWindow)
+  if (inside?.speechSynthesis) speaker.value = inside
+  else frame.remove()
+}
+
+/** Only for tests: the page itself speaks again. */
+export const forgetFrame = () => (speaker.value = window)
+
 /**
  * A voice for this language. Voices from the internet get the text, so they are only for
  * sample companies.
@@ -75,7 +101,7 @@ export function joined(text, said, longest) {
  * @returns {SpeechSynthesisVoice | null}
  */
 export function voiceFor(lang, isSample) {
-  const fitting = (window.speechSynthesis?.getVoices() ?? []).filter(
+  const fitting = (voiceOver().synthesis?.getVoices() ?? []).filter(
     (voice) =>
       voice.lang.replace('_', '-').toLowerCase() === lang.toLowerCase() &&
       (isSample || voice.localService),
