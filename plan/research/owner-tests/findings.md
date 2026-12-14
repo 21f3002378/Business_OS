@@ -5,7 +5,7 @@ decides in the [talk](../../talks/before-sprint-9.md). Hours are guesses.
 
 | Owner | Test | Realism, 1 to 5 |
 | --- | --- | --- |
-| 1: art, craft and candles | 2026-12-14, built a company and filled it with made-up records. No restock was tried | Not asked yet |
+| 1: art, craft and candles | 2026-12-14, built a company and filled it with made-up records. Later prepared a restock; the card still waits for an answer | Not asked yet |
 | 2: IT service, starting up | Not yet | |
 | 3: not started yet | Not yet | |
 
@@ -24,6 +24,17 @@ made for this business. We read it and changed nothing.
 | **What should I do next? Which candles now? Which events come? How do I sell what is stuck?** | Sales, stock and recipes are there. Nothing shows best sellers, slow goods or what a product earns. No calendar of festivals | Best sellers, slow stock and earnings for each product: code calculates, the CEO explains. Festivals need a list that the owner confirms | 8, festivals later |
 | **Attendance of my helper** | People stand in the chart, nothing else. Mohit's idea of HR needs the same records (D59) | Present, absent, half day, for each person. Small, and the first step to HR | 6 |
 | **A tech department: the CEO hires AI designers and developers who build and host an app for me** | An AI employee exists only if it can really work (D59). Writing and running software safely is another product | Not now. The need behind it is an app that fits the business, so first build what the own app has | open |
+
+**After the restock.** Owner 1 liked the card, and liked to see how the employees talk to each other while they work on it. So the
+rooms have a base that works. Three more wishes:
+
+| What Owner 1 said | What is there now | Proposal | Hours |
+| --- | --- | --- | --- |
+| **An employee talks to the seller, negotiates and buys when stock gets low** | The plan compares the known prices. It is written as an order in the app; nothing is sent | Step 1: the employee writes the message to the seller, and the owner copies and sends it, as with reminders. Step 2: the owner pastes the answer, code compares the prices. Step 3, sending by itself, needs a decision: no message leaves the app today | 6 for steps 1 and 2 |
+| **An employee pays** | Never. No real money leaves the app | Stay with it. The owner pays, and one tap writes it down | in "Write it down" |
+| **Data comes in by itself, later also from an own website where customers buy** | Import from a table only | Later. The owner is still designing products and wants the website only when one sells well | open |
+
+The business is small, so the app must save time before it costs money.
 
 ### What the own app of Owner 1 has and ours does not
 
