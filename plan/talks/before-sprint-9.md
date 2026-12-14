@@ -4,7 +4,14 @@
 The pictures show sample companies, taken on 2026-12-14. Recommendations are proposals; you decide (D16). What the three
 owners said belongs into this talk too, so it comes after their tests.
 
-## 1. The layout (25 minutes)
+**Update of 2026-12-14 (D86):** Mohit wants to plan sprint 9 only after this talk, with more time for the layout, because he has not
+said yet what he wants. What the competition does not need now stands under "Sprint 11" in the [roadmap](../roadmap.md): the
+software company, teams, sub-companies, HR and choosing the AI. Parts 2 to 4 are only needed if he wants one of them earlier.
+
+## 1. The layout (25 minutes or more)
+
+**Mohit speaks first:** how should it look and feel? Which apps or websites do you like? What should an owner see first? Then we
+look at two or three simple drafts. My table below is only a start.
 
 Look at each picture and say: **keep, change, or remove?**
 
@@ -90,8 +97,8 @@ added (D44). If the date of the competition does not allow it, the rooms and the
 ## Please decide
 
 1. Layout A to E and G: yes or no for each.
-2. Choosing the AI: in sprint 9, or later?
-3. Sub-companies: A, B or C, and when?
+2. Which of the drafts for the layout?
+3. Is anything under "Sprint 11" needed earlier?
 4. The conversation with the CEO and the rooms: in sprint 9?
-5. A software company with people, skills and a project manager: before or after the competition?
+5. When is the competition?
 6. One more sprint for the hardening?

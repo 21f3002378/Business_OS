@@ -8,7 +8,7 @@ changed (edit the plan in the same commit as the code).
 
 - Design v3 with the Flask stack: **approved by Mohit on 2026-12-11.**
 - The two design weeks of the roadmap are complete with that approval. Development runs
-  as 10 one-week sprints (`roadmap.md`). Owner interviews run alongside sprints 1 and 2.
+  as one-week sprints (`roadmap.md`): 10 until the competition, and sprint 11 for later ideas (D86). Owner interviews run alongside sprints 1 and 2.
 - **[Sprint 1: Foundation](sprints/sprint-01.md)** is done and merged into `main`. Its report, and the
   design-stage report for weeks 1 and 2, are in [reports/](reports/). **[Sprint 2: Data](sprints/sprint-02.md)** is done and
   merged into `main` ([report](reports/sprint-02-report.md)). **[Sprint 3: Engine](sprints/sprint-03.md)** is done and
@@ -17,7 +17,9 @@ changed (edit the plan in the same commit as the code).
   **[Sprint 5: Hiring and supervision](sprints/sprint-05.md)** is done and merged into
   `main` ([report](reports/sprint-05-report.md)). **[Sprint 6: Company Builder and Company View](sprints/sprint-06.md)** is done and merged into
   `main` ([report](reports/sprint-06-report.md)). **[Sprint 7: Generality](sprints/sprint-07.md)** is done and merged into
-  `main` ([report](reports/sprint-07-report.md)). **[Sprint 8: Speaking, trust and three owners](sprints/sprint-08.md)** is in progress.
+  `main` ([report](reports/sprint-07-report.md)). **[Sprint 8: Speaking, trust and three owners](sprints/sprint-08.md)** is done and merged into
+  `main` ([report](reports/sprint-08-report.md)), except the tests with the three owners, which come before the talk for sprint 9.
+- **Next: [the talk before sprint 9](talks/before-sprint-9.md).** Nothing of sprint 9 is decided before it (D86).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
   [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),
   and read the sprint's brief in [research/sprint-briefs/](research/sprint-briefs/) on each planning day.
@@ -30,7 +32,7 @@ changed (edit the plan in the same commit as the code).
 | --- | --- |
 | [design-v3.md](design-v3.md) | The approved product and technical design. Sections 1, 4, 6, 8 and 9 matter most for coding. |
 | [decisions.md](decisions.md) | Every decision so far, with its reason. Add new ones; never silently change old ones. |
-| [roadmap.md](roadmap.md) | Sprints 1 to 10, their goals, checkpoints and cut rules. |
+| [roadmap.md](roadmap.md) | Sprints 1 to 11, their goals, checkpoints and cut rules. |
 | [conventions.md](conventions.md) | Rules every change must follow (layering, company isolation, money, events, tests). |
 | [sprints/](sprints/) | One board per sprint: tasks, acceptance checks, status. |
 | [reports/](reports/) | Stage and sprint reports: what was done, what is next. |

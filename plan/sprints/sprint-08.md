@@ -1,6 +1,7 @@
 # Sprint 8: Speaking, trust, and a test with three owners
 
-**Status:** in progress. Mohit agreed with all recommendations on 2026-12-14, except the days of the tests: all three owners come on
+**Status:** closed by Mohit on 2026-12-14, see the [report](../reports/sprint-08-report.md). 18 of 19 tasks are done; the owner tests
+(S8-16) move to before the talk for sprint 9 (D87). Mohit agreed with all recommendations on 2026-12-14, except the days of the tests: all three owners come on
 the first day. Decisions D77 to D85.
 **Length:** one week. The tasks below add up to about 50 hours; sprint 7 was planned at 52 and nothing was cut. "What to
 cut first" says what goes if it is too much.
@@ -219,10 +220,10 @@ Mark Status as To do, In progress, Done or Blocked, in the same commit as the wo
 | S8-13 | Review | **The test, written down** in Hinglish: what each owner does, what we ask, and a page for the answers | One plan for each owner, at most 45 minutes; Owner 1 is not asked again what O3 told us; fits on paper; no names | 3 | Done: [guide](../research/owner-tests/test-guide.md), [answer page](../research/owner-tests/answer-page.html) |
 | S8-14 | Review | **The full demo, written down,** and played once in the browser with the real model | **The checkpoint.** Every step works, with the time it took | 3 | Done: [demo script](../demo-script.md). **Checkpoint reached on 2026-12-14** |
 | S8-15 | Review | **Rehearsal:** I play all three tests from start to end | What breaks is repaired before the first owner comes | 2.5 | Done in Edge with the real model. Nothing had to be repaired after the changes of S8-02 and S8-06 |
-| S8-16 | Review | **The three tests.** Mohit sits with the owners; I sort what came out | What went wrong, what was missing, points for realism. Each finding is a task for sprint 9 or a written "no" | 2 | To do |
+| S8-16 | Review | **The three tests.** Mohit sits with the owners; I sort what came out | What went wrong, what was missing, points for realism. Each finding is a task for sprint 9 or a written "no" | 2 | **Not done.** Everything is prepared, no owner has used the app yet. Moves to before the talk for sprint 9 (D87) |
 | S8-17 | Infra | **In CI:** a trusted employee acts within the amount and asks above it, through the production server; README updated | CI fails if something is done above the amount, or done without being told | 1.5 | Done: `.github/check_trust.py` |
 | S8-18 | Plan | **A short list for the talk before sprint 9:** layout (D44), choosing the AI (D57), sub-companies (D62) | Pictures of every screen, made from samples; for each point what we know, choices and a recommendation | 2 | Done: [list for the talk](../talks/before-sprint-9.md) |
-| S8-19 | Review | `plan/reports/sprint-08-report.md`: done, not done, what the owners said, sprint 9 preview, and the prompt | CI green on the last commit | 1 | To do |
+| S8-19 | Review | `plan/reports/sprint-08-report.md`: done, not done, what the owners said, sprint 9 preview, and the prompt | CI green on the last commit | 1 | Done: [report](../reports/sprint-08-report.md) |
 
 ## What I need from Mohit
 
