@@ -1,5 +1,7 @@
 # Deploying BusinessOS (sprint 1, task S1-15)
 
+Planned for the first day of sprint 10 (decision D77).
+
 One project on Railway holds five services: **web**, **worker** and **beat** built from
 this repository's `Dockerfile`, plus **PostgreSQL** and **Redis** (decision D5). Render
 works the same way (notes at the end). Hosting dashboards change their labels from time

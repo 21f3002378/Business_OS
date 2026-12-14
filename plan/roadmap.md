@@ -2,8 +2,8 @@
 
 Sprint N = roadmap week N+2 in design-v3 §14. Each sprint ends with a checkpoint that
 must work on the deployed app. Simplified items start only after the sprint 6 checkpoint.
-Decision D15 moves the deploy to the start of sprint 8, so checkpoints of sprints 1 to 7 run on
-Mohit's machine. Sprint 8 also checks Docker locally, once Mohit has installed it (D17). Each sprint's research brief is in `research/sprint-briefs/`.
+Decision D77 moves the deploy to the first day of sprint 10, so checkpoints until then run on
+Mohit's machine. Sprint 10 also checks Docker locally first, once Mohit has installed it. Each sprint's research brief is in `research/sprint-briefs/`.
 
 | Sprint | Design week | Focus | Checkpoint | Tier |
 | --- | --- | --- | --- | --- |
@@ -15,8 +15,8 @@ Mohit's machine. Sprint 8 also checks Docker locally, once Mohit has installed i
 | 6 | 8 | Company: onboarding and Company Builder; Company View with live status over SSE and delegation | **Essential MVP complete** | Essential |
 | 7 | 9 | Generality: service-firm (marketing agency) process; demo clock; human task view; benchmark at 20 cases | A second, different business runs a process | Simplified 1 to 3 |
 | 8 | 10 | Polish: process lens; voice; performance; trust levels; usability test with 3 owners | Full demo works once | Simplified 4 to 7 |
-| 9 | 11 | Buffer and hardening: usability fixes; 30+ scenario tests; prompt-injection tests; cost caps | Full demo passes 5 runs in a row | Buffer |
-| 10 | 12 | Competition: feature freeze day 2; reset script; backup video; pitch; rehearsals | **Competition-ready** | Prep |
+| 9 | 11 | Buffer and hardening: usability fixes; 30+ scenario tests; prompt-injection tests; cost caps; login, limits and backups for an open address (D77) | Full demo passes 5 runs in a row | Buffer |
+| 10 | 12 | Deploy on day 1 (D77). Competition: feature freeze day 2; reset script; backup video; pitch; rehearsals | **Competition-ready** | Prep |
 
 **Layout talk (D44):** before sprint 9 starts, Mohit and Claude go through the layout of every screen together. What
 comes out of it becomes tasks, and Mohit may add sprints for them. Until then, new screens follow the existing style.
