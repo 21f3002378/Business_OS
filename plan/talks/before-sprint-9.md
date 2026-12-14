@@ -84,6 +84,10 @@ guesses.
 
 **To decide here:** may the owner also write to a post below the CEO? D43 says no. I would keep it: the room is for reading.
 
+**Update after Owner 1:** the conversation and the rooms were missed again. The biggest gap is another one: **an owner cannot write
+down what was bought, made, used or sold.** See [what the owners found](../research/owner-tests/findings.md). My order is now: writing
+it down, the conversation, the rooms. That is about 42 hours, so a sprint without the layout.
+
 ## 6. What sprint 9 becomes (3 minutes)
 
 The roadmap says: repair what the owners found, 30 or more test stories, tests against tricky texts, and the demo five times in
