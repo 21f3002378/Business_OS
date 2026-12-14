@@ -53,6 +53,7 @@ other; employees who team up; several developers with skills, a scrum master, a 
 ## Not done, or worth knowing
 
 - **The three owner tests (S8-16).** They should happen before the talk, because what the owners say may change the plan.
+  *Added later on 2026-12-14: done, see [what the owners found](../research/owner-tests/findings.md) (D88).*
 - **Speaking was tried on this laptop only.** Not on a phone. The sound goes to Google (Chrome) or Microsoft (Edge). On an iPhone it
   is Apple, and our text does not say so yet.
 - **Small words are misheard now and then,** and once an amount. So the owner must read the box before sending.
