@@ -72,7 +72,7 @@ function load3d() {
     const script = document.createElement('script')
     script.src = 'office-3d.js'
     script.onload = () => resolve(window.Office3d)
-    script.onerror = () => reject(new Error('The file office-3d.js is missing.'))
+    script.onerror = () => reject(new Error('Draft B, the real 3D one, opens only from the files on the laptop.'))
     document.head.append(script)
   })
 }

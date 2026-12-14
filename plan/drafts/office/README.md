@@ -5,7 +5,8 @@ They are only for looking: they are not part of the app and nothing in them is s
 
 ## How to open them
 
-Double-click [index.html](index.html). No server is needed. For draft B, `office-3d.js` must lie beside it.
+Double-click [index.html](index.html). No server is needed. For draft B, `office-3d.js` must lie beside it. A private link for the phone
+holds A and C only.
 
 At the top you switch between **A** (tilted rooms), **B** (real 3D) and **C** (flat map), and between a laptop and a phone screen.
 
