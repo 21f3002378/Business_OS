@@ -6,7 +6,7 @@ decides in the [talk](../../talks/before-sprint-9.md). Hours are guesses.
 | Owner | Test | Realism, 1 to 5 |
 | --- | --- | --- |
 | 1: art, craft and candles | 2026-12-14, built a company and filled it with made-up records. Later prepared a restock; the card still waits for an answer | **3** |
-| 2: IT service, starting up | Not yet | |
+| 2: IT service, starting up | 2026-12-14, built a company with seven people and filled it with made-up records. Approved a reminder, asked for a money report. No enquiry of its own was tried | Not asked yet |
 | 3: not started yet | Not yet | |
 
 ## Owner 1
@@ -45,7 +45,8 @@ take seconds.** To ask: why was it not used?
 
 ### Small things we saw
 
-- The job of a helper stands in the chart as a whole sentence that stops in the middle of a word.
+- The job of a helper stands in the chart as a whole sentence that stops in the middle of a word. The Company Builder cuts a job at a
+  fixed length.
 
 ### The answers of Owner 1
 
@@ -76,3 +77,37 @@ day**, not what was used or for what.
 ### Still open
 
 One question to the CEO, and cash and UPI at the end of the day. Owner 1 will look at the next version again.
+
+## Owner 2
+
+Seven friends start an IT firm together: a manager, a scrum master, a front-end and a back-end developer, a code reviewer and tester,
+one for new orders, one for finance. Happy with Overview, Decisions and Money for now. Wants to see the next version.
+
+| What Owner 2 said | What we checked | Proposal | Hours |
+| --- | --- | --- | --- |
+| **I could not give my team their roles during set-up** | True. The description only said that there are seven people, so all seven became "Team member". The job is an empty text to type, not a list, and nothing asks for it | Ask one question: "What do your 7 people do?" Suggest jobs that fit the business, and let the owner type others | 3 |
+| **How do seven people get their work from Aditi, and how do they hand it in?** | **They cannot.** A person in the chart is only a name. The app refuses to give work to a person. Tasks for people were left out of sprint 7 (D71) | **Tasks for people:** each has a login and one page "My work"; does it, hands in a link or a note; the one above accepts it or sends it back; all of it is recorded | 14 |
+| **Everyone needs a login** | A login for staff exists in the code, and staff see no amounts. Only we can create one | The owner makes a link and sends it. Each uses their own e-mail address; the app makes no mailboxes | 6 |
+| **Everybody reports to Aditi. A finance person belongs to Rohan** | True, the Builder puts every person under the CEO | People join their department. The owner chooses who reports to whom | 4 |
+| **The team builds software for clients; the app controls it** | After the client's yes, the job is only a list of parts with a button "done" | Aditi proposes tasks for each part, for the right person; the owner confirms. People write the software, not the AI (D59) | 8 |
+| **Messages should really be sent: e-mail, chat** | Nothing leaves the app; the owner copies the text | A decision for the talk. E-mail first, each one only after a click. After the deploy | open |
+| **A portal for clients, with a chat** | Nothing | Later. First step: a link where a client sees the quote and says yes. Needs an open address | open |
+| **Kinds of payments in Money** | A list of all entries | Wait for what Owner 2 says about it next time | open |
+
+### Still to ask Owner 2
+
+Realism 1 to 5; one question to the CEO; how much is paid before the work, how long a quote is valid, and when to remind (all
+guesses, because there is no revenue yet). And one quote from start to end: that is the part made for this business.
+
+## What both owners say, and Mohit too
+
+| Wish | Mohit | Owner 1 | Owner 2 |
+| --- | --- | --- | --- |
+| Talk to the CEO, tell her a problem, get advice | yes | yes | asks how the team does it |
+| See what each employee does | yes | yes | yes, also for people |
+| **Real people take part:** get work, hand it in, attendance | developers with skills | attendance, helpers who need steps | **the main point** |
+| An app or website made by the employees | a software company | yes | yes, by real people |
+| Messages go out by themselves | | to sellers | to clients |
+
+**"Tasks for people" should move up from sprint 11,** because it was missed by both owners. Sprint 9 cannot hold everything: the
+talk has to choose.
