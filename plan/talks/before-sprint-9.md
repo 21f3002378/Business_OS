@@ -1,6 +1,6 @@
 # The talk before sprint 9
 
-**For:** Mohit and Claude. **Time:** about 45 minutes. **Comes from:** D44 (layout), D57 (choosing the AI), D62 (sub-companies).
+**For:** Mohit and Claude. **Time:** about 60 minutes. **Comes from:** D44 (layout), D57 (choosing the AI), D62 (sub-companies).
 The pictures show sample companies, taken on 2026-12-14. Recommendations are proposals; you decide (D16). What the three
 owners said belongs into this talk too, so it comes after their tests.
 
@@ -26,10 +26,10 @@ What I see, and what I would do:
 | **C. Decisions and Rules** | Two pages, and since sprint 8 also "What ... may do alone" in the profile | Leave; one page "Control" | **One page "Control"**, with a link to the profile |
 | **D. The home screen** | Up to five boxes. Empty boxes are as large as full ones | Leave; hide what is empty | **"Needs you" large at the top.** Empty boxes become one line |
 | **E. The profile** | Long: work, results, trust, job, limits | Leave; two parts, "Work" and "Job" | **Two parts** |
-| **F. Talking to the CEO** | The owner opens the profile of Aditi and presses buttons (D43) | Leave; a place on the home screen with the same buttons | **A box "Ask Aditi" on the home screen** |
+| **F. Talking to the CEO** | The owner opens the profile of Aditi and presses buttons (D43) | Leave; a place on the home screen with the same buttons | **A real conversation with Aditi**, see part 5. This row was written before your review |
 | **G. Hindi screens** | The app is in English, only "Listen" speaks Hindi | Leave; translate everything; translate the request card only | **Decide after the tests.** If two of three owners were stuck because of English, the request card first |
 
-**If you agree with A to F:** about 16 hours, so a third of sprint 9. Nothing in the backend changes.
+**If you agree with A to E:** about 14 hours, so a third of sprint 9. Nothing in the backend changes.
 
 ## 2. The owner chooses the AI (10 minutes)
 
@@ -60,17 +60,38 @@ sub-companies under one main company, and one CEO above them all.
 
 An AI employee for HR needs attendance and leave records (D59). There are none. **Recommendation: after the competition.**
 
-## 5. What sprint 9 becomes (3 minutes)
+## 5. What you missed when you tried the app (15 minutes)
+
+You gave the sample software company **2 to 3 of 5** on 2026-12-14. These are your points, and my proposals. The hours are
+guesses.
+
+| What you said | What is there now | My proposal | Hours |
+| --- | --- | --- | --- |
+| **I cannot talk to the CEO like a person, and she does not help me decide** | Buttons and fixed forms only. A chat was in the approved design (design-v3 §8) and was never built | **Build it first.** You ask "What should I do next?" in English, Hindi or Hinglish. Aditi answers from the records of the company and says which records. If work comes out of it, she shows a button or a card; you press it. Code still calculates, and nothing is approved by chat (D31, D81) | 15 |
+| **I cannot see where the employees work** | The steps of each task are saved, but hidden in the task and the profile | **A room for each employee:** what they do now, what waits, what they finished | 8 |
+| **I cannot see what they say to each other** | Handovers between employees are saved: who gave what to whom, and what came back | **Show them as a conversation in the room.** Only what really happened; nothing invented to look busy. You read along, and talk to the CEO (D43) | 5 |
+| **Two employees should be able to team up by themselves** | Fixed teams for fixed work: a restock, a quote | **Later, and through the CEO:** an employee asks for help, the CEO allows it within limits. Free chats between AIs cost money without an end and are hard to check | open |
+| **A software company needs several developers (front end, back end), a scrum master, HR or a manager, and skills** | Sales, delivery and support. An AI employee exists only if it can really work (D59) | **People first:** several developers as people, with their skills in the chart, so that work goes to the right one. **Then one AI project manager** who splits a job into tasks and says what is late. AI programmers who write software are another product | 10 for people with skills and the project manager |
+
+**My order:** the conversation with the CEO, then the rooms with the conversations, then the software company.
+
+**To decide here:** may the owner also write to a post below the CEO? D43 says no. I would keep it: the room is for reading.
+
+## 6. What sprint 9 becomes (3 minutes)
 
 The roadmap says: repair what the owners found, 30 or more test stories, tests against tricky texts, and the demo five times in
-a row. Login, limits and backups for an open address come too (D77). With the layout (16 hours) it is full.
+a row. Login, limits and backups for an open address come too (D77). With the layout (14 hours) it is full, and part 5 adds about 28 hours
+for the conversation and the rooms.
 
-**My recommendation:** layout A to F and the owners' findings first, then the hardening. If it does not fit, **one more sprint**
-for the hardening, before the deploy. You said earlier that sprints may be added (D44).
+**My recommendation: one more sprint.** Sprint 9 becomes the conversation with the CEO, the rooms, the layout A to E and what
+the owners found. The hardening gets its own sprint after it, then deploy and competition. You said earlier that sprints may be
+added (D44). If the date of the competition does not allow it, the rooms and the layout shrink first, not the hardening.
 
 ## Please decide
 
-1. Layout A to G: yes or no for each.
+1. Layout A to E and G: yes or no for each.
 2. Choosing the AI: in sprint 9, or later?
 3. Sub-companies: A, B or C, and when?
-4. One more sprint, if sprint 9 gets too full?
+4. The conversation with the CEO and the rooms: in sprint 9?
+5. A software company with people, skills and a project manager: before or after the competition?
+6. One more sprint for the hardening?

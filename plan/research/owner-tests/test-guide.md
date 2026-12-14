@@ -95,25 +95,26 @@ The old laptop has no price, so the card must say so.
 3. "Kitne rupaye tak bina pooche theek hai?" Write the number. If there is none, write "no number".
 4. "Kya aap English mein padhna chahenge, ya Hindi mein, ya sunna?"
 5. "Kya aap kal phir kholenge? Kis kaam ke liye?"
+6. "Agar aap Aditi se ek sawaal pooch sakte, to kya poochte?" Write the words exactly. Do not say that a chat is planned.
 
 **Only Owner 1.** She told us about her routine already (O3), so do not ask again about the diary, the wax, the helpers or the
 payment before the work. Ask only:
 
-6. "Din ke end mein paisa kaise check karti hain? Cash aur UPI alag?"
-7. "Pichhli baar jo problem bataayi thi (paperwork), kya yeh app usme madad karega? Kahan nahi?"
-8. "Helper ko aap kitne rupaye tak bina pooche kharch karne dengi?" Last time she gave numbers and doubted them.
+7. "Din ke end mein paisa kaise check karti hain? Cash aur UPI alag?"
+8. "Pichhli baar jo problem bataayi thi (paperwork), kya yeh app usme madad karega? Kahan nahi?"
+9. "Helper ko aap kitne rupaye tak bina pooche kharch karne dengi?" Last time she gave numbers and doubted them.
 
 **Only Owner 2.** There is no revenue yet, so these answers are guesses. Write "guess" next to them.
 
-6. "Kaam se pehle kitna paisa lenge? Kitne hisson mein?" We guess: half and half up to ₹50,000, above that three parts.
-7. "Quote kitne din valid hona chahiye?" We guess: 15 days.
-8. "Client paisa late de, to kitne din baad yaad dilaenge?" We guess: 14 days.
+7. "Kaam se pehle kitna paisa lenge? Kitne hisson mein?" We guess: half and half up to ₹50,000, above that three parts.
+8. "Quote kitne din valid hona chahiye?" We guess: 15 days.
+9. "Client paisa late de, to kitne din baad yaad dilaenge?" We guess: 14 days.
 
 **Only Owner 3.** Do not ask about habits, there are none yet.
 
-6. "Shuru karne se aapko kya rok raha hai?"
-7. "App ne aisa kuch bataya jo aapne socha nahi tha?"
-8. "Pehle mahine mein aap kis se sabse zyada madad chahenge?"
+7. "Shuru karne se aapko kya rok raha hai?"
+8. "App ne aisa kuch bataya jo aapne socha nahi tha?"
+9. "Pehle mahine mein aap kis se sabse zyada madad chahenge?"
 
 ## Afterwards (5 minutes, alone)
 

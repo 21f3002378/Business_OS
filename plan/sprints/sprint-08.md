@@ -244,6 +244,17 @@ Mark Status as To do, In progress, Done or Blocked, in the same commit as the wo
   last.
 - **I write the test descriptions myself.** Three stay aside, and the real test are the three owners.
 
+## Mohit's review, 2026-12-14 (proposals, not built in this sprint)
+
+Speaking, listening, changing by voice and trust levels worked for him. The sample software company got **2 to 3 of 5**. Missing:
+
+- talking to the CEO like a person, who helps to decide what to do next (the most important one);
+- a room for each employee, where their work and their conversations can be seen;
+- employees who team up;
+- the posts of a software company: several developers with different skills, a scrum master, a manager or HR.
+
+He decides in the [talk before sprint 9](../talks/before-sprint-9.md), part 5. The owners are now asked what they would ask the CEO.
+
 ## Out of scope for this sprint
 
 Docker and the deploy (sprint 10); login, limits and backups for an open address (sprint 9); the whole app in Hindi;
