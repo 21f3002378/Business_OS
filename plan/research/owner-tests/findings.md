@@ -6,7 +6,7 @@ decides in the [talk](../../talks/before-sprint-9.md). Hours are guesses.
 | Owner | Test | Realism, 1 to 5 |
 | --- | --- | --- |
 | 1: art, craft and candles | 2026-12-14, built a company and filled it with made-up records. Later prepared a restock; the card still waits for an answer | **3** |
-| 2: IT service, starting up | 2026-12-14, built a company with seven people and filled it with made-up records. Approved a reminder, asked for a money report. No enquiry of its own was tried | Not asked yet |
+| 2: IT service, starting up | 2026-12-14, built a company with seven people and filled it with made-up records. Approved a reminder, asked for a money report, approved two quotes | **4** |
 | 3: not started yet | Not yet | |
 
 ## Owner 1
@@ -94,16 +94,36 @@ one for new orders, one for finance. Happy with Overview, Decisions and Money fo
 | **A portal for clients, with a chat** | Nothing | Later. First step: a link where a client sees the quote and says yes. Needs an open address | open |
 | **Kinds of payments in Money** | A list of all entries | Wait for what Owner 2 says about it next time | open |
 
-### Still to ask Owner 2
+### The answers of Owner 2
 
-Realism 1 to 5; one question to the CEO; how much is paid before the work, how long a quote is valid, and when to remind (all
-guesses, because there is no revenue yet). And one quote from start to end: that is the part made for this business.
+**Realism: 4 of 5.** The reason matters: "very disorganized, many things were not fixed, which is the case in my own business". So the
+4 is also a hint that the app does not make clear how the work runs.
+
+| Question | Answer | What follows |
+| --- | --- | --- |
+| One question to Aditi | "How did the company do in the last three quarters? Profit, revenue, balance. Present it to me, then we talk about what goes well and what holds us back" | **A report for a quarter, and a talk about it.** Code calculates income, costs, profit, cash and open bills; Aditi presents it. The best first use of the conversation with the CEO. About 8 hours, without a full balance sheet |
+| More for Aditi | An AI employee works badly: repair the instructions. Try two versions and see at the end of the day which one is better. HR checks all employees, also people | The owner can mark work as wrong today, but nothing is learned from it. First: "Tell Aditi what was wrong", and she proposes a change of the job. Comparing versions: later |
+| More for Aditi | Strategy: invest now or wait a year, buy another business? | Aditi shows the facts and the questions to answer. She does not decide, and says what she does not know |
+| How much before the work, in how many parts? | No fixed way. Everything in advance, in parts or monthly, whatever the client wants. The fear: the client says at the end "I do not like it" and pays nothing | **Choose the way of payment for each quote;** today code does it by the amount. Parts with a yes from the client after each one protect against that fear. About 6 hours |
+| How long is a quote valid? | **One week** | We guessed 15 days. Make it a setting of the company, 7 to start with |
+| When to remind? | **After one week** | We guessed 14 days. The same setting page |
+
+All three numbers are guesses of a business without revenue.
+
+### What we saw in the records
+
+- The first quote (₹12,000) went through in 25 seconds. **Change** was not used in either case.
+- Owner 2 then wrote "Can you do 10% less?" as a **new enquiry**. The app found nothing from the price list and said so; the owner picked a
+  line by hand, and it became a quote of ₹800. The app did what it should, but the wish has no place: **a client who bargains
+  after the quote was sent cannot be answered in the app.** Proposal: "The client wants a change" next to "The client said yes". 4 hours.
+- The letter of that quote says "You asked us to lower the price, and we have looked at your request", without a lower price. Such a
+  sentence must say yes or no.
 
 ## What both owners say, and Mohit too
 
 | Wish | Mohit | Owner 1 | Owner 2 |
 | --- | --- | --- | --- |
-| Talk to the CEO, tell her a problem, get advice | yes | yes | asks how the team does it |
+| Talk to the CEO, tell her a problem, get advice | yes | yes | yes: a report, then a meeting |
 | See what each employee does | yes | yes | yes, also for people |
 | **Real people take part:** get work, hand it in, attendance | developers with skills | attendance, helpers who need steps | **the main point** |
 | An app or website made by the employees | a software company | yes | yes, by real people |
