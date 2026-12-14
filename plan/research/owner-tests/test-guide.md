@@ -18,9 +18,9 @@ folder outside this repository. No names or phone numbers of real customers in t
 
 | Check | Good |
 | --- | --- |
-| Open the app in **Microsoft Edge** (it has the Hindi voices) and log in with the login of this owner | The page "Set up your company" |
+| Open the app in **Chrome** (it heard our six test sentences) and log in with the login of this owner | The page "Set up your company" |
 | Press **Speak**, allow the microphone, say one sentence | The words stand in the box. Then clear the box |
-| Open any card in "Needs you" of your own sample and press **Listen in Hindi** | You hear it |
+| Open any card in "Needs you" of your own sample and press **Listen in Hindi** | You hear it. If there is no Hindi button, use Microsoft Edge |
 | Internet, charger, sound | On |
 
 If **Speak** does not work: click into the box and press **Win + H**. If that fails too, you type what the owner says. Note it.
