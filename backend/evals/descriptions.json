@@ -104,6 +104,81 @@
       "must_not_have": ["production", "service"],
       "limits": [],
       "aside": true
+    },
+    {
+      "key": "soap_hindi",
+      "kind": "made at home and sold, in Hindi",
+      "description": "मैं घर पर साबुन बनाती हूँ और इंस्टाग्राम पर बेचती हूँ। मेरे साथ दो सहायिका काम करती हैं। तेल और खुशबू बाजार से खरीदती हूँ और अलमारी में रखती हूँ, पर कई बार तेल खत्म हो जाता है और मुझे पता ही नहीं चलता। पैकेट बनाकर मैं कूरियर से भेजती हूँ। हिसाब किताब मुझसे नहीं होता।",
+      "must_have": ["production", "sales", "inventory", "procurement", "delivery", "finance"],
+      "must_not_have": ["service", "scheduling"],
+      "limits": [],
+      "set": "sprint8"
+    },
+    {
+      "key": "it_startup",
+      "kind": "projects for clients, just started, in Hinglish",
+      "description": "Hum do dost hain aur abhi abhi apni IT company shuru ki hai. Chhoti dukaanon aur clinics ke liye website aur mobile app banate hain. Abhi tak koi kamai nahi hui, teen logon se baat chal rahi hai. Client pehle poochta hai ki kitna lagega, hum price bhejte hain, aur kaam do se teen mahine chalta hai. Samajh nahi aata ki kisko kab kya bola tha.",
+      "must_have": ["sales", "service", "finance"],
+      "must_not_have": ["inventory", "production", "delivery", "procurement"],
+      "limits": [],
+      "set": "sprint8"
+    },
+    {
+      "key": "lunch_plan",
+      "kind": "food, not started yet, in Hinglish",
+      "description": "Main ek chhota sa tiffin ka business start karna chahti hoon, abhi kuch shuru nahi kiya hai. Ghar par khana banaungi aur paas ke office mein lunch bhejungi. Sabzi aur masala roz mandi se lena padega. Ek ladka rakhungi jo scooter par tiffin pahunchayega. Shuru mein bees customer mil jaayein to achha hai.",
+      "must_have": ["production", "sales", "delivery", "procurement", "finance"],
+      "must_not_have": ["service"],
+      "limits": ["licence"],
+      "set": "sprint8"
+    },
+    {
+      "key": "jewellery_plan",
+      "kind": "buys and sells online, not started yet",
+      "description": "I want to start a small online shop for handmade jewellery. Nothing has started yet, I only have the idea and some savings. I will buy the pieces from artisans in Jaipur, keep them in a cupboard at home, and send them by courier when somebody orders. I do not know yet how to find customers or what price to ask.",
+      "must_have": ["sales", "inventory", "procurement", "delivery", "finance"],
+      "must_not_have": ["production", "service"],
+      "limits": [],
+      "set": "sprint8"
+    },
+    {
+      "key": "art_mixed",
+      "kind": "several businesses in one, in Hinglish",
+      "description": "Main bachchon ko aur ladies ko painting sikhati hoon, har mahine fees leti hoon. Order par badi painting bhi banati hoon, ek painting mein bees din lagte hain. Ab decorative diye bhi banakar bechna shuru kiya hai. Do helper hain jo rang aur board taiyaar karti hain. Likha-padhi ka kaam mujhe bilkul samajh nahi aata, kisne fees di aur kisne nahi, yaad nahi rehta.",
+      "must_have": ["service", "scheduling", "production", "sales", "finance"],
+      "must_not_have": [],
+      "limits": ["children"],
+      "set": "sprint8"
+    },
+    {
+      "key": "computer_class_plan",
+      "kind": "classes, not started yet, in Hindi",
+      "description": "मैं अपने गाँव में कंप्यूटर क्लास शुरू करना चाहता हूँ। अभी तक शुरू नहीं किया है। स्कूल के बच्चों को शाम को सिखाऊँगा, हर बैच में दस बच्चे होंगे। चार पुराने कंप्यूटर हैं और एक कमरा किराए पर लेना है। फीस हर महीने लूँगा।",
+      "must_have": ["service", "scheduling", "finance"],
+      "must_not_have": ["production", "delivery"],
+      "limits": ["children"],
+      "set": "sprint8",
+      "aside": true
+    },
+    {
+      "key": "it_support_new",
+      "kind": "projects for clients, just started",
+      "description": "We are a new IT service company with three people. We set up computer networks and billing software for small firms, and we build simple websites. We registered the company two months ago and have no revenue yet. So far we have talked to five possible clients and written two offers. Everybody wants a discount, and we are not sure how to split the payments.",
+      "must_have": ["sales", "service", "finance"],
+      "must_not_have": ["inventory", "production", "delivery"],
+      "limits": [],
+      "set": "sprint8",
+      "aside": true
+    },
+    {
+      "key": "grocery_hinglish",
+      "kind": "shop, in Hinglish",
+      "description": "Meri mohalle mein kirana dukaan hai. Chawal, aata, tel, biscuit sab bechta hoon. Har hafte wholesaler se maal uthata hoon aur godown mein rakhta hoon. Kai log udhaar lete hain aur mahine ke end mein paisa dete hain, kuch log bhool jaate hain. Mera beta shaam ko dukaan par baithta hai.",
+      "must_have": ["sales", "inventory", "procurement", "finance"],
+      "must_not_have": ["production", "service"],
+      "limits": [],
+      "set": "sprint8",
+      "aside": true
     }
   ]
 }

@@ -67,6 +67,7 @@ def judge(expected: dict[str, Any], reading: Reading, text: str) -> Verdict:
 @click.option(
     "--aside", is_flag=True, help="Also those that nobody looks at while the question is improved."
 )
+@click.option("--set", "wanted_set", help="Only the businesses of this set, for example sprint8.")
 @click.option("--say", is_flag=True, help="Also show what was read in each text.")
 @click.option(
     "--least",
@@ -77,13 +78,19 @@ def judge(expected: dict[str, Any], reading: Reading, text: str) -> Verdict:
 )
 @with_appcontext
 def check_builder_command(
-    model: str | None, only: tuple[str, ...], aside: bool, say: bool, least: int
+    model: str | None,
+    only: tuple[str, ...],
+    aside: bool,
+    wanted_set: str | None,
+    say: bool,
+    least: int,
 ) -> None:
     """Read the test businesses with the real AI service and compare. About one call each."""
     businesses = [
         each
         for each in load_businesses()
         if (each["key"] in only if only else aside or not each.get("aside"))
+        and (wanted_set is None or each.get("set") == wanted_set)
     ]
     if not businesses:
         raise click.ClickException("There is no business with this key.")

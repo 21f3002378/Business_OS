@@ -71,6 +71,10 @@ function create() {
     novalidate
     @submit.prevent="create"
   >
+    <p v-if="proposal.planned">
+      You have not started yet, so this is a plan: who you will need, and for what. You can try it out
+      with made-up records.
+    </p>
     <div class="field">
       <label :for="`${id}-name`">Name of the company</label>
       <InputText

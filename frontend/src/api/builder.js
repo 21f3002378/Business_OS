@@ -45,6 +45,7 @@ import { api } from './client.js'
  * @property {Person[]} people
  * @property {Limit[]} limits
  * @property {string[]} outside services the owner uses that BusinessOS cannot reach
+ * @property {boolean} planned the owner has not started yet
  */
 
 /**

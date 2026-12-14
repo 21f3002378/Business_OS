@@ -56,6 +56,8 @@ export const useSessionStore = defineStore('session', () => {
 
   /** Some pages and buttons are for the owner only; the API refuses others anyway. */
   const isOwner = computed(() => currentMembership.value?.role === 'owner')
+  /** Nothing of a real company goes to the voice services of the browser. */
+  const isSample = computed(() => currentMembership.value?.is_sample === true)
 
   /**
    * Whether the user may open a page with the company on screen.
@@ -186,6 +188,7 @@ export const useSessionStore = defineStore('session', () => {
     currentMembership,
     currentCompanyId,
     isOwner,
+    isSample,
     hasPack,
     mayOpen,
     load,

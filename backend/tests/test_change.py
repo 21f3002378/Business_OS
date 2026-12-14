@@ -61,6 +61,10 @@ def quantities(answer) -> tuple:
         ("just 100 jars", [("Jar", "buy_only", 100, "pcs")], ("65", "412", "100")),
         ("ten jars only", [("Jar", "buy_only", 10, "pcs")], ("65", "412", "10")),
         ("no colour", [out("Colour")], ("65", "0", "177")),
+        ("wax aadha kar do", [("Soy wax", "buy_only", 50, "percent")], ("33", "412", "177")),
+        ("वैक्स आधा कर दो", [("Soy wax", "buy_only", 50, "percent")], ("33", "412", "177")),
+        ("वैक्स बीस किलो ही लो", [("Soy wax", "buy_only", 20, "kg")], ("20", "412", "177")),
+        ("jar mat lo", [out("Jar")], ("65", "412", "0")),
         ("Only the jars", [out("Soy wax"), out("Colour")], ("0", "0", "177")),
         ("nothing from Supplier A", [out("Soy wax"), out("Colour")], ("0", "0", "177")),
         (
@@ -90,6 +94,8 @@ def test_the_quantities_follow_the_words(note, changes, expected):
         ("130 kg wax", [("Soy wax", "buy_only", 30, "kg")], "30 kg for Soy wax is not in"),
         ("no jar", [out("Jar"), out("Jar")], "more than once"),
         ("no jar", [], "they are missing"),
+        ("jar kam kar do", [("Jar", "buy_only", 2, "pcs")], "2 pcs for Jar is not in"),
+        ("वैक्स आधा कर दो", [("Jar", "buy_only", 50, "percent")], "does not speak of Jar"),
         ("cheaper", [out("Jar"), ("Soy wax", "leave_out", 0, "kg"), out("Colour")], "not speak of"),
     ],
 )

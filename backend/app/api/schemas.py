@@ -203,6 +203,7 @@ class ProposalOut(BaseModel):
     people: list[ProposedPersonOut]
     limits: list[ProposedLimitOut]
     outside: list[str] = Field(description="Services the owner uses that we cannot reach")
+    planned: bool = Field(description="The owner has not started yet")
 
 
 class PlanOut(BaseModel):

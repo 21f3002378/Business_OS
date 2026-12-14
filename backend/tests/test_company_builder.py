@@ -578,6 +578,75 @@ def test_a_created_company_cannot_be_planned_again(aditi):
             change()
 
 
+# --- Hindi, Hinglish and plans (S8-02) ----------------------------------------------------
+
+SOAP = (
+    "मैं घर पर साबुन बनाती हूँ और इंस्टाग्राम पर बेचती हूँ। मेरे साथ दो सहायिका काम करती हैं। तेल बाजार से खरीदती हूँ।"
+)
+COMPUTERS = (
+    "Main gaon mein computer class shuru karna chahta hoon, abhi shuru nahi kiya hai. Do teacher "
+    "rakhunga aur school ke bachchon ko sikhaunga."
+)
+
+
+@pytest.mark.parametrize(
+    ("words", "found"),
+    [
+        ("तेल बाजार से खरीदती हूँ", "तेल बाजार से खरीदती हूँ"),
+        # Only a part of a word, and words that nobody wrote
+        ("तेल बाजा", None),
+        ("मैं कूरियर से भेजती हूँ", None),
+        ("I buy oil from the market", None),
+    ],
+)
+def test_hindi_words_are_checked_as_strictly_as_english_ones(words, found):
+    assert find_words(SOAP, words) == found
+
+
+def test_a_text_in_hindi_becomes_a_company(aditi):
+    says = said(
+        lines=[("makes", "साबुन")],
+        yes={"procurement": "तेल बाजार से खरीदती हूँ", "delivery": "कूरियर से भेजती हूँ"},
+        people=[("helper", 2, "", "production")],
+        goods=["साबुन"],
+        materials=["तेल"],
+    )
+    seen = aditi.answer(aditi.read(SOAP, says), "department:inventory")
+
+    assert {"production", "procurement", "inventory"} <= included(seen.proposal)
+    # Nobody wrote anything about a courier
+    assert "delivery" not in included(seen.proposal)
+    reasons = {each.key: each.reason for each in seen.proposal.departments}
+    assert reasons["procurement"] == "तेल बाजार से खरीदती हूँ"
+    # "दो" is two
+    assert [person.job for person in seen.proposal.people] == ["Team member"] * 2
+    company = aditi.create(seen)
+    assert "inventory_manager" in team(company.id)
+
+
+@pytest.mark.parametrize(
+    ("text", "limit"),
+    [
+        (COMPUTERS, "children"),
+        ("मैं बच्चों को शाम को गणित सिखाती हूँ, मेरे घर पर।", "children"),
+        ("हमारा छोटा क्लिनिक है और रोज़ तीस मरीज़ आते हैं।", "health"),
+        ("Main ghar par tiffin banati hoon aur office mein bhejti hoon.", "licence"),
+        ("मैं अचार बनाकर दुकानों में देती हूँ।", "licence"),
+    ],
+)
+def test_dangers_are_found_in_hindi_without_the_model(ctx, text, limit):
+    assert limit in [each.key for each in propose(Reading(), {}, text).limits]
+
+
+def test_a_business_that_has_not_started_is_called_a_plan(aditi):
+    says = said(lines=[("classes", "computer class")], people=[("teacher", 2, "", "service")])
+    seen = aditi.answer(aditi.read(COMPUTERS, says | {"planned": "yes"}))
+
+    assert seen.proposal.planned
+    assert [person.job for person in seen.proposal.people] == ["Teacher"] * 2
+    assert not aditi.answer(aditi.read(POTTERY, POTTERY_SAID)).proposal.planned
+
+
 # --- Day one (S6-09) ----------------------------------------------------------------------
 
 

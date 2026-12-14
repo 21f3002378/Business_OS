@@ -6,7 +6,9 @@ import Textarea from 'primevue/textarea'
 import { ref, useId } from 'vue'
 
 import { addEnquiry } from '@/api/clientWork.js'
+import SpeakButton from '@/components/SpeakButton.vue'
 import { newRequestId } from '@/lib/forms.js'
+import { useSessionStore } from '@/stores/session.js'
 
 /** The owner pastes what a client wrote. */
 
@@ -16,6 +18,7 @@ const props = defineProps({
 
 const emit = defineEmits(['added', 'back'])
 
+const session = useSessionStore()
 const nameId = useId()
 const phoneId = useId()
 const emailId = useId()
@@ -106,6 +109,11 @@ async function save() {
         maxlength="4000"
         auto-resize
         placeholder="Paste the email or the message here."
+      />
+      <SpeakButton
+        v-model="text"
+        :is-sample="session.isSample"
+        :disabled="sending"
       />
     </div>
     <Message

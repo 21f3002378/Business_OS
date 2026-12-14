@@ -9,10 +9,13 @@ import CashAfter from '@/components/CashAfter.vue'
 import InvoiceSheet from '@/components/clients/InvoiceSheet.vue'
 import QuoteSheet from '@/components/clients/QuoteSheet.vue'
 import JobDescription from '@/components/JobDescription.vue'
+import ListenButton from '@/components/ListenButton.vue'
 import PurchaseLines from '@/components/PurchaseLines.vue'
 import ReminderTexts from '@/components/ReminderTexts.vue'
+import SpeakButton from '@/components/SpeakButton.vue'
 import { endingOf } from '@/lib/decisions.js'
 import { formatMoment } from '@/lib/format.js'
+import { sayRequest } from '@/lib/readAloud.js'
 import { requestWords } from '@/lib/requests.js'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
@@ -103,6 +106,12 @@ async function send(decision) {
         {{ who }} asks you, {{ formatMoment(approval.created_at) }}.
         <template v-if="approval.round > 1">This is a new version of an earlier request.</template>
       </small>
+      <ListenButton
+        v-if="waits && session.isOwner"
+        class="listen"
+        :sentences="(lang) => sayRequest(approval, who, lang)"
+        :is-sample="session.isSample"
+      />
     </div>
 
     <Message
@@ -254,6 +263,12 @@ async function send(decision) {
           rows="2"
           maxlength="500"
           auto-resize
+        />
+        <SpeakButton
+          v-model="reason"
+          :is-sample="session.isSample"
+          :disabled="sending !== null"
+          :longest="500"
         />
         <small
           v-if="writing === 'change'"
