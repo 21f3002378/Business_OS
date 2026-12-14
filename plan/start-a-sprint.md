@@ -22,7 +22,7 @@ board `plan/sprints/sprint-NN.md` and every file that this board names.
 3. **Ask.** Show Mohit the goal, the checkpoint, what will be visible at the end, what to cut first, and the questions with a recommendation
    for each. Wait for a yes. Then write the answers into `plan/decisions.md`.
 4. **Build in parts,** with tests. Run everything yourself (database, Redis in WSL, backend, frontend, worker, beat) and check it in the
-   browser, on a laptop and on a phone width.
+   browser, on a laptop and on a phone width. Look first what another chat has left running: with two beats, planned work starts twice.
 5. **Commit and push after each finished part,** only when all checks pass, and look whether CI is green. The status on the board changes in
    the same commit. **Do not merge into `main` before Mohit says so.**
 6. **Let Mohit try it.** A short list of what to do and where to look, at most 45 minutes. Write down what Mohit saw.
