@@ -1,6 +1,7 @@
 # Deploying BusinessOS (sprint 1, task S1-15)
 
-Planned for the first day of sprint 10 (decision D77).
+Planned for sprint 15 in the middle of January 2027 ([board](../plan/sprints/sprint-15.md)); this proposal waits for Mohit's yes. Before, it was the first day of the
+last sprint (decision D77).
 
 One project on Railway holds five services: **web**, **worker** and **beat** built from
 this repository's `Dockerfile`, plus **PostgreSQL** and **Redis** (decision D5). Render

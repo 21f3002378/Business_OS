@@ -86,6 +86,8 @@ compare design-v3 with the app once and list what is missing.
 
 ## Sprint 9 preview: first the talk, then the plan
 
+*Added later on 2026-12-14: the talk is held. The plan is now the [roadmap](../roadmap.md) with the board of [sprint 9](../sprints/sprint-09.md).*
+
 **Nothing of sprint 9 is decided** (D86). It starts with the [talk](../talks/before-sprint-9.md). Candidates, with guessed hours:
 
 | Candidate | Hours | My recommendation |
@@ -107,6 +109,9 @@ compare design-v3 with the app once and list what is missing.
 3. **The date of the competition.** It decides whether one more sprint fits.
 
 ## Prompt for sprint 9
+
+*Replaced on 2026-12-14: use the prompt at the end of the [board of sprint 9](../sprints/sprint-09.md). The rules below moved to
+[start-a-sprint.md](../start-a-sprint.md).*
 
 ```text
 Start sprint 9 of BusinessOS. Work like a scrum master, as you did in sprints 1 to 8. This sprint starts with a talk,

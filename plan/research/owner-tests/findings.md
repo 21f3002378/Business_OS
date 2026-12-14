@@ -171,5 +171,5 @@ between them. Proposal, in three steps:
 | An app or website made by the employees | yes, connected with this one | yes | yes, by real people |
 | Messages go out by themselves | | to sellers | to clients |
 
-**"Tasks for people" should move up from sprint 11,** because it was missed by both owners. Sprint 9 cannot hold everything: the
-[talk](../../talks/before-sprint-9.md), part 7, proposes an order.
+**"Tasks for people" moves up,** because it was missed by both owners. One sprint cannot hold everything. Which sprint each point went to stands in the
+[backlog](../../backlog.md), and the order in the [roadmap](../../roadmap.md). Sprint numbers on this page are older than that plan.

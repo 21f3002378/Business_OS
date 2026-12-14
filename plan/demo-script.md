@@ -2,7 +2,8 @@
 
 **For:** Mohit, on his laptop, in front of judges or owners. **Length:** about 9 minutes, questions not counted.
 **State:** every step was played once on 2026-12-14, with the real model (Claude Haiku), in Microsoft Edge. "Waits" is the
-time the app needed that day. This is the checkpoint of sprint 8. Sprint 9 must play it five times in a row (design-v3 §14).
+time the app needed that day. This is the checkpoint of sprint 8. [Sprint 14](sprints/sprint-14.md) must play it five times in a row (design-v3 §14). Every sprint before it
+brings this page up to date.
 
 ## Before you start (10 minutes)
 

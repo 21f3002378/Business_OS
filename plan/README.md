@@ -7,23 +7,18 @@ changed (edit the plan in the same commit as the code).
 ## Status
 
 - Design v3 with the Flask stack: **approved by Mohit on 2026-12-11.**
-- The two design weeks of the roadmap are complete with that approval. Development runs
-  as one-week sprints (`roadmap.md`): 10 until the competition, and sprint 11 for later ideas (D86). Owner interviews run alongside sprints 1 and 2.
-- **[Sprint 1: Foundation](sprints/sprint-01.md)** is done and merged into `main`. Its report, and the
-  design-stage report for weeks 1 and 2, are in [reports/](reports/). **[Sprint 2: Data](sprints/sprint-02.md)** is done and
-  merged into `main` ([report](reports/sprint-02-report.md)). **[Sprint 3: Engine](sprints/sprint-03.md)** is done and
-  merged into `main` ([report](reports/sprint-03-report.md)). **[Sprint 4: Coordination and control](sprints/sprint-04.md)** is done and
-  merged into `main` ([report](reports/sprint-04-report.md)). The model provider is Google Gemini, the small model first while we test (D24, D34). Mohit's machine uses Claude Haiku 5.5 (D55, D56).
-  **[Sprint 5: Hiring and supervision](sprints/sprint-05.md)** is done and merged into
-  `main` ([report](reports/sprint-05-report.md)). **[Sprint 6: Company Builder and Company View](sprints/sprint-06.md)** is done and merged into
-  `main` ([report](reports/sprint-06-report.md)). **[Sprint 7: Generality](sprints/sprint-07.md)** is done and merged into
-  `main` ([report](reports/sprint-07-report.md)). **[Sprint 8: Speaking, trust and three owners](sprints/sprint-08.md)** is done and merged into
-  `main` ([report](reports/sprint-08-report.md)), and the owner tests came after it: 3.5 of 5 on average ([what they found](research/owner-tests/findings.md)). Next is the [talk](talks/before-sprint-9.md) for sprint 9.
-- **Next: [the talk before sprint 9](talks/before-sprint-9.md).** Nothing of sprint 9 is decided before it (D86).
+- **Sprints 1 to 8 are done and merged into `main`.** Each has a board and a report, see the first table of the [roadmap](roadmap.md). The app turns a
+  description into a company with AI employees who prepare restocks, quotes, bills, reminders and reports, and who ask before anything important.
+- **Two owners tested it** on 2026-12-14 and gave 3 and 4 of 5, so 3.5 on average; the bar was 4
+  ([what they found](research/owner-tests/findings.md)).
+- **The target is the competition, ready by the end of February 2027** (D89). The [roadmap](roadmap.md) proposes 13 sprints, 9 to 21, in four steps. Mohit has not
+  agreed to it yet.
+- **Next: [sprint 9, the office](sprints/sprint-09.md).** It starts with three drafts to click. Nothing is built before Mohit has chosen one.
+- **The AI behind it:** Claude Haiku 5.5 on Mohit's machine (D55, D56), Google Gemini's small model as the free choice for samples (D24, D34).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
   [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),
   and read the sprint's brief in [research/sprint-briefs/](research/sprint-briefs/) on each planning day.
-- The deploy is on the first day of sprint 10 (decision D77); until then checkpoints run on Mohit's machine.
+- The app is not on the internet yet. The roadmap proposes sprint 15, in the middle of January; until then checkpoints run on Mohit's machine.
 - How to run the code: the repository's root `README.md`. Deploy steps: `infra/deploy.md`.
 
 ## Read in this order
@@ -32,11 +27,13 @@ changed (edit the plan in the same commit as the code).
 | --- | --- |
 | [design-v3.md](design-v3.md) | The approved product and technical design. Sections 1, 4, 6, 8 and 9 matter most for coding. |
 | [decisions.md](decisions.md) | Every decision so far, with its reason. Add new ones; never silently change old ones. |
-| [roadmap.md](roadmap.md) | Sprints 1 to 11, their goals, checkpoints and cut rules. |
+| [roadmap.md](roadmap.md) | All sprints until the competition: goals, checkpoints, dates, what goes first if time gets short. |
+| [start-a-sprint.md](start-a-sprint.md) | How every sprint is started, run and closed, and the rules that always count. |
+| [backlog.md](backlog.md) | Every open wish of the owners and of Mohit, and the sprint it went to. |
 | [conventions.md](conventions.md) | Rules every change must follow (layering, company isolation, money, events, tests). |
-| [sprints/](sprints/) | One board per sprint: tasks, acceptance checks, status. |
+| [sprints/](sprints/) | One board per sprint: tasks, acceptance checks, status. Sprints 10 to 21 are drafts. |
 | [reports/](reports/) | Stage and sprint reports: what was done, what is next. |
-| [research/](research/) | Owner research: reports, notes, interview cards, one brief per sprint. Input, not requirements (D16). |
+| [research/](research/) | Owner research: reports, notes, interview cards, one brief per sprint. Input, not requirements (D16). [other-apps.md](research/other-apps.md): questions at the start, showing AI workers, credits. |
 
 The live design document (with diagrams and wireframes) is
 <https://claude.ai/artifact/QcptgYxbghNFaxC2Xs8QZc>. `design-v3.md` is its text export;

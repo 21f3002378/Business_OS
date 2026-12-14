@@ -1,62 +1,126 @@
-# Roadmap: 10 development sprints, and one for later
+# Roadmap: from sprint 9 to the competition
 
-Sprint N = roadmap week N+2 in design-v3 §14. Each sprint ends with a checkpoint that
-must work on the deployed app. Simplified items start only after the sprint 6 checkpoint.
-Decision D77 moves the deploy to the first day of sprint 10, so checkpoints until then run on
-Mohit's machine. Sprint 10 also checks Docker locally first, once Mohit has installed it. Each sprint's research brief is in `research/sprint-briefs/`.
+**State of 2026-12-14: a proposal.** Decided by Mohit: ready by the end of February 2027, as many sprints as needed (D89), the office
+(D90), the admin area and the wallet (D91). The order, the contents and the dates below wait for a yes
+([sprint 9](sprints/sprint-09.md), question 1).
 
-| Sprint | Design week | Focus | Checkpoint | Tier |
-| --- | --- | --- | --- | --- |
-| 1 | 3 | Foundation: repo, CI, deploy; login; company workspaces; org, tasks, events, audit tables; Vue shell with three empty views | Log in; a sample company's org appears | Essential |
-| 2 | 4 | Data: contacts, ledger, inventory pack; Scenario Kit stages 1 to 3 with the candle scenario | Simulated sales; stock and cash reconcile | Essential |
-| 3 | 5 | Engine: tick, dispatcher, Celery queues, workers, atomic claim, retries, reconciler; model gateway (1 adapter); runtime and tools; Inventory Manager | Inventory Manager's report is correct; a job delivered twice runs once | Essential |
-| 4 | 6 | Coordination and control: delegation and resume; approvals and policies; Procurement and Finance; Restock playbook; CEO consolidation | **Hero flow works through the API** | Essential |
-| 5 | 7 | Hiring and supervision: Employee Factory with probation; Business Overview; Employee Profile; LM Studio and Claude adapters (D47, D55); scenario generator (D30) | Hire by sentence; approve from home screen | Essential |
-| 6 | 8 | Company: onboarding and Company Builder; Company View with live status over SSE and delegation | **Essential MVP complete** | Essential |
-| 7 | 9 | Generality: service-firm (marketing agency) process; demo clock; human task view; benchmark at 20 cases | A second, different business runs a process | Simplified 1 to 3 |
-| 8 | 10 | Polish: process lens; voice; performance; trust levels; usability test with 3 owners | Full demo works once | Simplified 4 to 7 |
-| 9 | 11 | Buffer and hardening: usability fixes; 30+ scenario tests; prompt-injection tests; cost caps; login, limits and backups for an open address (D77) | Full demo passes 5 runs in a row | Buffer |
-| 10 | 12 | Deploy on day 1 (D77). Competition: feature freeze day 2; reset script; backup video; pitch; rehearsals | **Competition-ready** | Prep |
-| 11 | after the competition | Later ideas, see below (D86) | Set at its planning | Future |
+## Where we are
 
-**Sprint 9 is not planned yet (D86).** Its row shows the old plan. The [talk](talks/before-sprint-9.md) comes first: the layout, a
-conversation with the CEO, rooms for the employees, and whether the hardening gets a sprint of its own before the deploy.
+Sprints 1 to 8 are done and in `main`. An owner describes a business and gets a company with AI employees who prepare restocks, quotes,
+bills, reminders and reports, and who ask before anything important. Two owners gave it 3 and 4 of 5; the bar was 4 on average.
 
-**Layout talk (D44):** before sprint 9 starts, Mohit and Claude go through the layout of every screen together. What
-comes out of it becomes tasks, and Mohit may add sprints for them. Until then, new screens follow the existing style.
-
-## Sprint 11: later ideas
-
-Moved here on 2026-12-14, because the competition does not need them (D86). Nothing is promised, and the list is longer than
-one sprint: at its planning Mohit chooses. In the talk before sprint 9 he can still move something forward. Hours are guesses.
-
-| Idea | What it means | Hours | From |
+| Sprint | What it brought | Board | Report |
 | --- | --- | --- | --- |
-| A real software company | Several developers as people, with their skills in the chart, and one AI project manager who splits a job into tasks and says what is late | 10 | Mohit's review, sprint 8 |
-| Employees team up | An employee asks for help, the CEO allows it within limits of cost | not estimated | Mohit's review, sprint 8 |
-| Sub-companies | A main company with smaller ones below it, and one CEO above them all | a whole sprint | D62 |
-| HR | Needs records of attendance and leave first (D59) | not estimated | D59 |
-| The owner chooses the AI on the dashboard | In plain words, for each company | 6 | D57 |
-| Tasks for people, and the demo clock | Left out of sprint 7 | not estimated | D71 |
-| Monthly fees and appointments | Schools, gyms, clinics get a process of their own | not estimated | D66 |
-| The whole app in Hindi | The request card may come earlier, if the owner tests show the need | not estimated | Talk, question G |
+| 1 | Login, companies, the first pages | [Board](sprints/sprint-01.md) | [Report](reports/sprint-01-report.md) |
+| 2 | Contacts, money, stock, sample companies | [Board](sprints/sprint-02.md) | [Report](reports/sprint-02-report.md) |
+| 3 | The engine that gives out work, and the first AI employee | [Board](sprints/sprint-03.md) | [Report](reports/sprint-03-report.md) |
+| 4 | Employees who work together, requests to the owner, the restock | [Board](sprints/sprint-04.md) | [Report](reports/sprint-04-report.md) |
+| 5 | Hiring with a sentence, practice run, rules, morning brief | [Board](sprints/sprint-05.md) | [Report](reports/sprint-05-report.md) |
+| 6 | From a description to a company, live chart | [Board](sprints/sprint-06.md) | [Report](reports/sprint-06-report.md) |
+| 7 | A service business from the enquiry to the payment | [Board](sprints/sprint-07.md) | [Report](reports/sprint-07-report.md) |
+| 8 | Speaking, listening, trust, the owner tests | [Board](sprints/sprint-08.md) | [Report](reports/sprint-08-report.md) |
 
-## Cut rules (design-v3 §14)
+## The plan: four steps, 13 sprints
 
-- **Cut first, in this order:** CEO suggesting missing roles;
-  documents module; trust levels; performance section; voice; process lens; human task
-  view; demo clock; service-firm process (keep its generated company).
-- **Never cut:** the five capabilities end to end, approvals and audit, Company View with
-  live status and delegation, the Employee Factory, the generated company for a
-  non-product business.
-- **Triggers:** end of sprint 4 without the hero flow through the API, drop Simplified
-  items 7 to 10. End of sprint 6 without Essential complete, sprint 7 continues Essential.
+| Step | Sprints | Result |
+| --- | --- | --- |
+| **1. It feels like a company** | 9 to 13 | The next demo: office, talking to Aditi, writing things down, real people, control room and credits |
+| **2. Ready for strangers** | 14 and 15 | Measured, safe, on the internet, with two real owners |
+| **3. It grows with the business** | 16 to 19 | Built while the owners really use it. **Their order is decided after the next demo** |
+| **4. The competition** | 20 and 21 | Repaired after real use, rehearsed, ready |
 
-## How each sprint runs (scrum)
+| Sprint | Ready by, at the latest | Name | Checkpoint | Need |
+| --- | --- | --- | --- | --- |
+| [9](sprints/sprint-09.md) | Fri 18 Dec | **The office** | Mohit follows a restock in the office from start to end, without opening another page | Must |
+| [10](sprints/sprint-10.md) | Tue 22 Dec | **Talk to Aditi** | Ten questions of Mohit: every number right, nothing invented, two answers lead to work with one click | Must |
+| [11](sprints/sprint-11.md) | Sun 27 Dec | **Write it down** | Ten sentences of a normal day are written down in under five minutes, nine of them right at once | Must |
+| [12](sprints/sprint-12.md) | Thu 31 Dec | **A better start, and real people** | Seven friends stand in the company with the right jobs, and two of them get work on the phone and hand it in | Must |
+| [13](sprints/sprint-13.md) | Tue 5 Jan | **Control room and credits** | The credits run out, work stops, Mohit adds credits, work goes on by itself | Must |
+| | 6 to 8 Jan | **Next demo** with Owner 1, Owner 2 and somebody who has not started yet | At least 4 of 5 on average | Must |
+| [14](sprints/sprint-14.md) | Thu 14 Jan | **Right every time** | 98 of 100 pieces of work are right, nothing forbidden is done, the demo works five times in a row | Must |
+| [15](sprints/sprint-15.md) | Wed 20 Jan | **Online, with real owners** | Owner 1 writes down a real day and Owner 2 makes a real quote, on their own devices, without us | Must |
+| [16](sprints/sprint-16.md) | Tue 26 Jan | **A page for the business** | A stranger asks for something on the page of a business, and minutes later the quote waits for the owner | Should |
+| [17](sprints/sprint-17.md) | Mon 1 Feb | **Clients and payments** | A client pays in parts, another one every month, and nothing is forgotten | Should |
+| [18](sprints/sprint-18.md) | Sun 7 Feb | **Employees like plugins** | One employee is taken out, another put in, and the open work goes on | Should |
+| [19](sprints/sprint-19.md) | Sat 13 Feb | **Projects, HR and the desk** | A job is split for four people, and the app says what is late and why | Could |
+| [20](sprints/sprint-20.md) | Fri 19 Feb | **What real use showed** | Both owners give 4 of 5 or more. After this nothing new is built | Must |
+| [21](sprints/sprint-21.md) | Thu 25 Feb | **The competition** | Five rehearsals without a mistake, the video is ready | Must |
+| | until Sun 28 Feb | Free days | | |
 
-1. **Planning (day 1):** Claude writes `sprints/sprint-NN.md` from this roadmap: tasks
-   split into backend, frontend, tests and infra, each with an acceptance check.
-2. **Build (days 1 to 5):** Claude implements tasks with tests; every task ends green
-   (ruff, pytest, ESLint, Vitest, build).
-3. **Review (day 6):** demo against the checkpoint; Mohit reviews; board updated.
-4. **Retro (day 7):** what slowed us; estimate check against design-v3 §2; cut rules applied.
+Sprint 9 has a full board. Sprints 10 to 21 are **drafts**: good enough to start from, and to be changed by what we learn.
+
+**How real are the dates?** Sprints 3 to 8 were planned at 270 hours and took 28 real hours, nights included. So building is fast. What
+needs time is something else: Mohit looks at each sprint (about an hour), and real owners need days to really use it. The dates leave
+room for that. If we are faster, the owners get more days. That is worth more than one more feature.
+
+## Why in this order
+
+1. **The office first,** because Mohit and both owners could not see what the employees do, and because every later part needs a place in
+   it. The drafts already show where the conversation, the writing box and the credits will stand.
+2. **Talking, then writing down.** All three want to talk to Aditi. Owner 1 named writing things down as the basic need, and it works
+   best as one sentence in that talk. Without real records every number in the app is empty.
+3. **Real people** were the main point of Owner 2.
+4. **Control room and credits before the next demo,** as Mohit wished (D91). Then the owners can also be asked what they would pay.
+5. **Measure before going online,** then go online **in the middle of January and not at the end.** D77 put the deploy on the first day of
+   the last sprint, because no public address was needed. Now there is time, and four weeks of real use are the strongest thing we can
+   show to judges. It costs about $5 to $15 a month (a guess), so Mohit is asked first.
+6. **Then what makes a business bigger.** The order of 16 to 19 is open, because the demo and the first real days will tell us more than a
+   plan can.
+
+## Where we stop and look
+
+| When | Question | If not |
+| --- | --- | --- |
+| After the drafts in sprint 9 | Does one of them feel right to Mohit? | New drafts. Nothing is built before |
+| After the next demo | At least 4 of 5, and would they use it tomorrow? | A repair sprint before anything new |
+| End of sprint 14 | 95 of 100 right, or better? | It does not go online |
+| One week after going online | Did each owner write something down on four days? | No new features. Find out why first |
+| End of sprint 18 | Is there still a week for repairs? | Sprint 19 is left out |
+
+## If time gets short
+
+- **Never cut:** 9 to 15, the repairs in 20, and 21. Also never: asking before important things, the history of everything, and the
+  tests before each commit.
+- **Cut first, in this order:** 19, then 18, then 17, then 16. Inside each sprint "Cut first" says what goes.
+
+## If we are faster than planned
+
+More sprints are possible before 19 February. My order, and Mohit chooses: all own companies side by side on one page (then
+sub-companies); employees who ask each other for help, through Aditi; appointments for salons, clinics and classes.
+
+## Later, after the competition
+
+| Idea | Why not now |
+| --- | --- |
+| AI employees who write and run software | Doing this safely is a product of its own. The safe small version is sprint 16: a page made by our code, with texts by an AI |
+| Sub-companies under one main company (D62) | About a sprint. Companies are closed to each other today, and that protection must be opened carefully |
+| Employees who team up by themselves | Costs without an end, and hard to check. First through Aditi, see above |
+| Two versions of an employee against each other | Needs much more finished work before a comparison says anything |
+| Real payments inside the app, a tax invoice | Needs a checked account and a chartered accountant. Sprint 17 shows the way in test mode |
+| A room for clients with a chat; booking of appointments; higher prices for urgent work | Wait for owners who ask for it |
+| The owner chooses the AI (D57) | With credits an owner pays for work, not for an AI. Mohit chooses it in the control room (sprint 13) |
+
+**No, for good reasons:** an AI employee that pays with real money; free chats between AI employees only to look busy; a clock that
+jumps to tomorrow, because buttons already start every work at once.
+
+Every single wish, and where it went: [backlog.md](backlog.md).
+
+## The old numbers
+
+Older documents were written before this plan. They mean:
+
+| They say | Now |
+| --- | --- |
+| Sprint 9, hardening | [Sprint 14](sprints/sprint-14.md), with the [brief](research/sprint-briefs/sprint-09.md) of sprint 9 |
+| Sprint 10, deploy on the first day | [Sprint 15](sprints/sprint-15.md) |
+| Sprint 10, competition | [Sprint 21](sprints/sprint-21.md), with the [brief](research/sprint-briefs/sprint-10.md) of sprint 10 |
+| Sprint 11, later ideas | Spread over 12, 17 and 19, and "Later" above |
+
+## How each sprint runs
+
+The steps and the rules stand in [start-a-sprint.md](start-a-sprint.md). In short:
+
+1. **Plan:** check the draft of the board against what was learned, ask Mohit, write down the answers.
+2. **Build** in parts, each with tests and green before the next one.
+3. **Look:** Mohit gets a short list of what to try, about 45 minutes.
+4. **Report,** merge after Mohit's yes, and the next sprint.

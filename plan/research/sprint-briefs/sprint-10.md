@@ -1,5 +1,7 @@
 # Sprint 10 research brief: Competition
 
+**Since 2026-12-14 this belongs to [sprint 21](../../sprints/sprint-21.md).** Sprint numbers below are those of the first plan.
+
 **Sprint focus (roadmap):** feature freeze on day 2; reset script; backup video; pitch; rehearsals.
 **Checkpoint: competition-ready.**
 
@@ -24,7 +26,7 @@
 ## The demo story
 
 Use the candle company: wax runs low, Procurement prices the restock, Finance shows cash left after money held
-for customers, the CEO asks the owner, the owner approves by voice in Hindi. Then show a second, different business
+for customers, the CEO asks the owner, the card is read aloud in Hindi, and the owner approves with a click (never by voice, D81). Then show a second, different business
 running the service process (sprint 7). Keep the refusal tests (sprint 9) ready in case a judge asks "what stops it
 doing something stupid?"
 

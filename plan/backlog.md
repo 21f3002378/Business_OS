@@ -1,0 +1,168 @@
+# Backlog: every wish, and where it went
+
+**For:** Mohit and the agent. **State:** 2026-12-14. Put together from the owner tests, Mohit's reviews and messages, design-v3, the reports of sprints 1 to 8 and the
+research. A number means the sprint in the [roadmap](roadmap.md). Everything from sprint 9 on is a proposal until Mohit agrees.
+
+**How to use it:** a new wish gets a line here on the same day. On each planning day the agent looks through it. A finished line moves to the report of the sprint
+and is taken out here.
+
+**From:** M = Mohit, O1 and O2 = the owners of the test, D = the approved design, R = a report or a board of a sprint, S = the research.
+
+## The office and the pages
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| The panel on the right stays, and a small section opens next to the employee | M | 9 |
+| A space with three dimensions: zoom in and out, rooms, employees around | M | 9 |
+| See what each employee does now, and what they finished | M, O1, O2 | 9 |
+| See what employees say to each other, and who is linked with whom | M, O1 | 9 |
+| The numbers of an employee, like a small dashboard for the stock | O1 | 9 (one for each room), 10 |
+| Fewer menu entries, one button on the phone | R | 9 |
+| Home: what needs you first, empty boxes small | R | 9 |
+| Company and Employees on one page, Decisions and Rules on one page | R | 9 |
+| The profile in two parts | R | 9 |
+| Screens in Hindi | R, O1 | 20. Aditi speaks Hindi from 10 on |
+| Move employees by drag and drop | D | Not planned. Nobody asked for it |
+
+## Talking to Aditi, and numbers that help
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| Talk to the CEO like to a person, also about problems | M, O1, O2, D | 10 |
+| "What should I do next?" | M, O1 | 10 |
+| Numbers that fit the kind of business, with a comparison | M | 10 |
+| Best sellers, slow goods, what a product earns, sales by channel | O1 | 10 |
+| Report for a quarter, and a talk about it | O2 | 10 |
+| Big questions: invest now or wait? | O2 | 10. She shows facts and questions, she does not decide |
+| Aditi remembers what the owner told her | D | 10 (first to cut), 19 |
+| Which festivals come, what to prepare, buying before a festival | O1, R | 20 |
+| An analyst for a department or for the whole company | M | 18 |
+
+## Writing things down
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| Write down what was bought, made, used, wasted, sold or spent, within seconds | O1 | 11 |
+| A batch takes its materials from the recipe by itself | O1 | 11 |
+| A customer buys and pays later | S | 11 |
+| Undo, with a trace | O1 | 11 |
+| Order more than Aditi proposed: today "Change" can only make a request smaller | R | 11, as a purchase that is written down |
+| "Always keep ₹... in hand", and a limit for a day and not only for one order | O1, R | 11 |
+| A quote is valid for 7 days, remind after 7 days, stock for 30 days: as settings | O2, R | 11 |
+| Send messages easily | O1, O2 | 11 with WhatsApp, the owner presses send |
+| A photo of a bill | O1 | 20 |
+| Goods, stock, sellers and prices from a table; undo an import | R | 15 |
+| Shipping and tax shared over the goods of a purchase | O1 | Open. Look at it in 11 |
+| Records from a bank, a marketplace or another app | O1, R | Later. Until then a table, or the door in 16 |
+| Batches with a date of expiry | R | Later |
+
+## People
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| Jobs for the people already during the set-up, suggestions and own words | O2 | 12 |
+| A finance person belongs to Rohan, not to the CEO | O2 | 12 |
+| People get work, hand it in, and it is accepted or sent back; a page for the phone | O2, D | 12 |
+| A login for everybody, made by the owner | O2 | 12 |
+| Staff do not see the phone numbers of customers | S | 12 |
+| Aditi gives the parts of a job to the right person | O2, M | 12 (proposal), 19 (project manager) |
+| Several developers with skills, a scrum master | M | 12 (people with skills), 19 |
+| "You do this now" on posts that nobody fills | O1 | 12 |
+| The text of a job stops in the middle of a word | O1 | 12 |
+| Attendance and leave | O1 | 19 |
+| An AI employee for HR that looks at everybody | M, O2 | 19 |
+| Steps for helpers who work alone | O1 | 19 |
+| A chat between people | O2 | Later. They have WhatsApp |
+
+## The start
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| Better questions during the set-up | M | 12, from [other apps](research/other-apps.md) |
+| A start for somebody who has not started yet | M | 12 |
+| First steps for a new company, a short tour | D | 12 |
+| Made-up records that fit the kind of business | R | 20, only if needed |
+
+## Clients and money
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| "The client wants a change" after the quote | O2 | 11 |
+| A letter must say yes or no to a wish for a lower price | R | 11 |
+| Everything before, in parts, or every month, for each quote | O2 | 17 |
+| A yes from the client after each part | O2 | 17 |
+| Monthly fees, also for classes | O1, R | 17 |
+| Ask after a quote that nobody answered | R | 17 |
+| Kinds of payments in Money, and who pays late | O2 | 17 |
+| A budget for a month, for each employee or department | O1 | 17 |
+| E-mails that really go out | O2 | 17, after one click, and only if Mohit agrees |
+| A link where the client sees the quote and says yes | O2 | 16 |
+| A room for clients with a chat | O2 | Later |
+| A bill with tax | R | Later, with a chartered accountant |
+| Higher prices for urgent work, late fees, refunds, discounts on sales | S | Later, when an owner asks |
+| Appointments for clinics, salons and gyms | R | Later, or if we are faster |
+| An AI employee pays the seller | O1 | No. No real money leaves the app |
+
+## Employees
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| Employees like plugins: add, take out, replace | M | 18 |
+| Change the job of somebody who works already | R, D | 18 |
+| Repair the instructions when an employee works badly | O2 | 18 |
+| An employee who writes to sellers and gets better prices | O1 | 18 |
+| Posts for social media | O1 | 18, as drafts |
+| Aditi says which post is missing | D | 18 |
+| Add a department to a company that exists | R, D | 18 |
+| Two employees for reminders never remind the same customer | R | 18 |
+| A desk for each employee with a limit for files, such as 1 GB | M, D | 19, with a smaller limit at first |
+| Two versions of an employee against each other | O2 | Later |
+| Employees form a team by themselves | M | Later, or if we are faster, and through Aditi |
+| A place where others offer jobs and templates | D | Later |
+
+## An app or a website for the business
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| A page for the business where customers ask and order | O1, M | 16 |
+| A connection between an own app and this one | M | 16 |
+| AI employees who write, run and repair an app | O1, M | Later. A product of its own |
+
+## Mohit's control room, credits, the AI behind it
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| All companies and AI employees that were created | M | 13 |
+| Tokens and cost for each login | M | 13 |
+| Is everything working? Failed and stuck work in one place | M, D | 13 |
+| Settings for the whole app | M | 13 |
+| A wallet with credits. At zero the work stops, after a payment it goes on | M | 13 |
+| Recharge with a payment service | M | 17 in test mode, real payments later |
+| A limit for each owner, so that one cannot use up the day of all others | R | 13 |
+| A link for a new password | D | 13 |
+| Choose the AI (D57) | M | 13: Mohit chooses for the app. Owners pay for work, not for an AI |
+
+## Right, safe and online
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| 98 to 99 percent right | M | 14, and again in 20 |
+| The 55 stories of the research as tests | S | 14 |
+| "Never keep more than so many days of stock" and other rules from the research | S | 14: look which ones are missing |
+| Tricky texts, a limit on wrong passwords, copies that were put back once | D, R | 14 |
+| Work starts up to a minute late; ten minutes of waiting after a crash of the worker | R | 14: measure, then decide |
+| The app on the internet | D | 15 |
+| Owners take their data with them or delete it | Law | 15 |
+| A notice on the phone when something waits | D | 15 |
+| Speaking in a real company, and the right text for iPhones | R | 15 |
+| Errors report themselves to Mohit | D | 15 |
+| Everybody can sign up alone | D | Later. First by invitation |
+| A sample that is never old | R | 21, one command for a fresh start |
+| A clock that jumps to tomorrow | D | No. Every work has a button that starts it at once |
+| Approving from a notice, without opening the app | R | No. Who approves must see the whole card |
+
+## Several companies
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| One main company with smaller ones below and one CEO above them (D62) | M | Later. If we are faster: first one page with the numbers of all own companies |

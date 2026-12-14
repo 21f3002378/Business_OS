@@ -1,5 +1,19 @@
 # The talk before sprint 9
 
+**Held in the chat on 2026-12-14.** This page shows what we knew before. What came out of it:
+
+| Point | Answer | Where it stands |
+| --- | --- | --- |
+| Layout (part 1) | The panel on the right stays. A click also opens a small section next to the employee. A space that looks three-dimensional, with zoom, rooms, chats and links between employees (D90) | [Sprint 9](../sprints/sprint-09.md), with three drafts first. Points A to E are in it, G is in sprint 20 |
+| The conversation with Aditi, the rooms (part 5) | Yes | Rooms in sprint 9, conversation in [sprint 10](../sprints/sprint-10.md) |
+| Date of the competition | In about three months. Ready by the end of February 2027, and as many sprints as needed (D89) | [Roadmap](../roadmap.md) |
+| The order of the sprints (parts 6 and 7) | **Replaced** | [Roadmap](../roadmap.md), waits for Mohit's yes |
+| The questions of the set-up | Look at other apps first. Done: [other apps](../research/other-apps.md) | [Sprint 12](../sprints/sprint-12.md) |
+| New: an area for Mohit as admin, and credits (D91) | Part of the next demo | [Sprint 13](../sprints/sprint-13.md) |
+| Choosing the AI (part 2), sub-companies (3), HR (4), an app made by the employees | Not talked about again. My proposal stands in the [backlog](../backlog.md) | Sprints 13, later, 19, and 16 |
+
+Everything below is the preparation, as it was.
+
 **For:** Mohit and Claude. **Time:** about 60 minutes. **Comes from:** D44 (layout), D57 (choosing the AI), D62 (sub-companies).
 The pictures show sample companies, taken on 2026-12-14. Recommendations are proposals; you decide (D16). What the three
 owners said belongs into this talk too, so it comes after their tests.

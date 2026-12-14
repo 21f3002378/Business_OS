@@ -1,5 +1,7 @@
 # Sprint 9 research brief: Buffer and hardening
 
+**Since 2026-12-14 this belongs to [sprint 14](../../sprints/sprint-14.md).** Sprint numbers below are those of the first plan.
+
 **Sprint focus (roadmap):** usability fixes; 30+ scenario tests; prompt-injection tests; cost caps.
 **Checkpoint:** the full demo passes 5 runs in a row.
 

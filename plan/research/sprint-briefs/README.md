@@ -1,8 +1,11 @@
 # Research briefs, one per sprint
 
-Each brief pulls together what the owner research says that matters for one sprint (sprints 2 to 10 in
-[roadmap.md](../../roadmap.md)). They are short on purpose: read the brief on the sprint's planning day,
+Each brief pulls together what the owner research says that matters for one sprint (sprints 2 to 10 of the
+first plan). They are short on purpose: read the brief on the sprint's planning day,
 before writing `sprints/sprint-NN.md`.
+
+**The numbers changed on 2026-12-14.** The brief of sprint 9 now belongs to [sprint 14](../../sprints/sprint-14.md), and the brief of
+sprint 10 to [sprint 21](../../sprints/sprint-21.md), see the [roadmap](../../roadmap.md).
 
 The briefs draw on three sources:
 
@@ -28,5 +31,5 @@ them.
 | 6 | Company Builder, Company View | [sprint-06.md](sprint-06.md) |
 | 7 | Generality: service-firm process, benchmark | [sprint-07.md](sprint-07.md) |
 | 8 | Polish, voice, trust levels, usability test | [sprint-08.md](sprint-08.md) |
-| 9 | Buffer and hardening | [sprint-09.md](sprint-09.md) |
-| 10 | Competition | [sprint-10.md](sprint-10.md) |
+| 9, now 14 | Buffer and hardening | [sprint-09.md](sprint-09.md) |
+| 10, now 21 | Competition | [sprint-10.md](sprint-10.md) |
