@@ -98,6 +98,23 @@ for the conversation and the rooms.
 the owners found. The hardening gets its own sprint after it, then deploy and competition. You said earlier that sprints may be
 added (D44). If the date of the competition does not allow it, the rooms and the layout shrink first, not the hardening.
 
+## 7. The order after all three owners
+
+What [the owners found](../research/owner-tests/findings.md) is more than one sprint (about 42 hours). My proposal, and the hours are guesses:
+
+| Sprint | What | Hours |
+| --- | --- | --- |
+| **9: talk and write down** | The conversation with Aditi (15). Write down what was bought, made, used or sold with one sentence in that conversation, then one tap (14). Numbers on the home screen that fit the business (8). The home screen itself (5) | 42 |
+| **10: see and share the work** | The rooms with the conversations between employees (13). Real people: roles in the set-up, reporting lines, logins, tasks (27) | 40 |
+| **11: right every time** | Hardening as planned, and the measurement with about 100 pieces of work | a sprint |
+| **12: deploy and competition** | As planned for sprint 10 | a sprint |
+| **Later** | The rest of the layout, cash reserve, report for a quarter, one week for quotes, "the client wants a change", Analyst, plugins, files, a door for other apps. Small ones fill gaps in 9 and 10 | |
+
+**Why the conversation first:** all three want it, and it also solves the biggest gap of Owner 1. Writing things down becomes one sentence to
+Aditi instead of a form. This replaces the order in part 5 and the proposal in part 6.
+
+**It depends on the date of the competition.** If there is only time for three sprints, 10 moves behind the competition.
+
 ## Please decide
 
 1. Layout A to E and G: yes or no for each.
@@ -105,4 +122,6 @@ added (D44). If the date of the competition does not allow it, the rooms and the
 3. Is anything under "Sprint 11" needed earlier?
 4. The conversation with the CEO and the rooms: in sprint 9?
 5. When is the competition?
-6. One more sprint for the hardening?
+6. The order in part 7: yes, or what comes first instead?
+7. An app made by the employees: only a door for other apps first, after the competition?
+8. Which questions of the set-up should be better?

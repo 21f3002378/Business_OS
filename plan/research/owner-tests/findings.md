@@ -7,7 +7,9 @@ decides in the [talk](../../talks/before-sprint-9.md). Hours are guesses.
 | --- | --- | --- |
 | 1: art, craft and candles | 2026-12-14, built a company and filled it with made-up records. Later prepared a restock; the card still waits for an answer | **3** |
 | 2: IT service, starting up | 2026-12-14, built a company with seven people and filled it with made-up records. Approved a reminder, asked for a money report, approved two quotes | **4** |
-| 3: not started yet | Not yet | |
+| 3: Mohit, in place of a person who has not started yet | 2026-12-14, no new test: the view after eight sprints, see below | none today (2 to 3 at the review of sprint 8) |
+
+**The average of the two outside owners is 3.5.** The bar was 4 (D84), so it is not reached.
 
 ## Owner 1
 
@@ -119,15 +121,55 @@ All three numbers are guesses of a business without revenue.
 - The letter of that quote says "You asked us to lower the price, and we have looked at your request", without a lower price. Such a
   sentence must say yes or no.
 
-## What both owners say, and Mohit too
+## Owner 3
 
-| Wish | Mohit | Owner 1 | Owner 2 |
+**Owner 3 is Mohit, who makes this app.** The test was planned with a person who has not started a business. Mohit has followed every
+step, so this is the view of the maker, not of somebody new. The login for Owner 3 was not used and no new points were given; the
+last ones are the 2 to 3 of 5 from the review of sprint 8. **Nobody who has never seen the app and has not started yet has tried it.**
+
+Good: the set-up, because clicking explains it; Money; the sample company as a start.
+
+| What Mohit said | What we checked | Proposal | Hours |
+| --- | --- | --- | --- |
+| **Chat with the CEO, as with an agent.** A window opens and you write | The same wish as Owner 1 and 2 | The conversation, see the [talk](../../talks/before-sprint-9.md), part 5 | 15 |
+| **Overview has no analysis.** Each kind of business needs its own numbers | Each template already lists its own key numbers, but there are only a few, without a trend or a comparison | Numbers that fit the business, with a trend: best sellers and slow stock for a maker; quotes won, open jobs and late payers for a service firm. Code calculates. The same numbers feed the report for a quarter (Owner 2) and best sellers (Owner 1), so build them once | 16 for all three |
+| **An analyst for a department, or for the whole company** | No such job. The records are there, so this employee could really work (D59) | One job "Analyst": reads the numbers of one department or of all, says what changed and what to look at. After the numbers | 10 |
+| **Employees like plugins:** take one finance person out, put another one in; the CEO allows more employees below them | Half of it exists. Jobs are files, a department is a pack, and hiring works with one sentence and a practice run | A page with the jobs that are ready, "Add" and "Replace". The new one takes over the open work. The CEO proposes, the owner confirms | 8 |
+| **A desk for each employee: a folder with a limit, such as 1 GB** | The app stores no files at all | First the room (what they do, what waits, what is done). Then files in it, with a limit that is a setting. Texts are tiny, so start far below 1 GB, because storage on a server costs money | room 8, files 10 |
+| **Employees talk to each other** | Handovers are saved, and hidden in the task | Show them in the room | 5 |
+| **The questions of the set-up could be better** | Owner 2 missed the question about roles | To ask: which questions? | open |
+| **The employees build an app for the business,** hosted somewhere else, with its own dashboard and the clients in it | Nothing. Writing, testing and hosting software safely is another product | Not before the competition. See below | open |
+| **98 to 99 % right, and what is said is done.** Then an IT firm would move here | Amounts and dates are calculated by code. How often the AI part is right was only measured on small sets of examples | Make it a number that we measure, see below | in the hardening |
+
+### The app of the business, and this app
+
+Mohit's question: if a business has its own app, what happens here, and how do both fit together? Mohit's own answer was a connection
+between them. Proposal, in three steps:
+
+1. **This app is the office behind the shop.** Money, stock, employees, approvals and the CEO stay here. Mohit agrees for Money.
+2. **A door for other apps.** A website or an app of the business sends its sales, clients and questions here, and they show up like any
+   others. It does not matter who built that app. The first small piece: a link where a client sees the quote and says yes.
+   Needs an open address, so after the deploy.
+3. **Employees who build that app:** only after the competition, and as a project of its own.
+
+### 98 percent
+
+- The promise only counts for a fixed list of jobs. Each new kind of work makes it harder to keep, so **few jobs, done right**.
+- Measure it: about 100 pieces of work with a known right result, over several kinds of business. Counted as wrong: something else was done,
+  something was left out, or something was invented. Asking back when a thing is unclear is not a mistake.
+- Even 98 of 100 only says "probably between 93 and 99 percent". So do not write "99 %" on a slide before it is measured.
+- The owner should see it too: for each employee, how much work was marked right and wrong. The marks exist already.
+
+## What all three say
+
+| Wish | Mohit (Owner 3) | Owner 1 | Owner 2 |
 | --- | --- | --- | --- |
 | Talk to the CEO, tell her a problem, get advice | yes | yes | yes: a report, then a meeting |
 | See what each employee does | yes | yes | yes, also for people |
 | **Real people take part:** get work, hand it in, attendance | developers with skills | attendance, helpers who need steps | **the main point** |
-| An app or website made by the employees | a software company | yes | yes, by real people |
+| Numbers that help to decide | for each kind of business | best sellers, slow stock | report for a quarter |
+| An app or website made by the employees | yes, connected with this one | yes | yes, by real people |
 | Messages go out by themselves | | to sellers | to clients |
 
 **"Tasks for people" should move up from sprint 11,** because it was missed by both owners. Sprint 9 cannot hold everything: the
-talk has to choose.
+[talk](../../talks/before-sprint-9.md), part 7, proposes an order.

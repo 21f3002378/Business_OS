@@ -18,7 +18,7 @@ changed (edit the plan in the same commit as the code).
   `main` ([report](reports/sprint-05-report.md)). **[Sprint 6: Company Builder and Company View](sprints/sprint-06.md)** is done and merged into
   `main` ([report](reports/sprint-06-report.md)). **[Sprint 7: Generality](sprints/sprint-07.md)** is done and merged into
   `main` ([report](reports/sprint-07-report.md)). **[Sprint 8: Speaking, trust and three owners](sprints/sprint-08.md)** is done and merged into
-  `main` ([report](reports/sprint-08-report.md)), except the tests with the three owners, which come before the talk for sprint 9.
+  `main` ([report](reports/sprint-08-report.md)), and the owner tests came after it: 3.5 of 5 on average ([what they found](research/owner-tests/findings.md)). Next is the [talk](talks/before-sprint-9.md) for sprint 9.
 - **Next: [the talk before sprint 9](talks/before-sprint-9.md).** Nothing of sprint 9 is decided before it (D86).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
   [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),
