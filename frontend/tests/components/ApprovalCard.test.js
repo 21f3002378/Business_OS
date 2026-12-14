@@ -239,6 +239,13 @@ describe('after the decision', () => {
     expect(text()).toContain(sentence)
     expect(button('Approve')).toBeUndefined()
   })
+
+  it('does not say that somebody asks when it was done alone', () => {
+    show(makeApproval({ status: 'by_rule' }))
+
+    expect(text()).toContain('Aditi did this without asking')
+    expect(text()).not.toContain('Aditi asks you')
+  })
 })
 
 describe('somebody to hire', () => {

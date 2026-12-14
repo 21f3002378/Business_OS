@@ -103,7 +103,8 @@ async function send(decision) {
         {{ card.reasons }}
       </p>
       <small class="muted">
-        {{ who }} asks you, {{ formatMoment(approval.created_at) }}.
+        {{ who }} {{ approval.status === 'by_rule' ? 'did this without asking' : 'asks you' }},
+        {{ formatMoment(approval.created_at) }}.
         <template v-if="approval.round > 1">This is a new version of an earlier request.</template>
       </small>
       <ListenButton
