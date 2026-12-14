@@ -54,6 +54,8 @@ and is taken out here.
 | A photo of a bill | O1 | 20 |
 | Goods, stock, sellers and prices from a table; undo an import | R | 15 |
 | Shipping and tax shared over the goods of a purchase | O1 | Open. Look at it in 11 |
+| Count the cash box in the evening: the box as a place of its own, beside bank and phone payments | R | Open. Ask Owner 1 how the day is closed (11, question 3) |
+| Staff write down purchases and sales, not only the owner | R | Later |
 | Records from a bank, a marketplace or another app | O1, R | Later. Until then a table, or the door in 16 |
 | Batches with a date of expiry | R | Later |
 
@@ -92,6 +94,7 @@ and is taken out here.
 | A letter must say yes or no to a wish for a lower price | R | 11 |
 | Everything before, in parts, or every month, for each quote | O2 | 17 |
 | A yes from the client after each part | O2 | 17 |
+| Add a customer or seller by hand | R | 12 |
 | Monthly fees, also for classes | O1, R | 17 |
 | Ask after a quote that nobody answered | R | 17 |
 | Kinds of payments in Money, and who pays late | O2 | 17 |
@@ -110,6 +113,7 @@ and is taken out here.
 | --- | --- | --- |
 | Employees like plugins: add, take out, replace | M | 18 |
 | Change the job of somebody who works already | R, D | 18 |
+| Kabir in the candle sample has no work: give him a job, or say why not | R | 18. Until then the office says "No work yet" (9) |
 | Repair the instructions when an employee works badly | O2 | 18 |
 | An employee who writes to sellers and gets better prices | O1 | 18 |
 | Posts for social media | O1 | 18, as drafts |

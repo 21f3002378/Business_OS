@@ -61,7 +61,7 @@ The answers are word for word. For the questions we use one fixed sentence for e
 | Draft | How it looks | Good | Bad |
 | --- | --- | --- | --- |
 | **A. Tilted rooms** | Rooms seen from above at an angle, like a doll's house. It looks 3D, and it is drawn flat | Text stays sharp. Light for this laptop and for phones. Works with the keyboard | You cannot walk around a room |
-| **B. Real 3D** | A real space that you can turn | The biggest "wow" | Heavier, text is harder to read, more work for phones and for people who do not use a mouse |
+| **B. Real 3D** | A real space that you can turn | The biggest "wow" | Heavier: more memory, and seconds until it appears on a slow phone. More work for people who do not use a mouse |
 | **C. Flat map** | Rooms as boxes on a plan | Simplest, fastest | Feels least like a place |
 
 **Recommendation: A.** But you decide with the mouse in your hand, not from this table. Each draft also shows Home, the menu, and the places
@@ -262,7 +262,18 @@ drafts, `plan/drafts/office/measure.mjs`.
 
 ## The drafts, measured
 
-Filled in when the drafts are ready.
+On this laptop on 2026-12-14, with [measure.mjs](../drafts/office/measure.mjs). All numbers are in the [README of the drafts](../drafts/office/README.md).
+
+| | A, tilted | B, real 3D | C, flat |
+| --- | --- | --- | --- |
+| Laptop: 95 of 100 pictures within, with 6, 12 and 40 employees | 17 ms | 17 ms | 17 ms |
+| Laptop: memory of the whole browser | 640 to 713 MB | 783 to 932 MB | 625 to 675 MB |
+| Imitated cheap phone (processor four times slower), 12 employees | 33 to 50 ms | 50 to 67 ms | 33 to 50 ms |
+| Imitated cheap phone: until the office is there | 0.4 s | 3 to 6 s | 0.3 s |
+| Loaded on top of the page, packed | nothing | 141 KB | nothing |
+
+The recommendation stays **A**. One thing for the build (S9-11): on the imitated phone, A with 12 employees is sometimes above 33 ms.
+The line of question 7 is about the laptop, where it is far inside.
 
 ## Order of work
 

@@ -48,7 +48,8 @@ Each step is one group of sprints: planned together, built one after the other, 
 | [21](sprints/sprint-21.md) | Thu 25 Feb | **The competition** | Five rehearsals without a mistake, the video is ready | Must |
 | | until Sun 28 Feb | Free days | | |
 
-Sprint 9 has a full board. Sprints 10 to 21 are **drafts**: good enough to start from, and to be changed by what we learn.
+Sprints 9 to 13 are **planned in detail**, checked against the code on 2026-12-14. Sprints 14 to 21 are **drafts**: good enough to start
+from, and to be changed by what we learn.
 
 **How real are the dates?** Sprints 3 to 8 were planned at 270 hours and took 28 real hours, nights included. So building is fast. What
 needs time is something else: the weekly limit of Claude Code (D95), the reviews, and the owners, who need days to really use it. The dates leave

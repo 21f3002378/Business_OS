@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Three drafts of the office</title>
+<meta name="claude:search" content="Click-through drafts of a small business app. It shows an office with rooms, desks and simple drawn employees in three looks: tilted rooms, real 3D and a flat map. You can zoom, click on an employee, play a restock from start to end, read the conversation, and look at a home page and a chat. All content is made up.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>/*STYLE*/</style>
+</head>
+<body data-device="laptop">
+<div class="draft-bar">
+  <p><b>Draft</b> <span>with made-up content. Which office do you like?</span></p>
+  <div class="choose" role="group" aria-label="Which draft">
+    <button data-draft="a" aria-pressed="true"><b>A</b><span>Tilted rooms</span></button>
+    <button data-draft="b" aria-pressed="false"><b>B</b><span>Real 3D</span></button>
+    <button data-draft="c" aria-pressed="false"><b>C</b><span>Flat map</span></button>
+  </div>
+  <div class="device" role="group" aria-label="Which screen">
+    <button data-device="laptop" aria-pressed="true">Laptop</button>
+    <button data-device="phone" aria-pressed="false">Phone</button>
+  </div>
+</div>
+<div class="shelf">
+  <div class="app" id="app" data-size="wide">
+    <header class="top" id="top"></header>
+    <div class="split"><main class="page" id="page"></main><aside class="side" id="side" aria-label="Details"></aside></div>
+    <nav class="bottom" id="bottom" aria-label="Pages"></nav>
+    <button id="ask" data-do="talk"></button>
+    <div class="sheet" id="sheet"></div>
+    <p id="toast" role="status" hidden></p>
+  </div>
+</div>
+<script>/*SCRIPT*/</script>
+</body>
+</html>
