@@ -3,7 +3,7 @@ import PrimeVue from 'primevue/config'
 import { describe, expect, it } from 'vitest'
 
 import OrgTree from '@/components/OrgTree.vue'
-import { buildOrgTree } from '@/lib/orgTree.js'
+import { buildOrgTree, partsOf } from '@/lib/orgTree.js'
 
 import { member, ORG_GRAPH } from '../helpers.js'
 
@@ -47,6 +47,21 @@ describe('OrgTree', () => {
     const names = (cards) => cards.map((card) => card.text())
     expect(names(wrapper.findAll('.org-stack .member-name'))).toEqual(['Ravi', 'Tara'])
     expect(wrapper.findAll('.org-children > li')).toHaveLength(2)
+  })
+
+  it('numbers who takes part in a process, and lets the others step back', () => {
+    const steps = [
+      { number: 1, member_id: 'isha', title: 'Stock report' },
+      { number: 2, member_id: 'ceo', title: 'Check' },
+      { number: 3, member_id: 'isha', title: 'Plan' },
+    ]
+    const wrapper = mountTree({ parts: partsOf({ key: 'x', name: 'X', starts_when: [], steps }) })
+
+    expect(wrapper.get('[data-member-id="isha"]').text()).toContain('Step 1 and 3')
+    expect(wrapper.get('[data-member-id="ceo"]').text()).toContain('Step 2')
+    const ravi = wrapper.get('[data-member-id="ravi"]')
+    expect(ravi.classes()).toContain('is-aside')
+    expect(ravi.text()).not.toContain('Step')
   })
 
   it('asks to open a profile when a card is selected', async () => {

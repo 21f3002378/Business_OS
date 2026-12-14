@@ -17,6 +17,7 @@ from app.models.control import Approval
 from app.models.org import AT_WORK, Member
 from app.models.work import Task, Trigger
 from app.services import task_history
+from app.services.approvals import done_and_told
 from app.services.companies import today_in
 from app.services.overview import KeyNumberResult, key_numbers
 
@@ -42,6 +43,8 @@ class Morning:
     currency: str
     waiting: list[Line]
     done: list[Line]
+    # Done without asking, as a rule of the owner allows, and not seen by the owner yet
+    told: list[Line]
     numbers: list[KeyNumberResult]
 
     def value(self, number: KeyNumberResult) -> str:
@@ -73,6 +76,7 @@ def look_at_morning(company: Company) -> Morning:
     yesterday = datetime.combine(
         today - timedelta(days=1), time(), tzinfo=ZoneInfo(company.timezone)
     )
+    told = done_and_told(company.id)
     done = db.session.scalars(
         scoped(Task, company.id)
         .where(
@@ -81,6 +85,8 @@ def look_at_morning(company: Company) -> Morning:
             # What colleagues found for a bigger task stands in that one
             Task.parent_id.is_(None),
             Task.updated_at >= yesterday,
+            # Told on its own, not twice
+            Task.id.not_in([each.task_id for each in told]),
         )
         .order_by(Task.updated_at.desc(), Task.id)
     ).all()
@@ -92,8 +98,16 @@ def look_at_morning(company: Company) -> Morning:
             lambda t: asked.get(t.id) or f"{t.title} needs your help. {t.status_reason or ''}",
         ),
         done=lines(done, lambda t: (t.result or {}).get("headline") or f"{t.title} is done."),
+        told=[
+            Line(each.task_id, names.get(each.requested_by_id, "Somebody"), done_words(each))
+            for each in told
+        ],
         numbers=[n for n in key_numbers(company, with_money=True) if n.value is not None],
     )
+
+
+def done_words(approval: Approval) -> str:
+    return (approval.outcome or {}).get("headline") or approval.summary
 
 
 def todays_brief(company: Company) -> Task | None:

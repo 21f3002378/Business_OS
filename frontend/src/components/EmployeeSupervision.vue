@@ -4,7 +4,9 @@ import Message from 'primevue/message'
 import { computed, ref } from 'vue'
 
 import { takeStep } from '@/api/members.js'
-import { formatCount, formatDay } from '@/lib/format.js'
+import StatTile from '@/components/StatTile.vue'
+import TrustLevels from '@/components/TrustLevels.vue'
+import { formatCount, formatDay, formatMicros } from '@/lib/format.js'
 import { useOrgStore } from '@/stores/org.js'
 
 /** How an AI employee is doing, and what the owner can decide about them. Owner only. */
@@ -60,6 +62,26 @@ const facts = computed(() => {
   ].filter(Boolean)
 })
 
+/** Results, only where there are enough cases to say something. */
+const results = computed(() => {
+  const found = props.supervision.performance
+  if (!found) return []
+  return [
+    found.answered !== null && {
+      label: 'Approved at once',
+      value: `${formatCount(found.approved_at_once)} of ${formatCount(found.answered)}`,
+    },
+    found.marked !== null && {
+      label: 'Marked as right',
+      value: `${formatCount(found.marked_right)} of ${formatCount(found.marked)}`,
+    },
+    found.cost_micros > 0 && {
+      label: 'Cost of the AI this month',
+      value: `about ${formatMicros(found.cost_micros)}`,
+    },
+  ].filter(Boolean)
+})
+
 const BUTTONS = {
   end_probation: { label: 'End probation' },
   pause: { label: 'Pause', severity: 'secondary' },
@@ -110,6 +132,17 @@ function choose(step) {
         {{ fact }}
       </li>
     </ul>
+    <dl
+      v-if="results.length"
+      class="results"
+    >
+      <StatTile
+        v-for="one in results"
+        :key="one.label"
+        :label="one.label"
+        :value="one.value"
+      />
+    </dl>
     <small
       v-if="supervision.steps.includes('end_probation')"
       class="muted"
@@ -165,6 +198,16 @@ function choose(step) {
         @click="choose(step)"
       />
     </div>
+    <TrustLevels
+      v-if="supervision.trust?.length"
+      class="trust"
+      :company-id="companyId"
+      :member-id="memberId"
+      :name="name"
+      :trust="supervision.trust"
+      :currency="supervision.currency"
+      @changed="emit('changed')"
+    />
   </section>
 </template>
 
@@ -179,6 +222,19 @@ function choose(step) {
 ul {
   margin: 0;
   padding-left: 1.25rem;
+}
+
+.results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0;
+}
+
+.trust {
+  margin-top: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--p-content-border-color);
 }
 
 .buttons {

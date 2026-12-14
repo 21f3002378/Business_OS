@@ -40,6 +40,35 @@ import { api } from './client.js'
  * @property {MemberStep[]} steps what the owner can decide now
  * @property {string | null} started_on null for employees that came with the company
  * @property {string | null} ended_on when the probation ended
+ * @property {string} currency
+ * @property {Trust[]} trust empty for who changes nothing in the records
+ * @property {Performance} performance
+ */
+
+/**
+ * How much one employee may do alone in one kind of work.
+ * @typedef {object} Trust
+ * @property {string} tool_key
+ * @property {string} label
+ * @property {boolean} costs_money more freedom needs an amount
+ * @property {'ask' | 'report' | 'allow' | 'refuse'} level
+ * @property {number | null} limit_amount_minor above it the employee asks
+ * @property {number | null} general_limit_minor of the rule for everybody; the lower one counts
+ * @property {'report' | 'allow' | null} next_level
+ * @property {string | null} why_not why there is no next step now
+ * @property {{ approved: number, changed: number, rejected: number, done_alone: number,
+ *   marked_wrong: number }} record
+ */
+
+/**
+ * Null where there is too little to say something.
+ * @typedef {object} Performance
+ * @property {number} done
+ * @property {number | null} answered
+ * @property {number | null} approved_at_once
+ * @property {number | null} marked
+ * @property {number | null} marked_right
+ * @property {number} cost_micros this month, in millionths of a US dollar
  */
 
 /**
@@ -67,4 +96,16 @@ export function getProfile(companyId, memberId) {
  */
 export function takeStep(companyId, memberId, step) {
   return api.post(`${path(companyId, memberId)}/step`, { step })
+}
+
+/**
+ * More freedom for one kind of work, one step at a time, or less. The same twice changes nothing.
+ * @param {string} companyId
+ * @param {string} memberId
+ * @param {{ tool_key: string, level: 'ask' | 'report' | 'allow',
+ *   limit_amount_minor: number | null }} change
+ * @returns {Promise<Profile>}
+ */
+export function changeTrust(companyId, memberId, change) {
+  return api.post(`${path(companyId, memberId)}/trust`, change)
 }

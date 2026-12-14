@@ -12,6 +12,7 @@ from app.api.schemas import (
     OrgGraphOut,
     OrgLimitOut,
     OrgMemberOut,
+    ProcessPlanOut,
 )
 from app.api.spec import spec
 from app.core.scope import company_access
@@ -35,4 +36,5 @@ def org_graph(company_id):
         edges=[OrgEdgeOut(**edge) for edge in graph.edges],
         lines=graph.lines,
         limits=[OrgLimitOut(**limit) for limit in graph.limits],
+        processes=[ProcessPlanOut.model_validate(plan) for plan in graph.processes],
     )

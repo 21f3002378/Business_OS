@@ -2,12 +2,15 @@
 
 import { defineStore } from 'pinia'
 
-import { listWaitingApprovals } from '@/api/approvals.js'
+import { listTold, listWaitingApprovals } from '@/api/approvals.js'
 import { getTask, listTasks } from '@/api/tasks.js'
 import { remoteList, remoteRecord } from '@/lib/remote.js'
 
 export const useTodayStore = defineStore('tasksToday', () => remoteList(listTasks))
 export const useNeedsYouStore = defineStore('tasksNeedYou', () => remoteList(listTasks))
+/** Done without asking, and not seen by the owner yet. */
+export const useToldStore = defineStore('told', () => remoteRecord(listTold))
+
 export const useWaitingApprovalsStore = defineStore('waitingApprovals', () =>
   remoteRecord(listWaitingApprovals),
 )

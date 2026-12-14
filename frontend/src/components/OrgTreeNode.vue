@@ -12,6 +12,11 @@ const props = defineProps({
    * @type {import('vue').PropType<import('@/components/OrgTree.vue').Now | null>}
    */
   live: { type: Object, default: null },
+  /**
+   * Who takes part in the process the owner looks at, by member id: "1 and 3".
+   * @type {import('vue').PropType<Map<string, string> | null>}
+   */
+  parts: { type: Map, default: null },
 })
 
 const emit = defineEmits({
@@ -31,6 +36,7 @@ const people = computed(() => {
 const inRow = computed(() => props.node.children.filter((child) => !people.value.includes(child)))
 
 const now = computed(() => props.live?.members.get(props.node.member.id) ?? null)
+const part = computed(() => props.parts?.get(props.node.member.id) ?? null)
 const asked = computed(
   () => props.live?.pairs.filter((pair) => pair.to_id === props.node.member.id) ?? [],
 )
@@ -58,10 +64,14 @@ const asked = computed(
       <button
         type="button"
         class="member-card"
-        :class="now && `is-${now.state}`"
+        :class="[now && `is-${now.state}`, parts && (part ? 'is-part' : 'is-aside')]"
         :data-member-id="node.member.id"
         @click="emit('select', node.member.id)"
       >
+        <span
+          v-if="part"
+          class="member-part"
+        >Step {{ part }}</span>
         <span class="member-name">{{ node.member.display_name }}</span>
         <span class="member-title">{{ node.member.title }}</span>
         <span class="member-meta">
@@ -86,6 +96,7 @@ const asked = computed(
         :key="child.member.id"
         :node="child"
         :live="live"
+        :parts="parts"
         @select="emit('select', $event)"
         @open="emit('open', $event)"
       />
@@ -96,6 +107,7 @@ const asked = computed(
             :key="child.member.id"
             :node="child"
             :live="live"
+            :parts="parts"
             @select="emit('select', $event)"
             @open="emit('open', $event)"
           />

@@ -9,6 +9,7 @@ from app.core.scope import scoped
 from app.extensions import db
 from app.models.company import Company
 from app.models.org import Department, Member
+from app.services.playbooks import ProcessPlan, process_plans
 
 
 @dataclass(frozen=True)
@@ -23,6 +24,8 @@ class OrgGraph:
     lines: list[str]
     # What no AI employee may ever do here: title and text
     limits: list[dict[str, str]]
+    # Who takes part in what the company does together, in which order
+    processes: list[ProcessPlan]
 
 
 def get_org_graph(company_id: uuid.UUID) -> OrgGraph:
@@ -54,4 +57,5 @@ def get_org_graph(company_id: uuid.UUID) -> OrgGraph:
         limits=[
             {"title": limit["title"], "text": limit["text"]} for limit in settings.get("limits", [])
         ],
+        processes=process_plans(company_id),
     )

@@ -11,7 +11,7 @@ import uuid
 from datetime import datetime, timedelta
 from typing import Any, Literal
 
-from sqlalchemy import select
+from sqlalchemy import Select, select
 
 from app.core.errors import AppError, ForbiddenError, NotFoundError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
@@ -34,6 +34,8 @@ from app.services.tasks import Claim, now_utc
 
 ANSWER_WITHIN = timedelta(days=7)
 MAX_ROUNDS = 3
+# More than this is not read in one go; the next ones follow once these are seen
+MOST_TOLD = 20
 
 Decision = Literal["approve", "reject", "change"]
 STATUS_AFTER: dict[str, str] = {"approve": "approved", "reject": "rejected", "change": "changed"}
@@ -102,6 +104,7 @@ def propose(claim: Claim, ask: AskOwner, *, may_use: list[str]) -> str:
             else:
                 outcome = action.carry_out(claim.company_id, arguments, actor)
                 approval.status, approval.outcome = "by_rule", outcome
+                approval.rule = verdict.rule
                 approval.decided_at = now_utc()
                 _history(approval, "approval.done_by_rule", actor, rule=verdict.rule)
                 result = ask.result | {"headline": outcome["headline"], "rule": verdict.rule}
@@ -296,6 +299,40 @@ def past_decisions(
     )
     columns = [Approval.decided_at, Approval.id]
     return paginate(query, columns, cursor=cursor, limit=limit, newest_first=True)
+
+
+def _not_seen(company_id: uuid.UUID) -> Select:
+    """Done without asking, by a rule that says "do it and tell me", and not seen yet."""
+    return scoped(Approval, company_id).where(
+        Approval.status == "by_rule", Approval.rule == "report", Approval.seen_at.is_(None)
+    )
+
+
+def done_and_told(company_id: uuid.UUID) -> list[Approval]:
+    """What the owner still has to be told, the newest first."""
+    query = _not_seen(company_id).order_by(Approval.decided_at.desc(), Approval.id)
+    return list(db.session.scalars(query.limit(MOST_TOLD)))
+
+
+def mark_seen(company_id: uuid.UUID, approval_ids: list[uuid.UUID], *, actor: Actor) -> int:
+    """The owner read these. Only what was shown is marked: more may be done by now."""
+    with transaction():
+        found = db.session.scalars(
+            _not_seen(company_id).where(Approval.id.in_(approval_ids)).with_for_update()
+        ).all()
+        for approval in found:
+            approval.seen_at = now_utc()
+            details = {"approval_id": approval.id, "task_id": approval.task_id}
+            audit(
+                company_id,
+                "approval.seen",
+                actor=actor,
+                target_type="approval",
+                target_id=approval.id,
+                details=details,
+            )
+            emit_event(company_id, "approval.seen", details)
+    return len(found)
 
 
 def latest_for(task: Task) -> Approval | None:

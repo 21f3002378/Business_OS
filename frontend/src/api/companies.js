@@ -58,6 +58,17 @@ import { api } from './client.js'
  * @property {OrgEdge[]} edges
  * @property {string[]} lines what the business does, if it was described
  * @property {{ title: string, text: string }[]} limits what no AI employee may ever do here
+ * @property {ProcessPlan[]} processes
+ */
+
+/**
+ * How a process goes, also when it is not running now.
+ * @typedef {object} ProcessPlan
+ * @property {string} key
+ * @property {string} name
+ * @property {string[]} starts_when empty if somebody has to start it
+ * @property {{ number: number, member_id: string, title: string }[]} steps the same number: at the
+ *   same time. Who leads it comes last
  */
 
 /** @returns {Promise<Template[]>} */

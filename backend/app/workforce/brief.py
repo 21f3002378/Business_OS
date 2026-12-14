@@ -36,6 +36,7 @@ Write the owner's morning brief. The owner reads it in half a minute, before the
 
 - headline: one sentence with the most important thing of this morning. What waits for the owner
   comes before everything else.
+- What was done without asking the owner must be told: the owner hears of it here first.
 - advice: two or three short sentences: what the team did, what the numbers say, and what the
   owner should do first.
 
@@ -93,6 +94,7 @@ def _tables(morning: Morning) -> dict[str, Any]:
         "day": morning.day.isoformat(),
         "waiting": lines(morning.waiting),
         "done": lines(morning.done),
+        "told": lines(morning.told),
         "numbers": [
             {"label": number.label, "value": morning.value(number), "note": number.note}
             for number in morning.numbers
@@ -110,6 +112,7 @@ def describe_morning(company_id: uuid.UUID, morning: Morning) -> dict[str, Any]:
         "today": f"{morning.day:%A}, {spoken_date(morning.day)}",
         "waits_for_the_owner": lines(morning.waiting),
         "finished_since_yesterday": lines(morning.done),
+        "done_without_asking_the_owner": lines(morning.told),
         "numbers": {
             number.label: ". ".join(filter(None, (morning.value(number), number.note)))
             for number in morning.numbers
@@ -124,10 +127,14 @@ def find_mistakes(morning: Morning, facts: dict[str, Any], answer: dict[str, Any
         texts = {key: answer[key].strip() for key in SCHEMA["required"]}
     except (KeyError, TypeError, AttributeError):
         return ["The answer does not have the asked fields."]
-    said = [*facts["waits_for_the_owner"]["first"], *facts["finished_since_yesterday"]["first"]]
+    said = [
+        *facts["waits_for_the_owner"]["first"],
+        *facts["finished_since_yesterday"]["first"],
+        *facts["done_without_asking_the_owner"]["first"],
+    ]
     book = FactBook()
     book.general.dates.add(morning.day)
-    book.counts |= {Decimal(len(morning.waiting)), Decimal(len(morning.done))}
+    book.counts |= {Decimal(len(each)) for each in (morning.waiting, morning.done, morning.told)}
     for text in said:
         book.learn(text, year=morning.day.year)
     for number in morning.numbers:
@@ -174,7 +181,11 @@ def plain_words(morning: Morning) -> dict[str, Any]:
         tasks = "one task" if done == 1 else f"{done} tasks"
         advice = [f"Since yesterday your team finished {tasks}."]
     else:
-        advice = ["Your team finished nothing since yesterday."]
+        advice = [] if morning.told else ["Your team finished nothing since yesterday."]
+    if morning.told:
+        advice.append(f"Done without asking you: {_sentence(morning.told[0])}")
+        if len(morning.told) > 1:
+            advice.append(f"There are {len(morning.told) - 1} more like this on your home screen.")
     advice += [f"{number.label}: {morning.value(number)}." for number in morning.numbers]
     return {"headline": headline, "advice": " ".join(advice), "words_by": "code"}
 

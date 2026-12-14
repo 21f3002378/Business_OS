@@ -51,3 +51,21 @@ export function decide(companyId, approvalId, decision, reason) {
     reason: reason || null,
   })
 }
+
+/**
+ * What was done without asking and the owner has not seen yet, newest first.
+ * @param {string} companyId
+ * @returns {Promise<Approval[]>}
+ */
+export async function listTold(companyId) {
+  return (await api.get(`${base(companyId)}/told`)).approvals
+}
+
+/**
+ * @param {string} companyId
+ * @param {string[]} approvalIds what was on the screen
+ * @returns {Promise<Approval[]>} what is left to read
+ */
+export async function markSeen(companyId, approvalIds) {
+  return (await api.post(`${base(companyId)}/told/seen`, { approval_ids: approvalIds })).approvals
+}

@@ -1,7 +1,7 @@
 <script setup>
 import Button from 'primevue/button'
 import Message from 'primevue/message'
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import AiAgreement from '@/components/AiAgreement.vue'
 import ArchiveCompany from '@/components/ArchiveCompany.vue'
@@ -9,11 +9,13 @@ import FillWithRecords from '@/components/builder/FillWithRecords.vue'
 import EmployeeProfileDrawer from '@/components/EmployeeProfileDrawer.vue'
 import MemberKindTag from '@/components/MemberKindTag.vue'
 import OrgTree from '@/components/OrgTree.vue'
+import ProcessLens from '@/components/ProcessLens.vue'
 import RunningProcesses from '@/components/RunningProcesses.vue'
 import { useFollowing } from '@/composables/useFollowing.js'
 import { useOpenTask } from '@/composables/useOpenTask.js'
 import { useSelectedMember } from '@/composables/useSelectedMember.js'
 import { livePollDelay, pairsOf } from '@/lib/live.js'
+import { partsOf } from '@/lib/orgTree.js'
 import { useLiveStatusStore } from '@/stores/live.js'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
@@ -24,9 +26,17 @@ const live = useLiveStatusStore()
 const { openTask } = useOpenTask()
 const { selectedMemberId, openMember, closeMember } = useSelectedMember()
 
+/** The process the owner looks at, if any: the chart numbers who takes part. */
+const chosen = ref(null)
+const parts = computed(() => {
+  const plan = org.graph?.processes?.find(({ key }) => key === chosen.value)
+  return plan ? partsOf(plan) : null
+})
+
 watch(
   () => session.currentCompanyId,
   (companyId) => {
+    chosen.value = null
     if (!companyId) return
     org.load(companyId)
     live.load(companyId)
@@ -106,13 +116,20 @@ function retry() {
     >
       Loading your team...
     </p>
-    <OrgTree
-      v-else-if="org.tree.length"
-      :roots="org.tree"
-      :live="now"
-      @select="openMember"
-      @open="openTask"
-    />
+    <template v-else-if="org.tree.length">
+      <ProcessLens
+        v-if="org.graph.processes?.length"
+        v-model="chosen"
+        :processes="org.graph.processes"
+      />
+      <OrgTree
+        :roots="org.tree"
+        :live="now"
+        :parts="parts"
+        @select="openMember"
+        @open="openTask"
+      />
+    </template>
     <p
       v-else
       class="muted"

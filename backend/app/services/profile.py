@@ -10,10 +10,11 @@ from typing import Any
 from app.core.employee_spec import EmployeeSpecDoc, TaskType
 from app.core.errors import NotFoundError
 from app.core.scope import scoped
-from app.core.tools import get_action, get_tool
+from app.core.tools import Action, get_action, get_tool
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Trigger
+from app.services.policies import asks_first
 from app.services.tasks import current_spec
 
 
@@ -53,18 +54,30 @@ def get_profile(company_id: uuid.UUID, member_id: uuid.UUID) -> Profile:
     if row is None:
         return Profile(member, False, None, [], [], [], [], [])
     spec = EmployeeSpecDoc.model_validate(row.spec)
-    tools = [get_tool(name) or get_action(name) for name in spec.tools]
+    actions = [get_action(name) for name in spec.tools]
+    tools = [get_tool(name) for name in spec.tools]
     return Profile(
         member=member,
         can_work=True,
         mission=spec.mission,
         responsibilities=spec.responsibilities,
         out_of_scope=spec.out_of_scope,
-        may_use=[tool.allows for tool in tools if tool],
+        may_use=[
+            tool.allows if tool else _may_do(member, action)
+            for tool, action in zip(tools, actions, strict=True)
+            if tool or action
+        ],
         work=spec.task_types,
         works_when=_works_when(company_id, member_id),
         probation=row.probation_report,
     )
+
+
+def _may_do(member: Member, action: Action) -> str:
+    if asks_first(member, action):
+        return action.allows
+    # Staff read this too, so the amount stands only where the owner chose it (decision D29)
+    return f"{action.label or action.allows}, without asking first as far as the owner allows it"
 
 
 def _works_when(company_id: uuid.UUID, member_id: uuid.UUID) -> list[WorkTime]:

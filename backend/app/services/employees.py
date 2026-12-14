@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import asdict, dataclass
+from datetime import datetime, time
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import case, func, select, update
 
@@ -32,6 +34,9 @@ PAST: dict[str, str] = {
     "let_go": "employee.let_go",
 }
 
+# A share of fewer cases than this says more about chance than about the employee
+ENOUGH = 5
+
 
 @dataclass(frozen=True)
 class Evidence:
@@ -47,6 +52,20 @@ class Evidence:
     corrected: int
     marked_right: int
     marked_wrong: int
+
+
+@dataclass(frozen=True)
+class Performance:
+    """Results of an employee. None where there are fewer than ``ENOUGH`` cases."""
+
+    done: int
+    # Pieces of work the owner decided about, and how many needed no change
+    answered: int | None
+    approved_at_once: int | None
+    marked: int | None
+    marked_right: int | None
+    # What the AI cost this month, in millionths of a US dollar
+    cost_micros: int
 
 
 def possible_steps(member: Member) -> list[Step]:
@@ -216,6 +235,53 @@ def evidence(member: Member) -> Evidence:
         corrected=corrected,
         marked_right=right,
         marked_wrong=wrong,
+    )
+
+
+def performance(member: Member) -> Performance:
+    """The same records as the evidence, read as results (design-v3 section 11)."""
+    found = evidence(member)
+    by_task = (
+        select(
+            func.bool_or(Approval.status == "approved").label("approved"),
+            func.bool_or(Approval.status == "changed").label("changed"),
+        )
+        .where(
+            Approval.company_id == member.company_id,
+            Approval.requested_by_id == member.id,
+            Approval.status.in_(("approved", "changed", "rejected")),
+        )
+        .group_by(Approval.task_id)
+        .subquery()
+    )
+    answered, at_once = db.session.execute(
+        select(
+            func.count(),
+            func.count().filter(by_task.c.approved, ~by_task.c.changed),
+        ).select_from(by_task)
+    ).one()
+    company = get_company(member.company_id)
+    month = datetime.combine(
+        today_in(company).replace(day=1), time(), tzinfo=ZoneInfo(company.timezone)
+    )
+    cost = db.session.scalar(
+        select(func.coalesce(func.sum(RunStep.cost_micros), 0))
+        .join(Run, Run.id == RunStep.run_id)
+        .where(
+            Run.company_id == member.company_id,
+            Run.member_id == member.id,
+            RunStep.kind == "model",
+            RunStep.created_at >= month,
+        )
+    )
+    marked = found.marked_right + found.marked_wrong
+    return Performance(
+        done=found.done,
+        answered=answered if answered >= ENOUGH else None,
+        approved_at_once=at_once if answered >= ENOUGH else None,
+        marked=marked if marked >= ENOUGH else None,
+        marked_right=found.marked_right if marked >= ENOUGH else None,
+        cost_micros=int(cost),
     )
 
 

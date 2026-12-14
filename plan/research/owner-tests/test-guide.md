@@ -6,6 +6,14 @@
 **Rules (D16, D79, D83):** no names on the page, only "Owner 1", "Owner 2", "Owner 3". No recording. Filled pages stay in a
 folder outside this repository. No names or phone numbers of real customers in the app.
 
+## A clean start for each owner
+
+1. The three logins are made already, one for each owner. The passwords stand in a file outside this repository.
+2. Log out of your own login. Log in as the owner of this test. The page "Set up your company" must come. If a company is
+   there already, somebody used this login before: archive it (**Company**, at the bottom).
+3. After the test: **Log out**. Nobody sees the companies of another login.
+4. To try the same test again, archive the company and begin with step 2. Nothing has to be deleted.
+
 ## One hour before
 
 | Check | Good |
@@ -49,6 +57,10 @@ If the answer is no, stop here, or let the owner tick boxes ("I would rather tic
 | "Is card mein kya likha hai? Apne shabdon mein bataiye." Then **Listen in Hindi** | Does she understand what is bought, and what cash is left? Better by reading or by listening? |
 | "Aapko aadha hi chahiye." (**Change**, and speak) | Is the new card what she meant? |
 | "Haan ya na?" | Does she trust it? What is she looking for? |
+
+**If there is time (3 minutes), trust:** open **Company**, then **Aditi**, and read "What Aditi may do alone" together. Ask:
+"Kitne rupaye tak Aditi aapse bina pooche order kar sakti hai? Ya hamesha poochna chahiye?" Write down the amount, or "always
+ask", and why. Do not suggest an amount. Nothing has to be changed.
 
 ### Owner 2: IT service, starting up
 

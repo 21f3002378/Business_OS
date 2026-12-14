@@ -60,6 +60,10 @@ class Approval(CompanyScoped, db.Model):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     # What carrying it out produced
     outcome: Mapped[dict[str, Any] | None] = jsonb_column(nullable=True)
+    # Done without asking: "allow" or "report", as the owner's rule was at that moment
+    rule: Mapped[str | None] = mapped_column(String(16))
+    # When the owner saw what was done and told (rule "report")
+    seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Policy(CompanyScoped, db.Model):

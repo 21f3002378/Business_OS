@@ -4,7 +4,7 @@ import PrimeVue from 'primevue/config'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-import { decide, listWaitingApprovals } from '@/api/approvals.js'
+import { decide, listTold, listWaitingApprovals, markSeen } from '@/api/approvals.js'
 import { ApiError } from '@/api/client.js'
 import { getOrgGraph } from '@/api/companies.js'
 import { getOverview } from '@/api/overview.js'
@@ -14,7 +14,7 @@ import OverviewView from '@/views/OverviewView.vue'
 
 import { makeApproval, makeHire, makeTask, ME, ORG_GRAPH } from '../helpers.js'
 
-vi.mock('@/api/approvals.js', () => ({ decide: vi.fn(), listWaitingApprovals: vi.fn() }))
+vi.mock('@/api/approvals.js', () => ({ decide: vi.fn(), listWaitingApprovals: vi.fn(), listTold: vi.fn(), markSeen: vi.fn() }))
 vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn(), createCompany: vi.fn() }))
 vi.mock('@/api/overview.js', () => ({ getOverview: vi.fn() }))
 vi.mock('@/api/tasks.js', () => ({ listTasks: vi.fn(), getTask: vi.fn() }))
@@ -31,7 +31,8 @@ beforeEach(() => {
   const session = useSessionStore()
   session.user = ME.user
   session.memberships = ME.memberships
-  server = { today: [], needs_you: [], approvals: [] }
+  server = { today: [], needs_you: [], approvals: [], told: [] }
+  listTold.mockImplementation(async () => server.told)
   listWaitingApprovals.mockImplementation(async () => server.approvals)
   getOrgGraph.mockResolvedValue(ORG_GRAPH)
   getOverview.mockResolvedValue({ currency: 'INR', key_numbers: [] })
@@ -92,6 +93,38 @@ describe('Overview', () => {
     expect(panel('Needs you').text()).toContain('Nothing needs you right now.')
     expect(panel('Team today').text()).toContain('Ordered 2 items.')
     expect(getOverview.mock.calls.length).toBeGreaterThan(numbersAsked)
+  })
+
+  it('tells what was done without asking, until the owner has seen it', async () => {
+    const done = { status: 'by_rule', rule: 'report', decided_at: '2026-12-14T04:00:00Z' }
+    server.told = [
+      makeApproval({ ...done, id: 'b1', outcome: { headline: 'Ordered 10 kg of wax.' } }),
+    ]
+    await mountView()
+    expect(panel('Done without asking you').text()).toContain('Ordered 10 kg of wax.')
+    expect(panel('Done without asking you').text()).toContain('Aditi, ')
+
+    // Something new was done while the owner was reading
+    const newer = makeApproval({ ...done, id: 'b2', outcome: { headline: 'Ordered 20 jars.' } })
+    markSeen.mockImplementation(async () => (server.told = [newer]))
+    const press = () =>
+      wrapper.findAll('button').find((b) => b.text() === 'I have seen this').trigger('click')
+    await press()
+    await flushPromises()
+
+    expect(markSeen).toHaveBeenCalledWith('c-sample', ['b1'])
+    expect(panel('Done without asking you').text()).toContain('Ordered 20 jars.')
+    markSeen.mockImplementation(async () => (server.told = []))
+    await press()
+    await flushPromises()
+    expect(panel('Done without asking you')).toBeUndefined()
+  })
+
+  it('does not ask for it when a member of the staff looks', async () => {
+    useSessionStore().selectCompany('c-real')
+    await mountView()
+
+    expect(listTold).not.toHaveBeenCalled()
   })
 
   it('hires somebody, or nobody, from here', async () => {
