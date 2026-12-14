@@ -1,6 +1,7 @@
 # Sprint 11: Write it down (draft)
 
-**Status:** draft of 2026-12-14. On the planning day the agent checks it against the code and asks Mohit. Nothing here is decided.
+**Status:** draft of 2026-12-14. The goal and the place in the plan are agreed (D92), the details below are not. When sprints 9 to 13 are
+planned as one group, the agent checks this board against the code and asks Mohit ([start-a-sprint.md](../start-a-sprint.md)).
 **Need:** must. **Size:** about 52 hours. **Ready by, at the latest:** Sunday, 27 December.
 **Goal:** what happened today is in the app within seconds, so that the numbers are real.
 **Checkpoint:** ten sentences of a normal day, spoken or typed, are written down in under five minutes. Nine of ten are right at the first try,

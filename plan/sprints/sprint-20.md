@@ -1,6 +1,7 @@
 # Sprint 20: What real use showed (draft)
 
-**Status:** draft of 2026-12-14. On the planning day the agent checks it against the code and asks Mohit. Nothing here is decided.
+**Status:** draft of 2026-12-14. The goal and the place in the plan are agreed (D92), the details below are not. When sprints 20 and 21 are
+planned as one group, the agent checks this board against the code and asks Mohit ([start-a-sprint.md](../start-a-sprint.md)).
 **Need:** must. **Size:** about 44 hours, and 20 of them are kept free. **Ready by, at the latest:** Friday, 19 February.
 **Goal:** what two real owners stumbled over in four weeks is repaired. **After this sprint nothing new is built.**
 **Checkpoint:** both owners give 4 of 5 or more, and the big measurement is at least as good as in sprint 14.

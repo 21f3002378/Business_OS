@@ -1,6 +1,7 @@
 # Sprint 19: Projects, HR and the desk (draft)
 
-**Status:** draft of 2026-12-14. On the planning day the agent checks it against the code and asks Mohit. Nothing here is decided.
+**Status:** draft of 2026-12-14. The goal is agreed (D92), the order of 16 to 19 and the details below are not. When sprints 16 to 19 are
+planned as one group, the agent checks this board against the code and asks Mohit ([start-a-sprint.md](../start-a-sprint.md)).
 **Need:** could. **This is the first sprint to leave out** if time gets short. **Size:** about 42 hours. **Ready by, at the latest:** Saturday, 13 February.
 **Goal:** a software firm and a workshop with helpers find their daily work in the app.
 **Checkpoint:** a job for a client is split for four people. The next day the app says what is late and why, and that one of them is on leave.

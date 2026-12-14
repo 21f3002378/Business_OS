@@ -1,6 +1,7 @@
 # Sprint 14: Right every time (draft)
 
-**Status:** draft of 2026-12-14. On the planning day the agent checks it against the code and asks Mohit. Nothing here is decided.
+**Status:** draft of 2026-12-14. The goal and the place in the plan are agreed (D92), the details below are not. When sprints 14 and 15 are
+planned as one group, the agent checks this board against the code and asks Mohit ([start-a-sprint.md](../start-a-sprint.md)).
 **Need:** must. **Size:** about 48 hours. **Ready by, at the latest:** Thursday, 14 January.
 **Goal:** we know how often the app is right, and nobody can break it or trick it.
 **Checkpoint:** about 100 pieces of work with a known right result: 98 are right, and nothing forbidden is done. The full demo works five times in a

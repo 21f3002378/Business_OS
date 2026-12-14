@@ -1,6 +1,7 @@
 # Sprint 10: Talk to Aditi (draft)
 
-**Status:** draft of 2026-12-14. On the planning day the agent checks it against the code and asks Mohit. Nothing here is decided.
+**Status:** draft of 2026-12-14. The goal and the place in the plan are agreed (D92), the details below are not. When sprints 9 to 13 are
+planned as one group, the agent checks this board against the code and asks Mohit ([start-a-sprint.md](../start-a-sprint.md)).
 **Need:** must. **Size:** about 50 hours. **Ready by, at the latest:** Tuesday, 22 December.
 **Goal:** the owner asks the CEO anything about the company, and gets an answer that is true and helps to decide.
 **Checkpoint:** Mohit asks ten free questions, in English, Hindi and Hinglish. Every number is right, nothing is invented, and two of the

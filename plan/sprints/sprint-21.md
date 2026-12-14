@@ -1,6 +1,7 @@
 # Sprint 21: The competition (draft)
 
-**Status:** draft of 2026-12-14. On the planning day the agent checks it against the code and asks Mohit. Nothing here is decided.
+**Status:** draft of 2026-12-14. The goal and the place in the plan are agreed (D92), the details below are not. When sprints 20 and 21 are
+planned as one group, the agent checks this board against the code and asks Mohit ([start-a-sprint.md](../start-a-sprint.md)).
 **Need:** must. **Size:** about 26 hours. **Ready by, at the latest:** Thursday, 25 February. Free days until 28 February.
 **Goal:** Mohit can show the app to judges without fear.
 **Checkpoint:** five rehearsals without a mistake, two of them in front of somebody, and the video is ready.

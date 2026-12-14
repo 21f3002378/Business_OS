@@ -11,14 +11,15 @@ changed (edit the plan in the same commit as the code).
   description into a company with AI employees who prepare restocks, quotes, bills, reminders and reports, and who ask before anything important.
 - **Two owners tested it** on 2026-12-14 and gave 3 and 4 of 5, so 3.5 on average; the bar was 4
   ([what they found](research/owner-tests/findings.md)).
-- **The target is the competition, ready by the end of February 2027** (D89). The [roadmap](roadmap.md) proposes 13 sprints, 9 to 21, in four steps. Mohit has not
-  agreed to it yet.
-- **Next: [sprint 9, the office](sprints/sprint-09.md).** It starts with three drafts to click. Nothing is built before Mohit has chosen one.
+- **The target is the competition, ready by the end of February 2027** (D89, D93). Mohit agreed on 2026-12-14 to the [roadmap](roadmap.md): 13 sprints, 9 to 21, in
+  four groups (D92).
+- **Next: sprints 9 to 13 as one group.** They are planned together, beginning with three drafts of [the office](sprints/sprint-09.md) to click. Nothing is built
+  before Mohit has chosen one. Then they are built one after the other, and Mohit looks after sprint 13 (D94). How: [start-a-sprint.md](start-a-sprint.md).
 - **The AI behind it:** Claude Haiku 5.5 on Mohit's machine (D55, D56), Google Gemini's small model as the free choice for samples (D24, D34).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
   [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),
   and read the sprint's brief in [research/sprint-briefs/](research/sprint-briefs/) on each planning day.
-- The app is not on the internet yet. The roadmap proposes sprint 15, in the middle of January; until then checkpoints run on Mohit's machine.
+- The app is not on the internet yet. It goes online in sprint 15, in the middle of January (D92); until then checkpoints run on Mohit's machine.
 - How to run the code: the repository's root `README.md`. Deploy steps: `infra/deploy.md`.
 
 ## Read in this order
@@ -28,7 +29,7 @@ changed (edit the plan in the same commit as the code).
 | [design-v3.md](design-v3.md) | The approved product and technical design. Sections 1, 4, 6, 8 and 9 matter most for coding. |
 | [decisions.md](decisions.md) | Every decision so far, with its reason. Add new ones; never silently change old ones. |
 | [roadmap.md](roadmap.md) | All sprints until the competition: goals, checkpoints, dates, what goes first if time gets short. |
-| [start-a-sprint.md](start-a-sprint.md) | How every sprint is started, run and closed, and the rules that always count. |
+| [start-a-sprint.md](start-a-sprint.md) | How a group of sprints is planned, built and reviewed, the prompt for a new chat, and the rules that always count. |
 | [backlog.md](backlog.md) | Every open wish of the owners and of Mohit, and the sprint it went to. |
 | [conventions.md](conventions.md) | Rules every change must follow (layering, company isolation, money, events, tests). |
 | [sprints/](sprints/) | One board per sprint: tasks, acceptance checks, status. Sprints 10 to 21 are drafts. |

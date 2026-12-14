@@ -1,6 +1,7 @@
 # Sprint 16: A page for the business (draft)
 
-**Status:** draft of 2026-12-14. On the planning day the agent checks it against the code and asks Mohit. Nothing here is decided.
+**Status:** draft of 2026-12-14. The goal is agreed (D92), the order of 16 to 19 and the details below are not. When sprints 16 to 19 are
+planned as one group, the agent checks this board against the code and asks Mohit ([start-a-sprint.md](../start-a-sprint.md)).
 **Need:** should. The order of 16 to 19 is decided after the next demo. **Size:** about 46 hours. **Ready by, at the latest:** Tuesday, 26 January.
 **Goal:** customers find the business on a page of its own, ask or order there, and it comes in like any other work.
 **Checkpoint:** somebody who does not know us opens the page of a sample agency on a phone and asks for something. Minutes later the quote waits for

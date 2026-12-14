@@ -1,12 +1,13 @@
 # Sprint 15: Online, with real owners (draft)
 
-**Status:** draft of 2026-12-14. On the planning day the agent checks it against the code and asks Mohit. Nothing here is decided.
+**Status:** draft of 2026-12-14. The goal and the place in the plan are agreed (D92), the details below are not. When sprints 14 and 15 are
+planned as one group, the agent checks this board against the code and asks Mohit ([start-a-sprint.md](../start-a-sprint.md)).
 **Need:** must. **Size:** about 48 hours. **Ready by, at the latest:** Wednesday, 20 January.
 **Goal:** the app is on the internet, and two owners use it for their real business.
 **Checkpoint:** Owner 1 writes down a real day, and Owner 2 makes a real quote, each on their own device, without us in the room.
 
-**This changes D77,** which put the deploy on the first day of the last sprint. It needs Mohit's yes (sprint 9, question 1). And **it costs money
-every month,** about $5 to $15 (a guess). Nothing is ordered before Mohit has seen the real prices.
+**The time is agreed** (D92, changes D77). But **it costs money every month,** about $5 to $15 (a guess). Mohit sees the real prices when sprints 14 and
+15 are planned, and nothing is ordered before a yes to them. Between the two sprints Mohit opens the account and pastes the keys, about 30 minutes.
 
 ## What you will see at the end
 

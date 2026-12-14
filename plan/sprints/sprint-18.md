@@ -1,6 +1,7 @@
 # Sprint 18: Employees like plugins (draft)
 
-**Status:** draft of 2026-12-14. On the planning day the agent checks it against the code and asks Mohit. Nothing here is decided.
+**Status:** draft of 2026-12-14. The goal is agreed (D92), the order of 16 to 19 and the details below are not. When sprints 16 to 19 are
+planned as one group, the agent checks this board against the code and asks Mohit ([start-a-sprint.md](../start-a-sprint.md)).
 **Need:** should. The order of 16 to 19 is decided after the next demo. **Size:** about 50 hours. **Ready by, at the latest:** Sunday, 7 February.
 **Goal:** the owner puts the team together like apps on a phone: add, replace, teach.
 **Checkpoint:** one employee is taken out, another one is put in, and the open work goes on. An employee who did something wrong gets a better job

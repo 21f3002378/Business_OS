@@ -1,6 +1,7 @@
 # Sprint 9: The office
 
-**Status:** planned on 2026-12-14, **waits for Mohit's yes.** Nothing is built yet.
+**Status:** the plan is agreed (D92). Nothing is built yet. **Open: questions 2 to 7 below.** They are asked together with those of sprints 10 to 13, because
+the five are one group (D94, [start-a-sprint.md](../start-a-sprint.md)).
 **Length:** the tasks below add up to about 52 hours, like sprint 7. "What to cut first" says what goes if it is too much.
 **Ready by, at the latest:** Friday, 18 December.
 **Branch:** `sprint-09`, from `main` after `owner-tests` was merged.
@@ -46,8 +47,7 @@ and 5, [other apps](../research/other-apps.md), part 2, and design-v3 section 11
 
 ### Question 1. Do you agree with the new plan?
 
-The [roadmap](../roadmap.md) has 13 sprints until the end of February, in four steps. **Recommendation: yes.** Three things in it are new and
-need your yes:
+**Yes, on 2026-12-14** (D92). The [roadmap](../roadmap.md) has 13 sprints until the end of February, in four steps. Three things in it were new:
 
 | New | Why |
 | --- | --- |
@@ -99,6 +99,8 @@ nobody would know who decides.
 | You give points for "it feels like a company" | 4 of 5 (it was 2 to 3 in sprint 8) |
 | It runs smoothly on your laptop with 12 employees, and with 40 | No visible jerks, measured |
 
+At the end of the sprint the agent plays all of it alone. You do it after sprint 13, and somebody new does it in the demo (D94, D96).
+
 ## What to cut first
 
 | Order | Cut | Saves | What remains |
@@ -122,7 +124,7 @@ nobody would know who decides.
 
 ## Order of work
 
-1. Decisions (S9-01), then the drafts (S9-02). **Stop until Mohit has chosen.**
+1. The drafts (S9-02), made while sprints 9 to 13 are planned. **Stop until Mohit has chosen** and has answered the questions of all five (S9-01).
 2. The frame and Home: S9-03, S9-04.
 3. The office: S9-05, S9-06, S9-07, S9-08, S9-09.
 4. For everybody, and small things: S9-11, S9-10.
@@ -137,7 +139,7 @@ Mark Status as To do, In progress, Done or Blocked, in the same commit as the wo
 
 | ID | Area | Task | Acceptance check | Hours | Status |
 | --- | --- | --- | --- | --- | --- |
-| S9-01 | Plan | Record Mohit's answers in `decisions.md`, from D92 on | Every question above has a decision, or stays open with a reason | 1 | To do |
+| S9-01 | Plan | Record Mohit's answers in `decisions.md`, from D97 on | Every question above has a decision, or stays open with a reason | 1 | To do |
 | S9-02 | Design | **Three drafts to click,** outside the app, with made-up content: A, B and C, each with Home, the menu and the places for sprints 10, 11 and 13 | They open on the laptop and on a phone. How smoothly they move and how much memory they take is measured on this laptop and written here. **Mohit has chosen** | 6 | To do |
 | S9-03 | Frontend | **The frame:** five entries (six for a business with goods and clients); on the phone one button; company, e-mail and log out behind one button at the top | Every page of today can still be reached, also with old links; the head takes at most an eighth of a phone screen (tests) | 4 | To do |
 | S9-04 | Frontend | **Home:** "Needs you" first and large, empty boxes one line | Right with a request, without one, in a new company, and for staff (tests) | 3 | To do |
@@ -155,11 +157,10 @@ Mark Status as To do, In progress, Done or Blocked, in the same commit as the wo
 
 | What | When | How long |
 | --- | --- | --- |
-| A yes to the plan, or what should change | Now | |
 | Two or three apps, websites or games with a look you like | Before the drafts | 5 minutes |
-| Choosing a draft | First day | 15 minutes |
+| Choosing a draft, and answering the questions of sprints 9 to 13 | When the five are planned | 30 minutes |
 | Name, link, rules and exact date of the competition | Soon, for the roadmap | 5 minutes |
-| Trying it, and asking one person who has never seen it | Last day | 45 minutes |
+| Trying it, together with sprints 10 to 13 | After sprint 13 | 60 minutes |
 | Finding somebody who wants to start a business and has never seen the app, for the demo on 6 to 8 January | During December | |
 
 ## Risks watched
@@ -175,16 +176,6 @@ Mark Status as To do, In progress, Done or Blocked, in the same commit as the wo
 Writing to Aditi (sprint 10); writing down purchases and sales (11); tasks for people (12); the control room and credits (13); screens in Hindi
 (20); moving employees by drag and drop; changing rooms or departments of a company that exists (18).
 
-## Prompt to start this sprint in a new chat
+## The prompt for a new chat
 
-```text
-Start sprint 9 of BusinessOS. Work like a scrum master, as you did in the sprints before.
-Repo: C:\vscoding\Business_OS\Business_OS. The branch sprint-09 exists already, with the plan in it.
-Follow plan/start-a-sprint.md step by step. The board is plan/sprints/sprint-09.md.
-
-My answers to the questions on the board: I agree with your recommendations.
-I like the look of these apps or games: ...
-The competition is: ... (name or link, rules, exact date)
-
-Begin with the three drafts of the office. Build nothing in the app before I chose one.
-```
+It stands in [start-a-sprint.md](../start-a-sprint.md) and runs sprints 9 to 13, not this one alone.

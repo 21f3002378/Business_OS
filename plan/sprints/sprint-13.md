@@ -1,6 +1,7 @@
 # Sprint 13: Control room and credits (draft)
 
-**Status:** draft of 2026-12-14. On the planning day the agent checks it against the code and asks Mohit. Decided is only the wish itself (D91).
+**Status:** draft of 2026-12-14. The goal and the place in the plan are agreed (D92), the wish itself too (D91), the details below are not. When sprints 9 to 13 are
+planned as one group, the agent checks this board against the code and asks Mohit ([start-a-sprint.md](../start-a-sprint.md)).
 **Need:** must. **Size:** about 52 hours. **Ready by, at the latest:** Tuesday, 5 January.
 **Goal:** Mohit sees how the whole app is doing and what each owner uses, and an owner pays for work with credits.
 **Checkpoint:** the credits of an owner run out, and the AI employees stop with a clear message. The owner asks for more. Mohit sees it in the
@@ -49,8 +50,8 @@ to an AI.
 
 ## The next demo, 6 to 8 January
 
-Owner 1, Owner 2, and somebody who has not started a business and has never seen the app. 45 minutes each, with the
-[guide](../research/owner-tests/test-guide.md) brought up to date.
+Owner 1, Owner 2, and somebody who has not started a business and has never seen the app (D96). 45 minutes each, with the
+[guide](../research/owner-tests/test-guide.md) brought up to date. Before them Mohit looks at sprints 9 to 13 alone, about 60 minutes (D94).
 
 | Check | Good enough if |
 | --- | --- |

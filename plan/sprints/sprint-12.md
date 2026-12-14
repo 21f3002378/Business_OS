@@ -1,6 +1,7 @@
 # Sprint 12: A better start, and real people (draft)
 
-**Status:** draft of 2026-12-14. On the planning day the agent checks it against the code and asks Mohit. Nothing here is decided.
+**Status:** draft of 2026-12-14. The goal and the place in the plan are agreed (D92), the details below are not. When sprints 9 to 13 are
+planned as one group, the agent checks this board against the code and asks Mohit ([start-a-sprint.md](../start-a-sprint.md)).
 **Need:** must. **Size:** about 50 hours. **Ready by, at the latest:** Thursday, 31 December.
 **Goal:** the company in the app looks like the real one from the first day, and its people can work in it.
 **Checkpoint:** a firm of seven friends is set up in under ten minutes, each with the right job and the right boss. Two of them log in on a phone

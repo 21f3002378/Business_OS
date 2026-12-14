@@ -1,8 +1,7 @@
 # Roadmap: from sprint 9 to the competition
 
-**State of 2026-12-14: a proposal.** Decided by Mohit: ready by the end of February 2027, as many sprints as needed (D89), the office
-(D90), the admin area and the wallet (D91). The order, the contents and the dates below wait for a yes
-([sprint 9](sprints/sprint-09.md), question 1).
+**State of 2026-12-14: agreed by Mohit** (D92): the order, going online in the middle of January, and ready on 25 February for the competition at the end
+of that month (D89, D93). Open until the next demo: the order of sprints 16 to 19. What each sprint contains is asked when its group is planned.
 
 ## Where we are
 
@@ -22,12 +21,14 @@ bills, reminders and reports, and who ask before anything important. Two owners 
 
 ## The plan: four steps, 13 sprints
 
-| Step | Sprints | Result |
-| --- | --- | --- |
-| **1. It feels like a company** | 9 to 13 | The next demo: office, talking to Aditi, writing things down, real people, control room and credits |
-| **2. Ready for strangers** | 14 and 15 | Measured, safe, on the internet, with two real owners |
-| **3. It grows with the business** | 16 to 19 | Built while the owners really use it. **Their order is decided after the next demo** |
-| **4. The competition** | 20 and 21 | Repaired after real use, rehearsed, ready |
+Each step is one group of sprints: planned together, built one after the other, and **Mohit looks once, at the end of it** (D94).
+
+| Step | Sprints | Result | Mohit looks |
+| --- | --- | --- | --- |
+| **1. It feels like a company** | 9 to 13 | The next demo: office, talking to Aditi, writing things down, real people, control room and credits | **After 13,** then the demo |
+| **2. Ready for strangers** | 14 and 15 | Measured, safe, on the internet, with two real owners | **After 15** |
+| **3. It grows with the business** | 16 to 19 | Built while the owners really use it. **Their order is decided after the next demo** | **After 19** |
+| **4. The competition** | 20 and 21 | Repaired after real use, rehearsed, ready | **After 21** |
 
 | Sprint | Ready by, at the latest | Name | Checkpoint | Need |
 | --- | --- | --- | --- | --- |
@@ -50,7 +51,7 @@ bills, reminders and reports, and who ask before anything important. Two owners 
 Sprint 9 has a full board. Sprints 10 to 21 are **drafts**: good enough to start from, and to be changed by what we learn.
 
 **How real are the dates?** Sprints 3 to 8 were planned at 270 hours and took 28 real hours, nights included. So building is fast. What
-needs time is something else: Mohit looks at each sprint (about an hour), and real owners need days to really use it. The dates leave
+needs time is something else: the weekly limit of Claude Code (D95), the reviews, and the owners, who need days to really use it. The dates leave
 room for that. If we are faster, the owners get more days. That is worth more than one more feature.
 
 ## Why in this order
@@ -69,13 +70,17 @@ room for that. If we are faster, the owners get more days. That is worth more th
 
 ## Where we stop and look
 
-| When | Question | If not |
-| --- | --- | --- |
-| After the drafts in sprint 9 | Does one of them feel right to Mohit? | New drafts. Nothing is built before |
-| After the next demo | At least 4 of 5, and would they use it tomorrow? | A repair sprint before anything new |
-| End of sprint 14 | 95 of 100 right, or better? | It does not go online |
-| One week after going online | Did each owner write something down on four days? | No new features. Find out why first |
-| End of sprint 18 | Is there still a week for repairs? | Sprint 19 is left out |
+| When | Who | Question | If not |
+| --- | --- | --- | --- |
+| After the drafts, before sprint 9 is built | Mohit | Does one of them feel right? | New drafts. Nothing is built before |
+| After sprint 13 and the next demo | Mohit and three people | At least 4 of 5, and would they use it tomorrow? | A repair sprint before anything new |
+| End of sprint 14 | The agent measures | 95 of 100 right, or better? | It does not go online |
+| One week after going online | The agent and Mohit | Did each owner write something down on four days? | No new features. Find out why first |
+| End of sprint 18 | The agent, by the calendar | Is there still a week for repairs? | Sprint 19 is left out |
+| After sprint 19, and after 21 | Mohit | Can I show this without fear? | Repairs come first |
+
+**Somebody who wants to start a business and has never seen the app** comes after sprint 13 and not before (D96): a person can see it for the first time
+only once, and the start for somebody without a business is built in sprint 12.
 
 ## If time gets short
 
@@ -118,9 +123,9 @@ Older documents were written before this plan. They mean:
 
 ## How each sprint runs
 
-The steps and the rules stand in [start-a-sprint.md](start-a-sprint.md). In short:
+The steps, the rules and the prompt for a new chat stand in [start-a-sprint.md](start-a-sprint.md). In short:
 
-1. **Plan:** check the draft of the board against what was learned, ask Mohit, write down the answers.
-2. **Build** in parts, each with tests and green before the next one.
-3. **Look:** Mohit gets a short list of what to try, about 45 minutes.
-4. **Report,** merge after Mohit's yes, and the next sprint.
+1. **Plan the whole group:** check its boards against what was learned, ask Mohit everything at once, write down the answers.
+2. **Build one sprint after the other,** in parts, each with tests and green before the next one. Each sprint has its own branch, commits and report.
+3. **Look:** at the end of the group Mohit gets a short list of what to try, at most 60 minutes.
+4. **Merge** after Mohit's yes, and the prompt for the next group.

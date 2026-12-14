@@ -1,6 +1,7 @@
 # Sprint 17: Clients and payments (draft)
 
-**Status:** draft of 2026-12-14. On the planning day the agent checks it against the code and asks Mohit. Nothing here is decided.
+**Status:** draft of 2026-12-14. The goal is agreed (D92), the order of 16 to 19 and the details below are not. When sprints 16 to 19 are
+planned as one group, the agent checks this board against the code and asks Mohit ([start-a-sprint.md](../start-a-sprint.md)).
 **Need:** should. The order of 16 to 19 is decided after the next demo. **Size:** about 45 hours. **Ready by, at the latest:** Monday, 1 February.
 **Goal:** a client may pay before, in parts or every month, and nothing is forgotten.
 **Checkpoint:** one client pays a third before the work and says yes after each part. Another one gets a bill every month without anybody thinking of it.

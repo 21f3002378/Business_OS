@@ -1,7 +1,8 @@
 # Backlog: every wish, and where it went
 
 **For:** Mohit and the agent. **State:** 2026-12-14. Put together from the owner tests, Mohit's reviews and messages, design-v3, the reports of sprints 1 to 8 and the
-research. A number means the sprint in the [roadmap](roadmap.md). Everything from sprint 9 on is a proposal until Mohit agrees.
+research. A number means the sprint in the [roadmap](roadmap.md). Mohit agreed to the roadmap on 2026-12-14 (D92).
+The order of 16 to 19 is open until the next demo.
 
 **How to use it:** a new wish gets a line here on the same day. On each planning day the agent looks through it. A finished line moves to the report of the sprint
 and is taken out here.
