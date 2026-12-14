@@ -404,6 +404,107 @@ class ContactBalanceOut(BaseModel):
     owed_to_you_minor: int
 
 
+class OpenBillOut(BaseModel):
+    id: uuid.UUID
+    contact_name: str
+    reference: str | None = Field(description="What the bill is called, for example Invoice 3")
+    description: str
+    entry_date: date
+    amount_minor: int
+    open_minor: int
+    pay_by: date
+    is_late: bool
+
+
+class OpenBillListOut(BaseModel):
+    currency: str
+    bills: list[OpenBillOut]
+
+
+class MoneyCameInIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    amount_minor: int = Field(gt=0)
+    on: date
+    request_id: uuid.UUID = Field(description="Made by the page; a second click sends the same")
+
+
+class ImportIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: str = Field(description="A table copied from a spreadsheet, or the text of a CSV file")
+
+
+class ImportColumnOut(BaseModel):
+    written: str
+    label: str | None = Field(description="What the app uses it for; null: it is left out")
+
+
+class ImportLineOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    line: int
+    name: str
+    phone: str | None
+    email: str | None
+    amount_minor: int | None
+    on: date | None
+    reference: str | None
+    what: str | None
+    customer_is_new: bool
+    bill_is_new: bool | None = Field(description="Null: this customer owes nothing")
+
+
+class ImportProblemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    line: int = Field(description="As in the spreadsheet, with the names of the columns as line 1")
+    text: str
+
+
+class ImportOut(BaseModel):
+    currency: str
+    columns: list[ImportColumnOut]
+    lines: list[ImportLineOut]
+    problems: list[ImportProblemOut] = Field(description="With one of these nothing is saved")
+    new_customers: int
+    new_bills: int
+    total_minor: int = Field(description="Of the new bills")
+
+
+class TermsLinkOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    label: str
+    url: str
+
+
+class TermsOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    version: int
+    service: str
+    company: str
+    promises: list[str]
+    links: list[TermsLinkOut]
+
+
+class AgreementOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    needed: bool = Field(description="False: no AI service asks for it, or it is a sample company")
+    agreed: bool
+    agreed_at: datetime | None
+    terms: TermsOut | None
+
+
+class AgreementIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    agreed: bool
+    version: int = Field(description="Of the text that the owner has read")
+
+
 class LedgerSummaryOut(BaseModel):
     currency: str
     cash_minor: int

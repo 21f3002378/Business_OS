@@ -75,6 +75,12 @@ async function logout() {
           Employees
         </RouterLink>
         <RouterLink
+          v-if="session.isOwner && session.hasPack('client_work')"
+          :to="{ name: 'clients' }"
+        >
+          Clients
+        </RouterLink>
+        <RouterLink
           v-if="session.isOwner"
           :to="{ name: 'money' }"
         >

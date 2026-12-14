@@ -1,18 +1,15 @@
 """CI: from a description to one company, through the production server, as a browser does it.
 
-Creating it twice makes one company, and the open stream hears that its team works.
-docker exec --interactive --env PASSWORD web python - EMAIL http://localhost:8000 < this file
+Creating it twice makes one company, and the open stream hears that its team works. It needs
+``browser.py`` before it:
+cat .github/browser.py .github/check_builder.py |
+    docker exec --interactive --env PASSWORD web python - EMAIL http://localhost:8000
 """
 
 import json
-import os
 import sys
 import threading
 import time
-import urllib.request
-from concurrent.futures import ThreadPoolExecutor
-from http.cookiejar import CookieJar, DefaultCookiePolicy
-from urllib.error import HTTPError
 
 TEXT = (
     "We make clay pots and sell them from our small shop. On weekends we teach pottery classes. "
@@ -20,40 +17,7 @@ TEXT = (
 )
 
 
-class Browser:
-    def __init__(self, server: str) -> None:
-        self.api = f"{server}/api/v1"
-        # Like a browser on localhost: secure cookies also travel without https
-        self.cookies = CookieJar(DefaultCookiePolicy(secure_protocols=("https", "http")))
-        handler = urllib.request.HTTPCookieProcessor(self.cookies)
-        self.opener = urllib.request.build_opener(handler)
-
-    def open(self, method: str, path: str, body: dict | None = None, timeout: int = 30):
-        headers = {"Accept": "application/json", "Content-Type": "application/json"}
-        token = next((c.value for c in self.cookies if c.name == "XSRF-TOKEN"), None)
-        if token:
-            headers["X-XSRF-Token"] = token
-        data = None if body is None else json.dumps(body).encode()
-        request = urllib.request.Request(self.api + path, data, headers, method=method)
-        try:
-            return self.opener.open(request, timeout=timeout)
-        except HTTPError as error:
-            raise AssertionError((method, path, error.code, error.read()[:500])) from error
-
-    def send(self, method: str, path: str, body: dict | None = None) -> dict:
-        with self.open(method, path, body) as answer:
-            return json.load(answer)
-
-
-def wait_for(look, good, seconds: int = 90):
-    for _ in range(seconds):
-        if good(seen := look()):
-            return seen
-        time.sleep(1)
-    raise AssertionError(seen)
-
-
-def listen(browser: Browser, company: str, heard: list[str]) -> None:
+def listen(browser, company: str, heard: list[str]) -> None:
     with browser.open("GET", f"/companies/{company}/stream", timeout=60) as stream:
         for line in stream:
             if line.startswith(b"data: "):
@@ -61,8 +25,7 @@ def listen(browser: Browser, company: str, heard: list[str]) -> None:
 
 
 def main(email: str, server: str) -> None:
-    browser = Browser(server)
-    browser.send("POST", "/auth/login", {"email": email, "password": os.environ["PASSWORD"]})
+    browser = log_in(email, server)
     companies = len(browser.send("GET", "/me")["memberships"])
 
     draft = browser.send("POST", "/company-drafts", {"text": TEXT})["company_id"]
@@ -83,8 +46,7 @@ def main(email: str, server: str) -> None:
         "departments": [each["key"] for each in proposal["departments"] if each["included"]],
         "people": proposal["people"],
     }
-    with ThreadPoolExecutor(2) as pool:
-        created = list(pool.map(lambda _: browser.send("POST", f"{plan}/create", chosen), range(2)))
+    created = twice(lambda: browser.send("POST", f"{plan}/create", chosen))
     assert {each["id"] for each in created} == {draft}
     me = browser.send("GET", "/me")
     assert (len(me["memberships"]), me["drafts"]) == (companies + 1, []), me

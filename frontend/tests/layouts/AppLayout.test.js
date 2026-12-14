@@ -40,6 +40,7 @@ async function mountLayout(path) {
         meta: { needsOwner: true },
       })),
       { path: '/stock', name: 'stock', component: page, meta: { needsPack: 'inventory' } },
+      { path: '/clients', name: 'clients', component: page, meta: { needsPack: 'client_work' } },
     ],
   })
   await router.push(path)
@@ -64,6 +65,17 @@ describe('navigation', () => {
     await flushPromises()
 
     expect(links()).toEqual(['Overview', 'Company', 'Employees'])
+  })
+
+  it('shows Clients to an owner whose business sells its work', async () => {
+    session.memberships = [{ ...ME.memberships[0], packs: ['client_work'] }]
+    const { links } = await mountLayout('/overview')
+    expect(links()).toContain('Clients')
+    expect(links()).not.toContain('Stock')
+
+    session.memberships = [{ ...ME.memberships[0], role: 'staff', packs: ['client_work'] }]
+    await flushPromises()
+    expect(links()).not.toContain('Clients')
   })
 
   it.each(['/stock', '/money'])('leaves %s when it is not for the next company', async (path) => {

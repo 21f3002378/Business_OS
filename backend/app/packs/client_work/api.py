@@ -1,0 +1,327 @@
+"""API of the client work pack. All of it is for the owner: every answer tells prices (D29)."""
+
+import uuid
+
+from flask import Blueprint, g, request
+from flask_security import auth_required, current_user
+from spectree import Response
+
+from app.api.schemas import ErrorOut, PageIn
+from app.api.spec import spec
+from app.core.errors import ValidationFailedError
+from app.core.history import Actor
+from app.core.packs import pack_required
+from app.core.quantities import line_total_minor, plain
+from app.core.scope import company_access
+from app.models.company import Company
+from app.models.contact import Contact
+from app.packs.client_work import enquiries as enquiries_service
+from app.packs.client_work import jobs, prices
+from app.packs.client_work.enquiries import NewClient, Progress, progress_of
+from app.packs.client_work.invoices import invoice_text
+from app.packs.client_work.leading import prepare_quote
+from app.packs.client_work.models import Enquiry, JobPart, Quote, QuoteLine
+from app.packs.client_work.quotes import PACK, get_quote, lines_of, too_old
+from app.packs.client_work.schemas import (
+    AnswerIn,
+    EnquiryIn,
+    EnquiryListOut,
+    EnquiryOut,
+    JobPartOut,
+    PrepareQuoteIn,
+    PriceItemChangeIn,
+    PriceItemIn,
+    PriceItemOut,
+    PriceListOut,
+    QuoteLineOut,
+    QuoteOut,
+    StuckOut,
+)
+from app.runtime.data_rule import ai_may_read
+from app.services import tasks
+from app.services.companies import get_company, today_in
+from app.services.contacts import get_contact
+
+bp = Blueprint("client_work", __name__)
+BASE = "/companies/<uuid:company_id>/client-work"
+TAGS = ["Client work"]
+# The tier of Kabir's questions, see roles_data/sales_manager.json
+READS_WITH = "standard"
+
+_ERRORS = {
+    "HTTP_403": ErrorOut, "HTTP_404": ErrorOut, "HTTP_409": ErrorOut, "HTTP_422": ErrorOut,
+}  # fmt: skip
+
+
+def _actor() -> Actor:
+    return Actor.for_user(current_user)
+
+
+# --- Price list ---------------------------------------------------------------------------
+
+
+@bp.get(f"{BASE}/price-list")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(resp=Response(HTTP_200=PriceListOut, **_ERRORS), tags=TAGS)
+def price_list(company_id):
+    """What the company sells, and for how much. Also the lines that were put away."""
+    return PriceListOut(
+        currency=get_company(g.company_id).currency,
+        items=[
+            PriceItemOut.model_validate(item)
+            for item in prices.price_list(g.company_id, also_archived=True)
+        ],
+    )
+
+
+@bp.post(f"{BASE}/price-list")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(json=PriceItemIn, resp=Response(HTTP_201=PriceItemOut, **_ERRORS), tags=TAGS)
+def add_price_item(company_id):
+    body: PriceItemIn = request.context.json
+    item = prices.add_price_item(g.company_id, **body.model_dump(), actor=_actor())
+    return PriceItemOut.model_validate(item), 201
+
+
+@bp.patch(f"{BASE}/price-list/<uuid:item_id>")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(json=PriceItemChangeIn, resp=Response(HTTP_200=PriceItemOut, **_ERRORS), tags=TAGS)
+def change_price_item(company_id, item_id):
+    """Change a line, put it away or bring it back. Quotes that exist keep their prices."""
+    body: PriceItemChangeIn = request.context.json
+    changes = body.model_dump(exclude_none=True)
+    item = prices.change_price_item(g.company_id, item_id, **changes, actor=_actor())
+    return PriceItemOut.model_validate(item)
+
+
+# --- Enquiries ----------------------------------------------------------------------------
+
+
+@bp.get(f"{BASE}/enquiries")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(query=PageIn, resp=Response(HTTP_200=EnquiryListOut, **_ERRORS), tags=TAGS)
+def list_enquiries(company_id):
+    """Enquiries with their quote and their job, the newest first."""
+    query: PageIn = request.context.query
+    page = enquiries_service.list_enquiries(g.company_id, cursor=query.cursor, limit=query.limit)
+    company = get_company(g.company_id)
+    return EnquiryListOut(
+        currency=company.currency,
+        ai_reads=ai_may_read(company.id, READS_WITH),
+        enquiries=_shown(company, page.items),
+        next_cursor=page.next_cursor,
+    )
+
+
+@bp.post(f"{BASE}/enquiries")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(
+    json=EnquiryIn,
+    resp=Response(HTTP_200=EnquiryOut, HTTP_201=EnquiryOut, **_ERRORS),
+    tags=TAGS,
+)
+def add_enquiry(company_id):
+    """What a client wrote. The same ``request_id`` gives the enquiry that exists."""
+    body: EnquiryIn = request.context.json
+    if (body.contact_id is None) == (body.new_client is None):
+        raise ValidationFailedError(
+            "Say who the client is.", fields=[{"field": "client", "message": "Choose one."}]
+        )
+    client = body.contact_id or NewClient(**body.new_client.model_dump())
+    enquiry, is_new = enquiries_service.add_enquiry(
+        g.company_id, client=client, text=body.text, request_id=body.request_id, actor=_actor()
+    )
+    return _one(enquiry), 201 if is_new else 200
+
+
+@bp.get(f"{BASE}/enquiries/<uuid:enquiry_id>")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(resp=Response(HTTP_200=EnquiryOut, **_ERRORS), tags=TAGS)
+def get_enquiry(company_id, enquiry_id):
+    return _one(enquiries_service.get_enquiry(g.company_id, enquiry_id))
+
+
+@bp.post(f"{BASE}/enquiries/<uuid:enquiry_id>/quote")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(
+    json=PrepareQuoteIn,
+    resp=Response(HTTP_200=EnquiryOut, HTTP_201=EnquiryOut, **_ERRORS),
+    tags=TAGS,
+)
+def prepare(company_id, enquiry_id):
+    """Let the employees prepare a quote. The owner sees it before it counts."""
+    body: PrepareQuoteIn = request.context.json
+    lines = [line.model_dump() for line in body.lines] if body.lines else None
+    _, is_new = prepare_quote(g.company_id, enquiry_id, lines=lines, actor=_actor())
+    enquiry = enquiries_service.get_enquiry(g.company_id, enquiry_id)
+    return _one(enquiry), 201 if is_new else 200
+
+
+# --- The client's answer, and the job -----------------------------------------------------
+
+
+@bp.post(f"{BASE}/quotes/<uuid:quote_id>/answer")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(json=AnswerIn, resp=Response(HTTP_200=EnquiryOut, **_ERRORS), tags=TAGS)
+def answer_quote(company_id, quote_id):
+    """The client said yes or no. After a yes the first invoice is prepared."""
+    body: AnswerIn = request.context.json
+    quote = jobs.answer_quote(
+        g.company_id, quote_id, body.answer, even_if_late=body.even_if_late, actor=_actor()
+    )
+    return _of_quote(quote.enquiry_id)
+
+
+@bp.post(f"{BASE}/parts/<uuid:part_id>/done")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(resp=Response(HTTP_200=EnquiryOut, **_ERRORS), tags=TAGS)
+def part_done(company_id, part_id):
+    """This part of the work is done, so its invoice is prepared today."""
+    part = jobs.mark_part_done(g.company_id, part_id, actor=_actor())
+    return _of_part(part)
+
+
+@bp.post(f"{BASE}/parts/<uuid:part_id>/invoice")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(resp=Response(HTTP_200=EnquiryOut, **_ERRORS), tags=TAGS)
+def invoice_again(company_id, part_id):
+    """Prepare the invoice once more, for example after a no."""
+    jobs.prepare_invoice(g.company_id, part_id, actor=_actor())
+    return _of_part(jobs.get_part(g.company_id, part_id))
+
+
+def _of_part(part: JobPart) -> EnquiryOut:
+    return _of_quote(get_quote(g.company_id, part.quote_id).enquiry_id)
+
+
+def _of_quote(enquiry_id: uuid.UUID) -> EnquiryOut:
+    return _one(enquiries_service.get_enquiry(g.company_id, enquiry_id))
+
+
+# --- What the page shows ------------------------------------------------------------------
+
+
+def _one(enquiry: Enquiry) -> EnquiryOut:
+    return _shown(get_company(g.company_id), [enquiry])[0]
+
+
+def _shown(company: Company, enquiries: list[Enquiry]) -> list[EnquiryOut]:
+    progress = progress_of(company.id, enquiries)
+    quote_ids = [each.quote.id for each in progress.values() if each.quote]
+    part_ids = [part.id for each in progress.values() for part in each.parts]
+    page = _Page(
+        company=company,
+        clients={e.contact_id: get_contact(company.id, e.contact_id) for e in enquiries},
+        lines=lines_of(company.id, quote_ids),
+        bills=jobs.bills_for(company.id, part_ids),
+        asked={
+            part_id
+            for part_id, found in jobs.invoice_tasks(company.id, part_ids).items()
+            if any(task.status not in tasks.FINISHED for task in found)
+        },
+    )
+    return [page.enquiry(enquiry, progress[enquiry.id]) for enquiry in enquiries]
+
+
+class _Page:
+    """Everything the shown enquiries need, read once."""
+
+    def __init__(
+        self,
+        *,
+        company: Company,
+        clients: dict[uuid.UUID, Contact],
+        lines: dict[uuid.UUID, list[QuoteLine]],
+        bills: dict[uuid.UUID, dict],
+        asked: set[uuid.UUID],
+    ) -> None:
+        self.company, self.clients, self.lines = company, clients, lines
+        self.bills, self.asked = bills, asked
+
+    def enquiry(self, enquiry: Enquiry, progress: Progress) -> EnquiryOut:
+        stuck = progress.stuck
+        return EnquiryOut(
+            id=enquiry.id,
+            contact_id=enquiry.contact_id,
+            client=self.clients[enquiry.contact_id].name,
+            text=enquiry.text,
+            received_on=enquiry.received_on,
+            created_at=enquiry.created_at,
+            stage=progress.stage,
+            task_id=progress.task.id if progress.task else None,
+            stuck=StuckOut(task_id=stuck.id, reason=stuck.status_reason) if stuck else None,
+            quote=self._quote(progress.quote, progress.parts) if progress.quote else None,
+        )
+
+    def _quote(self, quote: Quote, parts: tuple[JobPart, ...]) -> QuoteOut:
+        to_do = [part.id for part in parts if part.done_on is None]
+        next_id = to_do[0] if to_do and quote.status == "accepted" else None
+        return QuoteOut(
+            id=quote.id,
+            number=quote.number,
+            status=quote.status,
+            quoted_on=quote.quoted_on,
+            valid_until=quote.valid_until,
+            too_old=too_old(quote, today_in(self.company)),
+            answered_on=quote.answered_on,
+            discount_percent=quote.discount_percent,
+            total_minor=quote.total_minor,
+            letter=quote.letter,
+            lines=[
+                QuoteLineOut(
+                    name=line.name,
+                    unit=line.unit,
+                    quantity=plain(line.quantity),
+                    price_minor=line.price_minor,
+                    total_minor=line_total_minor(line.quantity, line.price_minor),
+                )
+                for line in self.lines[quote.id]
+            ],
+            parts=[self._part(quote, part, is_next=part.id == next_id) for part in parts],
+        )
+
+    def _part(self, quote: Quote, part: JobPart, *, is_next: bool) -> JobPartOut:
+        bill = self.bills.get(part.id, {})
+        text = None
+        if part.invoice_number:
+            text = invoice_text(
+                self.company,
+                self.clients[quote.contact_id],
+                quote,
+                part,
+                number=part.invoice_number,
+                on=part.invoiced_on,
+            )
+        return JobPartOut(
+            id=part.id,
+            key=part.key,
+            amount_minor=part.amount_minor,
+            done_on=part.done_on,
+            is_next=is_next,
+            invoice_number=part.invoice_number,
+            invoiced_on=part.invoiced_on,
+            invoice_text=text,
+            invoice_asked=part.id in self.asked,
+            bill_id=bill.get("bill_id"),
+            open_minor=bill.get("open_minor"),
+        )

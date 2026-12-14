@@ -23,6 +23,8 @@ from sqlalchemy import text
 REPO_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(REPO_DIR / ".env")  # real environment variables win
 
+from studio import Studio  # noqa: E402
+
 from app import create_app  # noqa: E402
 from app.core import jobs  # noqa: E402
 from app.core.history import Actor  # noqa: E402
@@ -194,6 +196,13 @@ def company_id(app: Flask, ctx: None, owner_id: int) -> uuid.UUID:
 def shop(company_id: uuid.UUID) -> Shop:
     """The same company with a tiny candle business in it."""
     return build_shop(company_id)
+
+
+@pytest.fixture
+def studio(app: Flask, ctx: None, owner_id: int, sent_jobs: list, monkeypatch) -> Studio:
+    """A business that does projects for clients (decision D66)."""
+    company_id = make_company(app, owner_id, name="Banyan Studio", template_key="service_firm")
+    return Studio(company_id, sent_jobs, monkeypatch)
 
 
 @pytest.fixture

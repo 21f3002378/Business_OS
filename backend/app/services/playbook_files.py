@@ -20,7 +20,7 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.work import Playbook, Trigger
 from app.services.playbooks import members_by_role
-from app.services.specs import get_role
+from app.services.specs import get_job
 from app.services.templates import CompanyTemplate
 
 
@@ -67,7 +67,7 @@ def playbooks_of(template: CompanyTemplate) -> list[PlaybookDoc]:
             member = members.get(job.role)
             if member is None or member.role is None:
                 raise PlaybookError(f"{key}: nobody in {template.key} works as {job.role!r}")
-            if get_role(member.role).task_type(job.task_type) is None:
+            if get_job(member.role, member.also).task_type(job.task_type) is None:
                 raise PlaybookError(f"{key}: {job.role!r} does not do {job.task_type!r}")
         found.append(doc)
     return found

@@ -4,8 +4,10 @@ import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
 import Select from 'primevue/select'
 import { computed, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import LoadError from '@/components/LoadError.vue'
+import OpenBills from '@/components/OpenBills.vue'
 import StatTile from '@/components/StatTile.vue'
 import { formatDay, formatMoney } from '@/lib/format.js'
 import { ledgerKindLabel, ledgerKindOptions } from '@/lib/labels.js'
@@ -42,6 +44,11 @@ watch(
   },
   { immediate: true },
 )
+
+function paid() {
+  loadSummary()
+  loadEntries()
+}
 
 /** @param {number} amount */
 const money = (amount) => formatMoney(amount, summary.data?.currency)
@@ -91,6 +98,13 @@ function retryEntries() {
           What you have, what customers owe you, and every entry behind it.
         </p>
       </div>
+      <RouterLink
+        v-if="!session.currentMembership.is_sample"
+        :to="{ name: 'import' }"
+        class="link-button"
+      >
+        Bring in customers and bills
+      </RouterLink>
     </header>
 
     <LoadError
@@ -136,6 +150,11 @@ function retryEntries() {
       </section>
     </template>
 
+    <OpenBills
+      :company-id="session.currentCompanyId"
+      @paid="paid"
+    />
+
     <section class="section">
       <div class="page-header">
         <h2 id="entries-title">
@@ -177,7 +196,7 @@ function retryEntries() {
           <template #body="{ data }">
             {{ data.description }}
             <small class="muted entry-kind">
-              {{ ledgerKindLabel(data.kind) }}{{ data.status === 'cancelled' ? ' · Cancelled' : '' }}
+              {{ ledgerKindLabel(data.kind) }}{{ data.contact_name ? ` · ${data.contact_name}` : '' }}{{ data.status === 'cancelled' ? ' · Cancelled' : '' }}
             </small>
           </template>
         </Column>

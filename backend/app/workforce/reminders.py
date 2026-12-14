@@ -52,7 +52,8 @@ send them.
 
 - reminders: one entry for each customer. "text" is the message to that customer:
   - Start with "Hello" and the customer, written exactly as in the facts.
-  - Say how much is late and the date of the sale. Ask to pay soon, and thank them.
+  - Say how much is late and the date of the sale. If the facts name a bill, name it too. Ask
+    to pay soon, and thank them.
   - Be friendly. Never threaten, and never offer a discount or more time.
   - Two to four sentences. No subject line, no signature and nothing in brackets.
 - leave_out: customers the owner does not want to remind. Empty, unless the owner said so."""
@@ -170,9 +171,10 @@ def _texts(late: LatePayments, answer: dict[str, Any] | None) -> list[tuple[Late
 
 def plain_text(customer: LateCustomer, currency: str) -> str:
     amount = format_money(customer.late_minor, currency)
+    bills = f" ({', '.join(customer.references)})" if customer.references else ""
     return (
         f"Hello {customer.name}, a friendly reminder: {amount} from "
-        f"{spoken_date(customer.since)} is not paid yet. Could you please pay it soon? "
+        f"{spoken_date(customer.since)}{bills} is not paid yet. Could you please pay it soon? "
         "Thank you!"
     )
 
@@ -185,6 +187,7 @@ def _row(customer: LateCustomer) -> dict[str, Any]:
         "since": customer.since.isoformat(),
         "agreed_days": customer.agreed_days,
         "days_late": customer.days_late,
+        "references": list(customer.references),
     }
 
 
@@ -210,6 +213,7 @@ def describe_late_payments(company_id: uuid.UUID, _: Any) -> dict[str, Any]:
                 "date_of_the_sale": spoken_date(who.since),
                 "days_late": who.days_late,
             }
+            | ({"bills": ", ".join(who.references)} if who.references else {})
             for alias, who in in_this_go(late).items()
         ]
     }
@@ -277,12 +281,20 @@ def _wrong_in_text(
     facts.money_minor.add(who.late_minor)
     facts.dates.add(who.since)
     facts.days |= {Decimal(who.days_late), Decimal(who.days_late + who.agreed_days)}
+    for reference in who.references:
+        # Its number is no claim about money or days
+        book.about(reference)
     where = f"text for {alias}"
     problems = book.check(where, text, longest=LONGEST_TEXT, about=alias)
     if not re.search(rf"\b{alias}\b", text):
         problems.append(f"{where}: greet the customer as {alias}.")
     if not any(char.isdigit() for char in text):
         problems.append(f"{where}: say that {format_money(who.late_minor, late.currency)} is late.")
+    problems += [
+        f"{where}: name {reference}."
+        for reference in who.references
+        if reference.casefold() not in text.casefold()
+    ]
     if _PLACEHOLDER.search(text):
         problems.append(f"{where}: leave nothing to fill in.")
     return problems

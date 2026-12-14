@@ -82,4 +82,7 @@ def step_label(task: Task, step: RunStep) -> str:
     return own or RUNTIME_STEPS.get(step.name) or label_of_step(step.name) or "Calculated something"
 
 
-RUNTIME_STEPS = {"check_answer": "Compared the answer with the records"}
+RUNTIME_STEPS = {
+    "check_answer": "Compared the answer with the records",
+    "no_ai": "Worked without AI, because you have not allowed it for this company",
+}

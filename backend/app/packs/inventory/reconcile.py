@@ -10,11 +10,12 @@ from __future__ import annotations
 
 import uuid
 from collections import defaultdict
-from dataclasses import dataclass, field
 from decimal import Decimal
 
 from sqlalchemy import select
 
+from app.core.checks import Check
+from app.core.quantities import line_total_minor, plain
 from app.core.scope import scoped
 from app.extensions import db
 from app.models.contact import Contact
@@ -32,27 +33,8 @@ from app.packs.inventory.models import (
 from app.packs.inventory.purchasing import PURCHASE_ORDER
 from app.packs.inventory.sales import SALES_ORDER
 from app.packs.inventory.stock import PRODUCTION, ZERO
-from app.packs.inventory.units import line_total_minor, plain
 
 Quantities = dict[uuid.UUID, Decimal]
-
-
-@dataclass
-class Check:
-    """One question, how many records it looked at, and what is wrong."""
-
-    name: str
-    compared: int = 0
-    problems: list[str] = field(default_factory=list)
-
-    @property
-    def ok(self) -> bool:
-        return not self.problems
-
-    def expect(self, condition: bool, problem: str) -> None:
-        self.compared += 1
-        if not condition:
-            self.problems.append(problem)
 
 
 class _Records:

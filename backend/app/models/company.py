@@ -13,6 +13,8 @@ from app.extensions import db
 from app.models.base import CompanyScoped, EntityMixin, check_enum, jsonb_column
 
 MEMBERSHIP_ROLES = ("owner", "staff")
+# In ``settings``: which AI service may read a real company, who agreed and when (D68)
+AI_AGREEMENT = "ai_agreement"
 
 
 class Company(EntityMixin, db.Model):

@@ -12,13 +12,14 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
 
-from app.core.errors import AppError
+from app.core.errors import AppError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
+from app.models.ledger import LedgerEntry
 from app.services import ledger
 from app.services.companies import get_company, today_in
 
@@ -41,6 +42,8 @@ class LateCustomer:
     since: date
     agreed_days: int
     days_late: int
+    # What the late bills are called, if they have a name: ("Invoice 3",)
+    references: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -80,6 +83,7 @@ def late_payments(company: Company) -> LatePayments:
             since=since,
             agreed_days=agreed,
             days_late=(today - since).days - agreed,
+            references=tuple(entry.reference for entry in entries if entry.reference),
         )
         (reminded if _reminded_lately(person, today) else to_remind).append(customer)
 
@@ -102,6 +106,66 @@ def agreed_days(contact: Contact) -> int:
 def _reminded_lately(contact: Contact, today: date) -> bool:
     last = contact.attributes.get(LAST_REMINDED_ON)
     return bool(last) and (today - date.fromisoformat(last)).days < REMIND_AGAIN_AFTER_DAYS
+
+
+@dataclass(frozen=True)
+class OpenBill:
+    """Something a customer still has to pay, for the list of the owner."""
+
+    bill: ledger.OpenEntry
+    name: str
+    pay_by: date
+    is_late: bool
+
+
+def open_bills(company: Company) -> list[OpenBill]:
+    """Every bill that is not fully paid, the one that should have been paid first on top."""
+    today = today_in(company)
+    entries = ledger.open_entries(company.id, "receivable")
+    people = {
+        contact.id: contact
+        for contact in db.session.scalars(
+            scoped(Contact, company.id).where(Contact.id.in_({e.contact_id for e in entries}))
+        )
+    }
+    found = []
+    for entry in entries:
+        person = people[entry.contact_id]
+        pay_by = entry.entry_date + timedelta(days=agreed_days(person))
+        found.append(OpenBill(entry, person.name, pay_by, pay_by < today))
+    return sorted(found, key=lambda each: (each.pay_by, each.name))
+
+
+def money_came_in(
+    company_id: uuid.UUID,
+    bill_id: uuid.UUID,
+    amount_minor: int,
+    *,
+    on: date,
+    actor: Actor,
+    request_id: uuid.UUID | None = None,
+) -> LedgerEntry:
+    """The owner saw the money. The app itself never looks into a bank account."""
+    today = today_in(get_company(company_id))
+    if on > today:
+        raise ValidationFailedError(
+            "This day is in the future.", fields=[{"field": "on", "message": "In the future."}]
+        )
+    return ledger.receive_payment(
+        company_id,
+        bill_id,
+        amount_minor,
+        on=on,
+        description=f"Payment: {_name_of(company_id, bill_id)}"[:200],
+        actor=actor,
+        request_id=request_id,
+    )
+
+
+def _name_of(company_id: uuid.UUID, bill_id: uuid.UUID) -> str:
+    """What the owner knows the bill by. The ledger itself refuses one that is not there."""
+    bill = db.session.scalar(scoped(LedgerEntry, company_id).where(LedgerEntry.id == bill_id))
+    return (bill.attributes.get("reference") or bill.description) if bill else "a bill"
 
 
 def check_still_late(company_id: uuid.UUID, wanted: dict[uuid.UUID, int]) -> None:

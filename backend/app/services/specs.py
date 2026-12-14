@@ -8,6 +8,7 @@ already works (design-v3 sections 3 and 5).
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -73,6 +74,33 @@ def get_role(key: str) -> EmployeeSpecDoc:
     if role is None:
         raise RoleError(f"there is no role file for {key!r}")
     return role
+
+
+def get_job(role: str, also: Sequence[str] = ()) -> EmployeeSpecDoc:
+    """One job description out of one or more role files. The first one says who this is; the
+    others add what they do, so that not every mixture needs a file of its own."""
+    job = get_role(role)
+    for key in also:
+        more = get_role(key)
+        added = {
+            name: [*getattr(job, name), *getattr(more, name)]
+            for name in ("responsibilities", "out_of_scope", "tools", "task_types")
+        }
+        started = {
+            name: [*getattr(job, name), *getattr(more, name)]
+            for name in ("schedules", "event_subscriptions")
+        }
+        added["tools"] = list(dict.fromkeys(added["tools"]))
+        # Through the checks again: two files may use the same key
+        job = EmployeeSpecDoc.model_validate(job.model_dump() | _plain(added | started))
+    return job
+
+
+def _plain(fields: dict[str, list]) -> dict[str, list]:
+    return {
+        name: [each if isinstance(each, str) else each.model_dump() for each in values]
+        for name, values in fields.items()
+    }
 
 
 def with_limits(spec: EmployeeSpecDoc, company: Company) -> EmployeeSpecDoc:

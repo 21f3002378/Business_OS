@@ -100,3 +100,14 @@ def test_every_month_is_read():
         book.general.dates.add(date(2026, month, 3))
         assert wrong(book, f"It arrives on {spoken_date(date(2026, month, 3))}.") == []
         assert wrong(book, f"It arrives on {spoken_date(date(2026, month, 4))}.")
+
+
+def test_the_plural_of_a_name_names_the_same_thing():
+    book = FactBook(("pcs",))
+    book.about("Soy wax").days.add(Decimal(6))
+    book.about("Glass jar").days.add(Decimal(5))
+    book.about("Glass jar box").days.add(Decimal(9))
+    assert wrong(book, "Soy wax lasts 6 days, and glass jars last 5 days.") == []
+    assert wrong(book, "Glass jar boxes last 9 days.") == []
+    [problem] = wrong(book, "Glass jars last 6 days.")
+    assert "Glass jar" in problem

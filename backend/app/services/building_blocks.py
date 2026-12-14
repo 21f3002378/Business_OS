@@ -6,6 +6,7 @@ answer of a model can leave a part out, which the owner sees, but never invent o
 
 from __future__ import annotations
 
+import itertools
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Self
@@ -18,7 +19,7 @@ from app.core.errors import AppError
 from app.core.packs import registered_packs
 from app.core.task_kinds import get_task_kind
 from app.core.tools import get_action, get_tool
-from app.services.specs import RoleError, get_role
+from app.services.specs import RoleError, get_job, get_role
 from app.services.templates import Name, TemplateDepartment, TemplateError, get_template
 
 
@@ -73,6 +74,16 @@ class Job(_Strict):
 
     role: Key
     needs: list[Key] = Field(default_factory=list)
+    # More role files that belong to the same job, from ``MoreWork``
+    also: list[Key] = Field(default_factory=list)
+
+
+class MoreWork(_Strict):
+    """Work that an employee does besides, in a business of one of these lines."""
+
+    role: Key
+    lines: list[Key] = Field(min_length=1)
+    needs: list[Key] = Field(default_factory=list)
 
 
 class MemberBlock(_Strict):
@@ -82,16 +93,43 @@ class MemberBlock(_Strict):
     department: Key
     # The first one whose needs are met. None fits: this employee is not created
     jobs: list[Job] = Field(min_length=1)
+    also: list[MoreWork] = Field(default_factory=list)
+    # Only in a business with one of these lines; empty means in every one
+    lines: list[Key] = Field(default_factory=list)
+
+    def jobs_in(self, lines: set[str]) -> list[Job]:
+        """The jobs to choose from in this business, those with more work first."""
+        if self.lines and not lines & set(self.lines):
+            return []
+        more = [each for each in self.also if lines & set(each.lines)]
+        mixtures = [
+            mixture
+            for count in range(len(more), -1, -1)
+            for mixture in itertools.combinations(more, count)
+        ]
+        return [
+            Job(
+                role=job.role,
+                needs=list(dict.fromkeys([*job.needs, *(n for m in mixture for n in m.needs)])),
+                also=[each.role for each in mixture],
+            )
+            for job in self.jobs
+            for mixture in mixtures
+        ]
 
 
 class TemplateChoice(_Strict):
     template: Key
     needs: list[Key] = Field(default_factory=list)
+    lines: list[Key] = Field(default_factory=list)
 
 
 class PlaybookChoice(_Strict):
     playbook: Key
     needs: list[Key] = Field(default_factory=list)
+    lines: list[Key] = Field(default_factory=list)
+    # A pack that comes with it, if no department brings it
+    pack: Key | None = None
 
 
 class Limit(_Strict):
@@ -147,13 +185,20 @@ class BuildingBlocks(_Strict):
             known(f"limit {limit.key}", limit.brings + limit.from_departments, departments)
             known(f"question of {limit.key}", limit.ask_for_lines, lines)
         for member in self.members:
-            needs = [key for job in member.jobs for key in job.needs]
+            needs = [key for job in (*member.jobs, *member.also) for key in job.needs]
             known(f"member {member.key}", [member.department, *needs], departments)
+            only_in = [*member.lines, *(key for more in member.also for key in more.lines)]
+            known(f"lines of {member.key}", only_in, lines)
         for choice in (*self.templates, *self.playbooks):
             known("needs", choice.needs, departments)
-        if self.members[0].department != self.leadership.key or self.members[0].jobs[-1].needs:
+            known("lines", choice.lines, lines)
+        if (
+            self.members[0].lines
+            or self.members[0].department != self.leadership.key
+            or self.members[0].jobs[-1].needs
+        ):
             raise ValueError("the first member leads every company")
-        if self.templates[-1].needs:
+        if self.templates[-1].needs or self.templates[-1].lines:
             raise ValueError("the last template has to fit every company")
         return self
 
@@ -190,20 +235,36 @@ def load_building_blocks(directory: str | Path) -> BuildingBlocks:
         if get_task_kind(blocks.only_in_samples.key) is None:
             raise ValueError(f"there is no work {blocks.only_in_samples.key!r}")
         packs = {block.key: block.pack for block in blocks.departments if block.pack}
-        unknown = set(packs.values()) - set(registered_packs())
+        with_playbooks = {choice.pack for choice in blocks.playbooks if choice.pack}
+        unknown = (set(packs.values()) | with_playbooks) - set(registered_packs())
         if unknown:
             raise ValueError(f"there is no pack {sorted(unknown)[0]!r}")
         for member in blocks.members:
-            for job in member.jobs:
-                _check_job(job, {packs[key] for key in job.needs if key in packs})
+            for lines in [set(), *({line.key} for line in blocks.lines)]:
+                for job in member.jobs_in(lines):
+                    there = {member.department, *job.needs}
+                    _check_job(
+                        job,
+                        {packs[key] for key in job.needs if key in packs}
+                        | {
+                            choice.pack
+                            for choice in blocks.playbooks
+                            if choice.pack and fits(choice, there, lines)
+                        },
+                    )
     except (OSError, ValueError, RoleError, TemplateError, AppError) as error:
         raise BuildingBlocksError(f"{path.name} is not valid: {error}") from error
     return blocks
 
 
+def fits(choice: TemplateChoice | PlaybookChoice, departments: set[str], lines: set[str]) -> bool:
+    """Whether a business with these departments and lines can use this."""
+    return set(choice.needs) <= departments and (not choice.lines or bool(lines & {*choice.lines}))
+
+
 def _check_job(job: Job, packs: set[str]) -> None:
     """A job whose tools need a pack is only for companies that have it."""
-    for name in get_role(job.role).tools:
+    for name in get_job(job.role, job.also).tools:
         tool = get_tool(name) or get_action(name)
         if tool.pack and tool.pack not in packs:
             raise ValueError(f"{job.role}: {name!r} needs the pack {tool.pack!r}")

@@ -64,18 +64,27 @@ def judge(expected: dict[str, Any], reading: Reading, text: str) -> Verdict:
 @click.command("check-builder")
 @click.option("--model", default=None, help="A model of the settings file. Default: the first.")
 @click.option("--only", multiple=True, help="Only the business with this key. Can be repeated.")
+@click.option(
+    "--aside", is_flag=True, help="Also those that nobody looks at while the question is improved."
+)
 @click.option("--say", is_flag=True, help="Also show what was read in each text.")
 @click.option(
     "--least",
-    default=10,
+    default=17,
     show_default=True,
     type=click.IntRange(0),
     help="How many businesses must have every department that has to be there.",
 )
 @with_appcontext
-def check_builder_command(model: str | None, only: tuple[str, ...], say: bool, least: int) -> None:
+def check_builder_command(
+    model: str | None, only: tuple[str, ...], aside: bool, say: bool, least: int
+) -> None:
     """Read the test businesses with the real AI service and compare. About one call each."""
-    businesses = [each for each in load_businesses() if not only or each["key"] in only]
+    businesses = [
+        each
+        for each in load_businesses()
+        if (each["key"] in only if only else aside or not each.get("aside"))
+    ]
     if not businesses:
         raise click.ClickException("There is no business with this key.")
 

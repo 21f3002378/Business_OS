@@ -28,7 +28,7 @@ migrations before each deploy (step 4).
 | `REDIS_URL` | web, worker, beat | Reference to the Redis service's private URL |
 | `GEMINI_API_KEY` | worker | The key of the AI service (decision D24). Only the worker needs it. |
 | `CLAUDE_API_KEY` | optional, worker | Only with `MODEL_ROUTES_FILE=claude_routes.json` (D55). |
-| `GEMINI_DATA_POLICY`, `CLAUDE_DATA_POLICY`, `LIMIT_...` | optional, worker | See `.env.example`. Keep `sample_only` until billing is on (D27). |
+| `GEMINI_DATA_POLICY`, `CLAUDE_DATA_POLICY`, `LIMIT_...` | optional, worker | See `.env.example`. Keep Gemini on `sample_only` until billing is on (D27). Claude's default `owner_agrees` sends a real company only after its owner agreed in the app (D68). |
 | `LOG_LEVEL` | optional | `INFO` (default) or `DEBUG` |
 | `WEB_CONCURRENCY` | optional, web | Gunicorn processes, default 2 (each has 50 threads) |
 

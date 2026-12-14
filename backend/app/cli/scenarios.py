@@ -8,12 +8,13 @@ from datetime import date
 import click
 from flask.cli import with_appcontext
 
+from app.core.checks import Check
 from app.core.errors import AppError
 from app.core.history import Actor
 from app.core.money import format_money
-from app.packs.inventory.reconcile import Check, check_records
 from app.scenarios.base import ScenarioError
 from app.scenarios.loader import DEFAULT_DAYS, DEFAULT_SEED, load_scenario
+from app.scenarios.made_up import check_everything
 from app.services import ledger
 from app.services.companies import get_company
 from app.services.users import get_user_by_email
@@ -102,6 +103,6 @@ def reconcile_command(company_id: uuid.UUID) -> None:
         raise click.ClickException(error.message) from error
     click.echo(f"{company.name}\n")
     _show_totals(company)
-    if not _show_checks(check_records(company.id)):
+    if not _show_checks(check_everything(company.id)):
         raise click.ClickException("The records do not agree.")
     click.echo("\nAll records agree.")

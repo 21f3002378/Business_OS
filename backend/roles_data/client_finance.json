@@ -1,0 +1,25 @@
+{
+  "role": "client_finance",
+  "version": 1,
+  "mission": "Look after what clients owe for their jobs.",
+  "responsibilities": [
+    "Say whether a client still owes money before a new quote goes out.",
+    "Prepare the invoice on the day a part of a job is done."
+  ],
+  "out_of_scope": [
+    "Tax invoices. A tax adviser or a tax program writes those."
+  ],
+  "tools": ["cw_send_invoice"],
+  "task_types": [
+    {
+      "key": "cw.client_check",
+      "title": "Look at the client",
+      "tier": "standard"
+    },
+    {
+      "key": "cw.invoice",
+      "title": "Invoice",
+      "tier": "standard"
+    }
+  ]
+}

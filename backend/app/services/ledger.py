@@ -68,6 +68,10 @@ class OpenEntry:
     contact_id: uuid.UUID | None
     entry_date: date
     open_minor: int
+    amount_minor: int = 0
+    description: str = ""
+    # What the bill is called, for example "Invoice 3"
+    reference: str | None = None
 
 
 # --- Recording ----------------------------------------------------------------------------
@@ -224,8 +228,9 @@ def receive_payment(
     description: str,
     actor: Actor,
     reference: str | None = None,
+    request_id: uuid.UUID | None = None,
 ) -> LedgerEntry:
-    """A customer pays all or part of what they owe."""
+    """A customer pays all or part of what they owe. The same ``request_id`` counts once."""
     return _settle(
         company_id,
         receivable_id,
@@ -236,6 +241,7 @@ def receive_payment(
         description=description,
         actor=actor,
         reference=reference,
+        request_id=request_id,
     )
 
 
@@ -290,8 +296,18 @@ def _settle(
     description: str,
     actor: Actor,
     reference: str | None,
+    request_id: uuid.UUID | None = None,
 ) -> LedgerEntry:
     with transaction():
+        if request_id:
+            # Two clicks at once: the second one waits here and finds the payment of the first
+            _lock_promise(company_id, promise_id, (promise_kind,))
+            same = LedgerEntry.attributes["request_id"].astext == str(request_id)
+            found = db.session.scalar(
+                scoped(LedgerEntry, company_id).where(LedgerEntry.settles_id == promise_id, same)
+            )
+            if found:
+                return found
         promise = _check_open(company_id, promise_id, promise_kind, amount_minor)
         return _post(
             company_id,
@@ -305,6 +321,7 @@ def _settle(
             source=_source_of(promise),
             settles_id=promise.id,
             reference=reference,
+            request_id=request_id,
         )
 
 
@@ -322,6 +339,7 @@ def _post(
     settles_id: uuid.UUID | None = None,
     currency: str | None = None,
     reference: str | None = None,
+    request_id: uuid.UUID | None = None,
 ) -> LedgerEntry:
     """Write one entry with its audit row and event."""
     _check_amount(amount_minor)
@@ -350,8 +368,9 @@ def _post(
             source_id=source.id if source else None,
             settles_id=settles_id,
             status="posted",
-            # The bank's, UPI app's or marketplace's own number for this payment
-            attributes={"reference": reference} if reference else {},
+            # The number of a bill, or the bank's or marketplace's own number for a payment
+            attributes=({"reference": reference} if reference else {})
+            | ({"request_id": str(request_id)} if request_id else {}),
             data_origin=origin_for(company, actor),
         )
         db.session.add(entry)
@@ -537,14 +556,29 @@ def _with_open_amount(company_id: uuid.UUID, kind: str, *more: Any) -> Select:
 
 def open_entries(company_id: uuid.UUID, kind: str) -> list[OpenEntry]:
     """Every commitment or receivable that is not fully paid, the oldest first."""
-    columns = (LedgerEntry.id, LedgerEntry.contact_id, LedgerEntry.entry_date)
+    columns = (
+        LedgerEntry.id,
+        LedgerEntry.contact_id,
+        LedgerEntry.entry_date,
+        LedgerEntry.amount_minor,
+        LedgerEntry.description,
+        LedgerEntry.attributes["reference"].astext.label("reference"),
+    )
     rows = db.session.execute(
         _with_open_amount(company_id, kind, *columns).order_by(
             LedgerEntry.entry_date, LedgerEntry.seq
         )
     )
     return [
-        OpenEntry(row.id, row.contact_id, row.entry_date, int(row.open_minor))
+        OpenEntry(
+            row.id,
+            row.contact_id,
+            row.entry_date,
+            int(row.open_minor),
+            row.amount_minor,
+            row.description,
+            row.reference,
+        )
         for row in rows
         if row.open_minor > 0
     ]
@@ -553,6 +587,14 @@ def open_entries(company_id: uuid.UUID, kind: str) -> list[OpenEntry]:
 def has_entries(company_id: uuid.UUID) -> bool:
     """Whether any money was ever recorded. Zero cash and no data are different things."""
     return bool(db.session.scalar(select(exists().where(LedgerEntry.company_id == company_id))))
+
+
+def has_entries_for(company_id: uuid.UUID, contact_id: uuid.UUID) -> bool:
+    """Whether there was ever money between the company and this contact."""
+    found = exists().where(
+        LedgerEntry.company_id == company_id, LedgerEntry.contact_id == contact_id
+    )
+    return bool(db.session.scalar(select(found)))
 
 
 def open_promises(company_id: uuid.UUID, kind: str) -> tuple[int, int]:

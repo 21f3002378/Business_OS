@@ -46,6 +46,9 @@ class PlaybookDoc(_Strict):
     lead: Lead
     # Given to every part, for example for how many days to buy
     settings: dict[Key, str | int | bool] = Field(default_factory=dict)
+    # What one run is about, for example "enquiry_id": runs about different things go on side
+    # by side, and every part is told which one. Without it only one run is open at a time
+    one_for_each: Key | None = None
     starts_when: list[StartsWhen] = Field(default_factory=list)
     steps: list[Step] = Field(min_length=1)
 
@@ -61,6 +64,8 @@ class PlaybookDoc(_Strict):
                 raise ValueError(f"{step.key!r} waits for unknown step {sorted(unknown)[0]!r}")
             if (step.role, step.task_type) == (self.lead.role, self.lead.task_type):
                 raise ValueError(f"{step.key!r} gives the work back to the leader")
+        if self.one_for_each and self.starts_when:
+            raise ValueError("an event cannot say what the run is about")
         while left:
             free = [key for key, after in left.items() if not after]
             if not free:

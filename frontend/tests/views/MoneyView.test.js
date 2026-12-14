@@ -1,17 +1,23 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import PrimeVue from 'primevue/config'
+import InputNumber from 'primevue/inputnumber'
 import Select from 'primevue/select'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError } from '@/api/client.js'
-import { getLedgerSummary, listLedgerEntries } from '@/api/ledger.js'
+import { getLedgerSummary, listLedgerEntries, listOpenBills, moneyCameIn } from '@/api/ledger.js'
 import { useSessionStore } from '@/stores/session.js'
 import MoneyView from '@/views/MoneyView.vue'
 
 import { ME } from '../helpers.js'
 
-vi.mock('@/api/ledger.js', () => ({ getLedgerSummary: vi.fn(), listLedgerEntries: vi.fn() }))
+vi.mock('@/api/ledger.js', () => ({
+  getLedgerSummary: vi.fn(),
+  listLedgerEntries: vi.fn(),
+  listOpenBills: vi.fn(),
+  moneyCameIn: vi.fn(),
+}))
 
 const SUMMARY = {
   currency: 'INR',
@@ -43,10 +49,13 @@ beforeEach(() => {
   const session = useSessionStore()
   session.user = ME.user
   session.memberships = ME.memberships
+  listOpenBills.mockResolvedValue({ currency: 'INR', bills: [] })
 })
 
 async function mountView() {
-  const wrapper = mount(MoneyView, { global: { plugins: [PrimeVue] } })
+  const wrapper = mount(MoneyView, {
+    global: { plugins: [PrimeVue], stubs: { RouterLink: RouterLinkStub } },
+  })
   await flushPromises()
   return wrapper
 }
@@ -58,7 +67,7 @@ describe('Money page', () => {
       items: [
         entry('1', 'income', 69900),
         entry('2', 'expense', 1800000),
-        entry('3', 'receivable', 419400),
+        entry('3', 'receivable', 419400, { contact_name: 'Asha' }),
         entry('4', 'commitment', 880000, { status: 'cancelled' }),
       ],
       nextCursor: null,
@@ -67,6 +76,7 @@ describe('Money page', () => {
     const wrapper = await mountView()
 
     expect(getLedgerSummary).toHaveBeenCalledWith('c-sample')
+    expect(wrapper.text()).toContain('· Asha')
     expect(wrapper.findAll('.stat-value').map((value) => value.text())).toEqual([
       '₹50,000',
       '₹20,970',
@@ -137,5 +147,72 @@ describe('Money page', () => {
     await flushPromises()
 
     expect(wrapper.findAll('.stat-value')).toHaveLength(4)
+  })
+})
+
+describe('unpaid bills', () => {
+  const bill = (id, more = {}) => ({
+    id,
+    contact_name: 'Meera',
+    reference: 'Bill 7',
+    description: 'Chairs',
+    entry_date: '2026-11-01',
+    amount_minor: 50000,
+    open_minor: 50000,
+    pay_by: '2026-11-15',
+    is_late: true,
+    ...more,
+  })
+
+  beforeEach(() => {
+    getLedgerSummary.mockResolvedValue(SUMMARY)
+    listLedgerEntries.mockResolvedValue({ items: [], nextCursor: null })
+  })
+
+  it('lists them, and notes money once', async () => {
+    listOpenBills.mockResolvedValueOnce({
+      currency: 'INR',
+      bills: [bill('b1'), bill('b2', { open_minor: 20000, is_late: false })],
+    })
+    moneyCameIn.mockResolvedValue({ amount_minor: 30050 })
+    const wrapper = await mountView()
+    const bills = wrapper.findAll('li').filter((row) => row.text().includes('Meera'))
+
+    for (const part of ['Bill 7', 'Chairs', '15 Nov 2026', 'Late']) {
+      expect(bills[0].text()).toContain(part)
+    }
+    expect(bills[1].text()).not.toContain('Late')
+    expect(bills[1].text()).toMatch(/₹200\s*of ₹500/)
+
+    await bills[0].find('button').trigger('click')
+    const [amount, day] = bills[0].findAll('input')
+    expect(amount.element.value).toBe('₹500')
+    expect(day.element.value).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    bills[0].findComponent(InputNumber).vm.$emit('update:modelValue', 600)
+    await bills[0].find('form').trigger('submit')
+    expect(bills[0].text()).toContain('Only ₹500 of this is still open.')
+    expect(moneyCameIn).not.toHaveBeenCalled()
+
+    const on = day.element.value
+    bills[0].findComponent(InputNumber).vm.$emit('update:modelValue', 300.5)
+    bills[0].find('form').trigger('submit')
+    bills[0].find('form').trigger('submit')
+    await flushPromises()
+
+    expect(moneyCameIn).toHaveBeenCalledTimes(1)
+    expect(moneyCameIn).toHaveBeenCalledWith('c-sample', 'b1', {
+      amount_minor: 30050,
+      on,
+      request_id: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    })
+    expect(wrapper.text()).toContain('₹300.50 from Meera')
+    expect(getLedgerSummary).toHaveBeenCalledTimes(2)
+  })
+
+  it('offers the import only in a real company', async () => {
+    expect((await mountView()).text()).not.toContain('Bring in customers')
+
+    useSessionStore().memberships = [{ ...ME.memberships[0], is_sample: false }]
+    expect((await mountView()).text()).toContain('Bring in customers')
   })
 })

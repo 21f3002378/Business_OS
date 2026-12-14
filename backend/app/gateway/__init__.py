@@ -11,16 +11,17 @@ import logging
 import time
 import uuid
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, get_args
 
 from flask import current_app
 from sqlalchemy import select
 
+from app.core.employee_spec import Tier
 from app.core.task_kinds import NeedsHelp, TaskContext, TryAgainLater, WaitUntil
 from app.extensions import db
 from app.gateway import limits
 from app.gateway.adapters import get_adapter
-from app.gateway.routes import Route, routes_for
+from app.gateway.routes import Route, Terms, routes_for
 from app.gateway.types import (
     ModelAnswer,
     ModelError,
@@ -33,12 +34,14 @@ from app.gateway.types import (
     Usage,
     UserText,
 )
-from app.models.company import Company
+from app.models.company import AI_AGREEMENT, Company
 
 logger = logging.getLogger(__name__)
 
 # Not worth starting a call with less time left than this
 LEAST_SECONDS = 5
+# The value of "..._DATA_POLICY" for a service that real companies may use, one by one (D68)
+OWNER_AGREES = "owner_agrees"
 
 
 def complete(request: ModelRequest, context: TaskContext) -> ModelAnswer:
@@ -74,11 +77,13 @@ def complete(request: ModelRequest, context: TaskContext) -> ModelAnswer:
 
 
 def check_data_rule(context: TaskContext, route: Route) -> None:
-    """Only made-up companies go to a provider that may read what it gets (decision D27).
-    A model on our own computer may see every company (decision D47)."""
+    """Only made-up companies go to a provider that may read what it gets (decision D27), or a
+    real one whose owner agreed to exactly this service (decision D68). A model on our own
+    computer may see every company (decision D47)."""
     if not _may_read(route, context.company_id):
         raise NotAllowed(
-            "The AI service may only see sample companies for now, so it was not asked."
+            "The AI service may not see this company, because you have not allowed it. So it was "
+            "not asked."
         )
 
 
@@ -90,10 +95,40 @@ def some_model_may_read(company_id: uuid.UUID, tier: str) -> bool:
 def _may_read(route: Route, company_id: uuid.UUID) -> bool:
     if route.provider.local:
         return True
-    policy = current_app.config.get(f"{route.provider_key.upper()}_DATA_POLICY", "sample_only")
+    policy = _policy(route)
     if policy == "all":
         return True
-    return bool(db.session.scalar(select(Company.is_sample).where(Company.id == company_id)))
+    # Read from the database before every call, so a "no" counts from the next one on
+    is_sample, settings = db.session.execute(
+        select(Company.is_sample, Company.settings).where(Company.id == company_id)
+    ).one()
+    if is_sample:
+        return True
+    terms = route.provider.terms
+    return (
+        policy == OWNER_AGREES
+        and terms is not None
+        and has_agreed(settings, route.provider_key, terms.version)
+    )
+
+
+def _policy(route: Route) -> str:
+    return current_app.config.get(f"{route.provider_key.upper()}_DATA_POLICY", "sample_only")
+
+
+def has_agreed(settings: dict[str, Any], provider: str, version: int) -> bool:
+    """To this service, and to the text as it is now."""
+    given = settings.get(AI_AGREEMENT) or {}
+    return (given.get("provider"), given.get("version")) == (provider, version)
+
+
+def terms_to_agree_with() -> Terms | None:
+    """The first service in use that a real company may be sent to after its owner agreed."""
+    for tier in get_args(Tier):
+        for route in routes_for(tier):
+            if _policy(route) == OWNER_AGREES and route.provider.terms:
+                return route.provider.terms.model_copy(update={"provider": route.provider_key})
+    return None
 
 
 def _in_order(request: ModelRequest) -> list[Route]:

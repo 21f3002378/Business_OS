@@ -14,8 +14,10 @@ from typing import Any
 
 from app.core.errors import ValidationFailedError
 from app.core.fact_check import NUMBER_WORDS
+from app.core.quantities import plain
 from app.core.task_kinds import TaskContext
-from app.packs.inventory.units import UNITS, plain, to_item_unit
+from app.core.words import GROUP_WORDS, words_of
+from app.packs.inventory.units import UNITS, to_item_unit
 from app.runtime.agent import Brief, answer_from_facts
 
 INSTRUCTIONS = """\
@@ -63,8 +65,6 @@ UNIT_WORDS = {
     **dict.fromkeys(("litre", "litres", "liter", "liters", "ltr"), "l"),
     **dict.fromkeys(("pc", "piece", "pieces"), "pcs"),
 }
-# With one of these, the text also speaks of items it does not name
-GROUP_WORDS = {"all", "everything", "each", "every", "both", "only", "just", "rest", "other"}
 
 _FRACTION = re.compile(
     "|".join(rf"(?<!\w){re.escape(word)}(?!\w)" for word in FRACTIONS), re.IGNORECASE
@@ -176,23 +176,15 @@ def find_mistakes(
 
 def _items_spoken_of(lines: dict[str, list[dict[str, Any]]], note: str) -> set[str]:
     """Items that the text names, also by a part of the name or by their supplier."""
-    words = _words(note)
+    words = words_of(note)
     if words & GROUP_WORDS:
         return {line["name"] for line in _all(lines)}
     return {
         line["name"]
         for supplier, its_lines in lines.items()
         for line in its_lines
-        if _words(line["name"]) & words or re.search(rf"\b{supplier}\b", note)
+        if words_of(line["name"]) & words or re.search(rf"\b{supplier}\b", note)
     }
-
-
-def _words(text: str) -> set[str]:
-    found = {word for word in re.findall(r"[^\W\d_]+", text.casefold()) if len(word) > 2}
-    # "Boxes" also means "box"
-    return (
-        found | {w[:-1] for w in found if w[-1] == "s"} | {w[:-2] for w in found if w[-2:] == "es"}
-    )
 
 
 def _is_written(note: str, number: Decimal, unit: str, item_unit: str) -> bool:

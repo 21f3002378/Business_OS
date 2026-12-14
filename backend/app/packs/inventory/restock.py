@@ -19,6 +19,7 @@ from app.core.errors import AppError
 from app.core.fact_check import spoken_date
 from app.core.history import Actor
 from app.core.money import format_money
+from app.core.quantities import line_total_minor, plain
 from app.core.scope import scoped
 from app.core.tools import Action, Impact, ItemQuantity
 from app.core.transaction import transaction
@@ -31,7 +32,6 @@ from app.packs.inventory.models import SupplierPrice
 from app.packs.inventory.orders import Line
 from app.packs.inventory.position import ItemPosition, stock_position
 from app.packs.inventory.purchasing import place_purchase_order
-from app.packs.inventory.units import line_total_minor, plain
 from app.services.companies import get_company, today_in
 from app.services.contacts import get_contact_for_order
 

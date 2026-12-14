@@ -26,6 +26,10 @@ def broken(tmp_path):
     return load
 
 
+def member(data: dict, key: str) -> dict:
+    return next(each for each in data["members"] if each["key"] == key)
+
+
 def test_the_departments_are_the_ones_the_test_businesses_use(ctx):
     kinds = json.loads((BACKEND_DIR / "evals" / "business_kinds.json").read_text("utf-8"))
     assert [block.key for block in building_blocks().departments] == list(kinds["departments"])
@@ -46,7 +50,11 @@ def test_the_departments_are_the_ones_the_test_businesses_use(ctx):
         (lambda d: d["departments"].append(d["departments"][0]), "twice"),
         (lambda d: d["departments"][0].update(colour="red"), "colour"),
         # A job with stock tools for a company without stock
-        (lambda d: d["members"][1]["jobs"][0].update(needs=[]), "needs the pack"),
+        (lambda d: member(d, "inventory_manager")["jobs"][0].update(needs=[]), "needs the pack"),
+        # Quotes for a company whose playbook does not bring the pack
+        (lambda d: d["playbooks"][1].pop("pack"), "needs the pack"),
+        (lambda d: member(d, "sales_manager").update(lines=["space"]), "space"),
+        (lambda d: member(d, "ceo").update(lines=["makes"]), "leads every company"),
         (lambda d: d["templates"].pop(), "last template"),
     ],
 )
@@ -55,9 +63,10 @@ def test_a_wrong_file_is_refused_when_it_is_loaded(ctx, broken, change, says):
         broken(change)
 
 
-def test_every_choice_of_departments_gives_a_company_that_works(ctx):
+@pytest.mark.parametrize("lines", [[], ["projects"], ["makes", "projects"]])
+def test_every_choice_of_departments_gives_a_company_that_works(ctx, lines):
     """Each AI employee has work, everybody has a manager, and playbooks find their people."""
-    proposal = propose(Reading(), {}, "")
+    proposal = propose(Reading(lines=[{"key": key} for key in lines]), {}, "")
     blocks = building_blocks()
     matter = sorted({key for m in blocks.members for job in m.jobs for key in job.needs})
     others = [b.key for b in blocks.departments if b.key not in matter]
@@ -70,7 +79,12 @@ def test_every_choice_of_departments_gives_a_company_that_works(ctx):
         assert template.head().display_name == "Aditi"
         stock = {"inventory", "procurement"} <= set(kept)
         assert ("restock" in template.playbooks) == stock
-        assert bool(template.packs) == ("inventory" in kept)
+        quotes = "projects" in lines and "sales" in kept
+        assert ("quote" in template.playbooks) == quotes
+        assert ("sales_manager" in {m.key for m in template.members}) == quotes
+        assert {pack.key for pack in template.packs} == (
+            {"inventory"} & set(kept) | ({"client_work"} if quotes else set())
+        )
 
 
 def test_no_trade_is_named_in_the_code():

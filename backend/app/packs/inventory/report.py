@@ -11,9 +11,10 @@ from decimal import Decimal
 from typing import Any
 
 from app.core.fact_check import FactBook
+from app.core.quantities import plain
 from app.core.task_kinds import TaskContext, TaskKind
 from app.packs.inventory.position import ItemPosition, StockPosition, stock_position
-from app.packs.inventory.units import UNITS, plain
+from app.packs.inventory.units import UNITS
 from app.runtime.agent import Brief, run_agent
 from app.runtime.steps import record
 from app.services.companies import get_company
@@ -31,7 +32,8 @@ First look up what has to be reordered and what can still be made. Then answer:
 - production: one or two sentences about the products that will stop first and the material that
   stops them.
 
-Give times in days, as you find them. Do not write numbers as words. Do not count things."""
+Give times in days, as you find them. Do not write numbers as words. Do not count things. Say
+nothing about what you were not told."""
 
 MAX_LENGTHS = {"headline": 250, "why": 350, "production": 500}
 

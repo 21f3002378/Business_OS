@@ -10,12 +10,14 @@ API_PREFIX = "/api/v1"
 def register_api(app: Flask) -> None:
     from app.api import (
         account,
+        agreement,
         builder,
         companies,
         contacts,
         control,
         health,
         hiring,
+        importing,
         ledger,
         live,
         made_up,
@@ -38,6 +40,8 @@ def register_api(app: Flask) -> None:
         overview,
         contacts,
         ledger,
+        importing,
+        agreement,
         members,
         tasks,
         control,

@@ -180,10 +180,18 @@ jobs:
           docker exec web flask --app wsgi reconcile "$company"
       - name: A description becomes one company, created twice, and the stream tells of its work
         run: |
-          docker exec --interactive --env PASSWORD web \
-            python - ci@example.com http://localhost:8000 < .github/check_builder.py | tee builder.txt
+          cat .github/browser.py .github/check_builder.py |
+            docker exec --interactive --env PASSWORD web \
+            python - ci@example.com http://localhost:8000 | tee builder.txt
           described=$(grep --only-matching --perl-regexp "(?<=^company=).*" builder.txt)
           docker exec web flask --app wsgi reconcile "$described"
+      - name: A service business goes from the enquiry to the payment, everything clicked twice
+        run: |
+          cat .github/browser.py .github/check_quote.py |
+            docker exec --interactive --env PASSWORD web \
+            python - ci@example.com http://localhost:8000 | tee quote.txt
+          studio=$(grep --only-matching --perl-regexp "(?<=^company=).*" quote.txt)
+          docker exec web flask --app wsgi reconcile "$studio"
       - name: Logs
         if: always()
         run: |

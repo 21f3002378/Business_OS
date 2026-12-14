@@ -2,7 +2,20 @@
   "providers": {
     "claude": {
       "adapter": "claude",
-      "url": "https://api.anthropic.com"
+      "url": "https://api.anthropic.com",
+      "terms": {
+        "version": 1,
+        "service": "Claude",
+        "company": "Anthropic",
+        "promises": [
+          "Anthropic does not train its AI models with it.",
+          "Anthropic deletes it within 30 days. It may keep it longer if a law asks for that, or if a text breaks its rules."
+        ],
+        "links": [
+          {"label": "Terms", "url": "https://www.anthropic.com/legal/commercial-terms"},
+          {"label": "How long data is kept", "url": "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data"}
+        ]
+      }
     }
   },
   "models": {

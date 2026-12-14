@@ -1,0 +1,146 @@
+"""API shapes of the client work pack. Quantities are text, so no precision is lost."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.packs.client_work.models import PART_KEYS, PRICE_ITEM_STATUSES, QUOTE_STATUSES
+
+STAGES = (
+    "new", "preparing", "needs_help", "to_approve", "quoted", "declined", "replaced", "job",
+    "finished",
+)  # fmt: skip
+
+
+class _In(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class PriceItemIn(_In):
+    name: str = Field(min_length=1, max_length=80)
+    unit: str = Field(min_length=1, max_length=20)
+    price_minor: int = Field(gt=0)
+
+
+class PriceItemChangeIn(_In):
+    name: str | None = Field(default=None, min_length=1, max_length=80)
+    unit: str | None = Field(default=None, min_length=1, max_length=20)
+    price_minor: int | None = Field(default=None, gt=0)
+    status: Literal[PRICE_ITEM_STATUSES] | None = None
+
+
+class PriceItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    name: str
+    unit: str
+    price_minor: int
+    status: Literal[PRICE_ITEM_STATUSES]
+
+
+class PriceListOut(BaseModel):
+    currency: str
+    items: list[PriceItemOut]
+
+
+class NewClientIn(_In):
+    name: str = Field(min_length=1, max_length=120)
+    email: str | None = Field(default=None, max_length=254)
+    phone: str | None = Field(default=None, max_length=32)
+
+
+class EnquiryIn(_In):
+    """Either a known client or a new one."""
+
+    contact_id: uuid.UUID | None = None
+    new_client: NewClientIn | None = None
+    text: str = Field(description="What the client wrote")
+    request_id: uuid.UUID = Field(description="Made by the page; a second click sends the same")
+
+
+class ChosenLineIn(_In):
+    item_id: uuid.UUID
+    quantity: Decimal = Field(gt=0)
+
+
+class PrepareQuoteIn(_In):
+    lines: list[ChosenLineIn] | None = Field(
+        default=None,
+        max_length=50,
+        description="What the owner ticked in the price list, so that nobody reads the text",
+    )
+
+
+class AnswerIn(_In):
+    answer: Literal["accepted", "declined"]
+    even_if_late: bool = Field(default=False, description="Accept a quote that is too old")
+
+
+class QuoteLineOut(BaseModel):
+    name: str
+    unit: str
+    quantity: str
+    price_minor: int
+    total_minor: int
+
+
+class JobPartOut(BaseModel):
+    id: uuid.UUID
+    key: Literal[PART_KEYS]
+    amount_minor: int
+    done_on: date | None = Field(description="For the start: the day the client said yes")
+    is_next: bool = Field(description="The owner can say now that this is done")
+    invoice_number: int | None
+    invoiced_on: date | None
+    invoice_text: str | None
+    invoice_asked: bool = Field(description="The invoice is being prepared or waits for a yes")
+    bill_id: uuid.UUID | None = Field(description="The bill in the ledger, for a payment")
+    open_minor: int | None = Field(description="What is still to be paid of this invoice")
+
+
+class QuoteOut(BaseModel):
+    id: uuid.UUID
+    number: int
+    status: Literal[QUOTE_STATUSES]
+    quoted_on: date
+    valid_until: date
+    too_old: bool
+    answered_on: date | None
+    discount_percent: int
+    total_minor: int
+    letter: str
+    lines: list[QuoteLineOut]
+    parts: list[JobPartOut]
+
+
+class StuckOut(BaseModel):
+    task_id: uuid.UUID
+    reason: str | None
+
+
+class EnquiryOut(BaseModel):
+    id: uuid.UUID
+    contact_id: uuid.UUID
+    client: str
+    text: str
+    received_on: date
+    created_at: datetime
+    stage: Literal[STAGES]
+    task_id: uuid.UUID | None = Field(description="The open work on a quote")
+    stuck: StuckOut | None = Field(description="Why nobody can go on without the owner")
+    quote: QuoteOut | None = Field(description="The newest one")
+
+
+class EnquiryListOut(BaseModel):
+    currency: str
+    ai_reads: bool = Field(
+        description="False: the AI may not read texts here, so the owner chooses the lines"
+    )
+    enquiries: list[EnquiryOut]
+    next_cursor: str | None

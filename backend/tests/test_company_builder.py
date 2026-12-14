@@ -4,11 +4,24 @@ import threading
 
 import pytest
 from office import Office
-from plans import DANCE, DANCE_SAID, POTTERY, Aditi, as_shown, included, keys, said
+from plans import (
+    AGENCY,
+    AGENCY_SAID,
+    DANCE,
+    DANCE_SAID,
+    POTTERY,
+    POTTERY_SAID,
+    Aditi,
+    as_shown,
+    included,
+    keys,
+    said,
+)
 from sqlalchemy import func, select
 
 from app.core.employee_spec import EmployeeSpecDoc
 from app.core.errors import AppError, ValidationFailedError
+from app.core.packs import enabled_packs
 from app.extensions import db
 from app.gateway.adapters.fake import FakeAdapter
 from app.gateway.types import QuotaUsedUp
@@ -450,6 +463,56 @@ def test_only_allowed_changes_are_taken(aditi, changes, says):
     # All or nothing
     assert db.session.get(Company, seen.company.id, populate_existing=True).draft
     assert count(Department, seen.company.id) == 0
+
+
+def test_a_business_with_projects_gets_quotes_and_somebody_for_them(aditi):
+    seen = aditi.read(AGENCY, AGENCY_SAID)
+    seen = aditi.answer(seen) if seen.state == "questions" else seen
+    company = aditi.create(seen)
+    people = team(company.id)
+
+    assert company.template_key == "service_firm"
+    assert set(people) == {"ceo", "sales_manager", "finance_manager"}
+    assert people["sales_manager"].display_name == "Kabir"
+    assert [
+        each.key
+        for each in db.session.scalars(select(Playbook).where(Playbook.company_id == company.id))
+    ] == ["quote"]
+    assert set(enabled_packs(company.id)) == {"client_work"}
+    # What they do with quotes comes on top of their usual work
+    assert spec_doc(people["ceo"]).task_type("cw.quote")
+    assert spec_doc(people["finance_manager"]).task_type("cw.invoice")
+
+
+def test_a_maker_who_also_has_projects_gets_both(aditi):
+    both = said(
+        lines=[("makes", "chairs"), ("projects", "interiors")],
+        yes={"procurement": "We buy wood from a supplier"},
+    )
+    text = "We make chairs and sell them, and we plan interiors. We buy wood from a supplier."
+    seen = aditi.read(text, both)
+    company = aditi.create(aditi.answer(seen, "department:inventory"))
+    head = spec_doc(team(company.id)["ceo"])
+
+    assert company.template_key == "product_maker"
+    assert set(enabled_packs(company.id)) == {"inventory", "client_work"}
+    assert head.task_type("inv.restock")
+    assert head.task_type("cw.quote")
+
+
+@pytest.mark.parametrize(
+    ("text", "says", "ticks"),
+    [(POTTERY, POTTERY_SAID, ["department:inventory"]), (DANCE, DANCE_SAID, [])],
+)
+def test_without_projects_nothing_changed(aditi, text, says, ticks):
+    seen = aditi.answer(aditi.read(text, says), *ticks)
+    assert "sales_manager" not in {member.key for member in seen.proposal.members}
+    company = aditi.create(seen)
+
+    assert "client_work" not in enabled_packs(company.id)
+    for member in team(company.id).values():
+        if member.kind == "ai":
+            assert not [w.key for w in spec_doc(member).task_types if w.key.startswith("cw.")]
 
 
 def test_finance_stays_even_when_it_is_left_out(aditi):

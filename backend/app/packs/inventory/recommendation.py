@@ -7,7 +7,6 @@ texts next to it and can change neither an amount nor a supplier (decisions D31,
 from __future__ import annotations
 
 import re
-import uuid
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
@@ -21,7 +20,6 @@ from app.core.scope import scoped
 from app.core.task_kinds import AskOwner, HandOut, NeedsHelp, TaskContext, TaskKind
 from app.extensions import db
 from app.models.contact import Contact
-from app.models.org import Member
 from app.packs.inventory.change import read_change
 from app.packs.inventory.procurement import ALIAS
 from app.packs.inventory.restock import ORDER_SUPPLIES
@@ -30,7 +28,7 @@ from app.runtime.agent import Brief, answer_from_facts
 from app.runtime.steps import record
 from app.services.companies import get_company
 from app.services.finance import CashCheck
-from app.services.playbooks import next_parts
+from app.services.playbooks import next_parts, what_colleagues_say
 from app.workforce.finance import add_cash, free_minor, hides_missing_money
 
 RESTOCK = "inv.restock"
@@ -161,7 +159,7 @@ def _ask_owner(
     note = context.checkpoint.get("note")
     card = recommendation | {
         "warnings": warnings,
-        "colleagues": _colleagues(context),
+        "colleagues": what_colleagues_say(context),
         # Why there is a new request, and how it differs from the one before
         "because": f'You asked: "{note}"' if note else context.checkpoint.get("why"),
         "changes": changes,
@@ -210,23 +208,6 @@ def _money(result: dict[str, Any] | None) -> CashCheck | None:
         return None
     fields = ("cash", "held", "promised", "purchase", "usual_month")
     return CashCheck(**{f"{name}_minor": result[f"{name}_minor"] for name in fields})
-
-
-def _colleagues(context: TaskContext) -> list[dict[str, Any]]:
-    """Who found what, for "Why?" on the card."""
-    members: dict[uuid.UUID, Member] = {
-        member.id: member for member in db.session.scalars(scoped(Member, context.company_id))
-    }
-    return [
-        {
-            "task_id": str(part.task_id),
-            "member_id": str(part.member_id),
-            "name": members[part.member_id].display_name,
-            "title": members[part.member_id].title,
-            "says": part.result.get("headline"),
-        }
-        for part in context.parts.values()
-    ]
 
 
 def _warnings(plan: dict[str, Any], money: CashCheck | None, currency: str) -> list[str]:

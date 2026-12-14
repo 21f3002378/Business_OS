@@ -122,6 +122,8 @@ def test_customers_money_is_never_called_free(books):
         (150_000, "There is enough: ₹6,500 is left.", "A usual month costs ₹2,000.", None),
         (150_000, "There is enough: ₹6,600 is left.", "Fine.", "₹6,600"),
         (150_000, "There is enough: ₹2,000 is left.", "Fine.", "₹2,000"),
+        (150_000, "Yes, there is enough.", "After it, we still have ₹6,500 free to spend.", None),
+        (150_000, "Yes, there is enough.", "After it, we still have ₹6,600 to spend.", "₹6,600"),
         (150_000, "We have ₹10,000 free.", "Fine.", "₹10,000"),
         (900_000, "₹1,000 is missing.", "That money is promised.", None),
         (900_000, "Go ahead, it can be paid.", "Fine.", "money is missing"),

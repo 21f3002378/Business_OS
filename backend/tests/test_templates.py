@@ -17,10 +17,10 @@ def product_maker_data() -> dict:
 def test_every_template_file_is_valid():
     templates = load_templates(TEMPLATES_DIR)
 
-    assert set(templates) == {"product_maker", "generic_business"}
+    assert set(templates) == {"product_maker", "generic_business", "service_firm"}
 
 
-@pytest.mark.parametrize("key", ["product_maker", "generic_business"])
+@pytest.mark.parametrize("key", ["product_maker", "generic_business", "service_firm"])
 def test_each_template_has_exactly_one_head(key):
     template = load_templates(TEMPLATES_DIR)[key]
 

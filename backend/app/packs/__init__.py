@@ -5,6 +5,8 @@ from __future__ import annotations
 
 def load_packs() -> None:
     from app.core.packs import register_pack
+    from app.packs.client_work import pack as client_work
     from app.packs.inventory import pack as inventory
 
     register_pack(inventory.PACK)
+    register_pack(client_work.PACK)

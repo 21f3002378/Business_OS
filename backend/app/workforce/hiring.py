@@ -18,13 +18,21 @@ from app.core.employee_spec import EmployeeSpecDoc, TaskType
 from app.core.errors import AppError
 from app.core.history import Actor, audit, emit_event
 from app.core.scope import scoped
-from app.core.task_kinds import AskOwner, TaskContext, TaskKind, TaskStopped, get_task_kind
+from app.core.task_kinds import (
+    AskOwner,
+    NeedsHelp,
+    TaskContext,
+    TaskKind,
+    TaskStopped,
+    get_task_kind,
+)
 from app.core.tools import Action, Impact
 from app.core.transaction import transaction
 from app.extensions import db
 from app.models.control import Approval
 from app.models.org import Department
 from app.runtime.agent import Brief, answer_from_facts
+from app.runtime.data_rule import ai_may_read
 from app.runtime.steps import record
 from app.services.contacts import without_people
 from app.services.hiring import (
@@ -124,6 +132,11 @@ def run_hire(context: TaskContext) -> dict[str, Any]:
     note = context.checkpoint.get("note")
     question = None
     if before is None:
+        if not ai_may_read(context.company_id, context.spec.task_type(context.type).tier):
+            raise NeedsHelp(
+                "I need the AI to understand your words, and you have not allowed it for this "
+                "company. You can allow it on the page Company, and then try again."
+            )
         wish = without_people(context.company_id, context.input["wish"])
         found = read_wish(context, offers, wish)
         if isinstance(found, dict):

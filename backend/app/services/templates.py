@@ -71,6 +71,8 @@ class TemplateMember(_Strict):
     reports_to: Key | None = None
     # The role file with this employee's job description. Without one it cannot work yet
     role: Key | None = None
+    # More role files whose work belongs to the same job
+    also: list[Key] = Field(default_factory=list)
     # The owner may ask this employee for work too. The head always is a contact (D43)
     owner_contact: bool = False
 
@@ -130,6 +132,8 @@ class CompanyTemplate(_Strict):
         for member in self.members:
             if member.role and member.kind != "ai":
                 raise ValueError(f"member {member.key!r} is a person and cannot have a role file")
+            if member.also and not member.role:
+                raise ValueError(f"member {member.key!r} needs a role before it can have more")
             if member.department is not None and member.department not in department_keys:
                 raise ValueError(
                     f"member {member.key!r} is in unknown department {member.department!r}"

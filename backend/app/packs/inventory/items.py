@@ -11,11 +11,12 @@ from typing import Any
 from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
 from app.core.pagination import Page, paginate
+from app.core.quantities import plain
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.extensions import db
 from app.packs.inventory.models import ITEM_KINDS, Item, RecipeLine, SupplierPrice
-from app.packs.inventory.units import Quantity, check_unit, plain, to_item_unit
+from app.packs.inventory.units import Quantity, check_unit, to_item_unit
 from app.services.companies import get_company, moment_on, origin_for
 from app.services.contacts import get_contact_for_order
 
