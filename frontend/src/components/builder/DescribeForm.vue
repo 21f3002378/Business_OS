@@ -3,7 +3,9 @@ import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import Message from 'primevue/message'
 import Textarea from 'primevue/textarea'
-import { ref, useId } from 'vue'
+import { ref, useId, watch } from 'vue'
+
+import SpeakButton from '@/components/SpeakButton.vue'
 
 /** The owner tells about the business, as they would tell a friend. */
 
@@ -12,6 +14,8 @@ const props = defineProps({
   text: { type: String, default: '' },
   /** Sample or real is decided once, at the start. */
   askForSample: { type: Boolean, default: true },
+  /** What was decided, when it is not asked here. */
+  sample: { type: Boolean, default: true },
   sending: { type: Boolean, default: false },
   error: { type: String, default: '' },
 })
@@ -21,7 +25,8 @@ const emit = defineEmits(['send', 'typed'])
 const textId = useId()
 const sampleId = useId()
 const written = ref(props.text)
-const isSample = ref(true)
+const isSample = ref(props.sample)
+watch(written, (now) => emit('typed', now))
 const tooShort = ref(false)
 
 const SHORTEST = 20
@@ -52,7 +57,12 @@ function send(byHand) {
         auto-resize
         fluid
         :invalid="tooShort"
-        @update:model-value="emit('typed', $event)"
+      />
+      <SpeakButton
+        v-model="written"
+        :is-sample="isSample"
+        :disabled="sending"
+        :longest="3000"
       />
       <small class="field-help">
         Write a few sentences, as you would tell a friend: what you make, sell or do, who works

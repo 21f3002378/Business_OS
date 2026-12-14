@@ -19,10 +19,12 @@ from app.services import finance as finance_module
 from app.services.approvals import decide
 from app.services.asking import ask
 from app.services.delegation import dismiss
+from app.services.org import get_org_graph
 from app.services.playbook_files import PlaybookError, load_playbooks, playbooks_of
 from app.services.playbooks import start_playbook
 from app.services.templates import load_templates
 from app.services.tick import run_tick
+from conftest import make_company
 
 USER = Actor(kind="user", id="1")
 
@@ -311,3 +313,42 @@ def test_the_steps_the_owner_reads(street):
         .limit(3)
     ).all()
     assert names == ["check_answer", "answer", "read_colleagues"]
+
+
+@pytest.mark.parametrize(
+    ("template", "name", "expected"),
+    [
+        (
+            "product_maker",
+            "Restock",
+            [
+                (1, "inventory_manager"),
+                (2, "procurement_manager"),
+                (3, "finance_manager"),
+                (4, "ceo"),
+            ],
+        ),
+        (
+            "service_firm",
+            "Quote",
+            # Reading the message and looking up the client happen at the same time
+            [(1, "sales_manager"), (1, "finance_manager"), (2, "sales_manager"), (3, "ceo")],
+        ),
+    ],
+)
+def test_the_chart_knows_how_a_process_goes(app, ctx, owner_id, template, name, expected):
+    company_id = make_company(app, owner_id, template_key=template)
+
+    graph = get_org_graph(company_id)
+
+    plan = next(plan for plan in graph.processes if plan.name == name)
+    roles = {member.id: member.role_key for member in graph.members}
+    assert [(step.number, roles[step.member_id]) for step in plan.steps] == expected
+    assert all(step.title and "." not in step.title for step in plan.steps)
+    assert bool(plan.starts_when) == (name == "Restock")
+
+
+def test_a_company_without_processes_has_none(app, ctx, owner_id):
+    company_id = make_company(app, owner_id, template_key="generic_business")
+
+    assert get_org_graph(company_id).processes == []

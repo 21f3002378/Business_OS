@@ -7,8 +7,10 @@ import { computed, ref, useId, watch } from 'vue'
 
 import { askToHire } from '@/api/hiring.js'
 import LoadError from '@/components/LoadError.vue'
+import SpeakButton from '@/components/SpeakButton.vue'
 import { useHiringStore } from '@/stores/hiring.js'
 import { useOrgStore } from '@/stores/org.js'
+import { useSessionStore } from '@/stores/session.js'
 
 /** The owner says in one sentence whom they need. The head of the company does the rest. */
 
@@ -20,6 +22,7 @@ const emit = defineEmits(['asked'])
 
 const hiring = useHiringStore()
 const org = useOrgStore()
+const session = useSessionStore()
 const wishId = useId()
 
 const wish = ref('')
@@ -90,6 +93,12 @@ async function send() {
           rows="2"
           maxlength="500"
           auto-resize
+        />
+        <SpeakButton
+          v-model="wish"
+          :is-sample="session.isSample"
+          :disabled="sending"
+          :longest="500"
         />
         <small class="field-help">
           One sentence is enough, for example: “I need someone who reminds customers to pay, every

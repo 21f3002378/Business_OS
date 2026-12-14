@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.errors import ValidationFailedError
 from app.core.packs import registered_packs
+from app.core.words import says
 from app.services.building_blocks import (
     BuildingBlocks,
     DepartmentBlock,
@@ -69,6 +70,8 @@ class Reading(_Strict):
     # Services outside the app that the owner uses, such as a marketplace
     outside: list[str] = Field(default_factory=list)
     company_name: str | None = None
+    # The owner has not started yet
+    planned: bool = False
 
 
 @dataclass(frozen=True)
@@ -131,6 +134,7 @@ class Proposal:
     people: list[ReadPerson]
     limits: list[Limit]
     outside: list[str] = field(default_factory=list)
+    planned: bool = False
 
 
 def key_of(group: str, name: str) -> str:
@@ -226,6 +230,7 @@ def propose(reading: Reading, answers: Answers, text: str) -> Proposal:
         ],
         limits=[blocks.limit(key) for key in limits],
         outside=reading.outside,
+        planned=reading.planned,
     )
 
 
@@ -279,7 +284,7 @@ def _limits(
 
 def speaks_of(limit: Limit, text: str) -> bool:
     words = "|".join(re.escape(word) for word in limit.words)
-    return re.search(rf"(?<!\w)(?:{words})s?(?!\w)", text, re.IGNORECASE) is not None
+    return says(f"(?:{words})s?", text)
 
 
 def _proposed_line(blocks: BuildingBlocks, line: ReadLine) -> ProposedLine:

@@ -13,16 +13,17 @@ from decimal import ROUND_CEILING, Decimal, InvalidOperation
 from typing import Any
 
 from app.core.errors import ValidationFailedError
-from app.core.fact_check import NUMBER_WORDS
 from app.core.quantities import plain
+from app.core.spoken_numbers import in_digits
 from app.core.task_kinds import TaskContext
-from app.core.words import GROUP_WORDS, words_of
+from app.core.words import GROUP_WORDS, LETTER, one_spelling, speaks_of, words_of
 from app.packs.inventory.units import UNITS, to_item_unit
 from app.runtime.agent import Brief, answer_from_facts
 
 INSTRUCTIONS = """\
-You sent the owner this purchase plan. The owner answered with the text in "owner_wrote".
-Say what the owner wants, so that the software can calculate the new quantities.
+You sent the owner this purchase plan. The owner answered with the text in "owner_wrote",
+in English, Hindi or a mix of both. Say what the owner wants, so that the software can
+calculate the new quantities.
 
 - meaning:
   - "less": the owner wants to buy less of something, or to leave something out, and the text
@@ -56,22 +57,24 @@ FRACTIONS = {
     "quarter": 25,
     "1/4": 25,
     "¼": 25,
+    **dict.fromkeys(("aadha", "aadhi", "aadhe", "adha", "adhi", "आधा", "आधी", "आधे"), 50),
 }
 UNIT_WORDS = {
     **{unit: unit for unit in UNITS},
-    **dict.fromkeys(("%", "percent", "per cent"), PERCENT),
-    **dict.fromkeys(("kgs", "kilo", "kilos", "kilogram", "kilograms"), "kg"),
-    **dict.fromkeys(("gm", "gms", "gram", "grams"), "g"),
-    **dict.fromkeys(("litre", "litres", "liter", "liters", "ltr"), "l"),
-    **dict.fromkeys(("pc", "piece", "pieces"), "pcs"),
+    **dict.fromkeys(("%", "percent", "per cent", "pratishat", "प्रतिशत", "परसेंट"), PERCENT),
+    **dict.fromkeys(("kgs", "kilo", "kilos", "kilogram", "kilograms", "किलो", "किलोग्राम"), "kg"),
+    **dict.fromkeys(("gm", "gms", "gram", "grams", "ग्राम"), "g"),
+    **dict.fromkeys(("litre", "litres", "liter", "liters", "ltr", "लीटर"), "l"),
+    **dict.fromkeys(("pc", "piece", "pieces", "पीस"), "pcs"),
 }
 
 _FRACTION = re.compile(
-    "|".join(rf"(?<!\w){re.escape(word)}(?!\w)" for word in FRACTIONS), re.IGNORECASE
+    "|".join(rf"(?<!{LETTER}){re.escape(word)}(?!{LETTER})" for word in FRACTIONS), re.IGNORECASE
 )
 _AMOUNT = re.compile(
-    rf"(?<![\w.,/])(\d[\d,]*(?:\.\d+)?|{'|'.join(NUMBER_WORDS)})(?![\d/])\s*"
-    rf"({'|'.join(sorted(map(re.escape, UNIT_WORDS), key=len, reverse=True))})?(?![a-z])",
+    rf"(?<![\w.,/])(\d[\d,]*(?:\.\d+)?)(?![\d/])\s*"
+    rf"({'|'.join(sorted(map(re.escape, UNIT_WORDS), key=len, reverse=True))})?"
+    r"(?![a-z\u0900-\u0963])",
     re.IGNORECASE,
 )
 
@@ -183,15 +186,17 @@ def _items_spoken_of(lines: dict[str, list[dict[str, Any]]], note: str) -> set[s
         line["name"]
         for supplier, its_lines in lines.items()
         for line in its_lines
-        if words_of(line["name"]) & words or re.search(rf"\b{supplier}\b", note)
+        if speaks_of(line["name"], note) or re.search(rf"\b{supplier}\b", note)
     }
 
 
 def _is_written(note: str, number: Decimal, unit: str, item_unit: str) -> bool:
-    if unit == PERCENT and number in {FRACTIONS[f.casefold()] for f in _FRACTION.findall(note)}:
+    if unit == PERCENT and number in {
+        FRACTIONS[one_spelling(said)] for said in _FRACTION.findall(note)
+    }:
         return True
-    for written, word in _AMOUNT.findall(note):
-        value = Decimal(NUMBER_WORDS.get(written.casefold(), written).replace(",", ""))
+    for written, word in _AMOUNT.findall(in_digits(note)):
+        value = Decimal(written.replace(",", ""))
         if value == number and unit == (UNIT_WORDS[word.casefold()] if word else item_unit):
             return True
     return False

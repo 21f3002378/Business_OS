@@ -14,8 +14,9 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from app.core.quantities import plain
+from app.core.spoken_numbers import in_digits
 from app.core.task_kinds import TaskContext
-from app.core.words import GROUP_WORDS, words_of
+from app.core.words import GROUP_WORDS, list_words, speaks_of, words_of
 from app.packs.client_work.figures import MOST_OF_ONE
 from app.packs.client_work.models import PriceItem
 from app.packs.client_work.reading import as_number, numbers_in
@@ -23,8 +24,9 @@ from app.runtime.agent import Brief, answer_from_facts
 from app.runtime.data_rule import ai_may_read
 
 INSTRUCTIONS = """\
-You sent the owner this quote for a client. The owner answered with the text in "owner_wrote".
-Say what the owner wants, so that the software can work out the new quote.
+You sent the owner this quote for a client. The owner answered with the text in "owner_wrote",
+in English, Hindi or a mix of both. Say what the owner wants, so that the software can work out
+the new quote.
 
 - meaning:
   - "change": the owner wants other quantities, to leave a line out, to add a line of the price
@@ -50,12 +52,19 @@ DISCOUNTS = ("not_said", "give", "remove")
 NOT_CHANGED = "So this is the same quote as before."
 EXAMPLE = 'Please write for example "10 percent less", "only 5 pages" or "without the logo".'
 
-_PERCENT = re.compile(r"(?<![\d.,])(\d+(?:\.\d+)?)\s*(?:%|per ?cent\b)", re.IGNORECASE)
+_PERCENT = re.compile(
+    r"(?<![\d.,])(\d+(?:\.\d+)?)\s*"
+    r"(?:%|per ?cent\b|pratishat\b|प्रतिशत|फीसदी|फ़ीसदी|परसेंट|पर्सेंट|परसेन्ट|पर्सेन्ट)"
+)
 # "10 percent less, please" says nothing else, so no model has to read it
 _AROUND_A_DISCOUNT = {
     "a", "an", "and", "by", "cheaper", "client", "discount", "down", "for", "give", "him", "her",
     "less", "lower", "make", "off", "on", "please", "price", "reduce", "the", "them", "this", "to",
     "total", "whole", "with", "it", "quote", "ok", "okay", "everything", "all", "of",
+    "kam", "karo", "kar", "kijiye", "kardo", "do", "dijiye", "dena", "de", "se", "mein", "me", "ka",
+    "chhoot", "chhut", "unko", "unhe",
+    "कम", "करो", "कर", "कीजिए", "दो", "दीजिए", "देना", "दे", "से", "में", "का", "की", "छूट", "डिस्काउंट",
+    "टोटल", "कुल", "उनको", "उन्हें", "कोटेशन",
 }  # fmt: skip
 
 
@@ -105,8 +114,9 @@ def read_change(
 
 
 def only_a_discount(note: str) -> Decimal | None:
+    note = in_digits(note)
     found = _PERCENT.findall(note)
-    rest = set(re.findall(r"[^\W_]+", _PERCENT.sub(" ", note).casefold()))
+    rest = set(list_words(_PERCENT.sub(" ", note)))
     if len(found) == 1 and rest <= _AROUND_A_DISCOUNT:
         return Decimal(found[0])
     return None
@@ -162,7 +172,9 @@ def find_mistakes(
         return ['changes: they are missing. If the text is not clear, the meaning is "unclear".']
 
     problems = []
-    if discount == "give" and percent not in {Decimal(p) for p in _PERCENT.findall(note)}:
+    if discount == "give" and percent not in {
+        Decimal(p) for p in _PERCENT.findall(in_digits(note))
+    }:
         problems.append(f"discount_percent: {plain(percent)} percent is not in the text.")
     known = {item.name: item for item in items}
     quoted = {line["name"] for line in draft["lines"]}
@@ -173,7 +185,7 @@ def find_mistakes(
             problems.append(f"changes: {name!r} or {how!r} is not allowed.")
             continue
         item = known[name]
-        named = bool(words_of(f"{item.name} {item.unit}") & spoken)
+        named = speaks_of(f"{item.name} {item.unit}", note)
         if names.count(name) > 1:
             problems.append(f"changes: {name} is listed more than once.")
         elif not named and not (name in quoted and spoken & _speaks_of_others(how)):
@@ -192,7 +204,9 @@ def find_mistakes(
 
 def _speaks_of_others(how: str) -> set[str]:
     """ "Only the logo" leaves the others out, but says no number for them."""
-    return GROUP_WORDS if how == "leave_out" else GROUP_WORDS - {"only", "just", "rest", "other"}
+    return GROUP_WORDS if how == "leave_out" else GROUP_WORDS - {
+        "only", "just", "rest", "other", "sirf", "baaki", "baki", "सिर्फ", "केवल", "बाकी", "बाक़ी"
+    }  # fmt: skip
 
 
 # --- The new quote ------------------------------------------------------------------------

@@ -221,7 +221,10 @@
       "words": [
         "patient", "clinic", "hospital", "doctor", "dentist", "dental", "physio", "physiotherapy", "physiotherapist",
         "therapist", "nurse", "nursing", "medicine", "medical", "pharmacy", "pathology", "laboratory", "diagnostic",
-        "diagnostics", "blood test", "blood sample", "blood samples", "x-ray", "ayurvedic", "homeopathy", "surgery", "mareez"
+        "diagnostics", "blood test", "blood sample", "blood samples", "x-ray", "ayurvedic", "homeopathy", "surgery", "mareez",
+        "mariz", "ilaaj", "ilaj", "dawai", "dawaai", "dawaiyan", "aspatal", "khoon ki jaanch",
+        "मरीज", "मरीज़", "मरीजों", "मरीज़ों", "इलाज", "दवा", "दवाई", "दवाइयां", "दवाइयाँ", "दवाखाना", "अस्पताल", "क्लिनिक",
+        "क्लीनिक", "डॉक्टर", "डाक्टर", "नर्स", "फिजियोथेरेपी", "पैथोलॉजी", "खून की जांच", "खून की जाँच"
       ]
     },
     {
@@ -239,7 +242,8 @@
       "words": [
         "children", "child", "kid", "kids", "toddler", "toddlers", "preschool", "pre-school", "playschool", "play school",
         "kindergarten", "creche", "day care", "daycare", "montessori", "anganwadi", "tuition", "tuitions", "bachche",
-        "bachcho", "bachchon"
+        "bachcho", "bachchon", "bachcha", "bachchi", "bacche", "baccho", "bacchon", "baccha",
+        "बच्चा", "बच्चे", "बच्चों", "बच्ची", "बच्चियों", "ट्यूशन", "प्लेस्कूल", "प्ले स्कूल", "आंगनवाड़ी"
       ]
     },
     {
@@ -256,7 +260,10 @@
       "words": [
         "licence", "licences", "license", "licenses", "licensed", "fssai", "inspector", "inspection", "inspections",
         "restaurant", "catering", "bakery", "tiffin", "food", "pickle", "pickles", "sweets", "snacks", "lawyer", "advocate",
-        "legal", "chartered accountant", "tax return", "tax returns", "driving school", "security guards"
+        "legal", "chartered accountant", "tax return", "tax returns", "driving school", "security guards",
+        "cloud kitchen", "khana", "achar", "achaar", "mithai", "namkeen", "vakil", "vakeel",
+        "लाइसेंस", "लाइसेन्स", "रेस्टोरेंट", "रेस्टोरेन्ट", "कैटरिंग", "बेकरी", "टिफिन", "टिफ़िन", "खाना", "अचार", "मिठाई",
+        "नमकीन", "वकील", "क्लाउड किचन"
       ]
     }
   ],

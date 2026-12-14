@@ -11,6 +11,7 @@ const props = defineProps({
 const lists = computed(() =>
   [
     { title: 'Waits for you', ...props.result.waiting },
+    { title: 'Done without asking you', ...props.result.told },
     { title: 'Finished since yesterday', ...props.result.done },
   ].filter(({ total }) => total),
 )

@@ -161,6 +161,9 @@ describe('the CEO, whom the owner talks to', () => {
     await flushPromises()
     expect(askForWork).toHaveBeenCalledTimes(1)
     expect(text()).toContain('Aditi is working on it now.')
+    // The owner has to find the way to the answer
+    expect(text()).toContain('on the page Overview')
+    expect(document.querySelector('.p-drawer .p-message a').getAttribute('href')).toBe('/')
 
     listTasks.mockResolvedValue({
       items: [restock({ headline: 'Nothing to order.' })],

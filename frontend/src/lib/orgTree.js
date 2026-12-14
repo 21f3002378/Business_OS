@@ -65,3 +65,18 @@ export function buildOrgTree(graph) {
 export function countNodes(roots) {
   return roots.reduce((total, node) => total + 1 + countNodes(node.children), 0)
 }
+
+/**
+ * The steps of everybody who takes part in a process: "1" or "1 and 3".
+ * @param {import('../api/companies.js').ProcessPlan} plan
+ * @returns {Map<string, string>} by member id
+ */
+export function partsOf(plan) {
+  /** @type {Map<string, number[]>} */
+  const numbers = new Map()
+  for (const { member_id: id, number } of plan.steps) {
+    const own = numbers.get(id) ?? []
+    if (!own.includes(number)) numbers.set(id, [...own, number])
+  }
+  return new Map([...numbers].map(([id, own]) => [id, own.join(' and ')]))
+}

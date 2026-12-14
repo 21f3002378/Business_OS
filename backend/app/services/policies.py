@@ -39,26 +39,38 @@ def judge(member: Member, action: Action, impact: Impact) -> Verdict:
     """What happens when this employee wants to do this now."""
     if action.always_ask:
         return Verdict("ask")
-    rules = list(
-        db.session.scalars(
-            scoped(Policy, member.company_id).where(
-                Policy.tool_key == action.name,
-                or_(
-                    Policy.applies_to == "all",
-                    and_(Policy.applies_to == "role", Policy.target == (member.role_key or "-")),
-                    and_(Policy.applies_to == "member", Policy.target == str(member.id)),
-                ),
-            )
-        )
-    )
+    rules = rules_for(member, action)
     if any(policy.rule == "refuse" for policy in rules):
         return Verdict("refuse")
-    nearest = max(rules, key=lambda p: APPLIES_TO.index(p.applies_to), default=None)
+    nearest = rules[0] if rules else None
     over = _over_limits(get_company(member.company_id).currency, rules, impact)
     if over or nearest is None or member.status == "probation":
         # On probation every change is asked for, whatever the rules allow (decision D48)
         return Verdict(DEFAULT_RULE, over)
     return Verdict(nearest.rule)
+
+
+def rules_for(member: Member, action: Action) -> list[Policy]:
+    """The rules that count for this employee and this action, the most specific first."""
+    found = db.session.scalars(
+        scoped(Policy, member.company_id).where(
+            Policy.tool_key == action.name,
+            or_(
+                Policy.applies_to == "all",
+                and_(Policy.applies_to == "role", Policy.target == (member.role_key or "-")),
+                and_(Policy.applies_to == "member", Policy.target == str(member.id)),
+            ),
+        )
+    )
+    return sorted(found, key=lambda policy: APPLIES_TO.index(policy.applies_to), reverse=True)
+
+
+def asks_first(member: Member, action: Action) -> bool:
+    """Whether the owner is asked every time, also for small amounts."""
+    rules = rules_for(member, action)
+    if action.always_ask or member.status == "probation" or not rules:
+        return True
+    return rules[0].rule == "ask" or any(rule.rule == "refuse" for rule in rules)
 
 
 def _over_limits(currency: str, rules: list[Policy], impact: Impact) -> list[str]:
@@ -93,6 +105,14 @@ def actions_with_rules(company_id: uuid.UUID) -> list[Action]:
     except what is always asked."""
     packs = {None, *enabled_packs(company_id)}
     return [a for a in registered_actions() if a.pack in packs and not a.always_ask]
+
+
+def check_no_jump(applies_to: str, rule: str) -> None:
+    """Freedom for a single employee grows one step at a time, in their profile (decision D82)."""
+    if applies_to != "all" and rule in ("report", "allow"):
+        raise ValidationFailedError(
+            "Give one employee more freedom in their profile, one step at a time."
+        )
 
 
 def set_rule(

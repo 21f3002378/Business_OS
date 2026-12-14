@@ -8,6 +8,7 @@ import AddCompany from '@/components/builder/AddCompany.vue'
 import KeyNumbersPanel from '@/components/KeyNumbersPanel.vue'
 import TaskLine from '@/components/TaskLine.vue'
 import TaskPanel from '@/components/TaskPanel.vue'
+import ToldPanel from '@/components/ToldPanel.vue'
 import { useFollowing } from '@/composables/useFollowing.js'
 import { useOpenTask } from '@/composables/useOpenTask.js'
 import { requestWords } from '@/lib/requests.js'
@@ -19,6 +20,7 @@ import {
   useNeedsYouStore,
   useOpenTaskStore,
   useTodayStore,
+  useToldStore,
   useWaitingApprovalsStore,
 } from '@/stores/tasks.js'
 
@@ -28,6 +30,7 @@ const overview = useOverviewStore()
 const today = useTodayStore()
 const needsYou = useNeedsYouStore()
 const approvals = useWaitingApprovalsStore()
+const told = useToldStore()
 const shown = useOpenTaskStore()
 const { openTask } = useOpenTask()
 
@@ -40,7 +43,10 @@ async function loadNeedsYou() {
 }
 const requestOf = (task) =>
   (session.isOwner && approvals.data?.find((approval) => approval.task_id === task.id)) || null
-const loadTasks = () => Promise.all([loadToday(), loadNeedsYou()])
+const loadTold = () => (session.isOwner ? told.load(session.currentCompanyId) : null)
+const loadTasks = () => Promise.all([loadToday(), loadNeedsYou(), loadTold()])
+
+const hasTold = computed(() => session.isOwner && Boolean(told.data?.length))
 
 /** The request that was answered last: its card is gone, so say what happens now. */
 const decided = ref(null)
@@ -73,8 +79,9 @@ const moving = computed(() => today.items?.filter(isMoving).length ?? 0)
 watch(moving, () => {
   if (!session.currentCompanyId) return
   overview.load(session.currentCompanyId)
-  // Whoever just stopped may have done so to ask the owner something
+  // Whoever just stopped may have done so to ask the owner something, or did it alone
   loadNeedsYou()
+  loadTold()
 })
 
 /** Orders change the key numbers, and a change starts new work. */
@@ -148,7 +155,7 @@ const news = computed(() => {
     <!-- In this order on a phone too: what needs the owner comes first (design-v3 section 11) -->
     <div
       class="panel-grid"
-      :class="{ 'with-request': needsYou.items?.some(requestOf) }"
+      :class="{ 'with-request': needsYou.items?.some(requestOf), 'with-told': hasTold }"
     >
       <TaskPanel
         title="Needs you"
@@ -176,6 +183,13 @@ const news = computed(() => {
           />
         </template>
       </TaskPanel>
+      <ToldPanel
+        v-if="hasTold"
+        :company-id="session.currentCompanyId"
+        :done="told.data"
+        @open="openTask"
+        @seen="loadTold"
+      />
       <BriefPanel
         v-if="session.isOwner"
         @open="openTask"
@@ -208,6 +222,14 @@ const news = computed(() => {
 
   .with-request > :first-child {
     grid-row: span 3;
+  }
+
+  .with-request.with-told {
+    grid-template-rows: auto auto auto 1fr;
+  }
+
+  .with-request.with-told > :first-child {
+    grid-row: span 4;
   }
 }
 

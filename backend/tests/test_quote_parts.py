@@ -81,6 +81,10 @@ def test_a_line_twice_is_caught():
         ("तीन महीने", "month", 3),
         ("५ पेज", "page", 5),
         ("2.5 days", "day", "2.5"),
+        ("saat page ki website", "page", 7),
+        ("paanch sau brochure", "each", 500),
+        ("दो सौ पचास कार्ड", "each", 250),
+        ("ek saal ke liye", "month", 12),
     ],
 )
 def test_numbers_as_people_write_them(words, unit, number):
@@ -249,7 +253,18 @@ def ask_for(studio, note, *understood):
     return studio.request().card
 
 
-@pytest.mark.parametrize("note", ["10 percent less", "Give them a 10% discount, please", "10% off"])
+@pytest.mark.parametrize(
+    "note",
+    [
+        "10 percent less",
+        "Give them a 10% discount, please",
+        "10% off",
+        "ten percent less",
+        "total se das percent kam karo",
+        "दस प्रतिशत कम कर दो",
+        "उनको 10% छूट दे दो",
+    ],
+)
 def test_a_discount_needs_no_model_to_be_understood(waiting, note):
     card = ask_for(waiting, note)
 
@@ -358,10 +373,30 @@ DRAFT = {
             "listed more than once",
         ),
         ("only 5 pages", {"meaning": "change"}, "does not have the asked fields"),
+        # "Do" asks for something here, it is not a number
+        ("page kam kar do", changed(("Website page", "set_to", 2)), "2 for Website page is not"),
+        ("वेबसाइट पेज कम कर दो", changed(("Website page", "set_to", 2)), "2 for Website page is not"),
+        ("लोगो हटा दो", changed(("Website page", "leave_out", 0)), "does not speak of Website"),
     ],
 )
 def test_the_owners_sentence_has_to_say_it(note, answer, problem):
     assert problem in " ".join(change.find_mistakes(ITEMS, DRAFT, note, answer))
+
+
+@pytest.mark.parametrize(
+    ("note", "answer"),
+    [
+        ("sirf paanch page", changed(("Website page", "set_to", 5))),
+        ("लोगो हटा दो", changed(("Logo", "leave_out", 0))),
+        ("वेबसाइट पाँच पेज की कर दो", changed(("Website page", "set_to", 5))),
+        (
+            "logo hata do aur das percent kam",
+            changed(("Logo", "leave_out", 0), discount="give", percent=10),
+        ),
+    ],
+)
+def test_the_owner_can_say_it_in_hindi(note, answer):
+    assert change.find_mistakes(ITEMS, DRAFT, note, answer) == []
 
 
 def test_a_line_of_the_price_list_can_be_added():

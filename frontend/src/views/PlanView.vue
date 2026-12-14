@@ -152,6 +152,7 @@ const create = (chosen, forget) =>
         <DescribeForm
           :text="plan.description"
           :ask-for-sample="false"
+          :sample="plan.is_sample"
           :sending="sending"
           :error="error"
           @send="describe"

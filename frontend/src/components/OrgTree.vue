@@ -18,6 +18,11 @@ const props = defineProps({
   roots: { type: Array, required: true },
   /** @type {import('vue').PropType<Now | null>} */
   live: { type: Object, default: null },
+  /**
+   * Who takes part in the process the owner looks at, by member id: "1 and 3".
+   * @type {import('vue').PropType<Map<string, string> | null>}
+   */
+  parts: { type: Map, default: null },
 })
 
 const emit = defineEmits({
@@ -54,7 +59,7 @@ function draw() {
 
 // The words on the cards change their height, so every change can move the lines
 watch(
-  () => [props.roots, props.live],
+  () => [props.roots, props.live, props.parts],
   () => nextTick(draw),
 )
 const observer = new ResizeObserver(draw)
@@ -80,6 +85,7 @@ onBeforeUnmount(() => observer.disconnect())
           :key="node.member.id"
           :node="node"
           :live="live"
+          :parts="parts"
           @select="emit('select', $event)"
           @open="emit('open', $event)"
         />
@@ -250,6 +256,25 @@ onBeforeUnmount(() => observer.disconnect())
 .org-chart .member-card.is-waits_for_you .member-now,
 .org-chart .member-card.is-needs_help .member-now {
   color: var(--p-amber-900);
+  font-weight: 600;
+}
+
+/* A process is chosen: the others stay readable, but step back */
+.org-chart .member-card.is-aside {
+  opacity: 0.55;
+}
+
+.org-chart .member-card.is-part {
+  border: 2px solid var(--p-primary-color);
+}
+
+.org-chart .member-part {
+  margin-bottom: 0.25rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background: var(--p-primary-color);
+  color: var(--p-primary-contrast-color);
+  font-size: 0.75rem;
   font-weight: 600;
 }
 

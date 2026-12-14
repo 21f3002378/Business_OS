@@ -222,6 +222,25 @@ probation in their profile. Reminders are texts to copy; the app sends nothing. 
 before sprint 5 cannot hire: load a new sample (step 6). Put old samples away with **Archive
 this company** on the Company page; **Add company** lists them, to bring them back.
 
+#### More freedom, one step at a time
+
+Every employee asks before every change. Open a profile (**Company**, then a card) and look at
+**What ... may do alone**. For each kind of work there are three steps: asks you, does it and tells
+you, does it. You go up one step at a time and see the record first; down takes one click. Where
+money is spent you set an amount, and above it the employee asks. On probation, and for hiring,
+they always ask (decision D82). The page **Rules** holds the rules for everybody; the lower amount
+counts. What was done and told stands on **Overview** under **Done without asking you** and in the
+morning brief until you press **I have seen this**.
+
+On **Company**, **Show how this goes** numbers who takes part in a process, also when none runs.
+
+#### Speaking and listening
+
+Boxes that need your words have a button **Speak** (Hindi or English), and a request has **Listen**.
+Use Microsoft Edge: it has Hindi voices. Speaking works in sample companies only, because the
+browser sends the sound to its maker to turn it into text (decision D80). You see the words and can
+correct them before anything is sent, and nothing can be approved by voice (decision D81).
+
 To compare several results with the calculation, without the app:
 
 ```powershell

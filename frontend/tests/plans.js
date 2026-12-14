@@ -51,6 +51,7 @@ export const PROPOSAL = {
   people: [{ name: null, job: 'Helper', department: 'service' }],
   limits: [{ key: 'children', title: 'Children', text: 'Only you decide.' }],
   outside: ['Instagram'],
+  planned: false,
 }
 
 /** @param {object} [changes] */

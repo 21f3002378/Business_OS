@@ -174,3 +174,40 @@ describe('Company', () => {
     expect(wrapper.text()).not.toContain('made-up records')
   })
 })
+
+describe('how a process goes', () => {
+  const RESTOCK = {
+    key: 'restock',
+    name: 'Restock',
+    starts_when: ['When a material runs low'],
+    steps: [
+      { number: 1, member_id: 'isha', title: 'Stock report' },
+      { number: 2, member_id: 'ceo', title: 'Restock' },
+    ],
+  }
+  const button = () => wrapper.findAll('button').find((b) => b.text() === 'Restock')
+
+  it('shows who takes part, also when nothing runs, and goes away again', async () => {
+    getOrgGraph.mockResolvedValue({ ...ORG_GRAPH, processes: [RESTOCK] })
+    await open()
+    expect(wrapper.text()).not.toContain('Step 1')
+
+    await button().trigger('click')
+    expect(button().attributes('aria-pressed')).toBe('true')
+    const lens = wrapper.get('.lens').text()
+    expect(lens).toContain('1. Isha: Stock report')
+    expect(lens).toContain('2. Aditi: Restock')
+    expect(lens).toContain('Starts by itself: When a material runs low.')
+    expect(wrapper.get('[data-member-id="isha"]').text()).toContain('Step 1')
+
+    await button().trigger('click')
+    expect(wrapper.text()).not.toContain('Step 1')
+  })
+
+  it('is not there in a company without processes', async () => {
+    getOrgGraph.mockResolvedValue({ ...ORG_GRAPH, processes: [] })
+    await open()
+
+    expect(wrapper.find('.lens').exists()).toBe(false)
+  })
+})

@@ -10,9 +10,12 @@ from app.api.schemas import (
     ErrorOut,
     EvidenceOut,
     MemberStepIn,
+    PerformanceOut,
     ProfileOut,
     RequestOut,
     SupervisionOut,
+    TrustIn,
+    TrustOut,
     WorkOut,
     WorkTimeOut,
 )
@@ -20,8 +23,10 @@ from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
 from app.services.asking import contacts, requests_to
-from app.services.employees import evidence, possible_steps, take_step
+from app.services.companies import get_company
+from app.services.employees import evidence, performance, possible_steps, take_step
 from app.services.profile import Profile, get_profile
+from app.services.trust import change_trust, trust_in
 
 bp = Blueprint("members", __name__)
 PATH = "/companies/<uuid:company_id>/members/<uuid:member_id>"
@@ -49,6 +54,27 @@ def step(company_id, member_id):
     """End the probation, pause, go on, or let go. Work that is done stays in the records."""
     body: MemberStepIn = request.context.json
     take_step(g.company_id, member_id, body.step, actor=Actor.for_user(current_user))
+    return _out(g.company_id, member_id)
+
+
+@bp.post(f"{PATH}/trust")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    json=TrustIn,
+    resp=Response(
+        HTTP_200=ProfileOut,
+        HTTP_403=ErrorOut,
+        HTTP_404=ErrorOut,
+        HTTP_409=ErrorOut,
+        HTTP_422=ErrorOut,
+    ),
+    tags=TAGS,
+)
+def trust(company_id, member_id):
+    """More freedom in one kind of work, one step at a time, or less, to any step."""
+    body: TrustIn = request.context.json
+    change_trust(g.company_id, member_id, **body.model_dump(), actor=Actor.for_user(current_user))
     return _out(g.company_id, member_id)
 
 
@@ -84,4 +110,7 @@ def _supervision(profile: Profile) -> SupervisionOut | None:
         steps=possible_steps(profile.member),
         started_on=probation.get("started_on"),
         ended_on=probation.get("ended_on"),
+        currency=get_company(profile.member.company_id).currency,
+        trust=[TrustOut.model_validate(each) for each in trust_in(profile.member)],
+        performance=PerformanceOut.model_validate(performance(profile.member)),
     )

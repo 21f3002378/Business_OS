@@ -88,6 +88,7 @@ function send() {
       <p>
         {{ plan.head_name }} read your description.
         {{ plan.questions.length === 1 ? 'One question is open:' : `${plan.questions.length} questions are open:` }}
+        <span class="field-help">Have you not started yet? Then answer as it will be.</span>
       </p>
       <fieldset
         v-for="question in plan.questions"

@@ -16,6 +16,7 @@ from app.api.schemas import (
     PolicyIn,
     PolicyListOut,
     PolicyOut,
+    SeenIn,
 )
 from app.api.spec import spec
 from app.core.history import Actor
@@ -91,6 +92,34 @@ def decide(company_id, approval_id):
     return ApprovalOut.model_validate(approval)
 
 
+@bp.get(f"{BASE}/approvals/told")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    resp=Response(HTTP_200=ApprovalListOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut), tags=TAGS
+)
+def list_told(company_id):
+    """What was done without asking and what the owner has not seen yet, newest first."""
+    found = approvals.done_and_told(g.company_id)
+    return ApprovalListOut(approvals=[ApprovalOut.model_validate(each) for each in found])
+
+
+@bp.post(f"{BASE}/approvals/told/seen")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    json=SeenIn,
+    resp=Response(HTTP_200=ApprovalListOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut),
+    tags=TAGS,
+)
+def see_told(company_id):
+    """The owner read these. The answer is what is left to read."""
+    body: SeenIn = request.context.json
+    approvals.mark_seen(g.company_id, body.approval_ids, actor=Actor.for_user(current_user))
+    found = approvals.done_and_told(g.company_id)
+    return ApprovalListOut(approvals=[ApprovalOut.model_validate(each) for each in found])
+
+
 @bp.get(f"{BASE}/policies")
 @auth_required()
 @company_access(role="owner")
@@ -121,6 +150,7 @@ def list_policies(company_id):
 def set_policy(company_id):
     """Make or replace one rule. Waiting requests that it forbids are closed."""
     body: PolicyIn = request.context.json
+    policies.check_no_jump(body.applies_to, body.rule)
     policy = policies.set_rule(
         g.company_id, **body.model_dump(), actor=Actor.for_user(current_user)
     )

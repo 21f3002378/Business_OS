@@ -42,6 +42,7 @@ def said(business="yes", lines=(), yes=None, no=None, limits=None, people=(), **
         "materials": [],
         "outside": [],
         "company_name": "",
+        "planned": "no",
     } | more
 
 

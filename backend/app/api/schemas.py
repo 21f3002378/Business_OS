@@ -203,6 +203,7 @@ class ProposalOut(BaseModel):
     people: list[ProposedPersonOut]
     limits: list[ProposedLimitOut]
     outside: list[str] = Field(description="Services the owner uses that we cannot reach")
+    planned: bool = Field(description="The owner has not started yet")
 
 
 class PlanOut(BaseModel):
@@ -268,6 +269,25 @@ class OrgLimitOut(BaseModel):
     text: str
 
 
+class ProcessPlanStepOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    number: int = Field(description="Steps with the same number happen at the same time")
+    member_id: uuid.UUID
+    title: str
+
+
+class ProcessPlanOut(BaseModel):
+    """How a process of the company goes, also when it is not running now."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    key: str
+    name: str
+    starts_when: list[str] = Field(description="Empty if somebody has to start it")
+    steps: list[ProcessPlanStepOut] = Field(description="In order; who leads it comes last")
+
+
 class OrgGraphOut(BaseModel):
     company_id: uuid.UUID
     departments: list[OrgDepartmentOut]
@@ -276,6 +296,7 @@ class OrgGraphOut(BaseModel):
     edges: list[OrgEdgeOut]
     lines: list[str] = Field(description="What the business does, if it was described")
     limits: list[OrgLimitOut] = Field(description="What no AI employee may ever do here")
+    processes: list[ProcessPlanOut]
 
 
 class MemberNowOut(BaseModel):
@@ -550,6 +571,55 @@ class EvidenceOut(BaseModel):
     marked_wrong: int
 
 
+class TrackRecordOut(BaseModel):
+    """What became of the requests for one kind of work."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    approved: int
+    changed: int
+    rejected: int
+    done_alone: int = Field(description="Done without asking, as a rule of the owner allows")
+    marked_wrong: int
+
+
+class TrustOut(BaseModel):
+    """How much one employee may do alone in one kind of work (decision D82)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    tool_key: str
+    label: str
+    costs_money: bool = Field(description="An amount is needed before there is more freedom")
+    level: Literal["ask", "report", "allow", "refuse"]
+    limit_amount_minor: int | None = Field(description="Above it the employee asks")
+    general_limit_minor: int | None = Field(description="Of the rule for everybody, if any")
+    next_level: Literal["report", "allow"] | None
+    why_not: str | None = Field(description="Why there is no next step now")
+    record: TrackRecordOut
+
+
+class TrustIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    tool_key: str = Field(min_length=1, max_length=64)
+    level: Literal["ask", "report", "allow"]
+    limit_amount_minor: int | None = Field(default=None, gt=0, le=10**13)
+
+
+class PerformanceOut(BaseModel):
+    """Null where there is too little to say something."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    done: int
+    answered: int | None = Field(description="Pieces of work the owner decided about")
+    approved_at_once: int | None = Field(description="Of those: approved without a change")
+    marked: int | None
+    marked_right: int | None
+    cost_micros: int = Field(description="AI cost this month, in millionths of a US dollar")
+
+
 class SupervisionOut(BaseModel):
     """How the employee is doing, and what the owner can decide. For the owner only."""
 
@@ -557,6 +627,9 @@ class SupervisionOut(BaseModel):
     steps: list[Literal["end_probation", "pause", "go_on", "let_go"]]
     started_on: date | None = Field(description="Null for employees that came with the company")
     ended_on: date | None = Field(description="When the probation ended")
+    currency: str
+    trust: list[TrustOut] = Field(description="Empty for who changes nothing in the records")
+    performance: PerformanceOut
 
 
 class MemberStepIn(BaseModel):
@@ -681,6 +754,15 @@ class ApprovalOut(BaseModel):
     decided_at: datetime | None
     reason: str | None = Field(description="The owner's words, or why it was closed")
     outcome: dict[str, Any] | None
+    rule: Literal["report", "allow"] | None = Field(
+        description="Why it was done without asking; null when the owner was asked"
+    )
+
+
+class SeenIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    approval_ids: list[uuid.UUID] = Field(min_length=1, max_length=50)
 
 
 class TaskDetailOut(TaskOut):

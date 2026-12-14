@@ -1,9 +1,9 @@
-# Roadmap: 10 development sprints
+# Roadmap: 10 development sprints, and one for later
 
 Sprint N = roadmap week N+2 in design-v3 §14. Each sprint ends with a checkpoint that
 must work on the deployed app. Simplified items start only after the sprint 6 checkpoint.
-Decision D15 moves the deploy to the start of sprint 8, so checkpoints of sprints 1 to 7 run on
-Mohit's machine. Sprint 8 also checks Docker locally, once Mohit has installed it (D17). Each sprint's research brief is in `research/sprint-briefs/`.
+Decision D77 moves the deploy to the first day of sprint 10, so checkpoints until then run on
+Mohit's machine. Sprint 10 also checks Docker locally first, once Mohit has installed it. Each sprint's research brief is in `research/sprint-briefs/`.
 
 | Sprint | Design week | Focus | Checkpoint | Tier |
 | --- | --- | --- | --- | --- |
@@ -15,13 +15,31 @@ Mohit's machine. Sprint 8 also checks Docker locally, once Mohit has installed i
 | 6 | 8 | Company: onboarding and Company Builder; Company View with live status over SSE and delegation | **Essential MVP complete** | Essential |
 | 7 | 9 | Generality: service-firm (marketing agency) process; demo clock; human task view; benchmark at 20 cases | A second, different business runs a process | Simplified 1 to 3 |
 | 8 | 10 | Polish: process lens; voice; performance; trust levels; usability test with 3 owners | Full demo works once | Simplified 4 to 7 |
-| 9 | 11 | Buffer and hardening: usability fixes; 30+ scenario tests; prompt-injection tests; cost caps | Full demo passes 5 runs in a row | Buffer |
-| 10 | 12 | Competition: feature freeze day 2; reset script; backup video; pitch; rehearsals | **Competition-ready** | Prep |
+| 9 | 11 | Buffer and hardening: usability fixes; 30+ scenario tests; prompt-injection tests; cost caps; login, limits and backups for an open address (D77) | Full demo passes 5 runs in a row | Buffer |
+| 10 | 12 | Deploy on day 1 (D77). Competition: feature freeze day 2; reset script; backup video; pitch; rehearsals | **Competition-ready** | Prep |
+| 11 | after the competition | Later ideas, see below (D86) | Set at its planning | Future |
+
+**Sprint 9 is not planned yet (D86).** Its row shows the old plan. The [talk](talks/before-sprint-9.md) comes first: the layout, a
+conversation with the CEO, rooms for the employees, and whether the hardening gets a sprint of its own before the deploy.
 
 **Layout talk (D44):** before sprint 9 starts, Mohit and Claude go through the layout of every screen together. What
 comes out of it becomes tasks, and Mohit may add sprints for them. Until then, new screens follow the existing style.
-**Also in this talk (D57, D62):** a place on the dashboard where the owner chooses which AI does the work; and
-sub-companies: a main company with smaller ones below it and one CEO above them all (about one sprint).
+
+## Sprint 11: later ideas
+
+Moved here on 2026-12-14, because the competition does not need them (D86). Nothing is promised, and the list is longer than
+one sprint: at its planning Mohit chooses. In the talk before sprint 9 he can still move something forward. Hours are guesses.
+
+| Idea | What it means | Hours | From |
+| --- | --- | --- | --- |
+| A real software company | Several developers as people, with their skills in the chart, and one AI project manager who splits a job into tasks and says what is late | 10 | Mohit's review, sprint 8 |
+| Employees team up | An employee asks for help, the CEO allows it within limits of cost | not estimated | Mohit's review, sprint 8 |
+| Sub-companies | A main company with smaller ones below it, and one CEO above them all | a whole sprint | D62 |
+| HR | Needs records of attendance and leave first (D59) | not estimated | D59 |
+| The owner chooses the AI on the dashboard | In plain words, for each company | 6 | D57 |
+| Tasks for people, and the demo clock | Left out of sprint 7 | not estimated | D71 |
+| Monthly fees and appointments | Schools, gyms, clinics get a process of their own | not estimated | D66 |
+| The whole app in Hindi | The request card may come earlier, if the owner tests show the need | not estimated | Talk, question G |
 
 ## Cut rules (design-v3 §14)
 

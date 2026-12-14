@@ -8,6 +8,7 @@ several times, but only once for each thing it is about (decision D74).
 from __future__ import annotations
 
 import uuid
+from dataclasses import dataclass
 from typing import Any
 
 from sqlalchemy import select
@@ -22,6 +23,57 @@ from app.extensions import db
 from app.models.org import Member
 from app.models.work import Playbook, PlaybookRun, Task
 from app.services import tasks
+
+
+@dataclass(frozen=True)
+class ProcessStep:
+    # Steps with the same number happen at the same time
+    number: int
+    member_id: uuid.UUID
+    title: str
+
+
+@dataclass(frozen=True)
+class ProcessPlan:
+    """How a process goes, also when it is not running now."""
+
+    key: str
+    name: str
+    # When it starts by itself, in plain words. Empty if somebody has to start it
+    starts_when: list[str]
+    steps: list[ProcessStep]
+
+
+def process_plans(company_id: uuid.UUID) -> list[ProcessPlan]:
+    """Who takes part in each process, in which order. The leader comes last, with the result."""
+    members = members_by_role(company_id)
+    found = []
+    for playbook in db.session.scalars(
+        scoped(Playbook, company_id).where(Playbook.enabled).order_by(Playbook.key)
+    ):
+        doc = PlaybookDoc.model_validate(playbook.definition)
+        numbers: dict[str, int] = {}
+        left = list(doc.steps)
+        while left:
+            # The file was checked: every step waits only for steps that exist, without a circle
+            ready = [step for step in left if all(key in numbers for key in step.after)]
+            for step in ready:
+                numbers[step.key] = 1 + max((numbers[key] for key in step.after), default=0)
+            left = [step for step in left if step.key not in numbers]
+        jobs = [(numbers[step.key], step.role, step.task_type) for step in doc.steps]
+        jobs.append((1 + max(numbers.values(), default=0), doc.lead.role, doc.lead.task_type))
+        found.append(
+            ProcessPlan(
+                key=playbook.key,
+                name=doc.title,
+                starts_when=[start.label for start in doc.starts_when],
+                steps=[
+                    ProcessStep(number, members[role].id, _title(members[role], task_type))
+                    for number, role, task_type in sorted(jobs, key=lambda job: job[0])
+                ],
+            )
+        )
+    return found
 
 
 def playbook_led_by(member: Member, task_type: str) -> Playbook | None:
