@@ -63,6 +63,13 @@ const fills = computed(() => Boolean(route.meta.fills))
 
     <SampleBanner v-if="session.currentMembership?.is_sample && !route.meta.otherCompany" />
 
+    <p
+      v-if="session.notice"
+      class="notice"
+      role="status"
+    >
+      {{ session.notice }}
+    </p>
     <main>
       <RouterView />
     </main>
@@ -99,6 +106,14 @@ const fills = computed(() => Boolean(route.meta.fills))
 </template>
 
 <style scoped>
+.notice {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: #fff3cd;
+  color: #4a3b00;
+  text-align: center;
+}
+
 .app {
   display: flex;
   flex-direction: column;

@@ -15,6 +15,11 @@ const STATES = {
   done: { label: 'Done', severity: 'success' },
   failed: { label: 'Not done', severity: 'danger' },
   cancelled: { label: 'Cancelled', severity: 'secondary' },
+  waiting_credits: { label: 'Waits for credits', severity: 'warn' },
+  given: { label: 'New', severity: 'info' },
+  started: { label: 'Started', severity: 'info' },
+  handed_in: { label: 'Handed in', severity: 'info' },
+  sent_back: { label: 'Sent back', severity: 'warn' },
 }
 
 /**
@@ -63,6 +68,8 @@ export function taskSentence(task, who, teller = who, nameOf = () => 'A colleagu
       return `${who} gave this to colleagues and waits for their answers.${reason}`
     case 'waiting_approval':
       return `${who} is waiting for an answer.${reason}`
+    case 'waiting_credits':
+      return `${who} waits for credits. Ask for more, and this starts by itself.`
     case 'needs_help':
       return teller === who
         ? `${who} could not finish this.${reason}`

@@ -1,0 +1,400 @@
+<script setup>
+import Button from 'primevue/button'
+import Message from 'primevue/message'
+import { onMounted, ref } from 'vue'
+
+import {
+  addCredits,
+  adminSession,
+  getEverything,
+  getLog,
+  getOwners,
+  getSettings,
+  putSetting,
+  verifyCode,
+} from '@/api/admin.js'
+import { newRequestId } from '@/lib/forms.js'
+
+/**
+ * The control room: one dark page for the admin, with a second step (the code of the phone).
+ * It shows numbers and names of companies. Never stock, money, customers or talks.
+ */
+
+const open = ref(false)
+const checked = ref(false)
+const code = ref('')
+const error = ref('')
+const part = ref('everything')
+const everything = ref(null)
+const owners = ref([])
+const settings = ref(null)
+const log = ref([])
+const adding = ref({})
+
+onMounted(async () => {
+  try {
+    open.value = (await adminSession()).open
+    if (open.value) await load()
+  } catch (e) {
+    error.value = e.message
+  }
+  checked.value = true
+})
+
+async function load() {
+  try {
+    ;[everything.value, owners.value, settings.value, log.value] = await Promise.all([
+      getEverything(),
+      getOwners().then((r) => r.owners),
+      getSettings(),
+      getLog().then((r) => r.log),
+    ])
+  } catch (e) {
+    error.value = e.message
+  }
+}
+
+async function enter() {
+  error.value = ''
+  try {
+    await verifyCode(code.value)
+    open.value = true
+    code.value = ''
+    await load()
+  } catch (e) {
+    error.value = e.message
+  }
+}
+
+async function add(owner) {
+  const form = adding.value[owner.user_id] ?? {}
+  const credits = Number.parseInt(form.credits, 10)
+  if (!credits) {
+    error.value = 'Write a number of credits.'
+    return
+  }
+  error.value = ''
+  try {
+    await addCredits(owner.user_id, {
+      credits,
+      note: form.note ?? '',
+      request_id: newRequestId(),
+    })
+    adding.value[owner.user_id] = {}
+    await load()
+  } catch (e) {
+    error.value = e.message
+  }
+}
+
+async function change(setting, value) {
+  error.value = ''
+  try {
+    await putSetting(setting.key, value)
+    await load()
+  } catch (e) {
+    error.value = e.message
+  }
+}
+
+const dollars = (micros) => `$${(micros / 1_000_000).toFixed(2)}`
+const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
+</script>
+
+<template>
+  <main class="room">
+    <header class="head">
+      <h1>BusinessOS control room</h1>
+    </header>
+    <Message
+      v-if="error"
+      severity="error"
+    >
+      {{ error }}
+    </Message>
+
+    <form
+      v-if="checked && !open"
+      class="code"
+      @submit.prevent="enter"
+    >
+      <label for="room-code">The code of your authenticator app</label>
+      <input
+        id="room-code"
+        v-model="code"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="12"
+      >
+      <Button
+        type="submit"
+        label="Open"
+      />
+    </form>
+
+    <template v-if="open && everything">
+      <nav
+        class="tabs"
+        aria-label="Control room"
+      >
+        <button
+          v-for="[key, label] in [['everything', 'Everything'], ['owners', 'Owners'], ['settings', 'Settings'], ['log', 'Log']]"
+          :key="key"
+          type="button"
+          :aria-pressed="part === key"
+          @click="part = key"
+        >
+          {{ label }}
+        </button>
+      </nav>
+
+      <section v-if="part === 'everything'">
+        <ul class="numbers">
+          <li><strong>{{ everything.numbers.owners }}</strong> owners</li>
+          <li><strong>{{ everything.numbers.companies.real }}</strong> real companies</li>
+          <li><strong>{{ everything.numbers.companies.sample }}</strong> sample companies</li>
+          <li><strong>{{ everything.numbers.ai_employees }}</strong> AI employees</li>
+          <li><strong>{{ everything.numbers.people }}</strong> people</li>
+          <li><strong>{{ everything.numbers.work_today.done }}</strong> pieces of work done today</li>
+          <li><strong>{{ everything.numbers.work_today.failed }}</strong> failed today</li>
+          <li><strong>{{ everything.numbers.work_today.waiting_for_credits }}</strong> wait for credits</li>
+          <li><strong>{{ everything.numbers.today.calls }}</strong> AI calls today ({{ dollars(everything.numbers.today.cost_micros) }})</li>
+          <li><strong>{{ everything.numbers.this_month.calls }}</strong> AI calls this month ({{ dollars(everything.numbers.this_month.cost_micros) }})</li>
+        </ul>
+        <h2>AI calls, the last 30 days</h2>
+        <div
+          class="bars"
+          role="img"
+          aria-label="AI calls for each of the last 30 days"
+        >
+          <span
+            v-for="day in everything.by_day"
+            :key="day.day"
+            :title="`${day.day}: ${day.calls} calls`"
+            :style="{ height: `${(day.calls / biggest(everything.by_day)) * 100}%` }"
+          />
+        </div>
+        <table>
+          <caption>
+            By kind of work
+          </caption>
+          <tbody>
+            <tr
+              v-for="row in everything.by_kind_of_work"
+              :key="row.kind_of_work"
+            >
+              <th scope="row">
+                {{ row.kind_of_work }}
+              </th>
+              <td>{{ row.calls }} calls</td>
+              <td>{{ dollars(row.cost_micros) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <table>
+          <caption>
+            By AI model
+          </caption>
+          <tbody>
+            <tr
+              v-for="row in everything.by_model"
+              :key="`${row.provider}-${row.model}`"
+            >
+              <th scope="row">
+                {{ row.model }}
+              </th>
+              <td>{{ row.calls }} calls</td>
+              <td>{{ dollars(row.cost_micros) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section v-if="part === 'owners'">
+        <article
+          v-for="owner in owners"
+          :key="owner.user_id"
+          class="owner"
+        >
+          <h2>{{ owner.email }}</h2>
+          <p>
+            {{ owner.companies_real }} real and {{ owner.companies_sample }} sample companies,
+            {{ owner.employees }} employees, {{ owner.this_month.calls }} AI calls this month
+            ({{ dollars(owner.this_month.cost_micros) }}). Credits used {{ owner.credits_used }},
+            left {{ owner.credits_left }}.
+          </p>
+          <p v-if="owner.asked_for_credits">
+            <strong>Asked for credits.</strong> {{ owner.request_note }}
+          </p>
+          <form
+            class="row"
+            @submit.prevent="add(owner)"
+          >
+            <input
+              v-model="(adding[owner.user_id] ??= {}).credits"
+              aria-label="Credits to add"
+              inputmode="numeric"
+              placeholder="Credits"
+            >
+            <input
+              v-model="adding[owner.user_id].note"
+              aria-label="How it was paid"
+              placeholder="How it was paid"
+            >
+            <Button
+              type="submit"
+              label="Paid, add credits"
+              size="small"
+            />
+          </form>
+        </article>
+      </section>
+
+      <section v-if="part === 'settings' && settings">
+        <div
+          v-for="setting in settings.settings"
+          :key="setting.key"
+          class="setting"
+        >
+          <label :for="`s-${setting.key}`">{{ setting.label }}</label>
+          <input
+            v-if="typeof setting.default === 'boolean'"
+            :id="`s-${setting.key}`"
+            type="checkbox"
+            :checked="setting.value"
+            @change="change(setting, $event.target.checked)"
+          >
+          <input
+            v-else
+            :id="`s-${setting.key}`"
+            :value="setting.value"
+            @change="
+              change(
+                setting,
+                typeof setting.default === 'number'
+                  ? Number.parseInt($event.target.value, 10)
+                  : $event.target.value,
+              )
+            "
+          >
+        </div>
+        <h2>Prices (credits)</h2>
+        <ul>
+          <li
+            v-for="(price, kind) in settings.prices"
+            :key="kind"
+          >
+            {{ kind }}: {{ price }}
+          </li>
+        </ul>
+      </section>
+
+      <section v-if="part === 'log'">
+        <ul class="log">
+          <li
+            v-for="(row, index) in log"
+            :key="index"
+          >
+            {{ row.at }} · {{ row.action }} {{ row.target ?? '' }} {{ row.target_id ?? '' }}
+          </li>
+        </ul>
+      </section>
+    </template>
+  </main>
+</template>
+
+<style scoped>
+.room {
+  min-height: 100vh;
+  padding: 1rem 1.25rem 3rem;
+  background: #11161d;
+  color: #e8ecf1;
+}
+.head h1 {
+  font-size: 1.25rem;
+}
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.tabs button {
+  padding: 0.5rem 0.875rem;
+  border: 1px solid #3a4452;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.tabs button[aria-pressed='true'] {
+  background: #2d3a4d;
+}
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.numbers li {
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: #1b2430;
+}
+.numbers strong {
+  font-size: 1.5rem;
+  display: block;
+}
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 7rem;
+}
+.bars span {
+  flex: 1;
+  min-height: 2px;
+  background: #5b9bd5;
+}
+table {
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+}
+th,
+td,
+caption {
+  padding: 0.375rem 0.5rem;
+  text-align: left;
+}
+.owner {
+  margin: 1rem 0;
+  padding: 1rem;
+  border-radius: 10px;
+  background: #1b2430;
+}
+.row,
+.setting {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.5rem 0;
+}
+.log {
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+.code {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 20rem;
+  margin: 3rem auto;
+}
+@media (width <= 40rem) {
+  .numbers {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

@@ -43,6 +43,10 @@ export const useSessionStore = defineStore('session', () => {
   const selectedCompanyId = ref(readStoredCompanyId())
   /** True once the server has said whether someone is logged in. */
   const loaded = ref(false)
+  /** Has the role of the control room (the server still asks for a code). */
+  const isAdmin = ref(false)
+  /** A notice from the admin for everybody. */
+  const notice = ref('')
 
   const isLoggedIn = computed(() => user.value !== null)
   /** The company on screen: the chosen one, else the first; null when there is none. */
@@ -78,6 +82,8 @@ export const useSessionStore = defineStore('session', () => {
   /** @param {import('@/api/auth.js').Me | null} me */
   function apply(me) {
     user.value = me?.user ?? null
+    isAdmin.value = me?.is_admin ?? false
+    notice.value = me?.notice ?? ''
     const all = me?.memberships ?? []
     memberships.value = all.filter((m) => !m.archived)
     archived.value = all.filter((m) => m.archived)
@@ -190,6 +196,8 @@ export const useSessionStore = defineStore('session', () => {
     isOwner,
     isSample,
     hasPack,
+    isAdmin,
+    notice,
     mayOpen,
     load,
     ensureLoaded,

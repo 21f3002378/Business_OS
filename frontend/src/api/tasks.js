@@ -4,7 +4,8 @@ import { api, withQuery } from './client.js'
 
 /**
  * @typedef {'pending' | 'ready' | 'running' | 'done' | 'waiting_children' | 'waiting_approval'
- *   | 'retry_scheduled' | 'needs_help' | 'failed' | 'cancelled'} TaskStatus
+ *   | 'retry_scheduled' | 'needs_help' | 'failed' | 'cancelled' | 'waiting_credits'
+ *   | 'given' | 'started' | 'handed_in' | 'sent_back'} TaskStatus
  */
 
 /**

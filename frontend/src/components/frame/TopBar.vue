@@ -1,10 +1,11 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import BrandMark from '@/components/BrandMark.vue'
 import { isHere, menuOf } from '@/lib/menu.js'
+import { useCreditsStore } from '@/stores/credits.js'
 import { useSessionStore } from '@/stores/session.js'
 
 defineProps({
@@ -17,6 +18,14 @@ const emit = defineEmits(['account'])
 const session = useSessionStore()
 const route = useRoute()
 const entries = computed(() => (session.currentCompanyId ? menuOf(session) : []))
+const credits = useCreditsStore()
+watch(
+  () => [session.currentCompanyId, session.isOwner],
+  ([companyId, owner]) => {
+    if (companyId && owner) credits.load(companyId)
+  },
+  { immediate: true },
+)
 const name = computed(() => session.currentMembership?.company_name ?? 'BusinessOS')
 </script>
 
@@ -53,10 +62,33 @@ const name = computed(() => session.currentMembership?.company_name ?? 'Business
         {{ entry.label }}
       </RouterLink>
     </nav>
+    <RouterLink
+      v-if="session.isOwner && credits.state?.on"
+      class="credits-chip"
+      :class="{ low: credits.state.low || credits.state.credits_left <= 0 }"
+      :to="{ name: 'wallet' }"
+    >
+      {{ credits.state.credits_left }} credits
+    </RouterLink>
   </header>
 </template>
 
 <style scoped>
+.credits-chip {
+  margin-left: auto;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.credits-chip.low {
+  background: #f5b942;
+  color: #1f1500;
+}
+
 .top-bar {
   position: sticky;
   z-index: 20;

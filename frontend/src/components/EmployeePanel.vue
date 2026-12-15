@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import { askForWork } from '@/api/tasks.js'
+import { useCreditsStore } from '@/stores/credits.js'
 import EmployeeSupervision from '@/components/EmployeeSupervision.vue'
 import LoadError from '@/components/LoadError.vue'
 import MemberKindTag from '@/components/MemberKindTag.vue'
@@ -32,6 +33,7 @@ const RECENT = 5
 
 const org = useOrgStore()
 const session = useSessionStore()
+const credits = useCreditsStore()
 const profile = useProfileStore()
 const tasks = useMemberTasksStore()
 const { openTask } = useOpenTask()
@@ -190,7 +192,7 @@ watch(
           <Button
             v-for="button in buttons"
             :key="button.type"
-            :label="button.busy ? 'Working on it' : button.label"
+            :label="(button.busy ? 'Working on it' : button.label) + credits.priceWords(button.type)"
             :loading="button.busy"
             size="small"
             @click="ask(button.type)"

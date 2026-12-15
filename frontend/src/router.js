@@ -19,6 +19,13 @@ export const routes = [
     meta: { public: true },
   },
   {
+    // Only for an admin; for everybody else the same page as for any wrong address
+    path: '/control-room',
+    name: 'control-room',
+    component: () => import('@/views/ControlRoomView.vue'),
+    meta: { needsAdmin: true },
+  },
+  {
     path: '/unavailable',
     name: 'unavailable',
     component: () => import('@/views/UnavailableView.vue'),
@@ -59,6 +66,12 @@ export const routes = [
         name: 'my-work',
         component: () => import('@/views/MyWorkView.vue'),
         meta: { needsCompany: true },
+      },
+      {
+        path: 'wallet',
+        name: 'wallet',
+        component: () => import('@/views/WalletView.vue'),
+        meta: { needsCompany: true, needsOwner: true },
       },
       {
         path: 'money',
@@ -151,6 +164,7 @@ export function installGuards(router) {
       return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
     }
     if (to.meta.needsCompany && !session.currentCompanyId) return { name: 'home' }
+    if (to.meta.needsAdmin && !session.isAdmin) return { name: 'not-found', params: { pathMatch: [] } }
     if (!session.mayOpen(to.meta)) return { name: 'home' }
     return true
   })

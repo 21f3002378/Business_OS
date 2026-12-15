@@ -19,7 +19,7 @@ import { api } from './client.js'
  * @typedef {{ company_id: string, description: string, is_sample: boolean, started_at: string }} Draft
  */
 
-/** @typedef {{ user: User, memberships: Membership[], drafts: Draft[] }} Me */
+/** @typedef {{ user: User, is_admin: boolean, notice: string, memberships: Membership[], drafts: Draft[] }} Me */
 
 /**
  * The logged-in user and their companies. Rejects with status 401 when logged out.

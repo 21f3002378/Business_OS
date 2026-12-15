@@ -1,0 +1,27 @@
+/** The control room. Only an admin who gave the code gets any answer; all others get 404. */
+
+import { api } from './client.js'
+
+export const adminSession = () => api.get('/admin/session')
+/** @param {string} code */
+export const verifyCode = (code) => api.post('/admin/verify', { code })
+export const closeRoom = () => api.post('/admin/close', {})
+export const getEverything = () => api.get('/admin/everything')
+export const getOwners = () => api.get('/admin/owners')
+export const getRequests = () => api.get('/admin/requests')
+export const getSettings = () => api.get('/admin/settings')
+export const getLog = () => api.get('/admin/log')
+
+/**
+ * @param {string} key
+ * @param {boolean | number | string} value
+ */
+export const putSetting = (key, value) =>
+  api.put(`/admin/settings/${encodeURIComponent(key)}`, { value })
+
+/**
+ * "Paid, add credits". The same request id twice counts once.
+ * @param {number} userId
+ * @param {{ credits: number, note: string, request_id: string }} body
+ */
+export const addCredits = (userId, body) => api.post(`/admin/owners/${userId}/credits`, body)
