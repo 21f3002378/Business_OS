@@ -149,6 +149,13 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
       </nav>
 
       <section v-if="part === 'everything'">
+        <p :class="everything.running.green ? 'light-green' : 'light-red'">
+          {{ everything.running.green ? 'Everything runs.' : 'Something does not run:' }}
+          <span
+            v-for="problem in everything.running.problems"
+            :key="problem"
+          > {{ problem }}</span>
+        </p>
         <ul class="numbers">
           <li><strong>{{ everything.numbers.owners }}</strong> owners</li>
           <li><strong>{{ everything.numbers.companies.real }}</strong> real companies</li>
@@ -312,6 +319,12 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
 }
 .head h1 {
   font-size: 1.25rem;
+}
+.light-green {
+  color: #6fcf97;
+}
+.light-red {
+  color: #ff8b8b;
 }
 .tabs {
   display: flex;

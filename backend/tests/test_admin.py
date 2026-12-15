@@ -224,3 +224,18 @@ def test_a_setting_changes_at_once_and_is_logged(app, room):
     owner = client_of(app, "owner@example.com")
     assert owner.get(f"{BASE}/companies/{room['company']}/credits").get_json()["on"] is True
     assert PASSWORD
+
+
+def test_a_worker_that_is_off_shows_red_and_a_tick_makes_it_green(app, room):
+    from app.services.tick import run_tick
+
+    admin, _ = open_room(app, room)
+    red = admin.get(f"{BASE}/admin/everything").get_json()["running"]
+    with app.app_context():
+        current_app.extensions["redis"].delete("bos:tick")
+    red = admin.get(f"{BASE}/admin/everything").get_json()["running"]
+    assert red["green"] is False and "tick" in red["problems"][0]
+    with app.app_context():
+        run_tick()
+    green = admin.get(f"{BASE}/admin/everything").get_json()["running"]
+    assert green["green"] is True and green["seconds_since_tick"] <= 2

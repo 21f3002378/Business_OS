@@ -15,7 +15,7 @@ from app.core.transaction import transaction
 from app.extensions import db
 from app.models.admin import AdminLog
 from app.models.credits import CreditRequest, Wallet
-from app.services import admin_access, admin_log, app_settings, control_room, credits
+from app.services import admin_access, admin_log, app_settings, control_room, credits, running
 
 bp = Blueprint("admin", __name__)
 PREFIX = "/admin"
@@ -80,6 +80,7 @@ def everything():
         "by_day": control_room.by_day(),
         "by_kind_of_work": control_room.by_kind_of_work(),
         "by_model": control_room.by_model(),
+        "running": running.look(),
     }
 
 

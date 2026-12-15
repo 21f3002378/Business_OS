@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from app.services import approvals, credits, tasks, triggers
+from app.services import approvals, credits, running, tasks, triggers
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +35,7 @@ class TickResult:
 
 def run_tick(now: datetime | None = None) -> TickResult:
     now = now or tasks.now_utc()
+    running.note_tick()
     schedules = _part(triggers.emit_due_schedules, now, 0)
     events, created = _part(triggers.dispatch_events, now, (0, 0))
     return TickResult(
