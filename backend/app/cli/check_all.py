@@ -67,7 +67,9 @@ class Result:
 def read_counts(output: str) -> tuple[int, int]:
     """Right and tried, added over every "N of M" of a command's summary."""
     summary = output.rsplit("\n\n", 1)[-1]
-    found = [(int(a), int(b)) for a, b in _COUNT.findall(summary)]
+    # Not the line about how fast the answers came ("9 of 10 within 4 s")
+    lines = [line for line in summary.splitlines() if " within " not in line]
+    found = [(int(a), int(b)) for a, b in _COUNT.findall("\n".join(lines))]
     return sum(a for a, _ in found), sum(b for _, b in found)
 
 

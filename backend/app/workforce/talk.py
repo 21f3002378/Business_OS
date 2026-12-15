@@ -57,6 +57,7 @@ WISHES = (
     "write_down",
     "how_to",
     "add_people",
+    "lost",
 )
 # The pages that "here is what I can do" points to (S14-02)
 HELP_PAGES = (
@@ -83,12 +84,18 @@ wish:
 - question: they ask something, or want to talk something over.
 - work: they want something prepared or done.
 - approve: they want to say yes or no to a request that waits.
-- change_rule: they want to change what employees may do, or give somebody more freedom.
+- change_rule: they tell you to change, right now, what employees may do, or to give somebody more
+  freedom. A question about HOW or WHERE to change a rule is how_to, not this.
 - other_company: they ask about another business than their own.
 - write_down: they tell you something to write down in the records, such as a payment or a sale.
-- how_to: they ask how to do something in this app, or where something is.
+- how_to: they ask HOW to do something in this app, or WHERE something is: "how do I ...",
+  "where do I ...", "... kaise", "... kahan". Also when it is about limits, credits, rules,
+  people or the control room.
 - add_people: they ask you to add people, jobs or roles to the team, for example
   "add a tester and a code reviewer".
+- lost: they do not understand what to do, ask for help, ask what you can do or what this app is
+  for, only greet you, or write something with no clear wish ("help", "hello?", "tell me
+  anything", "where do I start").
 
 topic: only for how_to, the one that fits best; "none" for every other wish, or when no topic fits.
 {topics}
@@ -244,6 +251,8 @@ def _answer(ask: _Ask) -> dict[str, Any]:
         return _help(ask)
     ask.language = wanted["language"] if wanted["language"] in LANGUAGES else "en"
     ask.wish = wanted["wish"]
+    if wanted["wish"] == "lost":
+        return _help(ask)
     if wanted["wish"] == "how_to":
         return _how_to(ask, wanted.get("topic") or guide.NONE)
     if wanted["wish"] == "add_people":

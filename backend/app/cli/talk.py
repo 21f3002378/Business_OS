@@ -41,7 +41,7 @@ from app.packs.inventory.compare import best_sellers
 from app.packs.inventory.position import stock_position
 from app.scenarios.loader import load_scenario
 from app.scenarios.made_up import fill_company_with_records
-from app.services import ledger, receivables, talk
+from app.services import credits, ledger, receivables, talk
 from app.services.companies import create_company, set_archived, today_in
 from app.services.contacts import create_contact
 from app.services.execution import execute_task
@@ -208,6 +208,8 @@ def right_way(expect: str, answered: Answered) -> bool:
         return any(text.startswith(say("help_intro", each)) for each in LANGUAGES)
     if expect.startswith("topic:"):
         topic = guide.get(expect.removeprefix("topic:"))
+        if topic is not None and topic.get("needs") == "credits_on" and not credits.is_on():
+            return any(text.startswith(say("guide_credits_off", each)[:25]) for each in LANGUAGES)
         return topic is not None and any(guide.steps(topic, each)[1] in text for each in LANGUAGES)
     if expect.startswith("people:"):
         rows = (answered.people_card or {}).get("rows", [])

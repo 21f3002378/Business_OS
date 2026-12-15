@@ -26,6 +26,14 @@ def test_the_counts_are_read_from_the_last_paragraph():
     assert read_counts("nothing here") == (0, 0)
 
 
+def test_the_line_about_speed_is_not_counted():
+    text = (
+        "x\n\n9 of 10 questions right, 0 of 0 tricky ones refused.\n"
+        "Half within 2 s, 9 of 10 within 4 s."
+    )
+    assert read_counts(text) == (9, 10)
+
+
 def test_a_kind_gives_right_wrong_and_what_went_wrong(app):
     with app.app_context():
         result = run_kind(Kind("things", fake("3 of 4 things are right.", fail=True)), None)

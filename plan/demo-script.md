@@ -1,7 +1,7 @@
 # The full demo, minute by minute
 
 **For:** Mohit, on his laptop, in front of judges or owners. **Length:** about 10 minutes, questions not counted.
-**State:** every step was played on 2026-12-14 with the real model (Claude Haiku), in Microsoft Edge. On 2026-12-15 the
+**State:** part 2f (sprint 14) was played five times in a row on 2026-12-15 through the API with the stand-in model (`tests/test_demo_group2.py`, 0.5 to 1.5 s a play); by hand with the real model it waits for the AI as in the table. Every step before it was played on 2026-12-14 with the real model (Claude Haiku), in Microsoft Edge. On 2026-12-15 the
 page names were changed to the new ones of sprint 9 and parts 1, 2, 3 (partly) and 5 were played again. "Waits" is the
 time the app needed that day. This is the checkpoint of sprint 8; on 2026-12-15 part 2b (talk to Aditi) was added and played with the real model. [Sprint 14](sprints/sprint-14.md) must play it five times in a row (design-v3 §14). Every sprint before it
 brings this page up to date.
@@ -62,6 +62,14 @@ page, 4000* and *Support, month, 3000*. Keep it open in a second Edge window (In
 | 9:05 | As the owner: look at **Office**, **Isha**: the button says "Prepare a restock · 10 credits". At the top: "100 credits" | "The price stands on the button before the work starts. Looking, approving and writing down are free." | |
 | 9:20 | Press it, then **Wallet**: the entry for the work, 90 left. Press **No** on the request | "If I say no, or it fails, the credits come back." | 10 s |
 | 9:45 | In the control room, **Owners**: this owner, credits used and left. Press **Paid, add credits** with 50 | "I add what was paid, and write how. The waiting work starts by itself." | |
+| **2f. She understands you** (sprint 14; adds about 2 minutes: every time after this is 2 minutes later) | | | |
+| 9:50 | In **Ask Aditi** write: "I don't understand what to do here" | "When she does not understand she does not say 'not sure'. She tells me what she can do, and I can press the ready questions." | 1 s |
+| 10:05 | Write: "How do I give a person more AI calls a day?" | "How-to questions are answered from a list the app owns. She says that only the administrator does it, and where to ask." | 1 s |
+| 10:20 | Write: "add a tester and a code reviewer" | "A sentence is only a card. I can change the names. Nothing is added until I press." | 4 s |
+| 10:35 | On the card press **Add 2 people**, then press it again | "Pressing twice adds nobody twice. These are people, not AI employees: an AI employee exists only when it can really work." | 1 s |
+| 10:50 | In the control room, **Owners**: write an e-mail under "Make a login" | "I make the login. I send the link. The owner chooses the password, so nobody else knows it. It works once, for 48 hours." | 1 s |
+| 11:10 | Under an owner write "+200" for one week in "More for a while" and **Save limit** | "More AI calls for a while, with an end date. Back to normal after it." | 1 s |
+
 | **3. Control** | | | |
 | 6:15 | On **Home**, the card of Rohan: **Approve**, **See it again**, then **Copy** one text | "The reminder is ready to send, and nobody is reminded twice." | |
 | 6:35 | **Office**, **Aditi**, **Job**, show "What Aditi may do alone" | "Everybody starts with asking. I give more freedom one step at a time, up to an amount, and take it back with one click." | |
