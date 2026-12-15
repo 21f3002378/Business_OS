@@ -13,6 +13,8 @@ from app.extensions import db
 from app.models.base import CompanyScoped, check_enum
 
 MEMBER_KINDS = ("ai", "human")
+# How strong the AI of an employee is; none: the normal route of each kind of work (D112)
+MODEL_LEVELS = ("light", "normal", "strong")
 # AI lifecycle (design-v3 section 5) plus "invited" for people who have not joined yet
 MEMBER_STATUSES = ("draft", "probation", "active", "paused", "retired", "invited")
 
@@ -59,6 +61,7 @@ class Member(CompanyScoped, db.Model):
         server_default="active",
     )
     sort_order: Mapped[int] = mapped_column(nullable=False, default=0, server_default="0")
+    model_level: Mapped[str | None] = mapped_column(check_enum("model_level", *MODEL_LEVELS))
     # Words for what a person can do ("web design"), at most eight (sprint 12)
     skills: Mapped[list[Any]] = mapped_column(
         JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")

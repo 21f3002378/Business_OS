@@ -10,6 +10,7 @@ import EmployeeSupervision from '@/components/EmployeeSupervision.vue'
 import JobCardEditor from '@/components/JobCardEditor.vue'
 import LoadError from '@/components/LoadError.vue'
 import MemberKindTag from '@/components/MemberKindTag.vue'
+import ModelLevel from '@/components/ModelLevel.vue'
 import TaskLine from '@/components/TaskLine.vue'
 import { useFollowing } from '@/composables/useFollowing.js'
 import { useOpenTask } from '@/composables/useOpenTask.js'
@@ -322,6 +323,13 @@ watch(
           :status="job.status"
           :supervision="job.supervision"
           @changed="afterStep"
+        />
+        <ModelLevel
+          v-if="session.isOwner && member.kind === 'ai'"
+          :key="`level-${member.id}`"
+          :company-id="session.currentCompanyId"
+          :member-id="member.id"
+          class="profile-section"
         />
         <JobCardEditor
           v-if="session.isOwner && member.kind === 'ai'"

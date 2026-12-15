@@ -1128,6 +1128,9 @@ class PolicyIn(BaseModel):
     applies_to: Literal[APPLIES_TO] = "all"
     target: str = Field(default="", max_length=64, description="A role key or a member id")
     limit_amount_minor: int | None = Field(default=None, ge=0)
+    limit_day_minor: int | None = Field(
+        default=None, ge=0, description="The most this employee may do alone in one day"
+    )
     limit_quantities: dict[str, str] = Field(default_factory=dict, description="Item id to most")
 
 
@@ -1170,3 +1173,24 @@ class JobCardIn(BaseModel):
     mission: str = Field(max_length=300)
     duties: list[str] = Field(max_length=30)
     own_limits: list[str] = Field(default_factory=list, max_length=30)
+
+
+class LevelOptionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    level: Literal["light", "normal", "strong"]
+    label: str
+    credits: int = Field(description="What the dearest kind of work of this employee costs")
+
+
+class LevelChoiceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    level: Literal["light", "normal", "strong"] | None
+    options: list[LevelOptionOut] = Field(description="Empty: this AI service has no choice")
+
+
+class LevelIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    level: Literal["light", "normal", "strong"] | None

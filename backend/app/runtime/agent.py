@@ -83,7 +83,7 @@ def answer_from_facts(
 def may_ask(context: TaskContext) -> bool:
     """Whether any model may read what belongs to this company (decision D68)."""
     tier = work_of(context.spec, context.type).tier
-    return gateway.some_model_may_read(context.company_id, tier)
+    return gateway.some_model_may_read(context.company_id, tier, gateway.level_of(context))
 
 
 def look_up(
@@ -100,7 +100,7 @@ def _ask(
     context: TaskContext, brief: Brief, question: str, system: str, tools: tuple[ToolSpec, ...]
 ) -> dict[str, Any] | None:
     tier = work_of(context.spec, context.type).tier
-    if not gateway.some_model_may_read(context.company_id, tier):
+    if not gateway.some_model_may_read(context.company_id, tier, gateway.level_of(context)):
         # A real company whose owner has not allowed it (decision D68). The work goes on in the
         # plain words that every kind of work has for an answer that is wrong
         with record(context, "code", "no_ai"):

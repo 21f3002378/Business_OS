@@ -11,9 +11,9 @@ from typing import Any
 
 from app import gateway
 from app.core.employee_spec import Tier
-from app.gateway.routes import Terms
+from app.gateway.routes import Terms, levels_offered
 
-__all__ = ["Terms", "ai_may_read", "has_agreed", "terms_to_agree_with"]
+__all__ = ["Terms", "ai_may_read", "has_agreed", "levels_offered", "terms_to_agree_with"]
 
 
 def ai_may_read(company_id: uuid.UUID, tier: Tier) -> bool:

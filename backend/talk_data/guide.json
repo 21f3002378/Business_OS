@@ -61,17 +61,23 @@
       "label": "A model for each employee",
       "page": "/office",
       "who": "owner",
-      "available": false,
+      "available": true,
       "needs": null,
       "steps": {
         "en": [
-          "This is not possible yet. It is planned: you will choose how strong the AI of each employee is, and see the price before you choose."
+          "Open the Office and click the employee.",
+          "Open the part Job.",
+          "Under \"How strong is the AI\" you see each level with its price in credits. Click the one you want."
         ],
         "hi": [
-          "यह अभी संभव नहीं है। यह योजना में है: आप हर कर्मचारी के AI की ताक़त चुनेंगे और चुनने से पहले उसकी कीमत देखेंगे।"
+          "Office खोलिए और कर्मचारी पर क्लिक कीजिए।",
+          "Job वाला हिस्सा खोलिए।",
+          "\"AI कितना मज़बूत है\" के नीचे हर स्तर अपनी कीमत (क्रेडिट) के साथ दिखता है। जो चाहिए उस पर क्लिक कीजिए।"
         ],
         "hinglish": [
-          "Yeh abhi mumkin nahi hai. Yeh plan mein hai: aap har employee ke AI ki taakat chunenge aur chunne se pehle uski keemat dekhenge."
+          "Office kholiye aur employee par click kijiye.",
+          "Job wala hissa kholiye.",
+          "\"AI kitna mazboot hai\" ke neeche har level apni keemat (credits) ke saath dikhta hai. Jo chahiye us par click kijiye."
         ]
       }
     },

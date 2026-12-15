@@ -153,3 +153,27 @@ export const undoJobCard = (companyId, memberId) =>
  */
 export const defaultJobCard = (companyId, memberId) =>
   api.post(`${path(companyId, memberId)}/job-card/default`, {})
+
+/**
+ * @typedef {object} LevelChoice
+ * @property {'light' | 'normal' | 'strong' | null} level
+ * @property {{ level: 'light' | 'normal' | 'strong', label: string, credits: number }[]} options
+ *   empty: this AI service has no choice
+ */
+
+/**
+ * @param {string} companyId
+ * @param {string} memberId
+ * @returns {Promise<LevelChoice>}
+ */
+export const getModelLevel = (companyId, memberId) =>
+  api.get(`${path(companyId, memberId)}/model-level`)
+
+/**
+ * @param {string} companyId
+ * @param {string} memberId
+ * @param {'light' | 'normal' | 'strong' | null} level
+ * @returns {Promise<LevelChoice>}
+ */
+export const setModelLevel = (companyId, memberId, level) =>
+  api.put(`${path(companyId, memberId)}/model-level`, { level })

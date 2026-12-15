@@ -97,6 +97,7 @@ describe('rules', () => {
       tool_key: 'buy',
       rule: 'allow',
       limit_amount_minor: 500000,
+      limit_day_minor: null,
       limit_quantities: { wax: '20' },
     })
     expect(text()).toContain('Saved. This counts from now on.')

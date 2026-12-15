@@ -330,3 +330,28 @@ def test_a_customer_of_another_company_cannot_be_noted(app, owner_id, joseph):
 
     contact = db.session.get_one(Contact, stranger, populate_existing=True)
     assert contact.attributes == {}
+
+
+def test_two_lists_on_one_day_never_hold_the_same_customer(joseph, asked):
+    joseph.owes("Meera Nair", 12_000, days_ago=15)
+    joseph.hire("payment_reminders")
+    first = joseph.work(PAYMENT_REMINDERS)
+    assert len(waiting(first).card["reminders"]) == 2
+
+    # A second list while the first still waits: nobody is left to put on it
+    second = joseph.work(PAYMENT_REMINDERS)
+
+    assert second.status == "done"
+    assert second.result["reminders"] == []
+
+
+def test_a_customer_noted_today_is_not_noted_twice(joseph, asked):
+    joseph.hire("payment_reminders")
+    contact = joseph.person("Joseph Fernandes")
+    texts = {contact.id: "Hello"}
+
+    receivables.note_reminders(joseph.company_id, texts, actor=USER)
+    receivables.note_reminders(joseph.company_id, texts, actor=USER)
+
+    noted = db.session.scalars(select(AuditEntry).where(AuditEntry.action == "contact.reminded"))
+    assert len(noted.all()) == 1

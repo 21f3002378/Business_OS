@@ -1,0 +1,18 @@
+{
+  "key": "web_frontend",
+  "label": "Web frontend",
+  "titles": [
+    "frontend",
+    "front-end",
+    "web",
+    "developer",
+    "designer"
+  ],
+  "words": [
+    "JavaScript",
+    "HTML",
+    "CSS",
+    "Vue",
+    "React"
+  ]
+}

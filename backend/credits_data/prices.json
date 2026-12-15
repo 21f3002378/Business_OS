@@ -1,5 +1,6 @@
 {
   "start_credits": 100,
+  "levels": {"light": 1, "normal": 1, "strong": 3},
   "prices": {
     "inv.restock": 10,
     "inv.stock_report": 2,

@@ -1,0 +1,18 @@
+{
+  "key": "mobile_app",
+  "label": "Mobile app",
+  "titles": [
+    "mobile",
+    "android",
+    "ios",
+    "app",
+    "developer"
+  ],
+  "words": [
+    "Android",
+    "iOS",
+    "Kotlin",
+    "Swift",
+    "Mobile design"
+  ]
+}

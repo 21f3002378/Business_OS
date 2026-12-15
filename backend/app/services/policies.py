@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
+from zoneinfo import ZoneInfo
 
-from sqlalchemy import and_, or_
+from sqlalchemy import and_, or_, select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.errors import NotFoundError, ValidationFailedError
@@ -21,9 +23,9 @@ from app.core.scope import scoped
 from app.core.tools import Action, Impact, get_action, registered_actions
 from app.core.transaction import transaction
 from app.extensions import db
-from app.models.control import APPLIES_TO, RULES, Policy
+from app.models.control import APPLIES_TO, RULES, Approval, Policy
 from app.models.org import Member
-from app.services.companies import get_company
+from app.services.companies import get_company, today_in
 
 DEFAULT_RULE = "ask"
 
@@ -45,6 +47,9 @@ def judge(member: Member, action: Action, impact: Impact) -> Verdict:
     nearest = rules[0] if rules else None
     company = get_company(member.company_id)
     over = _over_limits(company.currency, rules, impact)
+    today = _over_today(company, member, action, rules, impact)
+    if today:
+        over.append(today)
     kept = _breaks_keep(company, action, impact)
     if kept:
         over.append(kept)
@@ -91,6 +96,34 @@ def asks_first(member: Member, action: Action) -> bool:
     if action.always_ask or member.status == "probation" or not rules:
         return True
     return rules[0].rule == "ask" or any(rule.rule == "refuse" for rule in rules)
+
+
+def _over_today(
+    company, member: Member, action: Action, rules: list[Policy], impact: Impact
+) -> str | None:
+    """What this employee already did alone today under rules, with this one, against the day
+    limit (S17-06). The day is the company's day."""
+    days = [p.limit_day_minor for p in rules if p.limit_day_minor is not None]
+    if not days or not impact.amount_minor:
+        return None
+    today = today_in(company)
+    zone = ZoneInfo(company.timezone)
+    rows = db.session.execute(
+        select(Approval.amount_minor, Approval.decided_at).where(
+            Approval.company_id == company.id,
+            Approval.requested_by_id == member.id,
+            Approval.status == "by_rule",
+            Approval.action["tool"].astext == action.name,
+            Approval.decided_at >= datetime.now(UTC) - timedelta(days=2),
+        )
+    )
+    done = sum((minor or 0) for minor, at in rows if at.astimezone(zone).date() == today)
+    if done + impact.amount_minor <= min(days):
+        return None
+    return (
+        f"Together with today's work of {format_money(done, company.currency)} this is above "
+        f"your limit of {format_money(min(days), company.currency)} a day."
+    )
 
 
 def _over_limits(currency: str, rules: list[Policy], impact: Impact) -> list[str]:
@@ -145,6 +178,7 @@ def set_rule(
     target: str = "",
     limit_amount_minor: int | None = None,
     limit_quantities: dict[str, str] | None = None,
+    limit_day_minor: int | None = None,
 ) -> Policy:
     """Make or replace a rule. Requests that wait for the owner are looked at again."""
     from app.services.approvals import check_waiting_requests
@@ -156,11 +190,12 @@ def set_rule(
         raise ValidationFailedError("This is always asked. No rule can change that.")
     if rule not in RULES or applies_to not in APPLIES_TO:
         raise ValidationFailedError(f"A rule is one of: {', '.join(RULES)}.")
-    if limit_amount_minor is not None and limit_amount_minor < 0:
+    if any(each is not None and each < 0 for each in (limit_amount_minor, limit_day_minor)):
         raise ValidationFailedError("A limit cannot be below zero.")
     values = {
         "rule": rule,
         "limit_amount_minor": limit_amount_minor,
+        "limit_day_minor": limit_day_minor,
         "limit_quantities": _checked(limit_quantities or {}),
     }
     with transaction():

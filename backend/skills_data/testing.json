@@ -1,0 +1,16 @@
+{
+  "key": "testing",
+  "label": "Testing",
+  "titles": [
+    "tester",
+    "qa",
+    "quality",
+    "testing"
+  ],
+  "words": [
+    "Test plans",
+    "Bug reports",
+    "Automation",
+    "Checking releases"
+  ]
+}

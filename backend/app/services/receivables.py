@@ -199,6 +199,9 @@ def note_reminders(company_id: uuid.UUID, texts: dict[uuid.UUID, str], *, actor:
             .execution_options(populate_existing=True)
         ).all()
         for contact in contacts:
+            if contact.attributes.get(LAST_REMINDED_ON) == today:
+                # Another list noted this customer today already (S17-07)
+                continue
             contact.attributes = contact.attributes | {LAST_REMINDED_ON: today}
             details: dict[str, Any] = {"contact_id": contact.id, "text": texts[contact.id]}
             audit(

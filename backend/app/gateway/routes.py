@@ -11,7 +11,7 @@ from decimal import ROUND_CEILING, Decimal
 from functools import lru_cache
 from ipaddress import ip_address
 from pathlib import Path
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
@@ -112,11 +112,17 @@ class TierRoute(_Strict):
     thinking: str | None = None
 
 
+Level = Literal["light", "normal", "strong"]
+TIERS = ("fast", "standard", "reasoning")
+
+
 class RoutesFile(_Strict):
     providers: dict[Name, Provider]
     models: dict[Name, Model]
     # In order of preference: the next one is used when the first cannot answer
     tiers: dict[Tier, list[TierRoute]]
+    # How strong the AI of one employee is (D112). Without it no level is offered
+    levels: dict[Level, dict[Tier, list[TierRoute]]] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def check_references(self) -> Self:
@@ -136,6 +142,14 @@ class RoutesFile(_Strict):
             for route in routes:
                 if route.model not in self.models:
                     raise ValueError(f"tier {tier!r} uses unknown model {route.model!r}")
+        for level, tiers in self.levels.items():
+            for tier in TIERS:
+                if not tiers.get(tier):
+                    raise ValueError(f"level {level!r}: tier {tier!r} has no model")
+            for routes in tiers.values():
+                for route in routes:
+                    if route.model not in self.models:
+                        raise ValueError(f"level {level!r} uses unknown model {route.model!r}")
         return self
 
 
@@ -159,10 +173,19 @@ def load_routes(path: str | Path) -> RoutesFile:
 _cached_routes = lru_cache(maxsize=4)(load_routes)
 
 
-def routes_for(tier: Tier) -> list[Route]:
+def levels_offered() -> list[Level]:
+    """The levels the models file has; none: the owner has no choice."""
     data = _cached_routes(current_app.config["MODEL_ROUTES_FILE"])
+    return [level for level in ("light", "normal", "strong") if level in data.levels]
+
+
+def routes_for(tier: Tier, level: Level | None = None) -> list[Route]:
+    """The models of a tier in order. A level of the employee picks its own order, when the
+    file has one; else the order of the tier counts."""
+    data = _cached_routes(current_app.config["MODEL_ROUTES_FILE"])
+    entries = data.levels[level][tier] if level in data.levels else data.tiers[tier]
     routes = []
-    for entry in data.tiers[tier]:
+    for entry in entries:
         model = data.models[entry.model]
         routes.append(
             Route(

@@ -25,10 +25,13 @@ const emit = defineEmits(['saved'])
 
 const ruleId = useId()
 const limitId = useId()
+const dayId = useId()
 
 const rule = ref('ask')
 /** In whole rupees (or another currency's main unit). */
 const limit = ref(null)
+/** The most this employee may do alone in one day, in whole rupees. */
+const dayLimit = ref(null)
 const sending = ref(false)
 const error = ref('')
 const done = ref(false)
@@ -38,11 +41,16 @@ const savedLimit = computed(() => {
   const minor = props.saved?.limit_amount_minor ?? null
   return minor === null ? null : minor / 100
 })
+const savedDay = computed(() => {
+  const minor = props.saved?.limit_day_minor ?? null
+  return minor === null ? null : minor / 100
+})
 watch(
   () => props.saved,
   () => {
     rule.value = savedRule.value
     limit.value = savedLimit.value
+    dayLimit.value = savedDay.value
   },
   { immediate: true },
 )
@@ -53,9 +61,10 @@ const takesLimit = computed(
 const changed = computed(
   () =>
     rule.value !== savedRule.value ||
-    (takesLimit.value && (limit.value ?? null) !== savedLimit.value),
+    (takesLimit.value &&
+      ((limit.value ?? null) !== savedLimit.value || (dayLimit.value ?? null) !== savedDay.value)),
 )
-watch([rule, limit], () => {
+watch([rule, limit, dayLimit], () => {
   if (changed.value) done.value = false
 })
 
@@ -69,6 +78,8 @@ async function save() {
       rule: rule.value,
       limit_amount_minor:
         takesLimit.value && limit.value !== null ? Math.round(limit.value * 100) : null,
+      limit_day_minor:
+        takesLimit.value && dayLimit.value !== null ? Math.round(dayLimit.value * 100) : null,
       limit_quantities: props.saved?.limit_quantities ?? {},
     })
     done.value = true
@@ -106,6 +117,22 @@ async function save() {
         <InputNumber
           v-model="limit"
           :input-id="limitId"
+          mode="currency"
+          :currency="currency"
+          locale="en-IN"
+          :min="0"
+          :max-fraction-digits="2"
+          :min-fraction-digits="0"
+        />
+      </div>
+      <div
+        v-if="takesLimit"
+        class="field"
+      >
+        <label :for="dayId">And ask me when a day adds up to more than (may stay empty)</label>
+        <InputNumber
+          v-model="dayLimit"
+          :input-id="dayId"
           mode="currency"
           :currency="currency"
           locale="en-IN"

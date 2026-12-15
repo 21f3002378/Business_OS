@@ -11,6 +11,8 @@ from app.api.schemas import (
     EvidenceOut,
     JobCardIn,
     JobCardOut,
+    LevelChoiceOut,
+    LevelIn,
     MemberStepIn,
     PerformanceOut,
     ProfileOut,
@@ -24,7 +26,7 @@ from app.api.schemas import (
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services import job_card
+from app.services import job_card, model_level
 from app.services.asking import contacts, requests_to
 from app.services.companies import get_company
 from app.services.employees import evidence, performance, possible_steps, take_step
@@ -162,3 +164,28 @@ def default_job_card(company_id, member_id):
     """Back to the first job of this kind of employee."""
     card = job_card.back_to_default(g.company_id, member_id, actor=Actor.for_user(current_user))
     return JobCardOut.model_validate(card)
+
+
+_LEVEL = Response(HTTP_200=LevelChoiceOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut, HTTP_422=ErrorOut)
+
+
+@bp.get(f"{PATH}/model-level")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=_LEVEL, tags=TAGS)
+def get_model_level(company_id, member_id):
+    """How strong the AI of this employee is, and what each level costs."""
+    return LevelChoiceOut.model_validate(model_level.choice_of(g.company_id, member_id))
+
+
+@bp.put(f"{PATH}/model-level")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(json=LevelIn, resp=_LEVEL, tags=TAGS)
+def put_model_level(company_id, member_id):
+    """Choose a level, or none for the normal one."""
+    body: LevelIn = request.context.json
+    choice = model_level.set_level(
+        g.company_id, member_id, body.level, actor=Actor.for_user(current_user)
+    )
+    return LevelChoiceOut.model_validate(choice)

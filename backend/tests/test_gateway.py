@@ -89,7 +89,9 @@ def steps() -> list[RunStep]:
 
 
 def test_no_model_name_or_address_is_in_the_code():
-    names = set(load_routes(BACKEND_DIR / "models_data" / "routes.json").models)
+    names = set()
+    for file in (BACKEND_DIR / "models_data").glob("*routes.json"):
+        names |= set(load_routes(file).models)
     names |= {name.removeprefix("gemini-") for name in names}
     pattern = re.compile("|".join(map(re.escape, names)) + r"|googleapis\.com")
     found = [

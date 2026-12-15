@@ -58,6 +58,16 @@ def price_of(kind_of_work: str, day: date | None = None) -> int:
     return row if row is not None else int(_file()["prices"].get(kind_of_work, 0))
 
 
+def factor_of(level: str | None) -> int:
+    """How many times the price a level of the AI costs. No level, or no file entry: once."""
+    return int(_file().get("levels", {}).get(level, 1)) if level else 1
+
+
+def price_for(kind_of_work: str, level: str | None = None, day: date | None = None) -> int:
+    """The price of this kind of work for an employee of this level, in whole credits."""
+    return price_of(kind_of_work, day) * factor_of(level)
+
+
 def prices(day: date | None = None) -> dict[str, int]:
     return {kind: price_of(kind, day) for kind in _file()["prices"]}
 
@@ -124,14 +134,18 @@ def _spent_on(task_id: uuid.UUID) -> int:
 
 
 def hold(
-    task_id: uuid.UUID, company_id: uuid.UUID, kind_of_work: str, parent_id: uuid.UUID | None
+    task_id: uuid.UUID,
+    company_id: uuid.UUID,
+    kind_of_work: str,
+    parent_id: uuid.UUID | None,
+    level: str | None = None,
 ) -> bool:
     """Called when a task is claimed, in the same transaction. False: it has to wait.
 
     Only work at the top costs; what colleagues do for it is included."""
     if parent_id is not None or not is_on():
         return True
-    price = price_of(kind_of_work)
+    price = price_for(kind_of_work, level)
     owner = owner_of(company_id)
     if price <= 0 or owner is None:
         return True
