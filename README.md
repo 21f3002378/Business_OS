@@ -257,7 +257,7 @@ flask --app wsgi check-builder --only dance_school
 flask --app wsgi check-enquiries --say
 ```
 
-`check-restock` takes about 5 model calls per run (our own limit is 100 a day), rejects its
+`check-restock` takes about 5 model calls per run (our own limit is 300 a day), rejects its
 requests and orders nothing. `check-hiring` reads 20 test sentences, about one call each, and
 hires nobody. `check-builder` proposes a company for each of 16 test descriptions, about one
 call each, and creates none. `check-enquiries` reads 10 test enquiries of clients, about one call

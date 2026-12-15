@@ -12,7 +12,7 @@ brings this page up to date.
 | --- | --- |
 | Redis, web server, worker, beat and the frontend run (README, steps 2 to 7) | http://127.0.0.1:5000/api/v1/health says `ok` three times |
 | `flask --app wsgi check-models` | The model answers |
-| Calls left today | At least 40. The demo needs about 25; the limit is 100 a day |
+| Calls left today | At least 40. The demo needs about 25; the limit is 300 a day |
 | A login that has **no company** | The page "Set up your company" |
 | A second company is ready, for part 4 | See below |
 | Edge, zoom 110 %, other windows closed, notifications off, internet and charger | |
