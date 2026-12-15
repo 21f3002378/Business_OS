@@ -49,6 +49,12 @@ export const routes = [
         meta: { needsCompany: true, fills: true },
       },
       {
+        path: 'first-steps',
+        name: 'first-steps',
+        component: () => import('@/views/FirstStepsView.vue'),
+        meta: { needsCompany: true, needsOwner: true },
+      },
+      {
         path: 'my-work',
         name: 'my-work',
         component: () => import('@/views/MyWorkView.vue'),

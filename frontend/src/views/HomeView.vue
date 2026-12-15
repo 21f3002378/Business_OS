@@ -6,6 +6,7 @@ import { RouterLink } from 'vue-router'
 import ApprovalCard from '@/components/ApprovalCard.vue'
 import BriefPanel from '@/components/BriefPanel.vue'
 import AddCompany from '@/components/builder/AddCompany.vue'
+import FirstStepsCard from '@/components/home/FirstStepsCard.vue'
 import InsightsPanel from '@/components/home/InsightsPanel.vue'
 import WritePanel from '@/components/home/WritePanel.vue'
 import KeyNumbersPanel from '@/components/KeyNumbersPanel.vue'
@@ -160,6 +161,11 @@ const news = computed(() => {
     </div>
     <!-- What needs the owner comes first, on a laptop and on a phone (design-v3 section 11).
          Sprints 11 and 12 put their boxes above it. -->
+    <FirstStepsCard
+      v-if="session.isOwner"
+      :key="`first-${session.currentCompanyId}`"
+      :company-id="session.currentCompanyId"
+    />
     <div class="home-parts">
       <TaskPanel
         v-if="session.isOwner"
