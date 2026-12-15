@@ -94,6 +94,10 @@ class StockMovement(CompanyScoped, db.Model):
     note: Mapped[str | None] = mapped_column(String(200))
     source_type: Mapped[str | None] = mapped_column(String(64))
     source_id: Mapped[uuid.UUID | None] = mapped_column()
+    # The movement that this one takes back (an undo); each can be taken back once
+    undoes_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("inv_stock_movements.id"), unique=True
+    )
 
 
 class SupplierPrice(CompanyScoped, db.Model):
@@ -150,6 +154,8 @@ class PurchaseOrderLine(CompanyScoped, db.Model):
     item_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("inv_items.id"), nullable=False)
     quantity: Mapped[Decimal] = mapped_column(QUANTITY, nullable=False)
     price_minor: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    # The exact sum, when it is not quantity times price ("7 pieces for 100")
+    total_minor: Mapped[int | None] = mapped_column(BigInteger)
 
 
 class SalesOrder(CompanyScoped, db.Model):
@@ -188,3 +194,4 @@ class SalesOrderLine(CompanyScoped, db.Model):
     item_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("inv_items.id"), nullable=False)
     quantity: Mapped[Decimal] = mapped_column(QUANTITY, nullable=False)
     price_minor: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    total_minor: Mapped[int | None] = mapped_column(BigInteger)

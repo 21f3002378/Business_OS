@@ -50,6 +50,10 @@ def usage_per_day(
             StockMovement.reason.in_(("sale", "production")),
             StockMovement.quantity < 0,
             StockMovement.moved_on.between(start, on),
+            # What was written down and then undone was never used
+            StockMovement.id.not_in(
+                select(StockMovement.undoes_id).where(StockMovement.undoes_id.is_not(None))
+            ),
             *known,
         )
         .group_by(StockMovement.item_id)

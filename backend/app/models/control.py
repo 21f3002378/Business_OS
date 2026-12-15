@@ -79,5 +79,7 @@ class Policy(CompanyScoped, db.Model):
     rule: Mapped[str] = mapped_column(check_enum("policy_rule", *RULES))
     # Above a limit the owner is asked, whatever the rule says
     limit_amount_minor: Mapped[int | None] = mapped_column(BigInteger)
+    # The most this employee may do in a day by this rule, all of it together
+    limit_day_minor: Mapped[int | None] = mapped_column(BigInteger)
     # Item id to the most of it in one go, as text: {"...": "1000"}
     limit_quantities: Mapped[dict[str, Any]] = jsonb_column()

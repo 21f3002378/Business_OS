@@ -77,6 +77,7 @@ def create_sales_order(
                 item_id=line.item.id,
                 quantity=line.quantity,
                 price_minor=line.price_minor,
+                total_minor=line.exact_minor,
                 data_origin=origin,
             )
             for line in checked

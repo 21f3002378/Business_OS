@@ -18,6 +18,7 @@ from app.models.work import (
     Trigger,
 )
 from app.models.workforce import EmployeeSpec
+from app.models.written import WrittenDown
 
 __all__ = [
     "Approval",
@@ -44,4 +45,5 @@ __all__ = [
     "TaskDependency",
     "Trigger",
     "User",
+    "WrittenDown",
 ]

@@ -15,7 +15,7 @@ from decimal import Decimal
 from sqlalchemy import select
 
 from app.core.checks import Check
-from app.core.quantities import line_total_minor, plain
+from app.core.quantities import plain, total_of
 from app.core.scope import scoped
 from app.extensions import db
 from app.models.contact import Contact
@@ -61,6 +61,10 @@ class _Records:
         for movement in self.movements:
             source = (movement.source_type, movement.source_id)
             self.moved[source][movement.item_id] += movement.quantity
+        # A sale or a batch that was undone moved nothing in the end
+        for quantities in self.moved.values():
+            for item_id in [item_id for item_id, quantity in quantities.items() if not quantity]:
+                del quantities[item_id]
         self.by_source: dict[tuple, list[LedgerEntry]] = defaultdict(list)
         self.settled: dict[uuid.UUID, list[LedgerEntry]] = defaultdict(list)
         for entry in self.entries:
@@ -139,7 +143,7 @@ def _sales_are_owed(records: _Records) -> Check:
     for order in records.sales:
         name = _sale_name(records, order)
         lines = sum(
-            line_total_minor(line.quantity, line.price_minor)
+            total_of(line.quantity, line.price_minor, line.total_minor)
             for line in records.sale_lines[order.id]
         )
         check.expect(lines == order.total_minor, f"{name}: lines add up to {lines} paise")
@@ -203,7 +207,7 @@ def _purchases_are_promised(records: _Records) -> Check:
     for order in records.purchases:
         name = _purchase_name(records, order)
         lines = sum(
-            line_total_minor(line.quantity, line.price_minor)
+            total_of(line.quantity, line.price_minor, line.total_minor)
             for line in records.purchase_lines[order.id]
         )
         check.expect(lines == order.total_minor, f"{name}: lines add up to {lines} paise")
@@ -227,7 +231,7 @@ def _payments_fit(records: _Records) -> Check:
         if entry.kind not in allowed:
             continue
         payments = records.settled[entry.id]
-        paid = sum(payment.amount_minor for payment in payments)
+        paid = sum(payment.amount_minor for payment in payments if payment.status == "posted")
         most = entry.amount_minor if entry.status == "posted" else 0
         check.expect(
             paid <= most, f"{_entry_name(entry)}: {paid} paise paid of {entry.amount_minor}"
@@ -243,7 +247,7 @@ def _payments_fit(records: _Records) -> Check:
 def _recipes_were_followed(records: _Records) -> Check:
     check = Check("Materials used match the products made")
     for (source_type, source_id), moved in records.moved.items():
-        if source_type != PRODUCTION:
+        if source_type != PRODUCTION or not moved:
             continue
         made = {i: n for i, n in moved.items() if records.items[i].kind == "product"}
         expected: Quantities = dict(made)

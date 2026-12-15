@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 
 from app.core.insights import Insight, InsightResult, Row, too_little
 from app.core.money import format_money
-from app.core.quantities import line_total_minor
+from app.core.quantities import line_total_minor, total_of
 from app.core.scope import scoped
 from app.extensions import db
 from app.models.company import Company
@@ -58,14 +58,19 @@ def _count(company_id: uuid.UUID, start: date, end: date) -> int:
 def _sold(company_id: uuid.UUID, start: date, end: date) -> dict[uuid.UUID, tuple[int, Decimal]]:
     """Per product: what it brought and how many."""
     lines = db.session.execute(
-        select(SalesOrderLine.item_id, SalesOrderLine.quantity, SalesOrderLine.price_minor)
+        select(
+            SalesOrderLine.item_id,
+            SalesOrderLine.quantity,
+            SalesOrderLine.price_minor,
+            SalesOrderLine.total_minor,
+        )
         .join(SalesOrder, SalesOrder.id == SalesOrderLine.order_id)
         .where(SalesOrderLine.company_id == company_id, *_orders(company_id, start, end))
     )
     found: dict[uuid.UUID, tuple[int, Decimal]] = {}
-    for item_id, quantity, price_minor in lines:
+    for item_id, quantity, price_minor, exact_minor in lines:
         amount, pieces = found.get(item_id, (0, ZERO))
-        found[item_id] = (amount + line_total_minor(quantity, price_minor), pieces + quantity)
+        found[item_id] = (amount + total_of(quantity, price_minor, exact_minor), pieces + quantity)
     return found
 
 

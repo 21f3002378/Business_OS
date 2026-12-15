@@ -45,8 +45,12 @@ def place_purchase_order(
     on: date,
     actor: Actor,
     expected_at: date | None = None,
+    really_happened: bool = False,
 ) -> PurchaseOrder:
-    """Order from a supplier at their current prices, or at the prices given."""
+    """Order from a supplier at their current prices, or at the prices given.
+
+    ``really_happened``: the owner bought it already, so the seller's smallest quantity is
+    no reason to refuse."""
     with transaction():
         company = get_company(company_id)
         supplier = get_contact_for_order(company_id, supplier_id, ("supplier",))
@@ -61,7 +65,12 @@ def place_purchase_order(
         )
         for line in checked:
             price = known[line.item.id]
-            if price and price.min_quantity and line.quantity < price.min_quantity:
+            if (
+                price
+                and price.min_quantity
+                and line.quantity < price.min_quantity
+                and not really_happened
+            ):
                 raise AppError(
                     f"{supplier.name} sells at least {plain(price.min_quantity)} "
                     f"{line.item.unit} of {line.item.name}.",
@@ -105,6 +114,7 @@ def place_purchase_order(
                 item_id=line.item.id,
                 quantity=line.quantity,
                 price_minor=line.price_minor,
+                total_minor=line.exact_minor,
                 data_origin=origin,
             )
             for line in checked
