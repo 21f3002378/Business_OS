@@ -11,6 +11,7 @@ from app.packs.inventory.report import STOCK_REPORT_KIND
 from app.packs.inventory.restock import ORDER_SUPPLIES_ACTION
 from app.packs.inventory.stock import STOCK_RECEIPT
 from app.packs.inventory.tools import TOOLS
+from app.packs.inventory.writing import STOCK_KINDS
 
 PACK = Pack(
     key="inventory",
@@ -40,4 +41,5 @@ PACK = Pack(
     insights=compare.INSIGHTS,
     looks=looks.LOOKS,
     urgent=looks.URGENT,
+    write_kinds=STOCK_KINDS,
 )

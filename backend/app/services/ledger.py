@@ -285,6 +285,48 @@ def cancel_promise(company_id: uuid.UUID, entry_id: uuid.UUID, *, actor: Actor) 
     return entry
 
 
+def payments_of(company_id: uuid.UUID, promise_id: uuid.UUID) -> list[LedgerEntry]:
+    """What was paid against a commitment or receivable, still counting."""
+    return list(
+        db.session.scalars(
+            scoped(LedgerEntry, company_id)
+            .where(LedgerEntry.settles_id == promise_id, LedgerEntry.status == "posted")
+            .order_by(LedgerEntry.seq)
+        )
+    )
+
+
+def undo_entry(company_id: uuid.UUID, entry_id: uuid.UUID, *, actor: Actor) -> LedgerEntry:
+    """Take back an entry that was written down by mistake. Nothing is deleted: the entry
+    stays, marked as cancelled, and no total counts it any more.
+
+    A payment is taken back so that its bill is open again; a bill with a payment on it
+    is not (cancel the payment first)."""
+    with transaction():
+        entry = db.session.scalar(
+            scoped(LedgerEntry, company_id)
+            .where(LedgerEntry.id == entry_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        if entry is None:
+            raise NotFoundError("We could not find that ledger entry.", code="entry_not_found")
+        if entry.status == "cancelled":
+            return entry
+        if entry.kind in ("commitment", "receivable"):
+            return cancel_promise(company_id, entry.id, actor=actor)
+        if entry.kind not in ("income", "expense") or entry.category == CUSTOMER_ADVANCE:
+            raise AppError(
+                "This entry has its own way of being taken back.",
+                code="cannot_undo",
+                status=409,
+            )
+        entry.status = "cancelled"
+        details = {"kind": entry.kind, "amount_minor": entry.amount_minor}
+        _history(entry, "ledger.entry_cancelled", actor, details)
+    return entry
+
+
 def _settle(
     company_id: uuid.UUID,
     promise_id: uuid.UUID,

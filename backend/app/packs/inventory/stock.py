@@ -143,6 +143,93 @@ def move_stock(
     return movements
 
 
+def still_counts() -> tuple:
+    """Conditions for movements that were not undone and are not an undo themselves:
+    for use per day, what sold, what was made."""
+    return (
+        StockMovement.undoes_id.is_(None),
+        StockMovement.id.not_in(
+            select(StockMovement.undoes_id).where(StockMovement.undoes_id.is_not(None))
+        ),
+    )
+
+
+def undo_movements(company_id: uuid.UUID, source: Source, *, actor: Actor) -> list[StockMovement]:
+    """Take back what a sale, a batch or a delivery moved: one opposite movement for each
+    original, on the same day. Refused when the goods are already used up."""
+    with transaction():
+        company = get_company(company_id)
+        originals = list(
+            db.session.scalars(
+                scoped(StockMovement, company_id)
+                .where(
+                    StockMovement.source_type == source.type,
+                    StockMovement.source_id == source.id,
+                    *still_counts(),
+                )
+                .order_by(StockMovement.moved_on.desc(), StockMovement.seq)
+            )
+        )
+        if not originals:
+            return []
+        items = _lock_items(company_id, sorted({movement.item_id for movement in originals}))
+        made: list[StockMovement] = []
+        days = sorted({movement.moved_on for movement in originals}, reverse=True)
+        for day in days:
+            of_day = [movement for movement in originals if movement.moved_on == day]
+            gone: dict[uuid.UUID, Decimal] = {}
+            for movement in of_day:
+                gone[movement.item_id] = gone.get(movement.item_id, ZERO) - movement.quantity
+            # What the original added must still be there, today and on every later day
+            for item_id, change in gone.items():
+                if change < 0:
+                    try:
+                        _check_enough(items[item_id], -change, day)
+                    except AppError as error:
+                        raise AppError(
+                            f"{error.message} It cannot be undone.",
+                            code="already_used",
+                            status=409,
+                        ) from error
+            opposite = [
+                StockMovement(
+                    id=uuid.uuid4(),
+                    company_id=company_id,
+                    item_id=movement.item_id,
+                    moved_on=day,
+                    quantity=-movement.quantity,
+                    reason=movement.reason,
+                    note="Undone",
+                    source_type=movement.source_type,
+                    source_id=movement.source_id,
+                    undoes_id=movement.id,
+                    attributes={},
+                    data_origin=origin_for(company, actor),
+                )
+                for movement in of_day
+            ]
+            db.session.add_all(opposite)
+            db.session.flush()
+            numbers = [movement.seq for movement in opposite]
+            record(
+                company_id,
+                "inv.stock_moved",
+                source.type,
+                source.id,
+                actor,
+                {
+                    "reason": of_day[0].reason,
+                    "date": day,
+                    "quantities": quantities_text(gone),
+                    "movement_numbers": [min(numbers), max(numbers)],
+                    "undone": True,
+                },
+                occurred_at=moment_on(company, day),
+            )
+            made.extend(opposite)
+    return made
+
+
 def _lock_items(company_id: uuid.UUID, item_ids: list[uuid.UUID]) -> dict[uuid.UUID, Item]:
     rows = db.session.scalars(
         scoped(Item, company_id).where(Item.id.in_(item_ids)).order_by(Item.id).with_for_update()

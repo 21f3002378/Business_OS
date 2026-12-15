@@ -14,7 +14,7 @@ from app.core.scope import scoped
 from app.extensions import db
 from app.models.company import Company
 from app.packs.inventory.models import Item, PurchaseOrder, SalesOrder, StockMovement
-from app.packs.inventory.stock import ZERO, stock_levels
+from app.packs.inventory.stock import ZERO, still_counts, stock_levels
 from app.services.companies import today_in
 
 # Average use is taken over the last four weeks, so every weekday counts equally
@@ -51,9 +51,7 @@ def usage_per_day(
             StockMovement.quantity < 0,
             StockMovement.moved_on.between(start, on),
             # What was written down and then undone was never used
-            StockMovement.id.not_in(
-                select(StockMovement.undoes_id).where(StockMovement.undoes_id.is_not(None))
-            ),
+            *still_counts(),
             *known,
         )
         .group_by(StockMovement.item_id)

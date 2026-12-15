@@ -27,7 +27,7 @@ from app.packs.inventory.items import (
 )
 from app.packs.inventory.models import PurchaseOrder, PurchaseOrderLine
 from app.packs.inventory.orders import Line, check_lines
-from app.packs.inventory.stock import ZERO, move_stock, moved_by_source
+from app.packs.inventory.stock import ZERO, move_stock, moved_by_source, undo_movements
 from app.packs.inventory.units import Quantity, to_item_unit
 from app.services import ledger
 from app.services.companies import get_company, moment_on, origin_for
@@ -230,6 +230,25 @@ def cancel_purchase_order(
         ledger.cancel_promise(company_id, promise.id, actor=actor)
         order.status = "cancelled"
         _history(order, "inv.purchase_order_cancelled", on, actor, {})
+    return order
+
+
+def undo_purchase_order(
+    company_id: uuid.UUID, order_id: uuid.UUID, *, on: date, actor: Actor
+) -> PurchaseOrder:
+    """Take back an order that was written down by mistake, with what arrived and what was
+    paid. Nothing is deleted. Refused when the goods that arrived are already used."""
+    with transaction():
+        order = _lock_order(company_id, order_id)
+        _refuse_cancelled(order)
+        promise = ledger.find_promise(company_id, "commitment", _source(order))
+        # The goods first: if they are used up, nothing else is touched
+        undo_movements(company_id, _source(order), actor=actor)
+        for payment in ledger.payments_of(company_id, promise.id):
+            ledger.undo_entry(company_id, payment.id, actor=actor)
+        ledger.cancel_promise(company_id, promise.id, actor=actor)
+        order.status = "cancelled"
+        _history(order, "inv.purchase_order_undone", on, actor, {})
     return order
 
 

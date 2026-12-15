@@ -19,6 +19,7 @@ from app.extensions import db
 from app.packs.inventory.insights import USAGE_WINDOW_DAYS
 from app.packs.inventory.models import StockMovement
 from app.packs.inventory.position import ItemPosition, stock_position
+from app.packs.inventory.stock import still_counts
 from app.services.companies import get_company, today_in
 
 PACK = "inventory"
@@ -86,6 +87,7 @@ def recent_use(company_id: uuid.UUID, arguments: ItemName) -> dict[str, Any]:
                 StockMovement.item_id == item.item_id,
                 StockMovement.reason.in_(("sale", "production")),
                 StockMovement.quantity < 0,
+                *still_counts(),
                 StockMovement.moved_on.between(last - timedelta(days=6), last),
             )
         )

@@ -21,7 +21,7 @@ from app.models.ledger import LedgerEntry
 from app.packs.inventory.items import record
 from app.packs.inventory.models import SalesOrder, SalesOrderLine
 from app.packs.inventory.orders import Line, check_lines
-from app.packs.inventory.stock import move_stock
+from app.packs.inventory.stock import move_stock, undo_movements
 from app.services import ledger
 from app.services.companies import get_company, moment_on, origin_for
 from app.services.contacts import get_contact, get_contact_for_order
@@ -279,6 +279,24 @@ def cancel_sales_order(
             )
         order.status = "cancelled"
         _history(order, "inv.sales_order_cancelled", on, actor, {"refunded_minor": held})
+    return order
+
+
+def undo_sales_order(
+    company_id: uuid.UUID, order_id: uuid.UUID, *, on: date, actor: Actor
+) -> SalesOrder:
+    """Take back a delivered sale that was written down by mistake: the goods come back, what
+    was paid and what was owed are cancelled. Nothing is deleted."""
+    with transaction():
+        order = _lock_order(company_id, order_id)
+        _require(order, "delivered")
+        owed = ledger.find_promise(company_id, "receivable", _source(order))
+        undo_movements(company_id, _source(order), actor=actor)
+        for payment in ledger.payments_of(company_id, owed.id):
+            ledger.undo_entry(company_id, payment.id, actor=actor)
+        ledger.cancel_promise(company_id, owed.id, actor=actor)
+        order.status = "cancelled"
+        _history(order, "inv.sales_order_undone", on, actor, {})
     return order
 
 

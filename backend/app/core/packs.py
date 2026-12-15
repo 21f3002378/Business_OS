@@ -22,6 +22,7 @@ from app.core.key_numbers import KeyNumber, register_key_numbers
 from app.core.looks import Look, Urgent, register_looks, register_urgent
 from app.core.task_kinds import TaskKind, register_task_kinds
 from app.core.tools import Action, Tool, register_actions, register_tools
+from app.core.writing import WriteKind, register_write_kinds
 from app.extensions import db
 from app.models.company import CompanyPack
 from app.models.history import Event
@@ -45,6 +46,8 @@ class Pack:
     insights: tuple[Insight, ...] = ()
     looks: tuple[Look, ...] = ()
     urgent: tuple[Urgent, ...] = ()
+    # What the owner may write down in a sentence (sprint 11)
+    write_kinds: tuple[WriteKind, ...] = ()
 
 
 _packs: dict[str, Pack] = {}
@@ -59,6 +62,7 @@ def register_pack(pack: Pack) -> None:
     register_insights(*pack.insights)
     register_looks(*pack.looks)
     register_urgent(*pack.urgent)
+    register_write_kinds(*pack.write_kinds)
 
 
 def registered_packs() -> dict[str, Pack]:

@@ -22,7 +22,7 @@ from app.packs.inventory.models import (
     StockMovement,
     SupplierPrice,
 )
-from app.packs.inventory.stock import ZERO, stock_levels
+from app.packs.inventory.stock import ZERO, still_counts, stock_levels
 
 WINDOW = 30
 # Fewer sales than this in the window say nothing about what sells
@@ -167,6 +167,7 @@ def slow_goods(company: Company, today: date) -> InsightResult:
             select(StockMovement.item_id).where(
                 StockMovement.company_id == company.id,
                 StockMovement.reason == "sale",
+                *still_counts(),
                 StockMovement.moved_on.between(start, today),
             )
         )
