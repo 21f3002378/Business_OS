@@ -39,6 +39,8 @@ NOT_COMPANY_DATA |= {
     "credit_requests",
     "app_settings",
     "admin_log",
+    "errors",
+    "push_subscriptions",
 }
 
 

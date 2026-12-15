@@ -26,7 +26,7 @@ from app.extensions import db
 from app.models.control import Approval
 from app.models.org import Member
 from app.models.work import Task
-from app.services import tasks
+from app.services import notices, tasks
 from app.services.companies import get_company
 from app.services.finance import cash_after
 from app.services.policies import judge
@@ -98,6 +98,7 @@ def propose(claim: Claim, ask: AskOwner, *, may_use: list[str]) -> str:
             actor = Actor(kind="member", id=str(claim.member_id))
             if verdict.rule == "ask":
                 _history(approval, "approval.requested", actor)
+                notices.notify_waiting(claim.company_id)
                 saved = tasks.conclude(
                     claim, "waiting_approval", run_status="done", result=ask.result, failures=0
                 )

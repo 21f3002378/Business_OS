@@ -6,7 +6,9 @@ import ArchiveCompany from '@/components/ArchiveCompany.vue'
 import FillWithRecords from '@/components/builder/FillWithRecords.vue'
 import KeepInHand from '@/components/KeepInHand.vue'
 import MyData from '@/components/MyData.vue'
+import NoticeSwitch from '@/components/NoticeSwitch.vue'
 import PeoplePanel from '@/components/people/PeoplePanel.vue'
+import SpeechAgreement from '@/components/SpeechAgreement.vue'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
 
@@ -58,6 +60,14 @@ watch(
       :key="session.currentCompanyId"
       :company-id="session.currentCompanyId"
     />
+
+    <SpeechAgreement
+      v-if="session.isOwner && session.currentMembership && !session.currentMembership.is_sample"
+      :key="`speech-${session.currentCompanyId}`"
+      :company-id="session.currentCompanyId"
+    />
+
+    <NoticeSwitch v-if="session.isOwner" />
 
     <MyData
       v-if="session.isOwner && session.currentMembership"

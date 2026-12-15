@@ -5,6 +5,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
+import ReportProblem from '@/components/frame/ReportProblem.vue'
 import { forPhone, menuOf } from '@/lib/menu.js'
 import { useSessionStore } from '@/stores/session.js'
 
@@ -114,6 +115,8 @@ onBeforeUnmount(() => {
     >
       Add company
     </RouterLink>
+
+    <ReportProblem />
 
     <div class="account-end">
       <span class="user-email">{{ session.user?.email }}</span>

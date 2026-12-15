@@ -62,6 +62,10 @@ export const useSessionStore = defineStore('session', () => {
   const isOwner = computed(() => currentMembership.value?.role === 'owner')
   /** Nothing of a real company goes to the voice services of the browser. */
   const isSample = computed(() => currentMembership.value?.is_sample === true)
+  /** Speaking and listening: always in a sample company, in a real one after the owner agreed. */
+  const speechAllowed = computed(
+    () => isSample.value || currentMembership.value?.speech_agreed === true,
+  )
 
   /**
    * Whether the user may open a page with the company on screen.
@@ -195,6 +199,7 @@ export const useSessionStore = defineStore('session', () => {
     currentCompanyId,
     isOwner,
     isSample,
+    speechAllowed,
     hasPack,
     isAdmin,
     notice,

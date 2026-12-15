@@ -33,7 +33,11 @@ def company_paths(app: Flask, method: str = "GET") -> list[str]:
     """Every route below a company, with a made-up id for anything else in the URL."""
     prefix = "/api/v1/companies/<uuid:company_id>"
     return sorted(
-        re.sub(r"<uuid:\w+>", str(uuid.uuid4()), rule.rule.removeprefix(prefix))
+        re.sub(
+            r"<any\(([^,)]+)[^>]*>",
+            r"\1",
+            re.sub(r"<uuid:\w+>", str(uuid.uuid4()), rule.rule.removeprefix(prefix)),
+        )
         for rule in app.url_map.iter_rules()
         if rule.rule.startswith(prefix) and method in rule.methods
     )

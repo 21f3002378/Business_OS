@@ -8,7 +8,9 @@ import uuid
 from celery import shared_task
 
 from app.core.jobs import EXECUTE_TASK
+from app.services import notices
 from app.services.execution import execute_task
+from app.services.notices import SEND_NOTICE
 from app.services.tick import run_tick
 
 logger = logging.getLogger(__name__)
@@ -38,3 +40,11 @@ def execute(task_id: str) -> str:
     outcome = execute_task(uuid.UUID(task_id))
     logger.info("task %s: %s", task_id, outcome)
     return outcome
+
+
+@shared_task(name=SEND_NOTICE, ignore_result=True)
+def send_notice(company_id: str) -> int:
+    """A notice on the phone: something waits for the owner."""
+    sent = notices.send_notice(uuid.UUID(company_id))
+    logger.info("notice for company %s: %d sent", company_id, sent)
+    return sent

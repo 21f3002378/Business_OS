@@ -8,6 +8,7 @@ frontend can show them directly (plan/conventions.md).
 from __future__ import annotations
 
 import logging
+import uuid
 from typing import Any
 
 from flask import Flask, jsonify, request
@@ -113,7 +114,18 @@ def register_error_handlers(app: Flask) -> None:
 
     @app.errorhandler(Exception)
     def handle_unexpected_error(error: Exception):
-        logger.exception("Unhandled error")
+        request_id = uuid.uuid4().hex[:12]
+        logger.exception("Unhandled error (request %s)", request_id)
+        _write_down(request_id)
         return error_response(
             "internal_error", "Something went wrong on our side. Please try again.", 500
         )
+
+
+def _write_down(request_id: str) -> None:
+    """One row without any text, so that the control room can show that something broke."""
+    # Imported here: the service uses the database, and this file is loaded first
+    from app.services import error_log
+
+    rule = request.url_rule.rule if request.url_rule else None
+    error_log.note_server_error(rule, 500, request_id)

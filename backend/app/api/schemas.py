@@ -44,6 +44,9 @@ class HealthOut(BaseModel):
     status: Literal["ok", "degraded"]
     database: Literal["ok", "down"]
     redis: Literal["ok", "down"]
+    worker: Literal["ok", "late"] = Field(
+        description="The tick of the worker, at most 3 minutes old"
+    )
 
 
 class UserOut(BaseModel):
@@ -58,6 +61,9 @@ class MembershipOut(BaseModel):
     is_sample: bool
     packs: list[str] = Field(description="Packs this company uses, for example inventory")
     archived: bool = Field(description="Put away: hidden, and its employees do nothing")
+    speech_agreed: bool = Field(
+        default=False, description="The owner agreed that sound may go to the browser's maker"
+    )
 
 
 class DraftOut(BaseModel):
@@ -769,6 +775,15 @@ class AgreementOut(BaseModel):
     agreed: bool
     agreed_at: datetime | None
     terms: TermsOut | None
+
+
+class SpeechAgreementOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    needed: bool = Field(description="False in a sample company: speaking is allowed there")
+    agreed: bool
+    version: int
+    text: str = Field(description="Says where the sound goes")
 
 
 class AgreementIn(BaseModel):

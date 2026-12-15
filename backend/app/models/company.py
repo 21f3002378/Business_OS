@@ -15,6 +15,11 @@ from app.models.base import CompanyScoped, EntityMixin, check_enum, jsonb_column
 MEMBERSHIP_ROLES = ("owner", "staff")
 # In ``settings``: which AI service may read a real company, who agreed and when (D68)
 AI_AGREEMENT = "ai_agreement"
+# In ``settings``: the owner agreed that speaking and listening may send sound to the browser's
+# maker (S15-08)
+SPEECH_AGREEMENT = "speech_agreement"
+# Raise it when the text changes: everybody is asked again
+SPEECH_VERSION = 1
 
 
 class Company(EntityMixin, db.Model):

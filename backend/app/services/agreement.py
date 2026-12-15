@@ -16,7 +16,7 @@ from app.core.errors import AppError
 from app.core.history import Actor, audit, emit_event
 from app.core.transaction import transaction
 from app.extensions import db
-from app.models.company import AI_AGREEMENT, Company
+from app.models.company import AI_AGREEMENT, SPEECH_AGREEMENT, SPEECH_VERSION, Company
 from app.runtime.data_rule import Terms, has_agreed, terms_to_agree_with
 from app.services.companies import get_company
 
@@ -100,3 +100,65 @@ def _note(company: Company, action: str, details: dict, actor: Actor) -> None:
         details=details,
     )
     emit_event(company.id, action, details)
+
+
+# --- Speaking and listening in a real company (S15-08) -----------------------------------------
+
+SPEECH_TEXT = (
+    "When you speak to the app, your browser sends the sound to the company that makes it: "
+    "Google for Chrome and Edge, Apple for Safari. When the app reads aloud, the voice is made "
+    "on your device. BusinessOS does not receive or keep the sound, only the words that you "
+    "check and send. You can take this back at any time."
+)
+
+
+@dataclass(frozen=True)
+class SpeechAgreement:
+    needed: bool
+    agreed: bool
+    version: int
+    text: str
+
+
+def speech_of(company_id: uuid.UUID) -> SpeechAgreement:
+    company = get_company(company_id)
+    given = company.settings.get(SPEECH_AGREEMENT) or {}
+    agreed = not company.is_sample and given.get("version") == SPEECH_VERSION
+    return SpeechAgreement(not company.is_sample, agreed, SPEECH_VERSION, SPEECH_TEXT)
+
+
+def agree_speech(company_id: uuid.UUID, version: int, *, actor: Actor) -> SpeechAgreement:
+    with transaction():
+        company = _lock(company_id)
+        if company.is_sample:
+            raise AppError(
+                "There is nothing to agree to here.", code="agreement_not_needed", status=409
+            )
+        if version != SPEECH_VERSION:
+            raise AppError(
+                "This text has changed in the meantime. Please read it again.",
+                code="text_changed",
+                status=409,
+            )
+        if not speech_of(company_id).agreed:
+            about = {"version": version}
+            at = datetime.now(UTC).isoformat()
+            company.settings = company.settings | {
+                SPEECH_AGREEMENT: about | {"by": str(actor.id), "at": at}
+            }
+            _note(company, "company.speech_agreement_given", about, actor)
+    return speech_of(company_id)
+
+
+def withdraw_speech(company_id: uuid.UUID, *, actor: Actor) -> SpeechAgreement:
+    with transaction():
+        company = _lock(company_id)
+        before = company.settings.get(SPEECH_AGREEMENT)
+        if before:
+            company.settings = {
+                key: value for key, value in company.settings.items() if key != SPEECH_AGREEMENT
+            }
+            _note(
+                company, "company.speech_agreement_withdrawn", {"version": before["version"]}, actor
+            )
+    return speech_of(company_id)

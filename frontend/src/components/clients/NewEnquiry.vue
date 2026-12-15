@@ -112,7 +112,7 @@ async function save() {
       />
       <SpeakButton
         v-model="text"
-        :is-sample="session.isSample"
+        :is-sample="session.speechAllowed"
         :disabled="sending"
       />
     </div>

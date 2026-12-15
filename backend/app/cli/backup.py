@@ -8,11 +8,16 @@ not exist yet: never over the one in use, and never over a database of somebody 
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import shutil
 import subprocess
+import tempfile
+import time
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import click
 from flask import current_app
@@ -144,4 +149,103 @@ def restore_db_command(file: Path, target: str, existing: bool) -> None:
     click.echo(
         f"Put back into the database {target}. Check it by starting the app with its address, "
         "then: flask reconcile <company id>."
+    )
+
+
+# --- The nightly copy (S15-03) ---------------------------------------------------------------
+
+PREFIX = "businessos-"
+LAST_KEY = "bos:last_backup"
+_STAMP = re.compile(r"businessos-\d{8}-\d{6}\.dump")
+
+
+def _s3_client() -> Any:
+    """A client for the bucket of the settings. Imported late: only the backup service needs it."""
+    import boto3  # noqa: PLC0415
+
+    config = current_app.config
+    return boto3.client(
+        "s3",
+        endpoint_url=config["BACKUP_S3_ENDPOINT"],
+        aws_access_key_id=config["BACKUP_S3_KEY_ID"],
+        aws_secret_access_key=config["BACKUP_S3_SECRET"],
+    )
+
+
+def _names(client: Any, bucket: str) -> list[str]:
+    found: list[str] = []
+    token = None
+    while True:
+        extra = {"ContinuationToken": token} if token else {}
+        page = client.list_objects_v2(Bucket=bucket, Prefix=PREFIX, **extra)
+        found += [row["Key"] for row in page.get("Contents", []) if _STAMP.fullmatch(row["Key"])]
+        token = page.get("NextContinuationToken")
+        if not token:
+            return sorted(found)
+
+
+def run_backup(client: Any | None = None, *, now: datetime | None = None) -> dict[str, Any]:
+    """Copy the database, send the file to the bucket, keep the last ones, delete older ones.
+
+    The file only ever exists in a temporary folder, and goes away when the job ends. Returns
+    what happened, without any address or key.
+    """
+    config = current_app.config
+    missing = [
+        name
+        for name in (
+            "BACKUP_S3_ENDPOINT",
+            "BACKUP_S3_BUCKET",
+            "BACKUP_S3_KEY_ID",
+            "BACKUP_S3_SECRET",
+        )
+        if not config.get(name)
+    ]
+    if client is None and missing:
+        raise click.ClickException(
+            "The settings for the copies are not complete: " + ", ".join(missing) + "."
+        )
+    keep = max(1, int(config["BACKUP_KEEP"]))
+    bucket = config["BACKUP_S3_BUCKET"] or "bucket"
+    client = client or _s3_client()
+    name = f"{PREFIX}{(now or datetime.now(UTC)):%Y%m%d-%H%M%S}.dump"
+    url = _url()
+    with tempfile.TemporaryDirectory() as folder:
+        file = Path(folder) / name
+        _run(
+            [
+                _program("pg_dump"),
+                "--format=custom",
+                "--no-owner",
+                *_connection(url),
+                "--file",
+                str(file),
+                url.database or "",
+            ],
+            url,
+            "The copy",
+        )
+        size = file.stat().st_size
+        client.upload_file(str(file), bucket, name)
+    names = _names(client, bucket)
+    if name not in names:
+        raise click.ClickException("The copy was sent, but is not in the bucket.")
+    old = names[:-keep]
+    for each in old:
+        client.delete_object(Bucket=bucket, Key=each)
+    with contextlib.suppress(Exception):
+        from app.core.redis import get_redis
+
+        get_redis().set(LAST_KEY, str(time.time()), ex=14 * 86400)
+    return {"name": name, "kb": size // 1024, "kept": len(names) - len(old), "deleted": len(old)}
+
+
+@click.command("backup-run")
+@with_appcontext
+def backup_run_command() -> None:
+    """The nightly job: copy, send to the bucket, keep the last 14 (BACKUP_KEEP)."""
+    done = run_backup()
+    click.echo(
+        f"Copy {done['name']} sent ({done['kb']} KB). Kept {done['kept']}, "
+        f"deleted {done['deleted']} older."
     )

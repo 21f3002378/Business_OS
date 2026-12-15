@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import time
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import func, select, text
@@ -44,6 +44,11 @@ def look() -> dict[str, Any]:
         problems.append("Redis does not answer.")
     if redis and (age is None or age > STALE_SECONDS):
         problems.append("The tick has not run for more than two minutes. Is the worker on?")
+    last_backup = None
+    with contextlib.suppress(Exception):
+        written = get_redis().get("bos:last_backup")
+        if written is not None:
+            last_backup = datetime.fromtimestamp(float(written), tz=UTC).isoformat()
     now = now_utc()
     stuck = db.session.scalar(
         select(func.count())
@@ -71,5 +76,5 @@ def look() -> dict[str, Any]:
         "seconds_since_tick": age,
         "ready_too_long": stuck,
         "failed_today": failed,
-        "last_backup": None,
+        "last_backup": last_backup,
     }

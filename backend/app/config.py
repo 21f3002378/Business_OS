@@ -186,6 +186,17 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         # Tests can never reach a real model: they do not even read the keys
         "GEMINI_API_KEY": None if env_name == "testing" else env("GEMINI_API_KEY"),
         "CLAUDE_API_KEY": None if env_name == "testing" else env("CLAUDE_API_KEY"),
+        # Where the nightly copies go (an S3 bucket, for example Cloudflare R2). Only the server
+        # has these; nothing is ever printed or logged (S15-03)
+        "BACKUP_S3_ENDPOINT": None if env_name == "testing" else env("BACKUP_S3_ENDPOINT"),
+        "BACKUP_S3_BUCKET": None if env_name == "testing" else env("BACKUP_S3_BUCKET"),
+        "BACKUP_S3_KEY_ID": None if env_name == "testing" else env("BACKUP_S3_KEY_ID"),
+        "BACKUP_S3_SECRET": None if env_name == "testing" else env("BACKUP_S3_SECRET"),
+        # A notice on the phone (S15-07). Empty: the notice is off. Only the server has them
+        "VAPID_PUBLIC_KEY": None if env_name == "testing" else env("VAPID_PUBLIC_KEY"),
+        "VAPID_PRIVATE_KEY": None if env_name == "testing" else env("VAPID_PRIVATE_KEY"),
+        "VAPID_SUBJECT": env("VAPID_SUBJECT", "mailto:admin@example.com"),
+        "BACKUP_KEEP": env_int("BACKUP_KEEP", 14),
         # "all" also sends real companies; only with billing on (decision D27). With
         # "owner_agrees" the owner of each real company decides on a page (decision D68)
         "GEMINI_DATA_POLICY": env_choice("GEMINI_DATA_POLICY", ("sample_only", "all")),

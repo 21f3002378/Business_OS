@@ -249,7 +249,7 @@ async function forget() {
                 :key="message.id"
                 :company-id="companyId"
                 :message="message"
-                :is-sample="session.isSample"
+                :is-sample="session.speechAllowed"
                 :latest="message.id === latest"
                 :busy="working && message.id === latest"
                 @offer="(offer) => start(offer, message)"
@@ -330,7 +330,7 @@ async function forget() {
             </div>
             <TalkInput
               v-model="talk.draft"
-              :is-sample="session.isSample"
+              :is-sample="session.speechAllowed"
               :disabled="talk.data?.can_ask === false"
               :busy="sending || Boolean(answering)"
               :placeholder="`Ask ${name}`"

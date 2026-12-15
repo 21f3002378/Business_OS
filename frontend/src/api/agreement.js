@@ -30,3 +30,25 @@ export function getAgreement(companyId) {
 export function setAgreement(companyId, answer) {
   return api.put(path(companyId), answer)
 }
+
+/**
+ * Speaking and listening in a real company: where the sound goes, and whether it was agreed.
+ * @typedef {object} SpeechAgreement
+ * @property {boolean} needed false in a sample company
+ * @property {boolean} agreed
+ * @property {number} version
+ * @property {string} text
+ */
+
+/** @param {string} companyId */
+const speechPath = (companyId) => `/companies/${encodeURIComponent(companyId)}/speech-agreement`
+
+/** @param {string} companyId @returns {Promise<SpeechAgreement>} */
+export const getSpeechAgreement = (companyId) => api.get(speechPath(companyId))
+
+/**
+ * @param {string} companyId
+ * @param {{ agreed: boolean, version: number }} answer
+ * @returns {Promise<SpeechAgreement>}
+ */
+export const setSpeechAgreement = (companyId, answer) => api.put(speechPath(companyId), answer)

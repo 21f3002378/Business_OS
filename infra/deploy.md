@@ -127,3 +127,22 @@ so a task that is cut off is never taken over while it still runs.
 Measured on 2026-12-15 with `flask load-test-companies --count 20` (made-up records, one
 laptop, 8 threads): one company is opened in 0.03 s; 20 at once, half within 0.24 s and the
 slowest in 0.53 s. Nobody waited because of another.
+
+
+## Nightly copy to a bucket (sprint 15, written, not yet tried on a server)
+
+A fourth service `backup` uses the same image. Start command: `flask --app wsgi backup-run`.
+Cron on Railway: `0 21 * * *` (02:30 in India). It runs `pg_dump`, sends the file to an S3 bucket
+(for example Cloudflare R2), keeps the last 14 and deletes older ones. The file lives only in a
+temporary folder of the job.
+
+Settings of the `backup` service only (Mohit pastes them, nobody else): `BACKUP_S3_ENDPOINT`,
+`BACKUP_S3_BUCKET`, `BACKUP_S3_KEY_ID`, `BACKUP_S3_SECRET`; `BACKUP_KEEP` is optional (14). The
+control room shows the time of the last copy. **Test once by hand after the first night:** put the
+newest copy into an empty second database with `restore-db ... --existing`, then
+`flask reconcile <company id>` must say "All records agree".
+
+A new version: `flask db upgrade` runs before the new web starts, so **a migration may only do what
+the old version can still live with** (add a column or a table, never remove or rename one in the
+same release). Going back: use the Railway "redeploy" of the earlier build; the worker finishes
+the task it has (`SIGTERM`, drain of 60 seconds).

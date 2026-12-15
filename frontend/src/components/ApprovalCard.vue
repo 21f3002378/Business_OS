@@ -111,7 +111,7 @@ async function send(decision) {
         v-if="waits && session.isOwner"
         class="listen"
         :sentences="(lang) => sayRequest(approval, who, lang)"
-        :is-sample="session.isSample"
+        :is-sample="session.speechAllowed"
       />
     </div>
 
@@ -267,7 +267,7 @@ async function send(decision) {
         />
         <SpeakButton
           v-model="reason"
-          :is-sample="session.isSample"
+          :is-sample="session.speechAllowed"
           :disabled="sending !== null"
           :longest="500"
         />

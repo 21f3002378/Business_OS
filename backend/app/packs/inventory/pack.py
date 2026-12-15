@@ -5,6 +5,7 @@ from app.core.packs import Pack
 from app.packs.inventory import compare, insights, looks
 from app.packs.inventory.api import bp
 from app.packs.inventory.facts import FACTS
+from app.packs.inventory.import_api import bp as import_bp
 from app.packs.inventory.position import STOCK_BELOW_THRESHOLD, STOCK_MOVED, notice_low_stock
 from app.packs.inventory.procurement import RESTOCK_OPTIONS_TOOL, RESTOCK_PLAN_KIND
 from app.packs.inventory.recommendation import RESTOCK_KIND
@@ -17,7 +18,7 @@ from app.packs.inventory.writing import STOCK_KINDS
 PACK = Pack(
     key="inventory",
     version=1,
-    blueprints=(bp,),
+    blueprints=(bp, import_bp),
     key_numbers=(
         KeyNumber(
             "stock_days_left", "Days of stock left", "days", insights.stock_days_left, "inventory"

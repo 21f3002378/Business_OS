@@ -28,6 +28,9 @@ reject changes that do not.
 
 ## Data rules
 
+- **A migration must be safe for the old version** (sprint 15): it adds columns or tables and never
+  removes or renames one in the same release, so a deploy can be taken back without losing data.
+
 - Money is integer minor units (`amount_minor`, paise) plus a currency code. Never floats.
 - Derived values (stock, cash) are computed from movements and entries, never stored as truth.
 - Business records are never hard-deleted; cancel or archive them. Two exceptions: the talk with the CEO

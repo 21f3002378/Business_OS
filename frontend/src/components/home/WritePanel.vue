@@ -40,7 +40,7 @@ function send(words) {
     </h2>
     <TalkInput
       v-model="text"
-      :is-sample="session.isSample"
+      :is-sample="session.speechAllowed"
       placeholder="For example: Paid 2,000 for rent yesterday"
       @send="send"
     />

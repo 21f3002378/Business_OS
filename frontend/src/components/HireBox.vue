@@ -96,7 +96,7 @@ async function send() {
         />
         <SpeakButton
           v-model="wish"
-          :is-sample="session.isSample"
+          :is-sample="session.speechAllowed"
           :disabled="sending"
           :longest="500"
         />

@@ -13,10 +13,10 @@ from app.extensions import db
 from app.models.contact import Contact
 from app.models.history import AuditEntry
 from app.models.imports import ImportBatch
+from app.packs.inventory import bring_in as import_goods
+from app.packs.inventory.bring_in import look_at, save, undo
 from app.packs.inventory.models import Item, StockMovement
 from app.packs.inventory.stock import level_on, move_stock
-from app.services import import_goods
-from app.services.import_goods import look_at, save, undo
 from conftest import make_company, make_user
 
 ME = Actor(kind="user", id="1")

@@ -25,7 +25,7 @@ const owner = {
   bonus_until: '2026-12-30',
 }
 
-async function open() {
+async function open(logRows = []) {
   admin.adminSession.mockResolvedValue({ open: true })
   admin.getEverything.mockResolvedValue({
     running: { green: true, problems: [] },
@@ -45,7 +45,7 @@ async function open() {
   })
   admin.getOwners.mockResolvedValue({ owners: [owner] })
   admin.getSettings.mockResolvedValue({ settings: [], prices: {} })
-  admin.getLog.mockResolvedValue({ log: [] })
+  admin.getLog.mockResolvedValue({ log: logRows })
   admin.putOwnerLimit.mockResolvedValue({})
   const wrapper = mount(ControlRoomView, { global: { plugins: [PrimeVue] } })
   await flushPromises()
@@ -95,5 +95,69 @@ describe('the logins of owners', () => {
     await wrapper.findAll('button').find((b) => b.text() === 'Block this login').trigger('click')
     await flushPromises()
     expect(admin.blockOwner).toHaveBeenCalledWith(7)
+  })
+})
+
+describe('problems, one owner and the filter of the log', () => {
+  beforeEach(() => vi.resetAllMocks())
+  const click = (wrapper, label) =>
+    wrapper
+      .findAll('button')
+      .find((b) => b.text() === label)
+      .trigger('click')
+
+  it('lists errors and reports', async () => {
+    const wrapper = await open()
+    admin.getErrors.mockResolvedValue({
+      errors: [
+        {
+          at: '2026-12-15T10:00:00Z',
+          kind: 'server',
+          route: '/api/v1/health',
+          status: 500,
+          request_id: 'abc',
+        },
+        {
+          at: '2026-12-15T11:00:00Z',
+          kind: 'report',
+          page: '/work',
+          browser: 'Chrome',
+          words: 'Grey button',
+          email: 'owner@example.test',
+        },
+      ],
+    })
+    await click(wrapper, 'Problems')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Error 500 on /api/v1/health')
+    expect(wrapper.text()).toContain('Grey button')
+  })
+
+  it('opens one owner with the companies and goes back', async () => {
+    const wrapper = await open()
+    admin.getOwner.mockResolvedValue({
+      ...owner,
+      companies: [
+        { id: 'c1', name: 'Candle Co', kind_of_business: 'product_maker', created: '2026-12-01' },
+      ],
+    })
+    await click(wrapper, 'Open this owner')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Candle Co')
+    expect(wrapper.text()).not.toContain('Open this owner')
+    await click(wrapper, 'All owners')
+    expect(wrapper.text()).toContain('Open this owner')
+  })
+
+  it('finds a line of the log', async () => {
+    const wrapper = await open([
+      { at: '2026-12-15', action: 'owner.blocked', target: 'user', target_id: '7' },
+      { at: '2026-12-14', action: 'credits.added', target: 'user', target_id: '7' },
+    ])
+    await click(wrapper, 'Log')
+    expect(wrapper.findAll('.log li')).toHaveLength(2)
+    await wrapper.find('[aria-label="Find in the log"]').setValue('credits')
+    expect(wrapper.findAll('.log li')).toHaveLength(1)
+    expect(wrapper.text()).toContain('credits.added')
   })
 })

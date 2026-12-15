@@ -6,11 +6,13 @@ from app.models.company import Company, CompanyPack, CompanyPlan, Membership
 from app.models.contact import Contact
 from app.models.control import Approval, Policy
 from app.models.credits import CreditEntry, CreditPrice, CreditRequest, Wallet
+from app.models.errors import ErrorNote
 from app.models.history import AuditEntry, Event
 from app.models.imports import ImportBatch
 from app.models.invitation import Invitation
 from app.models.ledger import LedgerEntry
 from app.models.org import Department, Member
+from app.models.push import PushSubscription
 from app.models.talk import TalkMessage, TalkNote
 from app.models.work import (
     Playbook,
@@ -39,12 +41,14 @@ __all__ = [
     "CreditRequest",
     "Department",
     "EmployeeSpec",
+    "ErrorNote",
     "Event",
     "LedgerEntry",
     "Member",
     "Membership",
     "Playbook",
     "PlaybookRun",
+    "PushSubscription",
     "Policy",
     "Role",
     "Wallet",

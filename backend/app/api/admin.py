@@ -23,6 +23,7 @@ from app.services import (
     app_settings,
     control_room,
     credits,
+    error_log,
     owner_limits,
     owner_logins,
     running,
@@ -263,6 +264,13 @@ def log():
             for row in rows
         ]
     }
+
+
+@bp.get(f"{PREFIX}/errors")
+@admin_only
+def errors():
+    """What went wrong, and what owners reported. No text of any business is in it."""
+    return {"errors": error_log.latest()}
 
 
 # ``auth_required`` is not used on purpose: a wrong or missing login must look like a missing page

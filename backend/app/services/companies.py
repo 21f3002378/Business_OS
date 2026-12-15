@@ -17,7 +17,7 @@ from app.core.packs import enabled_packs
 from app.core.scope import COMPANY_NOT_FOUND
 from app.core.transaction import transaction
 from app.extensions import db
-from app.models.company import Company, CompanyPack, Membership
+from app.models.company import SPEECH_AGREEMENT, SPEECH_VERSION, Company, CompanyPack, Membership
 from app.models.org import Department, Member
 from app.services.templates import CompanyTemplate, TemplateMember, get_template
 
@@ -238,6 +238,8 @@ class UserMembership:
     # Keys of the packs it uses, so the app knows which pages to show
     packs: list[str]
     archived: bool
+    # The owner agreed that sound may go to the browser's maker (S15-08)
+    speech_agreed: bool = False
 
 
 def list_memberships(user_id: int) -> list[UserMembership]:
@@ -245,7 +247,14 @@ def list_memberships(user_id: int) -> list[UserMembership]:
 
     Drafts are not companies yet; ``drafts.list_drafts`` has them."""
     rows = db.session.execute(
-        select(Membership.role, Company.id, Company.name, Company.is_sample, Company.archived_at)
+        select(
+            Membership.role,
+            Company.id,
+            Company.name,
+            Company.is_sample,
+            Company.archived_at,
+            Company.settings,
+        )
         .join(Company, Company.id == Membership.company_id)
         .where(Membership.user_id == user_id, ~Company.draft)
         .order_by(Company.created_at, Company.name)
@@ -258,6 +267,9 @@ def list_memberships(user_id: int) -> list[UserMembership]:
             is_sample=row.is_sample,
             packs=enabled_packs(row.id),
             archived=row.archived_at is not None,
+            speech_agreed=(row.settings.get(SPEECH_AGREEMENT) or {}).get("version")
+            == SPEECH_VERSION
+            and not row.is_sample,
         )
         for row in rows
     ]

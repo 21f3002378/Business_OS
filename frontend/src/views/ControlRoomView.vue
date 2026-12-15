@@ -1,13 +1,15 @@
 <script setup>
 import Button from 'primevue/button'
 import Message from 'primevue/message'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import {
   addCredits,
   adminSession,
   getEverything,
+  getErrors,
   getLog,
+  getOwner,
   blockOwner,
   getOwners,
   makeOwner,
@@ -34,6 +36,10 @@ const everything = ref(null)
 const owners = ref([])
 const settings = ref(null)
 const log = ref([])
+const problems = ref(null)
+const logFilter = ref('')
+/** The owner who has a page of his own, with the companies. */
+const selected = ref(null)
 const adding = ref({})
 const limits = ref({})
 const newEmail = ref('')
@@ -57,6 +63,37 @@ async function load() {
       getSettings(),
       getLog().then((r) => r.log),
     ])
+  } catch (e) {
+    error.value = e.message
+  }
+}
+
+const shownLog = computed(() => {
+  const word = logFilter.value.trim().toLowerCase()
+  if (!word) return log.value
+  return log.value.filter((row) =>
+    `${row.action} ${row.target ?? ''} ${row.target_id ?? ''} ${row.at}`.toLowerCase().includes(word),
+  )
+})
+const shownOwners = computed(() =>
+  selected.value ? owners.value.filter((o) => o.user_id === selected.value.user_id) : owners.value,
+)
+
+async function showPart(key) {
+  part.value = key
+  if (key === 'problems') {
+    try {
+      problems.value = (await getErrors()).errors
+    } catch (e) {
+      error.value = e.message
+    }
+  }
+}
+
+async function openOwner(owner) {
+  error.value = ''
+  try {
+    selected.value = await getOwner(owner.user_id)
   } catch (e) {
     error.value = e.message
   }
@@ -219,11 +256,11 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
         aria-label="Control room"
       >
         <button
-          v-for="[key, label] in [['everything', 'Everything'], ['owners', 'Owners'], ['settings', 'Settings'], ['log', 'Log']]"
+          v-for="[key, label] in [['everything', 'Everything'], ['owners', 'Owners'], ['problems', 'Problems'], ['settings', 'Settings'], ['log', 'Log']]"
           :key="key"
           type="button"
           :aria-pressed="part === key"
-          @click="part = key"
+          @click="showPart(key)"
         >
           {{ label }}
         </button>
@@ -328,12 +365,51 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
             @focus="$event.target.select()"
           >
         </Message>
+        <p v-if="selected">
+          <Button
+            type="button"
+            label="All owners"
+            size="small"
+            severity="secondary"
+            @click="selected = null"
+          />
+        </p>
         <article
-          v-for="owner in owners"
+          v-for="owner in shownOwners"
           :key="owner.user_id"
           class="owner"
         >
           <h2>{{ owner.email }}</h2>
+          <p v-if="!selected">
+            <Button
+              type="button"
+              label="Open this owner"
+              size="small"
+              severity="secondary"
+              text
+              @click="openOwner(owner)"
+            />
+          </p>
+          <ul
+            v-else
+            class="companies"
+          >
+            <li
+              v-for="company in selected.companies"
+              :key="company.id"
+            >
+              {{ company.name }} · {{ company.kind_of_business }} · {{ company.created }}
+              <template v-if="company.sample">
+                · sample
+              </template>
+              <template v-if="company.archived">
+                · put away
+              </template>
+            </li>
+            <li v-if="!selected.companies.length">
+              No company yet.
+            </li>
+          </ul>
           <p>
             {{ owner.companies_real }} real and {{ owner.companies_sample }} sample companies,
             {{ owner.employees }} employees, {{ owner.this_month.calls }} AI calls this month
@@ -469,10 +545,39 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
         </ul>
       </section>
 
-      <section v-if="part === 'log'">
+      <section v-if="part === 'problems'">
+        <p
+          v-if="problems && !problems.length"
+          class="light-green"
+        >
+          Nothing went wrong, and nobody reported a problem.
+        </p>
         <ul class="log">
           <li
-            v-for="(row, index) in log"
+            v-for="(row, index) in problems ?? []"
+            :key="index"
+          >
+            {{ row.at }} ·
+            <template v-if="row.kind === 'report'">
+              <strong>Report</strong> from {{ row.email ?? 'a login' }} on {{ row.page }}
+              ({{ row.browser }}): {{ row.words }}
+            </template>
+            <template v-else>
+              <strong>Error {{ row.status }}</strong> on {{ row.route }} (number {{ row.request_id }})
+            </template>
+          </li>
+        </ul>
+      </section>
+
+      <section v-if="part === 'log'">
+        <input
+          v-model="logFilter"
+          aria-label="Find in the log"
+          placeholder="Find, for example credits or block"
+        >
+        <ul class="log">
+          <li
+            v-for="(row, index) in shownLog"
             :key="index"
           >
             {{ row.at }} · {{ row.action }} {{ row.target ?? '' }} {{ row.target_id ?? '' }}
