@@ -342,6 +342,17 @@ def test_a_reached_limit_is_said_at_once_and_not_tried_again(
     assert db.session.scalars(select(Task).where(Task.type == talk.TALK)).one().status == "done"
 
 
+def test_a_notice_before_any_call_is_in_the_script_of_the_question(
+    app, money, model, user_id, monkeypatch
+):
+    monkeypatch.setitem(app.config, "LIMIT_CALLS_PER_DAY", 0)
+    ask(money.company_id, "पैसा कितना है?", user_id=user_id)
+    model.work()
+
+    start = sentence("limit", "hi", reason="|").split("|")[0]
+    assert said(money.company_id, user_id)[-1].text.startswith(start)
+
+
 def test_without_the_owners_yes_no_model_reads_a_real_company(
     app, ctx, owner_id, model, monkeypatch
 ):

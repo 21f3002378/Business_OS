@@ -174,6 +174,14 @@ logs `tick: 0 schedules due, 0 events handled, ...` (or other counts). Without b
 retries and reactions to low stock do not start. Restart the worker after changing code or
 `.env`.
 
+On Windows one worker does one thing at a time, so a question to the head of the company
+would wait behind the work of an employee. A second worker that only does what somebody is
+waiting for avoids that. It is one more window and about 130 MB of memory:
+
+```powershell
+celery -A wsgi.celery_app worker -P solo -Q interactive -n talk@%h -l INFO
+```
+
 #### A business that sells its work
 
 Describe one under **Add company**, for example "We design logos and websites. Somebody writes to
@@ -255,6 +263,7 @@ flask --app wsgi check-hiring --only 12 --model gemini-3.8-flash
 flask --app wsgi check-builder --say
 flask --app wsgi check-builder --only dance_school
 flask --app wsgi check-enquiries --say
+flask --app wsgi check-talk
 ```
 
 `check-restock` takes about 5 model calls per run (our own limit is 300 a day), rejects its
@@ -262,7 +271,9 @@ requests and orders nothing. `check-hiring` reads 20 test sentences, about one c
 hires nobody. `check-builder` proposes a company for each of 16 test descriptions, about one
 call each, and creates none. `check-enquiries` reads 10 test enquiries of clients, about one call
 each, and makes no quote. Both keep a few texts aside that nobody looks at while the questions are
-improved; `--aside` adds them (20 and 15 in all). `write-businesses` lets the model describe made-up businesses for later tests
+improved; `--aside` adds them (20 and 15 in all). `check-talk` asks the head of the company 25 questions about five sample businesses and 8 that
+it must refuse, about two calls each. It needs the model that can answer, so the key of step 8.
+`write-businesses` lets the model describe made-up businesses for later tests
 (`backend/evals/`); a person reads each one before a test uses it.
 
 - **Only sample companies are sent to Gemini** (`GEMINI_DATA_POLICY=sample_only`): on its free

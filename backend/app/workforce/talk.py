@@ -99,7 +99,8 @@ Answer the owner's question from the facts.
 
 - lines: your answer, one to six short lines.
 - unknown: what you do not know and they should, or empty.
-- offers: at most two of these keys, only when starting that work would help now:
+- offers: at most two of these keys, only when starting that work would help now. When they
+  ask you to have something done that no other key does, offer "hire":
 {offers}
 - look_again: what else you must look up before you can answer, or empty.
 - remember: when the owner told you something lasting about their business that you should keep
@@ -137,6 +138,7 @@ def run_talk(context: TaskContext) -> dict[str, Any]:
         company = get_company(company_id)
         names = Names(company_id)
         ask = _Ask(context, company, message, head, names, names.hide(message.text))
+        ask.language = _language_of(message.text)
         if message.created_at < now_utc() - talk.TOO_OLD:
             return _keep(context, user_id, message_id, say("too_late", _language_of(message.text)))
         if not may_ask(context):

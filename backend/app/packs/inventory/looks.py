@@ -5,7 +5,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any
 
-from app.core.fact_check import FactBook
+from app.core.fact_check import FactBook, spoken_date
 from app.core.insights import Row
 from app.core.looks import Look, Nudge, Seen, Source, Urgent
 from app.core.money import format_money
@@ -38,7 +38,7 @@ def stock(company: Company, _: Period | None, names: Names) -> Seen:
         if item.on_order:
             row["on_order"] = f"{plain(item.on_order.quantity)} {item.unit}"
             if item.on_order.expected_on:
-                row["expected_on"] = item.on_order.expected_on.isoformat()
+                row["expected_on"] = spoken_date(item.on_order.expected_on)
         items.append(row)
     can_make = [
         {
