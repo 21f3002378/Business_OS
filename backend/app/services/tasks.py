@@ -34,7 +34,7 @@ from app.services.companies import get_company, is_open, origin_for
 logger = logging.getLogger(__name__)
 
 # Longer than any run may take; afterwards the worker counts as lost
-LEASE = timedelta(minutes=10)
+LEASE = timedelta(minutes=7)
 # The first try, and then up to three more
 RETRY_DELAYS = (timedelta(minutes=1), timedelta(minutes=5), timedelta(minutes=15))
 # A ready task whose job may have been lost is sent again after this long

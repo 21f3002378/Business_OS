@@ -209,7 +209,7 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
             "task_acks_late": True,
             "task_reject_on_worker_lost": True,
             "worker_prefetch_multiplier": 1,
-            "task_time_limit": 600,
+            "task_time_limit": 360,
             "task_default_queue": "background",
             "task_default_exchange": "background",
             "task_default_routing_key": "background",

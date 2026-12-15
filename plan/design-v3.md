@@ -372,7 +372,7 @@ Celery carries jobs; it does not own state. Eight rules keep PostgreSQL as the s
 
 1. **Jobs carry only a task id.** Results are written to the `tasks` table; no Celery result backend (`task_ignore_result = True`).
 2. **Enqueue after commit.** Services register `enqueue(task_id)` on the SQLAlchemy session's after-commit hook, so a job never points at an uncommitted row. A crash between commit and send is caught by the reconciler.
-3. **Atomic claim.** A worker starts with `UPDATE tasks SET status='running', lease_until=now()+interval '10 minutes' WHERE id=:id AND status='ready' RETURNING *`. No row back means another worker has it, so it exits. Duplicate deliveries become harmless.
+3. **Atomic claim.** A worker starts with `UPDATE tasks SET status='running', lease_until=now()+interval '7 minutes' WHERE id=:id AND status='ready' RETURNING *`. No row back means another worker has it, so it exits. Duplicate deliveries become harmless.
 4. **Late acknowledgement.** `task_acks_late = True` and prefetch of 1, so a job from a crashed worker is delivered again; the claim makes that safe.
 5. **No long countdowns.** Redis redelivers any job not acknowledged within its visibility timeout (1 hour by default), and Celery's docs warn that ETA or countdown jobs beyond that can run repeatedly. So retries with backoff and future work are stored as `tasks.next_attempt_at` and picked up by the tick, never as Celery ETA jobs. Each run has a hard time limit of 10 minutes; longer work continues from a checkpoint.
 6. **Two queues.** `interactive` (CEO chat, executing an approved action) and `background` (everything else). One worker process listens to both at first; split it into two if owner-facing work ever waits behind background work.

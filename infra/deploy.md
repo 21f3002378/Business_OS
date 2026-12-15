@@ -113,3 +113,17 @@ flask --app wsgi restore-db backup-2027-01-10.dump --into some_empty_db --existi
   and after. `businessos_test` was emptied again afterwards.
 - On the server the copy runs every night (S15-03, not built until the server exists) and a
   restore is tried once a month into a second database.
+
+## When a worker dies (S14-12)
+
+A task a worker is running holds a **lease** of 7 minutes (`services/tasks.py` `LEASE`; it was
+10). The tick (once a minute) puts a task back to `ready` when its lease is over, so work
+after a crash waits at most 7 minutes plus one tick, not the hour of Celery's
+`visibility_timeout` (3600, left as it is: it only matters when the tick itself is down; a
+second delivery is harmless because a task is claimed only once). The hard limit of a task
+is 360 seconds (`task_time_limit`), above the 300 seconds a run may take and below the lease,
+so a task that is cut off is never taken over while it still runs.
+
+Measured on 2026-12-15 with `flask load-test-companies --count 20` (made-up records, one
+laptop, 8 threads): one company is opened in 0.03 s; 20 at once, half within 0.24 s and the
+slowest in 0.53 s. Nobody waited because of another.

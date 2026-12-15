@@ -350,8 +350,8 @@ def test_a_task_whose_worker_keeps_dying_asks_for_help(crew):
     task_id = crew.task(crew.hire())
     for n in range(1, 5):
         assert tasks.claim_task(task_id) is not None
-        assert run_tick(later(minutes=9)).recovered == 0
-        assert run_tick(later(minutes=11)).recovered == 1
+        assert run_tick(later(minutes=6)).recovered == 0
+        assert run_tick(later(minutes=8)).recovered == 1
         assert reload(task_id).status == ("ready" if n < 4 else "needs_help")
 
     assert reload(task_id).status_reason == tasks.WORKER_LOST
