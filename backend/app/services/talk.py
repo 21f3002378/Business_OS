@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, or_, select, update
 
 from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.history import Actor, audit
@@ -216,9 +216,18 @@ def _open_task(company_id: uuid.UUID, user_id: int) -> Task | None:
     theirs = _mine(company_id, user_id).with_only_columns(TalkMessage.task_id)
     return db.session.scalars(
         scoped(Task, company_id).where(
-            Task.type == TALK, Task.status.in_(ANSWERING), Task.id.in_(theirs)
+            Task.type == TALK,
+            Task.status.in_(ANSWERING),
+            Task.id.in_(theirs),
+            _not_lost(),
         )
     ).first()
+
+
+def _not_lost():
+    """A worker that died leaves its question "running" until its lease ends. After TOO_OLD
+    nobody waits for it any more, so it must not block the next one."""
+    return or_(Task.status != "running", Task.created_at >= tasks.now_utc() - TOO_OLD)
 
 
 def _end_old_tries(company_id: uuid.UUID, user_id: int, actor: Actor) -> None:
@@ -297,7 +306,8 @@ def forget(company_id: uuid.UUID, user_id: int, *, actor: Actor) -> int:
         work = db.session.scalars(
             scoped(Task, company_id).where(Task.type == TALK, Task.id.in_(theirs)).with_for_update()
         ).all()
-        if any(task.status == "running" for task in work):
+        lost = tasks.now_utc() - TOO_OLD
+        if any(task.status == "running" and task.created_at >= lost for task in work):
             raise AppError(
                 "The last question is being answered. Try again in a moment.",
                 code="still_answering",

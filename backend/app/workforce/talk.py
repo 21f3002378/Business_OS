@@ -8,13 +8,15 @@ tomorrow: the owner is told at once, and the ready questions always work.
 
 from __future__ import annotations
 
+import json
 import logging
+import re
 import uuid
 from dataclasses import asdict, dataclass
 from typing import Any
 
 from app.core.employee_spec import TaskType
-from app.core.fact_check import FactBook, spoken_date
+from app.core.fact_check import FactBook, proper_names, spoken_date
 from app.core.history import Actor
 from app.core.live import announce
 from app.core.looks import Seen, Source, get_look, looks_for
@@ -22,7 +24,7 @@ from app.core.names import ALL_WORDS, Names
 from app.core.packs import enabled_packs
 from app.core.periods import PERIODS, period_named
 from app.core.sentences import LANGUAGES, say
-from app.core.task_kinds import TaskContext, TaskKind, TaskStopped
+from app.core.task_kinds import TaskContext, TaskKind, TaskStopped, WaitUntil
 from app.core.transaction import read_only, transaction
 from app.extensions import db
 from app.models.company import Company
@@ -107,6 +109,18 @@ Answer the owner's question from the facts.
   in mind, one short sentence of it; else empty."""
 
 
+# Words that open a sentence with a capital and belong to no name
+_OPENERS = frozenset(
+    re.findall(
+        r"\w+",
+        """A An The Our Your My His Her Its Their This That These Those In On At Of For From
+        With And But Or So If As Is Are No Yes Not All Both Only Also Please Today Tomorrow
+        Yesterday You We It They Then Now Here There Next Last Ask Check See Use Start Aap
+        Aapke Aapka Aapki Abhi Aaj Kul Iss Yeh Ye Aur Lekin Par""",
+    )
+)
+
+
 @dataclass
 class _Ask:
     """One question while it is being answered."""
@@ -147,7 +161,8 @@ def run_talk(context: TaskContext) -> dict[str, Any]:
         return _answer(ask)
     except TaskStopped as stopped:
         language = ask.language if ask else "en"
-        text = say("limit", language, reason=stopped.reason)
+        # A question is not tried again, so the reason of the stop, which says so, is not told
+        text = say("limit" if isinstance(stopped, WaitUntil) else "unreachable", language)
         return _keep(context, user_id, message_id, text, language=language)
     except Exception as error:
         db.session.rollback()
@@ -210,13 +225,17 @@ def _write(ask: _Ask, facts: dict[str, Any], *, look_again: bool) -> dict[str, A
         }
     }
     book = _book(ask)
+    # Everything a name may come from
+    known = json.dumps(
+        [facts, [offer.label for offer in offers.values()]], ensure_ascii=False
+    ).casefold()
     left = MOST_CALLS - ask.calls
     brief = Brief(
         instructions=ANSWER.format(
             offers="\n".join(f"  - {key}: {offer.label}" for key, offer in offers.items())
         ),
         output_schema=_answer_schema(list(offers), list(_looks_now(ask))),
-        check=lambda answer: _mistakes(book, answer),
+        check=lambda answer: _mistakes(book, answer) + _invented_names(answer, known),
         corrections=max(0, min(1, left - 1)),
     )
     preamble = PREAMBLE.format(language=_LANGUAGE_NAMES[ask.language])
@@ -300,6 +319,21 @@ def _mistakes(book: FactBook, answer: dict[str, Any]) -> list[str]:
     problems = book.check("lines", "\n".join(lines), longest=LONGEST * MOST_LINES)
     problems += book.check("unknown", str(answer.get("unknown") or ""), longest=LONGEST)
     problems += book.check("remember", str(answer.get("remember") or ""), longest=LONGEST)
+    return problems
+
+
+def _invented_names(answer: dict[str, Any], known: str) -> list[str]:
+    """Two capitalised words in a row name somebody or something: it has to be one of the facts."""
+    text = "\n".join(
+        [*(str(line) for line in answer.get("lines") or []), str(answer.get("unknown") or "")]
+    )
+    problems = []
+    for name in proper_names(text):
+        words = name.split()
+        while words and words[0] in _OPENERS:
+            del words[0]
+        if len(words) > 1 and " ".join(words).casefold() not in known:
+            problems.append(f"lines: {name!r} is not a name you were given.")
     return problems
 
 

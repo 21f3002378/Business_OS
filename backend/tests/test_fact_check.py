@@ -56,7 +56,7 @@ def test_true_sentences_pass(book, text):
         # A wrong amount, also by a little, also when it belongs to the other one
         ("Supplier A costs ₹24,358.40.", "24,358.40"),
         ("Supplier A costs ₹16,091.60.", "16,091.60"),
-        ("Supplier A costs ₹24.4 thousand.", "24.4 thousand"),
+        ("Supplier A costs ₹24.4 thousand.", "24400"),
         ("Supplier A costs ₹40,449.", "40,449"),
         ("Supplier A costs 24357.", "24357"),
         # An amount with the wrong label
@@ -182,3 +182,63 @@ def test_wrong_sentences_in_hindi_and_hinglish_are_caught(spoken, text, about):
     problems = wrong(spoken, text)
 
     assert problems and about in " ".join(problems), problems
+
+
+@pytest.fixture
+def shop_book() -> FactBook:
+    """Cash of ₹900, ₹7,000 of it free, two customers who owe, two items and a few counts."""
+    book = FactBook(("pcs",))
+    book.label(90_000, *CASH)
+    book.label(70_000, *FREE)
+    book.label(135_000, *OWED_TO_YOU)
+    book.about("Meera").money_minor.add(90_000)
+    book.about("Ravi").money_minor.add(45_000)
+    book.about("Glass jar").days.add(Decimal(5))
+    book.about("Gift box").days.add(Decimal(6))
+    book.about("Gift box").dates.add(date(2026, 12, 21))
+    book.about("Glass jar").dates.add(date(2026, 12, 19))
+    book.counts |= {Decimal(1), Decimal(2), Decimal(3)}
+    return book
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Your cash in hand is twenty thousand rupees.",
+        "You have one lakh rupees in the bank.",
+        "Aapke paas ek lakh rupaye cash hai.",
+        "Aapke bank mein 3 crore rupaye hain.",
+        "आपके पास 2 करोड़ रुपये कैश है।",
+        "Free to spend: 3k.",
+        "You have five rupees in cash.",
+        "Meera owes you ₹450 and Ravi owes you ₹900.",
+        "Meera owes you ₹450, Ravi owes you ₹900.",
+        "Meera aapko ₹450 dene hain aur Ravi ₹900.",
+        "Glass jar lasts 6 days, and Gift box lasts 5 days.",
+        "Glass jar comes on 21 December and Gift box on 19 December.",
+        "You have ₹900 free to spend in the bank.",
+        "Cash ₹700 hai jisme se free ₹900 hai.",
+    ],
+)
+def test_amounts_in_words_and_swapped_names_are_caught(shop_book, text):
+    assert wrong(shop_book, text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Your cash in hand is nine hundred rupees.",
+        "Aapke paas nau sau rupaye cash hai.",
+        "Meera owes you ₹900 and Ravi owes you ₹450.",
+        "Meera and Ravi owe you ₹1,350.",
+        "Meera, who owes ₹900, has not paid.",
+        "Glass jar, Gift box and 2 more are low.",
+        "Glass jar lasts 5 days, and Gift box lasts 6 days.",
+        "Cash ₹900 hai jisme se free ₹700 hai.",
+        "You have ₹700 free to spend.",
+        "Of your cash, ₹700 is free.",
+        "आपके पास कैश में ₹900 हैं और खाली ₹700 है।",
+    ],
+)
+def test_true_sentences_with_several_names_and_amounts_pass(shop_book, text):
+    assert wrong(shop_book, text) == []

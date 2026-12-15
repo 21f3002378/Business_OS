@@ -24,10 +24,12 @@ from app.packs.inventory.orders import Line
 from app.packs.inventory.sales import create_sales_order, deliver_sales_order
 from app.services import ledger, talk, task_history
 from app.services.companies import get_company
+from app.services.contacts import create_contact
 from app.services.execution import execute_task
 from app.services.overview import key_numbers
 from app.services.ready_answers import QUESTIONS, answer
 from app.services.tasks import now_utc
+from app.workforce.talk import _invented_names
 from conftest import OWNER_EMAIL, csrf_headers, login, make_company, make_staff, make_user
 from shop import DAY, USER, build_shop
 
@@ -349,8 +351,53 @@ def test_a_notice_before_any_call_is_in_the_script_of_the_question(
     ask(money.company_id, "पैसा कितना है?", user_id=user_id)
     model.work()
 
-    start = sentence("limit", "hi", reason="|").split("|")[0]
-    assert said(money.company_id, user_id)[-1].text.startswith(start)
+    assert said(money.company_id, user_id)[-1].text == sentence("limit", "hi")
+
+
+def test_a_first_name_is_hidden_also_when_shared_or_in_small_letters(money):
+    for name in ("Ramesh Kumar", "Ramesh Gupta", "Sunita Rao", "Diya Boutique"):
+        create_contact(money.company_id, kind="customer", name=name, actor=USER)
+    names = Names(money.company_id)
+
+    hidden = names.hide("Did Ramesh pay? And sunita? Maine paise diya.")
+
+    assert "ramesh" not in hidden.casefold() and "sunita" not in hidden.casefold()
+    assert "paise diya" in hidden
+    assert names.show(hidden) == "Did Ramesh pay? And Sunita Rao? Maine paise diya."
+
+
+def test_a_question_lost_with_its_worker_does_not_block_the_next_one(money, model, user_id):
+    message = ask(money.company_id, user_id=user_id)
+    with transaction():
+        task = db.session.get_one(Task, message.task_id)
+        task.status = "running"
+        task.created_at = now_utc() - talk.TOO_OLD - timedelta(seconds=1)
+
+    ask(money.company_id, "And now?", user_id=user_id)
+
+    with transaction():
+        talk.forget(money.company_id, user_id, actor=USER)
+    assert said(money.company_id, user_id) == []
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Sharma Traders owes you money.",
+        "The Verma Stores have not paid.",
+    ],
+)
+def test_a_name_that_was_never_looked_up_is_refused(line):
+    problems = _invented_names({"lines": [line]}, '{"who": "customer a"}')
+
+    assert problems
+
+
+def test_names_from_the_facts_pass():
+    known = '{"title": "finance manager", "who": "customer a"}'
+    lines = ["Ask the Finance Manager.", "Customer A owes you money.", "In December it is due."]
+
+    assert _invented_names({"lines": lines}, known) == []
 
 
 def test_without_the_owners_yes_no_model_reads_a_real_company(

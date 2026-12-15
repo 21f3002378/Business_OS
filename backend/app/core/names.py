@@ -13,7 +13,18 @@ from collections.abc import Iterable
 from string import ascii_uppercase
 
 from app.core.hide import hide_contact_details, hide_names
+from app.core.money_words import (
+    CAME_IN,
+    CASH,
+    FREE,
+    HELD,
+    LEFT_OVER,
+    OWED_TO_YOU,
+    WENT_OUT,
+    YOU_OWE,
+)
 from app.core.scope import scoped
+from app.core.spoken_numbers import HINDI_WORDS
 from app.extensions import db
 from app.models.contact import Contact
 from app.models.org import Member
@@ -22,6 +33,18 @@ from app.models.org import Member
 WORDS = {"customer": "Customer", "client": "Client", "supplier": "Supplier", "partner": "Partner"}
 PERSON = "Person"
 ALL_WORDS = (*WORDS.values(), PERSON)
+
+# Also somebody's first name, but in small letters they are meant as the word: "paise diya"
+_EVERYDAY = (
+    frozenset(
+        word
+        for words in (CASH, HELD, OWED_TO_YOU, YOU_OWE, FREE, CAME_IN, WENT_OUT, LEFT_OVER)
+        for phrase in words
+        for word in phrase.split()
+    )
+    | HINDI_WORDS
+    | {"may", "will", "sun", "art", "new", "the"}
+)
 
 
 class Names:
@@ -48,15 +71,21 @@ class Names:
         return alias
 
     def hide(self, text: str) -> str:
-        """Also a first name that only one of them has, when it is written with a capital."""
+        """Also a first name. One that several share stands for nobody in particular."""
         text = hide_contact_details(text)
         for name in sorted(self._kinds, key=len, reverse=True):
             if re.search(_whole(name), text, flags=re.IGNORECASE):
                 text = hide_names(text, {name: self.of(name)}, least_words=len(name.split()))
-        for first, name in self._first_names():
-            if re.search(_whole(first), text):
-                alias = self.of(name)
-                text = text if alias == first else re.sub(_whole(first), alias, text)
+        for first, names in self._first_names():
+            name = names[0] if len(names) == 1 else first
+
+            def swap(match: re.Match[str], name: str = name) -> str:
+                word = match[0]
+                if not word[0].isupper() and word.casefold() in _EVERYDAY:
+                    return word
+                return self.of(name)
+
+            text = re.sub(_whole(first), swap, text, flags=re.IGNORECASE)
         return text
 
     def show(self, text: str) -> str:
@@ -69,13 +98,13 @@ class Names:
         """Those given out so far."""
         return list(self._real)
 
-    def _first_names(self) -> list[tuple[str, str]]:
+    def _first_names(self) -> list[tuple[str, list[str]]]:
         firsts: dict[str, list[str]] = {}
         for name in self._kinds:
             words = name.split()
             if len(words) > 1 and len(words[0]) > 2:
                 firsts.setdefault(words[0], []).append(name)
-        return [(first, names[0]) for first, names in firsts.items() if len(names) == 1]
+        return list(firsts.items())
 
 
 def _whole(text: str) -> str:

@@ -7,6 +7,7 @@ from typing import Any
 from app.core.fact_check import FactBook, spoken_date
 from app.core.looks import Look, Nudge, Seen, Source, Urgent
 from app.core.money import format_money
+from app.core.money_words import TO_BILL
 from app.core.names import Names
 from app.core.periods import Period
 from app.core.scope import scoped
@@ -79,10 +80,12 @@ def clients(company: Company, _: Period | None, names: Names) -> Seen:
                 about.money_minor.add(quote.total_minor)
         for row in won.rows:
             book.counts.add(row.value)
-            book.learn(row.note or "", year=today.year)
+            book.learn(row.note or "", year=today.year, money_next_to=("won", "quote", "जीत"))
         for row in jobs.rows:
-            book.general.money_minor.add(row.value)
-            book.learn(names.hide(row.name), year=today.year)
+            job = names.hide(row.name)
+            book.about(job).money_minor.add(row.value)
+            book.label(row.value, *TO_BILL)
+            book.learn(job, year=today.year, money_next_to=TO_BILL)
 
     return Seen(facts, teach, (CLIENTS,), enough=bool(rows or jobs.rows))
 

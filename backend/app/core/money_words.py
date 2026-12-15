@@ -25,7 +25,7 @@ OWED_TO_YOU = _said(
     "owes you|owe you|owed to you|customers owe|clients owe|to collect|unpaid|outstanding|"
     "receivable|yet to come|still to come",
     # "Customers aapko dene hain" is money for the owner, so who gives is named too
-    "बकाया|उधार|लेना|लेने|मिलना|मिलने|आना बाकी|ग्राहकों से|ग्राहक आपको|ग्राहकों को आपको",
+    "बकाया|बाकी|उधार|लेना|लेने|मिलना|मिलने|आना बाकी|ग्राहकों से|ग्राहक आपको|ग्राहकों को आपको",
     "baki|baaki|bakaya|udhaar|udhar|lena|lene|milna|milne|aana|customers se|clients se|"
     "customers aapko|clients aapko|customers ko aapko|clients ko aapko|grahak aapko",
 )
@@ -53,4 +53,36 @@ LEFT_OVER = _said(
     "left|over|profit|remain",
     "बचा|बचे|बची|मुनाफा|फायदा|शेष",
     "bacha|bache|bachi|munafa|fayda|faayda",
+)
+LOSS = _said(
+    "loss|lost|more went out",
+    "घाटा|घाटे|नुकसान",
+    "ghata|ghaata|ghate|nuksan|nuksaan",
+)
+# The money the owner puts in is no income, so no word for income stands here
+FROM_OWNER = _said(
+    "owner|put in|you added|your own money",
+    "मालिक|आपने डाल|आपने लगा|अपने पैसे",
+    "malik|aapne daal|aapne dala|aapne laga|apne paise",
+)
+# A request that waits, a rule, and work that is not billed yet have amounts of their own
+REQUESTED = _said(
+    "request|waiting|waits|wait for|approv|order|buy|purchase|pay",
+    "अनुरोध|मंज़ूरी|खरीद|इंतज़ार|ऑर्डर|भुगतान",
+    "manzoori|manzuri|kharid|intezaar|intezar|order",
+)
+LEFT_AFTER = _said(
+    "after|left|remain",
+    "बाद|बचे|बचेंगे|बचेगा",
+    "baad|bache|bachega|bachenge",
+)
+LIMIT = _said(
+    "limit|above|over|more than|rule|ask",
+    "सीमा|ऊपर|ज़्यादा|अधिक|नियम",
+    "limit|zyada|jyada|upar|seema|niyam",
+)
+TO_BILL = _said(
+    "bill|job|still|open",
+    "बिल|काम|बाकी",
+    "bill|kaam|baaki|baki",
 )

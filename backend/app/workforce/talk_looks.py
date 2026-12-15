@@ -18,9 +18,14 @@ from app.core.money_words import (
     CAME_IN,
     CASH,
     FREE,
+    FROM_OWNER,
     HELD,
+    LEFT_AFTER,
     LEFT_OVER,
+    LIMIT,
+    LOSS,
     OWED_TO_YOU,
+    REQUESTED,
     WENT_OUT,
     YOU_OWE,
 )
@@ -110,13 +115,12 @@ def requests(company: Company, _: Period | None, names: Names) -> Seen:
         year = today_in(company).year
         book.counts.add(len(waiting))
         for request, row in zip(waiting, rows, strict=False):
-            book.learn(row["what"], year=year)
-            for amount in (
-                request.amount_minor,
-                (request.card.get("money") or {}).get("left_minor"),
-            ):
-                if amount is not None:
-                    book.general.money_minor.add(amount)
+            book.learn(row["what"], year=year, money_next_to=REQUESTED)
+            if request.amount_minor is not None:
+                book.label(request.amount_minor, *REQUESTED)
+            left = (request.card.get("money") or {}).get("left_minor")
+            if left is not None:
+                book.label(left, *LEFT_AFTER)
 
     return Seen(facts, teach, (REQUESTS,))
 
@@ -146,7 +150,9 @@ def recent_work(company: Company, _: Period | None, names: Names) -> Seen:
         book.counts.add(len(rows))
         book.general.dates |= {when.astimezone(zone).date() for _, when in found}
         for row in rows:
-            book.learn(row.get("result", ""), year=year)
+            # An amount of a finished piece of work counts only when the sentence speaks of it
+            words = (*row["work"].lower().split(), "work", "report", "काम", "रिपोर्ट", "kaam")
+            book.learn(row.get("result", ""), year=year, money_next_to=words)
 
     return Seen({"finished_in_the_last_7_days": rows}, teach, (OFFICE,), enough=bool(rows))
 
@@ -262,11 +268,16 @@ def month(company: Company, period: Period | None, names: Names) -> Seen:
     named = {
         "earned": (report.earned_minor, CAME_IN),
         "costs": (report.spent_minor, WENT_OUT),
-        "left_over": (report.left_over_minor, LEFT_OVER),
+        **(
+            {"left_over": (report.left_over_minor, LEFT_OVER)}
+            if report.left_over_minor >= 0
+            # Named as what it is, so that it cannot be read as a profit
+            else {"loss_as_more_went_out_than_came_in": (-report.left_over_minor, LOSS)}
+        ),
         "cash_at_the_start": (report.cash_start_minor, CASH),
         "cash_at_the_end": (report.cash_end_minor, CASH),
         "paid_ahead_by_customers_not_yet_earned": (report.paid_ahead_minor, HELD),
-        "put_in_by_the_owner": (report.from_owner_minor, ("owner", "मालिक", "malik", *CAME_IN)),
+        "put_in_by_the_owner": (report.from_owner_minor, FROM_OWNER),
     }
     facts: dict[str, Any] = {
         "from": spoken_date(report.start),
@@ -289,8 +300,6 @@ def month(company: Company, period: Period | None, names: Names) -> Seen:
             book.general.dates.add(report.records_since)
         for minor, words in named.values():
             book.label(minor, *words)
-            if minor < 0:
-                book.label(-minor, *words, "loss", "घाटा", "ghata", "nuksan")
         for key, minor in report.spent.items():
             book.label(minor, LABELS.get(key, key).lower(), *WENT_OUT)
 
@@ -327,7 +336,8 @@ def rules(company: Company, _: Period | None, names: Names) -> Seen:
         rows.append(row)
 
     def teach(book: FactBook) -> None:
-        book.general.money_minor |= set(limits)
+        for limit in limits:
+            book.label(limit, *LIMIT)
 
     facts = {"rules": rows, "without_a_rule": "the owner is asked first"}
     return Seen(facts, teach, (RULES,))

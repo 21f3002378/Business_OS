@@ -7,13 +7,16 @@ sentence talks about. Whatever is wrong is said in words the model can act on.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Iterator
+from bisect import bisect_right
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
+from itertools import pairwise
 
-from app.core.spoken_numbers import HINDI_WORDS, in_digits
+from app.core.money_words import CASH
+from app.core.spoken_numbers import SAYS_A_NUMBER, in_digits
 from app.core.words import LETTER, WORD, one_spelling
 
 NUMBER_WORDS = {
@@ -58,6 +61,18 @@ _MONEY = re.compile(
     r"|(?<![\w.,])(?P<after>\d[\d,]*(?:\.\d+)?)\s*(?:rupees|INR|rupaye|rupay|रुपये|रुपए|रुपया)(?!\w)",
     re.IGNORECASE,
 )
+# "3k" and "2 lakh" are amounts too, also without ₹
+_SHORT = re.compile(
+    r"(?<![\w.,])\d[\d,]*(?:\.\d+)?\s*(?:k|lakhs?|crores?|लाख|करोड़)(?!\w)", re.IGNORECASE
+)
+# What may stand between a word and the amount that it names: "cash is ₹5"
+_LEADS_TO = re.compile(r"[^\s\d]*[\s:=-]*(?:(?:is|of|was|are|hai|है)[\s:]*)?")
+# Words that stand beside any amount and so say nothing about which one it is
+_ANY_AMOUNT = {"total", "कुल"}
+# Words that say where money is, not which part of it is meant
+_PLACES = frozenset(CASH)
+# A character that no text uses stands where a name was
+_FIRST_MARK = 0xE000
 _PERCENT = re.compile(
     r"(?<![\w.,])(\d[\d,]*(?:\.\d+)?)\s*(?:%|per ?cent\b|pratishat\b|प्रतिशत)", re.IGNORECASE
 )
@@ -161,9 +176,17 @@ class FactBook:
     def label(self, amount_minor: int, *words: str) -> None:
         self._labelled.append(_Labelled(amount_minor, words))
 
-    def learn(self, text: str, *, year: int, money_next_to: tuple[str, ...] = ()) -> None:
+    def learn(
+        self,
+        text: str,
+        *,
+        year: int,
+        money_next_to: tuple[str, ...] = (),
+        about: str | None = None,
+    ) -> None:
         """Take every number of a text that is known to be true, for example a colleague's
-        sentence. With ``money_next_to`` its amounts count only beside one of those words."""
+        sentence. With ``money_next_to`` its amounts count only beside one of those words,
+        with ``about`` only for that thing."""
         text = _in_english(text)
         for match in _DAY_FIRST.finditer(text):
             with suppress(ValueError):
@@ -176,7 +199,7 @@ class FactBook:
             if money_next_to:
                 self.label(amount_minor, *money_next_to)
             else:
-                self.general.money_minor.add(amount_minor)
+                (self.about(about) if about else self.general).money_minor.add(amount_minor)
         text = _MONEY.sub(" ", text)
         self.general.percents |= {_decimal(match[1]) for match in _PERCENT.finditer(text)}
         for match in self._number.finditer(_PERCENT.sub(" ", text)):
@@ -212,9 +235,10 @@ class FactBook:
             if found:
                 known = [*always, *found]
             # Without the names: "pack of 6" is not a claim
-            rest = any_name.sub(" ", sentence)
+            marks: dict[str, str] = {}
+            rest = any_name.sub(lambda match, marks=marks: _mark(marks, exact, match), sentence)
             problems += [f"{field}: {p}" for p in self._wrong_names(rest)]
-            problems += [f"{field}: {p}" for p in self._wrong_numbers(rest, known)]
+            problems += [f"{field}: {p}" for p in self._wrong_numbers(rest, marks, always, known)]
         return problems
 
     def _wrong_names(self, sentence: str) -> Iterator[str]:
@@ -228,47 +252,63 @@ class FactBook:
             for name in _PROPER_NAME.findall(sentence):
                 yield f"{name!r} is not a name you were given."
 
-    def _wrong_numbers(self, sentence: str, names: list[str]) -> Iterator[str]:
-        of = f"for {' or '.join(dict.fromkeys(names))}" if names else "here"
-        facts = [self.general, *(self._about[name] for name in names)]
-
-        if any(one_spelling(word) in HINDI_WORDS for word in WORD.findall(sentence)):
-            # "paanch din" says a number too
+    def _wrong_numbers(
+        self, sentence: str, marks: dict[str, str], always: list[str], known: list[str]
+    ) -> Iterator[str]:
+        if any(one_spelling(word) in SAYS_A_NUMBER for word in WORD.findall(sentence)):
+            # "paanch din" and "twenty thousand rupees" say numbers too
             sentence = in_digits(sentence, leave=_NOT_A_NUMBER)
-        dates = set().union(*(each.dates for each in facts))
-        for written, right in _dates(sentence, dates):
-            if not right:
-                yield f"the date {written} is not right {of}."
-        for pattern in (_ISO_DATE, _DAY_FIRST, _MONTH_FIRST):
-            sentence = pattern.sub(" ", sentence)
-
-        money = set().union(*(each.money_minor for each in facts))
-        for clause in _CLAUSE_END.split(sentence):
-            for match in _MONEY.finditer(clause):
-                allowed = money | self._labelled_in(clause, sentence)
-                value = match["before"] or match["after"]
-                if match["scale"] or not _is_amount(value, allowed):
-                    yield f"the amount {match[0].strip()!r} is not right {of}."
-                    if not match["scale"] and (meant := self._meant_by(value)):
-                        yield (
-                            f"{match[0].strip()!r} is the amount for {meant!r}. Say it in a "
-                            "sentence of its own, with words that mean that."
-                        )
-        sentence = _MONEY.sub(" ", sentence)
-
-        percents = set().union(*(each.percents for each in facts))
-        for match in _PERCENT.finditer(sentence):
-            if _decimal(match[1]) not in percents:
-                yield f"the number {match[0].strip()!r} is not right {of}."
-        sentence = _PERCENT.sub(" ", sentence)
-
         sentence = _WORD.sub(lambda word: NUMBER_WORDS[word[0].lower()], sentence)
-        days = set().union(*(each.days for each in facts))
-        amounts = set().union(*(each.amounts for each in facts))
+        cuts = [0, *(match.end() for match in _CLAUSE_END.finditer(sentence)), len(sentence)]
+        subjects = _subjects(sentence, cuts, marks, always, known)
+
+        def clause_of(match: re.Match[str]) -> int:
+            return bisect_right(cuts, match.start(), hi=len(cuts) - 1) - 1
+
+        def facts_at(match: re.Match[str]) -> list[Facts]:
+            return [self.general, *(self._about[name] for name in subjects[clause_of(match)])]
+
+        def here(match: re.Match[str]) -> str:
+            names = subjects[clause_of(match)]
+            return f"for {' or '.join(dict.fromkeys(names))}" if names else "here"
+
+        for match, right in _dates(sentence, lambda m: _union(facts_at(m), "dates")):
+            if not right:
+                yield f"the date {match[0]} is not right {here(match)}."
+        for pattern in (_ISO_DATE, _DAY_FIRST, _MONTH_FIRST):
+            sentence = _blank(pattern, sentence)
+
+        for match in _MONEY.finditer(sentence):
+            at = clause_of(match)
+            clause = sentence[cuts[at] : cuts[at + 1]]
+            span = (match.start() - cuts[at], match.end() - cuts[at])
+            allowed = _union(facts_at(match), "money_minor")
+            allowed |= self._labelled_in(clause, sentence, span)
+            value = match["before"] or match["after"]
+            if match["scale"] or not _is_amount(value, allowed):
+                yield f"the amount {match[0].strip()!r} is not right {here(match)}."
+                if not match["scale"] and (meant := self._meant_by(value)):
+                    yield (
+                        f"{match[0].strip()!r} is the amount for {meant!r}. Say it in a "
+                        "sentence of its own, with words that mean that."
+                    )
+        sentence = _blank(_MONEY, sentence)
+
+        for match in _SHORT.finditer(sentence):
+            yield f"the amount {match[0].strip()!r} is not right. Write it in full, with ₹."
+        sentence = _blank(_SHORT, sentence)
+
+        for match in _PERCENT.finditer(sentence):
+            if _decimal(match[1]) not in _union(facts_at(match), "percents"):
+                yield f"the number {match[0].strip()!r} is not right {here(match)}."
+        sentence = _blank(_PERCENT, sentence)
+
         for match in self._number.finditer(sentence):
             value = _decimal(match["number"])
             unit = (match["unit"] or "").lower()
             unit = _UNIT_WORDS.get(unit, unit)
+            days = _union(facts_at(match), "days")
+            amounts = _union(facts_at(match), "amounts")
             if unit.startswith("day"):
                 right = value in days
             elif unit.startswith("piece"):
@@ -280,7 +320,7 @@ class FactBook:
             else:
                 right = value in self.counts | days | {amount for amount, _ in amounts}
             if not right:
-                yield f"the number {match[0].strip()!r} is not right {of}."
+                yield f"the number {match[0].strip()!r} is not right {here(match)}."
 
     def _meant_by(self, value: str) -> str | None:
         """What an amount that stands beside the wrong words belongs to."""
@@ -289,17 +329,66 @@ class FactBook:
             None,
         )
 
-    def _labelled_in(self, clause: str, sentence: str) -> set[int]:
-        """The amounts whose words are next to the number, or else anywhere in the sentence."""
-        for text in (clause.casefold(), sentence.casefold()):
-            found = {
-                each.amount_minor
+    def _labelled_in(self, clause: str, sentence: str, span: tuple[int, int]) -> set[int]:
+        """The amounts whose words stand in this half of the sentence, or else anywhere in it.
+        "₹5 free in the bank": a word that touches the number says which part of the money it
+        is, so words that only say where it is no longer count."""
+        start, end = span
+        near = clause.casefold()
+        touched = any(
+            (found.end() <= start and _LEADS_TO.fullmatch(near[found.end() : start]))
+            or (found.start() >= end and not near[end : found.start()].strip())
+            for each in self._labelled
+            for word in each.words
+            if word not in _PLACES and word not in _ANY_AMOUNT
+            for found in re.finditer(rf"\b{re.escape(word)}", near)
+        )
+        for text in (near, sentence.casefold()):
+            found = [
+                (each.amount_minor, words)
                 for each in self._labelled
-                if any(re.search(rf"\b{re.escape(word)}", text) for word in each.words)
-            }
+                if (words := {w for w in each.words if re.search(rf"\b{re.escape(w)}", text)})
+            ]
             if found:
-                return found
+                return {amount for amount, words in found if not (touched and words <= _PLACES)}
         return set()
+
+
+def _mark(marks: dict[str, str], exact: dict[str, str], match: re.Match[str]) -> str:
+    sign = chr(_FIRST_MARK + len(marks))
+    marks[sign] = exact[match[1].casefold()]
+    return f" {sign} "
+
+
+def _subjects(
+    sentence: str, cuts: list[int], marks: dict[str, str], always: list[str], known: list[str]
+) -> list[list[str]]:
+    """For each half of a sentence, whose facts its numbers must be. A half without a number
+    only names something ("jars, boxes and labels arrive on …") and lends its names to the
+    next; a half without a name speaks of the one before."""
+    out: list[list[str]] = []
+    waiting: list[str] = []
+    last: list[str] = []
+    for start, end in pairwise(cuts):
+        clause = sentence[start:end]
+        here = [marks[sign] for sign in clause if sign in marks]
+        if not any(letter.isdigit() for letter in clause):
+            waiting += here
+            out.append(known)
+            continue
+        last = [*waiting, *here] or last
+        waiting = []
+        out.append([*always, *last] if last else known)
+    return out
+
+
+def _union(facts: list[Facts], name: str) -> set:
+    return set().union(*(getattr(each, name) for each in facts))
+
+
+def _blank(pattern: re.Pattern[str], text: str) -> str:
+    """Taken out, but everything after it stays where it was."""
+    return pattern.sub(lambda match: " " * len(match[0]), text)
 
 
 def _in_english(text: str) -> str:
@@ -340,21 +429,23 @@ def _is_amount(text: str, allowed: set[int]) -> bool:
     )
 
 
-def _dates(sentence: str, known: set[date]) -> Iterator[tuple[str, bool]]:
+def _dates(
+    sentence: str, known_at: Callable[[re.Match[str]], set[date]]
+) -> Iterator[tuple[re.Match[str], bool]]:
     """Every date in a sentence, and whether it is one of the known ones."""
 
-    def fits(day: str, month: int, year: str | None) -> bool:
+    def fits(match: re.Match[str], day: str, month: int, year: str | None) -> bool:
         return any(
             (each.day, each.month) == (int(day), month) and year in (None, str(each.year))
-            for each in known
+            for each in known_at(match)
         )
 
     for match in _ISO_DATE.finditer(sentence):
-        yield match[0], fits(match[3], int(match[2]), match[1])
+        yield match, fits(match, match[3], int(match[2]), match[1])
     for match in _DAY_FIRST.finditer(sentence):
-        yield match[0], fits(match[1], _month_number(match[2]), match[3])
-    for match in _MONTH_FIRST.finditer(_DAY_FIRST.sub(" ", sentence)):
-        yield match[0], fits(match[2], _month_number(match[1]), match[3])
+        yield match, fits(match, match[1], _month_number(match[2]), match[3])
+    for match in _MONTH_FIRST.finditer(_blank(_DAY_FIRST, sentence)):
+        yield match, fits(match, match[2], _month_number(match[1]), match[3])
 
 
 def _month_number(name: str) -> int:

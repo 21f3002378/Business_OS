@@ -55,6 +55,8 @@ _HUNDRED = {"hundred", "sau", "सौ"}
 _LARGE = {
     **dict.fromkeys(("thousand", "hazaar", "hazar", "hajar", "हजार", "हज़ार"), 1_000),
     **dict.fromkeys(("lakh", "lakhs", "लाख"), 100_000),
+    **dict.fromkeys(("million", "millions"), 1_000_000),
+    **dict.fromkeys(("crore", "crores", "करोड़"), 10_000_000),
 }
 _LARGE = {one_spelling(word): value for word, value in _LARGE.items()}
 _HALF_MORE = {one_spelling(word) for word in ("saade", "saadhe", "sadhe", "साढ़े")}
@@ -81,6 +83,12 @@ HINDI_WORDS = frozenset(
     for word in (*VALUES, *_HUNDRED, *_LARGE)
     if word not in {*_ENGLISH, *_ENGLISH_TENS, "hundred", "thousand", "lakh", "lakhs"}
     and word not in {one_spelling(each) for each in ("ek", "एक", "do")}
+)
+
+
+# A sentence with one of these says a number that has to be read before it can be checked
+SAYS_A_NUMBER = frozenset(
+    (*HINDI_WORDS, *_HUNDRED, *_LARGE, *(w for w, value in VALUES.items() if value > 12))
 )
 
 

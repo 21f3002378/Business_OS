@@ -111,7 +111,7 @@ def sales(company: Company, _: Period | None, names: Names) -> Seen:
                 if key in money:
                     about.money_minor |= {row.value, *([row.before] if row.before else [])}
                 if row.note:
-                    book.learn(f"{row.note}", year=today.year)
+                    book.learn(f"{row.note}", year=today.year, about=row.name)
                     for unit in UNITS:
                         if row.note.split(" ")[1:2] == [unit]:
                             about.amounts.add((Decimal(row.note.split(" ")[0]), unit))
