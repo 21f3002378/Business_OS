@@ -9,8 +9,8 @@ from flask.cli import with_appcontext
 from app.cli.admin import make_admin_command, remove_admin_command
 from app.cli.ai import check_inventory_report_command, check_models_command
 from app.cli.builder import check_builder_command
-from app.cli.check_all import check_all_command
 from app.cli.businesses import write_businesses_command
+from app.cli.check_all import check_all_command
 from app.cli.enquiries import check_enquiries_command
 from app.cli.hiring import check_hiring_command
 from app.cli.restock import check_restock_command
