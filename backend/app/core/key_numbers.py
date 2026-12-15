@@ -31,6 +31,8 @@ class KeyNumber:
     label: str
     unit: Unit
     calculate: Callable[[Company], KeyNumberValue]
+    # The key of the department whose room shows this number in the office
+    department: str | None = None
 
 
 _key_numbers: dict[str, KeyNumber] = {}
@@ -39,6 +41,11 @@ _key_numbers: dict[str, KeyNumber] = {}
 def register_key_numbers(*numbers: KeyNumber) -> None:
     for number in numbers:
         _key_numbers[number.key] = number
+
+
+def registered_key_numbers() -> list[KeyNumber]:
+    """In the order they were registered: the core first, then the packs."""
+    return list(_key_numbers.values())
 
 
 def get_key_number(key: str) -> KeyNumber | None:

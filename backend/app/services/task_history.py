@@ -8,13 +8,14 @@ from datetime import datetime, time
 from typing import Literal
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import or_, select
+from sqlalchemy import ColumnElement, func, or_, select
 
 from app.core.pagination import Page, paginate
 from app.core.scope import scoped
 from app.core.task_kinds import get_task_kind, label_of_step
 from app.core.tools import get_tool
 from app.extensions import db
+from app.models.control import Approval
 from app.models.work import Run, RunStep, Task
 from app.services.companies import get_company, today_in
 from app.services.tasks import get_task
@@ -24,6 +25,26 @@ MOVING = ("pending", "ready", "running", "waiting_children", "retry_scheduled")
 NEEDS_YOU = ("needs_help", "waiting_approval")
 
 View = Literal["today", "needs_you"]
+
+
+def finished_time() -> ColumnElement:
+    """When a finished task was finished. ``Task.updated_at`` is not it: the owner's mark
+    changes that too. The last run, or the owner's decision if that came later."""
+    run = select(func.max(Run.finished_at)).where(Run.task_id == Task.id).correlate(Task)
+    decision = (
+        select(func.max(Approval.decided_at)).where(Approval.task_id == Task.id).correlate(Task)
+    )
+    return func.coalesce(
+        func.greatest(run.scalar_subquery(), decision.scalar_subquery()), Task.updated_at
+    )
+
+
+def finished_at(company_id: uuid.UUID, task_ids: list[uuid.UUID]) -> dict[uuid.UUID, datetime]:
+    """The same for several tasks at once."""
+    rows = db.session.execute(
+        select(Task.id, finished_time()).where(Task.company_id == company_id, Task.id.in_(task_ids))
+    )
+    return dict(rows.all())
 
 
 def list_tasks(

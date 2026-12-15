@@ -68,7 +68,7 @@ def get_profile(company_id: uuid.UUID, member_id: uuid.UUID) -> Profile:
             if tool or action
         ],
         work=spec.task_types,
-        works_when=_works_when(company_id, member_id),
+        works_when=works_when(company_id).get(member_id, []),
         probation=row.probation_report,
     )
 
@@ -80,12 +80,17 @@ def _may_do(member: Member, action: Action) -> str:
     return f"{action.label or action.allows}, without asking first as far as the owner allows it"
 
 
-def _works_when(company_id: uuid.UUID, member_id: uuid.UUID) -> list[WorkTime]:
-    """Read from the rules that really start work, not from the job description."""
-    mine = Trigger.target["member_id"].astext == str(member_id)
+def works_when(company_id: uuid.UUID) -> dict[uuid.UUID, list[WorkTime]]:
+    """When everybody works, read from the rules that really start work, not from the job
+    descriptions. Planned times come first, then the work that waits for something."""
     rules = db.session.scalars(
         scoped(Trigger, company_id)
-        .where(Trigger.enabled, mine)
+        .where(Trigger.enabled)
         .order_by(Trigger.kind.desc(), Trigger.next_run_at, Trigger.key)
     )
-    return [WorkTime(rule.target["label"], rule.next_run_at) for rule in rules]
+    found: dict[uuid.UUID, list[WorkTime]] = {}
+    for rule in rules:
+        if member_id := rule.target.get("member_id"):
+            times = found.setdefault(uuid.UUID(member_id), [])
+            times.append(WorkTime(rule.target["label"], rule.next_run_at))
+    return found

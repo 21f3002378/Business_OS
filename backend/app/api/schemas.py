@@ -299,6 +299,20 @@ class OrgGraphOut(BaseModel):
     processes: list[ProcessPlanOut]
 
 
+class LastWorkOut(BaseModel):
+    task_id: uuid.UUID
+    title: str
+    headline: str | None = Field(description="Null for staff when it could name an amount")
+    finished_at: datetime
+
+
+class NextWorkOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    label: str
+    starts_at: datetime | None = Field(description="Null for work that waits for something")
+
+
 class MemberNowOut(BaseModel):
     """What an AI employee does now: the first of their open tasks that says most."""
 
@@ -312,12 +326,15 @@ class MemberNowOut(BaseModel):
         "comes_next",
         "free",
         "paused",
+        "no_job",
     ]
     task_id: uuid.UUID | None
     title: str | None
     given_by_id: uuid.UUID | None = Field(description="The colleague who asked for it")
     waits_for_ids: list[uuid.UUID]
     more: int = Field(description="Other open tasks of this employee")
+    last: LastWorkOut | None = Field(description="The newest work this employee finished")
+    next: NextWorkOut | None
 
 
 class HandoverOut(BaseModel):
@@ -349,10 +366,43 @@ class ProcessOut(BaseModel):
     steps: list[ProcessStepOut]
 
 
+class RoomNumberOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    department_id: uuid.UUID
+    key: str
+    label: str
+    unit: Literal["money", "count", "days"] = Field(description="money is in paise")
+    value: int
+    note: str | None
+
+
+class WorkedTogetherOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    a_id: uuid.UUID
+    b_id: uuid.UUID
+    times: int = Field(description="Parts of work in the last 30 days")
+
+
+class RecentHandoverOut(BaseModel):
+    """Something that went from one employee to another in the last two minutes."""
+
+    task_id: uuid.UUID
+    title: str
+    from_id: uuid.UUID
+    to_id: uuid.UUID
+    at: datetime
+    what: Literal["asked", "answered"]
+
+
 class LiveOut(BaseModel):
     members: list[MemberNowOut] = Field(description="AI employees only")
     handovers: list[HandoverOut]
     processes: list[ProcessOut]
+    rooms: list[RoomNumberOut] = Field(description="One number for each room that has one")
+    worked_together: list[WorkedTogetherOut]
+    recent: list[RecentHandoverOut]
 
 
 class KeyNumberOut(BaseModel):
@@ -675,6 +725,55 @@ class ProfileOut(BaseModel):
 class TaskListIn(PageIn):
     view: Literal["today", "needs_you"] | None = None
     member_id: uuid.UUID | None = None
+
+
+class ConversationListIn(PageIn):
+    member_id: uuid.UUID | None = None
+    department_id: uuid.UUID | None = None
+
+
+class LineOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    key: str
+    kind: Literal[
+        "started",
+        "asked",
+        "answered",
+        "waits",
+        "asked_owner",
+        "owner",
+        "closed",
+        "done",
+        "stopped",
+    ]
+    at: datetime
+    from_id: uuid.UUID | None = Field(description="Null for the owner and for the clock")
+    to_id: uuid.UUID | None
+    text: str | None
+    hidden: bool = Field(description="True when only the owner may read it")
+    task_id: uuid.UUID
+
+
+class ConversationHeadOut(BaseModel):
+    task_id: uuid.UUID
+    title: str
+    status: str
+    started_at: datetime
+    member_ids: list[uuid.UUID]
+
+
+class ConversationItemOut(ConversationHeadOut):
+    last_line: LineOut
+
+
+class ConversationListOut(BaseModel):
+    conversations: list[ConversationItemOut]
+    next_cursor: str | None
+
+
+class ConversationOut(ConversationHeadOut):
+    lines: list[LineOut]
 
 
 class AskForWorkIn(BaseModel):

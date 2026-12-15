@@ -7,6 +7,7 @@ from flask import Blueprint, g, request
 from flask_security import auth_required, current_user
 from spectree import Response
 
+from app.api.hiding import is_hidden
 from app.api.schemas import (
     ApprovalOut,
     AskForWorkIn,
@@ -23,7 +24,6 @@ from app.api.schemas import (
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.core.task_kinds import get_task_kind
 from app.models.work import Run, RunStep, Task
 from app.services import approvals, asking, task_history
 from app.services import tasks as tasks_service
@@ -34,12 +34,6 @@ from app.services.employees import mark_work
 bp = Blueprint("tasks", __name__)
 BASE = "/companies/<uuid:company_id>/tasks"
 TAGS = ["Tasks"]
-
-
-def _hidden(task: Task) -> bool:
-    """Staff see that this work happens, but none of its amounts (decision D29)."""
-    kind = get_task_kind(task.type)
-    return bool(kind and kind.owner_only) and g.company_role != "owner"
 
 
 def _contact_ids() -> dict[uuid.UUID, uuid.UUID]:
@@ -58,7 +52,7 @@ def _held_up(tasks: list[Task]) -> dict[uuid.UUID, HeldUpOut]:
         task_id: HeldUpOut(
             member_id=part.assignee_id,
             status=part.status,
-            status_reason=None if _hidden(part) else part.status_reason,
+            status_reason=None if is_hidden(part) else part.status_reason,
             next_attempt_at=part.next_attempt_at,
         )
         for task_id, part in held_up_by(g.company_id, waiting).items()
@@ -75,7 +69,7 @@ def task_out(task: Task) -> TaskOut:
 
 
 def _fields(task: Task) -> dict[str, Any]:
-    hidden = _hidden(task)
+    hidden = is_hidden(task)
     return {
         "id": task.id,
         "type": task.type,
@@ -97,9 +91,9 @@ def _step(task: Task, step: RunStep) -> StepOut:
         seq=step.seq,
         kind=step.kind,
         label=task_history.step_label(task, step),
-        error=None if _hidden(task) else step.error,
+        error=None if is_hidden(task) else step.error,
         problems=(step.output or {}).get("problems", [])
-        if step.kind == "code" and not _hidden(task)
+        if step.kind == "code" and not is_hidden(task)
         else [],
         model=step.model,
         latency_ms=step.latency_ms,
@@ -112,7 +106,7 @@ def _run(task: Task, run: Run, steps: list[RunStep]) -> RunOut:
         status=run.status,
         started_at=run.started_at,
         finished_at=run.finished_at,
-        error=None if _hidden(task) else run.error,
+        error=None if is_hidden(task) else run.error,
         tokens_in=run.tokens_in,
         tokens_out=run.tokens_out,
         cost_micros=run.cost_micros if g.company_role == "owner" else None,
@@ -175,12 +169,12 @@ def get_task(company_id, task_id):
     approval = approvals.latest_for(task) if g.company_role == "owner" else None
     return TaskDetailOut(
         **_all_fields([task])[0],
-        result=None if _hidden(task) else task.result,
+        result=None if is_hidden(task) else task.result,
         approval=ApprovalOut.model_validate(approval) if approval else None,
         parts=[TaskOut(**fields) for fields in _all_fields(parts_of(g.company_id, task.id))],
         runs=[_run(task, run, steps) for run, steps in history.runs],
-        owner_mark=None if _hidden(task) else task.owner_mark,
-        owner_note=None if _hidden(task) else task.owner_note,
+        owner_mark=None if is_hidden(task) else task.owner_mark,
+        owner_note=None if is_hidden(task) else task.owner_note,
     )
 
 

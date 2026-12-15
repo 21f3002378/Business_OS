@@ -18,8 +18,10 @@ PACK = Pack(
     version=1,
     blueprints=(bp,),
     key_numbers=(
-        KeyNumber("open_enquiries", "Enquiries without a quote", "count", insights.open_enquiries),
-        KeyNumber("running_jobs", "Running jobs", "count", insights.running_jobs),
+        KeyNumber(
+            "open_enquiries", "Enquiries without a quote", "count", insights.open_enquiries, "sales"
+        ),
+        KeyNumber("running_jobs", "Running jobs", "count", insights.running_jobs, "service"),
     ),
     event_handlers={"ledger.entry_recorded": notice_late_start_money},
     task_kinds=(READ_ENQUIRY_KIND, CLIENT_CHECK_KIND, WRITE_QUOTE_KIND, QUOTE_KIND, INVOICE_KIND),

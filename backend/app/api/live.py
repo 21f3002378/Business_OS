@@ -9,7 +9,20 @@ from redis import RedisError
 from spectree import Response
 from sqlalchemy import select
 
-from app.api.schemas import ErrorOut, HandoverOut, LiveOut, MemberNowOut, ProcessOut, ProcessStepOut
+from app.api.hiding import is_hidden
+from app.api.schemas import (
+    ErrorOut,
+    HandoverOut,
+    LastWorkOut,
+    LiveOut,
+    MemberNowOut,
+    NextWorkOut,
+    ProcessOut,
+    ProcessStepOut,
+    RecentHandoverOut,
+    RoomNumberOut,
+    WorkedTogetherOut,
+)
 from app.api.spec import spec
 from app.core.errors import AppError
 from app.core.live import Stream
@@ -17,14 +30,28 @@ from app.core.scope import company_access
 from app.extensions import db
 from app.models.auth import User
 from app.models.company import Company, Membership
-from app.services.live_status import MemberNow, Process, live_status
+from app.services.live_status import LastWork, MemberNow, Process, live_status
 
 bp = Blueprint("live", __name__)
 TAGS = ["Live"]
 
 
+def _last(last: LastWork | None) -> LastWorkOut | None:
+    if last is None:
+        return None
+    task = last.task
+    return LastWorkOut(
+        task_id=task.id,
+        title=task.title,
+        headline=None if is_hidden(task) else (task.result or {}).get("headline"),
+        finished_at=last.finished_at,
+    )
+
+
 def _member(now: MemberNow) -> MemberNowOut:
     return MemberNowOut(
+        last=_last(now.last),
+        next=NextWorkOut.model_validate(now.next) if now.next else None,
         member_id=now.member_id,
         state=now.state,
         task_id=now.task.id if now.task else None,
@@ -60,9 +87,9 @@ def _process(process: Process) -> ProcessOut:
 def live(company_id):
     """What each AI employee does now, who asked whom, and the processes that are running.
 
-    Titles only: no amounts, and no reasons that could name one (decision D29).
+    Staff read it too: no amounts, and no results or reasons that could name one (D29).
     """
-    now = live_status(g.company_id)
+    now = live_status(g.company_id, with_money=g.company_role == "owner")
     return LiveOut(
         members=[_member(member) for member in now.members],
         handovers=[
@@ -76,6 +103,19 @@ def live(company_id):
             for each in now.handovers
         ],
         processes=[_process(process) for process in now.processes],
+        rooms=[RoomNumberOut.model_validate(room) for room in now.rooms],
+        worked_together=[WorkedTogetherOut.model_validate(pair) for pair in now.worked_together],
+        recent=[
+            RecentHandoverOut(
+                task_id=each.task.id,
+                title=each.task.title,
+                from_id=each.from_id,
+                to_id=each.to_id,
+                at=each.at,
+                what=each.what,
+            )
+            for each in now.recent
+        ],
     )
 
 

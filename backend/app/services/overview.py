@@ -6,6 +6,7 @@ can have (registered below); packs register their own.
 
 from __future__ import annotations
 
+import uuid
 from dataclasses import dataclass
 
 from sqlalchemy import func, select
@@ -16,11 +17,14 @@ from app.core.key_numbers import (
     Unit,
     get_key_number,
     register_key_numbers,
+    registered_key_numbers,
 )
 from app.core.money import format_money
 from app.core.packs import enabled_packs, registered_packs
+from app.core.scope import scoped
 from app.extensions import db
 from app.models.company import Company
+from app.models.org import Department
 from app.models.work import Task
 from app.services import ledger
 from app.services.tasks import FINISHED
@@ -59,6 +63,46 @@ def key_numbers(company: Company, *, with_money: bool) -> list[KeyNumberResult]:
     return results
 
 
+@dataclass(frozen=True)
+class RoomNumber:
+    department_id: uuid.UUID
+    key: str
+    label: str
+    unit: Unit
+    value: int
+    note: str | None
+
+
+def room_numbers(company: Company, *, with_money: bool) -> list[RoomNumber]:
+    """One number for each room that has one to show. It does not depend on the template."""
+    enabled = enabled_packs(company.id)
+    unused = {
+        number.key
+        for pack in registered_packs().values()
+        if pack.key not in enabled
+        for number in pack.key_numbers
+    }
+    departments = db.session.scalars(
+        scoped(Department, company.id).order_by(Department.sort_order)
+    ).all()
+    found = []
+    for department in departments:
+        for number in registered_key_numbers():
+            if number.department != department.key or number.key in unused:
+                continue
+            if number.unit == "money" and not with_money:
+                continue
+            value = number.calculate(company)
+            if value.value is None:
+                continue
+            note = None if value.note_is_money and not with_money else value.note
+            found.append(
+                RoomNumber(department.id, number.key, number.label, number.unit, value.value, note)
+            )
+            break
+    return found
+
+
 def cash_on_hand(company: Company) -> KeyNumberValue:
     if not ledger.has_entries(company.id):
         return KeyNumberValue(None)
@@ -87,6 +131,6 @@ def open_tasks(company: Company) -> KeyNumberValue:
 
 register_key_numbers(
     KeyNumber("cash_on_hand", "Cash on hand", "money", cash_on_hand),
-    KeyNumber("unpaid_invoices", "Unpaid invoices", "count", unpaid_invoices),
-    KeyNumber("open_tasks", "Open tasks", "count", open_tasks),
+    KeyNumber("unpaid_invoices", "Unpaid invoices", "count", unpaid_invoices, "finance"),
+    KeyNumber("open_tasks", "Open tasks", "count", open_tasks, "leadership"),
 )

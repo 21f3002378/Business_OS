@@ -108,4 +108,5 @@ WRITE_QUOTE_KIND = TaskKind(
     step_labels={"work_out_quote": "Worked out the lines, the total and the parts"},
     owner_only=True,
     replaces_older=False,
+    asks="Please work out the quote and write the letter.",
 )

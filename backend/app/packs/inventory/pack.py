@@ -17,13 +17,18 @@ PACK = Pack(
     version=1,
     blueprints=(bp,),
     key_numbers=(
-        KeyNumber("stock_days_left", "Days of stock left", "days", insights.stock_days_left),
-        KeyNumber("orders_this_week", "Orders this week", "count", insights.orders_this_week),
+        KeyNumber(
+            "stock_days_left", "Days of stock left", "days", insights.stock_days_left, "inventory"
+        ),
+        KeyNumber(
+            "orders_this_week", "Orders this week", "count", insights.orders_this_week, "sales"
+        ),
         KeyNumber(
             "open_purchase_orders",
             "Open purchase orders",
             "count",
             insights.open_purchase_orders,
+            "procurement",
         ),
     ),
     record_types=(STOCK_RECEIPT,),

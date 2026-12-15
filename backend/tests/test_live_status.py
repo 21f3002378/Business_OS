@@ -1,16 +1,18 @@
 """S6-15: what each AI employee does now, read from the tasks."""
 
 import uuid
+from datetime import timedelta
 
 import pytest
-from sqlalchemy import update
+from sqlalchemy import select, update
 
 from app.core.task_kinds import HandOut, NeedsHelp, Part
 from app.extensions import db
 from app.models.org import Member
-from app.models.work import Task
+from app.models.work import Task, Trigger
 from app.services.execution import execute_task
 from app.services.live_status import OPEN, live_status
+from app.services.tasks import now_utc
 from conftest import OWNER_EMAIL, login, make_company, make_staff, make_user
 from crew import KIND
 
@@ -44,15 +46,25 @@ def team(crew):
 
 def now(team) -> dict:
     db.session.expire_all()
-    status = live_status(team.company_id)
+    status = live_status(team.company_id, with_money=True)
     team.status = status
     return {member.member_id: member for member in status.members}
 
 
 def test_everybody_is_free_when_there_is_no_work(team):
     members = now(team)
-    assert {member.state for member in members.values()} == {"free"}
+    assert {members[each].state for each in (team.ceo, team.neha, team.rohan)} == {"free"}
+    # "Free" would promise something that an employee without a job description cannot do
+    jobless = db.session.scalars(
+        select(Member.id).where(
+            Member.company_id == team.company_id,
+            Member.kind == "ai",
+            Member.current_spec_id.is_(None),
+        )
+    ).all()
+    assert jobless and {members[each].state for each in jobless} == {"no_job"}
     assert (team.status.handovers, team.status.processes) == ([], [])
+    assert (team.status.recent, team.status.worked_together) == ([], [])
 
 
 def test_people_have_no_status(team):
@@ -92,8 +104,59 @@ def test_a_process_can_be_followed_from_the_first_part_to_the_end(team):
 
     while team.sent:
         execute_task(team.sent.pop(0)[0])
-    assert {member.state for member in now(team).values()} == {"free"}
+    members = now(team)
+    assert {members[each].state for each in (team.ceo, team.neha, team.rohan)} == {"free"}
     assert (team.status.handovers, team.status.processes) == ([], [])
+
+
+def test_what_was_done_stays_to_be_seen(team):
+    """The last finished work, who worked together and what just went from desk to desk."""
+    task_id = team.task(team.member("ceo"))
+    execute_task(task_id)
+    while team.sent:
+        execute_task(team.sent.pop(0)[0])
+
+    members = now(team)
+
+    assert members[team.neha].last.task.title == "Restock plan"
+    assert members[team.ceo].last.task.id == task_id
+    assert members[team.ceo].last.finished_at >= members[team.neha].last.finished_at
+    pairs = {(pair.a_id, pair.b_id): pair.times for pair in team.status.worked_together}
+    assert pairs == {tuple(sorted((team.ceo, other))): 1 for other in (team.neha, team.rohan)}
+    moved = sorted((each.what, each.from_id, each.to_id) for each in team.status.recent)
+    assert moved == sorted(
+        [
+            ("asked", team.ceo, team.neha),
+            ("asked", team.ceo, team.rohan),
+            ("answered", team.neha, team.ceo),
+            ("answered", team.rohan, team.ceo),
+        ]
+    )
+
+
+def test_the_next_planned_work_comes_from_the_rules(team):
+    later = now_utc() + timedelta(days=3)
+    db.session.add(
+        Trigger(
+            company_id=team.company_id,
+            key="monday",
+            kind="schedule",
+            cron="0 8 * * 1",
+            next_run_at=later,
+            action="create_task",
+            target={"member_id": str(team.neha), "label": "Stock report on Monday"},
+            data_origin="system",
+        )
+    )
+    db.session.commit()
+
+    members = now(team)
+
+    assert (members[team.neha].next.label, members[team.neha].next.starts_at) == (
+        "Stock report on Monday",
+        later,
+    )
+    assert members[team.rohan].next is None
 
 
 def test_a_colleague_who_is_stuck_is_seen(team):

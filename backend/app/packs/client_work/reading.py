@@ -278,4 +278,5 @@ READ_ENQUIRY_KIND = TaskKind(
     step_labels={"hide_names": "Took names and contact details out of the client's text"},
     owner_only=True,
     replaces_older=False,
+    asks="Please read what this client wants, and find it in our price list.",
 )

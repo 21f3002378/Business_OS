@@ -168,6 +168,10 @@ Facts from the code on 2026-12-14. If something is different when you start, the
 
 A test goes through `playbooks_data/*.json`: every step has a kind with `asks`.
 
+Built with two small differences, so that the talk reads in the right order: a part that waits for another part has no line until its turn, and then has the time it
+became free; and a request that was closed without the owner (nobody answered, records changed, done by a rule) is a note of the kind `closed`, not a sentence of
+the owner.
+
 **`core/key_numbers.py`:** `KeyNumber` gets `department: str | None = None`. `stock_days_left` → `inventory`, `open_purchase_orders` → `procurement`,
 `open_enquiries` and `orders_this_week` → `sales`, `running_jobs` → `service`, `unpaid_invoices` → `finance`, `open_tasks` → `leadership`.
 `services/overview.py` gets `room_numbers(company, *, with_money) -> list[RoomNumber(department_id, key, label, unit, value, note)]`: for each department the first
@@ -298,7 +302,7 @@ Mark Status as To do, In progress, Done or Blocked, in the same commit as the wo
 | S9-02 | Design | **Three drafts to click,** outside the app, with made-up content: A, B and C, each with Home, the menu and the places for sprints 10, 11 and 13 | They open on the laptop and on a phone. How smoothly they move and how much memory they take is measured on this laptop and written here. **Mohit has chosen** | 6 | Done |
 | S9-03 | Frontend | **The frame:** five entries (six for a business with goods and clients); on the phone a bar at the bottom (question 8); company, e-mail and log out behind one button at the top | Every page of today can still be reached, also with old links; the head takes at most an eighth of a phone screen (tests) | 4 | To do |
 | S9-04 | Frontend | **Home:** "Needs you" first and large, empty boxes one line | Right with a request, without one, in a new company, and for staff (tests) | 3 | To do |
-| S9-05 | Backend | **What the office needs:** the last finished work, what comes next and when, who worked together, the conversation of a task, and one number for each room that exists already (days of stock left, unpaid bills, open enquiries) | The conversation is put together from saved hand-overs, results and decisions, word for word. It also works for a restock with "Change" and for a refused one. Staff see no amounts; isolation test (tests) | 6 | To do |
+| S9-05 | Backend | **What the office needs:** the last finished work, what comes next and when, who worked together, the conversation of a task, and one number for each room that exists already (days of stock left, unpaid bills, open enquiries) | The conversation is put together from saved hand-overs, results and decisions, word for word. It also works for a restock with "Change" and for a refused one. Staff see no amounts; isolation test (tests) | 6 | Done |
 | S9-06 | Frontend | **The office:** rooms, desks, zoom and moving with mouse, fingers and keys, three levels | From far: which rooms work, wait or need you. Nearer: who does what. Near: one desk. Lines show who waits for whom, and a hand-over moves once, when it happens (tests) | 13 | To do |
 | S9-07 | Frontend | **The small card next to the employee** | Says what happens now, who asked, for whom they wait, the last finished work and what comes next. Stays inside the screen, closes with Esc, and follows live (tests) | 4 | To do |
 | S9-08 | Frontend | **The conversation,** from the card and from a room | A restock can be read from start to end, also an old one; an empty one says why it is empty; nothing can be written here (tests) | 4 | To do |

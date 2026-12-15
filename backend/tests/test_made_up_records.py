@@ -18,6 +18,8 @@ from app.models.work import Task
 from app.packs.client_work.jobs import answer_quote, bills_for, parts_of
 from app.packs.client_work.models import Enquiry, Quote
 from app.packs.client_work.prices import price_list
+from app.packs.inventory import position as position_module
+from app.packs.inventory import restock as restock_module
 from app.packs.inventory.models import Item
 from app.packs.inventory.position import stock_position
 from app.scenarios import made_up
@@ -360,9 +362,15 @@ def test_nothing_stays_when_the_records_do_not_agree(aditi, monkeypatch):
 
 
 @pytest.mark.parametrize(("text", "says"), [(None, None), (SHOP, SHOP_SAID)])
-def test_the_restock_of_a_described_company_ends_in_one_request(aditi, sent_jobs, text, says):
+def test_the_restock_of_a_described_company_ends_in_one_request(
+    aditi, sent_jobs, text, says, monkeypatch
+):
+    # A fixed Monday: on some other weekdays the made-up business has nothing to reorder
+    day = date(2026, 12, 14)
+    for module in (position_module, restock_module):
+        monkeypatch.setattr(module, "today_in", lambda company: day)
     company = described(aditi, text, says) if text else pottery(aditi)
-    fill_company_with_records(company.id, actor=SYSTEM)
+    fill_company_with_records(company.id, actor=SYSTEM, until=day)
     sent_jobs.clear()
 
     start_playbook(company.id, "restock", actor=aditi.actor, because="a test")

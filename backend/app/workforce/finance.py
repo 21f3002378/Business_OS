@@ -163,4 +163,5 @@ FUNDS_CHECK_KIND = TaskKind(
     run_funds_check,
     step_labels={"calculate_cash": "Calculated what is left after the purchase"},
     owner_only=True,
+    asks="Please check if there is enough money for this.",
 )

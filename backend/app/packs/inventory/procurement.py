@@ -386,4 +386,5 @@ RESTOCK_PLAN_KIND = TaskKind(
     run_restock_plan,
     step_labels={"plan_restock": "Calculated what to buy, and from whom"},
     owner_only=True,
+    asks="Please plan what to buy, from whom, and when it arrives.",
 )

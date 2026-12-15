@@ -24,6 +24,7 @@ and is taken out here.
 | The profile in two parts | R | 9 |
 | Screens in Hindi | R, O1 | 20. Aditi speaks Hindi from 10 on |
 | Move employees by drag and drop | D | Not planned. Nobody asked for it |
+| On some weekdays (a Tuesday) a company filled with made-up records has nothing to reorder, so there is no restock to try. Found on 2026-12-15; the test now uses a fixed day | Agent | Before the demo, if time |
 
 ## Talking to Aditi, and numbers that help
 

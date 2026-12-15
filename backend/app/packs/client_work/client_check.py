@@ -59,4 +59,5 @@ CLIENT_CHECK_KIND = TaskKind(
     step_labels={"look_at_client": "Looked up what this client still owes"},
     owner_only=True,
     replaces_older=False,
+    asks="Does this client still owe us anything?",
 )

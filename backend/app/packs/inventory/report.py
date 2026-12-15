@@ -229,4 +229,5 @@ STOCK_REPORT_KIND = TaskKind(
     STOCK_REPORT,
     run_stock_report,
     step_labels={"calculate_stock": "Calculated the stock and what can still be made"},
+    asks="Please look at the stock. What runs low, and what can we still make?",
 )

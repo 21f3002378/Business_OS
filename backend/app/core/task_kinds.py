@@ -146,6 +146,8 @@ class TaskKind:
     # A newer success makes older tries that need help superfluous. Not so when each task
     # is about something else, for example two different people to hire
     replaces_older: bool = True
+    # The sentence with which a colleague is asked for this, shown in conversations
+    asks: str | None = None
 
 
 _kinds: dict[str, TaskKind] = {}
