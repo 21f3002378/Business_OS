@@ -10,6 +10,9 @@ from collections.abc import Callable
 from functools import wraps
 from typing import Any
 
+from flask import request
+from flask_security.decorators import handle_csrf
+
 from app.core.errors import NotFoundError
 
 
@@ -25,6 +28,9 @@ def admin_only(view: Callable | None = None, *, code_needed: bool = True) -> Cal
             allowed = admin_access.is_open() if code_needed else admin_access.has_role(_user())
             if not allowed:
                 raise NotFoundError()
+            if request.method not in ("GET", "HEAD"):
+                # After the role check, so that outsiders still get 404
+                handle_csrf("session")
             return function(*args, **kwargs)
 
         wrapper.admin_only = True  # type: ignore[attr-defined]

@@ -7,6 +7,7 @@ gives the code of the app; that stays valid for a few hours of this session, and
 
 from __future__ import annotations
 
+import hashlib
 import time
 
 from flask import current_app, session
@@ -22,6 +23,9 @@ ROLE = "admin"
 OPEN_FOR_SECONDS = 4 * 3600
 KEY = "admin_ok_until"
 STEP = 30
+# Five wrong codes lock the codes of this login for a quarter of an hour
+MOST_WRONG = 5
+LOCKED_SECONDS = 900
 
 
 def totp() -> Totp:
@@ -40,9 +44,23 @@ def has_role(user: User | None) -> bool:
     return bool(user and getattr(user, "is_authenticated", False) and user.has_role(ROLE))
 
 
+def _mark(user: User) -> str:
+    """What the session must carry: this login, its login key and its secret, not another's."""
+    secret = hashlib.sha256((user.tf_totp_secret or "").encode()).hexdigest()[:16]
+    return f"{user.id}:{user.fs_uniquifier}:{secret}"
+
+
 def is_open() -> bool:
     """The login is an admin's, and gave the code lately in this session."""
-    return has_role(current_user) and session.get(KEY, 0) > time.time()
+    if not has_role(current_user):
+        return False
+    held = session.get(KEY)
+    return (
+        isinstance(held, list)
+        and len(held) == 2
+        and held[0] > time.time()
+        and held[1] == _mark(current_user)
+    )
 
 
 def make_admin(user: User) -> tuple[str, str]:
@@ -77,14 +95,19 @@ def check_code(user: User, code: str) -> bool:
     if not has_role(user) or not user.tf_totp_secret:
         return False
     code = "".join(code.split())
-    if not totp().verify_totp(code, user.tf_totp_secret, user, window=STEP):
-        return False
     redis = current_app.extensions["redis"]
+    failed = f"bos:totp:fail:{user.id}"
+    if int(redis.get(failed) or 0) >= MOST_WRONG:
+        return False  # locked for a while: even a right code is refused
+    if not totp().verify_totp(code, user.tf_totp_secret, user, window=STEP):
+        if redis.incr(failed) == 1:
+            redis.expire(failed, LOCKED_SECONDS)
+        return False
     # Also the codes just before and after are valid: remember what was used
     used = redis.set(f"bos:totp:{user.id}:{code}", 1, nx=True, ex=STEP * 6)
     if not used:
         return False
-    session[KEY] = time.time() + OPEN_FOR_SECONDS
+    session[KEY] = [time.time() + OPEN_FOR_SECONDS, _mark(user)]
     return True
 
 

@@ -20,6 +20,11 @@ reject changes that do not.
   `@company_access(role=...)`. A test fails if one is missing.
 - Inside such routes, query with `scoped(Model)`, never a bare `select(Model)`.
 - A company the user does not belong to answers **404**, the same as one that does not exist.
+- **One exception (sprint 13, D109):** `services/control_room.py` is the only file that may count over all
+  companies, for the admin's control room. It may read names of companies, the kind of business, dates, counts,
+  tokens, cost, credits and the e-mail of a login. Never a text, a customer, a stock count or an amount of a
+  business. A test reads every answer of the control room and looks for such words. The wallets and the book of
+  credits belong to a login, not to a company; so do `app_settings` and `admin_log`.
 
 ## Data rules
 

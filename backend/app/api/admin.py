@@ -21,9 +21,10 @@ bp = Blueprint("admin", __name__)
 PREFIX = "/admin"
 
 
-def _need_login():
-    """No login at all: the same 404."""
-    if not current_user.is_authenticated:
+@bp.before_request
+def _hide_options():
+    """An OPTIONS request says which methods exist: it gets the same 404."""
+    if request.method == "OPTIONS":
         raise NotFoundError()
 
 
@@ -109,14 +110,6 @@ def add_credits(user_id):
     entry = credits.add(
         user_id, body.credits, note=body.note, request_id=body.request_id, by_id=current_user.id
     )
-    with transaction():
-        admin_log.write(
-            current_user.id,
-            "credits.added",
-            target="owner",
-            target_id=user_id,
-            details={"credits": body.credits, "note": body.note, "entry": entry.id},
-        )
     return {"credits_left": credits.balance(entry.wallet_id)}
 
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import threading
 import uuid
-from datetime import date
+from datetime import date, timedelta
 
 from sqlalchemy import func, select
 
@@ -15,7 +15,7 @@ from app.models.company import Membership
 from app.models.credits import CreditEntry, CreditPrice
 from app.services import app_settings, credits
 from app.services.execution import execute_task
-from app.services.tasks import create_task
+from app.services.tasks import create_task, now_utc
 from app.services.tick import run_tick
 from crew import KIND, reload
 
@@ -176,3 +176,43 @@ def test_the_balance_is_the_sum_and_the_book_only_grows(crew):
     run_tick()
     assert credits.balance(wallet.id) == total
     assert uuid.UUID(str(wallet.id)) and Membership
+
+
+def test_work_that_reached_the_owner_is_not_given_back_when_he_says_no(crew):
+    from app.models.control import Approval
+
+    owner, _ = turn_on(crew.company_id)
+    member = crew.hire()
+    task_id = crew.task(member)
+    db.session.commit()
+    execute_task(task_id)
+    task = reload(task_id)
+    db.session.add(
+        Approval(
+            company_id=crew.company_id,
+            task_id=task_id,
+            requested_by_id=member.id,
+            summary="x",
+            expires_at=now_utc() + timedelta(days=1),
+            round=1,
+            status="rejected",
+            action={},
+            data_origin="system",
+        )
+    )
+    task.status = "cancelled"
+    db.session.commit()
+    credits.give_back_ended()
+    assert balance_of(owner) == 100 - PRICE
+
+
+def test_only_what_the_credits_pay_for_wakes_up(crew):
+    owner, _ = turn_on(crew.company_id, start=0)
+    member = crew.hire()
+    ids = [crew.task(member) for _ in range(3)]
+    db.session.commit()
+    for task_id in ids:
+        execute_task(task_id)
+    credits.add(owner, PRICE + 3, note="x", request_id="partial-1", by_id=owner)
+    states = sorted(reload(i).status for i in ids)
+    assert states == ["ready", "waiting_credits", "waiting_credits"]

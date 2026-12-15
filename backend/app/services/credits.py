@@ -25,9 +25,10 @@ from sqlalchemy.dialects.postgresql import insert
 from app.core.errors import AppError, ValidationFailedError
 from app.extensions import db
 from app.models.company import Company, Membership
+from app.models.control import Approval
 from app.models.credits import CreditEntry, CreditPrice, CreditRequest, Wallet
 from app.models.work import Task
-from app.services import app_settings
+from app.services import admin_log, app_settings
 from app.services.tasks import _send_all, now_utc
 
 WAITING = "waiting_credits"
@@ -162,32 +163,39 @@ def hold(
 
 
 def give_back_ended() -> int:
-    """Work that ended without a result gets its price back, once. Called by the tick."""
+    """Work that ended without a result gets its price back, once. Called by the tick.
+
+    Not for work that got as far as a request to the owner: the AI did it and the owner saw it,
+    also when the answer was no. One transaction for each task, in a fixed order."""
     from app.core.transaction import transaction
 
+    ask = select(Approval.id).where(Approval.task_id == Task.id).exists()
+    ids = db.session.scalars(
+        select(CreditEntry.task_id)
+        .join(Task, Task.id == CreditEntry.task_id)
+        .where(
+            CreditEntry.kind.in_(("booked", "given_back")),
+            Task.status.in_(("cancelled", "failed", "needs_help")),
+            ~ask,
+        )
+        .group_by(CreditEntry.task_id)
+        .having(func.sum(CreditEntry.credits) < 0)
+        .order_by(CreditEntry.task_id)
+    ).all()
+    db.session.commit()
     given = 0
-    with transaction():
-        rows = db.session.execute(
-            select(CreditEntry.task_id)
-            .join(Task, Task.id == CreditEntry.task_id)
-            .where(
-                CreditEntry.kind.in_(("booked", "given_back")),
-                Task.status.in_(("cancelled", "failed", "needs_help")),
-            )
-            .group_by(CreditEntry.task_id)
-            .having(func.sum(CreditEntry.credits) < 0)
-        ).all()
-        for (task_id,) in rows:
+    for task_id in ids:
+        with transaction():
             # Task first, then the wallet
             task = db.session.scalars(
                 select(Task).where(Task.id == task_id).with_for_update()
             ).one()
             owner = owner_of(task.company_id)
-            if owner is None:
+            if owner is None or task.status not in ("cancelled", "failed", "needs_help"):
                 continue
             wallet = _lock(owner)
             spent = _spent_on(task_id)
-            if spent < 0 and task.status in ("cancelled", "failed", "needs_help"):
+            if spent < 0:
                 db.session.add(
                     CreditEntry(
                         wallet_id=wallet.id,
@@ -236,46 +244,65 @@ def add(user_id: int, credits: int, *, note: str, request_id: str, by_id: int) -
                 request.entry_id = entry.id
         if balance(wallet.id) < 0:
             raise AppError("That would leave less than nothing.", code="below_zero", status=409)
+        # In the same transaction as the entry: no credits without a line in the log
+        admin_log.write(
+            by_id,
+            "credits.added" if credits > 0 else "credits.corrected",
+            target="owner",
+            target_id=user_id,
+            details={"credits": entry.credits, "note": entry.note, "entry": entry.id},
+        )
     wake_waiting(user_id)
     return entry
 
 
 def wake_waiting(user_id: int) -> int:
-    """Work that waits for credits becomes ready again, the oldest first. What cannot be paid
-    waits again at its next start."""
+    """Work that waits for credits becomes ready again, the oldest first, as far as the
+    credits pay for it (work without a price always). The rest keeps waiting."""
     from app.core.transaction import transaction
 
+    woken = []
     with transaction():
+        wallet = _lock(user_id)
+        left = balance(wallet.id) if is_on() else None
         companies = select(Membership.company_id).where(
             Membership.user_id == user_id, Membership.role == OWNS
         )
-        rows = db.session.execute(
-            Task.__table__.update()
+        waiting = db.session.scalars(
+            select(Task)
             .where(
                 Task.status == WAITING,
                 Task.company_id.in_(companies),
                 Task.company_id.in_(select(Company.id).where(Company.archived_at.is_(None))),
             )
-            .values(status="ready", status_reason=None, updated_at=now_utc())
-            .returning(Task.id, Task.created_by_kind)
+            .order_by(Task.created_at)
+            .with_for_update()
         ).all()
-        _send_all([type("Row", (), {"id": i, "created_by_kind": k}) for i, k in rows])
-    return len(rows)
+        for task in waiting:
+            price = price_of(task.type) if task.parent_id is None else 0
+            if left is not None and price > left:
+                continue
+            if left is not None:
+                left -= price
+            task.status = "ready"
+            task.status_reason = None
+            task.updated_at = now_utc()
+            woken.append(task)
+        db.session.flush()
+        _send_all(
+            [type("Row", (), {"id": t.id, "created_by_kind": t.created_by_kind}) for t in woken]
+        )
+    return len(woken)
 
 
 def wake_all_waiting() -> int:
-    """The tick: for every owner whose balance would pay for waiting work."""
+    """The tick: for every owner with waiting work, wake what the credits pay for."""
     owners = db.session.scalars(
         select(func.distinct(Membership.user_id))
         .join(Task, Task.company_id == Membership.company_id)
         .where(Task.status == WAITING, Membership.role == OWNS)
     ).all()
-    woken = 0
-    for user_id in owners:
-        wallet = wallet_of(user_id)
-        if not is_on() or balance(wallet.id) > 0:
-            woken += wake_waiting(user_id)
-    return woken
+    return sum(wake_waiting(user_id) for user_id in owners)
 
 
 def request_more(user_id: int, note: str | None) -> CreditRequest:

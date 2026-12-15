@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_wtf.csrf import CSRFError
 from werkzeug.exceptions import HTTPException
 
@@ -105,6 +105,9 @@ def register_error_handlers(app: Flask) -> None:
     @app.errorhandler(HTTPException)
     def handle_http_error(error: HTTPException):
         status = error.code or 500
+        if status == 405 and request.path.startswith("/api/v1/admin"):
+            # Even a wrong method must not tell that the control room is here
+            status = 404
         code, message = HTTP_ERRORS.get(status, ("http_error", "The request failed."))
         return error_response(code, message, status)
 

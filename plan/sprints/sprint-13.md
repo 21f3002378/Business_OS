@@ -149,18 +149,18 @@ models, their price, and what the last 100 calls cost. **Keys of AI services are
 
 | ID | Area | Task | Acceptance check | Hours | Status |
 | --- | --- | --- | --- | --- | --- |
-| S13-01 | Plan | Mohit's answers in `decisions.md`. Also: the one exception from "every query belongs to one company" | `conventions.md` says where it is allowed | 1 | To do |
-| S13-02 | Backend | **The admin,** with a second step at the login, and a log of everything the admin does | Only a command on the server can make an admin. Every address of the control room answers "not found" to everybody else (test over all routes) | 5 | To do |
-| S13-03 | Backend | **The numbers:** for each day, login, company, kind of work and AI model | Equal to what was saved for every AI call. No customers, no amounts of a business, no texts (a test looks at every field) | 7 | To do |
-| S13-04 | Frontend | **The pages:** everything, owners, one owner, companies | Readable on a phone too (tests) | 8 | To do |
-| S13-05 | Full stack | **Does everything run?** Waiting and stuck work, failures of today, the AI service, the last backup | A worker that was switched off is seen within two minutes | 4 | To do |
-| S13-06 | Full stack | **Settings for the whole app** | A change works without a new start, and is in the log. Keys never stand on a page | 5 | To do |
-| S13-07 | Full stack | **Logins:** invitation, a link for a new password, blocking, a limit for each | One owner can no longer use up the calls of the day for everybody, as it is today | 4 | To do |
-| S13-08 | Backend | **The book of credits:** entries are only added, never changed, and the balance is their sum. Prices with a date | Work that failed costs nothing. Delivered twice costs once. Two workers at the same time cannot go below zero (tests) | 6 | To do |
-| S13-09 | Full stack | **The wallet of the owner** | The price stands on the button before the work starts; the list shows every credit that went away (tests) | 5 | To do |
-| S13-10 | Full stack | **At zero** only AI work waits | Reading, approving and writing down still work. After new credits the waiting work starts by itself (tests) | 3 | To do |
-| S13-11 | Full stack | **"Ask for credits",** and "Paid, add credits" with a note how it was paid | Both are in the log (tests) | 2 | To do |
-| S13-12 | Review | Demo script, CI, report | CI green | 2 | To do |
+| S13-01 | Plan | Mohit's answers in `decisions.md`. Also: the one exception from "every query belongs to one company" | `conventions.md` says where it is allowed | 1 | Done |
+| S13-02 | Backend | **The admin,** with a second step at the login, and a log of everything the admin does | Only a command on the server can make an admin. Every address of the control room answers "not found" to everybody else (test over all routes) | 5 | Done |
+| S13-03 | Backend | **The numbers:** for each day, login, company, kind of work and AI model | Equal to what was saved for every AI call. No customers, no amounts of a business, no texts (a test looks at every field) | 7 | Done |
+| S13-04 | Frontend | **The pages:** everything, owners, one owner, companies | Readable on a phone too (tests) | 8 | Part: one page with Everything, Owners, Settings and Log; the 30 days as bars with a table of the kinds of work and models |
+| S13-05 | Full stack | **Does everything run?** Waiting and stuck work, failures of today, the AI service, the last backup | A worker that was switched off is seen within two minutes | 4 | Part: red or green light with the reasons; the long form moved |
+| S13-06 | Full stack | **Settings for the whole app** | A change works without a new start, and is in the log. Keys never stand on a page | 5 | Part: four settings, the notice, the log; limits and routes files are not settings yet |
+| S13-07 | Full stack | **Logins:** invitation, a link for a new password, blocking, a limit for each | One owner can no longer use up the calls of the day for everybody, as it is today | 4 | Part: a limit for each owner; invitation of owners, new password for owners and blocking moved |
+| S13-08 | Backend | **The book of credits:** entries are only added, never changed, and the balance is their sum. Prices with a date | Work that failed costs nothing. Delivered twice costs once. Two workers at the same time cannot go below zero (tests) | 6 | Done |
+| S13-09 | Full stack | **The wallet of the owner** | The price stands on the button before the work starts; the list shows every credit that went away (tests) | 5 | Done |
+| S13-10 | Full stack | **At zero** only AI work waits | Reading, approving and writing down still work. After new credits the waiting work starts by itself (tests) | 3 | Done |
+| S13-11 | Full stack | **"Ask for credits",** and "Paid, add credits" with a note how it was paid | Both are in the log (tests) | 2 | Done |
+| S13-12 | Review | Demo script, CI, report | CI green | 2 | Done |
 
 ## The next demo, 6 to 8 January
 

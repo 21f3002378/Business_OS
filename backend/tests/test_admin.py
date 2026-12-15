@@ -203,7 +203,7 @@ def test_credits_asked_for_added_and_logged(app, room):
     assert owner.get(f"{BASE}/companies/{room['company']}/credits").get_json()["asked"] is False
     with app.app_context():
         actions = [a for (a,) in db.session.execute(select(AdminLog.action).order_by(AdminLog.seq))]
-        assert actions.count("credits.added") == 2  # the second press is logged, counted once
+        assert actions.count("credits.added") == 1  # the second press is one entry and one line
         assert credits.balance(credits.wallet_of(room["owner"]).id) == before + 40
 
 
@@ -239,3 +239,44 @@ def test_a_worker_that_is_off_shows_red_and_a_tick_makes_it_green(app, room):
         run_tick()
     green = admin.get(f"{BASE}/admin/everything").get_json()["running"]
     assert green["green"] is True and green["seconds_since_tick"] <= 2
+
+
+def test_five_wrong_codes_lock_the_codes(app, room):
+    client = client_of(app, "admin@example.com")
+    for _ in range(5):
+        wrong = client.post(
+            f"{BASE}/admin/verify", json={"code": "000000"}, headers=csrf_headers(client)
+        )
+        assert wrong.status_code == 422
+    with app.app_context():
+        right = code_of(room["admin"])
+    refused = client.post(
+        f"{BASE}/admin/verify", json={"code": right}, headers=csrf_headers(client)
+    )
+    assert refused.status_code == 422
+    assert client.get(f"{BASE}/admin/everything").status_code == 404
+
+
+def test_the_code_given_by_one_admin_does_not_open_it_for_the_next(app, room):
+    client, _ = open_room(app, room)
+    other = make_user(app, "admin2@example.com")
+    with app.app_context():
+        admin_access.make_admin(db.session.get(User, other))
+    client.post(f"{BASE}/auth/logout", headers=csrf_headers(client))
+    login(client, "admin2@example.com")
+    assert client.get(f"{BASE}/admin/everything").status_code == 404
+
+
+def test_a_write_without_the_token_is_refused_but_outsiders_still_get_404(app, room):
+    client, _ = open_room(app, room)
+    body = {"credits": 5, "note": "", "request_id": "no-token-0001"}
+    url = f"{BASE}/admin/owners/{room['owner']}/credits"
+    assert client.post(url, json=body).status_code == 400
+    assert app.test_client().post(url, json=body).status_code == 404
+
+
+def test_a_wrong_method_or_options_says_not_found(app, room):
+    anonymous = app.test_client()
+    assert anonymous.get(f"{BASE}/admin/verify").status_code == 404
+    assert anonymous.post(f"{BASE}/admin/everything", json={}).status_code == 404
+    assert anonymous.options(f"{BASE}/admin/everything").status_code == 404

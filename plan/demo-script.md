@@ -57,6 +57,11 @@ page, 4000* and *Support, month, 3000*. Keep it open in a second Edge window (In
 | 7:50 | Back as the owner: **Give work** "New logo" to Dev. As Dev: **My work**, **Start**, **Hand in** | "The work of a person never goes to an AI. Dev has no money page, no phone numbers." | |
 | 8:10 | As the owner or Dev's boss: **Send back** with a few words, then Dev hands in again, **Accept** | "Somebody above checks it. Nobody accepts their own work." | |
 | 8:30 | **Office**: Dev's desk says "1 handed in"; then **Take the login away** and press reload in the private window | "The login is gone at once. The work keeps Dev's name." | |
+| **2e. Credits** (adds about 2 minutes: every time after this is 2 minutes later) | | | |
+| 8:50 | In the control room (`/control-room`, your password, then the code of your phone), **Settings**: switch **Credits are switched on** on | "Credits are off in everyday use. For the demo they are on, so that owners see prices." | 1 s |
+| 9:05 | As the owner: look at **Office**, **Isha**: the button says "Prepare a restock · 10 credits". At the top: "100 credits" | "The price stands on the button before the work starts. Looking, approving and writing down are free." | |
+| 9:20 | Press it, then **Wallet**: the entry for the work, 90 left. Press **No** on the request | "If I say no, or it fails, the credits come back." | 10 s |
+| 9:45 | In the control room, **Owners**: this owner, credits used and left. Press **Paid, add credits** with 50 | "I add what was paid, and write how. The waiting work starts by itself." | |
 | **3. Control** | | | |
 | 6:15 | On **Home**, the card of Rohan: **Approve**, **See it again**, then **Copy** one text | "The reminder is ready to send, and nobody is reminded twice." | |
 | 6:35 | **Office**, **Aditi**, **Job**, show "What Aditi may do alone" | "Everybody starts with asking. I give more freedom one step at a time, up to an amount, and take it back with one click." | |

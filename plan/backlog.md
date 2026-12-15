@@ -199,3 +199,13 @@ and is taken out here.
 | "Late" work of a person on the desk and in the list; the CEO is told what stops the owner (the words are saved, the talk does not use them yet) | Mohit | 14 |
 | Skills on the people form are only words; Aditi does not read them yet | Mohit | 14 |
 
+## From sprint 13 (moved so that the checkpoint could be played)
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| Invite an owner and give an owner a new password with a link (S13-07); blocking a login, which also stops its employees | Mohit | 14 |
+| The pages of the control room in six parts (S13-04): today one page with four parts; one owner on a page of its own, companies, a log with filters | Mohit | 14 |
+| Settings for limits and the file of AI models, and a page of the models with their price (S13-06) | Mohit | 15 |
+| "Does everything run" per queue (a tiny job in each queue), work whose worker disappeared, the last error of the AI service and the last backup (S13-05) | Mohit | 15 |
+| An owner with a login in two companies' staff and owner roles shares one wallet by owner; "the first owner pays" for a company with two owners | Agent | 14 |
+
