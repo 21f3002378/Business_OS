@@ -31,7 +31,11 @@ def routes(app):
 
 def fill(rule) -> str:
     def value(found: re.Match) -> str:
-        return str(uuid.uuid4()) if found.group(1).startswith("uuid:") else "1"
+        word = found.group(1)
+        if word.startswith("any("):
+            # A converter that lists its words: the first one is a real one
+            return word[4:].split(")")[0].split(",")[0]
+        return str(uuid.uuid4()) if word.startswith("uuid:") else "1"
 
     return re.sub(r"<([^>]+)>", value, rule.rule)
 

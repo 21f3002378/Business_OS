@@ -50,3 +50,67 @@ export function lookAtTable(companyId, text) {
 export function saveTable(companyId, text) {
   return api.post(base(companyId), { text })
 }
+
+/**
+ * @typedef {'goods' | 'stock' | 'sellers' | 'prices'} GoodsKind
+ *
+ * @typedef {object} GoodsLine
+ * @property {number} line
+ * @property {string} name
+ * @property {string | null} unit
+ * @property {number | null} price_minor
+ * @property {number | null} old_price_minor
+ * @property {string | null} kind
+ * @property {string | null} count
+ * @property {string | null} on
+ * @property {string | null} phone
+ * @property {string | null} what
+ * @property {'new' | 'same' | 'changes'} action
+ *
+ * @typedef {object} ImportBatch
+ * @property {string} id
+ * @property {GoodsKind} kind
+ * @property {'saved' | 'undone'} status
+ * @property {string} summary
+ * @property {string} created_at
+ *
+ * @typedef {object} GoodsLook
+ * @property {GoodsKind} kind
+ * @property {string} currency
+ * @property {{ written: string, label: string | null }[]} columns
+ * @property {GoodsLine[]} lines
+ * @property {{ line: number, text: string }[]} problems
+ * @property {number} new
+ * @property {ImportBatch | null} batch set after saving
+ */
+
+/**
+ * What the app understands of a table of goods, stock, sellers or prices. Saves nothing.
+ * @param {string} companyId @param {GoodsKind} kind @param {string} text
+ * @returns {Promise<GoodsLook>}
+ */
+export function lookAtGoods(companyId, kind, text) {
+  return api.post(`${base(companyId)}/${kind}/look`, { text })
+}
+
+/**
+ * All of it or nothing. The same table again adds nothing.
+ * @param {string} companyId @param {GoodsKind} kind @param {string} text
+ * @returns {Promise<GoodsLook>}
+ */
+export function saveGoods(companyId, kind, text) {
+  return api.post(`${base(companyId)}/${kind}`, { text })
+}
+
+/** @param {string} companyId @returns {Promise<{ batches: ImportBatch[] }>} */
+export function listImports(companyId) {
+  return api.get(`${base(companyId)}s`)
+}
+
+/**
+ * Take an import back, when nothing was used or changed after it.
+ * @param {string} companyId @param {string} batchId @returns {Promise<ImportBatch>}
+ */
+export function undoImport(companyId, batchId) {
+  return api.post(`${base(companyId)}/${encodeURIComponent(batchId)}/undo`)
+}

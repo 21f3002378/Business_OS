@@ -705,6 +705,46 @@ class ImportOut(BaseModel):
     total_minor: int = Field(description="Of the new bills")
 
 
+class GoodsLineOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    line: int
+    name: str
+    unit: str | None
+    price_minor: int | None
+    old_price_minor: int | None
+    kind: str | None
+    count: str | None
+    on: date | None
+    phone: str | None
+    what: str | None
+    action: str = Field(description="new, same (there already) or changes (a price changes)")
+
+
+class ImportBatchOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    kind: str
+    status: str = Field(description="saved or undone")
+    summary: str
+    created_at: datetime
+
+
+class GoodsImportOut(BaseModel):
+    kind: str
+    currency: str
+    columns: list[ImportColumnOut]
+    lines: list[GoodsLineOut]
+    problems: list[ImportProblemOut] = Field(description="With one of these nothing is saved")
+    new: int = Field(description="Lines that are not there already")
+    batch: ImportBatchOut | None = Field(description="Set after saving; null: nothing was new")
+
+
+class ImportBatchListOut(BaseModel):
+    batches: list[ImportBatchOut]
+
+
 class TermsLinkOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

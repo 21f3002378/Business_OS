@@ -11,7 +11,14 @@ import ImportView from '@/views/ImportView.vue'
 
 import { ME } from '../helpers.js'
 
-vi.mock('@/api/importing.js', () => ({ lookAtTable: vi.fn(), saveTable: vi.fn() }))
+vi.mock('@/api/importing.js', () => ({
+  lookAtTable: vi.fn(),
+  saveTable: vi.fn(),
+  lookAtGoods: vi.fn(),
+  saveGoods: vi.fn(),
+  listImports: vi.fn().mockResolvedValue({ batches: [] }),
+  undoImport: vi.fn(),
+}))
 
 const TABLE = 'Party\tBalance\tDate\nRavi\t1,200\t5/3/2026'
 const line = (more = {}) => ({

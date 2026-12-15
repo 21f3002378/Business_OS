@@ -240,7 +240,9 @@ def _read(company: Company, text: str) -> tuple[Look, list[_Person]]:
 # --- The table ----------------------------------------------------------------------------
 
 
-def _table(text: str) -> tuple[list[Column], list[tuple[int, dict[str, str]]]]:
+def _table(
+    text: str, words: dict[str, tuple[str, ...]] | None = None, noun: str = "customer"
+) -> tuple[list[Column], list[tuple[int, dict[str, str]]]]:
     if len(text) > LONGEST_TEXT:
         raise ValidationFailedError("This table is too long. Please bring it in in parts.")
     text = text.lstrip("\ufeff")
@@ -262,9 +264,9 @@ def _table(text: str) -> tuple[list[Column], list[tuple[int, dict[str, str]]]]:
             "Paste a table first.", fields=[{"field": "text", "message": "It is empty."}]
         )
     head, body = rows[0][1], rows[1:]
-    columns = _columns(head)
+    columns = _columns(head, words or COLUMNS, noun)
     if not body:
-        raise ValidationFailedError("There is no customer below the names of the columns.")
+        raise ValidationFailedError(f"There is no {noun} below the names of the columns.")
     if len(body) > MOST_LINES:
         raise ValidationFailedError(
             f"These are {len(body)} lines. Please bring in at most {MOST_LINES} at once."
@@ -287,17 +289,18 @@ def _table(text: str) -> tuple[list[Column], list[tuple[int, dict[str, str]]]]:
     )
 
 
-def _columns(head: list[str]) -> list[Column]:
+def _columns(head: list[str], words_of: dict[str, tuple[str, ...]], noun: str) -> list[Column]:
     written = [" ".join(re.sub(r"[^a-z0-9]+", " ", cell.casefold()).split()) for cell in head]
     meanings: dict[int, str] = {}
-    for meaning, words in COLUMNS.items():
+    for meaning, words in words_of.items():
         found = [written.index(word) for word in words if word in written]
         if found:
             meanings[found[0]] = meaning
     if "name" not in meanings.values():
         raise ValidationFailedError(
             'The first line has to say what each column is, for example "Name", "Phone", '
-            '"Amount", "Bill date" and "Bill number". We found no column with names of customers.',
+            '"Amount", "Bill date" and "Bill number". '
+            f"We found no column with names of {noun}s.",
             code="no_column_names",
             fields=[{"field": "text", "message": "The names of the columns are missing."}],
         )

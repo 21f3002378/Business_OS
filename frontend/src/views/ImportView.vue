@@ -8,6 +8,7 @@ import { computed, ref, shallowRef, useId, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import { lookAtTable, saveTable } from '@/api/importing.js'
+import ImportGoods from '@/components/ImportGoods.vue'
 import { formatDay, formatMoney } from '@/lib/format.js'
 import { readTable } from '@/lib/readFile.js'
 import { useSessionStore } from '@/stores/session.js'
@@ -23,6 +24,15 @@ const EXAMPLE = [
 const session = useSessionStore()
 const textId = useId()
 const fileId = useId()
+
+const KINDS = [
+  { key: 'bills', label: 'Customers and bills' },
+  { key: 'goods', label: 'Goods' },
+  { key: 'stock', label: 'Stock' },
+  { key: 'sellers', label: 'Sellers' },
+  { key: 'prices', label: 'Prices' },
+]
+const kind = ref('bills')
 
 const companyId = computed(() => session.currentCompanyId)
 const isSample = computed(() => session.currentMembership?.is_sample ?? true)
@@ -102,15 +112,39 @@ function stateOf(line) {
 <template>
   <section class="page">
     <header>
-      <h1>Bring in customers and bills</h1>
+      <h1>Bring in your records</h1>
       <p class="muted">
         Copy the table from Excel or Google Sheets and paste it here. You see everything before it is
         saved.
       </p>
     </header>
 
+    <nav
+      v-if="!isSample"
+      class="kinds"
+      aria-label="What to bring in"
+    >
+      <Button
+        v-for="each in KINDS"
+        :key="each.key"
+        :label="each.label"
+        size="small"
+        :severity="kind === each.key ? undefined : 'secondary'"
+        :outlined="kind !== each.key"
+        :aria-pressed="kind === each.key"
+        @click="kind = each.key"
+      />
+    </nav>
+
+    <ImportGoods
+      v-if="!isSample && kind !== 'bills'"
+      :key="`${companyId}-${kind}`"
+      :company-id="companyId"
+      :kind="kind"
+    />
+
     <Message
-      v-if="isSample"
+      v-else-if="isSample"
       severity="info"
     >
       This is a sample company. What is in it may be sent to an AI service, so real customers do not
@@ -321,6 +355,12 @@ function stateOf(line) {
 </template>
 
 <style scoped>
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .problems {
   margin: 0.5rem 0 0;
   padding-left: 1.125rem;

@@ -7,6 +7,7 @@ from app.models.contact import Contact
 from app.models.control import Approval, Policy
 from app.models.credits import CreditEntry, CreditPrice, CreditRequest, Wallet
 from app.models.history import AuditEntry, Event
+from app.models.imports import ImportBatch
 from app.models.invitation import Invitation
 from app.models.ledger import LedgerEntry
 from app.models.org import Department, Member
@@ -28,6 +29,7 @@ __all__ = [
     "AppSetting",
     "Approval",
     "AuditEntry",
+    "ImportBatch",
     "Company",
     "CompanyPack",
     "CompanyPlan",
