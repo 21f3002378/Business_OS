@@ -4,6 +4,7 @@ from app.core.key_numbers import KeyNumber
 from app.core.packs import Pack
 from app.packs.client_work import compare, insights, looks
 from app.packs.client_work.api import bp
+from app.packs.client_work.chatting import open_job_room
 from app.packs.client_work.client_check import CLIENT_CHECK_KIND
 from app.packs.client_work.drafting import WRITE_QUOTE_KIND
 from app.packs.client_work.invoices import INVOICE_KIND, SEND_INVOICE_ACTION
@@ -25,7 +26,10 @@ PACK = Pack(
         ),
         KeyNumber("running_jobs", "Running jobs", "count", insights.running_jobs, "service"),
     ),
-    event_handlers={"ledger.entry_recorded": notice_late_start_money},
+    event_handlers={
+        "ledger.entry_recorded": notice_late_start_money,
+        "cw.quote_accepted": open_job_room,
+    },
     task_kinds=(
         READ_ENQUIRY_KIND,
         CLIENT_CHECK_KIND,

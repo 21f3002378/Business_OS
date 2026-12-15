@@ -62,6 +62,12 @@ export const routes = [
         meta: { needsCompany: true, needsOwner: true },
       },
       {
+        path: 'chat',
+        name: 'chat',
+        component: () => import('@/views/ChatView.vue'),
+        meta: { needsCompany: true },
+      },
+      {
         path: 'my-work',
         name: 'my-work',
         component: () => import('@/views/MyWorkView.vue'),

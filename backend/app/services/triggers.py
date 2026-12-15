@@ -143,7 +143,19 @@ def dispatch_events(now: datetime, *, limit: int = MAX_EVENTS) -> tuple[int, int
     return handled, created
 
 
+def _write_chat_line(event: Event) -> None:
+    """The chat gets its lines from saved events. A fault here never stops the dispatcher."""
+    from app.services import chat
+
+    try:
+        with db.session.begin_nested():
+            chat.from_event(event)
+    except Exception:
+        logger.exception("the chat could not use event %s", event.id)
+
+
 def _react(event: Event) -> int:
+    _write_chat_line(event)
     packs = registered_packs()
     for key in enabled_packs(event.company_id):
         handler = packs[key].event_handlers.get(event.type) if key in packs else None

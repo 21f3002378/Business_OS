@@ -15,6 +15,7 @@ export function menuOf(session) {
   return [
     { name: 'home', label: 'Home', icon: 'home' },
     { name: 'office', label: 'Office', icon: 'office' },
+    { name: 'chat', label: 'Chat', icon: 'talk' },
     !session.isOwner && { name: 'my-work', label: 'My work', icon: 'work' },
     session.isOwner && { name: 'money', label: 'Money', icon: 'money' },
     session.hasPack('inventory') && { name: 'stock', label: 'Stock', icon: 'stock' },

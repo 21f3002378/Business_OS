@@ -1,8 +1,6 @@
 # Sprint 19: The company chat
 
-**Status:** planned in detail on 2026-12-15 (group 3); checked again on 2026-12-16 against the code of the branch `sprint-17`: nothing in it changes. It is the old
-sprint 18 draft (D115, and part B of the [plan for real agents](../proposals/real-agents.md), D122). The questions below are answered (D131). Waiting for Mohit's yes to the
-plan of sprints 18 to 21.
+**Status:** built locally on 2026-12-16 on branch `sprint-19` (not pushed, D130); report in [sprint-19-report.md](../reports/sprint-19-report.md).
 **Need:** should. **Size:** about 50 hours. **Ready by, at the latest:** Saturday, 13 February.
 **Branch:** `sprint-19`, from `sprint-18`. Local commits only until the end of sprint 21 (D130).
 **Goal:** the company works in one chat, like Microsoft Teams: rooms with people and AI employees; work is given and handed in there; the owner can read everything.

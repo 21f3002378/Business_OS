@@ -21,9 +21,10 @@ from app.core.words import list_words
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Task
+from app.packs.client_work.chatting import room_of
 from app.packs.client_work.models import JobPiece
 from app.packs.client_work.quotes import get_quote
-from app.services import people_work
+from app.services import chat, people_work
 from app.services.companies import get_company, origin_for, today_in
 from app.services.people import OPEN_FOR_PEOPLE
 
@@ -237,6 +238,7 @@ def give(company_id: uuid.UUID, quote_id: uuid.UUID, *, user_id: int) -> list[Jo
                 code="no_person",
                 status=409,
             )
+        room = room_of(company_id, quote_id)
         for piece in planned:
             task = people_work.give_work(
                 company_id,
@@ -247,6 +249,9 @@ def give(company_id: uuid.UUID, quote_id: uuid.UUID, *, user_id: int) -> list[Jo
                 due_on=piece.due_on,
             )
             piece.task_id, piece.status = task.id, "given"
+            # The job room: the person is in it, and the line about this work belongs there
+            task.input = {**task.input, "chat_room": room.key}
+            chat.add_to_job_room(company_id, room, piece.person_id)
         audit(
             company_id,
             "pieces.given",

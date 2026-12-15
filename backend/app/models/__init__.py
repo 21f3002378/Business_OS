@@ -3,6 +3,7 @@
 from app.models.admin import AdminLog, AppSetting
 from app.models.attendance import AttendanceDay
 from app.models.auth import Role, User
+from app.models.chat import ChatMember, ChatMessage, ChatRead, ChatRoom
 from app.models.company import Company, CompanyPack, CompanyPlan, Membership
 from app.models.contact import Contact
 from app.models.control import Approval, Policy
@@ -56,6 +57,10 @@ __all__ = [
     "Wallet",
     "Run",
     "RunStep",
+    "ChatMember",
+    "ChatMessage",
+    "ChatRead",
+    "ChatRoom",
     "TalkMessage",
     "TalkNote",
     "Task",
