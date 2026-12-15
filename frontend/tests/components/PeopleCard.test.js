@@ -107,4 +107,13 @@ describe('PeopleCard', () => {
     expect(wrapper.emitted('discard')).toHaveLength(1)
     expect(addPeople).not.toHaveBeenCalled()
   })
+
+  it('shows a name with markup as text and never as a tag', () => {
+    const wrapper = mountCard({
+      card: card([row('Tester', { name: '<script>alert(1)</script>' })]),
+    })
+    expect(wrapper.find('script').exists()).toBe(false)
+    const values = wrapper.findAll('input').map((i) => i.element.value)
+    expect(values).toContain('<script>alert(1)</script>')
+  })
 })
