@@ -9,6 +9,10 @@ import { api } from './client.js'
  * @property {boolean} low below a fifth of what was there after the last recharge
  * @property {boolean} asked an open request for more
  * @property {Record<string, number>} prices credits for each kind of work
+ * @property {number} [calls_today] AI calls used today by this owner
+ * @property {number} [calls_allowed] AI calls allowed today (limit plus any bonus)
+ * @property {number | null} [bonus]
+ * @property {string | null} [bonus_until]
  */
 
 /** @param {string} companyId @returns {Promise<CreditsState>} */

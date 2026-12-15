@@ -25,3 +25,10 @@ export const putSetting = (key, value) =>
  * @param {{ credits: number, note: string, request_id: string }} body
  */
 export const addCredits = (userId, body) => api.post(`/admin/owners/${userId}/credits`, body)
+
+/**
+ * A limit of AI calls a day for one owner, and "more for a while". Replaces all three values.
+ * @param {number} userId
+ * @param {{ calls_a_day: number | null, bonus: number | null, bonus_until: string | null }} body
+ */
+export const putOwnerLimit = (userId, body) => api.put(`/admin/owners/${userId}/limit`, body)

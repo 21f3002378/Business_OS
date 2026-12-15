@@ -4,6 +4,8 @@ Everybody else gets 404, also for the pages that ask for the code. Every change 
 writes one row of the admin log in the same transaction.
 """
 
+from datetime import date
+
 from flask import Blueprint, request
 from flask_security import auth_required, current_user
 from pydantic import BaseModel, ConfigDict, Field
@@ -15,7 +17,15 @@ from app.core.transaction import transaction
 from app.extensions import db
 from app.models.admin import AdminLog
 from app.models.credits import CreditRequest, Wallet
-from app.services import admin_access, admin_log, app_settings, control_room, credits, running
+from app.services import (
+    admin_access,
+    admin_log,
+    app_settings,
+    control_room,
+    credits,
+    owner_limits,
+    running,
+)
 
 bp = Blueprint("admin", __name__)
 PREFIX = "/admin"
@@ -46,6 +56,16 @@ class AddIn(BaseModel):
     credits: int
     note: str = Field(default="", max_length=300)
     request_id: str = Field(min_length=8, max_length=64)
+
+
+class LimitIn(BaseModel):
+    """What is sent replaces all three: leaving one out takes it away."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    calls_a_day: int | None = None
+    bonus: int | None = None
+    until: date | None = None
 
 
 @bp.get(f"{PREFIX}/session")
@@ -111,6 +131,34 @@ def add_credits(user_id):
         user_id, body.credits, note=body.note, request_id=body.request_id, by_id=current_user.id
     )
     return {"credits_left": credits.balance(entry.wallet_id)}
+
+
+@bp.put(f"{PREFIX}/owners/<int:user_id>/limit")
+@admin_only
+def put_limit(user_id):
+    """The AI calls a day for one owner, and "more for a while" with an end date (D110)."""
+    body = LimitIn.model_validate(request.get_json(silent=True) or {})
+    if control_room.owner(user_id) is None:
+        raise NotFoundError()
+    owner_limits.check(body.calls_a_day, body.bonus, body.until)
+    with transaction():
+        wallet = credits.wallet_of(user_id)
+        before = {
+            "calls_a_day": wallet.calls_a_day,
+            "bonus": wallet.calls_bonus,
+            "until": wallet.calls_bonus_until,
+        }
+        wallet.calls_a_day = body.calls_a_day
+        wallet.calls_bonus = body.bonus
+        wallet.calls_bonus_until = body.until
+        admin_log.write(
+            current_user.id,
+            "owner.limit_changed",
+            target="owner",
+            target_id=user_id,
+            details={"from": before, "to": body.model_dump()},
+        )
+    return control_room.owner(user_id)
 
 
 @bp.get(f"{PREFIX}/requests")

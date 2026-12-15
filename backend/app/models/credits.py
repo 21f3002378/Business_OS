@@ -36,6 +36,9 @@ class Wallet(db.Model):
     user_id: Mapped[int] = mapped_column(ForeignKey("user.id"), nullable=False, unique=True)
     # A limit of AI calls a day for this owner; null means the setting of the whole app
     calls_a_day: Mapped[int | None] = mapped_column()
+    # More calls a day up to an end date (the last day counts), given by the admin (D110)
+    calls_bonus: Mapped[int | None] = mapped_column()
+    calls_bonus_until: Mapped[date | None] = mapped_column(Date)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=db.func.now()
     )

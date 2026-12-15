@@ -72,6 +72,12 @@ const kinds = computed(() => Object.entries(credits.state?.prices ?? {}))
         {{ credits.state.credits_left }} credits left
       </p>
       <p
+        v-if="credits.state.calls_allowed != null"
+        class="today"
+      >
+        Today: {{ credits.state.calls_today }} of {{ credits.state.calls_allowed }} AI calls
+      </p>
+      <p
         v-if="credits.state.low"
         class="muted"
       >

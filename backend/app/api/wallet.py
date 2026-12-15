@@ -11,7 +11,7 @@ from spectree import Response
 from app.api.schemas import ErrorOut
 from app.api.spec import spec
 from app.core.scope import company_access
-from app.services import credits
+from app.services import credits, owner_limits
 
 bp = Blueprint("wallet", __name__)
 TAGS = ["Wallet"]
@@ -23,6 +23,10 @@ class CreditsOut(BaseModel):
     low: bool
     asked: bool = Field(description="An open request for more credits")
     prices: dict[str, int] = Field(description="Credits for each kind of work")
+    calls_today: int = Field(description="AI calls of this owner today, all companies together")
+    calls_allowed: int = Field(description="The limit of today: own number, plus more for a while")
+    bonus: int | None = Field(None, description="More calls a day given for a while")
+    bonus_until: str | None = Field(None, description="The last day of the bonus")
 
 
 class EntryOut(BaseModel):
@@ -46,7 +50,12 @@ class AskIn(BaseModel):
 
 def _state() -> CreditsOut:
     wallet = credits.wallet_of(current_user.id)
+    limit = owner_limits.describe(wallet, current_user.id)
     return CreditsOut(
+        calls_today=limit["calls_today"],
+        calls_allowed=limit["calls_allowed"],
+        bonus=limit["bonus"],
+        bonus_until=limit["bonus_until"],
         on=credits.is_on(),
         credits_left=credits.balance(wallet.id),
         low=credits.is_low(wallet.id),

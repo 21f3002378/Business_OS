@@ -555,3 +555,33 @@ def test_only_our_own_computer_is_local(key, url, local, good):
     else:
         with pytest.raises(ValidationError):
             RoutesFile.model_validate(data)
+
+
+def test_more_calls_for_a_while_let_an_owner_go_on_until_the_end_date(app, context, fake):
+    """Sprint 14 (D110): the bonus counts up to its last day; the next day it is gone."""
+    from datetime import timedelta
+
+    from app.models.company import Membership
+    from app.models.credits import Wallet
+    from app.services import owner_limits
+
+    owner = db.session.scalar(
+        select(Membership.user_id).where(
+            Membership.company_id == context.company_id, Membership.role == "owner"
+        )
+    )
+    wallet = Wallet(
+        user_id=owner, calls_a_day=2, calls_bonus=1, calls_bonus_until=owner_limits.today()
+    )
+    db.session.add(wallet)
+    db.session.commit()
+    fake(lambda request, route: "Hello.")
+    for _ in range(3):  # 2 and 1 more for today
+        gateway.complete(ASK, context)
+    with pytest.raises(WaitUntil, match="Your limit of 3 AI calls per day"):
+        gateway.complete(ASK, context)
+
+    wallet.calls_bonus_until = owner_limits.today() - timedelta(days=1)
+    db.session.commit()
+    with pytest.raises(WaitUntil, match="Your limit of 2 AI calls per day"):
+        gateway.complete(ASK, context)

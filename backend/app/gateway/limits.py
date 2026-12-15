@@ -172,12 +172,13 @@ def _check_app(cost: int, now: datetime) -> None:
 
 
 def _check_owner(company_id: uuid.UUID, now: datetime) -> None:
-    """One owner cannot use up the calls of the day for everybody (sprint 13).
+    """One owner cannot use up the calls of the day for everybody (sprint 13, sprint 14).
 
-    The calls of all companies of the first owner of this company, today (UTC)."""
+    The calls of all companies of the first owner of this company, today (UTC), against the
+    limit of this owner: their own number or the setting for all, plus "more for a while"."""
     from app.models.company import Membership
     from app.models.credits import Wallet
-    from app.services import app_settings
+    from app.services import owner_limits
 
     owner = db.session.scalar(
         select(Membership.user_id)
@@ -187,20 +188,9 @@ def _check_owner(company_id: uuid.UUID, now: datetime) -> None:
     )
     if owner is None:
         return
-    own = select(Wallet.calls_a_day).where(Wallet.user_id == owner)
-    allowed = db.session.scalar(own) or app_settings.get("owner_calls_a_day")
-    owned = select(Membership.company_id).where(
-        Membership.user_id == owner, Membership.role == "owner"
-    )
-    calls = db.session.scalar(
-        select(func.count()).where(
-            RunStep.kind == "model",
-            RunStep.company_id.in_(owned),
-            RunStep.created_at >= _day_start(now, "UTC"),
-            func.coalesce(RunStep.provider, "").not_like(f"{LOCAL_PREFIX}%"),
-        )
-    )
-    if calls >= allowed:
+    wallet = db.session.scalar(select(Wallet).where(Wallet.user_id == owner))
+    allowed = owner_limits.allowed(wallet, on=owner_limits.today(now))
+    if owner_limits.calls_on(owner, now) >= allowed:
         raise WaitUntil(
             _next_day(now, "UTC"),
             f"Your limit of {allowed} AI calls per day is reached. It is tried again tomorrow.",

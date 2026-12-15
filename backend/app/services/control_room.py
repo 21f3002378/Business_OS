@@ -19,7 +19,7 @@ from app.models.company import Company, Membership
 from app.models.credits import CreditEntry, CreditRequest, Wallet
 from app.models.org import Member
 from app.models.work import Run, RunStep, Task
-from app.services import credits
+from app.services import credits, owner_limits
 from app.services.tasks import now_utc
 
 MODEL = "model"
@@ -228,6 +228,7 @@ def _owner_row(user: User, wallet: Wallet | None) -> dict:
         "credits_left": left,
         "asked_for_credits": bool(asked),
         "request_note": request,
+        **owner_limits.describe(wallet, user.id),
     }
 
 

@@ -9,6 +9,7 @@ import {
   getEverything,
   getLog,
   getOwners,
+  putOwnerLimit,
   getSettings,
   putSetting,
   verifyCode,
@@ -30,6 +31,7 @@ const owners = ref([])
 const settings = ref(null)
 const log = ref([])
 const adding = ref({})
+const limits = ref({})
 
 onMounted(async () => {
   try {
@@ -81,6 +83,39 @@ async function add(owner) {
       request_id: newRequestId(),
     })
     adding.value[owner.user_id] = {}
+    await load()
+  } catch (e) {
+    error.value = e.message
+  }
+}
+
+const limitOf = (owner) =>
+  (limits.value[owner.user_id] ??= {
+    calls_a_day: owner.calls_a_day ?? '',
+    bonus: owner.bonus ?? '',
+    bonus_until: owner.bonus_until ?? '',
+  })
+
+function more(owner, extra) {
+  const form = limitOf(owner)
+  form.bonus = (Number.parseInt(form.bonus, 10) || 0) + extra
+  if (!form.bonus_until) {
+    const end = new Date(Date.now() + 7 * 86_400_000)
+    form.bonus_until = end.toISOString().slice(0, 10)
+  }
+}
+
+async function saveLimit(owner) {
+  const form = limitOf(owner)
+  const number = (v) => (v === '' || v == null ? null : Number.parseInt(v, 10))
+  error.value = ''
+  try {
+    await putOwnerLimit(owner.user_id, {
+      calls_a_day: number(form.calls_a_day),
+      bonus: number(form.bonus),
+      bonus_until: form.bonus_until || null,
+    })
+    delete limits.value[owner.user_id]
     await load()
   } catch (e) {
     error.value = e.message
@@ -251,6 +286,50 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
             <Button
               type="submit"
               label="Paid, add credits"
+              size="small"
+            />
+          </form>
+          <p>
+            AI calls today: {{ owner.calls_today }} of {{ owner.calls_allowed }}.
+          </p>
+          <form
+            class="row"
+            @submit.prevent="saveLimit(owner)"
+          >
+            <input
+              v-model="limitOf(owner).calls_a_day"
+              aria-label="Calls a day"
+              inputmode="numeric"
+              :placeholder="`Calls a day (now ${owner.calls_default})`"
+            >
+            <input
+              v-model="limitOf(owner).bonus"
+              aria-label="More for a while"
+              inputmode="numeric"
+              placeholder="More for a while"
+            >
+            <input
+              v-model="limitOf(owner).bonus_until"
+              aria-label="Until"
+              type="date"
+            >
+            <Button
+              type="button"
+              label="+100"
+              size="small"
+              severity="secondary"
+              @click="more(owner, 100)"
+            />
+            <Button
+              type="button"
+              label="+200"
+              size="small"
+              severity="secondary"
+              @click="more(owner, 200)"
+            />
+            <Button
+              type="submit"
+              label="Save limit"
               size="small"
             />
           </form>

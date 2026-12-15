@@ -280,3 +280,108 @@ def test_a_wrong_method_or_options_says_not_found(app, room):
     assert anonymous.get(f"{BASE}/admin/verify").status_code == 404
     assert anonymous.post(f"{BASE}/admin/everything", json={}).status_code == 404
     assert anonymous.options(f"{BASE}/admin/everything").status_code == 404
+
+
+def put_limit(admin, user_id, **body):
+    return admin.put(f"{BASE}/admin/owners/{user_id}/limit", json=body, headers=csrf_headers(admin))
+
+
+def test_an_admin_gives_an_owner_a_limit_and_more_for_a_while(app, room):
+    from datetime import timedelta
+
+    from app.models.credits import Wallet
+    from app.services import owner_limits
+
+    admin, _ = open_room(app, room)
+    until = (owner_limits.today() + timedelta(days=10)).isoformat()
+
+    done = put_limit(admin, room["owner"], calls_a_day=50, bonus=200, until=until)
+
+    assert done.status_code == 200, done.get_json()
+    row = done.get_json()
+    assert (row["calls_a_day"], row["bonus"], row["bonus_until"]) == (50, 200, until)
+    assert row["calls_allowed"] == 250 and row["calls_today"] == 0
+    with app.app_context():
+        wallet = db.session.scalar(select(Wallet).where(Wallet.user_id == room["owner"]))
+        assert (wallet.calls_a_day, wallet.calls_bonus) == (50, 200)
+        entry = db.session.scalars(
+            select(AdminLog).where(AdminLog.action == "owner.limit_changed")
+        ).one()
+        assert entry.details["from"]["calls_a_day"] is None and entry.details["to"]["bonus"] == 200
+    # The owner sees the number on the wallet page, nobody else's
+    owner = client_of(app, "owner@example.com")
+    credits_page = owner.get(f"{BASE}/companies/{room['company']}/credits").get_json()
+    assert credits_page["calls_allowed"] == 250 and credits_page["bonus"] == 200
+
+
+def test_leaving_the_bonus_out_takes_it_away_and_the_default_comes_back(app, room):
+    from datetime import timedelta
+
+    from app.services import owner_limits
+
+    admin, _ = open_room(app, room)
+    until = (owner_limits.today() + timedelta(days=3)).isoformat()
+    put_limit(admin, room["owner"], calls_a_day=50, bonus=100, until=until)
+
+    row = put_limit(admin, room["owner"]).get_json()
+
+    assert row["calls_a_day"] is None and row["bonus"] is None
+    assert row["calls_allowed"] == row["calls_default"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"calls_a_day": 0},
+        {"calls_a_day": 100_001},
+        {"bonus": 100},  # a bonus needs an end date
+        {"until": "2099-01-01"},  # an end date needs a bonus
+        {"bonus": 0, "until": "2099-01-01"},
+        {"bonus": 10_001, "until": "2026-12-20"},
+        {"bonus": 100, "until": "2020-01-01"},  # in the past
+        {"bonus": 100, "until": "2099-01-01"},  # more than 90 days ahead
+    ],
+)
+def test_a_wrong_limit_is_refused_and_nothing_changes(app, room, body):
+    admin, _ = open_room(app, room)
+
+    refused = put_limit(admin, room["owner"], **body)
+
+    assert refused.status_code == 422
+    with app.app_context():
+        changed = select(func.count()).where(AdminLog.action == "owner.limit_changed")
+        assert db.session.scalar(changed) == 0
+
+
+def test_only_the_admin_reaches_the_limit_and_a_stranger_is_not_an_owner(app, room):
+    for who in ("owner@example.com", "staff@example.com"):
+        client = client_of(app, who)
+        gone = client.put(
+            f"{BASE}/admin/owners/{room['owner']}/limit",
+            json={"calls_a_day": 1},
+            headers=csrf_headers(client),
+        )
+        assert gone.status_code == 404
+    admin, _ = open_room(app, room)
+    # The admin of the room has no company: not an owner, so no limit to give
+    assert put_limit(admin, room["admin"], calls_a_day=5).status_code == 404
+    assert put_limit(admin, 987654, calls_a_day=5).status_code == 404
+
+
+def test_the_bonus_counts_until_its_last_day_and_not_after(app, room):
+    from datetime import date
+
+    from app.models.credits import Wallet
+    from app.services import owner_limits
+
+    with app.app_context():
+        wallet = credits.wallet_of(room["owner"])
+        wallet.calls_a_day = 10
+        wallet.calls_bonus, wallet.calls_bonus_until = 200, date(2027, 1, 31)
+
+        assert owner_limits.allowed(wallet, on=date(2027, 1, 30)) == 210
+        assert owner_limits.allowed(wallet, on=date(2027, 1, 31)) == 210  # the last day counts
+        assert owner_limits.allowed(wallet, on=date(2027, 2, 1)) == 10
+        assert owner_limits.allowed(None, on=date(2027, 2, 1)) == owner_limits.allowed(
+            Wallet(), on=date(2027, 2, 1)
+        )
