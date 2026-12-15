@@ -1,6 +1,6 @@
 # Sprint 14: The CEO understands you, and right every time
 
-**Status:** planned in detail on 2026-12-15, checked against the code of `main` (group 1 is in it). Waits for Mohit's answers ([questions at the end](#questions-with-my-recommendation)).
+**Status:** planned in detail on 2026-12-15, checked against the code of `main` (group 1 is in it). Mohit said yes to every recommendation on 2026-12-15 (D118 to D123). **Status: in work.**
 **Need:** must. **Size:** about 80 hours (27 for the CEO and the limits, 6 kept free for the demo, 47 for measuring, safety and what group 1 left for this sprint). **Ready by, at the latest:** Thursday, 14 January.
 **Branch:** `sprint-14`, from `main`.
 **Goal:** the CEO understands free sentences and always says what she can do. Then we measure how often the app is right, and nobody can break it or trick it.
