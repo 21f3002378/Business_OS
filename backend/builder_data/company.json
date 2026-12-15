@@ -203,6 +203,15 @@
       "also": [{"role": "client_finance", "lines": ["projects", "software"], "needs": ["sales"]}]
     },
     {
+      "key": "product_manager",
+      "name": "Priya",
+      "title": "Product Manager",
+      "department": "service",
+      "lines": ["software"],
+      "owner_contact": true,
+      "jobs": [{"role": "product_manager"}]
+    },
+    {
       "key": "frontend_developer",
       "name": "Frontend developer",
       "title": "Frontend Developer",

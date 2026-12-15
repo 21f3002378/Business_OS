@@ -531,6 +531,10 @@ def offers_for(head: Member) -> list[Offer]:
         )
         for request in asking.requests_to(head)
     ]
+    if head.role_key == "product_manager":
+        # The owner picks the job on the Clients page, where its plan is (S18-05)
+        found.append(Offer("split_job", "Split a job", "page", to="/clients"))
+        return list({offer.key: offer for offer in found}.values())
     if "client_work" in enabled_packs(head.company_id):
         waiting = posts.missing_for(head.company_id, "quote")
         if waiting:

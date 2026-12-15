@@ -144,3 +144,64 @@ class EnquiryListOut(BaseModel):
     )
     enquiries: list[EnquiryOut]
     next_cursor: str | None
+
+
+# --- The pieces of a job (S18-05) ----------------------------------------------------------
+
+
+class PieceIn(_In):
+    title: str = Field(min_length=1, max_length=120)
+    skill: str = Field(default="", max_length=40)
+    days: int = Field(ge=1, le=60)
+    after: int | None = Field(
+        default=None, ge=1, description="The number (from 1) of an earlier piece that comes first"
+    )
+    person_id: uuid.UUID | None = None
+
+
+class PlanIn(_In):
+    pieces: list[PieceIn] = Field(min_length=1, max_length=15)
+
+
+class SplitIn(_In):
+    words: str = Field(default="", max_length=1000, description="What the owner wants, in words")
+
+
+class PieceOwnerIn(_In):
+    person_id: uuid.UUID | None
+
+
+class PieceOut(BaseModel):
+    id: uuid.UUID
+    position: int
+    title: str
+    skill: str
+    days: int
+    after_id: uuid.UUID | None
+    status: Literal["planned", "given", "done"]
+    person_id: uuid.UUID | None
+    person_name: str | None
+    starts_on: date | None
+    due_on: date | None
+    source: str
+    # Where the work of the person stands: given, started, handed_in, sent_back, done
+    work_status: str | None
+    task_id: uuid.UUID | None
+    late: bool
+
+
+class PersonOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    title: str
+
+
+class PiecesOut(BaseModel):
+    quote_id: uuid.UUID
+    pieces: list[PieceOut]
+    people: list[PersonOut]
+    can_split: bool = Field(description="An AI product manager holds the post")
+
+
+class SplitStartedOut(BaseModel):
+    task_id: uuid.UUID

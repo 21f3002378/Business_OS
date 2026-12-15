@@ -163,7 +163,7 @@ def test_every_template_role_exists_and_its_tools_come_with_the_templates_packs(
                 tools = get_job(member.role, member.also).tools
                 needed = {(get_tool(name) or get_action(name)).pack for name in tools}
                 assert needed - {None} <= packs
-    assert roles == 8
+    assert roles == 11
 
 
 def test_a_new_company_gets_its_employees_first_job_description(ctx, company_id):

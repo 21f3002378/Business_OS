@@ -32,6 +32,8 @@ PRICE_ITEM_STATUSES = ("active", "archived")
 QUOTE_STATUSES = ("sent", "accepted", "declined", "replaced")
 # What has to happen before the money for it is asked
 PART_KEYS = ("start", "middle", "end")
+# A piece of a job: planned (only a plan), given (a person has the work), done
+PIECE_STATUSES = ("planned", "given", "done")
 
 
 class PriceItem(CompanyScoped, db.Model):
@@ -153,3 +155,41 @@ class JobPart(CompanyScoped, db.Model):
     done_on: Mapped[date | None] = mapped_column(Date)
     invoice_number: Mapped[int | None] = mapped_column()
     invoiced_on: Mapped[date | None] = mapped_column(Date)
+
+
+class JobPiece(CompanyScoped, db.Model):
+    """One piece of the work of a job, who does it and when (S18-05).
+
+    The job is an accepted quote. A piece is only a plan until the owner says "Yes, give the
+    work"; then the person gets a task of ``person.work`` and the piece is "given".
+    """
+
+    __tablename__ = "cw_job_pieces"
+    __table_args__ = (
+        UniqueConstraint("quote_id", "position"),
+        CheckConstraint("days BETWEEN 1 AND 60", name="days_in_range"),
+    )
+
+    quote_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("cw_quotes.id"), nullable=False, index=True
+    )
+    position: Mapped[int] = mapped_column(nullable=False)
+    title: Mapped[str] = mapped_column(String(120), nullable=False)
+    # What is needed to do it: "frontend", "testing"; may be empty
+    skill: Mapped[str] = mapped_column(String(40), nullable=False, default="", server_default="")
+    person_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("members.id"), index=True)
+    days: Mapped[int] = mapped_column(nullable=False)
+    # Another piece of the same job that has to be done first
+    after_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("cw_job_pieces.id"))
+    status: Mapped[str] = mapped_column(
+        check_enum("cw_job_piece_status", *PIECE_STATUSES),
+        nullable=False,
+        default="planned",
+        server_default="planned",
+    )
+    task_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tasks.id"), index=True)
+    starts_on: Mapped[date | None] = mapped_column(Date)
+    due_on: Mapped[date | None] = mapped_column(Date)
+    # "quote_line:2" or "owner_words"
+    source: Mapped[str] = mapped_column(String(40), nullable=False)
+    created_by: Mapped[str] = mapped_column(String(64), nullable=False)

@@ -565,6 +565,7 @@ def _post_member(
         reports_to=None if member.key == head else head,
         role=job.role,
         also=job.also,
+        owner_contact=member.owner_contact,
     )
 
 

@@ -8,6 +8,7 @@
     "fin.payment_reminders": 2,
     "cw.quote": 5,
     "cw.invoice": 2,
-    "org.hire": 5
+    "org.hire": 5,
+    "pm.split_job": 2
   }
 }

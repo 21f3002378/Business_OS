@@ -108,3 +108,14 @@ def test_staff_cannot_use_it(app, money, user_id):
     make_staff(app, money.company_id)
     staff = Browser(app, "staff@example.com")
     assert staff.post(base, {"message_id": str(uuid.uuid4())}).status_code == 403
+
+
+def test_the_product_manager_offers_to_split_a_job(money, user_id):
+    other = second_contact(money.company_id)
+    other.role_key = "product_manager"
+    db.session.commit()
+
+    offers = talk.offers_for(other)
+
+    assert ("split_job", "/clients") in [(each.key, each.to) for each in offers]
+    assert "quote" not in [each.key for each in offers]

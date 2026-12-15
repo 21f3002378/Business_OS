@@ -12,6 +12,7 @@ from app.packs.client_work.leading import QUOTE_KIND
 from app.packs.client_work.quotes import PACK as KEY
 from app.packs.client_work.quotes import SEND_QUOTE_ACTION
 from app.packs.client_work.reading import READ_ENQUIRY_KIND
+from app.packs.client_work.splitting import SPLIT_JOB_KIND
 
 PACK = Pack(
     key=KEY,
@@ -24,7 +25,14 @@ PACK = Pack(
         KeyNumber("running_jobs", "Running jobs", "count", insights.running_jobs, "service"),
     ),
     event_handlers={"ledger.entry_recorded": notice_late_start_money},
-    task_kinds=(READ_ENQUIRY_KIND, CLIENT_CHECK_KIND, WRITE_QUOTE_KIND, QUOTE_KIND, INVOICE_KIND),
+    task_kinds=(
+        READ_ENQUIRY_KIND,
+        CLIENT_CHECK_KIND,
+        WRITE_QUOTE_KIND,
+        QUOTE_KIND,
+        INVOICE_KIND,
+        SPLIT_JOB_KIND,
+    ),
     actions=(SEND_QUOTE_ACTION, SEND_INVOICE_ACTION),
     insights=compare.INSIGHTS,
     looks=looks.LOOKS,

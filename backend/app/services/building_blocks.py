@@ -99,6 +99,8 @@ class MemberBlock(_Strict):
     # A post that only a person holds, with no AI job (S18-03); ``does`` says what it is for
     person_only: bool = False
     does: Sentence | None = None
+    # The owner may ask this employee for work too (D43, D114)
+    owner_contact: bool = False
 
     @model_validator(mode="after")
     def check_kind(self) -> Self:

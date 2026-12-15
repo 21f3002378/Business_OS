@@ -21,6 +21,7 @@ from app.cli.builder import check_builder_command
 from app.cli.enquiries import check_enquiries_command
 from app.cli.hiring import check_hiring_command
 from app.cli.restock import check_restock_command
+from app.cli.splits import check_splits_command
 from app.cli.talk import check_talk_command
 from app.cli.writing import check_writing_command
 
@@ -40,6 +41,7 @@ KINDS: list[Kind] = [
     Kind("restock", check_restock_command, ("--runs", "5")),
     Kind("enquiries and quotes", check_enquiries_command),
     Kind("hiring sentences", check_hiring_command),
+    Kind("split a job into pieces", check_splits_command),
     Kind("sentences to write down", check_writing_command),
     Kind("set-up of a company", check_builder_command),
     Kind("stock report", check_inventory_report_command, ("--runs", "5")),

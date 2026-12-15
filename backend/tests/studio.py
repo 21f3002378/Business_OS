@@ -95,6 +95,8 @@ class Studio:
         self.reads: list[dict] = [CAFE_READING]
         self.writes: list[dict] = [LETTER]
         self.understands: list[dict] = [changed(meaning="unclear")]
+        # What the product manager proposes (S18-05)
+        self.splits: list[dict] = [{"pieces": []}]
         self.asked: list = []
         monkeypatch.setattr(FakeAdapter, "script", staticmethod(self._answer))
         self.items = {
@@ -109,6 +111,7 @@ class Studio:
             ("no_price", self.reads),
             ("opening", self.writes),
             ("changes", self.understands),
+            ("pieces", self.splits),
         ):
             if field in fields:
                 return answers.pop(0) if len(answers) > 1 else answers[0]

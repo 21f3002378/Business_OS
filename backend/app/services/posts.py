@@ -88,6 +88,11 @@ def _holder(company_id: uuid.UUID, key: str) -> Member | None:
     ).first()
 
 
+def holder_of(company_id: uuid.UUID, key: str) -> Member | None:
+    """Who holds this post now, an AI employee first."""
+    return _holder(company_id, key)
+
+
 def catalogue(company_id: uuid.UUID) -> list[Post]:
     """Every post this business can have, and who holds it, the CEO first."""
     company = get_company(company_id)
@@ -224,6 +229,7 @@ def add_ai_post(company_id: uuid.UUID, key: str, *, name: str | None, actor: Act
             department_id=_department_id(company_id, block.department),
             reports_to_id=head.id,
             status="active",
+            owner_contact=block.owner_contact,
             sort_order=_next_order(company_id),
             data_origin=origin,
         )

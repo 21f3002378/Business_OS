@@ -16,7 +16,7 @@ from app.core.scope import company_access
 from app.models.company import Company
 from app.models.contact import Contact
 from app.packs.client_work import enquiries as enquiries_service
-from app.packs.client_work import jobs, prices
+from app.packs.client_work import jobs, pieces, prices
 from app.packs.client_work.enquiries import NewClient, Progress, progress_of
 from app.packs.client_work.invoices import invoice_text
 from app.packs.client_work.leading import prepare_quote
@@ -28,6 +28,11 @@ from app.packs.client_work.schemas import (
     EnquiryListOut,
     EnquiryOut,
     JobPartOut,
+    PersonOut,
+    PieceOut,
+    PieceOwnerIn,
+    PiecesOut,
+    PlanIn,
     PrepareQuoteIn,
     PriceItemChangeIn,
     PriceItemIn,
@@ -35,6 +40,8 @@ from app.packs.client_work.schemas import (
     PriceListOut,
     QuoteLineOut,
     QuoteOut,
+    SplitIn,
+    SplitStartedOut,
     StuckOut,
 )
 from app.runtime.data_rule import ai_may_read
@@ -325,3 +332,117 @@ class _Page:
             bill_id=bill.get("bill_id"),
             open_minor=bill.get("open_minor"),
         )
+
+
+# --- The pieces of a job ------------------------------------------------------------------
+
+
+def _pieces_out(quote_id: uuid.UUID) -> PiecesOut:
+    from app.services import posts
+
+    found = pieces.pieces_of(g.company_id, quote_id)
+    today = today_in(get_company(g.company_id))
+    people = {each.id: each for each in pieces.team(g.company_id)}
+    status = pieces.work_status(g.company_id, [p.task_id for p in found if p.task_id])
+    holder = posts.holder_of(g.company_id, "product_manager")
+    return PiecesOut(
+        quote_id=quote_id,
+        pieces=[
+            PieceOut(
+                id=piece.id,
+                position=piece.position,
+                title=piece.title,
+                skill=piece.skill,
+                days=piece.days,
+                after_id=piece.after_id,
+                status=piece.status,
+                person_id=piece.person_id,
+                person_name=people[piece.person_id].display_name
+                if piece.person_id in people
+                else None,
+                starts_on=piece.starts_on,
+                due_on=piece.due_on,
+                source=piece.source,
+                work_status=status.get(piece.task_id),
+                task_id=piece.task_id,
+                late=pieces.is_late(piece, status.get(piece.task_id), today),
+            )
+            for piece in found
+        ],
+        people=[
+            PersonOut(id=each.id, name=each.display_name, title=each.title)
+            for each in people.values()
+        ],
+        can_split=holder is not None and holder.kind == "ai",
+    )
+
+
+@bp.get(f"{BASE}/quotes/<uuid:quote_id>/pieces")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(resp=Response(HTTP_200=PiecesOut, **_ERRORS), tags=TAGS)
+def get_pieces(company_id, quote_id):
+    """The plan of a job: its pieces, who does them and by when."""
+    get_quote(g.company_id, quote_id)
+    return _pieces_out(quote_id)
+
+
+@bp.put(f"{BASE}/quotes/<uuid:quote_id>/pieces")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(json=PlanIn, resp=Response(HTTP_200=PiecesOut, **_ERRORS), tags=TAGS)
+def write_pieces(company_id, quote_id):
+    """The owner writes the pieces. Nobody gets work from this: it is only the plan."""
+    body: PlanIn = request.context.json
+    pieces.save_plan(
+        g.company_id,
+        quote_id,
+        [
+            pieces.Wanted(
+                each.title, each.days, each.skill, each.after, "owner_words", each.person_id
+            )
+            for each in body.pieces
+        ],
+        created_by=f"user:{current_user.id}",
+        actor=_actor(),
+    )
+    return _pieces_out(quote_id)
+
+
+@bp.post(f"{BASE}/quotes/<uuid:quote_id>/pieces/split")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(json=SplitIn, resp=Response(HTTP_202=SplitStartedOut, **_ERRORS), tags=TAGS)
+def split(company_id, quote_id):
+    """Ask the product manager to propose the pieces. The plan is only read by the owner."""
+    from app.packs.client_work import splitting
+
+    body: SplitIn = request.context.json
+    task, _ = splitting.ask_to_split(g.company_id, quote_id, body.words, actor=_actor())
+    return SplitStartedOut(task_id=task.id), 202
+
+
+@bp.post(f"{BASE}/quotes/<uuid:quote_id>/pieces/give")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(resp=Response(HTTP_200=PiecesOut, **_ERRORS), tags=TAGS)
+def give_pieces(company_id, quote_id):
+    """ "Yes, give the work": the people get the work of the planned pieces."""
+    pieces.give(g.company_id, quote_id, user_id=current_user.id)
+    return _pieces_out(quote_id)
+
+
+@bp.patch(f"{BASE}/quotes/<uuid:quote_id>/pieces/<uuid:piece_id>")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(json=PieceOwnerIn, resp=Response(HTTP_200=PiecesOut, **_ERRORS), tags=TAGS)
+def choose_person(company_id, quote_id, piece_id):
+    """Change who does a piece that is only planned."""
+    body: PieceOwnerIn = request.context.json
+    pieces.choose_person(g.company_id, quote_id, piece_id, body.person_id)
+    return _pieces_out(quote_id)
