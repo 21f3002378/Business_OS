@@ -243,3 +243,14 @@ and is taken out here.
 | The real `pg_dump` inside `test_backup_run.py` (the tests do not find the program on this laptop) | S15-03 | With the deployment |
 | Everything once on real phones (S15-10) and the notice on an Android phone and an iPhone | S15-07, S15-10 | With the deployment (needs https) |
 | Wrong passwords are counted by the address Flask sees; behind the proxy of the server it must be the real one | S14-09 | With the deployment |
+
+## From Mohit's own try as a new owner (2026-12-15, D124 to D129)
+
+| Wish or fault | Decision | Where it goes |
+| --- | --- | --- |
+| Only the CEO is a must, every other post a plug-in chosen at the start (or marked as a person) | D124 | Group 3, start of sprint 16 |
+| The job card is editable by the owner (own duties, changed words, lines removed) | D125 | Group 3, sprint 16 |
+| Ready questions of "Ask Aditi" that real owners ask, by kind of business | D126 | Group 3 |
+| **Fault:** "not allowed to read this company" with no way forward | D127 | Group 3, first task; for testing: This company, allow the AI service |
+| The office stays as it is | D128 | none |
+| Plan sprints 16 to 21 again in one go, leaving out the deployment and what needs Mohit | D129 | [prompt-group-3.md](prompt-group-3.md) |

@@ -8,6 +8,10 @@ the first week online (D92); the details are planned with group 3 ([start-a-spri
 **Checkpoint:** the owner gives the CEO the strongest model and a stock keeper the cheapest, sees the price in credits before saying yes, and the next report
 of each uses that model (visible in the control room). One employee is replaced and the open work goes on. A new hire gets a skill pack with one click.
 
+**Added 2026-12-15 (Mohit's own try as a new owner, D124 to D129):** the plug-in team starts at the **creation of the company** (only the CEO is a must; sales, finance,
+tech and the rest are chosen, or marked as people), the job card is **editable by the owner** (D125, this changes "Not in it" below), and the fault of D127 ("not allowed to read
+this company") is repaired first. Group 3 plans all of this again; see [prompt-group-3.md](../prompt-group-3.md).
+
 **Who asked for it:** Mohit (2026-12-15): a model for each role or employee, skills when hiring, the CEO explains where to change it. Before: employees like
 plugins, "repair the instructions when an employee works badly" (Owner 2).
 
