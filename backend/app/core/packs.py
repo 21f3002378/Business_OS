@@ -19,6 +19,7 @@ from sqlalchemy import select
 from app.core.errors import NotFoundError
 from app.core.insights import Insight, register_insights
 from app.core.key_numbers import KeyNumber, register_key_numbers
+from app.core.looks import Look, Urgent, register_looks, register_urgent
 from app.core.task_kinds import TaskKind, register_task_kinds
 from app.core.tools import Action, Tool, register_actions, register_tools
 from app.extensions import db
@@ -42,6 +43,8 @@ class Pack:
     tools: tuple[Tool, ...] = ()
     actions: tuple[Action, ...] = ()
     insights: tuple[Insight, ...] = ()
+    looks: tuple[Look, ...] = ()
+    urgent: tuple[Urgent, ...] = ()
 
 
 _packs: dict[str, Pack] = {}
@@ -54,6 +57,8 @@ def register_pack(pack: Pack) -> None:
     register_tools(*pack.tools)
     register_actions(*pack.actions)
     register_insights(*pack.insights)
+    register_looks(*pack.looks)
+    register_urgent(*pack.urgent)
 
 
 def registered_packs() -> dict[str, Pack]:

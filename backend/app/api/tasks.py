@@ -187,6 +187,7 @@ def get_task(company_id, task_id):
 )
 def retry_task(company_id, task_id):
     """Run a task again that needed help."""
+    tasks_service.visible_task(g.company_id, task_id)
     task = tasks_service.try_again(g.company_id, task_id, actor=Actor.for_user(current_user))
     return task_out(task)
 
@@ -200,6 +201,7 @@ def retry_task(company_id, task_id):
 )
 def dismiss_task(company_id, task_id):
     """Close work that needs help and that nobody wants any more, with all its parts."""
+    tasks_service.visible_task(g.company_id, task_id)
     task = dismiss(g.company_id, task_id, actor=Actor.for_user(current_user))
     return task_out(task)
 
@@ -221,6 +223,7 @@ def dismiss_task(company_id, task_id):
 def mark_task(company_id, task_id):
     """Say whether finished work was right or wrong. It counts on the employee's profile."""
     body: MarkIn = request.context.json
+    tasks_service.visible_task(g.company_id, task_id)
     task = mark_work(
         g.company_id, task_id, body.mark, note=body.note, actor=Actor.for_user(current_user)
     )

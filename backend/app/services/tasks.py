@@ -23,7 +23,7 @@ from app.core.errors import AppError, NotFoundError
 from app.core.history import Actor, audit, emit_event
 from app.core.jobs import send_task_after_commit
 from app.core.scope import scoped
-from app.core.task_kinds import get_task_kind
+from app.core.task_kinds import get_task_kind, private_kinds, work_of
 from app.core.transaction import transaction
 from app.extensions import db
 from app.models.org import AT_WORK, Member
@@ -149,7 +149,7 @@ def ask_for_work(
             .order_by(Task.status == "needs_help", Task.created_at.desc())
         ).first()
         if unfinished is None:
-            title = EmployeeSpecDoc.model_validate(spec.spec).task_type(type).title
+            title = work_of(EmployeeSpecDoc.model_validate(spec.spec), type).title
             return create_task(company_id, type=type, title=title, member=member, actor=actor)
         if unfinished.status == "needs_help":
             return try_again(company_id, unfinished.id, actor=actor), False
@@ -169,6 +169,11 @@ def spec_doc(member: Member) -> EmployeeSpecDoc | None:
     return EmployeeSpecDoc.model_validate(row.spec) if row else None
 
 
+def why_not(member: Member, type: str) -> str | None:
+    """Why this member cannot be given this work now, in plain words. None: they can."""
+    return _why_not(member, current_spec(member), type)
+
+
 def _why_not(member: Member, spec: EmployeeSpec | None, type: str) -> str | None:
     """Why this member cannot do this work in the app, in plain words. None: they can."""
     if member.kind == "human":
@@ -179,7 +184,9 @@ def _why_not(member: Member, spec: EmployeeSpec | None, type: str) -> str | None
         return f"{member.display_name} does not work here any more."
     if spec is None or get_task_kind(type) is None:
         return f"{member.display_name} cannot do this kind of work yet."
-    if EmployeeSpecDoc.model_validate(spec.spec).task_type(type) is None:
+    doc = EmployeeSpecDoc.model_validate(spec.spec)
+    # What stands in no job description is only for who the owner may ask
+    if doc.task_type(type) is None and not (work_of(doc, type) and member.owner_contact):
         return f"This is not part of {member.display_name}'s job."
     return None
 
@@ -187,6 +194,14 @@ def _why_not(member: Member, spec: EmployeeSpec | None, type: str) -> str | None
 def get_task(company_id: uuid.UUID, task_id: uuid.UUID) -> Task:
     task = db.session.scalar(scoped(Task, company_id).where(Task.id == task_id))
     if task is None:
+        raise NotFoundError("We could not find that task.", code="task_not_found")
+    return task
+
+
+def visible_task(company_id: uuid.UUID, task_id: uuid.UUID) -> Task:
+    """A task that may be opened: a private one is as if it did not exist."""
+    task = get_task(company_id, task_id)
+    if task.type in private_kinds():
         raise NotFoundError("We could not find that task.", code="task_not_found")
     return task
 

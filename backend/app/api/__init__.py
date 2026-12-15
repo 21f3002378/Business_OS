@@ -25,6 +25,7 @@ def register_api(app: Flask) -> None:
         members,
         org,
         overview,
+        talk,
         tasks,
         templates,
     )
@@ -47,6 +48,7 @@ def register_api(app: Flask) -> None:
         tasks,
         control,
         conversations,
+        talk,
         hiring,
         made_up,
     )

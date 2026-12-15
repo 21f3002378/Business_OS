@@ -75,18 +75,30 @@ _TOKEN = re.compile(rf"\d+(?:,\d+)*(?:\.\d+)?|[^\W\d]{LETTER}*")
 _ONLY_SPACE = re.compile(r"[\s-]*")
 
 
-def in_digits(text: str) -> str:
-    """The text with every number in digits. Everything else stays, in small letters."""
+# Words for numbers that only Hindi and Hinglish use. "Ek" also means "a", and "do" is English
+HINDI_WORDS = frozenset(
+    word
+    for word in (*VALUES, *_HUNDRED, *_LARGE)
+    if word not in {*_ENGLISH, *_ENGLISH_TENS, "hundred", "thousand", "lakh", "lakhs"}
+    and word not in {one_spelling(each) for each in ("ek", "एक", "do")}
+)
+
+
+def in_digits(text: str, *, leave: frozenset[str] = frozenset()) -> str:
+    """The text with every number in digits. Everything else stays, in small letters.
+    Words in ``leave`` are not read as numbers."""
     text = one_spelling(text).translate(_HINDI_DIGITS)
     tokens = list(_TOKEN.finditer(text))
     out, end = [], 0
-    for start, stop, value in _numbers(text, tokens):
+    for start, stop, value in _numbers(text, tokens, leave):
         out += [text[end:start], plain(value)]
         end = stop
     return "".join([*out, text[end:]])
 
 
-def _numbers(text: str, tokens: list[re.Match]) -> list[tuple[int, int, Decimal]]:
+def _numbers(
+    text: str, tokens: list[re.Match], leave: frozenset[str]
+) -> list[tuple[int, int, Decimal]]:
     """Where a number stands, and how much it is."""
     found: list[tuple[int, int, Decimal]] = []
     run = _Run()
@@ -95,7 +107,9 @@ def _numbers(text: str, tokens: list[re.Match]) -> list[tuple[int, int, Decimal]
         near = at > 0 and _ONLY_SPACE.fullmatch(text, tokens[at - 1].end(), token.start())
         if not near:
             run.close(found)
-        if word in _HALF_MORE:
+        if word in leave:
+            run.close(found)
+        elif word in _HALF_MORE:
             run.close(found)
             run.begin(token, half=True)
         elif word[0].isdigit():

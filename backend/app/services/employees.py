@@ -16,6 +16,7 @@ from sqlalchemy import case, func, select, update
 from app.core.errors import AppError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
 from app.core.scope import scoped
+from app.core.task_kinds import private_kinds
 from app.core.transaction import transaction
 from app.extensions import db
 from app.models.control import Approval
@@ -206,7 +207,11 @@ def evidence(member: Member) -> Evidence:
             count(Task.status == "done"),
             count(Task.owner_mark == "right"),
             count(Task.owner_mark == "wrong"),
-        ).where(Task.company_id == member.company_id, Task.assignee_id == member.id)
+        ).where(
+            Task.company_id == member.company_id,
+            Task.assignee_id == member.id,
+            Task.type.not_in(private_kinds()),
+        )
     ).one()
     requests = dict(
         db.session.execute(
@@ -267,7 +272,9 @@ def performance(member: Member) -> Performance:
     cost = db.session.scalar(
         select(func.coalesce(func.sum(RunStep.cost_micros), 0))
         .join(Run, Run.id == RunStep.run_id)
+        .join(Task, Task.id == Run.task_id)
         .where(
+            Task.type.not_in(private_kinds()),
             Run.company_id == member.company_id,
             Run.member_id == member.id,
             RunStep.kind == "model",

@@ -5,7 +5,17 @@ from app.core.tools import register_actions, register_tools
 
 
 def load_workforce() -> None:
-    from app.workforce import brief, company_builder, finance, hiring, money_report, reminders
+    from app.core.looks import register_looks
+    from app.workforce import (
+        brief,
+        company_builder,
+        finance,
+        hiring,
+        money_report,
+        reminders,
+        talk,
+        talk_looks,
+    )
 
     register_task_kinds(
         finance.FUNDS_CHECK_KIND,
@@ -14,8 +24,10 @@ def load_workforce() -> None:
         hiring.HIRE_KIND,
         brief.MORNING_BRIEF_KIND,
         company_builder.PLAN_COMPANY_KIND,
+        talk.TALK_KIND,
     )
     register_tools(
         finance.CASH_CHECK_TOOL, money_report.MONEY_SUMMARY_TOOL, reminders.LATE_PAYMENTS_TOOL
     )
     register_actions(reminders.NOTE_REMINDERS_ACTION, hiring.HIRE_ACTION)
+    register_looks(*talk_looks.CORE_LOOKS)

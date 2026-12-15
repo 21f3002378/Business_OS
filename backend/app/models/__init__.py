@@ -7,6 +7,7 @@ from app.models.control import Approval, Policy
 from app.models.history import AuditEntry, Event
 from app.models.ledger import LedgerEntry
 from app.models.org import Department, Member
+from app.models.talk import TalkMessage, TalkNote
 from app.models.work import (
     Playbook,
     PlaybookRun,
@@ -37,6 +38,8 @@ __all__ = [
     "Role",
     "Run",
     "RunStep",
+    "TalkMessage",
+    "TalkNote",
     "Task",
     "TaskDependency",
     "Trigger",

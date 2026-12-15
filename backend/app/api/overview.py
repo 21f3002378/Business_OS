@@ -19,12 +19,13 @@ from app.api.schemas import (
     ReportOut,
 )
 from app.api.spec import spec
+from app.core.periods import period_of
 from app.core.scope import company_access
 from app.services.briefs import next_brief_at, todays_brief
 from app.services.companies import get_company, today_in
 from app.services.insights import insights_of
 from app.services.overview import key_numbers
-from app.services.period_report import period_of, period_report
+from app.services.period_report import period_report
 from app.workforce.money_report import LABELS
 
 bp = Blueprint("overview", __name__)

@@ -15,6 +15,15 @@ from app.scenarios.spec import load_spec
 
 APP_DIR = Path(app_package.__file__).parent
 
+# The one exception (decision D102): a talk and its notes are private and no business record,
+# so the owner who deletes them really removes the words
+MAY_DELETE = {
+    "api/talk.py: @bp.delete(BASE)",
+    'api/talk.py: @bp.delete(f"{BASE}/notes/<uuid:note_id>")',
+    "services/talk.py: delete(TalkMessage)",
+    "services/talk.py: db.session.delete(note)",
+}
+
 # Logins belong to a person, who may have several companies
 NOT_COMPANY_DATA = {"user", "role", "roles_users", "companies"}
 
@@ -52,7 +61,7 @@ def test_no_code_deletes_records():
         for line in path.read_text(encoding="utf-8").splitlines()
         if deletes.search(line)
     }
-    assert found == set()
+    assert found == MAY_DELETE
 
 
 def test_grams_in_recipes_and_kilograms_in_stock_agree_over_a_whole_run(ctx, owner_id):

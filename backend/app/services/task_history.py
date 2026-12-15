@@ -12,13 +12,13 @@ from sqlalchemy import ColumnElement, func, or_, select
 
 from app.core.pagination import Page, paginate
 from app.core.scope import scoped
-from app.core.task_kinds import get_task_kind, label_of_step
+from app.core.task_kinds import get_task_kind, label_of_step, private_kinds
 from app.core.tools import get_tool
 from app.extensions import db
 from app.models.control import Approval
 from app.models.work import Run, RunStep, Task
 from app.services.companies import get_company, today_in
-from app.services.tasks import get_task
+from app.services.tasks import visible_task
 
 # Nobody has to do anything; these go on by themselves
 MOVING = ("pending", "ready", "running", "waiting_children", "retry_scheduled")
@@ -56,7 +56,7 @@ def list_tasks(
     limit: int | None = None,
 ) -> Page:
     """Newest first. ``today``: what goes on now, and what changed since midnight there."""
-    query = scoped(Task, company_id)
+    query = scoped(Task, company_id).where(Task.type.not_in(private_kinds()))
     if view == "needs_you":
         query = query.where(Task.status.in_(NEEDS_YOU))
     elif view == "today":
@@ -77,7 +77,7 @@ class TaskHistory:
 
 
 def task_history(company_id: uuid.UUID, task_id: uuid.UUID) -> TaskHistory:
-    task = get_task(company_id, task_id)
+    task = visible_task(company_id, task_id)
     runs = db.session.scalars(
         scoped(Run, company_id).where(Run.task_id == task.id).order_by(Run.attempt.desc())
     ).all()

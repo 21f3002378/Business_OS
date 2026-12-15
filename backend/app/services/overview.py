@@ -22,6 +22,7 @@ from app.core.key_numbers import (
 from app.core.money import format_money
 from app.core.packs import enabled_packs, registered_packs
 from app.core.scope import scoped
+from app.core.task_kinds import private_kinds
 from app.extensions import db
 from app.models.company import Company
 from app.models.org import Department
@@ -124,7 +125,11 @@ def open_tasks(company: Company) -> KeyNumberValue:
         select(
             func.count(),
             func.count().filter(Task.status.in_(("waiting_approval", "needs_help"))),
-        ).where(Task.company_id == company.id, Task.status.not_in(FINISHED))
+        ).where(
+            Task.company_id == company.id,
+            Task.status.not_in(FINISHED),
+            Task.type.not_in(private_kinds()),
+        )
     ).one()
     return KeyNumberValue(total, f"{waiting} waiting for you" if waiting else None)
 

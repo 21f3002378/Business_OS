@@ -1,0 +1,113 @@
+"""What the head of a company that works for clients may look at (S10-03)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from app.core.fact_check import FactBook, spoken_date
+from app.core.looks import Look, Nudge, Seen, Source, Urgent
+from app.core.money import format_money
+from app.core.names import Names
+from app.core.periods import Period
+from app.core.scope import scoped
+from app.extensions import db
+from app.models.company import Company
+from app.models.contact import Contact
+from app.packs.client_work import compare, enquiries
+from app.services.companies import today_in
+
+CLIENTS = Source("Clients", "/clients")
+MOST_ROWS = 10
+_STAGES = {
+    "new": "no quote yet",
+    "preparing": "a quote is being prepared",
+    "to_approve": "a quote waits for your yes",
+    "needs_help": "the quote is stuck and needs you",
+    "quoted": "quote sent, waiting for the client",
+    "declined": "the client said no",
+    "withdrawn": "the quote was taken back",
+    "expired": "the quote ran out",
+    "job": "the client said yes, the job is open",
+    "finished": "the job is finished",
+}
+
+
+def clients(company: Company, _: Period | None, names: Names) -> Seen:
+    latest = enquiries.list_enquiries(company.id, limit=MOST_ROWS).items
+    progress = enquiries.progress_of(company.id, latest)
+    who = {
+        contact.id: contact.name
+        for contact in db.session.scalars(
+            scoped(Contact, company.id).where(Contact.id.in_({e.contact_id for e in latest}))
+        )
+    }
+    rows = []
+    for enquiry in latest:
+        found = progress[enquiry.id]
+        row: dict[str, Any] = {
+            "client": names.of(who[enquiry.contact_id]),
+            "asked_on": spoken_date(enquiry.received_on),
+            "now": _STAGES.get(found.stage, found.stage),
+        }
+        if found.quote:
+            row["quote_total"] = format_money(found.quote.total_minor, company.currency)
+        rows.append(row)
+    today = today_in(company)
+    won, jobs = compare.quotes_won(company, today), compare.open_jobs(company, today)
+    facts = {
+        "latest_enquiries": rows,
+        "quotes_won_last_90_days": [{"won": row.value, "note": row.note} for row in won.rows]
+        or won.why_not,
+        "open_jobs": [
+            {
+                "job": names.hide(row.name),
+                "still_to_bill": format_money(row.value, company.currency),
+            }
+            for row in jobs.rows
+        ]
+        or jobs.why_not,
+    }
+
+    def teach(book: FactBook) -> None:
+        book.general.days.add(compare.WINDOW)
+        book.counts |= {len(rows), len(jobs.rows)}
+        for enquiry, row in zip(latest, rows, strict=True):
+            about = book.about(row["client"])
+            about.dates.add(enquiry.received_on)
+            quote = progress[enquiry.id].quote
+            if quote:
+                about.money_minor.add(quote.total_minor)
+        for row in won.rows:
+            book.counts.add(row.value)
+            book.learn(row.note or "", year=today.year)
+        for row in jobs.rows:
+            book.general.money_minor.add(row.value)
+            book.learn(names.hide(row.name), year=today.year)
+
+    return Seen(facts, teach, (CLIENTS,), enough=bool(rows or jobs.rows))
+
+
+def unanswered(company: Company) -> Nudge | None:
+    latest = enquiries.list_enquiries(company.id, limit=100).items
+    progress = enquiries.progress_of(company.id, latest)
+    waiting = [enquiry for enquiry in latest if progress[enquiry.id].stage == "new"]
+    if not waiting:
+        return None
+    oldest = db.session.scalars(
+        scoped(Contact, company.id).where(Contact.id == waiting[-1].contact_id)
+    ).one()
+    count = "1 enquiry" if len(waiting) == 1 else f"{len(waiting)} enquiries"
+    return Nudge("enquiries", {"count": count, "who": oldest.name}, CLIENTS)
+
+
+URGENT = (Urgent("enquiries", 50, unanswered, pack="client_work"),)
+
+LOOKS = (
+    Look(
+        "clients",
+        "Looks at clients and quotes",
+        "enquiries, quotes, what clients answered, open jobs",
+        clients,
+        pack="client_work",
+    ),
+)

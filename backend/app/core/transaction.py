@@ -14,6 +14,8 @@ import logging
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 
+from sqlalchemy import text
+
 from app.extensions import db
 
 _DEPTH = "businessos_transaction_depth"
@@ -54,6 +56,28 @@ def transaction() -> Iterator[None]:
         callbacks = info.pop(_AFTER)
     # Only reached after a commit; a rolled-back change sends nothing
     _run(callbacks)
+
+
+@contextmanager
+def read_only() -> Iterator[None]:
+    """Whatever runs inside can change nothing: PostgreSQL itself refuses a write.
+
+    For looking things up on behalf of a model. What is open is ended first, so call it
+    with nothing unsaved.
+    """
+    info = db.session().info
+    if info.get(_DEPTH, 0):
+        raise RuntimeError("read_only() cannot stand inside a transaction().")
+    db.session.rollback()
+    db.session.execute(text("SET TRANSACTION READ ONLY"))
+    # A transaction() inside joins this one, and so can never commit it
+    info[_DEPTH], info[_BROKEN], info[_AFTER] = 1, False, []
+    try:
+        yield
+    finally:
+        info[_DEPTH] = 0
+        info.pop(_AFTER)
+        db.session.rollback()
 
 
 def after_commit(callback: Callable[[], None]) -> None:

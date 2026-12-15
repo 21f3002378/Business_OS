@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from app.core.employee_spec import EmployeeSpecDoc
+from app.core.employee_spec import EmployeeSpecDoc, TaskType
 
 
 class TaskStopped(Exception):
@@ -148,6 +148,12 @@ class TaskKind:
     replaces_older: bool = True
     # The sentence with which a colleague is asked for this, shown in conversations
     asks: str | None = None
+    # Work that stands in no job description, because every company has it: talking to the
+    # head of the company. Only somebody whom the owner may ask does it (decision D43), so job
+    # descriptions that exist already never have to change (D32, D42)
+    built_in: TaskType | None = None
+    # Nobody sees it in a list of work: it is between the owner and the app
+    private: bool = False
 
 
 _kinds: dict[str, TaskKind] = {}
@@ -156,6 +162,18 @@ _kinds: dict[str, TaskKind] = {}
 def register_task_kinds(*kinds: TaskKind) -> None:
     for kind in kinds:
         _kinds[kind.key] = kind
+
+
+def private_kinds() -> list[str]:
+    """Kinds of work that no list, number or office shows."""
+    return sorted(key for key, kind in _kinds.items() if kind.private)
+
+
+def work_of(spec: EmployeeSpecDoc, type: str) -> TaskType | None:
+    """What this job description says about a kind of work: what the job names, and after
+    that what every company has. None: not part of the job."""
+    kind = _kinds.get(type)
+    return spec.task_type(type) or (kind.built_in if kind else None)
 
 
 def label_of_step(name: str) -> str | None:

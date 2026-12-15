@@ -9,7 +9,6 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 from datetime import date, timedelta
-from typing import Literal
 
 from sqlalchemy import func, select
 
@@ -19,7 +18,6 @@ from app.models.ledger import CUSTOMER_ADVANCE, LedgerEntry
 from app.services import ledger
 from app.services.companies import today_in
 
-Kind = Literal["month", "quarter"]
 # Money that is not the business's earnings
 OWNER_FUNDS = "owner_funds"
 
@@ -74,17 +72,6 @@ def flows(company_id: uuid.UUID, start: date, end: date) -> dict[tuple[str, str]
         .order_by(func.sum(LedgerEntry.amount_minor).desc(), LedgerEntry.category)
     ).all()
     return {(kind, category): int(minor) for kind, category, minor in rows}
-
-
-def period_of(today: date, kind: Kind, back: int = 0) -> tuple[date, date]:
-    """The month or quarter ``back`` steps before this one. This one ends today."""
-    months = 1 if kind == "month" else 3
-    first_month = (today.month - 1) // months * months
-    index = today.year * 12 + first_month - back * months
-    start = date(index // 12, index % 12 + 1, 1)
-    after = index + months
-    end = date(after // 12, after % 12 + 1, 1) - timedelta(days=1)
-    return start, min(end, today)
 
 
 def period_report(company: Company, start: date, end: date) -> PeriodReport:

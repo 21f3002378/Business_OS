@@ -6,6 +6,7 @@ from decimal import Decimal
 import pytest
 
 from app.core.fact_check import FactBook, spoken_date
+from app.core.money_words import CASH, OWED_TO_YOU, YOU_OWE
 
 
 @pytest.fixture
@@ -111,3 +112,63 @@ def test_the_plural_of_a_name_names_the_same_thing():
     assert wrong(book, "Glass jar boxes last 9 days.") == []
     [problem] = wrong(book, "Glass jars last 6 days.")
     assert "Glass jar" in problem
+
+
+@pytest.fixture
+def spoken() -> FactBook:
+    """What a talk in Hindi may be checked against: cash, what is owed, and one customer."""
+    book = FactBook(("kg", "pcs"), alias=("Customer", "Person"))
+    book.label(500_000, *CASH)
+    book.label(1_250_000, *OWED_TO_YOU)
+    book.label(200_000, *YOU_OWE)
+    late = book.about("Customer A")
+    late.money_minor.add(450_000)
+    late.days.add(Decimal(12))
+    late.dates.add(date(2026, 12, 20))
+    return book
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Aapke paas cash ₹5,000 hai.",
+        "आपके पास कैश ₹5,000 है।",
+        "आपके पास कैश ₹५,००० है।",
+        "Cash ₹5,000 hai aur lena ₹12,500 hai.",
+        "Customers se ₹12,500 lene hain, aur ₹2,000 dene hain.",
+        "आपको ₹2,000 देने हैं।\nकैश में 5000 रुपये हैं।",
+        "Customer A ने 12 दिन से पैसे नहीं दिए।",
+        "Customer A ko baarah din ho gaye hain.",
+        "Customer A ke ₹4,500 बाकी हैं, तारीख 20 दिसंबर।",
+        "You owe suppliers ₹2,000.",
+        "एक बात और: कैश ₹5,000 है।",
+    ],
+)
+def test_true_sentences_in_hindi_and_hinglish_pass(spoken, text):
+    assert wrong(spoken, text) == []
+
+
+@pytest.mark.parametrize(
+    ("text", "about"),
+    [
+        # A right number with the wrong name
+        ("Aapke paas cash ₹12,500 hai.", "12,500"),
+        ("आपके पास कैश ₹12,500 है।", "12,500"),
+        ("Aapko ₹5,000 dene hain.", "5,000"),
+        ("You owe ₹12,500.", "12,500"),
+        ("Cash ₹5,000 hai. Lena ₹2,000 hai.", "2,000"),
+        ("आपको ₹5,000 देने हैं।", "5,000"),
+        # A wrong number, also written as a word
+        ("Customer A ko terah din ho gaye hain.", "13"),
+        ("Customer A को तेरह दिन हो गए।", "13"),
+        ("कैश ₹५,५०० है।", "5,500"),
+        ("Cash ₹5 hazaar aur 500 hai.", "500"),
+        ("कैश ₹5 लाख है।", "500000"),
+        ("Customer A की तारीख 21 दिसंबर है।", "21"),
+        ("Customer B ke ₹4,500 baki hain.", "Customer B"),
+    ],
+)
+def test_wrong_sentences_in_hindi_and_hinglish_are_caught(spoken, text, about):
+    problems = wrong(spoken, text)
+
+    assert problems and about in " ".join(problems), problems

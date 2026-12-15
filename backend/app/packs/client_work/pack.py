@@ -2,7 +2,7 @@
 
 from app.core.key_numbers import KeyNumber
 from app.core.packs import Pack
-from app.packs.client_work import compare, insights
+from app.packs.client_work import compare, insights, looks
 from app.packs.client_work.api import bp
 from app.packs.client_work.client_check import CLIENT_CHECK_KIND
 from app.packs.client_work.drafting import WRITE_QUOTE_KIND
@@ -27,4 +27,6 @@ PACK = Pack(
     task_kinds=(READ_ENQUIRY_KIND, CLIENT_CHECK_KIND, WRITE_QUOTE_KIND, QUOTE_KIND, INVOICE_KIND),
     actions=(SEND_QUOTE_ACTION, SEND_INVOICE_ACTION),
     insights=compare.INSIGHTS,
+    looks=looks.LOOKS,
+    urgent=looks.URGENT,
 )

@@ -16,14 +16,14 @@ from sqlalchemy import select
 
 from app.core.pagination import Page, paginate
 from app.core.scope import scoped
-from app.core.task_kinds import get_task_kind
+from app.core.task_kinds import get_task_kind, private_kinds
 from app.extensions import db
 from app.models.control import Approval
 from app.models.org import Member
 from app.models.work import Task, TaskDependency
 from app.services.delegation import MAX_DEPTH
 from app.services.task_history import finished_time
-from app.services.tasks import get_task
+from app.services.tasks import get_task, visible_task
 
 YOU_ASKED = "You asked for this."
 BY_ITSELF = "It started by itself."
@@ -68,7 +68,7 @@ class Conversation:
 
 def conversation(company_id: uuid.UUID, task_id: uuid.UUID, *, with_money: bool) -> Conversation:
     """The whole talk about a piece of work. A part leads to the task at the top."""
-    task = get_task(company_id, task_id)
+    task = visible_task(company_id, task_id)
     while task.parent_id:
         task = get_task(company_id, task.parent_id)
     return _put_together(company_id, [task], with_money=with_money)[0]
@@ -84,7 +84,11 @@ def list_conversations(
     limit: int | None = None,
 ) -> Page:
     """Newest first: work in which this employee, or somebody of this room, had a part."""
-    query = scoped(Task, company_id).where(Task.parent_id.is_(None), Task.assignee_id.is_not(None))
+    query = scoped(Task, company_id).where(
+        Task.parent_id.is_(None),
+        Task.assignee_id.is_not(None),
+        Task.type.not_in(private_kinds()),
+    )
     if member_id or department_id:
         query = query.where(Task.id.in_(_tops_of(company_id, member_id, department_id)))
     page = paginate(

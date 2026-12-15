@@ -11,6 +11,7 @@ from sqlalchemy import select
 
 from app.core.money import format_money
 from app.core.scope import scoped
+from app.core.task_kinds import private_kinds
 from app.extensions import db
 from app.models.company import Company
 from app.models.control import Approval
@@ -81,7 +82,7 @@ def look_at_morning(company: Company) -> Morning:
         scoped(Task, company.id)
         .where(
             Task.status == "done",
-            Task.type != MORNING_BRIEF,
+            Task.type.not_in([MORNING_BRIEF, *private_kinds()]),
             # What colleagues found for a bigger task stands in that one
             Task.parent_id.is_(None),
             Task.updated_at >= yesterday,

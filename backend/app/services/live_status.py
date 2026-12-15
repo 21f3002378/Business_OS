@@ -14,6 +14,7 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import aliased
 
 from app.core.scope import scoped
+from app.core.task_kinds import private_kinds
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Playbook, PlaybookRun, Task
@@ -152,7 +153,7 @@ def _last_work(company_id: uuid.UUID) -> dict[uuid.UUID, LastWork]:
     rows = db.session.execute(
         select(Task, at)
         .where(Task.company_id == company_id, Task.status == "done")
-        .where(Task.assignee_id.is_not(None))
+        .where(Task.assignee_id.is_not(None), Task.type.not_in(private_kinds()))
         .ext(distinct_on(Task.assignee_id))
         .order_by(Task.assignee_id, at.desc(), Task.id)
     )
@@ -200,7 +201,9 @@ def _recent(company_id: uuid.UUID, *, since: datetime) -> list[RecentHandover]:
 
 
 def _open_tasks(company_id: uuid.UUID) -> list[Task]:
-    query = scoped(Task, company_id).where(Task.status.in_(OPEN), Task.assignee_id.is_not(None))
+    query = scoped(Task, company_id).where(
+        Task.status.in_(OPEN), Task.assignee_id.is_not(None), Task.type.not_in(private_kinds())
+    )
     found = db.session.scalars(query)
     # Parts that are handed out together have the same time: who works comes before who waits
     return sorted(found, key=lambda task: (task.created_at, OPEN.index(task.status), task.id))

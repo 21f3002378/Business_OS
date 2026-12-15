@@ -483,6 +483,94 @@ class ReportOut(BaseModel):
     records_since: date | None
 
 
+class TalkListIn(BaseModel):
+    before: int | None = Field(None, ge=0, description="Older than this seq")
+
+
+class TalkIn(BaseModel):
+    text: str = Field(min_length=1, max_length=1000)
+    request_id: uuid.UUID = Field(description="The same one twice is one message")
+
+
+class ReadyIn(BaseModel):
+    key: Literal["what_next", "free_money", "who_owes", "best_sellers"]
+    language: Literal["en", "hi"] = "en"
+    request_id: uuid.UUID
+
+
+class TalkSourceOut(BaseModel):
+    label: str
+    to: str = Field(description="A page of the app")
+
+
+class TalkOfferOut(BaseModel):
+    key: str
+    label: str
+    kind: Literal["work", "page", "hire"]
+    member_id: uuid.UUID | None
+    type: str | None
+    to: str | None
+
+
+class TalkMessageOut(BaseModel):
+    id: uuid.UUID
+    seq: int
+    by: Literal["owner", "head"]
+    text: str
+    at: datetime
+    looked_at: list[str]
+    sources: list[TalkSourceOut]
+    offers: list[TalkOfferOut]
+    unknown: str
+    remember: str | None = Field(None, description="Something the owner may keep as a note")
+    words_by: Literal["ai", "code"] | None = None
+    language: str | None = None
+
+
+class TalkHeadOut(BaseModel):
+    member_id: uuid.UUID
+    name: str
+    title: str
+
+
+class TalkAnsweringOut(BaseModel):
+    task_id: uuid.UUID
+    looked_at: list[str]
+
+
+class ReadyQuestionOut(BaseModel):
+    key: str
+    text: str
+
+
+class TalkOut(BaseModel):
+    head: TalkHeadOut | None
+    messages: list[TalkMessageOut]
+    more: bool = Field(description="There are older messages")
+    answering: TalkAnsweringOut | None
+    can_ask: bool
+    why_not: str | None
+    ready: list[ReadyQuestionOut]
+
+
+class TalkForgottenOut(BaseModel):
+    deleted: int
+
+
+class NoteIn(BaseModel):
+    text: str = Field(min_length=1, max_length=300)
+
+
+class NoteOut(BaseModel):
+    id: uuid.UUID
+    text: str
+    at: datetime
+
+
+class NoteListOut(BaseModel):
+    notes: list[NoteOut]
+
+
 class ContactListIn(PageIn):
     kind: Literal[CONTACT_KINDS] | None = None
     status: Literal[CONTACT_STATUSES] | None = None

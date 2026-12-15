@@ -13,6 +13,9 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
+from app.core.spoken_numbers import HINDI_WORDS, in_digits
+from app.core.words import LETTER, WORD, one_spelling
+
 NUMBER_WORDS = {
     "two": "2",
     "three": "3",
@@ -50,16 +53,52 @@ _MONTH_FIRST = re.compile(
     rf"\b({_MONTH}) (\d{{1,2}})(?:st|nd|rd|th)?\b(?:,? (\d{{4}})\b)?", re.IGNORECASE
 )
 _MONEY = re.compile(
-    r"(?:₹|\bRs\.?|\bINR|\brupees)\s*(?P<before>\d[\d,]*(?:\.\d+)?)"
-    r"(?P<scale>\s*(?:lakhs?|crores?|thousand|k)\b)?"
-    r"|(?<![\w.,])(?P<after>\d[\d,]*(?:\.\d+)?)\s*(?:rupees|INR)\b",
+    r"(?:₹|\bRs\.?|\bINR|\brupees|\brupaye|रुपये|रुपए|रु\.)\s*(?P<before>\d[\d,]*(?:\.\d+)?)"
+    r"(?P<scale>\s*(?:lakhs?|crores?|thousand|k|hazaar|hazar|लाख|करोड़|हज़ार|हजार)(?!\w))?"
+    r"|(?<![\w.,])(?P<after>\d[\d,]*(?:\.\d+)?)\s*(?:rupees|INR|rupaye|rupay|रुपये|रुपए|रुपया)(?!\w)",
     re.IGNORECASE,
 )
-_PERCENT = re.compile(r"(?<![\w.,])(\d[\d,]*(?:\.\d+)?)\s*(?:%|per ?cent\b)", re.IGNORECASE)
-# The full stop of "Rs. 500" ends no sentence
-_SENTENCE_END = re.compile(r"(?<=[.!?;])(?<![Rr]s\.)(?<!RS\.)\s+")
+_PERCENT = re.compile(
+    r"(?<![\w.,])(\d[\d,]*(?:\.\d+)?)\s*(?:%|per ?cent\b|pratishat\b|प्रतिशत)", re.IGNORECASE
+)
+# The full stop of "Rs. 500" ends no sentence. Hindi ends one with a bar
+_SENTENCE_END = re.compile(r"(?<=[.!?;।])(?<![Rr]s\.)(?<!RS\.)\s+|\s*\n+\s*")
 # The comma inside 12,345 has no space after it
-_CLAUSE_END = re.compile(r",\s+|\s+(?:and|but|while)\s+", re.IGNORECASE)
+_CLAUSE_END = re.compile(
+    r",\s+|\s+(?:and|but|while|aur|lekin|par|magar|और|लेकिन|मगर)\s+", re.IGNORECASE
+)
+_HINDI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+_HINDI_MONTHS = {
+    "january": "जनवरी",
+    "february": "फरवरी|फ़रवरी",
+    "march": "मार्च",
+    "april": "अप्रैल",
+    "may": "मई",
+    "june": "जून",
+    "july": "जुलाई",
+    "august": "अगस्त",
+    "september": "सितंबर|सितम्बर",
+    "october": "अक्टूबर|अक्तूबर",
+    "november": "नवंबर|नवम्बर",
+    "december": "दिसंबर|दिसम्बर",
+}
+# The Hindi word for a unit, and the English one it stands for
+_UNIT_WORDS = {
+    "din": "days",
+    "dino": "days",
+    "dinon": "days",
+    "दिन": "days",
+    "hafte": "weeks",
+    "हफ्ते": "weeks",
+    "हफ़्ते": "weeks",
+    "mahine": "months",
+    "महीने": "months",
+    "महीना": "months",
+    "peace": "pieces",
+    "पीस": "pieces",
+    "kilo": "kg",
+    "किलो": "kg",
+}
 _TOOL_NAME = re.compile(r"\b[a-z]+_[a-z_]+\b")
 # Two capitalised words in a row look like the name of someone or something
 _PROPER_NAME = re.compile(r"\b[A-Z][a-z]+(?: [A-Z][a-z]*)+\b")
@@ -88,10 +127,15 @@ class _Labelled:
 
 class FactBook:
     """``units`` are those a quantity may have. ``alias`` is the word that stands before the
-    letters of made-up names, for example "Supplier" for Supplier A and Supplier B."""
+    letters of made-up names, for example "Supplier" for Supplier A and Supplier B, or
+    several such words."""
 
     def __init__(
-        self, units: Iterable[str] = (), *, alias: str | None = None, names_only: bool = False
+        self,
+        units: Iterable[str] = (),
+        *,
+        alias: str | tuple[str, ...] | None = None,
+        names_only: bool = False,
     ) -> None:
         self.general = Facts()
         # Numbers without a unit that may stand anywhere, for example how many items are low
@@ -99,14 +143,14 @@ class FactBook:
         self._about: dict[str, Facts] = {}
         self._labelled: list[_Labelled] = []
         self._units = tuple(units)
-        self._alias = re.compile(rf"\b{alias} [A-Z]\b") if alias else None
+        words = (alias,) if isinstance(alias, str) else alias or ()
+        self._alias = re.compile(rf"\b(?:{'|'.join(words)}) [A-Z]+\b") if words else None
         # Also refuse proper names that are not in the book
         self._names_only = names_only
+        units = ("days?", "weeks?", "months?", "hours?", "pieces?", *self._units, *_UNIT_WORDS)
         self._number = re.compile(
             r"(?<![\w.,])(?P<number>\d[\d,]*(?:\.\d+)?)"
-            r"(?:[\s-]*(?P<unit>"
-            + "|".join(("days?", "weeks?", "months?", "hours?", "pieces?", *self._units))
-            + r")\b)?",
+            r"(?:[\s-]*(?P<unit>" + "|".join(sorted(units, key=len, reverse=True)) + r")(?!\w))?",
             re.IGNORECASE,
         )
 
@@ -120,6 +164,7 @@ class FactBook:
     def learn(self, text: str, *, year: int, money_next_to: tuple[str, ...] = ()) -> None:
         """Take every number of a text that is known to be true, for example a colleague's
         sentence. With ``money_next_to`` its amounts count only beside one of those words."""
+        text = _in_english(text)
         for match in _DAY_FIRST.finditer(text):
             with suppress(ValueError):
                 found = date(int(match[3] or year), _month_number(match[2]), int(match[1]))
@@ -147,6 +192,7 @@ class FactBook:
         """What is wrong with one text. Each sentence answers for the things it names, or
         for those of the sentence before when it names none."""
         problems = []
+        text = _in_english(text)
         if len(text) > longest:
             problems.append(f"{field}: it is too long. Use one or two short sentences.")
         if _TOOL_NAME.search(text):
@@ -186,6 +232,9 @@ class FactBook:
         of = f"for {' or '.join(dict.fromkeys(names))}" if names else "here"
         facts = [self.general, *(self._about[name] for name in names)]
 
+        if any(one_spelling(word) in HINDI_WORDS for word in WORD.findall(sentence)):
+            # "paanch din" says a number too
+            sentence = in_digits(sentence, leave=_NOT_A_NUMBER)
         dates = set().union(*(each.dates for each in facts))
         for written, right in _dates(sentence, dates):
             if not right:
@@ -213,6 +262,7 @@ class FactBook:
         for match in self._number.finditer(sentence):
             value = _decimal(match["number"])
             unit = (match["unit"] or "").lower()
+            unit = _UNIT_WORDS.get(unit, unit)
             if unit.startswith("day"):
                 right = value in days
             elif unit.startswith("piece"):
@@ -237,6 +287,17 @@ class FactBook:
             if found:
                 return found
         return set()
+
+
+def _in_english(text: str) -> str:
+    """Digits and the names of months as the rest of the check reads them."""
+    text = text.translate(_HINDI_DIGITS)
+    for month, hindi in _HINDI_MONTHS.items():
+        text = re.sub(rf"(?<!{LETTER})(?:{hindi})(?!{LETTER})", month, text)
+    return text
+
+
+_NOT_A_NUMBER = frozenset(one_spelling(word) for word in ("ek", "एक", "one"))
 
 
 def proper_names(text: str) -> list[str]:
