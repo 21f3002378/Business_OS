@@ -24,16 +24,20 @@ REPO_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(REPO_DIR / ".env")  # real environment variables win
 
 from studio import Studio  # noqa: E402
+from talking import Model  # noqa: E402
 
 from app import create_app  # noqa: E402
 from app.core import jobs  # noqa: E402
 from app.core.history import Actor  # noqa: E402
 from app.extensions import db  # noqa: E402
 from app.models.company import Membership  # noqa: E402
+from app.packs.inventory.orders import Line  # noqa: E402
+from app.packs.inventory.sales import create_sales_order, deliver_sales_order  # noqa: E402
+from app.services import ledger  # noqa: E402
 from app.services.companies import create_company  # noqa: E402
 from app.services.users import create_user, get_user_by_email  # noqa: E402
 from crew import Crew  # noqa: E402
-from shop import Shop, build_shop  # noqa: E402
+from shop import DAY, USER, Shop, build_shop  # noqa: E402
 
 PASSWORD = "correct-horse-battery"
 OWNER_EMAIL = "owner@example.com"
@@ -209,3 +213,33 @@ def studio(app: Flask, ctx: None, owner_id: int, sent_jobs: list, monkeypatch) -
 def crew(company_id: uuid.UUID, sent_jobs: list[tuple[uuid.UUID, str]]) -> Crew:
     """The same company with an employee who does whatever the test says."""
     return Crew(company_id, sent_jobs)
+
+
+# --- The talk (sprint 10) -------------------------------------------------------------------
+@pytest.fixture
+def model(monkeypatch, sent_jobs) -> Model:
+    return Model(monkeypatch, sent_jobs)
+
+
+@pytest.fixture
+def money(shop):
+    """₹900 in cash, and Meera owes for two candles."""
+    shop.stock(shop.candle, "20")
+    ledger.record_income(
+        shop.company_id, 90_000, category="sales", on=DAY, description="Sold", actor=USER
+    )
+    order = create_sales_order(
+        shop.company_id,
+        customer_id=shop.customer,
+        channel="whatsapp",
+        lines=[Line(shop.candle, 2)],
+        on=DAY,
+        actor=USER,
+    )
+    deliver_sales_order(shop.company_id, order.id, on=DAY, actor=USER)
+    return shop
+
+
+@pytest.fixture
+def user_id(owner_id) -> int:
+    return owner_id

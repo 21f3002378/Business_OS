@@ -24,7 +24,7 @@ from app.core.names import ALL_WORDS, Names
 from app.core.packs import enabled_packs
 from app.core.periods import PERIODS, period_named
 from app.core.reading import quick
-from app.core.sentences import LANGUAGES, say
+from app.core.sentences import LANGUAGES, ready_questions, say
 from app.core.task_kinds import TaskContext, TaskKind, TaskStopped, WaitUntil
 from app.core.transaction import read_only, transaction
 from app.extensions import db
@@ -48,6 +48,14 @@ EARLIER = 6
 # A line of the answer, in characters
 LONGEST = 300
 WISHES = ("question", "work", "approve", "change_rule", "other_company", "write_down")
+# The pages that "here is what I can do" points to (S14-02)
+HELP_PAGES = (
+    Source("Write it down (Home)", "/"),
+    Source("Office", "/office"),
+    Source("People", "/control/this-company"),
+    Source("Rules", "/control/rules"),
+    Source("Wallet", "/wallet"),
+)
 # What code answers by itself, and where the owner does it
 FIXED = {
     "approve": Source("Needs you", "/"),
@@ -134,6 +142,7 @@ class _Ask:
     names: Names
     question: str
     language: str = "en"
+    wish: str = "question"
     calls: int = 0
 
     def __post_init__(self) -> None:
@@ -213,9 +222,10 @@ def _answer(ask: _Ask) -> dict[str, Any]:
         ),
         facts,
     )
-    if wanted is None:
-        return _not_sure(ask)
+    if wanted is None or not {"language", "wish", "looks"} <= wanted.keys():
+        return _help(ask)
     ask.language = wanted["language"] if wanted["language"] in LANGUAGES else "en"
+    ask.wish = wanted["wish"]
     if wanted["wish"] == "write_down":
         return _write_down(ask, facts)
     if wanted["wish"] in FIXED:
@@ -243,7 +253,7 @@ def _write_down(ask: _Ask, facts: dict[str, Any]) -> dict[str, Any]:
         ),
     )
     if read is None:
-        return _not_sure(ask)
+        return _help(ask)
     return _card(ask, [_shown(ask, thing) for thing in read["things"]])
 
 
@@ -292,17 +302,25 @@ def _write(ask: _Ask, facts: dict[str, Any], *, look_again: bool) -> dict[str, A
     preamble = PREAMBLE.format(language=_LANGUAGE_NAMES[ask.language])
     answer = _call(ask, brief, facts, preamble=preamble)
     if answer is None:
-        return _not_sure(ask)
+        return _help(ask)
     more = [each for each in answer["look_again"] if each["look"] not in ask.seen]
     if look_again and more and MOST_CALLS - ask.calls >= 1:
         _look(ask, more[:MOST_LOOKS])
         return _write(ask, facts, look_again=False)
     lines = [ask.names.show(line.strip()) for line in answer["lines"][:MOST_LINES] if line.strip()]
     remember = ask.names.show(answer.get("remember", "").strip())[: talk.MOST_NOTE]
+    chosen = [offers[key] for key in dict.fromkeys(answer["offers"]) if key in offers]
+    sources = None
+    if ask.wish == "work" and not chosen:
+        # Wanted something done and no button fits: always show where to go (S14-02)
+        sources = _with_help_pages(ask)
+        if len(lines) < MOST_LINES:
+            lines.append(say("help_try", ask.language))
     return _done(
         ask,
         "\n".join(lines),
-        offers=[offers[key] for key in dict.fromkeys(answer["offers"]) if key in offers],
+        sources=sources,
+        offers=chosen,
         unknown=ask.names.show(answer["unknown"].strip()),
         remember=remember or None,
         words_by="ai",
@@ -397,8 +415,36 @@ def _invented_names(answer: dict[str, Any], known: str) -> list[str]:
     return problems
 
 
-def _not_sure(ask: _Ask) -> dict[str, Any]:
-    return _done(ask, say("not_sure", ask.language))
+def _with_help_pages(ask: _Ask) -> list[Source]:
+    """What was looked at, then the pages of "here is what I can do", at most five."""
+    seen = [source for each in ask.seen.values() for source in each.sources]
+    return list(dict.fromkeys([*seen, *HELP_PAGES]))[:5]
+
+
+def _help(ask: _Ask) -> dict[str, Any]:
+    """Not understood, or not safe to answer: say what she can do and where the pages are.
+
+    Written by code from files, never by the model (S14-02), so it is always the same and
+    always true for this company."""
+    language = ask.language
+    questions = ", ".join(f"\u201c{each}\u201d" for each in ready_questions(language).values())
+    lines = [
+        say("help_intro", language),
+        say("help_can_look", language, questions=questions),
+        say("help_can_write", language),
+    ]
+    buttons = [offer for offer in talk.offers_for(ask.head) if offer.kind in ("work", "page")]
+    if buttons:
+        lines.append(
+            say("help_can_work", language, works=", ".join(offer.label for offer in buttons[:3]))
+        )
+    lines += [say("help_can_people", language), say("help_try", language)]
+    return _done(
+        ask,
+        "\n".join(lines[:MOST_LINES]),
+        sources=_with_help_pages(ask),
+        offers=buttons[:MOST_OFFERS],
+    )
 
 
 def _done(
