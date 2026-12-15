@@ -328,7 +328,7 @@ def test_unpaid_invoices_and_open_tasks(app, owner_client, owner_id):
 
 
 def test_staff_see_no_amounts_of_money(app, client, busy_shop):
-    """Decision D29: orders keep their prices, everything else about money is the owner's."""
+    """D29 and sprint 12: the owner's orders and money are the owner's; staff see no amounts."""
     make_staff(app, busy_shop.company_id)
     login(client, "staff@example.com")
 
@@ -339,7 +339,8 @@ def test_staff_see_no_amounts_of_money(app, client, busy_shop):
     assert numbers
     assert "cash_on_hand" not in numbers
     assert "₹" not in str(numbers)
-    assert read(client, busy_shop.company_id, "/inventory/sales-orders")["sales_orders"]
+    for path in ("/inventory/sales-orders", "/inventory/purchase-orders"):
+        read(client, busy_shop.company_id, path, status=403)
 
 
 def test_numbers_of_a_switched_off_pack_are_left_out(app, owner_client, busy_shop):

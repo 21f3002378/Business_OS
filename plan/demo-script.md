@@ -51,6 +51,12 @@ page, 4000* and *Support, month, 3000*. Keep it open in a second Edge window (In
 | 6:30 | Read the card, then press **Save**, then **Undo** with a reason | "She says it back first. Nothing is saved before I press. And I can take it back, nothing is deleted." | |
 | 6:45 | Write in Hinglish: "bijli bill 1800 bhara aur Arun se 2500 mile" | "Two things in one sentence: two lines on one card." | 6 s |
 | 7:00 | Press **Fill in a form instead**, **Sold**, three boxes, **Check** | "The same card also without any AI." | |
+| **2d. Real people** (adds about 2 minutes: every time after this is 2 minutes later) | | | |
+| 7:15 | **Control**, **This company**, **People**: add "Dev", job "Designer", **Make a link to join**, copy it | "A person gets a login only through a link that I give them. The app sends nothing." | 1 s |
+| 7:30 | In a private window open the link, write an e-mail and a password, **Join** | "The link works once, for seven days. Only its scrambled form is saved." | 1 s |
+| 7:50 | Back as the owner: **Give work** "New logo" to Dev. As Dev: **My work**, **Start**, **Hand in** | "The work of a person never goes to an AI. Dev has no money page, no phone numbers." | |
+| 8:10 | As the owner or Dev's boss: **Send back** with a few words, then Dev hands in again, **Accept** | "Somebody above checks it. Nobody accepts their own work." | |
+| 8:30 | **Office**: Dev's desk says "1 handed in"; then **Take the login away** and press reload in the private window | "The login is gone at once. The work keeps Dev's name." | |
 | **3. Control** | | | |
 | 6:15 | On **Home**, the card of Rohan: **Approve**, **See it again**, then **Copy** one text | "The reminder is ready to send, and nobody is reminded twice." | |
 | 6:35 | **Office**, **Aditi**, **Job**, show "What Aditi may do alone" | "Everybody starts with asking. I give more freedom one step at a time, up to an amount, and take it back with one click." | |

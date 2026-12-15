@@ -187,3 +187,15 @@ and is taken out here.
 | "Send with WhatsApp" under quotes and invoices (S11-10, second half); today only under the payment reminders | Both | 12 |
 | The card says its sentences in English also for a question in Hindi; the words of the card in Hindi | Mohit | 14 |
 | The card shows before and after for stock and cash, as the board asked; today it shows the words and notes | Mohit | 14 |
+
+## From sprint 12 (moved so that people could work in the app)
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| The new questions at the start of a company (S12-02): two cards with what the text did not answer, asked inside the builder, and what each answer changes. Today one question on Home, "Do you already sell?", chooses the list | Owner 2 | 14 |
+| Aditi proposes who does which part of a job, from department, job and skills (S12-09) | Owner 2 | 14 |
+| "You do this now" on a post without anybody (S12-10) | Owner 2 | 14 |
+| A person who has a login joins a second company while logged in (today a new e-mail is needed; no password is ever checked on a link) | The helper | 13 |
+| "Late" work of a person on the desk and in the list; the CEO is told what stops the owner (the words are saved, the talk does not use them yet) | Mohit | 14 |
+| Skills on the people form are only words; Aditi does not read them yet | Mohit | 14 |
+

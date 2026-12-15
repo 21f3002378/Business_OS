@@ -180,18 +180,18 @@ The same table `tasks`, type `person.work`, so that lists, history and the offic
 
 | ID | Area | Task | Acceptance check | Hours | Status |
 | --- | --- | --- | --- | --- | --- |
-| S12-01 | Plan | Mohit's answers in `decisions.md` | Every question has a decision, or a reason why it stays open | 1 | To do |
-| S12-02 | Full stack | **The new questions** | They stand in a file. Every answer changes something in the proposal (a test for each). What the text says is not asked again. Ten descriptions are measured, and the old bar for the Builder still holds | 8 | To do |
-| S12-03 | Full stack | **First steps** for somebody who has not started, and for every new company | Customers, price, what is needed, what stops you. Each step leads to a page, and is marked as done by itself | 5 | To do |
-| S12-04 | Full stack | **People:** department, job, skills, who reports to whom | A finance person can belong to Rohan. Nobody can report to themselves, also not in a circle (tests) | 6 | To do |
-| S12-05 | Full stack | **A login for staff** by invitation | The link works once and for 7 days. The owner can take the login away. A test looks at every page and every route: no amounts, no phone numbers of customers (research rule 35) | 6 | To do |
-| S12-06 | Backend | **Work for people:** given, started, handed in, accepted, sent back, late | Every step is in the history. Work for a person never goes to an AI by mistake; isolation test (tests) | 7 | To do |
-| S12-07 | Frontend | **The same work in the office:** people at their desks, what they do, what is late | The app only shows what a person has said, and says so | 4 | To do |
-| S12-08 | Frontend | **"My work"** on the phone | Today first. Done in two taps (tests) | 4 | To do |
-| S12-09 | Full stack | **Aditi proposes who does which part** of a job, by department, job and skills | The owner confirms or changes. Nobody gets work without that | 4 | To do |
-| S12-10 | Frontend | **"You do this now"** on posts without anybody | Also in companies that exist already | 2 | To do |
-| S12-11 | Backend | The text of a job does not stop in the middle of a word any more | Test | 1 | To do |
-| S12-12 | Review | Demo script, CI, report | CI green | 2 | To do |
+| S12-01 | Plan | Mohit's answers in `decisions.md` | Every question has a decision, or a reason why it stays open | 1 | Done |
+| S12-02 | Full stack | **The new questions** | They stand in a file. Every answer changes something in the proposal (a test for each). What the text says is not asked again. Ten descriptions are measured, and the old bar for the Builder still holds | 8 | Moved to the backlog (the cards in the builder) |
+| S12-03 | Full stack | **First steps** for somebody who has not started, and for every new company | Customers, price, what is needed, what stops you. Each step leads to a page, and is marked as done by itself | 5 | Done, with one question on Home in place of the cards |
+| S12-04 | Full stack | **People:** department, job, skills, who reports to whom | A finance person can belong to Rohan. Nobody can report to themselves, also not in a circle (tests) | 6 | Done |
+| S12-05 | Full stack | **A login for staff** by invitation | The link works once and for 7 days. The owner can take the login away. A test looks at every page and every route: no amounts, no phone numbers of customers (research rule 35) | 6 | Done |
+| S12-06 | Backend | **Work for people:** given, started, handed in, accepted, sent back, late | Every step is in the history. Work for a person never goes to an AI by mistake; isolation test (tests) | 7 | Done |
+| S12-07 | Frontend | **The same work in the office:** people at their desks, what they do, what is late | The app only shows what a person has said, and says so | 4 | Part: counts on the desks (to do, handed in); late not shown |
+| S12-08 | Frontend | **"My work"** on the phone | Today first. Done in two taps (tests) | 4 | Done |
+| S12-09 | Full stack | **Aditi proposes who does which part** of a job, by department, job and skills | The owner confirms or changes. Nobody gets work without that | 4 | Moved to the backlog |
+| S12-10 | Frontend | **"You do this now"** on posts without anybody | Also in companies that exist already | 2 | Moved to the backlog |
+| S12-11 | Backend | The text of a job does not stop in the middle of a word any more | Test | 1 | Done |
+| S12-12 | Review | Demo script, CI, report | CI green | 2 | Done |
 
 ## Risks watched
 
