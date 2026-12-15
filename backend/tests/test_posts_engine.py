@@ -66,3 +66,20 @@ def test_the_talk_offers_to_add_the_post_instead_of_a_quote(studio):
     keys = {offer.key for offer in offers_for(head)}
     assert "add_post:finance_manager" in keys
     assert "quote" not in keys
+
+
+def test_a_kind_of_work_without_anybody_names_the_post(company_id):
+    from app.core.errors import PostMissingError
+    from app.models.org import Member
+    from app.services.asking import ask
+
+    posts.remove_post(company_id, "inventory_manager", actor=USER)
+    head = db.session.scalar(
+        select(Member).where(Member.company_id == company_id, Member.role_key == "ceo")
+    )
+
+    with pytest.raises(PostMissingError) as caught:
+        ask(company_id, head.id, "inv.stock_report", actor=USER)
+
+    assert "Inventory Manager" in caught.value.message
+    assert "Control, Team" in caught.value.message

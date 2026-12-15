@@ -534,7 +534,9 @@ def _help(ask: _Ask, lead: str | None = None, allow: bool = False) -> dict[str, 
     Written by code from files, never by the model (S14-02), so it is always the same and
     always true for this company."""
     language = ask.language
-    questions = ", ".join(f"\u201c{each}\u201d" for each in ready_questions(language).values())
+    words = ready_questions(language)
+    own = ready_answers.questions_of(ask.company)
+    questions = ", ".join(f"\u201c{words[key]}\u201d" for key in own if key in words)
     lines = [lead] if lead else []
     lines += [
         say("help_intro", language),

@@ -10,7 +10,7 @@ import uuid
 from dataclasses import dataclass
 
 from app.core.employee_spec import EmployeeSpecDoc, TaskType
-from app.core.errors import AppError, NotFoundError
+from app.core.errors import AppError, NotFoundError, PostMissingError
 from app.core.history import Actor
 from app.core.scope import scoped
 from app.extensions import db
@@ -63,6 +63,14 @@ def ask(
         raise posts.missing_error(company_id, doc, missing_roles(doc, members_by_role(company_id)))
     request = next((each for each in requests_to(contact) if each.work.key == type), None)
     if request is None:
+        from app.services import posts
+
+        empty = posts.who_does(company_id, type)
+        if empty is not None:
+            raise PostMissingError(
+                f"Nobody does this yet: there is no {empty.title}. Add one under Control, Team.",
+                fields=[{"field": empty.key, "message": empty.title}],
+            )
         raise AppError(
             f"{contact.display_name} has nobody who can do this kind of work yet.",
             code="cannot_run",

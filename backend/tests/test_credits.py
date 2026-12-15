@@ -216,3 +216,72 @@ def test_only_what_the_credits_pay_for_wakes_up(crew):
     credits.add(owner, PRICE + 3, note="x", request_id="partial-1", by_id=owner)
     states = sorted(reload(i).status for i in ids)
     assert states == ["ready", "waiting_credits", "waiting_credits"]
+
+
+def test_a_strong_employee_costs_three_times_booked_once_and_given_back_once(crew):
+    owner, _ = turn_on(crew.company_id)
+    member = crew.hire()
+    member.model_level = "strong"
+    crew.work = broken
+    task_id = crew.task(member)
+    db.session.commit()
+
+    assert execute_task(task_id) == "needs help"
+    assert balance_of(owner) == 100 - 3 * PRICE
+    assert [e.credits for e in entries(task_id)] == [-3 * PRICE]
+
+    credits.give_back_ended()
+    credits.give_back_ended()
+    assert balance_of(owner) == 100
+    assert sorted(e.kind for e in entries(task_id)) == ["booked", "given_back"]
+
+
+def test_a_strong_employee_whose_work_reached_the_owner_keeps_the_price_booked(crew):
+    from app.models.control import Approval
+
+    owner, _ = turn_on(crew.company_id)
+    member = crew.hire()
+    member.model_level = "strong"
+    task_id = crew.task(member)
+    db.session.commit()
+    execute_task(task_id)
+    task = reload(task_id)
+    db.session.add(
+        Approval(
+            company_id=crew.company_id,
+            task_id=task_id,
+            requested_by_id=member.id,
+            summary="x",
+            expires_at=now_utc() + timedelta(days=1),
+            round=1,
+            status="rejected",
+            action={},
+            data_origin="system",
+        )
+    )
+    task.status = "cancelled"
+    db.session.commit()
+
+    credits.give_back_ended()
+
+    assert balance_of(owner) == 100 - 3 * PRICE
+
+
+def test_every_kind_of_work_has_a_price_or_is_free_on_purpose(app, ctx):
+    """The owner presses a button, or a role starts work by its own: each kind either has a price
+    in ``credits_data/prices.json`` or is free on purpose. No price is for a kind that is gone."""
+    import json
+
+    from app.config import BACKEND_DIR
+
+    kinds, buttons = set(), set()
+    for file in (BACKEND_DIR / "roles_data").glob("*.json"):
+        for kind in json.loads(file.read_text("utf-8"))["task_types"]:
+            kinds.add(kind["key"])
+            if kind.get("button"):
+                buttons.add(kind["key"])
+    free_on_purpose = {"org.morning_brief"}
+    priced = set(credits.prices())
+
+    assert buttons - priced - free_on_purpose == set(), "a button kind without a price"
+    assert priced - kinds == set(), "a price for a kind that no role has"

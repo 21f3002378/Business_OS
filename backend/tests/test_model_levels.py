@@ -102,3 +102,30 @@ def test_the_owner_chooses_a_level_and_sees_the_price(app, client, owner_id):
     make_staff(app, company_id)
     login(client, "staff@example.com")
     assert client.get(url).status_code == 403
+
+
+@pytest.mark.parametrize("policy", ["sample_only", "owner_agrees"])
+def test_the_data_rule_holds_for_every_route_of_every_level(app, owner_id, monkeypatch, policy):
+    """A real company that has not agreed is never read by any model of any level (D27, D68);
+    a made-up one may be."""
+    from app.gateway import _may_read
+    from app.models.company import Company
+    from conftest import make_company
+
+    monkeypatch.setitem(app.config, "FAKE_DATA_POLICY", policy)
+    real_id = make_company(app, owner_id)
+    with app.app_context():
+        db.session.execute(
+            Company.__table__.update().where(Company.id == real_id).values(is_sample=False)
+        )
+        db.session.commit()
+        sample_id = make_company(app, owner_id, name="Sample")
+        db.session.execute(
+            Company.__table__.update().where(Company.id == sample_id).values(is_sample=True)
+        )
+        db.session.commit()
+        for level in (None, "light", "normal", "strong"):
+            for tier in ("fast", "standard", "reasoning"):
+                for route in routes_for(tier, level):
+                    assert not _may_read(route, real_id), (level, tier, route.model)
+                    assert _may_read(route, sample_id), (level, tier, route.model)

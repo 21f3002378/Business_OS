@@ -126,6 +126,18 @@ def get_post(company_id: uuid.UUID, key: str) -> Post:
     return found
 
 
+def who_does(company_id: uuid.UUID, task_type: str) -> Post | None:
+    """The empty post whose job does this kind of work, if there is one (S18-11)."""
+    for post in catalogue(company_id):
+        if post.holder:
+            continue
+        block = next(each for each in building_blocks().members if each.key == post.key)
+        for job in block.jobs:
+            if any(each.key == task_type for each in get_job(job.role, job.also).task_types):
+                return post
+    return None
+
+
 def title_of(key: str) -> str:
     block = next((each for each in building_blocks().members if each.key == key), None)
     return block.title if block else key

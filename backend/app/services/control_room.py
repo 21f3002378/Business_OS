@@ -104,7 +104,8 @@ def everything(day: date | None = None) -> dict:
 def by_day(days: int = 30, today: date | None = None) -> list[dict]:
     today = today or now_utc().date()
     first = today - timedelta(days=days - 1)
-    day = cast(RunStep.created_at, Date)
+    # A day is a day in UTC, as everywhere here, whatever time zone the database session has
+    day = cast(func.timezone("UTC", RunStep.created_at), Date)
     rows = db.session.execute(
         select(
             day,

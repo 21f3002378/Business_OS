@@ -3,6 +3,7 @@ import Button from 'primevue/button'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
 import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import { answerQuote, markPartDone, prepareInvoice, prepareQuote } from '@/api/clientWork.js'
 import ChooseLines from '@/components/clients/ChooseLines.vue'
@@ -50,6 +51,8 @@ const shownInvoice = ref(null)
 /** The name of the request that is on its way. */
 const sending = ref(null)
 const error = ref('')
+/** True when a post is missing: the way forward is the Team page. */
+const missingPost = ref(false)
 
 /**
  * @param {string} name
@@ -60,11 +63,13 @@ async function send(name, request) {
   if (sending.value) return
   sending.value = name
   error.value = ''
+  missingPost.value = false
   try {
     await request()
     choosing.value = false
   } catch (e) {
     error.value = e.message
+    missingPost.value = e.code === 'post_missing'
   } finally {
     sending.value = null
     // Also after an error: somebody else may have done it already
@@ -211,6 +216,12 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
       severity="error"
     >
       {{ error }}
+      <RouterLink
+        v-if="missingPost"
+        :to="{ name: 'team' }"
+      >
+        Open the Team page
+      </RouterLink>
     </Message>
 
     <ChooseLines

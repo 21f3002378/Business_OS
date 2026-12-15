@@ -1,5 +1,7 @@
 """S16-12: ready questions that fit the kind of business."""
 
+from office import USER
+
 from app.core.money import format_money
 from app.extensions import db
 from app.models.company import Company
@@ -46,3 +48,17 @@ def test_open_quotes_match_the_records(studio):
     found = answer(company, "open_quotes").lines[0]
     assert found.startswith("1 quote is waiting for a yes")
     assert format_money(quote.total_minor, company.currency) in found
+
+
+def test_what_next_says_which_post_is_missing_for_waiting_enquiries(studio):
+    from app.services import posts
+    from app.services.ready_answers import what_next
+
+    studio.enquiry()
+    company = company_of(studio.company_id)
+    assert "without a quote" in what_next(company, "en").lines[0]
+    assert "add a" not in what_next(company, "en").lines[0]
+
+    posts.remove_post(studio.company_id, "sales_manager", actor=USER)
+    line = what_next(company_of(studio.company_id), "en").lines[0]
+    assert "nobody writes quotes now: add a Sales Manager under Control, Team" in line

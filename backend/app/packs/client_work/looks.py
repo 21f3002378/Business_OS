@@ -15,6 +15,7 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
 from app.packs.client_work import compare, enquiries
+from app.services import posts
 from app.services.companies import today_in
 
 CLIENTS = Source("Clients", "/clients")
@@ -100,6 +101,11 @@ def unanswered(company: Company) -> Nudge | None:
         scoped(Contact, company.id).where(Contact.id == waiting[-1].contact_id)
     ).one()
     count = "1 enquiry" if len(waiting) == 1 else f"{len(waiting)} enquiries"
+    missing = posts.missing_for(company.id, "quote")
+    if missing:
+        # Nobody can answer them: the way forward is a post (D124)
+        values = {"count": count, "post": posts.title_of(missing[0])}
+        return Nudge("enquiries_no_post", values, CLIENTS)
     return Nudge("enquiries", {"count": count, "who": oldest.name}, CLIENTS)
 
 

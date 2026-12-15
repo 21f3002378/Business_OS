@@ -26,8 +26,11 @@ def test_a_lost_question_gets_what_she_can_do_in_each_language(money, model, use
     last = said(money.company_id, user_id)[-1]
     assert last.text.startswith(sentence("help_intro", language))
     # The ready questions of this language are named, one line says how to add people
-    for question in ready_questions(language).values():
-        assert question in last.text
+    words = ready_questions(language)
+    for key in ("what_next", "free_money", "who_owes", "best_sellers"):
+        assert words[key] in last.text
+    # The questions of another kind of business are not named
+    assert words["open_quotes"] not in last.text
     assert sentence("help_can_people", language) in last.text
     assert sentence("help_try", language) in last.text
     # At least three pages to go to, and nothing written by a model
