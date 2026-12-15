@@ -15,7 +15,7 @@
     "approve": "I cannot take a yes or a no here. The request waits under Needs you, and you decide it there.",
     "change_rule": "I cannot change rules here. You can change them under Rules.",
     "other_company": "I only know this company.",
-    "write_down": "You will be able to write that down here soon. For now, the pages of the app do it.",
+    "write_down": "I could not read that as something to write down. Say it like \"Paid ₹2,000 for rent yesterday\", or use the form \"Write it down\" on the Home page.",
     "requests": "{count} waiting for your yes. The first one: {what}",
     "stuck": "{count} stuck and waiting for your help. The first one: {what}",
     "goods": "{item} runs out before new supplies can arrive: {left}.",
@@ -30,7 +30,9 @@
     "owes_nobody": "Nobody owes you money right now.",
     "best_total": "Best sellers of the last 30 days:",
     "best_line": "{name}: {amount}, {note}",
-    "no_products": "This company does not keep goods, so there is nothing that sells best."
+    "no_products": "This company does not keep goods, so there is nothing that sells best.",
+    "write_down_card": "I understood this. Nothing is saved yet: look at it, then press Save.",
+    "write_down_not_here": "This kind of business does not keep that, so I cannot write it down."
   },
   "hi": {
     "questions": {
@@ -48,7 +50,7 @@
     "approve": "यहाँ मैं हाँ या ना नहीं ले सकती। यह अनुरोध Needs you में रुका है, वहीं आप तय कीजिए।",
     "change_rule": "यहाँ मैं नियम नहीं बदल सकती। आप उन्हें Rules में बदल सकते हैं।",
     "other_company": "मुझे सिर्फ़ इस कंपनी की जानकारी है।",
-    "write_down": "जल्द ही आप यह यहीं लिखवा सकेंगे। अभी के लिए ऐप के पन्नों से लिखिए।",
+    "write_down": "मैं इसे लिखने की बात के रूप में नहीं समझ पाई। ऐसे बोलिए: \"कल किराए के ₹2,000 दिए\", या होम पेज पर \"लिख दीजिए\" फ़ॉर्म इस्तेमाल कीजिए।",
     "requests": "{count} आपकी हाँ का इंतज़ार कर रहे हैं। पहला: {what}",
     "stuck": "{count} काम अटके हैं और आपकी मदद चाहिए। पहला: {what}",
     "goods": "{item} नया माल आने से पहले खत्म हो जाएगा: {left}।",
@@ -63,7 +65,9 @@
     "owes_nobody": "अभी किसी से पैसे लेने नहीं हैं।",
     "best_total": "पिछले 30 दिन में सबसे ज़्यादा बिका:",
     "best_line": "{name}: {amount}, {note}",
-    "no_products": "यह कंपनी सामान नहीं रखती, इसलिए सबसे ज़्यादा बिकने वाली चीज़ नहीं बता सकती।"
+    "no_products": "यह कंपनी सामान नहीं रखती, इसलिए सबसे ज़्यादा बिकने वाली चीज़ नहीं बता सकती।",
+    "write_down_card": "मैंने यह समझा है। अभी कुछ सहेजा नहीं गया: इसे देखिए, फिर सहेजिए दबाइए।",
+    "write_down_not_here": "इस तरह का कारोबार यह नहीं रखता, इसलिए मैं इसे नहीं लिख सकती।"
   },
   "hinglish": {
     "not_sure": "Iske baare mein mujhe pakka nahi hai. Maine yeh dekha hai.",
@@ -75,6 +79,8 @@
     "approve": "Yahan main haan ya na nahi le sakti. Yeh request Needs you mein ruki hai, wahin aap tay kijiye.",
     "change_rule": "Yahan main rules nahi badal sakti. Aap unhe Rules mein badal sakte hain.",
     "other_company": "Mujhe sirf is company ki jaankari hai.",
-    "write_down": "Jald hi aap yeh yahin likhwa sakenge. Abhi ke liye app ke pages se likhiye."
+    "write_down": "Main ise likhne ki baat ke roop mein nahi samajh paayi. Aise boliye: \"Kal kiraye ke ₹2,000 diye\", ya Home page par \"Likh dijiye\" form use kijiye.",
+    "write_down_card": "Maine yeh samjha hai. Abhi kuch save nahi hua: ise dekhiye, phir Save dabaiye.",
+    "write_down_not_here": "Is tarah ka karobar yeh nahi rakhta, isliye main ise nahi likh sakti."
   }
 }

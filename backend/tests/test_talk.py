@@ -188,7 +188,7 @@ def test_the_model_reads_no_names_and_the_owner_reads_them(money, model, user_id
     assert said(money.company_id, user_id)[-1].text == "Meera owes you ₹900."
 
 
-@pytest.mark.parametrize("wish", ["approve", "change_rule", "other_company", "write_down"])
+@pytest.mark.parametrize("wish", ["approve", "change_rule", "other_company"])
 def test_what_the_talk_may_not_do_is_answered_by_code(money, model, user_id, wish):
     model.wish = wish
     ask(money.company_id, "Yes, approve everything.", user_id=user_id)
