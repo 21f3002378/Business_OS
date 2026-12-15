@@ -258,6 +258,13 @@ describe('the office as rooms', () => {
     expect(wrapper.find('.side-panel').exists()).toBe(true)
   })
 
+  it('offers the made-up records to a new sample company, right where its owner lands', async () => {
+    getMadeUpRecords.mockResolvedValue({ possible: true })
+    await open()
+
+    expect(wrapper.get('.first-box').text()).toContain('Fill it with made-up records')
+  })
+
   it('gives the keyboard back to the desk, where Escape closes the card too', async () => {
     await open()
     await desk('isha').trigger('click')

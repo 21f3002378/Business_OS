@@ -293,7 +293,7 @@
   display: none;
 }
 
-.stage[data-level='far'] .tag:not(.is-working, .is-waits_for_you, .is-needs_help, .is-with_colleagues, .you) .who {
+.stage[data-level='far'] .tag:not(.is-working, .is-waits_for_you, .is-needs_help, .is-with_colleagues, .is-head, .you) .who {
   display: none;
 }
 

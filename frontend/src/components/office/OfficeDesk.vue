@@ -22,7 +22,10 @@ defineProps({
   <button
     type="button"
     class="tag"
-    :class="[state && `is-${state}`, { 'is-chosen': chosen }]"
+    :class="[
+      state && `is-${state}`,
+      { 'is-chosen': chosen, 'is-head': member.kind === 'ai' && !member.reports_to_id },
+    ]"
     :data-member-id="member.id"
     :aria-label="label"
     :aria-pressed="chosen"

@@ -147,7 +147,7 @@ export function keepInside(view, bounds, frame) {
 
 /** How near: the pixels that one metre has now decide what can be read. */
 export function levelOf(pixelsPerMetre) {
-  if (pixelsPerMetre < 25) return 'far'
+  if (pixelsPerMetre < 22) return 'far'
   return pixelsPerMetre < 72 ? 'near' : 'desk'
 }
 

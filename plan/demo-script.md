@@ -1,7 +1,8 @@
 # The full demo, minute by minute
 
 **For:** Mohit, on his laptop, in front of judges or owners. **Length:** about 9 minutes, questions not counted.
-**State:** every step was played once on 2026-12-14, with the real model (Claude Haiku), in Microsoft Edge. "Waits" is the
+**State:** every step was played on 2026-12-14 with the real model (Claude Haiku), in Microsoft Edge. On 2026-12-15 the
+page names were changed to the new ones of sprint 9 and parts 1, 2, 3 (partly) and 5 were played again. "Waits" is the
 time the app needed that day. This is the checkpoint of sprint 8. [Sprint 14](sprints/sprint-14.md) must play it five times in a row (design-v3 §14). Every sprint before it
 brings this page up to date.
 
@@ -32,25 +33,26 @@ page, 4000* and *Support, month, 3000*. Keep it open in a second Edge window (In
 | 1:45 | Show the departments and the reasons. Type "Deepa Candles", **Create my company** | "Every department has a reason from my own words. Nothing existed until I said yes." | 1 s |
 | 2:15 | **Fill it with made-up records** | "These numbers are made up. So we can see it work." | up to 20 s |
 | **2. The team works** | | | |
-| 2:30 | On **Company**, press **Restock** next to "Show how this goes" | "Four employees, four steps. Aditi, the CEO, brings it to me." | |
-| 2:50 | Press **Aditi**, then **Prepare a restock**. Close the profile and watch the chart | "You see live who gave the work to whom." | 10 s |
-| 3:20 | **Overview**, the card of the restock | "One request: what to buy, where, why, and what cash is left. Code calculates every number. The AI only writes the sentences." | |
-| 3:50 | Press **Listen in English** or **Hindi** for a few seconds | "For owners who do not like to read." | |
+| 2:30 | In the **Office**, press **Chart**, then **Restock** next to "Show how this goes" | "Four employees, four steps. Aditi, the CEO, brings it to me." | |
+| 2:50 | Press **Rooms**, then **Aditi**, then **Prepare a restock**, and watch the office | "You see live who gave the work to whom." | 10 s |
+| 3:10 | **Show the conversation** on the small card | "They asked each other. These are their answers, word for word." | |
+| 3:30 | **Home**, the card of the restock | "One request: what to buy, where, why, and what cash is left. Code calculates every number. The AI only writes the sentences." | |
+| 3:55 | Press **Listen in English** or **Hindi** for a few seconds | "For owners who do not like to read." | |
 | 4:10 | **Change**, "half the wax", **Send the change** | "I talk to it. The old request is closed, a new one comes." | 13 s |
 | 4:40 | Read the new card, **Approve** | "Only now something is written down. The app never sends or pays anything." | 1 s |
 | **3. Control** | | | |
-| 5:00 | The card of Rohan: **Approve**, **See it again**, then **Copy** one text | "The reminder is ready to send, and nobody is reminded twice." | |
-| 5:20 | **Company**, **Aditi**, show "What Aditi may do alone" | "Everybody starts with asking. I give more freedom one step at a time, up to an amount, and take it back with one click." | |
+| 5:00 | On **Home**, the card of Rohan: **Approve**, **See it again**, then **Copy** one text | "The reminder is ready to send, and nobody is reminded twice." | |
+| 5:20 | **Office**, **Aditi**, **Job**, show "What Aditi may do alone" | "Everybody starts with asking. I give more freedom one step at a time, up to an amount, and take it back with one click." | |
 | **4. Another business, the same app** | Change to the second window | | |
 | 5:50 | **Clients**, **New enquiry**: client "Green Leaf Cafe", text B, save, **Prepare a quote** | "Not a shop: a service firm. Nothing is hard-coded for candles." | 6 s |
-| 6:20 | **Overview**, the quote | "It found the old laptop, has no price for it, and says so. It does not give a discount alone either." | |
+| 6:20 | **Home**, the quote | "It found the old laptop, has no price for it, and says so. It does not give a discount alone either." | |
 | 6:45 | **Change**, "10 percent less", then **Approve** | | 4 s |
-| 7:05 | **Company**, **Rohan**, "Give an invoice to a client": **Do it and tell me**, **Yes, from now on** | "Rohan may now write invoices alone." | |
-| 7:25 | **Clients**, **The client said yes**. Then **Overview** | "Done without asking me, and I am told. I press: I have seen this." | 2 s |
+| 7:05 | **Office**, **Rohan**, **Job**, "Give an invoice to a client": **Do it and tell me**, **Yes, from now on** | "Rohan may now write invoices alone." | |
+| 7:25 | **Clients**, **The client said yes**. Then **Home** | "Done without asking me, and I am told. I press: I have seen this." | 2 s |
 | **5. Grow** | Back to the first window | | |
-| 7:50 | **Employees**: "I need someone who writes me a money report every Friday" | "I hire with one sentence." | 6 s |
+| 7:50 | **Office**, **List**: "I need someone who writes me a money report every Friday" | "I hire with one sentence." | 6 s |
 | 8:10 | The card: what they do, may see and never do, and the practice. **Hire** | "A job description, a practice run, and probation. The new one asks before every change." | 1 s |
-| 8:40 | **Company**: the new employee stands in the chart | "One sentence at the start. Now a company that works, and the owner decides." | |
+| 8:40 | **Office**, **Rooms**: the new employee has a desk | "One sentence at the start. Now a company that works, and the owner decides." | |
 
 **Text A:** I make scented candles at home and sell them on Instagram and at weekend markets. My sister helps me pour them. I buy
 soy wax, glass jars and fragrance from three suppliers, and I often run out of wax. Some customers pay me weeks later. I write

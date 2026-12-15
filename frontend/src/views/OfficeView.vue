@@ -409,6 +409,17 @@ const chartNow = computed(
         </details>
       </div>
 
+      <!-- Who has just created a company lands here, and it is still empty -->
+      <div
+        v-if="view === 'rooms' && plan && session.isOwner && session.currentMembership.is_sample"
+        class="first-box"
+      >
+        <FillWithRecords
+          :company-id="session.currentCompanyId"
+          @asked="look"
+        />
+      </div>
+
       <div
         v-if="view === 'rooms' && strip && !showsCard"
         class="strip"
@@ -540,6 +551,17 @@ const chartNow = computed(
 
 .zoom-buttons button:hover {
   background: var(--p-surface-100);
+}
+
+.first-box {
+  position: absolute;
+  z-index: 5;
+  top: 4.5rem;
+  left: 50%;
+  width: min(34rem, calc(100% - 1.5rem));
+  max-height: calc(100% - 9rem);
+  overflow: auto;
+  transform: translateX(-50%);
 }
 
 .office-message {

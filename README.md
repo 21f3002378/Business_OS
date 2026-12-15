@@ -115,19 +115,22 @@ npm run dev
 Open http://localhost:5173 and log in with the user from step 4. The dev server forwards
 `/api` to Flask on port 5000, so both steps must be running.
 
-**Company** shows the sample company's org chart. Without `seed-sample`, the app first asks
-you to set up a company: tick "Sample company with made-up data".
+**Office** shows the sample company: each department is a room, each employee has a desk.
+Without `seed-sample`, the app first asks you to set up a company: tick "Sample company with
+made-up data".
 
 **Add company** builds a company from your own words: describe the business, answer a few
 yes-or-no questions, look through the proposed team and press **Create my company**. Nothing
 exists before that, and **Throw away** removes a draft. The worker must be running (step 7).
-A real company starts empty; a sample company can be filled with made-up records on **Company**.
+A real company starts empty; a sample company can be filled with made-up records in the **Office**.
 A real company is described by ticking boxes, and no AI reads the text: its owner has not agreed
 to that yet (step 8).
 
-**Company** is live: each card shows what that employee does now, and an arrow shows who gave
-the work to whom. This needs Redis. Without it the page still works and looks again by itself
-every few seconds.
+**Office** is live: each desk says what that employee does now, and a line shows who waits for
+whom. A click on somebody opens a small card and a panel; **Show the conversation** shows who
+asked whom and what they answered. **Chart** and **List** are two other ways to look at the same
+people, and a phone starts with the list. Live needs Redis; without it the page still works and
+looks again by itself every few seconds.
 
 ### 6. A sample business with history
 
@@ -203,7 +206,7 @@ per model, in `backend` with the virtual environment active (PowerShell and cmd)
 flask --app wsgi check-models
 ```
 
-Now open the company from step 6, **Employees**, the CEO, and select **Prepare a restock**.
+Now open the company from step 6, **Office**, the CEO, and select **Prepare a restock**.
 The Inventory Manager looks at the stock, the Procurement Manager plans what to buy, the
 Finance Manager checks the money, and the CEO puts one request under **Needs you**:
 
@@ -218,13 +221,13 @@ too.
 To hire, write one sentence in **Office**, **List**, for example "I need someone who reminds
 customers to pay". The job description comes to **Needs you** with **Hire**, **Change** and
 **No**. The new employee starts on probation and asks before every change until you end the
-probation in their profile. Reminders are texts to copy; the app sends nothing. Companies made
+probation in their panel. Reminders are texts to copy; the app sends nothing. Companies made
 before sprint 5 cannot hire: load a new sample (step 6). Put old samples away with **Archive
 this company** under **Control**, **This company**; **Add company** (behind the company's name at the top) lists them, to bring them back.
 
 #### More freedom, one step at a time
 
-Every employee asks before every change. Open a profile (**Office**, then an employee, then **More**, **Job**) and look at
+Every employee asks before every change. Open an employee in the **Office**, then **Job** (under **More** if the panel is closed), and look at
 **What ... may do alone**. For each kind of work there are three steps: asks you, does it and tells
 you, does it. You go up one step at a time and see the record first; down takes one click. Where
 money is spent you set an amount, and above it the employee asks. On probation, and for hiring,
@@ -281,7 +284,7 @@ Claude has no free tier, so it is off by default (decision D55). Put the key in 
 limits (`LIMIT_...`) hold here too.
 
 Sample companies may be sent to Claude. A real company is sent only after its owner agreed to it
-on the page "Company" (`CLAUDE_DATA_POLICY=owner_agrees`, decision D68), and no longer after they
+under **Control**, **This company** (`CLAUDE_DATA_POLICY=owner_agrees`, decision D68), and no longer after they
 took that back. Without it the company works on without AI: the figures and the records are the
 same, and the sentences come from the code.
 
