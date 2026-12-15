@@ -15,6 +15,7 @@ from flask_security import current_user
 from flask_security.totp import Totp
 from sqlalchemy import select
 
+from app.core.redis import get_redis
 from app.extensions import db
 from app.models.auth import Role, User
 
@@ -95,7 +96,7 @@ def check_code(user: User, code: str) -> bool:
     if not has_role(user) or not user.tf_totp_secret:
         return False
     code = "".join(code.split())
-    redis = current_app.extensions["redis"]
+    redis = get_redis()
     failed = f"bos:totp:fail:{user.id}"
     if int(redis.get(failed) or 0) >= MOST_WRONG:
         return False  # locked for a while: even a right code is refused

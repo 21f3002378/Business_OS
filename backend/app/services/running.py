@@ -7,9 +7,9 @@ import time
 from datetime import timedelta
 from typing import Any
 
-from flask import current_app
 from sqlalchemy import func, select, text
 
+from app.core.redis import get_redis
 from app.extensions import db
 from app.models.work import Task
 from app.services.tasks import now_utc
@@ -24,7 +24,7 @@ def note_tick() -> None:
     """Called by the tick. Redis may be away: then the light says so, and the tick goes on."""
     # The tick must never stop because of its own light
     with contextlib.suppress(Exception):
-        current_app.extensions["redis"].set(TICK_KEY, str(time.time()), ex=3600)
+        get_redis().set(TICK_KEY, str(time.time()), ex=3600)
 
 
 def look() -> dict[str, Any]:
@@ -36,7 +36,7 @@ def look() -> dict[str, Any]:
         database, _ = False, problems.append("The database does not answer.")
     age = None
     try:
-        written = current_app.extensions["redis"].get(TICK_KEY)
+        written = get_redis().get(TICK_KEY)
         age = None if written is None else int(time.time() - float(written))
         redis = True
     except Exception:  # noqa: BLE001
