@@ -52,7 +52,8 @@ Each step is one group of sprints: planned together, built one after the other, 
 | [21](sprints/sprint-21.md) | Thu 25 Feb | **Ready to show** | A fresh start in two minutes, the demo played twice, everything tested, pushed and in `main` | Must |
 | | until Sun 28 Feb | Free days | | |
 
-Sprints 9 to 15 are built. Sprints 16 to 21 are **planned in detail**, checked against the code of `sprint-15` on 2026-12-15 (group 3). The dates are the latest days;
+Sprints 9 to 15 are built. Sprints 16 and 17 are built on local branches (D130). Sprints 18 to 21 are **planned in detail**, checked again against the code of `sprint-17`
+on 2026-12-16; they take back what sprints 16 and 17 left out. The dates are the latest days;
 the agent builds the group one sprint after the other as soon as Mohit says "go".
 
 **How real are the dates?** Sprints 3 to 8 were planned at 270 hours and took 28 real hours, nights included. So building is fast. What

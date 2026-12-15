@@ -1,6 +1,7 @@
 # Sprint 17: Stronger AI where it matters, and skills
 
-**Status:** built on branch `sprint-17` (2026-12-16), with S17-08 and the Models part of S17-04 cut. Report: [sprint-17-report.md](../reports/sprint-17-report.md).
+**Status:** built on branch `sprint-17` (2026-12-16). S17-08 and the part "Models" of S17-04 were left out, although Mohit had approved them (D131); they are taken back
+in [sprint 18](sprint-18.md) (S18-10) and [sprint 21](sprint-21.md) (S21-06), and the tests sprint 17 owes in S18-11. Report: [sprint-17-report.md](../reports/sprint-17-report.md).
 It holds the parts of the old sprint 16 draft that were not moved to the new sprint 16: the model level (D112), skill packs (D113), "Tell Aditi what was wrong",
 and two lines of the backlog (a limit for a day, two employees never remind the same customer).
 **Need:** should. **Size:** about 38 hours. **Ready by, at the latest:** Monday, 1 February.

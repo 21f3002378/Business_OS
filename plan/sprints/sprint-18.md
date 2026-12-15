@@ -1,8 +1,9 @@
 # Sprint 18: A software team
 
-**Status:** planned in detail on 2026-12-15 (group 3), checked against the code of the branch `sprint-15`. It is the old sprint 17 draft (D113, D114, D123),
-now built on the posts of sprint 16. Waiting for Mohit's answers to the questions below.
-**Need:** should. **Size:** about 45 hours. **Ready by, at the latest:** Sunday, 7 February.
+**Status:** planned in detail on 2026-12-15 (group 3); **checked again on 2026-12-16 against the code of the branch `sprint-17`**, after sprints 16 and 17 were built.
+It is the old sprint 17 draft (D113, D114, D123), built on the posts of sprint 16. The questions below are answered (D131: yes to every recommendation). It also takes back
+what sprint 17 left out although Mohit had approved it (S18-10) and the small rest of sprints 16 and 17 (S18-11). Waiting for Mohit's yes to the plan of sprints 18 to 21.
+**Need:** should. **Size:** about 55 hours (45, and 10 taken back from sprints 16 and 17). **Ready by, at the latest:** Sunday, 7 February.
 **Branch:** `sprint-18`, from `sprint-17`. Local commits only until the end of sprint 21 (D130).
 **Goal:** a small software firm (like Owner 2's) finds its daily work in the app: people with skills, an AI product manager who plans with the owner, and a morning list
 of what is late.
@@ -45,13 +46,18 @@ has the work in "My work". The next morning the list says what is late and why, 
 | --- | --- | --- |
 | `talk_messages` belong to a company and a user; there is no member, so every talk is with the head | `backend/app/models/talk.py:17-27` | A new column `member_id` (null = the head, so old talks stay) |
 | `head_of` takes the AI owner contact without a boss first | `services/talk.py:44-50` | Marking the product manager as `owner_contact` does not change the head |
-| `asking.contacts` walks up to the nearest owner contact | `services/asking.py:83-95` | People under the product manager reach the product manager |
+| `asking.contacts` walks up to the nearest owner contact | `services/asking.py:102-112` | People under the product manager reach the product manager |
 | Work for people: `give_work(company_id, person_id, title, note, user_id)` checks `is_above`; steps in `RULES`; `work_of`, `to_check` | `services/people_work.py:29-197` | The pieces become this work after the owner's yes |
-| A job today is an accepted quote with payment parts (`JobPart`: start, middle, end); `mark_part_done`, `parts_of` | `packs/client_work/jobs.py:80, 186`, `packs/client_work/models.py` | Pieces of work are new and belong to the quote, beside the payment parts |
+| A job today is an accepted quote with payment parts (`JobPart`: start, middle, end); `mark_part_done`, `parts_of` | `packs/client_work/jobs.py:94, 200` (`mark_part_done`, `parts_of`), `packs/client_work/models.py` | Pieces of work are new and belong to the quote, beside the payment parts |
 | The builder's blocks are strict; a department has `presence`; templates are chosen by `TemplateChoice` | `services/building_blocks.py:31, 54-63, 89, 121` | New fields: a department only for templates, posts for people only, a tick |
 | The CEO's schedule: `morning_brief`, cron `0 8 * * *` | `backend/roles_data/ceo.json` | The scrum master's list runs at 08:30 |
 | Measured cases live in `backend/evals/*.json`; `check-all` runs them with the real model | `backend/evals/`, `app/cli/check_all.py:123` | Ten cases for splitting a job are added; the real run waits for Mohit's "measure" |
 | "What stops you" is saved at the start but the talk does not use it | `services/first_steps.py:204, 226` (`say`, `what_stops`) | S18-09 gives it to the CEO |
+| **Built in sprint 16:** a post without `lines` in the catalogue is offered to every company | `services/posts.py` (`_blocks_for`) | The software posts are offered only with the tick (S18-02) |
+| **Built in sprint 16:** the builder gives a post that the owner did not name to an AI | `services/builder.py` (`_holders`) | A post for people only starts as **Not now** and refuses AI (S18-03) |
+| **Built in sprint 16:** without the AI's yes the talk still answers ready questions, how-to and "add people" by code | `workforce/talk_plain.py` | The product manager's talk uses the same code routes (S18-04) |
+| **Built in sprint 16:** the job card can be changed, undone and set back | `services/job_card.py` (`change_card`, `undo`) | "This was wrong" changes a job card only through these (S18-10) |
+| **Built in sprint 17:** skill packs for people, and a model level for each employee | `services/skill_packs.py` (`packs_for`), `gateway.level_of` | S18-03 offers the packs; the product manager's model follows its level |
 
 ## Tasks
 
@@ -66,7 +72,9 @@ has the work in "My work". The next morning the list says what is late and why, 
 | S18-07 | Full stack | **Present and absent** | A person enters the own day; the one above corrects it with a trace (tests) | 5 |
 | S18-08 | Backend | **The scrum master's morning list** | Only what stands in the records; "nothing is late" (tests) | 4 |
 | S18-09 | Full stack | **"Late" in the lists, and the CEO is told what stops the owner** | The office drawing is not changed (D128) (tests) | 3 |
-| S18-10 | Review | Report, demo script, board, roadmap; the checkpoint played | All checks green | 2 |
+| S18-10 | Full stack | **"This was wrong": Aditi proposes a better job card** (S17-08, left out in sprint 17, approved in D131) | A proposal changes only what a job card may hold; nothing without a yes; no model without the agreement (tests) | 6 |
+| S18-11 | Full stack | **What sprints 16 and 17 left open** (the list below) | Each point has its test | 4 |
+| S18-12 | Review | Report, demo script, board, roadmap; the checkpoint played | All checks green | 2 |
 
 ## How to build each task
 
@@ -83,12 +91,17 @@ has the work in "My work". The next morning the list says what is late and why, 
    Technology and the posts above; a sample made the way the service firm's sample is made, with software price items in JSON.
 5. `roles_data/product_manager.json` (task type `pm.split_job`, no tools that change records) and `roles_data/scrum_master.json` (task type `sm.morning_list`,
    schedule `morning_list`, cron `30 8 * * *`).
-6. Tests: two software descriptions with the tick → the team and Technology; the same without the tick → as today; `check-builder` with the stand-in unchanged.
+6. `services/posts.py` (`_blocks_for`, sprint 16): a post with a `tick` is offered only to a company with that tick (`company.settings["ticks"]`, saved by the builder
+   from `Chosen.software`). The Team page of a service firm does not show the software posts.
+7. Tests: two software descriptions with the tick → the team and Technology; the same without the tick → as today; `check-builder` with the stand-in unchanged; the Team
+   page of a service firm has no software posts.
 
 ### S18-03 Posts for people only, with skill packs
 
 `posts.catalogue` sends `person_only`; `add_ai_post` refuses such a post (422 "This post is for a person"); the proposal and the Team page show only **A person** and **Not now**
-for it. When a person is put on it, the skill packs that fit its title (S17-05) are offered. Tests and Vitest.
+for it. In the builder (`_holders`, sprint 16) a post for people only that the owner did not name starts as **Not now**, so no made-up people come into a real company, and
+`"ai"` for it is refused (422). The sample software firm has made-up people in these posts. When a person is put on it, the skill packs that fit its title (S17-05) are
+offered. Tests and Vitest.
 
 ### S18-04 Talk directly to a top post (D114)
 
@@ -141,18 +154,48 @@ Home for the owner. No model is needed. Tests: each line points to a record; a p
 A piece past its date shows **late** in "My work", in the board and in the employee's side panel; the office drawing is not changed (D128). The CEO's facts for the talk and
 the morning brief get the late pieces and `first_steps.what_stops(company_id)` (the owner's words from the start). Tests.
 
+### S18-10 "This was wrong": Aditi proposes a better job card
+
+Built as planned for S17-08; the job card of sprint 16 is there now.
+
+1. On finished work (`components/TaskDrawer.vue`), owner only: **This was wrong** with a text field (at most 500 characters). It is not the button **Tell Aditi** of S18-04.
+2. `services/job_feedback.py`: `propose(company_id, task_id, words, *, actor)` makes a task `org.job_feedback` for the head. Its kind (`workforce/job_feedback.py`) asks
+   the model (tier standard, the head's level of sprint 17) with the employee's job card (`job_card.card_of`), what the task did (as `task_history` shows it) and the
+   owner's words, and gets at most three changes from a closed list: `add_duty`, `change_duty` (number and new words), `add_limit`, `remove_own_limit` (number), each with
+   one line of reason, as JSON that is checked. Code applies the rules of `job_card.change_card`; a change that breaks them (a locked line, more than 15 duties, a tool) is
+   dropped.
+3. The result is a request to the owner (the approvals of today) with the lines before and after. **Yes** → `job_card.change_card`, the audit names the task; **No** →
+   nothing. A sentence never approves (D81).
+4. Without the AI's agreement no model is asked: the owner gets the job card editor of S16-11, with the owner's words above it.
+5. `credits_data/prices.json`: `org.job_feedback` costs 2.
+6. Tests with the stand-in: a proposal with two changes → yes → a new version with them; a proposal that removes a locked line or names a tool → that change is dropped;
+   no agreement → `model.asked == []`; staff cannot press it.
+
+### S18-11 What sprints 16 and 17 left open
+
+| Point | Where | Check |
+| --- | --- | --- |
+| The Clients page shows the 409 `post_missing` message with a link to Control, Team (S16-09) | `views/ClientsView.vue` (the error's `code`) | Vitest |
+| "Nobody can do this kind of work yet" names the post when one is known: "Add a Sales manager under Control, Team." (S16-09) | `services/asking.py:67` | test |
+| "What should I do next?" gets one line when a process waits for a post and has waiting records: "3 enquiries wait, and nobody answers them: add a Sales manager" (S16-09) | `services/ready_answers.py` (`what_next`) | test |
+| Aditi's help names only the company's own ready questions, not all seven (S16-12) | `workforce/talk.py` (`_help` uses `ready_questions(language)`) | test |
+| Strong is booked three times, once, and given back once after "no"; a task inside a process costs nothing (S17-03) | `services/credits.py` (`hold`, `give_back_ended`) | test |
+| The data rule for every route of every level, and a price for every kind of work that costs (S17-09, a "never cut" item of sprint 17) | `gateway/__init__.py`, `credits_data/prices.json` | test |
+| The control room's numbers by day put a call on the wrong day between midnight and 05:30 India time (the database counts days in its own time zone, the code in UTC); `test_admin.py::test_the_numbers_equal_what_was_saved` fails at that time | `services/control_room.py` (`by_day`: `cast(RunStep.created_at, Date)`) | the test passes at any hour |
+
 ## Order of building
 
-S18-02, S18-03, S18-04, S18-05, S18-06, S18-07, S18-08, S18-09, S18-10. Each part ends with all checks and a local commit.
+S18-11 first (small; it closes sprints 16 and 17), then S18-02, S18-03, S18-04, S18-05, S18-06, S18-07, S18-08, S18-09, S18-10, S18-12. Each part ends with all checks and a
+local commit.
 
 ## Builds on
 
-Sprint 12 (`services/people_work.py`), sprint 16 (posts, the Team page, the code routes of the talk), sprint 17 (skill packs), `packs/client_work/jobs.py`,
+Sprint 12 (`services/people_work.py`), sprint 16 (posts, the Team page, the code routes of the talk, the job card), sprint 17 (skill packs, model levels), `packs/client_work/jobs.py`,
 `services/talk.py`, `members.owner_contact`.
 
 ## Cut first
 
-The board (the pieces stay a list), then "late" in the lists, then attendance. **Never cut:** the yes before work is given, nothing invented in "Tell Aditi".
+Only with Mohit's yes: Mohit asked for everything (D131). If he agrees to cut: the board (the pieces stay a list), then "late" in the lists, then attendance. **Never cut:** the yes before work is given, nothing invented in "Tell Aditi".
 
 ## Not in it
 

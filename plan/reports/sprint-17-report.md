@@ -14,11 +14,14 @@ Built on branch `sprint-17` (from `sprint-16`; local commits, pushed with the wh
 | S17-07 | Two employees never remind the same customer: a customer on a waiting list is left out of the next one; noting twice does nothing. | `workforce/reminders.py`, `services/receivables.py` |
 | S17-09 | Every routes file is checked for model names in the code. | `tests/test_gateway.py`, `tests/test_model_levels.py` |
 
-## Cut (as the board allowed)
+## Left out, and taken back
 
-- **S17-08 "Tell Aditi what was wrong"**: not built. It needs a new kind of work with a model, a request card and a button on finished work. Moves to the backlog.
-- **Models in the control room** (part of S17-04): not built. The choice and the price are on the employee.
-- The credits test "strong is booked once and given back after no" is covered by the price test only; the booking path is the existing one with a factor.
+These were left out while building, although Mohit had approved them (D131). The plan of 2026-12-16 takes them back:
+
+- **S17-08 "Tell Aditi what was wrong"** → [sprint 18](../sprints/sprint-18.md), S18-10.
+- **Models in the control room** (part of S17-04) → [sprint 21](../sprints/sprint-21.md), S21-06. The choice and the price are on the employee already.
+- **Tests that sprint 17 owes** → S18-11: strong booked three times once and given back once after "no"; the data rule for every route of every level (a "never cut" item);
+  a price for every kind of work that costs.
 
 ## What it costs
 

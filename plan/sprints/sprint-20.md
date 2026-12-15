@@ -1,8 +1,9 @@
 # Sprint 20: Hindi screens, and payments in parts
 
-**Status:** planned in detail on 2026-12-15 (group 3), checked against the code of the branch `sprint-15`. It joins the old sprint 19 draft (clients and payments) and the
+**Status:** planned in detail on 2026-12-15 (group 3); checked again on 2026-12-16 against the code of the branch `sprint-17`: nothing in it changes. It joins the old sprint 19 draft (clients and payments) and the
 parts of the old sprint 20 draft that do not need real owners (Hindi screens, the card in Hindi with before and after). **"What real use showed" needs the owners using the app
-online, so it moves to the next group** together with the deployment (D118, D129). Waiting for Mohit's answers to the questions below.
+online, so it moves to the next group** together with the deployment (D118, D129). The questions below are answered (D131). Waiting for Mohit's yes to the plan of sprints
+18 to 21.
 **Need:** could. **Size:** about 44 hours. **Ready by, at the latest:** Friday, 19 February.
 **Branch:** `sprint-20`, from `sprint-19`. Local commits only until the end of sprint 21 (D130).
 **Goal:** an owner who reads Hindi better than English uses the daily pages in Hindi; a client may pay before, in parts or every month, and nothing is forgotten.
@@ -115,7 +116,7 @@ S20-02, S20-03, then S20-04, S20-05, S20-06, S20-07, S20-08, S20-09. Each part e
 
 ## Cut first
 
-Asking after a quote, then how the money came, then repeating bills. **Never cut:** the parts add up to the total; nothing is sent or paid by the app.
+Only with Mohit's yes (D131). If he agrees to cut: asking after a quote, then how the money came, then repeating bills. **Never cut:** the parts add up to the total; nothing is sent or paid by the app.
 
 ## Not in it
 

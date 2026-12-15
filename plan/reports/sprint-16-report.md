@@ -19,10 +19,12 @@ Built on branch `sprint-16` (local commits; pushed with the whole group, D130).
 
 - A retired employee's name blocked adding the same post again: fixed (names of retired employees are free).
 
-## Not done in this sprint
+## Not done in this sprint (taken back in sprint 18, S18-11)
 
 - The Clients page does not yet link to Team from a `post_missing` error; it shows the message.
 - The "what next" line about waiting enquiries for an empty post.
+- "Nobody can do this kind of work yet" does not name the post yet.
+- Aditi's help names all seven ready questions instead of the company's own list (found on 2026-12-16).
 
 ## Checks
 

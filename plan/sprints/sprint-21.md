@@ -1,9 +1,10 @@
 # Sprint 21: Ready to show
 
-**Status:** planned in detail on 2026-12-15 (group 3), checked against the code of the branch `sprint-15`. The old draft "The competition" needed Mohit, real owners and
+**Status:** planned in detail on 2026-12-15 (group 3); checked again on 2026-12-16 against the code of the branch `sprint-17`. It takes back the part "Models" of the
+control room, which sprint 17 left out (S21-06). The old draft "The competition" needed Mohit, real owners and
 rehearsals with people; those parts (the video, the pitch, five rehearsals, the rules of the competition) move to the next group (D108, D129). What stays can be done by the
-agent alone. Waiting for Mohit's answers to the questions below.
-**Need:** must. **Size:** about 23 hours. **Ready by, at the latest:** Thursday, 25 February.
+agent alone. The questions below are answered (D131). Waiting for Mohit's yes to the plan of sprints 18 to 21.
+**Need:** must. **Size:** about 25 hours. **Ready by, at the latest:** Thursday, 25 February.
 **Branch:** `sprint-21`, from `sprint-20`. At its end everything is tested, all branches are pushed at once, and `sprint-21` goes into `main` when CI is green (D130).
 **Goal:** the app of sprints 9 to 20 can be shown at any time without fear, from a fresh start, and everything is tested, pushed and in `main`.
 **Checkpoint:** `flask demo-fresh` twice in a row, each under two minutes; the demo script played twice without a mistake, on a laptop and on a phone width; all checks green;
@@ -16,7 +17,8 @@ CI green on `main` after the merge.
    payments in parts, credits and the control room.
 3. **Plan B written down and tried:** no internet, the AI does not answer, the worker stops.
 4. **Honest answers** to hard questions, each with the place in the app to show it.
-5. In the control room, **all companies** of all owners (names and kinds only).
+5. In the control room, **all companies** of all owners (names and kinds only), and **the models**: which file is in use, each model with its price, and the use of the
+   last 30 days by model and level.
 6. The **review of group 3**, a list of what Mohit should try (60 minutes at most), and the prompt for the next group.
 
 ## Questions, with my recommendation
@@ -44,7 +46,7 @@ CI green on `main` after the merge.
 | S21-03 | Review | **The demo script** in `plan/demo-script.md`, about eight minutes, played by the agent on a laptop and a phone width | Played twice without a mistake | 3 |
 | S21-04 | Review | **Plan B, tried:** no internet (the AI does not answer: the work goes on in plain words), the stand-in models for a demo without any AI (`MODEL_ROUTES_FILE=fake_routes.json`), the worker or Redis stops (what the page says) | Each tried once, written in the demo script | 2 |
 | S21-05 | Review | **Hard questions, honest answers** (`plan/honest-answers.md`): "What stops it from doing something stupid?", "Who pays if it is wrong?", "What does the AI see?", "How is it different from other AI employee apps?" | Short answers, each with a place in the app; only claims that stand in our documents | 2 |
-| S21-06 | Full stack | **All companies in the control room** (left from S15-13): name, kind, owner, sample or real, created; no records of the business | Admin only (the test of sprint 13 covers the new route) | 2 |
+| S21-06 | Full stack | **All companies and the models in the control room** (left from S15-13 and S17-04). Companies: name, kind, owner, sample or real, created; no records of the business. Models: the routes file in use, each model with its price for a million words, the levels, and `control_room.by_model(30)` with the level; never a key or an address with a key | Admin only (the test of sprint 13 covers the new routes); a test finds no key on the page | 4 |
 | S21-07 | Review | **The repository in order:** root `README.md` (how to run, what is in it), `plan/README.md` status, no names of owners, no keys, no recordings (a search by hand and with `git grep`) | Looked through once | 2 |
 | S21-08 | Tests | **Everything tested (D130):** backend `ruff check . && ruff format --check . && pytest -n 4`; frontend `npm run lint && npm test && npm run build`; migrations from an empty database to the newest and one step down and up; the demo played; the browser check in "smoke" mode | All green; the numbers in the report | 3 |
 | S21-09 | Review | **Review of group 3** (`plan/reports/group-3-review.md`), the list of what Mohit should try (at most 60 minutes), the demo script, the prompt for the next group (`plan/prompt-group-4.md`) | Mohit can try it alone | 3 |
@@ -72,7 +74,7 @@ S21-01, S21-02, S21-06, S21-03, S21-04, S21-05, S21-07, S21-08, S21-09, S21-10.
 
 ## Cut first
 
-Nothing of S21-02, S21-08 and S21-10. If time is short: the control room list, then Plan B with the worker.
+Nothing of S21-02, S21-08 and S21-10. Anything else only with Mohit's yes (D131); if he agrees: the control room list, then Plan B with the worker.
 
 ## Not in it
 

@@ -1,7 +1,8 @@
 # Sprint 19: The company chat
 
-**Status:** planned in detail on 2026-12-15 (group 3), checked against the code of the branch `sprint-15`. It is the old sprint 18 draft (D115, and part B of the
-[plan for real agents](../proposals/real-agents.md), D122). Waiting for Mohit's answers to the questions below.
+**Status:** planned in detail on 2026-12-15 (group 3); checked again on 2026-12-16 against the code of the branch `sprint-17`: nothing in it changes. It is the old
+sprint 18 draft (D115, and part B of the [plan for real agents](../proposals/real-agents.md), D122). The questions below are answered (D131). Waiting for Mohit's yes to the
+plan of sprints 18 to 21.
 **Need:** should. **Size:** about 50 hours. **Ready by, at the latest:** Saturday, 13 February.
 **Branch:** `sprint-19`, from `sprint-18`. Local commits only until the end of sprint 21 (D130).
 **Goal:** the company works in one chat, like Microsoft Teams: rooms with people and AI employees; work is given and handed in there; the owner can read everything.
@@ -48,6 +49,7 @@ same work twice.
 | Giving work to an AI is a request to one of its kinds of work | `services/asking.py` (`requests_to`, `ask`) | A mention shows these as buttons |
 | Staff see no amounts | D109; `conversation(..., with_money=)` | Cards in rooms use the same switch |
 | Pieces of a job (sprint 18) | `packs/client_work/pieces.py` | A job room and its threads |
+| **Built in sprint 16:** posts are added and taken away, with the events `post.added` and `post.removed` | `services/posts.py` (`_note`) | The members of a room follow the posts (S19-02) |
 
 ## Tasks
 
@@ -128,7 +130,8 @@ S19-02, S19-03, S19-04, S19-05, S19-06, S19-07, S19-08, S19-09, S19-10. Each par
 
 ## Cut first
 
-Department rooms, then the answers of the CEO and the product manager in rooms (S19-08), then threads of work (one thread per job stays). **Never cut:** nothing in the chat is
+Only with Mohit's yes (D131). If he agrees to cut: department rooms, then the answers of the CEO and the product manager in rooms (S19-08), then threads of work (one
+thread per job stays). **Never cut:** nothing in the chat is
 invented, a message never approves, staff see no amounts.
 
 ## Not in it
