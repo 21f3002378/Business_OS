@@ -29,6 +29,7 @@ class PostOut(BaseModel):
     holder: str | None = Field(description="ai or human; none: nobody")
     member_id: uuid.UUID | None
     holder_name: str | None
+    person_only: bool = Field(default=False, description="Only a person can hold it")
 
 
 class PostsOut(BaseModel):
@@ -63,6 +64,7 @@ def _out(post: posts.Post) -> PostOut:
         holder=post.holder,
         member_id=post.member_id,
         holder_name=post.holder_name,
+        person_only=post.person_only,
     )
 
 

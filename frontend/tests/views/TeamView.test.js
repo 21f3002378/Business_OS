@@ -65,6 +65,16 @@ describe('the team page', () => {
     expect(wrapper.text()).toContain('Waiting for this post: Send a bill.')
   })
 
+  it('offers only a person for a post that an AI employee cannot hold', async () => {
+    listPosts.mockResolvedValue({
+      posts: [CEO, post({ key: 'tester', title: 'Tester', person_only: true, stops_without: [] })],
+    })
+    await show()
+
+    const buttons = wrapper.find('[data-post="tester"]').findAll('button')
+    expect(buttons.map((each) => each.text())).toEqual(['Add the person'])
+  })
+
   it('adds an AI employee and reads the team again', async () => {
     listPosts
       .mockResolvedValueOnce({ posts: [CEO, post()] })

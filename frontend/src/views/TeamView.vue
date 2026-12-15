@@ -121,13 +121,14 @@ const person = (post) =>
           class="actions"
         >
           <Button
+            v-if="!post.person_only"
             :label="`Add ${post.name} as an AI employee`"
             size="small"
             :disabled="Boolean(busy)"
             @click="addAi(post)"
           />
           <Button
-            label="A person does this"
+            :label="post.person_only ? 'Add the person' : 'A person does this'"
             size="small"
             severity="secondary"
             :disabled="Boolean(busy)"

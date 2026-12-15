@@ -1,5 +1,6 @@
 """S16-08: the Team page's API. Owner only; another company is not found."""
 
+import pytest
 from sqlalchemy import select
 
 from app.extensions import db
@@ -50,3 +51,27 @@ def test_another_company_is_not_found(app, client, owner_id):
     login(client, "other@example.com")
 
     assert call(client, company_id, "GET")[0] == 404
+
+
+def test_a_developer_post_refuses_an_ai_employee(app, ctx, owner_id):
+    from app.core.errors import AppError
+    from app.core.history import Actor
+    from app.services import posts
+
+    company_id = make_company(app, owner_id, name="Code", template_key="software_firm")
+
+    listed = {post.key: post for post in posts.catalogue(company_id)}
+    assert listed["tester"].person_only
+    assert listed["tester"].holder is None
+    assert listed["tester"].does
+
+    with pytest.raises(AppError) as error:
+        posts.add_ai_post(
+            company_id, "tester", name=None, actor=Actor(kind="user", id=str(owner_id))
+        )
+    assert error.value.code == "post_person_only"
+
+    person = posts.mark_person(
+        company_id, "tester", name="Dev", actor=Actor(kind="user", id=str(owner_id))
+    )
+    assert person.kind == "human"

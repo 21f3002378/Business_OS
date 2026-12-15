@@ -92,14 +92,29 @@ class MemberBlock(_Strict):
     title: Name
     department: Key
     # The first one whose needs are met. None fits: this employee is not created
-    jobs: list[Job] = Field(min_length=1)
+    jobs: list[Job] = Field(default_factory=list)
     also: list[MoreWork] = Field(default_factory=list)
     # Only in a business with one of these lines; empty means in every one
     lines: list[Key] = Field(default_factory=list)
+    # A post that only a person holds, with no AI job (S18-03); ``does`` says what it is for
+    person_only: bool = False
+    does: Sentence | None = None
+
+    @model_validator(mode="after")
+    def check_kind(self) -> Self:
+        if self.person_only and (self.jobs or self.also or not self.does):
+            raise ValueError(f"{self.key}: a post for a person has no job, and says what it does")
+        if not self.person_only and not self.jobs:
+            raise ValueError(f"{self.key}: an AI post needs a job")
+        return self
+
+    def applies(self, lines: set[str]) -> bool:
+        """Whether a business with these lines can have this post at all."""
+        return not self.lines or bool(lines & set(self.lines))
 
     def jobs_in(self, lines: set[str]) -> list[Job]:
         """The jobs to choose from in this business, those with more work first."""
-        if self.lines and not lines & set(self.lines):
+        if not self.applies(lines):
             return []
         more = [each for each in self.also if lines & set(each.lines)]
         mixtures = [

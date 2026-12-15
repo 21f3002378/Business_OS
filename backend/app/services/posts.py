@@ -49,6 +49,8 @@ class Post:
     holder: str | None = None
     member_id: uuid.UUID | None = None
     holder_name: str | None = None
+    # Only a person can hold it (S18-03)
+    person_only: bool = False
 
 
 def _lines_of(company: Company) -> set[str]:
@@ -58,11 +60,7 @@ def _lines_of(company: Company) -> set[str]:
 def _blocks_for(lines: set[str]) -> list[MemberBlock]:
     """The posts that this kind of business can have. A company that has no lines (a sample, an
     older one) can have all of them."""
-    return [
-        block
-        for block in building_blocks().members
-        if not lines or block.jobs_in(lines) or not block.lines
-    ]
+    return [block for block in building_blocks().members if not lines or block.applies(lines)]
 
 
 def processes_needing(key: str, playbook_keys: list[str]) -> list[str]:
@@ -110,12 +108,15 @@ def catalogue(company_id: uuid.UUID) -> list[Post]:
                 holder=held.kind if held else None,
                 member_id=held.id if held else None,
                 holder_name=held.display_name if held else None,
+                person_only=block.person_only,
             )
         )
     return found
 
 
 def _does(block: MemberBlock) -> str:
+    if block.person_only:
+        return block.does or ""
     return get_role(block.jobs[-1].role).mission
 
 
@@ -200,6 +201,12 @@ def add_ai_post(company_id: uuid.UUID, key: str, *, name: str | None, actor: Act
         if post.holder:
             raise AppError(f"{post.title} is held already.", code="post_taken", status=409)
         block = next(each for each in building_blocks().members if each.key == key)
+        if block.person_only:
+            raise AppError(
+                f"{post.title} is for a person: an AI employee cannot take it.",
+                code="post_person_only",
+                status=422,
+            )
         job, needs = _job_for(company, block)
         for department in needs:
             _ensure_department(company, department)
@@ -338,6 +345,13 @@ def _department_id(company_id: uuid.UUID, key: str) -> uuid.UUID | None:
 def _job_for(company: Company, block: MemberBlock):
     """The first job whose departments are there; else the one that needs the least, and its
     departments are added (D60: with their fixed names)."""
+    if block.person_only:
+        there = set(
+            db.session.scalars(
+                scoped(Department, company.id).with_only_columns(Department.key)
+            ).all()
+        )
+        return None, [block.department] if block.department not in there else []
     lines = _lines_of(company)
     jobs = (
         block.jobs_in(lines)

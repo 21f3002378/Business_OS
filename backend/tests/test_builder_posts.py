@@ -67,3 +67,58 @@ def test_the_ceo_cannot_be_left_out(aditi):
 def test_an_unknown_post_is_refused(aditi):
     with pytest.raises(ValidationFailedError):
         aditi.create(real(aditi), posts={"astronaut": "ai"})
+
+
+# --- S18-02, S18-03: a software firm and posts for people only ------------------------------
+
+
+DEVELOPERS = {"frontend_developer", "backend_developer", "tester", "code_reviewer"}
+
+
+def software(aditi):
+    seen = aditi.read(by_hand=True, is_sample=False)
+    return aditi.answer(seen, "line:software")
+
+
+def test_without_the_tick_there_are_no_software_posts(aditi):
+    seen = aditi.read(by_hand=True, is_sample=False)
+    seen = aditi.answer(seen, "line:projects")
+
+    assert not DEVELOPERS & {m.key for m in seen.proposal.members}
+    company = aditi.create(seen)
+    assert company.template_key == "service_firm"
+
+
+def test_the_tick_gives_the_software_posts_for_people_only(aditi):
+    seen = software(aditi)
+    shown = {m.key: m for m in seen.proposal.members}
+
+    assert set(shown) >= DEVELOPERS
+    assert all(shown[key].person_only for key in DEVELOPERS)
+    assert not shown["sales_manager"].person_only
+
+
+def test_a_software_firm_is_made_with_the_people_it_names(aditi):
+    seen = software(aditi)
+    company = aditi.create(
+        seen,
+        posts={"backend_developer": "person", "tester": "person"},
+        post_people={"backend_developer": "Meera"},
+    )
+
+    assert company.template_key == "software_firm"
+    team = members(company)
+    assert team["backend_developer"].kind == "human"
+    assert team["backend_developer"].display_name == "Meera"
+    assert team["tester"].display_name == "Tester"
+    # Nobody was named for the others, so they are not there, and nothing breaks
+    assert "frontend_developer" not in team
+    assert team["sales_manager"].kind == "ai"
+
+
+def test_an_ai_employee_cannot_hold_a_developer_post(aditi):
+    seen = software(aditi)
+
+    with pytest.raises(ValidationFailedError) as error:
+        aditi.create(seen, posts={"tester": "ai"})
+    assert error.value.code == "post_person_only"

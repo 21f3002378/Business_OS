@@ -223,7 +223,7 @@ function create() {
             :aria-label="`Who is your ${member.title}`"
           >
             <Button
-              v-for="holder in HOLDERS"
+              v-for="holder in HOLDERS.filter((each) => !member.person_only || each.value !== 'ai')"
               :key="holder.value"
               type="button"
               :label="holder.label"

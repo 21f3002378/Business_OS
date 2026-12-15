@@ -151,7 +151,7 @@ def test_templates_endpoint_lists_the_templates(owner_client):
 
     assert response.status_code == 200
     keys = {t["key"] for t in response.get_json()["templates"]}
-    assert keys == {"product_maker", "generic_business", "service_firm"}
+    assert keys == {"product_maker", "generic_business", "service_firm", "software_firm"}
 
 
 def test_post_companies_creates_one_owned_by_the_caller(owner_client):

@@ -23,7 +23,9 @@ export function startEdit(proposal) {
     departments: proposal.departments.filter((each) => each.included).map((each) => each.key),
     names: Object.fromEntries(proposal.members.map((member) => [member.key, member.name])),
     people: proposal.people.map((person) => ({ ...person })),
-    posts: Object.fromEntries(proposal.members.map((member) => [member.key, 'ai'])),
+    posts: Object.fromEntries(
+      proposal.members.map((member) => [member.key, member.person_only ? 'none' : 'ai']),
+    ),
     post_people: {},
     ai_reads: null,
   }
@@ -36,7 +38,7 @@ export function startEdit(proposal) {
  */
 export function previewOf(proposal, edit) {
   const kept = new Set(edit.departments)
-  const holding = (member) => edit.posts?.[member.key] ?? 'ai'
+  const holding = (member) => edit.posts?.[member.key] ?? (member.person_only ? 'none' : 'ai')
   const posts = proposal.members.flatMap((member) => {
     const job = member.jobs.find((each) => each.needs.every((key) => kept.has(key)))
     return job ? [{ ...member, work: job.work, holder: holding(member) }] : []

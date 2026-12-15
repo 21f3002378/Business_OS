@@ -123,6 +123,8 @@ class ProposedMember:
     stops_without: list[str] = field(default_factory=list)
     # Only the CEO: always there
     must: bool = False
+    # Only a person can hold it: an AI employee cannot (S18-03)
+    person_only: bool = False
 
 
 @dataclass(frozen=True)
@@ -333,6 +335,18 @@ def _proposed_member(
     member: MemberBlock, lines: set[str], playbooks: list[str]
 ) -> ProposedMember | None:
     """None: there is nothing to do for this employee in such a business."""
+    if member.person_only:
+        if not member.applies(lines):
+            return None
+        return ProposedMember(
+            key=member.key,
+            name=member.name,
+            title=member.title,
+            department=member.department,
+            jobs=[ProposedJob(needs=[], work=[member.does or ""])],
+            stops_without=processes_needing(member.key, playbooks),
+            person_only=True,
+        )
     jobs = member.jobs_in(lines)
     if not jobs:
         return None
@@ -459,7 +473,8 @@ def _members(
     team = [
         _post_member(member, jobs[member.key], holders[member.key], chosen, kept, head)
         for member in blocks.members
-        if jobs[member.key] and holders[member.key] != "none"
+        if holders[member.key] != "none"
+        and (jobs[member.key] or (member.person_only and member.applies(lines)))
     ]
     jobs_without_name = Counter(
         _name(person.job) for person in chosen.people if not _name(person.name)
@@ -509,12 +524,22 @@ def _holders(blocks: BuildingBlocks, chosen: Chosen, there: set[str]) -> dict[st
             code="ceo_is_a_must",
             fields=[{"field": "posts", "message": "The CEO cannot be left out."}],
         )
-    return {member.key: chosen.posts.get(member.key, "ai") for member in blocks.members}
+    only_people = [m.key for m in blocks.members if m.person_only]
+    if any(chosen.posts.get(key) == "ai" for key in only_people):
+        raise ValidationFailedError(
+            "This post is for a person: an AI employee cannot take it.",
+            code="post_person_only",
+            fields=[{"field": "posts", "message": "Only a person can hold this post."}],
+        )
+    return {
+        member.key: chosen.posts.get(member.key, "none" if member.person_only else "ai")
+        for member in blocks.members
+    }
 
 
 def _post_member(
     member: MemberBlock,
-    job: Job,
+    job: Job | None,
     holder: str,
     chosen: Chosen,
     kept: set[str],
@@ -530,6 +555,7 @@ def _post_member(
             department=member.department if member.department in kept else None,
             reports_to=head,
         )
+    assert job is not None  # a post for a person never gets here
     return TemplateMember(
         key=member.key,
         kind="ai",

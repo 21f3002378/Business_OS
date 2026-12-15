@@ -195,6 +195,8 @@ class ProposedMemberOut(BaseModel):
     stops_without: list[str] = []
     # The CEO: always there, cannot be left out
     must: bool = False
+    # Only a person can hold it
+    person_only: bool = False
 
 
 class ProposedPersonOut(BaseModel):
