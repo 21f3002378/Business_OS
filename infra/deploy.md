@@ -91,3 +91,25 @@ on Render.
 Pushing to the deployed branch rebuilds all three services. Migrations run once, before
 the new web version starts. If a deploy fails its health check, the previous version
 keeps serving.
+
+## A copy of the database, and putting it back (S14-11)
+
+```
+flask --app wsgi backup-db backup-2027-01-10.dump
+flask --app wsgi restore-db backup-2027-01-10.dump --into businessos_restore
+flask --app wsgi restore-db backup-2027-01-10.dump --into some_empty_db --existing
+```
+
+- `backup-db` runs `pg_dump --format=custom` through `DATABASE_URL`. It never prints the
+  address, and the password goes to the program in its environment, not on a command line.
+  The file holds every company: keep it private, never in the repository.
+- `restore-db` makes a **new** database and fills it. It refuses the database in use, and
+  `Business_OS`, `mentoring_db`, `postgres` and the templates. A login that may not make
+  databases (the local `businessos` login may not) uses `--existing` on an empty database
+  that somebody with rights made first.
+- Proof (2026-12-15, local): a copy of `businessos` was put back into an emptied
+  `businessos_test`; `flask reconcile` gave the same lines (1,657 ledger entries and 1,861
+  stock movements for the studio) and "All records agree" for both sample companies, before
+  and after. `businessos_test` was emptied again afterwards.
+- On the server the copy runs every night (S15-03, not built until the server exists) and a
+  restore is tried once a month into a second database.

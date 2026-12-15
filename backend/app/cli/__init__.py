@@ -8,6 +8,7 @@ from flask.cli import with_appcontext
 
 from app.cli.admin import make_admin_command, remove_admin_command
 from app.cli.ai import check_inventory_report_command, check_models_command
+from app.cli.backup import backup_db_command, restore_db_command
 from app.cli.builder import check_builder_command
 from app.cli.businesses import write_businesses_command
 from app.cli.check_all import check_all_command
@@ -89,6 +90,8 @@ def register_cli(app: Flask) -> None:
     app.cli.add_command(check_enquiries_command)
     app.cli.add_command(check_talk_command)
     app.cli.add_command(check_all_command)
+    app.cli.add_command(backup_db_command)
+    app.cli.add_command(restore_db_command)
     app.cli.add_command(check_writing_command)
     app.cli.add_command(write_businesses_command)
     app.cli.add_command(make_admin_command)

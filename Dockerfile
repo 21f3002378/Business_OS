@@ -24,6 +24,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # The app finds migrations/, templates_data/ and ../frontend/dist next to its own
 # source, so it is installed in place (editable) and the layout matches the repo.
 WORKDIR /app/backend
+# pg_dump and pg_restore for the copy of the database (flask backup-db)
+RUN apt-get update \
+    && apt-get install --no-install-recommends -y postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
 COPY backend/ ./
 RUN pip install --editable . \
     && useradd --create-home --uid 10001 businessos
