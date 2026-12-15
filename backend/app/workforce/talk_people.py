@@ -40,7 +40,9 @@ def schema() -> dict[str, Any]:
     }
 
 
-def card_of(company_id: uuid.UUID, rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+def card_of(
+    company_id: uuid.UUID, rows: list[dict[str, Any]], *, department_id: uuid.UUID | None = None
+) -> dict[str, Any] | None:
     """The card (None when no job could be read). It can be changed on the page before saving."""
     asked = [row for row in rows if isinstance(row, dict) and str(row.get("title") or "").strip()]
     if not asked:
@@ -48,7 +50,7 @@ def card_of(company_id: uuid.UUID, rows: list[dict[str, Any]]) -> dict[str, Any]
     looked = people.look_many(company_id, asked)
     return {
         "group_id": str(uuid.uuid4()),
-        "department_id": None,
+        "department_id": str(department_id) if department_id else None,
         "rows": looked,
         "too_many": len(asked) > people.MOST_AT_ONCE,
         "ready": all(not row["problems"] for row in looked),

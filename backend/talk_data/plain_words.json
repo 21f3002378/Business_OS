@@ -1,0 +1,44 @@
+{
+  "how_words": ["how", "where", "kaise", "kahan", "kahaan", "कैसे", "कहाँ", "कहां", "kese"],
+  "ready": {
+    "what_next": [["next"], ["agla", "kaam"], ["aage", "kya"], ["अगला", "काम"], ["आगे", "क्या"], ["what", "should", "i", "do"], ["kya", "karun"], ["क्या", "करूँ"]],
+    "free_money": [["free", "money"], ["money", "free"], ["kitna", "paisa"], ["कितना", "पैसा"], ["money", "available"], ["cash", "free"], ["paisa", "free"]],
+    "who_owes": [["owes"], ["owe", "me"], ["who", "pay", "late"], ["udhaar"], ["उधार"], ["kisne", "dena"], ["किसने", "देना"], ["baaki", "paisa"], ["बाकी", "पैसा"]],
+    "best_sellers": [["sells", "best"], ["best", "seller"], ["best", "sellers"], ["sabse", "zyada", "bikta"], ["सबसे", "ज्यादा", "बिकता"], ["सबसे", "ज़्यादा", "बिकता"]],
+    "running_out": [["running", "out"], ["run", "out"], ["low", "stock"], ["kya", "khatam"], ["क्या", "खत्म"], ["khatam", "ho"]],
+    "open_quotes": [["open", "quotes"], ["quotes", "waiting"], ["quotes", "open"], ["quotation", "pending"], ["quote", "pending"]],
+    "money_this_month": [["money", "this", "month"], ["this", "month", "money"], ["is", "mahine", "paisa"], ["इस", "महीने", "पैसा"], ["income", "this", "month"]]
+  },
+  "how_to": {
+    "raise_limit": [["limit"], ["सीमा"], ["limit", "badhao"]],
+    "ask_more_credits": [["credits"], ["credit"], ["क्रेडिट"]],
+    "model_for_employee": [["model"], ["cheaper", "model"], ["stronger", "ai"], ["मॉडल"]],
+    "add_person": [["add", "person"], ["add", "people"], ["add", "staff"], ["add", "employee"], ["add", "member"], ["hire", "person"], ["hire", "people"], ["banda", "jodo"], ["व्यक्ति", "जोड़"]],
+    "invite_person": [["invite"], ["login", "for"], ["आमंत्रित"]],
+    "hire_ai": [["hire", "ai"], ["ai", "employee"], ["new", "employee"], ["ai", "karmchari"]],
+    "write_down": [["write", "down"], ["record", "sale"], ["likhna"], ["लिखना"]],
+    "delete_talk": [["delete", "talk"], ["forget", "talk"], ["clear", "chat"], ["delete", "chat"]],
+    "trust_rules": [["trust"], ["rules"], ["rule"], ["niyam"], ["नियम"]],
+    "change_rules": [["change", "rules"], ["change", "rule"], ["niyam", "badlo"]],
+    "import_customers": [["import"], ["upload", "customers"], ["customers", "table"]],
+    "send_whatsapp": [["whatsapp"], ["व्हाट्सऐप"]],
+    "see_what_employees_do": [["what", "employees", "do"], ["see", "employees"], ["kaam", "dekho"]],
+    "control_room": [["control", "room"]]
+  },
+  "people_verbs": ["hire", "add", "recruit", "need", "want", "chahiye", "chahie", "rakhna", "rakho", "jodo", "jodna", "चाहिए", "रखना", "रखो", "जोड़ो", "जोड़ना", "take", "get", "bring", "appoint"],
+  "people_words": ["person", "persons", "people", "employee", "employees", "staff", "member", "members", "banda", "bande", "log", "aadmi", "insaan", "कर्मचारी", "आदमी", "बंदा", "लोग", "व्यक्ति", "worker", "workers"],
+  "job_words": [
+    "developer", "tester", "reviewer", "designer", "accountant", "manager", "assistant", "helper", "cook", "driver", "salesman", "salesperson", "cashier", "teacher", "writer", "engineer", "clerk", "intern", "karigar", "कारीगर", "master", "lead", "executive", "analyst", "technician", "tailor", "receptionist", "supervisor", "coordinator", "officer", "trainer", "photographer", "editor", "cleaner", "packer", "carpenter", "electrician", "plumber", "mechanic", "guard", "waiter", "chef", "nurse", "doctor", "consultant", "specialist", "architect", "secretary", "bookkeeper", "storekeeper", "marketer", "programmer", "coder", "tutor", "instructor", "agent", "representative", "head", "director", "administrator", "operator", "artist", "maker", "seller", "buyer", "dispatcher", "scrum", "devops"
+  ],
+  "count_words": {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+    "ek": 1, "do": 2, "teen": 3, "char": 4, "paanch": 5, "panch": 5, "chhe": 6, "saat": 7, "aath": 8, "nau": 9, "das": 10,
+    "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पाँच": 5, "पांच": 5, "छह": 6, "सात": 7, "आठ": 8, "नौ": 9, "दस": 10
+  },
+  "fillers": [
+    "a", "an", "the", "new", "some", "please", "can", "you", "i", "we", "to", "my", "our", "us", "for", "in", "as", "with", "of", "on", "at", "and", "also", "kindly", "team", "company",
+    "mein", "me", "में", "ke", "ki", "ka", "liye", "लिए", "के", "की", "का", "hamein", "mujhe", "humein", "hume", "मुझे", "हमें", "ek", "एक", "naya", "nayi", "नया", "नई", "aur", "और", "bhi", "भी", "hai", "है", "hain", "ko", "को", "role", "post", "job", "position", "roles", "posts", "jobs", "positions"
+  ],
+  "joiners": ["and", "aur", "और", "&", ",", ";", "plus", "tatha"],
+  "money_words": ["approve", "pay", "payment", "paying", "order", "ordering", "spend", "buy", "purchase", "transfer", "refund", "भुगतान", "ख़रीद", "खरीद", "भुगतान"]
+}

@@ -32,6 +32,7 @@ READ_ENQUIRY = "cw.read_enquiry"
 THE_CLIENT = "the client"
 MOST_WITHOUT_PRICE = 8
 
+ALLOW_HINT = "You can allow it under Control, This company."
 CHOOSE_YOURSELF = "Please choose the lines of your price list yourself."
 
 INSTRUCTIONS = """\
@@ -83,7 +84,7 @@ def run_read_enquiry(context: TaskContext) -> dict[str, Any]:
         raise NeedsHelp("Your price list is empty. Add what you sell, and then try again.")
     tier = context.spec.task_type(READ_ENQUIRY).tier
     if not ai_may_read(context.company_id, tier):
-        raise NeedsHelp(f"The AI may not read texts of this company. {CHOOSE_YOURSELF}")
+        raise NeedsHelp(f"The AI may not read texts of this company. {ALLOW_HINT} {CHOOSE_YOURSELF}")
 
     text = as_the_model_reads_it(enquiry)
     with record(context, "code", "hide_names") as step:

@@ -223,6 +223,10 @@ class PlanOut(BaseModel):
     by_hand: bool
     ai_may_read: bool = Field(description="False for a real company, while that is our rule")
     problem: str | None = Field(description="Why the AI cannot read the text now")
+    ai_question: bool = Field(
+        description="True: a real company, and a service asks for the owner's yes first"
+    )
+    ai_terms: TermsOut | None = Field(description="The text behind that question")
     questions: list[QuestionOut]
     proposal: ProposalOut | None
 

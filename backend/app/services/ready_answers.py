@@ -30,6 +30,16 @@ class Ready:
     sources: list[Source]
 
 
+def questions_of(company: Company) -> tuple[str, ...]:
+    """The ready questions of this company: its own list (from its kind of business), else all."""
+    own = (company.settings or {}).get("ready_questions")
+    if isinstance(own, list):
+        kept = tuple(key for key in own if key in QUESTIONS)
+        if kept:
+            return kept
+    return QUESTIONS[:4]
+
+
 def answer(company: Company, key: str, language: str = "en") -> Ready:
     if key not in QUESTIONS:
         raise NotFoundError("There is no such question.", code="question_not_found")

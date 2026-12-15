@@ -44,7 +44,9 @@
     "people_card": "I understood this. Nobody is added yet: look at it, then press Add.",
     "people_not_ai": "These are people, not AI employees. AI employees for these jobs do not exist yet.",
     "people_too_many": "I read only the first {count} jobs. Ask again for the others.",
-    "people_none": "I could not find a job to add in that. Say it like \"add a tester and a code reviewer\"."
+    "people_none": "I could not find a job to add in that. Say it like \"add a tester and a code reviewer\".",
+    "no_ai_plain": "{name} may not read your company yet, so she only understands the ready questions, adding people and \"how do I\" questions. Press Allow the AI to let her help with everything.",
+    "allow_ai_label": "Allow the AI"
   },
   "hi": {
     "questions": {
@@ -91,7 +93,9 @@
     "people_card": "मैंने यह समझा है। अभी किसी को जोड़ा नहीं गया: देख लीजिए, फिर Add दबाइए।",
     "people_not_ai": "ये लोग हैं, AI कर्मचारी नहीं। इन कामों के लिए AI कर्मचारी अभी नहीं हैं।",
     "people_too_many": "मैंने सिर्फ़ पहले {count} काम पढ़े हैं। बाकी के लिए दोबारा कहिए।",
-    "people_none": "इसमें मुझे जोड़ने लायक कोई काम नहीं मिला। ऐसे कहिए: \"एक टेस्टर और एक कोड रिव्यूअर जोड़ दीजिए\"।"
+    "people_none": "इसमें मुझे जोड़ने लायक कोई काम नहीं मिला। ऐसे कहिए: \"एक टेस्टर और एक कोड रिव्यूअर जोड़ दीजिए\"।",
+    "no_ai_plain": "{name} अभी आपकी कंपनी को नहीं पढ़ सकती, इसलिए वह सिर्फ़ तैयार सवाल, लोग जोड़ना और \"कैसे करें\" वाले सवाल समझती है। सब कुछ में मदद के लिए \"AI को इजाज़त दें\" दबाइए।",
+    "allow_ai_label": "AI को इजाज़त दें"
   },
   "hinglish": {
     "no_ai": "Aapne AI ko is company ko padhne ki ijazat nahi di hai, isliye main iska jawab nahi de sakti. Neeche ke ready sawaal uske bina chalte hain.",
@@ -117,6 +121,8 @@
     "people_card": "Maine yeh samjha hai. Abhi kisi ko joda nahi gaya: dekh lijiye, phir Add dabaiye.",
     "people_not_ai": "Yeh log hain, AI employee nahi. In kaamon ke liye AI employee abhi nahi hain.",
     "people_too_many": "Maine sirf pehle {count} kaam padhe hain. Baaki ke liye dobara kahiye.",
-    "people_none": "Isme mujhe jodne layak koi kaam nahi mila. Aise kahiye: \"ek tester aur ek code reviewer jod dijiye\"."
+    "people_none": "Isme mujhe jodne layak koi kaam nahi mila. Aise kahiye: \"ek tester aur ek code reviewer jod dijiye\".",
+    "no_ai_plain": "{name} abhi aapki company ko nahi padh sakti, isliye woh sirf ready sawaal, log jodna aur \"kaise karein\" wale sawaal samajhti hai. Sab kuch mein madad ke liye \"AI ko ijazat dein\" dabaiye.",
+    "allow_ai_label": "AI ko ijazat dein"
   }
 }

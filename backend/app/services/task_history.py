@@ -105,5 +105,5 @@ def step_label(task: Task, step: RunStep) -> str:
 
 RUNTIME_STEPS = {
     "check_answer": "Compared the answer with the records",
-    "no_ai": "Worked without AI, because you have not allowed it for this company",
+    "no_ai": "Worked without AI, because you have not allowed it for this company. You can allow it under Control, This company",
 }

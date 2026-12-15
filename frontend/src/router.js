@@ -175,7 +175,15 @@ export function installGuards(router) {
  * @returns {import('vue-router').Router}
  */
 export function createAppRouter(history = createWebHistory()) {
-  const router = createRouter({ history, routes })
+  const router = createRouter({
+    history,
+    routes,
+    // A link such as /control/this-company#ai lands on that part of the page
+    scrollBehavior(to) {
+      if (to.hash) return { el: to.hash }
+      return undefined
+    },
+  })
   installGuards(router)
   return router
 }

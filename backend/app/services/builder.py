@@ -360,6 +360,8 @@ class Chosen(_Strict):
     # New names of AI employees, by their key
     names: dict[str, str] = Field(default_factory=dict)
     people: list[ChosenPerson] = Field(default_factory=list, max_length=MOST_PEOPLE)
+    # May the AI read this real company? None: not asked, so not agreed (D68, D127)
+    ai_reads: bool | None = None
 
 
 def first_fitting(jobs: list[Job], departments: set[str]) -> Job | None:

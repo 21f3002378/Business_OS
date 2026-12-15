@@ -24,8 +24,8 @@ from app.models.auth import User
 from app.models.company import Company, CompanyPlan, Membership
 from app.models.org import Member
 from app.models.work import Task
-from app.runtime.data_rule import ai_may_read
-from app.services import first_steps, tasks
+from app.runtime.data_rule import ai_may_read, terms_to_agree_with
+from app.services import agreement, first_steps, tasks
 from app.services.builder import (
     Answers,
     Chosen,
@@ -298,6 +298,10 @@ def create_from_draft(company_id: uuid.UUID, chosen: Chosen, *, actor: Actor) ->
             },
         )
         if not company.is_sample:
+            # The one question at the start (D127): a yes is kept like the one on This company
+            terms = terms_to_agree_with()
+            if chosen.ai_reads and terms is not None:
+                agreement.agree(company.id, terms.version, actor=actor)
             first_steps.begin(company)
     return company
 

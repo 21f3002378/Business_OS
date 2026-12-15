@@ -312,7 +312,9 @@ def test_without_the_owners_yes_no_model_reads_a_real_company(
     ask(company_id, user_id=owner_id)
     model.work()
 
-    assert said(company_id, owner_id)[-1].text == sentence("no_ai")
+    last = said(company_id, owner_id)[-1]
+    assert last.text.startswith(sentence("no_ai_plain", name="Aditi"))
+    assert last.details["offers"][0]["key"] == "allow_ai"
     assert model.asked == []
     found = answer(get_company(company_id), "what_next", "en")
     assert found.lines == [sentence("nothing_urgent")]
