@@ -17,7 +17,7 @@ vi.mock('@/api/talk.js', () => ({ getTalk: vi.fn(() => new Promise(() => {})) })
 vi.mock('@/api/tasks.js', () => ({ getTask: vi.fn(), listTasks: vi.fn(), retryTask: vi.fn() }))
 
 const page = { template: '<p>page</p>' }
-const names = ['home', 'office', 'new-company', 'login']
+const names = ['home', 'office', 'my-work', 'new-company', 'login']
 
 let session
 let wrapper
@@ -69,7 +69,7 @@ describe('navigation', () => {
     session.selectCompany('c-real')
     await flushPromises()
 
-    expect(links()).toEqual(['Home', 'Office'])
+    expect(links()).toEqual(['Home', 'Office', 'My work'])
   })
 
   it('shows Clients to an owner whose business sells its work', async () => {
@@ -140,11 +140,11 @@ describe('on a phone', () => {
     expect(more).toEqual(['Stock', 'Control'])
   })
 
-  it('gives the staff their stock in place of the money', async () => {
+  it('gives the staff their own work in place of the money', async () => {
     session.memberships = [{ ...ME.memberships[0], role: 'staff', packs: ['inventory'] }]
     const { atTheBottom } = await mountLayout('/home')
 
-    expect(atTheBottom()).toEqual(['Home', 'Office', 'Stock', 'Menu'])
+    expect(atTheBottom()).toEqual(['Home', 'Office', 'My work', 'Menu'])
   })
 
   it('opens the talk from the middle of the bar and closes it with a page', async () => {

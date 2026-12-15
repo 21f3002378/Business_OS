@@ -5,6 +5,7 @@ import AiAgreement from '@/components/AiAgreement.vue'
 import ArchiveCompany from '@/components/ArchiveCompany.vue'
 import FillWithRecords from '@/components/builder/FillWithRecords.vue'
 import KeepInHand from '@/components/KeepInHand.vue'
+import PeoplePanel from '@/components/people/PeoplePanel.vue'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
 
@@ -42,6 +43,12 @@ watch(
     <KeepInHand
       v-if="session.isOwner"
       :key="`keep-${session.currentCompanyId}`"
+      :company-id="session.currentCompanyId"
+    />
+
+    <PeoplePanel
+      v-if="session.isOwner"
+      :key="`people-${session.currentCompanyId}`"
       :company-id="session.currentCompanyId"
     />
 

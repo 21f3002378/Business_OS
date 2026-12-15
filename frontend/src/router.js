@@ -12,6 +12,13 @@ export const routes = [
     meta: { public: true },
   },
   {
+    // The link that a person gets to join a company or to choose a new password
+    path: '/join',
+    name: 'join',
+    component: () => import('@/views/JoinView.vue'),
+    meta: { public: true },
+  },
+  {
     path: '/unavailable',
     name: 'unavailable',
     component: () => import('@/views/UnavailableView.vue'),
@@ -40,6 +47,12 @@ export const routes = [
         name: 'office',
         component: () => import('@/views/OfficeView.vue'),
         meta: { needsCompany: true, fills: true },
+      },
+      {
+        path: 'my-work',
+        name: 'my-work',
+        component: () => import('@/views/MyWorkView.vue'),
+        meta: { needsCompany: true },
       },
       {
         path: 'money',

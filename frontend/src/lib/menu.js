@@ -15,6 +15,7 @@ export function menuOf(session) {
   return [
     { name: 'home', label: 'Home', icon: 'home' },
     { name: 'office', label: 'Office', icon: 'office' },
+    !session.isOwner && { name: 'my-work', label: 'My work', icon: 'work' },
     session.isOwner && { name: 'money', label: 'Money', icon: 'money' },
     session.hasPack('inventory') && { name: 'stock', label: 'Stock', icon: 'stock' },
     session.isOwner &&
@@ -34,7 +35,7 @@ export const isHere = (route, name) =>
   route.meta.under === name || route.matched.some((record) => record.name === name)
 
 /** On a phone the pages needed most stay in the bar; the others stand behind "Menu". */
-const IN_THE_BAR = ['home', 'office', 'money']
+const IN_THE_BAR = ['home', 'office', 'money', 'my-work']
 
 /**
  * @param {MenuEntry[]} entries
