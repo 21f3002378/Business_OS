@@ -13,6 +13,7 @@ from app.cli.enquiries import check_enquiries_command
 from app.cli.hiring import check_hiring_command
 from app.cli.restock import check_restock_command
 from app.cli.scenarios import load_scenario_command, reconcile_command
+from app.cli.talk import check_talk_command
 from app.core.errors import AppError
 from app.core.history import Actor
 from app.services.companies import create_company
@@ -83,4 +84,5 @@ def register_cli(app: Flask) -> None:
     app.cli.add_command(check_hiring_command)
     app.cli.add_command(check_builder_command)
     app.cli.add_command(check_enquiries_command)
+    app.cli.add_command(check_talk_command)
     app.cli.add_command(write_businesses_command)

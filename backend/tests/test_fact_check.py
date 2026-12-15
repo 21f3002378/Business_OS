@@ -6,7 +6,7 @@ from decimal import Decimal
 import pytest
 
 from app.core.fact_check import FactBook, spoken_date
-from app.core.money_words import CASH, OWED_TO_YOU, YOU_OWE
+from app.core.money_words import CASH, FREE, HELD, OWED_TO_YOU, YOU_OWE
 
 
 @pytest.fixture
@@ -121,6 +121,8 @@ def spoken() -> FactBook:
     book.label(500_000, *CASH)
     book.label(1_250_000, *OWED_TO_YOU)
     book.label(200_000, *YOU_OWE)
+    book.label(56_000, *HELD)
+    book.label(300_000, *FREE)
     late = book.about("Customer A")
     late.money_minor.add(450_000)
     late.days.add(Decimal(12))
@@ -142,6 +144,14 @@ def spoken() -> FactBook:
         "Customer A ke ₹4,500 बाकी हैं, तारीख 20 दिसंबर।",
         "You owe suppliers ₹2,000.",
         "एक बात और: कैश ₹5,000 है।",
+        "Customers aapko ₹12,500 dene hain, ye abhi aaye nahi.",
+        "ग्राहकों से ₹12,500 आने हैं।",
+        "Usme se ₹560 customers ke liye rakha hai.",
+        "इसमें से ₹560 ग्राहकों के लिए रखे हैं।",
+        "ग्राहकों के लिए इसमें से ₹560 रखा है।",
+        "खर्च के लिए खुला पैसा ₹3,000 है।",
+        "खर्च करने लायक रकम ₹3,000 है।",
+        "Kharch ke liye ₹3,000 khula hai.",
     ],
 )
 def test_true_sentences_in_hindi_and_hinglish_pass(spoken, text):

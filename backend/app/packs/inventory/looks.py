@@ -96,9 +96,13 @@ def sales(company: Company, _: Period | None, names: Names) -> Seen:
         key: [shown(key, row) for row in result.rows] or result.why_not
         for key, result in found.items()
     }
+    # A channel is the owner's own word; translated, its total could not be checked
+    facts["how_to_write_names"] = "exactly as written here, in every language"
 
     def teach(book: FactBook) -> None:
         book.general.days.add(Decimal(compare.WINDOW))
+        # "The best of the four products"
+        book.counts |= {len(result.rows) for result in found.values()}
         for key, result in found.items():
             if result.why_not:
                 book.learn(result.why_not, year=today.year)

@@ -18,14 +18,16 @@ CASH = _said(
 )
 HELD = _said(
     "held|advance|paid ahead|in advance",
-    "एडवांस|अग्रिम|पहले से|पेशगी",
-    "pehle se|pahle se|peshgi",
+    "एडवांस|अग्रिम|पहले से|पेशगी|के लिए रखा|के लिए रखे|रखा|रखे|रखी",
+    "pehle se|pahle se|peshgi|ke liye rakha|ke liye rakhe|rakha|rakhe|rakhi",
 )
 OWED_TO_YOU = _said(
     "owes you|owe you|owed to you|customers owe|clients owe|to collect|unpaid|outstanding|"
     "receivable|yet to come|still to come",
-    "बकाया|उधार|लेना|लेने|मिलना|मिलने|आना बाकी",
-    "baki|baaki|bakaya|udhaar|udhar|lena|lene|milna|milne|aana",
+    # "Customers aapko dene hain" is money for the owner, so who gives is named too
+    "बकाया|उधार|लेना|लेने|मिलना|मिलने|आना बाकी|ग्राहकों से|ग्राहक आपको|ग्राहकों को आपको",
+    "baki|baaki|bakaya|udhaar|udhar|lena|lene|milna|milne|aana|customers se|clients se|"
+    "customers aapko|clients aapko|customers ko aapko|clients ko aapko|grahak aapko",
 )
 YOU_OWE = _said(
     "you owe|to pay|you have to pay|promised|payable|suppliers",
@@ -34,8 +36,8 @@ YOU_OWE = _said(
 )
 FREE = _said(
     "free|can spend|to spend|available|spare",
-    "खाली|खर्च कर सकते|खर्च कर सकती|बचा हुआ",
-    "khali|kharch kar|free|bacha hua",
+    "खाली|खुला|खुली|खुले|खर्च करने|खर्च के लिए|खर्च कर सकते|खर्च कर सकती|बचा हुआ",
+    "khali|khula|khuli|khule|kharch kar|kharch ke liye|free|bacha hua",
 )
 CAME_IN = _said(
     "came in|come in|income|earn|sales|sold|received|revenue|brought",

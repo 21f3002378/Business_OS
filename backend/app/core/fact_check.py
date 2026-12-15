@@ -246,8 +246,14 @@ class FactBook:
         for clause in _CLAUSE_END.split(sentence):
             for match in _MONEY.finditer(clause):
                 allowed = money | self._labelled_in(clause, sentence)
-                if match["scale"] or not _is_amount(match["before"] or match["after"], allowed):
+                value = match["before"] or match["after"]
+                if match["scale"] or not _is_amount(value, allowed):
                     yield f"the amount {match[0].strip()!r} is not right {of}."
+                    if not match["scale"] and (meant := self._meant_by(value)):
+                        yield (
+                            f"{match[0].strip()!r} is the amount for {meant!r}. Say it in a "
+                            "sentence of its own, with words that mean that."
+                        )
         sentence = _MONEY.sub(" ", sentence)
 
         percents = set().union(*(each.percents for each in facts))
@@ -275,6 +281,13 @@ class FactBook:
                 right = value in self.counts | days | {amount for amount, _ in amounts}
             if not right:
                 yield f"the number {match[0].strip()!r} is not right {of}."
+
+    def _meant_by(self, value: str) -> str | None:
+        """What an amount that stands beside the wrong words belongs to."""
+        return next(
+            (each.words[0] for each in self._labelled if _is_amount(value, {each.amount_minor})),
+            None,
+        )
 
     def _labelled_in(self, clause: str, sentence: str) -> set[int]:
         """The amounts whose words are next to the number, or else anywhere in the sentence."""
