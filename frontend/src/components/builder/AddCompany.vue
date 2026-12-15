@@ -50,7 +50,7 @@ async function describe(input) {
     <p class="muted">
       It has its departments, its AI team and, as a sample, its made-up records already.
     </p>
-    <CreateCompanyForm @created="router.push({ name: 'company' })" />
+    <CreateCompanyForm @created="router.push({ name: 'office' })" />
   </details>
   <ArchivedCompanies />
 </template>

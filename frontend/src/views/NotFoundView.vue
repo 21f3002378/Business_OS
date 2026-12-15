@@ -9,7 +9,7 @@ import { RouterLink } from 'vue-router'
       The link may be old or mistyped.
     </p>
     <p>
-      <RouterLink :to="{ name: 'overview' }">
+      <RouterLink :to="{ name: 'home' }">
         Go to the overview
       </RouterLink>
     </p>

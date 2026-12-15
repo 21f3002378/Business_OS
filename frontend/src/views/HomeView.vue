@@ -1,6 +1,7 @@
 <script setup>
 import Message from 'primevue/message'
 import { computed, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import ApprovalCard from '@/components/ApprovalCard.vue'
 import BriefPanel from '@/components/BriefPanel.vue'
@@ -23,6 +24,9 @@ import {
   useToldStore,
   useWaitingApprovalsStore,
 } from '@/stores/tasks.js'
+
+/** Team today is a glance; the office shows everybody. */
+const TEAM_LINES = 4
 
 const session = useSessionStore()
 const org = useOrgStore()
@@ -152,12 +156,14 @@ const news = computed(() => {
         </button>
       </Message>
     </div>
-    <!-- In this order on a phone too: what needs the owner comes first (design-v3 section 11) -->
-    <div
-      class="panel-grid"
-      :class="{ 'with-request': needsYou.items?.some(requestOf), 'with-told': hasTold }"
-    >
+    <!-- What needs the owner comes first, on a laptop and on a phone (design-v3 section 11).
+         Sprints 11 and 12 put their boxes above it. -->
+    <div class="home-parts">
       <TaskPanel
+        v-if="session.isOwner"
+        class="needs-you"
+        :class="{ urgent: needsYou.items?.length }"
+        short
         title="Needs you"
         empty-text="Nothing needs you right now."
         :list="needsYou"
@@ -190,47 +196,50 @@ const news = computed(() => {
         @open="openTask"
         @seen="loadTold"
       />
-      <BriefPanel
-        v-if="session.isOwner"
-        @open="openTask"
-      />
-      <KeyNumbersPanel :company-id="session.currentCompanyId" />
+      <div class="home-pair">
+        <BriefPanel
+          v-if="session.isOwner"
+          @open="openTask"
+        />
+        <KeyNumbersPanel :company-id="session.currentCompanyId" />
+      </div>
       <TaskPanel
         title="Team today"
         empty-text="Nobody has done anything yet today. Work starts by itself, or you can ask your CEO for it."
         :list="today"
+        :most="TEAM_LINES"
         @open="openTask"
         @retry="loadToday"
-      />
+      >
+        <template #more>
+          <RouterLink
+            :to="{ name: 'office' }"
+            class="link-button"
+          >
+            See everybody in the office
+          </RouterLink>
+        </template>
+      </TaskPanel>
     </div>
   </section>
 </template>
 
 <style scoped>
-.panel-grid {
-  display: grid;
-  /* Two columns on a laptop (four panels make a square), one on a phone. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+.home-parts {
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
 }
 
-/* A request is tall: beside it, the other panels stand below each other */
-@media (min-width: 60rem) {
-  .with-request {
-    grid-template-rows: auto auto 1fr;
-  }
+.needs-you.urgent {
+  border: 2px solid var(--p-amber-400);
+  background: var(--p-amber-50);
+}
 
-  .with-request > :first-child {
-    grid-row: span 3;
-  }
-
-  .with-request.with-told {
-    grid-template-rows: auto auto auto 1fr;
-  }
-
-  .with-request.with-told > :first-child {
-    grid-row: span 4;
-  }
+.home-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
 }
 
 .request {

@@ -28,7 +28,7 @@ async function archive() {
   try {
     await archiveCompany(props.companyId)
     // This page is gone as soon as another company is on screen
-    await router.push({ name: 'overview' })
+    await router.push({ name: 'home' })
     await session.load()
   } catch (e) {
     error.value = e.message

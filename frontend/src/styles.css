@@ -8,6 +8,9 @@
   color: var(--p-text-color);
   background: var(--p-surface-50);
   -webkit-font-smoothing: antialiased;
+  /* The frame and the office, as in the draft that Mohit chose (D97) */
+  --frame-dark: #083d2d;
+  --bottom-bar: 4.125rem;
 }
 
 *,
@@ -185,5 +188,16 @@ p {
 }
 
 .nowrap {
+  white-space: nowrap;
+}
+
+/* There for screen readers, not seen */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }

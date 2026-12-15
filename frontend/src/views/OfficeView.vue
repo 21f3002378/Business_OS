@@ -1,0 +1,582 @@
+<script setup>
+import Button from 'primevue/button'
+import Message from 'primevue/message'
+import { computed, ref, useTemplateRef, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+import FillWithRecords from '@/components/builder/FillWithRecords.vue'
+import ConversationList from '@/components/conversation/ConversationList.vue'
+import ConversationView from '@/components/conversation/ConversationView.vue'
+import EmployeePanel from '@/components/EmployeePanel.vue'
+import HireBox from '@/components/HireBox.vue'
+import DeskCard from '@/components/office/DeskCard.vue'
+import OfficeList from '@/components/office/OfficeList.vue'
+import OfficeScene from '@/components/office/OfficeScene.vue'
+import OrgTree from '@/components/OrgTree.vue'
+import ProcessLens from '@/components/ProcessLens.vue'
+import RunningProcesses from '@/components/RunningProcesses.vue'
+import SidePanel from '@/components/SidePanel.vue'
+import { useFollowing } from '@/composables/useFollowing.js'
+import { useOpenTask } from '@/composables/useOpenTask.js'
+import { useRemembered } from '@/composables/useRemembered.js'
+import { useSelectedMember } from '@/composables/useSelectedMember.js'
+import { lookOf } from '@/lib/figures.js'
+import { formatCount, formatDays, formatMoney, formatMoment } from '@/lib/format.js'
+import { deskWords, livePollDelay, nowSentence, pairsOf, stateWord } from '@/lib/live.js'
+import { layoutRooms, roomState } from '@/lib/office.js'
+import { partsOf } from '@/lib/orgTree.js'
+import { useLiveStatusStore } from '@/stores/live.js'
+import { useOrgStore } from '@/stores/org.js'
+import { useSessionStore } from '@/stores/session.js'
+
+/** Who works here and what happens now: as rooms, as a chart, or as a list. */
+
+const session = useSessionStore()
+const org = useOrgStore()
+const live = useLiveStatusStore()
+const route = useRoute()
+const router = useRouter()
+const { openTask } = useOpenTask()
+const { selectedMemberId, openMember, closeMember } = useSelectedMember()
+const scene = useTemplateRef('scene')
+
+watch(
+  () => session.currentCompanyId,
+  (companyId) => {
+    if (!companyId) return
+    org.load(companyId)
+    live.load(companyId)
+  },
+  { immediate: true },
+)
+const look = () => live.load(session.currentCompanyId)
+useFollowing(
+  look,
+  () => livePollDelay(live.data),
+  () => Boolean(session.currentCompanyId),
+)
+const retry = () => org.load(session.currentCompanyId, { force: true })
+
+/** The view stands in the address. A phone starts with the list, where everything is readable. */
+const VIEWS = [
+  { key: 'rooms', label: 'Rooms' },
+  { key: 'chart', label: 'Chart' },
+  { key: 'list', label: 'List' },
+]
+const narrow = window.matchMedia('(max-width: 47.99rem)')
+const view = computed(() =>
+  VIEWS.some(({ key }) => key === route.query.view)
+    ? route.query.view
+    : narrow.matches
+      ? 'list'
+      : 'rooms',
+)
+const showView = (key) => router.replace({ query: { ...route.query, view: key } })
+
+const nowById = computed(
+  () => new Map((live.data?.members ?? []).map((each) => [each.member_id, each])),
+)
+const looks = computed(() =>
+  Object.fromEntries(
+    (org.graph?.members ?? []).map((member, index) => [member.id, lookOf(member, index)]),
+  ),
+)
+
+/** @param {object} member */
+function desk(member) {
+  const now = nowById.value.get(member.id)
+  const kind = member.kind === 'ai' ? 'AI employee' : 'person'
+  const sentence = now ? nowSentence(now, org.nameOf) : ''
+  return {
+    member,
+    state: now?.state,
+    words: now ? deskWords(now, org.nameOf) : '',
+    label: `${member.display_name}, ${member.title}, ${kind}. ${sentence || stateWord(now?.state)}`.trim(),
+  }
+}
+const desks = computed(() => (org.graph?.members ?? []).map(desk))
+
+/** One number for each room that has one to show. */
+function written(room) {
+  const value =
+    room.unit === 'money'
+      ? formatMoney(room.value)
+      : room.unit === 'days'
+        ? formatDays(room.value)
+        : formatCount(room.value)
+  return { value, label: room.label.toLowerCase() }
+}
+const numbers = computed(
+  () => new Map((live.data?.rooms ?? []).map((room) => [room.department_id, written(room)])),
+)
+
+const plan = computed(() => {
+  if (!org.graph?.members.length || !org.graph.departments.length) return null
+  return layoutRooms(
+    org.graph.departments,
+    org.graph.members.map((member) => ({ id: member.id, departmentId: member.department_id })),
+  )
+})
+const rooms = computed(() => {
+  if (!plan.value) return []
+  const byId = new Map(desks.value.map((each) => [each.member.id, each]))
+  // In the order of the departments, as a list reads; where a room stands is the plan's matter
+  const order = org.graph.departments.map(({ id }) => id)
+  const inOrder = [...plan.value.rooms].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+  return inOrder.map((room) => {
+    const people = room.people.map((person) => byId.get(person.id))
+    return {
+      id: room.id,
+      name: room.name,
+      desks: people,
+      state: roomState(people.map((each) => each.state)),
+      number: numbers.value.get(room.id) ?? null,
+    }
+  })
+})
+const pairs = computed(() => pairsOf(live.data?.handovers ?? []))
+
+// --- What is open at the right ----------------------------------------------------------------
+
+/** @param {Record<string, string | undefined>} changes */
+function query(changes) {
+  const next = { ...route.query, ...changes }
+  for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key]
+  return router.push({ query: next })
+}
+
+const conversationId = computed(() => route.query.conversation ?? null)
+const roomId = computed(() => route.query.room ?? null)
+const member = computed(() => org.membersById.get(selectedMemberId.value) ?? null)
+
+/** The owner closed the panel: it stays closed, also for the next employee. */
+const { value: panel } = useRemembered('office.panel', () => 'open')
+/** On a phone there is only room for the card; "More" opens the rest. */
+const wanted = ref(false)
+watch(selectedMemberId, () => (wanted.value = false))
+
+const showsMember = computed(
+  () => member.value && (wanted.value || (!narrow.matches && panel.value === 'open')),
+)
+const showsCard = computed(
+  () => member.value && view.value === 'rooms' && !(narrow.matches && wanted.value),
+)
+
+function select(id) {
+  if (id === selectedMemberId.value) return
+  query({ member: id, conversation: undefined, room: undefined })
+}
+function more() {
+  panel.value = 'open'
+  wanted.value = true
+}
+function closePanel() {
+  panel.value = 'closed'
+  wanted.value = false
+  if (view.value !== 'rooms') closeMember()
+}
+function closeCard() {
+  const id = selectedMemberId.value
+  closeMember()
+  scene.value?.focusDesk(id)
+}
+const showConversation = (taskId) => query({ conversation: taskId })
+const showRoom = (id) => query({ room: id, member: undefined, conversation: undefined })
+
+watch(selectedMemberId, (id) => id && scene.value?.reveal(id), { flush: 'post' })
+
+const roomName = computed(() => org.departmentsById.get(roomId.value)?.name ?? 'Room')
+
+// --- What the strip at the bottom says ----------------------------------------------------------
+
+/** What needs the owner comes first; an office without work says what comes next. */
+const strip = computed(() => {
+  if (!live.data || !org.graph) return null
+  const asks = live.data.members.find(({ state }) => state === 'waits_for_you')
+  if (asks) {
+    return {
+      asks: true,
+      words: `${org.nameOf(asks.member_id)} needs your answer: ${asks.title}`,
+      taskId: asks.task_id,
+    }
+  }
+  if (live.data.members.some(({ task_id: task }) => task)) return null
+  const planned = live.data.members
+    .filter((each) => each.next?.starts_at)
+    .sort((a, b) => a.next.starts_at.localeCompare(b.next.starts_at))[0]
+  const ceo = org.tree[0]?.member
+  return {
+    asks: false,
+    words: planned
+      ? `It is quiet. Next: ${org.nameOf(planned.member_id)} ${formatMoment(planned.next.starts_at)}.`
+      : 'It is quiet. Nothing is planned.',
+    ceo: session.isOwner && ceo?.kind === 'ai' ? ceo : null,
+  }
+})
+
+// --- The chart of before ------------------------------------------------------------------------
+
+/** The process the owner looks at, if any: the chart numbers who takes part. */
+const chosenProcess = ref(null)
+watch(
+  () => session.currentCompanyId,
+  () => (chosenProcess.value = null),
+)
+const parts = computed(() => {
+  const shown = org.graph?.processes?.find(({ key }) => key === chosenProcess.value)
+  return shown ? partsOf(shown) : null
+})
+const chartNow = computed(
+  () => live.data && { members: nowById.value, pairs: pairs.value, nameOf: org.nameOf },
+)
+</script>
+
+<template>
+  <section class="office">
+    <h1 class="visually-hidden">
+      Office
+    </h1>
+    <div class="office-main">
+      <div class="office-bar">
+        <div
+          class="views"
+          role="group"
+          aria-label="How to show the office"
+        >
+          <button
+            v-for="each in VIEWS"
+            :key="each.key"
+            type="button"
+            :aria-pressed="view === each.key"
+            @click="showView(each.key)"
+          >
+            {{ each.label }}
+          </button>
+        </div>
+        <div
+          v-if="view === 'rooms' && plan"
+          class="zoom-buttons"
+          role="group"
+          aria-label="Zoom"
+        >
+          <button
+            type="button"
+            aria-label="Nearer"
+            @click="scene?.zoomBy(1.35)"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            aria-label="Further"
+            @click="scene?.zoomBy(1 / 1.35)"
+          >
+            −
+          </button>
+          <button
+            type="button"
+            aria-label="Show everything"
+            @click="scene?.showAll()"
+          >
+            ⤢
+          </button>
+        </div>
+      </div>
+
+      <Message
+        v-if="org.error"
+        severity="error"
+        class="office-message"
+      >
+        {{ org.error.message }}
+        <Button
+          label="Try again"
+          link
+          size="small"
+          @click="retry"
+        />
+      </Message>
+      <p
+        v-else-if="!org.graph"
+        class="office-message muted"
+      >
+        Loading your team...
+      </p>
+      <p
+        v-else-if="!plan"
+        class="office-message muted"
+      >
+        This company has no employees yet.
+      </p>
+
+      <OfficeScene
+        v-else-if="view === 'rooms'"
+        ref="scene"
+        :plan="plan"
+        :looks="looks"
+        :company-name="session.currentMembership.company_name"
+        :desks="desks"
+        :rooms="rooms"
+        :pairs="pairs"
+        :recent="live.data?.recent ?? null"
+        :chosen-id="selectedMemberId"
+        @select="select"
+        @room="showRoom"
+        @nothing="closeMember"
+      >
+        <template #card>
+          <DeskCard
+            v-if="showsCard"
+            :key="member.id"
+            :member="member"
+            :look="looks[member.id]"
+            :now="nowById.get(member.id)"
+            :name-of="org.nameOf"
+            @close="closeCard"
+            @conversation="showConversation"
+            @more="more"
+          />
+        </template>
+      </OfficeScene>
+
+      <div
+        v-else
+        class="office-scroll"
+      >
+        <FillWithRecords
+          v-if="session.isOwner && session.currentMembership.is_sample"
+          :company-id="session.currentCompanyId"
+          @asked="look"
+        />
+        <template v-if="view === 'list'">
+          <OfficeList
+            :rooms="rooms"
+            :looks="looks"
+            :chosen-id="selectedMemberId"
+            @select="openMember"
+            @room="showRoom"
+          />
+          <HireBox
+            v-if="session.isOwner"
+            :company-id="session.currentCompanyId"
+            @asked="openTask($event.id)"
+          />
+        </template>
+        <template v-else>
+          <RunningProcesses
+            v-if="live.data?.processes.length"
+            :processes="live.data.processes"
+            @open="openTask"
+          />
+          <ProcessLens
+            v-if="org.graph.processes?.length"
+            v-model="chosenProcess"
+            :processes="org.graph.processes"
+          />
+          <OrgTree
+            :roots="org.tree"
+            :live="chartNow"
+            :parts="parts"
+            @select="openMember"
+            @open="openTask"
+          />
+        </template>
+        <details v-if="org.graph.limits.length">
+          <summary>What no AI employee may ever do here</summary>
+          <dl>
+            <template
+              v-for="limit in org.graph.limits"
+              :key="limit.title"
+            >
+              <dt>{{ limit.title }}</dt>
+              <dd>{{ limit.text }}</dd>
+            </template>
+          </dl>
+        </details>
+      </div>
+
+      <div
+        v-if="view === 'rooms' && strip && !showsCard"
+        class="strip"
+        :class="{ asks: strip.asks }"
+        role="status"
+      >
+        <span>{{ strip.words }}</span>
+        <Button
+          v-if="strip.asks"
+          label="See what is asked"
+          size="small"
+          @click="openTask(strip.taskId)"
+        />
+        <Button
+          v-else-if="strip.ceo"
+          :label="`Ask ${strip.ceo.display_name} for something`"
+          size="small"
+          @click="select(strip.ceo.id), more()"
+        />
+      </div>
+    </div>
+
+    <SidePanel
+      v-if="conversationId"
+      title="Conversation"
+      @close="query({ conversation: undefined })"
+    >
+      <ConversationView
+        :company-id="session.currentCompanyId"
+        :task-id="conversationId"
+      />
+    </SidePanel>
+    <SidePanel
+      v-else-if="roomId"
+      :title="`${roomName}: conversations`"
+      @close="query({ room: undefined })"
+    >
+      <ConversationList
+        :company-id="session.currentCompanyId"
+        :department-id="roomId"
+        @open="showConversation"
+      />
+    </SidePanel>
+    <SidePanel
+      v-else-if="showsMember"
+      :title="member.display_name"
+      @close="closePanel"
+    >
+      <EmployeePanel
+        :key="member.id"
+        :member-id="member.id"
+        @close="closeMember"
+      />
+    </SidePanel>
+  </section>
+</template>
+
+<style scoped>
+.office {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.office-main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  background: #dcebdd;
+}
+
+.office-bar {
+  position: absolute;
+  z-index: 4;
+  top: 0.75rem;
+  right: 0.75rem;
+  left: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.views,
+.zoom-buttons {
+  display: flex;
+  padding: 4px;
+  border-radius: 13px;
+  background: #fffffff2;
+  box-shadow: 0 4px 18px #17352b24;
+  pointer-events: auto;
+}
+
+.zoom-buttons {
+  flex-direction: column;
+  height: max-content;
+}
+
+.views button {
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--p-text-muted-color);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.views button[aria-pressed='true'] {
+  background: var(--p-primary-700);
+  color: #fff;
+}
+
+.zoom-buttons button {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.zoom-buttons button:hover {
+  background: var(--p-surface-100);
+}
+
+.office-message {
+  margin: 4.5rem 1rem 0;
+}
+
+.office-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-height: 0;
+  overflow: auto;
+  padding: 4.5rem 1rem 3rem;
+  background: var(--p-surface-50);
+}
+
+.strip {
+  position: absolute;
+  z-index: 5;
+  bottom: 0.875rem;
+  left: 0.875rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: calc(100% - 1.75rem);
+  padding: 0.625rem 1rem;
+  border-radius: 13px;
+  background: #fffffff2;
+  box-shadow: 0 4px 18px #17352b24;
+  font-weight: 550;
+}
+
+.strip.asks {
+  box-shadow:
+    0 0 0 2.5px var(--p-amber-400),
+    0 8px 26px #17352b33;
+}
+
+summary {
+  color: var(--p-primary-color);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+dt {
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+}
+</style>

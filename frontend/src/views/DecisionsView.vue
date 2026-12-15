@@ -42,7 +42,7 @@ function retry() {
         <h1>Decisions</h1>
         <p class="muted">
           What your team asked you, what you decided, and what came of it. Open requests are on the
-          Overview page.
+          Home page.
         </p>
       </div>
     </header>

@@ -1,6 +1,5 @@
 <script setup>
 import Button from 'primevue/button'
-import Drawer from 'primevue/drawer'
 import Message from 'primevue/message'
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -21,14 +20,15 @@ import { useProfileStore } from '@/stores/profile.js'
 import { useSessionStore } from '@/stores/session.js'
 import { useMemberTasksStore } from '@/stores/tasks.js'
 
+/** One employee, in two parts: their work, and their job with its rules. */
+
 const props = defineProps({
-  /** The member to show; null keeps the drawer closed. */
-  memberId: { type: String, default: null },
+  memberId: { type: String, required: true },
 })
 
 const emit = defineEmits(['close'])
 
-const RECENT = 3
+const RECENT = 5
 
 const org = useOrgStore()
 const session = useSessionStore()
@@ -111,69 +111,64 @@ function afterStep() {
   loadTasks()
 }
 
-const visible = computed({
-  get: () => member.value !== null,
-  set: (open) => {
-    if (!open) emit('close')
-  },
-})
+/** @type {import('vue').Ref<'work' | 'job'>} */
+const part = ref('work')
+watch(
+  () => props.memberId,
+  () => (part.value = 'work'),
+)
 </script>
 
 <template>
-  <Drawer
-    v-model:visible="visible"
-    position="right"
-    :header="member?.display_name ?? 'Employee'"
-    :style="{ width: 'min(32rem, 100vw)' }"
+  <div
+    v-if="member"
+    class="profile"
   >
-    <div
-      v-if="member"
-      class="profile"
+    <p class="profile-role">
+      <span>{{ member.title }}</span>
+      <MemberKindTag :kind="member.kind" />
+      <span class="muted">{{ memberStatusLabel(member.status) }}</span>
+    </p>
+
+    <LoadError
+      v-if="profile.error"
+      :message="profile.error.message"
+      @retry="loadProfile"
+    />
+    <p
+      v-else-if="!job"
+      class="muted"
     >
-      <p class="profile-role">
-        <span>{{ member.title }}</span>
-        <MemberKindTag :kind="member.kind" />
-      </p>
+      Loading the job...
+    </p>
 
-      <dl class="profile-facts">
-        <dt>Department</dt>
-        <dd>{{ department?.name ?? 'None' }}</dd>
-        <dt>Reports to</dt>
-        <dd>{{ manager?.display_name ?? 'You, the owner' }}</dd>
-        <dt>Status</dt>
-        <dd>{{ memberStatusLabel(member.status) }}</dd>
-      </dl>
+    <div
+      class="parts"
+      role="group"
+      aria-label="Work or job"
+    >
+      <button
+        type="button"
+        :aria-pressed="part === 'work'"
+        @click="part = 'work'"
+      >
+        Work
+      </button>
+      <button
+        type="button"
+        :aria-pressed="part === 'job'"
+        @click="part = 'job'"
+      >
+        Job
+      </button>
+    </div>
 
-      <LoadError
-        v-if="profile.error"
-        :message="profile.error.message"
-        @retry="loadProfile"
-      />
-      <p
-        v-else-if="!job"
-        class="muted"
-      >
-        Loading the job...
-      </p>
-      <section
-        v-else-if="!job.can_work"
-        class="profile-section"
-      >
-        <h3>What I do</h3>
-        <p
-          v-if="member.kind === 'human'"
-          class="muted"
-        >
-          {{ member.display_name }} is a person, so BusinessOS does not do this work.
-        </p>
-        <p
-          v-else
-          class="muted"
-        >
-          {{ member.display_name }} cannot work yet. The AI employees get their jobs one after
-          another.
-        </p>
-      </section>
+    <!-- Both stay in the page, so that nothing is loaded again when the part changes -->
+    <div
+      v-show="part === 'work'"
+      class="part"
+      data-part="work"
+    >
       <template v-if="job && (job.can_work || buttons.length)">
         <p
           v-if="session.isOwner && contact"
@@ -205,9 +200,9 @@ const visible = computed({
           v-if="asked && !askError"
           severity="info"
         >
-          This takes about half a minute. Then you find the answer, and any question for you, on the
-          page <RouterLink :to="{ path: '/' }">
-            Overview
+          This takes about half a minute. Then you find the answer, and any question for you, on
+          <RouterLink :to="{ name: 'home' }">
+            Home
           </RouterLink>.
         </Message>
         <Message
@@ -217,17 +212,6 @@ const visible = computed({
           {{ askError }}
         </Message>
       </template>
-      <EmployeeSupervision
-        v-if="job?.can_work && job.supervision"
-        :key="member.id"
-        class="profile-section"
-        :company-id="session.currentCompanyId"
-        :member-id="member.id"
-        :name="member.display_name"
-        :status="job.status"
-        :supervision="job.supervision"
-        @changed="afterStep"
-      />
       <template v-if="job?.can_work">
         <section class="profile-section">
           <h3>Recent work</h3>
@@ -254,7 +238,51 @@ const visible = computed({
             />
           </ul>
         </section>
+        <section
+          v-if="job.works_when.length"
+          class="profile-section"
+        >
+          <h3>When I work</h3>
+          <ul>
+            <li
+              v-for="when in job.works_when"
+              :key="when.label"
+            >
+              {{ when.label }}
+              <small
+                v-if="when.next_run_at"
+                class="muted"
+              >(next: {{ formatMoment(when.next_run_at) }})</small>
+            </li>
+          </ul>
+        </section>
+      </template>
+      <p
+        v-else-if="job"
+        class="muted"
+      >
+        <template v-if="member.kind === 'human'">
+          {{ member.display_name }} is a person, so BusinessOS does not do this work.
+        </template>
+        <template v-else>
+          {{ member.display_name }} cannot work yet. The AI employees get their jobs one after
+          another.
+        </template>
+      </p>
+    </div>
 
+    <div
+      v-show="part === 'job'"
+      class="part"
+      data-part="job"
+    >
+      <dl class="profile-facts">
+        <dt>Department</dt>
+        <dd>{{ department?.name ?? 'None' }}</dd>
+        <dt>Reports to</dt>
+        <dd>{{ manager?.display_name ?? 'You, the owner' }}</dd>
+      </dl>
+      <template v-if="job?.can_work">
         <section class="profile-section">
           <h3>What I do</h3>
           <p>{{ job.mission }}</p>
@@ -281,6 +309,17 @@ const visible = computed({
             </li>
           </ul>
         </section>
+        <EmployeeSupervision
+          v-if="job.supervision"
+          :key="member.id"
+          class="profile-section"
+          :company-id="session.currentCompanyId"
+          :member-id="member.id"
+          :name="member.display_name"
+          :status="job.status"
+          :supervision="job.supervision"
+          @changed="afterStep"
+        />
         <section
           v-if="job.out_of_scope.length"
           class="profile-section"
@@ -295,34 +334,16 @@ const visible = computed({
             </li>
           </ul>
         </section>
-        <section
-          v-if="job.works_when.length"
-          class="profile-section"
-        >
-          <h3>When I work</h3>
-          <ul>
-            <li
-              v-for="when in job.works_when"
-              :key="when.label"
-            >
-              {{ when.label }}
-              <small
-                v-if="when.next_run_at"
-                class="muted"
-              >(next: {{ formatMoment(when.next_run_at) }})</small>
-            </li>
-          </ul>
-        </section>
       </template>
     </div>
-  </Drawer>
+  </div>
 </template>
 
 <style scoped>
 .profile {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
 .profile-role {
@@ -331,6 +352,33 @@ const visible = computed({
   align-items: center;
   gap: 0.5rem;
   font-weight: 500;
+}
+
+.parts {
+  display: flex;
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+
+.parts button {
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--p-text-muted-color);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.parts button[aria-pressed='true'] {
+  border-color: var(--p-primary-color);
+  color: var(--p-primary-700);
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
 .profile-facts {

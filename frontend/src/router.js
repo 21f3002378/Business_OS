@@ -21,7 +21,7 @@ export const routes = [
     path: '/',
     component: () => import('@/layouts/AppLayout.vue'),
     children: [
-      { path: '', name: 'overview', component: () => import('@/views/OverviewView.vue') },
+      { path: '', name: 'home', component: () => import('@/views/HomeView.vue') },
       {
         path: 'new-company',
         name: 'new-company',
@@ -36,16 +36,10 @@ export const routes = [
         meta: { otherCompany: true },
       },
       {
-        path: 'company',
-        name: 'company',
-        component: () => import('@/views/CompanyView.vue'),
-        meta: { needsCompany: true },
-      },
-      {
-        path: 'employees',
-        name: 'employees',
-        component: () => import('@/views/EmployeesView.vue'),
-        meta: { needsCompany: true },
+        path: 'office',
+        name: 'office',
+        component: () => import('@/views/OfficeView.vue'),
+        meta: { needsCompany: true, fills: true },
       },
       {
         path: 'money',
@@ -54,16 +48,24 @@ export const routes = [
         meta: { needsCompany: true, needsOwner: true },
       },
       {
-        path: 'decisions',
-        name: 'decisions',
-        component: () => import('@/views/DecisionsView.vue'),
+        path: 'control',
+        name: 'control',
+        component: () => import('@/views/ControlView.vue'),
         meta: { needsCompany: true, needsOwner: true },
-      },
-      {
-        path: 'rules',
-        name: 'rules',
-        component: () => import('@/views/RulesView.vue'),
-        meta: { needsCompany: true, needsOwner: true },
+        redirect: { name: 'decisions' },
+        children: [
+          {
+            path: 'decisions',
+            name: 'decisions',
+            component: () => import('@/views/DecisionsView.vue'),
+          },
+          { path: 'rules', name: 'rules', component: () => import('@/views/RulesView.vue') },
+          {
+            path: 'this-company',
+            name: 'this-company',
+            component: () => import('@/views/ThisCompanyView.vue'),
+          },
+        ],
       },
       {
         path: 'stock',
@@ -85,6 +87,14 @@ export const routes = [
       },
     ],
   },
+  // Pages that have another name since sprint 9
+  { path: '/company', redirect: (to) => ({ name: 'office', query: to.query }) },
+  {
+    path: '/employees',
+    redirect: (to) => ({ name: 'office', query: { ...to.query, view: 'list' } }),
+  },
+  { path: '/decisions', redirect: (to) => ({ name: 'decisions', query: to.query }) },
+  { path: '/rules', redirect: (to) => ({ name: 'rules', query: to.query }) },
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
@@ -114,8 +124,8 @@ export function installGuards(router) {
     if (!session.isLoggedIn) {
       return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
     }
-    if (to.meta.needsCompany && !session.currentCompanyId) return { name: 'overview' }
-    if (!session.mayOpen(to.meta)) return { name: 'overview' }
+    if (to.meta.needsCompany && !session.currentCompanyId) return { name: 'home' }
+    if (!session.mayOpen(to.meta)) return { name: 'home' }
     return true
   })
 }

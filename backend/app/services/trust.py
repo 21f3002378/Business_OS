@@ -172,7 +172,8 @@ def _trust(member: Member, action: Action) -> Trust:
     level = rules[0].rule if rules else "ask"
     name, why_not = member.display_name, None
     if any(rule.rule == "refuse" for rule in rules):
-        level, why_not = "refuse", "Your rules do not allow this. You can change that on Rules."
+        level = "refuse"
+        why_not = "Your rules do not allow this. You can change that under Control, Rules."
     elif member.status == "probation":
         # Whatever the rules allow (decision D48)
         level, why_not = "ask", f"{name} is on probation and asks before every change."

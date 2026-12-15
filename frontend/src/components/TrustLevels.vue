@@ -39,7 +39,7 @@ function levelOf(one) {
   const above = limit === null ? '' : ` Above that, ${props.name} asks you.`
   return level === 'report'
     ? `${props.name} does it without asking and tells you${upTo}.${above}`
-    : `${props.name} does it without asking${upTo}. You find it under Decisions.${above}`
+    : `${props.name} does it without asking${upTo}. You find it under Control, Decisions.${above}`
 }
 
 /** @param {import('@/api/members.js').Trust} one */
@@ -140,7 +140,7 @@ const allow = (one) =>
         </p>
         <p v-else>
           From then on {{ name }} does this without your yes, and does not tell you. You find it only
-          under Decisions.
+          under Control, Decisions.
         </p>
         <div
           v-if="one.costs_money"

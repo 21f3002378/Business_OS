@@ -25,7 +25,7 @@ async function bringBack(companyId) {
     await restoreCompany(companyId)
     session.selectCompany(companyId)
     await session.load()
-    router.push({ name: 'overview' })
+    router.push({ name: 'home' })
   } catch (e) {
     error.value = e.message
   } finally {

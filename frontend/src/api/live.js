@@ -6,12 +6,15 @@ import { api, API_BASE } from './client.js'
  * @typedef {object} MemberNow an AI employee; people have no live status
  * @property {string} member_id
  * @property {'working' | 'needs_help' | 'waits_for_you' | 'with_colleagues' | 'waiting'
- *   | 'comes_next' | 'free' | 'paused'} state
+ *   | 'comes_next' | 'free' | 'paused' | 'no_job'} state
  * @property {string | null} task_id
  * @property {string | null} title
  * @property {string | null} given_by_id the colleague who asked for it
  * @property {string[]} waits_for_ids
  * @property {number} more other open tasks
+ * @property {{ task_id: string, title: string, headline: string | null,
+ *   finished_at: string } | null} [last] the newest finished work
+ * @property {{ label: string, starts_at: string | null } | null} [next]
  */
 
 /**
@@ -35,7 +38,17 @@ import { api, API_BASE } from './client.js'
  *   status: import('./tasks.js').TaskStatus }[]} steps
  */
 
-/** @typedef {{ members: MemberNow[], handovers: Handover[], processes: Process[] }} Live */
+/**
+ * @typedef {object} Live
+ * @property {MemberNow[]} members
+ * @property {Handover[]} handovers
+ * @property {Process[]} processes
+ * @property {{ department_id: string, key: string, label: string,
+ *   unit: 'money' | 'count' | 'days', value: number, note: string | null }[]} [rooms]
+ * @property {{ a_id: string, b_id: string, times: number }[]} [worked_together]
+ * @property {{ task_id: string, title: string, from_id: string, to_id: string, at: string,
+ *   what: 'asked' | 'answered' }[]} [recent]
+ */
 
 /** @param {string} companyId */
 const base = (companyId) => `/companies/${encodeURIComponent(companyId)}`

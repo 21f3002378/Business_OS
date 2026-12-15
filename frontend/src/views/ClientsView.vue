@@ -102,7 +102,7 @@ async function writePrices() {
       class="muted"
     >
       The AI may not read texts of this company, so you choose the lines of a quote yourself.
-      <RouterLink :to="{ name: 'company', hash: '#ai' }">
+      <RouterLink :to="{ name: 'this-company', hash: '#ai' }">
         See if you want to allow it
       </RouterLink>
     </p>

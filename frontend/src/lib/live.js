@@ -1,5 +1,7 @@
 /** What everybody does now, in the owner's words. */
 
+import { formatMoment } from '@/lib/format.js'
+
 /**
  * @typedef {import('@/api/live.js').MemberNow} MemberNow
  * @typedef {import('@/api/live.js').Handover} Handover
@@ -19,6 +21,41 @@ const TEXT = {
   comes_next: ({ title }) => `Comes next: ${title}`,
   free: () => 'Free',
   paused: () => 'Paused',
+  no_job: () => 'No work yet',
+}
+
+/** One or two words, so that a state is never told by colour alone. */
+const WORD = {
+  working: 'Works',
+  with_colleagues: 'Waits for a colleague',
+  waits_for_you: 'Needs you',
+  needs_help: 'Needs help',
+  waiting: 'Tries again later',
+  comes_next: 'Comes next',
+  free: 'Free',
+  paused: 'Paused',
+  no_job: 'No work yet',
+}
+
+/** @param {string | undefined} state */
+export const stateWord = (state) => WORD[state] ?? ''
+
+/**
+ * The few words above a desk. A free desk says when its next work comes (decision D98).
+ * @param {MemberNow | undefined} now
+ * @param {(memberId: string) => string} nameOf
+ * @returns {string}
+ */
+export function deskWords(now, nameOf) {
+  if (!now) return ''
+  if (now.state === 'free') {
+    return now.next?.starts_at ? `Next ${formatMoment(now.next.starts_at)}` : ''
+  }
+  if (now.state === 'with_colleagues') {
+    return now.waits_for_ids.length ? `Waits for ${listOf(now.waits_for_ids.map(nameOf))}` : ''
+  }
+  if (now.state === 'working') return now.title ?? ''
+  return stateWord(now.state)
 }
 
 /**
@@ -58,6 +95,6 @@ export function pairsOf(handovers) {
  * @returns {number} milliseconds
  */
 export function livePollDelay(live) {
-  const busy = live?.members.some(({ state }) => !['free', 'paused', 'waits_for_you'].includes(state))
+  const busy = live?.members.some(({ state }) => !['free', 'paused', 'no_job', 'waits_for_you'].includes(state))
   return busy ? 3_000 : 30_000
 }

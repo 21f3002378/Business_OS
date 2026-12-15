@@ -135,7 +135,7 @@ def run_hire(context: TaskContext) -> dict[str, Any]:
         if not ai_may_read(context.company_id, context.spec.task_type(context.type).tier):
             raise NeedsHelp(
                 "I need the AI to understand your words, and you have not allowed it for this "
-                "company. You can allow it on the page Company, and then try again."
+                "company. You can allow it under Control, This company, and then try again."
             )
         wish = without_people(context.company_id, context.input["wish"])
         found = read_wish(context, offers, wish)

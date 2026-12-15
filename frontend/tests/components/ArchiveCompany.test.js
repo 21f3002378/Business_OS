@@ -64,7 +64,7 @@ describe('putting a company away', () => {
 
     expect(archiveCompany).toHaveBeenCalledExactlyOnceWith('c-sample')
     expect(session.currentCompanyId).toBe('c-real')
-    expect(push).toHaveBeenCalledWith({ name: 'overview' })
+    expect(push).toHaveBeenCalledWith({ name: 'home' })
   })
 
   it('stays when it did not work', async () => {
@@ -99,7 +99,7 @@ describe('the archived companies', () => {
 
     expect(restoreCompany).toHaveBeenCalledExactlyOnceWith('c-sample')
     expect(session.currentCompanyId).toBe('c-sample')
-    expect(push).toHaveBeenCalledWith({ name: 'overview' })
+    expect(push).toHaveBeenCalledWith({ name: 'home' })
   })
 
   it('gives staff no button', async () => {

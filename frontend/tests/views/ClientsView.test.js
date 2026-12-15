@@ -106,7 +106,7 @@ async function show(enquiries = [], { prices = PRICES, ai = true } = {}) {
     routes: [
       { path: '/clients', component: ClientsView },
       { path: '/today', name: 'today', component: page },
-      { path: '/company', name: 'company', component: page },
+      { path: '/control/this-company', name: 'this-company', component: page },
     ],
   })
   await router.push('/clients')

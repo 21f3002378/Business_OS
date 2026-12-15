@@ -8,7 +8,7 @@ import { ApiError } from '@/api/client.js'
 import { getOrgGraph } from '@/api/companies.js'
 import { getProfile, takeStep } from '@/api/members.js'
 import { askForWork, listTasks } from '@/api/tasks.js'
-import EmployeeProfileDrawer from '@/components/EmployeeProfileDrawer.vue'
+import EmployeePanel from '@/components/EmployeePanel.vue'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
 
@@ -82,10 +82,10 @@ async function open(memberId = 'isha') {
   await useOrgStore().load('c-sample')
   router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/', component: { template: '<p />' } }],
+    routes: [{ path: '/', name: 'home', component: { template: '<p />' } }],
   })
   await router.push(`/?member=${memberId}`)
-  wrapper = mount(EmployeeProfileDrawer, {
+  wrapper = mount(EmployeePanel, {
     props: { memberId },
     attachTo: document.body,
     global: { plugins: [PrimeVue, router] },
@@ -93,9 +93,9 @@ async function open(memberId = 'isha') {
   await flushPromises()
 }
 
-const text = () => document.querySelector('.p-drawer').textContent.replace(/\s+/g, ' ')
+const text = () => document.querySelector('.profile').textContent.replace(/\s+/g, ' ')
 const button = (label) =>
-  [...document.querySelectorAll('.p-drawer button')].find((b) => b.textContent.trim() === label)
+  [...document.querySelectorAll('.profile button')].find((b) => b.textContent.trim() === label)
 
 describe('an employee with a job', () => {
   it('says what they do, may use and when they work', async () => {
@@ -162,8 +162,8 @@ describe('the CEO, whom the owner talks to', () => {
     expect(askForWork).toHaveBeenCalledTimes(1)
     expect(text()).toContain('Aditi is working on it now.')
     // The owner has to find the way to the answer
-    expect(text()).toContain('on the page Overview')
-    expect(document.querySelector('.p-drawer .p-message a').getAttribute('href')).toBe('/')
+    expect(text()).toContain('on Home')
+    expect(document.querySelector('.profile .p-message a').getAttribute('href')).toBe('/')
 
     listTasks.mockResolvedValue({
       items: [restock({ headline: 'Nothing to order.' })],

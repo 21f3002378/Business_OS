@@ -65,7 +65,7 @@ async function showCompany() {
   session.selectCompany(companyId.value)
   // Created in another tab: this one does not know it yet
   if (!session.memberships.some((m) => m.company_id === companyId.value)) await session.load()
-  router.replace({ name: 'company' })
+  router.replace({ name: 'office' })
 }
 watch(
   () => plan.value?.state,
@@ -113,7 +113,7 @@ const create = (chosen, forget) =>
     const company = await createFromPlan(companyId.value, chosen)
     forget()
     session.addCompany(company)
-    await router.replace({ name: 'company' })
+    await router.replace({ name: 'office' })
   })
 </script>
 

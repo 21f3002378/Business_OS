@@ -93,7 +93,7 @@ function stateOfPart(part) {
     const open = part.open_minor < part.amount_minor ? `${money(part.open_minor)} still open` : 'not paid yet'
     return `${what}, ${open}`
   }
-  if (part.invoice_asked) return 'The invoice is being prepared. You find it on the Overview, under "Needs you".'
+  if (part.invoice_asked) return 'The invoice is being prepared. You find it on Home, under "Needs you".'
   return part.done_on ? 'Done, and no invoice yet' : null
 }
 

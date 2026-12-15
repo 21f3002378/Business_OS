@@ -139,7 +139,7 @@ jobs:
           done
           echo
           curl --silent --fail http://localhost:8000/api/v1/health | grep '"status":"ok"'
-          curl --silent --fail http://localhost:8000/company | grep '<div id="app">'
+          curl --silent --fail http://localhost:8000/office | grep '<div id="app">'
       - name: Worker runs a job; beat starts
         run: |
           docker run --detach --name worker --network host --env-file ci.env businessos:ci \

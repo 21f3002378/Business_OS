@@ -16,6 +16,13 @@ beforeEach(() => {
   setActivePinia(createPinia())
 })
 
+const OWNER_PAGES = [
+  ['/money', 'money'],
+  ['/control/decisions', 'decisions'],
+  ['/control/rules', 'rules'],
+  ['/control/this-company', 'this-company'],
+]
+
 async function visit(path) {
   const router = createAppRouter(createMemoryHistory())
   await router.push(path)
@@ -26,10 +33,10 @@ describe('route guards', () => {
   it('sends a logged-out visitor to the login page and remembers where they were going', async () => {
     authApi.getMe.mockRejectedValue(new ApiError(401, 'unauthenticated', 'Please log in.'))
 
-    const route = await visit('/company?member=ravi')
+    const route = await visit('/office?member=ravi')
 
     expect(route.name).toBe('login')
-    expect(route.query.redirect).toBe('/company?member=ravi')
+    expect(route.query.redirect).toBe('/office?member=ravi')
   })
 
   it('keeps the login link clean when the visitor was going home', async () => {
@@ -41,24 +48,38 @@ describe('route guards', () => {
     expect(route.query).toEqual({})
   })
 
-  it('lets a member open the company view', async () => {
+  it('lets a member open the office', async () => {
     authApi.getMe.mockResolvedValue(ME)
 
-    expect((await visit('/company')).name).toBe('company')
+    expect((await visit('/office')).name).toBe('office')
+  })
+
+  it('leads the old addresses to the new pages', async () => {
+    authApi.getMe.mockResolvedValue(ME)
+
+    const company = await visit('/company?member=ravi')
+    expect(company.name).toBe('office')
+    expect(company.query).toEqual({ member: 'ravi' })
+    const employees = await visit('/employees?member=ravi')
+    expect(employees.name).toBe('office')
+    expect(employees.query).toEqual({ member: 'ravi', view: 'list' })
+    expect((await visit('/decisions')).path).toBe('/control/decisions')
+    expect((await visit('/rules')).path).toBe('/control/rules')
+    expect((await visit('/control')).name).toBe('decisions')
   })
 
   it('opens Stock only with the inventory pack, and some pages only for the owner', async () => {
     authApi.getMe.mockResolvedValue(ME)
     expect((await visit('/stock')).name).toBe('stock')
-    for (const name of ['money', 'decisions', 'rules']) {
-      expect((await visit(`/${name}`)).name).toBe(name)
+    for (const [path, name] of OWNER_PAGES) {
+      expect((await visit(path)).name).toBe(name)
     }
 
     setActivePinia(createPinia())
     authApi.getMe.mockResolvedValue({ ...ME, memberships: [ME.memberships[1]] })
-    expect((await visit('/stock')).name).toBe('overview')
-    for (const name of ['money', 'decisions', 'rules']) {
-      expect((await visit(`/${name}`)).name).toBe('overview')
+    expect((await visit('/stock')).name).toBe('home')
+    for (const [path] of OWNER_PAGES) {
+      expect((await visit(path)).name).toBe('home')
     }
   })
 
@@ -72,30 +93,30 @@ describe('route guards', () => {
       return visit('/clients')
     }
     expect((await visitAs({ packs: ['client_work'] })).name).toBe('clients')
-    expect((await visitAs({ packs: ['client_work'], role: 'staff' })).name).toBe('overview')
-    expect((await visitAs({ packs: ['inventory'] })).name).toBe('overview')
+    expect((await visitAs({ packs: ['client_work'], role: 'staff' })).name).toBe('home')
+    expect((await visitAs({ packs: ['inventory'] })).name).toBe('home')
   })
 
-  it('sends a user without a company to the overview to create one', async () => {
+  it('sends a user without a company to the home page to create one', async () => {
     authApi.getMe.mockResolvedValue({ user: ME.user, memberships: [] })
 
-    expect((await visit('/employees')).name).toBe('overview')
+    expect((await visit('/office')).name).toBe('home')
   })
 
   it('sends a logged-in user away from the login page', async () => {
     authApi.getMe.mockResolvedValue(ME)
 
-    expect((await visit('/login?redirect=/employees')).name).toBe('employees')
-    expect((await visit('/login?redirect=https://example.com')).name).toBe('overview')
+    expect((await visit('/login?redirect=/office')).name).toBe('office')
+    expect((await visit('/login?redirect=https://example.com')).name).toBe('home')
   })
 
   it('shows a clear page when the server cannot be reached', async () => {
     authApi.getMe.mockRejectedValue(new ApiError(0, 'network_error', 'Cannot be reached.'))
 
-    const route = await visit('/company')
+    const route = await visit('/office')
 
     expect(route.name).toBe('unavailable')
-    expect(route.query.redirect).toBe('/company')
+    expect(route.query.redirect).toBe('/office')
   })
 
   it('shows the not-found page for unknown paths', async () => {

@@ -10,7 +10,7 @@ import { getOrgGraph } from '@/api/companies.js'
 import { getOverview } from '@/api/overview.js'
 import { listTasks } from '@/api/tasks.js'
 import { useSessionStore } from '@/stores/session.js'
-import OverviewView from '@/views/OverviewView.vue'
+import HomeView from '@/views/HomeView.vue'
 
 import { makeApproval, makeHire, makeTask, ME, ORG_GRAPH } from '../helpers.js'
 
@@ -47,18 +47,23 @@ afterEach(() => {
 async function mountView() {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/', component: OverviewView }],
+    routes: [
+      { path: '/', component: HomeView },
+      { path: '/office', name: 'office', component: { template: '<p>office</p>' } },
+    ],
   })
   await router.push('/')
-  wrapper = mount(OverviewView, { global: { plugins: [PrimeVue, router] } })
+  wrapper = mount(HomeView, { global: { plugins: [PrimeVue, router] } })
   await flushPromises()
   return router
 }
 
 const panel = (title) =>
   wrapper.findAll('.p-card').find((card) => card.find('h2').text() === title)
+/** With nothing in it, "Needs you" is one line, not a box. */
+const calm = () => wrapper.find('.task-calm')
 
-describe('Overview', () => {
+describe('Home', () => {
   it('shows what needs the owner and what the team did, in sentences', async () => {
     server.today = [makeTask()]
     server.needs_you = [
@@ -90,7 +95,8 @@ describe('Overview', () => {
     await flushPromises()
 
     expect(decide).toHaveBeenCalledWith('c-sample', 'a1', 'approve', undefined)
-    expect(panel('Needs you').text()).toContain('Nothing needs you right now.')
+    expect(panel('Needs you')).toBeUndefined()
+    expect(calm().text()).toBe('Needs you: Nothing needs you right now.')
     expect(panel('Team today').text()).toContain('Ordered 2 items.')
     expect(getOverview.mock.calls.length).toBeGreaterThan(numbersAsked)
   })
@@ -215,7 +221,7 @@ describe('Overview', () => {
     expect(wrapper.find('[aria-live]').text()).toBe(told)
   })
 
-  it('does not ask for requests that staff may not see', async () => {
+  it('keeps what needs the owner away from the staff', async () => {
     const [owner] = ME.memberships
     useSessionStore().memberships = [{ ...owner, role: 'staff' }]
     server.needs_you = [makeTask({ id: 'r1', status: 'waiting_approval', headline: null })]
@@ -223,13 +229,35 @@ describe('Overview', () => {
     await mountView()
 
     expect(listWaitingApprovals).not.toHaveBeenCalled()
-    expect(panel('Needs you').text()).toContain('Isha is waiting for an answer.')
+    expect(wrapper.text()).not.toContain('Needs you:')
+    expect(panel('Needs you')).toBeUndefined()
+  })
+
+  it('shows only the last things the team did, and leads to the office', async () => {
+    server.today = ['t1', 't2', 't3', 't4', 't5', 't6'].map((id) =>
+      makeTask({ id, headline: `Result ${id}.` }),
+    )
+    const router = await mountView()
+
+    expect(panel('Team today').findAll('li')).toHaveLength(4)
+    expect(panel('Team today').text()).not.toContain('Result t5.')
+    const link = panel('Team today').findAll('a').find((a) => a.text().includes('the office'))
+    await link.trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.name).toBe('office')
+  })
+
+  it('marks what needs the owner', async () => {
+    server.needs_you = [makeTask({ id: 't2', status: 'needs_help' })]
+    await mountView()
+
+    expect(wrapper.find('.needs-you.urgent').exists()).toBe(true)
   })
 
   it('says so when there is nothing', async () => {
     await mountView()
 
-    expect(panel('Needs you').text()).toContain('Nothing needs you right now.')
+    expect(calm().text()).toBe('Needs you: Nothing needs you right now.')
     expect(panel('Team today').text()).toContain('Nobody has done anything yet today.')
   })
 
@@ -268,7 +296,7 @@ describe('Overview', () => {
     })
     await mountView()
     expect(panel('Team today').text()).toContain('Cannot be reached.')
-    expect(panel('Needs you').text()).toContain('Nothing needs you right now.')
+    expect(calm().text()).toContain('Nothing needs you right now.')
 
     listTasks.mockResolvedValue({ items: [makeTask()], nextCursor: null })
     await panel('Team today').find('button').trigger('click')

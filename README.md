@@ -141,7 +141,7 @@ flask --app wsgi load-scenario you@example.com
 ```
 
 It ends with "Stock and cash reconcile." and prints the company's id. In the app, reload the
-page, choose "Kumudini Candle Studio" with today's date at the top, and open **Overview**, **Money**
+page, choose "Kumudini Candle Studio" with today's date at the top, and open **Home**, **Money**
 and **Stock**: they show the same totals. To check the records again at any time:
 
 ```powershell
@@ -215,24 +215,24 @@ Finance Manager checks the money, and the CEO puts one request under **Needs you
 You ask the CEO, and the CEO passes the work on (decision D43): **Check stock now** is there
 too.
 
-To hire, write one sentence on **Employees**, for example "I need someone who reminds
+To hire, write one sentence in **Office**, **List**, for example "I need someone who reminds
 customers to pay". The job description comes to **Needs you** with **Hire**, **Change** and
 **No**. The new employee starts on probation and asks before every change until you end the
 probation in their profile. Reminders are texts to copy; the app sends nothing. Companies made
 before sprint 5 cannot hire: load a new sample (step 6). Put old samples away with **Archive
-this company** on the Company page; **Add company** lists them, to bring them back.
+this company** under **Control**, **This company**; **Add company** (behind the company's name at the top) lists them, to bring them back.
 
 #### More freedom, one step at a time
 
-Every employee asks before every change. Open a profile (**Company**, then a card) and look at
+Every employee asks before every change. Open a profile (**Office**, then an employee, then **More**, **Job**) and look at
 **What ... may do alone**. For each kind of work there are three steps: asks you, does it and tells
 you, does it. You go up one step at a time and see the record first; down takes one click. Where
 money is spent you set an amount, and above it the employee asks. On probation, and for hiring,
-they always ask (decision D82). The page **Rules** holds the rules for everybody; the lower amount
-counts. What was done and told stands on **Overview** under **Done without asking you** and in the
+they always ask (decision D82). **Control**, **Rules** holds the rules for everybody; the lower amount
+counts. What was done and told stands on **Home** under **Done without asking you** and in the
 morning brief until you press **I have seen this**.
 
-On **Company**, **Show how this goes** numbers who takes part in a process, also when none runs.
+In **Office**, **Chart**, **Show how this goes** numbers who takes part in a process, also when none runs.
 
 #### Speaking and listening
 

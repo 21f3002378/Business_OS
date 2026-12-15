@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import PrimeVue from 'primevue/config'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { getOrgGraph } from '@/api/companies.js'
@@ -15,9 +15,13 @@ vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn() }))
 vi.mock('@/api/tasks.js', () => ({ getTask: vi.fn(), listTasks: vi.fn(), retryTask: vi.fn() }))
 
 const page = { template: '<p>page</p>' }
-const names = ['overview', 'company', 'employees', 'new-company', 'login']
+const names = ['home', 'office', 'new-company', 'login']
 
 let session
+let wrapper
+
+// The account menu listens on the whole page
+afterEach(() => wrapper?.unmount())
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -33,7 +37,7 @@ async function mountLayout(path) {
     history: createMemoryHistory(),
     routes: [
       ...names.map((name) => ({ path: `/${name}`, name, component: page })),
-      ...['money', 'decisions', 'rules'].map((name) => ({
+      ...['money', 'control'].map((name) => ({
         path: `/${name}`,
         name,
         component: page,
@@ -44,32 +48,30 @@ async function mountLayout(path) {
     ],
   })
   await router.push(path)
-  const wrapper = mount(AppLayout, { global: { plugins: [PrimeVue, router] } })
-  return { router, links: () => wrapper.findAll('.app-nav a').map((link) => link.text()) }
+  wrapper = mount(AppLayout, { global: { plugins: [PrimeVue, router] } })
+  const texts = (selector) => wrapper.findAll(selector).map((link) => link.text())
+  return {
+    wrapper,
+    router,
+    links: () => texts('.app-nav a'),
+    atTheBottom: () => texts('.bottom-bar a, .bottom-bar button'),
+  }
 }
 
 describe('navigation', () => {
   it('shows Stock only with the inventory pack, and some pages only to the owner', async () => {
-    const { links } = await mountLayout('/overview')
-    expect(links()).toEqual([
-      'Overview',
-      'Company',
-      'Employees',
-      'Money',
-      'Stock',
-      'Decisions',
-      'Rules',
-    ])
+    const { links } = await mountLayout('/home')
+    expect(links()).toEqual(['Home', 'Office', 'Money', 'Stock', 'Control'])
 
     session.selectCompany('c-real')
     await flushPromises()
 
-    expect(links()).toEqual(['Overview', 'Company', 'Employees'])
+    expect(links()).toEqual(['Home', 'Office'])
   })
 
   it('shows Clients to an owner whose business sells its work', async () => {
     session.memberships = [{ ...ME.memberships[0], packs: ['client_work'] }]
-    const { links } = await mountLayout('/overview')
+    const { links } = await mountLayout('/home')
     expect(links()).toContain('Clients')
     expect(links()).not.toContain('Stock')
 
@@ -84,13 +86,13 @@ describe('navigation', () => {
     session.selectCompany('c-real')
     await flushPromises()
 
-    expect(router.currentRoute.value.name).toBe('overview')
+    expect(router.currentRoute.value.name).toBe('home')
   })
 
   it('closes a task of the company that is no longer on screen', async () => {
     getTask.mockReturnValue(new Promise(() => {}))
     getOrgGraph.mockReturnValue(new Promise(() => {}))
-    const { router } = await mountLayout('/employees?task=t1')
+    const { router } = await mountLayout('/office?task=t1')
     expect(getTask).toHaveBeenCalledWith('c-sample', 't1')
 
     session.selectCompany('c-real')
@@ -101,11 +103,62 @@ describe('navigation', () => {
   })
 
   it('stays on a page that every company has', async () => {
-    const { router } = await mountLayout('/employees')
+    const { router } = await mountLayout('/office')
 
     session.selectCompany('c-real')
     await flushPromises()
 
-    expect(router.currentRoute.value.name).toBe('employees')
+    expect(router.currentRoute.value.name).toBe('office')
+  })
+})
+
+describe('on a phone', () => {
+  it('keeps the pages needed most at the bottom and the others behind Menu', async () => {
+    const { wrapper, atTheBottom } = await mountLayout('/home')
+    expect(atTheBottom()).toEqual(['Home', 'Office', 'Money', 'Menu'])
+
+    await wrapper.get('.bottom-bar button').trigger('click')
+
+    const more = wrapper.findAll('.more-pages a').map((link) => link.text())
+    expect(more).toEqual(['Stock', 'Control'])
+  })
+
+  it('gives the staff their stock in place of the money', async () => {
+    session.memberships = [{ ...ME.memberships[0], role: 'staff', packs: ['inventory'] }]
+    const { atTheBottom } = await mountLayout('/home')
+
+    expect(atTheBottom()).toEqual(['Home', 'Office', 'Stock', 'Menu'])
+  })
+})
+
+describe('the account menu', () => {
+  const dialog = () => wrapper.find('[role="dialog"]')
+  const opener = () => wrapper.get('.top-company')
+
+  it('lists the companies and switches to another one', async () => {
+    await mountLayout('/home')
+    expect(dialog().exists()).toBe(false)
+    expect(opener().text()).toContain(ME.memberships[0].company_name)
+
+    await opener().trigger('click')
+    expect(opener().attributes('aria-expanded')).toBe('true')
+    expect(dialog().text()).toContain('Add company')
+    expect(dialog().text()).toContain(ME.user.email)
+    const rows = dialog().findAll('.company')
+    expect(rows).toHaveLength(ME.memberships.length)
+    await rows[1].trigger('click')
+
+    expect(session.currentCompanyId).toBe('c-real')
+    expect(dialog().exists()).toBe(false)
+  })
+
+  it('closes with Escape', async () => {
+    await mountLayout('/home')
+    await opener().trigger('click')
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+
+    expect(dialog().exists()).toBe(false)
   })
 })

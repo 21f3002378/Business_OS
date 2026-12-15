@@ -1,0 +1,390 @@
+/* The office. Not scoped: the drawing is put in as markup, so its parts have no scope. */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.stage:focus-visible {
+  outline: 3px solid #37b98c;
+  outline-offset: -3px;
+}
+
+.world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.world svg {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+
+.world .name {
+  fill: #fff;
+  font-weight: 750;
+  opacity: 0.8;
+}
+
+.world .room-name {
+  font-weight: 700;
+  opacity: 0.62;
+}
+
+.world .wall-name {
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.place {
+  cursor: pointer;
+}
+
+.pool,
+.cone {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.world .shade {
+  fill: #38463f;
+  transition: fill 0.4s;
+}
+
+.beacon {
+  fill: #b9c7bf;
+  transition: fill 0.4s;
+}
+
+.is-on .pool {
+  opacity: 0.8;
+}
+
+.is-on .cone {
+  opacity: 0.62;
+}
+
+.world .is-on .shade,
+.is-on .beacon {
+  fill: #f6a723;
+}
+
+.alert {
+  fill: none;
+  stroke: none;
+}
+
+.is-alert .alert {
+  fill: #ffd97733;
+  stroke: #f2b134;
+  stroke-width: 7;
+}
+
+/* Above the drawing */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.layer .lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.layer .pair {
+  fill: none;
+  stroke: var(--p-primary-700);
+  stroke-width: 2.6;
+  stroke-dasharray: 7 6;
+  animation: office-flow 0.9s linear infinite;
+}
+
+.layer marker path {
+  fill: var(--p-primary-700);
+}
+
+@keyframes office-flow {
+  to {
+    stroke-dashoffset: -13;
+  }
+}
+
+.tags > *,
+.signs > *,
+.card-spot > *,
+.notes > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.note {
+  width: 30px;
+  height: 23px;
+  margin: -24px 0 0 -15px;
+  will-change: transform;
+}
+
+.note svg {
+  width: 100%;
+  fill: #fffdf4;
+  stroke: var(--p-primary-700);
+  stroke-width: 1.6;
+}
+
+/* Who it is, and what they do: the text never grows with the zoom */
+
+.tag,
+.room-sign {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--p-text-color);
+  font: inherit;
+  text-align: center;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.tag > *,
+.room-sign > * {
+  position: relative;
+  left: 0;
+}
+
+.tag .who,
+.tag .say,
+.tag.you b {
+  display: flex;
+  width: max-content;
+  transform: translate(-50%, -100%);
+}
+
+.tag .who {
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 13px;
+  background: #ffffffee;
+  box-shadow: 0 2px 7px #17352b2b;
+  font-size: 14px;
+}
+
+.tag i {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--p-primary-100);
+  color: var(--p-primary-800);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.tag i.human {
+  background: #fbe6d2;
+  color: #8a4b1c;
+}
+
+.tag .say {
+  position: absolute;
+  top: -28px;
+  max-width: 16rem;
+  overflow: hidden;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: var(--p-primary-700);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 550;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag.is-free .say,
+.tag.is-with_colleagues .say,
+.tag.is-waiting .say,
+.tag.is-comes_next .say {
+  background: #fff;
+  box-shadow: 0 2px 7px #17352b2b;
+  color: var(--p-text-muted-color);
+}
+
+.tag.is-waits_for_you .say,
+.tag.is-needs_help .say {
+  background: var(--p-amber-400);
+  color: var(--p-amber-950);
+}
+
+.tag.is-waits_for_you .who,
+.tag.is-needs_help .who {
+  box-shadow:
+    0 0 0 2.5px var(--p-amber-400),
+    0 2px 8px #17352b33;
+}
+
+.tag.is-no_job {
+  opacity: 0.72;
+}
+
+.tag.is-chosen .who {
+  box-shadow:
+    0 0 0 2.5px var(--p-primary-700),
+    0 2px 8px #17352b33;
+}
+
+.tag.is-working,
+.tag.is-waits_for_you {
+  z-index: 2;
+}
+
+.tag:focus-visible,
+.room-sign:focus-visible {
+  outline: 0;
+}
+
+.tag:focus-visible .who,
+.room-sign:focus-visible > * {
+  outline: 3px solid #37b98c;
+  outline-offset: 2px;
+}
+
+.tag.you {
+  pointer-events: none;
+}
+
+.tag.you b {
+  padding: 2px 12px;
+  border-radius: 13px;
+  background: var(--frame-dark);
+  color: #fff;
+  font-size: 14px;
+  transform: translate(-50%, -50%);
+}
+
+.tag.you.is-waits_for_you b {
+  background: var(--p-amber-400);
+  color: var(--p-amber-950);
+}
+
+/* From far away: which rooms work, wait or need you */
+
+[data-level='far'] .tag .say,
+[data-level='far'] .tag i {
+  display: none;
+}
+
+[data-level='far'] .tag:not(.is-working, .is-waits_for_you, .is-needs_help, .is-with_colleagues, .you) .who {
+  display: none;
+}
+
+[data-level='far'] .tag .who {
+  height: 22px;
+  padding: 0 7px;
+  font-size: 12.5px;
+}
+
+.room-sign > * {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  transform: translate(-50%, -50%);
+}
+
+.room-sign > span {
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 11px;
+  background: #ffffffd9;
+  color: var(--p-text-muted-color);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.room-sign > span b {
+  color: var(--p-text-color);
+}
+
+.room-sign .far-name {
+  display: none;
+}
+
+[data-level='far'] .room-sign .far-name {
+  display: flex;
+  gap: 5px;
+  padding: 1px 9px;
+  border-radius: 11px 11px 0 0;
+  background: var(--frame-dark);
+  color: #fff;
+  font-size: 13px;
+}
+
+[data-level='far'] .room-sign > span {
+  border-radius: 0 0 11px 11px;
+  font-size: 12.5px;
+}
+
+[data-level='far'] .room-sign.is-waits_for_you .far-name {
+  background: var(--p-amber-400);
+  color: var(--p-amber-950);
+}
+
+/* Very far, as on a phone that shows everything: only the rooms */
+
+[data-tiny='true'] .room-sign > span,
+[data-tiny='true'] .tag:not(.you) {
+  display: none;
+}
+
+[data-tiny='true'] .room-sign .far-name {
+  border-radius: 11px;
+}
+
+.card-spot > * {
+  z-index: 6;
+  pointer-events: auto;
+}
+
+/* On a phone the card lies at the bottom of the screen */
+@media (max-width: 47.99rem) {
+  .card-spot > * {
+    position: fixed;
+    top: auto;
+    right: 0.5rem;
+    bottom: calc(var(--bottom-bar) + 0.5rem);
+    left: 0.5rem;
+    width: auto;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer .pair {
+    animation: none;
+  }
+
+  .pool,
+  .cone,
+  .world .shade,
+  .beacon {
+    transition: none;
+  }
+}

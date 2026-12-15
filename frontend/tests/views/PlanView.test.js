@@ -60,7 +60,7 @@ async function open(plan) {
   router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/company', name: 'company', component: page },
+      { path: '/office', name: 'office', component: page },
       { path: '/new-company', name: 'new-company', component: page },
       { path: '/new-company/:companyId', name: 'plan', component: page },
     ],
@@ -143,7 +143,7 @@ describe('from the description to the company', () => {
   it('shows the company of another tab when it is created already', async () => {
     session.memberships = [...ME.memberships, { company_id: 'c-draft', packs: [], role: 'owner' }]
     await open(makePlan({ state: 'created' }))
-    expect(router.currentRoute.value.name).toBe('company')
+    expect(router.currentRoute.value.name).toBe('office')
     expect(session.currentCompanyId).toBe('c-draft')
   })
 
@@ -211,7 +211,7 @@ describe('the proposal', () => {
     expect(chosen.names.ceo).toBe('Kavya')
     expect(session.currentCompanyId).toBe('c-draft')
     expect(session.drafts).toEqual([])
-    expect(router.currentRoute.value.name).toBe('company')
+    expect(router.currentRoute.value.name).toBe('office')
   })
 
   it('keeps the changes over a reload, and shows what the server refuses', async () => {
