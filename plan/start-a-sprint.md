@@ -88,7 +88,8 @@ For each sprint of the group, without waiting for Mohit:
 3. **Build in parts,** with tests. Run everything yourself (database, Redis in WSL, backend, frontend, worker, beat). Look first what another chat has
    left running: with two beats, planned work starts twice.
 4. **Commit and push after each finished part,** only when all checks pass. The status on the board changes in the same commit. A chat can stop at a
-   usage limit at any time, so nothing finished stays only on the laptop.
+   usage limit at any time, so nothing finished stays only on the laptop. **Group 3 (D130): commit only, do not push.** All branches are pushed at once
+   after sprint 21, when everything is tested (see Part C).
 5. **Play the checkpoint yourself** in the browser, on a laptop and on a phone width, and the [demo script](demo-script.md) once. Where a board says that
    Mohit or an owner tries something, play it alone and keep it for the review of the group.
 6. **The helper** (Opus 5.5, at most one for each sprint) looks at the riskiest part, or helps when two tries did not solve a problem.
@@ -109,11 +110,12 @@ could be lost; or the checkpoint is not reached, also not with the helper. **Eve
 | 13 | Who gets into the control room. The book of credits when two workers write at the same time |
 | 14 | Login and safety, the whole list; a sentence to the CEO never saves anything by itself (the people card) |
 | 15 | Keys, copies that can be put back, "delete everything" |
-| 16 | The model of each employee: the data rule (D27, D68) for every route, the price before the choice, credits booked once |
-| 17 | Direct talk to a top post: only marked posts, staff cannot open it, nothing "agreed" is invented |
-| 18 | Who sees which room, staff see no amounts, nothing in the chat is invented, a message never approves |
-| 19 | The link of a client that a stranger opens, and the message of the payment service that comes twice |
-| 20, 21 | Every repair once more, and the command for a fresh start |
+| 16 | Without the owner's yes no sentence reaches a model (D68); a company without a post never crashes; the job card never widens tools or removes a hard limit |
+| 17 | The model of each employee: the data rule (D27, D68) for every route of every level, the price before the choice, credits booked once |
+| 18 | Direct talk to a top post: only marked posts, staff cannot open it, nothing "agreed" is invented; nobody gets work before the owner's yes |
+| 19 | Who sees which room, staff see no amounts, nothing in the chat is invented, a message never approves |
+| 20 | The parts of a payment always add up; a monthly bill is made once, also after a day off |
+| 21 | The command for a fresh start never touches a real company; the push and the merge only after everything is green |
 
 ## Part C: the review of the group
 
@@ -124,6 +126,9 @@ could be lost; or the checkpoint is not reached, also not with the helper. **Eve
    [sprint 15](sprints/sprint-15.md).
 4. **The prompt for the next group,** as above, with what changes for it.
 5. **Write down what Mohit saw.** Repairs come before the next group. After Mohit's yes the last branch goes into `main`; it holds all the others.
+   **Group 3 (D130):** Mohit's yes is given in advance. After sprint 21: all checks, migrations from an empty database, the demo played; then push
+   `plan-group-3` and `sprint-16` to `sprint-21` at once; when CI on `sprint-21` is green, merge `sprint-21` into `main` and push `main`. If anything is red,
+   nothing is merged: repair, test again, push again.
 
 ## Rules
 

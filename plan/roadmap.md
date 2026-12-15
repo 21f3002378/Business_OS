@@ -1,13 +1,16 @@
 # Roadmap: from sprint 9 to the competition
 
 **State of 2026-12-15: agreed by Mohit** (D92): the order, going online in the middle of January, and ready on 25 February for the competition at the end
-of that month (D89, D93). After Mohit's review of group 1 (D110 to D117) sprints 14 to 19 got new content; **proposed, waiting for his answers** (group 2 planning). The order of 16 to 19 is confirmed after the demo and the first week online.
+of that month (D89, D93). After Mohit's review of group 1 (D110 to D117) sprints 14 to 19 got new content. **Group 3 (sprints 16 to 21) is planned again in one go** (D129),
+with Mohit's own try as a new owner first (D124 to D127); **proposed, waiting for his answers.** The deployment and everything that needs Mohit's hands, money or the real
+owners are parked for the group after it (D118, D129).
 
 ## Where we are
 
 Sprints 1 to 8 are done and in `main`. An owner describes a business and gets a company with AI employees who prepare restocks, quotes,
 bills, reminders and reports, and who ask before anything important. Two owners gave it 3 and 4 of 5; the bar was 4 on average.
 Sprints 9 to 13 (group 1) were built on 2026-12-15 and are in `main` ([review](reports/group-1-review.md)): the office, talking to Aditi, writing down, real people, the control room and credits.
+Sprints 14 and 15 (group 2) are built on the branches `sprint-14` and `sprint-15` ([review](reports/group-2-review.md)); the server waits (D118). They reach `main` with group 3 (D130).
 
 | Sprint | What it brought | Board | Report |
 | --- | --- | --- | --- |
@@ -27,9 +30,9 @@ Each step is one group of sprints: planned together, built one after the other, 
 | Step | Sprints | Result | Mohit looks |
 | --- | --- | --- | --- |
 | **1. It feels like a company** | 9 to 13 | The next demo: office, talking to Aditi, writing things down, real people, control room and credits | **After 13,** then the demo |
-| **2. Ready for strangers** | 14 and 15 | Measured, safe, on the internet, with two real owners | **After 15** |
-| **3. It grows with the business** | 16 to 19 | Built while the owners really use it. **Their order is decided after the next demo** | **After 19** |
-| **4. The competition** | 20 and 21 | Repaired after real use, rehearsed, ready | **After 21** |
+| **2. Ready for strangers** | 14 and 15 | Measured and safe; the code for going online (the server itself waits, D118) | **After 15** |
+| **3. It grows with the business** | 16 to 21 | Only the CEO is a must, the team you choose, never a wall, the job card, stronger AI, a software team, the chat, Hindi, payments in parts, ready to show. Built by the agent alone, commits on the laptop, pushed and merged at the end (D130) | **After 21** |
+| **4. Online, with the owners, the competition** | the next group | The server, the demo with the owners, four weeks of real use and the repairs it shows, the clean measurement, the video, the pitch, rehearsals. Needs Mohit's hands, money and the owners (D118, D129) | When Mohit says |
 
 | Sprint | Ready by, at the latest | Name | Checkpoint | Need |
 | --- | --- | --- | --- | --- |
@@ -41,16 +44,16 @@ Each step is one group of sprints: planned together, built one after the other, 
 | | 6 to 8 Jan | **Next demo** with Owner 1, Owner 2 and somebody who has not started yet | At least 4 of 5 on average | Must |
 | [14](sprints/sprint-14.md) | Thu 14 Jan | **The CEO understands you, and right every time** | Free sentences get an answer, a card or "here is what I can do"; 98 of 100 pieces of work are right; the demo works five times in a row | Must |
 | [15](sprints/sprint-15.md) | Wed 20 Jan | **Online, with real owners** (the code is built on 2026-12-15; the server and the owners wait, D118) | Owner 1 writes down a real day and Owner 2 makes a real quote, on their own devices, without us | Must |
-| [16](sprints/sprint-16.md) | Tue 26 Jan | **Your team, your way** | The owner gives each employee a model with its price, replaces one, and hires with a skill pack | Should |
-| [17](sprints/sprint-17.md) | Mon 1 Feb | **A software team** | The owner talks to the product manager, a job is split for four people, and the app says what is late and why | Should |
-| [18](sprints/sprint-18.md) | Sun 7 Feb | **The company chat** | Work is given and handed in in a room with people and AI; the owner reads every room | Should |
-| [19](sprints/sprint-19.md) | Sat 13 Feb | **Clients and payments** | A client pays in parts and says yes through a link, another one every month | Could |
-| [20](sprints/sprint-20.md) | Fri 19 Feb | **What real use showed** | Both owners give 4 of 5 or more. After this nothing new is built | Must |
-| [21](sprints/sprint-21.md) | Thu 25 Feb | **The competition** | Five rehearsals without a mistake, the video is ready | Must |
+| [16](sprints/sprint-16.md) | Tue 26 Jan | **Your team, your way** | A real company starts with only the CEO and the posts the owner chose; without the AI's yes nothing ends in a wall; the owner changes a job card and takes it back | Must |
+| [17](sprints/sprint-17.md) | Mon 1 Feb | **Stronger AI where it matters, and skills** | The owner gives the CEO a strong model and sees the price first; a person gets a skill pack with one click | Should |
+| [18](sprints/sprint-18.md) | Sun 7 Feb | **A software team** | The owner talks to the product manager, a job is split for four people with dates, and the app says what is late and why | Should |
+| [19](sprints/sprint-19.md) | Sat 13 Feb | **The company chat** | Work is given and handed in in a room with people and AI; the owner reads every room | Should |
+| [20](sprints/sprint-20.md) | Fri 19 Feb | **Hindi screens, and payments in parts** | The daily pages in Hindi; a client pays in parts with a yes after each, another one every month | Could |
+| [21](sprints/sprint-21.md) | Thu 25 Feb | **Ready to show** | A fresh start in two minutes, the demo played twice, everything tested, pushed and in `main` | Must |
 | | until Sun 28 Feb | Free days | | |
 
-Sprints 9 to 13 are built. Sprints 14 and 15 are **planned in detail**, checked against the code on 2026-12-15. Sprints 16 to 21 are **drafts**: good enough to start
-from, and to be changed by what we learn.
+Sprints 9 to 15 are built. Sprints 16 to 21 are **planned in detail**, checked against the code of `sprint-15` on 2026-12-15 (group 3). The dates are the latest days;
+the agent builds the group one sprint after the other as soon as Mohit says "go".
 
 **How real are the dates?** Sprints 3 to 8 were planned at 270 hours and took 28 real hours, nights included. So building is fast. What
 needs time is something else: the weekly limit of Claude Code (D95), the reviews, and the owners, who need days to really use it. The dates leave
@@ -67,9 +70,10 @@ room for that. If we are faster, the owners get more days. That is worth more th
 5. **Measure before going online,** then go online **in the middle of January and not at the end.** D77 put the deploy on the first day of
    the last sprint, because no public address was needed. Now there is time, and four weeks of real use are the strongest thing we can
    show to judges. It costs about $5 to $15 a month (a guess), so Mohit is asked first.
-6. **Then what Mohit asked for after group 1** (D112 to D115): first the team (models, skills, replacing), because the software team needs skill packs;
-   then the software team, because the chat needs its rooms and its product manager; then the chat. Payments come last, because they are the
-   first to leave out. The demo and the first real days can still change this order.
+6. **Then what Mohit found as a new owner** (D124 to D127): the fault "not allowed to read" first, and the start with only the CEO, because every later
+   part (the software team, the chat) adds posts. Then what he asked for after group 1 (D112 to D115): stronger AI and skills, because the software team
+   needs skill packs; the software team, because the chat needs its rooms and its product manager; then the chat. Hindi and payments come last, because
+   they are the first to leave out. "What real use showed" waits for real use (next group).
 
 ## Where we stop and look
 
@@ -79,17 +83,17 @@ room for that. If we are faster, the owners get more days. That is worth more th
 | After sprint 13 and the next demo | Mohit and three people | At least 4 of 5, and would they use it tomorrow? | A repair sprint before anything new |
 | End of sprint 14 | The agent measures | 95 of 100 right, or better? | It does not go online |
 | One week after going online | The agent and Mohit | Did each owner write something down on four days? | No new features. Find out why first |
-| End of sprint 18 | The agent, by the calendar | Is there still a week for repairs? | Sprint 19 is left out |
-| After sprint 19, and after 21 | Mohit | Can I show this without fear? | Repairs come first |
+| End of sprint 19 | The agent, by the calendar | Is there still time before 25 February? | Sprint 20 is left out |
+| After sprint 21 | Mohit | Can I show this without fear? (the try list, 60 minutes) | Repairs come first |
 
 **Somebody who wants to start a business and has never seen the app** comes after sprint 13 and not before (D96): a person can see it for the first time
 only once, and the start for somebody without a business is built in sprint 12.
 
 ## If time gets short
 
-- **Never cut:** 9 to 15, the repairs in 20, and 21. Also never: asking before important things, the history of everything, and the
+- **Never cut:** 9 to 16, and 21. Also never: asking before important things, the history of everything, and the
   tests before each commit.
-- **Cut first, in this order:** 19 (payments), then 18 (chat), then 17 (software team), then 16. Inside each sprint "Cut first" says what goes.
+- **Cut first, in this order:** 20 (Hindi and payments), then 19 (chat), then 18 (software team), then 17. Inside each sprint "Cut first" says what goes.
 
 ## If we are faster than planned
 
@@ -100,16 +104,16 @@ sub-companies); employees who ask each other for help, through Aditi; appointmen
 
 | Idea | Why not now |
 | --- | --- |
-| AI employees who write and run software (D116) | Changes a basic rule. A plan with risks and costs is in [proposals/real-agents.md](proposals/real-agents.md); Mohit decides. Threads of work in the chat (sprint 18) are the safe part |
-| A page for the business where customers ask and order (the old sprint 16) | Moved for the team and the chat that Mohit asked for. Its link for clients is in sprint 19 |
-| HR, steps for helpers, a desk with files (the old sprint 19) | Attendance moved into sprint 17; the rest waits for an owner who asks |
-| The analyst, the buyer, posts for social media (the old sprint 18) | New jobs; the page for ready jobs in sprint 16 is where they go |
+| AI employees who write and run software (D116) | Changes a basic rule. A plan with risks and costs is in [proposals/real-agents.md](proposals/real-agents.md); decided: not before the competition (D122). Threads of work in the chat (sprint 19) are the safe part |
+| A page for the business where customers ask and order (the old sprint 16) | Moved for the team and the chat that Mohit asked for. Its link for clients needs the server (next group) |
+| HR, steps for helpers, a desk with files (the old sprint 19) | Attendance is in sprint 18; the rest waits for an owner who asks |
+| The analyst, the buyer, posts for social media (the old sprint 18) | New jobs; the Team page of sprint 16 is where they go |
 | Sub-companies under one main company (D62) | About a sprint. Companies are closed to each other today, and that protection must be opened carefully |
 | Employees who team up by themselves | Costs without an end, and hard to check. First through Aditi, see above |
 | Two versions of an employee against each other | Needs much more finished work before a comparison says anything |
-| Real payments inside the app, a tax invoice | Needs a checked account and a chartered accountant. Sprint 17 shows the way in test mode |
+| Real payments inside the app, a tax invoice | Needs a checked account and a chartered accountant. Recharging in test mode needs Razorpay test keys from Mohit (next group) |
 | A room for clients with a chat; booking of appointments; higher prices for urgent work | Wait for owners who ask for it |
-| The owner chooses the AI service (D57) | Mohit chooses the service for the app. The owner chooses how strong each employee's model is, with its price, in sprint 16 (D112) |
+| The owner chooses the AI service (D57) | Mohit chooses the service for the app. The owner chooses how strong each employee's model is, with its price, in sprint 17 (D112) |
 
 **No, for good reasons:** an AI employee that pays with real money; free chats between AI employees only to look busy; a clock that
 jumps to tomorrow, because buttons already start every work at once.
@@ -134,4 +138,5 @@ The steps, the rules and the prompt for a new chat stand in [start-a-sprint.md](
 1. **Plan the whole group:** check its boards against what was learned, ask Mohit everything at once, write down the answers.
 2. **Build one sprint after the other,** in parts, each with tests and green before the next one. Each sprint has its own branch, commits and report.
 3. **Look:** at the end of the group Mohit gets a short list of what to try, at most 60 minutes.
-4. **Merge** after Mohit's yes, and the prompt for the next group.
+4. **Merge** after Mohit's yes, and the prompt for the next group. **Group 3 (D130):** commits stay on the laptop sprint by sprint; after sprint 21 everything is
+   tested, all branches are pushed at once, and `sprint-21` is merged into `main` when CI is green.
