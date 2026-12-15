@@ -330,6 +330,31 @@ def test_a_reached_limit_waits_until_tomorrow_and_says_why(
     assert timedelta(0) < waiting.value.until - datetime.now(UTC) <= timedelta(days=1)
 
 
+def test_one_owner_cannot_use_up_the_calls_of_the_day(app, context, fake):
+    """The limit for one owner (sprint 13): the setting of the app, or the wallet's own."""
+    from app.models.company import Membership
+    from app.models.credits import Wallet
+    from app.services import app_settings
+
+    owner = db.session.scalar(
+        select(Membership.user_id).where(
+            Membership.company_id == context.company_id, Membership.role == "owner"
+        )
+    )
+    app_settings.put("owner_calls_a_day", 2, by_id=owner)
+    db.session.commit()
+    fake(lambda request, route: "Hello.")
+    gateway.complete(ASK, context)
+    gateway.complete(ASK, context)
+
+    with pytest.raises(WaitUntil, match="Your limit of 2 AI calls per day"):
+        gateway.complete(ASK, context)
+
+    db.session.add(Wallet(user_id=owner, calls_a_day=5))
+    db.session.commit()
+    gateway.complete(ASK, context)
+
+
 def test_yesterdays_calls_do_not_count_today_but_count_this_month(app, context, fake, monkeypatch):
     limit(app, monkeypatch, LIMIT_CALLS_PER_DAY=1, LIMIT_MONTH_MICROS=10**9)
     fake(lambda request, route: "Hello.")

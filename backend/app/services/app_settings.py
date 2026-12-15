@@ -31,7 +31,7 @@ KNOWN = {
     for each in (
         Setting("credits_on", "Credits are switched on", bool, False),
         Setting("start_credits", "Free credits for a new owner", int, 100, 0, 100000),
-        Setting("owner_calls_a_day", "AI calls a day for each owner", int, 100, 1, 100000),
+        Setting("owner_calls_a_day", "AI calls a day for each owner", int, 300, 1, 100000),
         Setting("notice", "A notice for everybody (empty for none)", str, "", 0, 300),
     )
 }

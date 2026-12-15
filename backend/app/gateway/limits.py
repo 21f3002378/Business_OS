@@ -59,6 +59,7 @@ def book_call(
         if not route.provider.local:
             _check_employee(context, cost, now)
             _check_app(cost, now)
+            _check_owner(context.company_id, now)
         step = RunStep(
             id=uuid.uuid4(),
             company_id=context.company_id,
@@ -168,6 +169,42 @@ def _check_app(cost: int, now: datetime) -> None:
     else:
         return
     raise WaitUntil(tomorrow, f"{what} is reached. It is tried again tomorrow.")
+
+
+def _check_owner(company_id: uuid.UUID, now: datetime) -> None:
+    """One owner cannot use up the calls of the day for everybody (sprint 13).
+
+    The calls of all companies of the first owner of this company, today (UTC)."""
+    from app.models.company import Membership
+    from app.models.credits import Wallet
+    from app.services import app_settings
+
+    owner = db.session.scalar(
+        select(Membership.user_id)
+        .where(Membership.company_id == company_id, Membership.role == "owner")
+        .order_by(Membership.id)
+        .limit(1)
+    )
+    if owner is None:
+        return
+    own = select(Wallet.calls_a_day).where(Wallet.user_id == owner)
+    allowed = db.session.scalar(own) or app_settings.get("owner_calls_a_day")
+    owned = select(Membership.company_id).where(
+        Membership.user_id == owner, Membership.role == "owner"
+    )
+    calls = db.session.scalar(
+        select(func.count()).where(
+            RunStep.kind == "model",
+            RunStep.company_id.in_(owned),
+            RunStep.created_at >= _day_start(now, "UTC"),
+            func.coalesce(RunStep.provider, "").not_like(f"{LOCAL_PREFIX}%"),
+        )
+    )
+    if calls >= allowed:
+        raise WaitUntil(
+            _next_day(now, "UTC"),
+            f"Your limit of {allowed} AI calls per day is reached. It is tried again tomorrow.",
+        )
 
 
 def _day_start(now: datetime, timezone: str) -> datetime:
