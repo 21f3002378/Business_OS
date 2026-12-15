@@ -30,7 +30,8 @@
     ]
   },
   "overview": {
-    "key_numbers": ["cash_on_hand", "open_enquiries", "running_jobs", "unpaid_invoices", "open_tasks"]
+    "key_numbers": ["cash_on_hand", "open_enquiries", "running_jobs", "unpaid_invoices", "open_tasks"],
+    "insights": ["quotes_won", "open_jobs", "late_payers", "money_in_out"]
   },
   "playbooks": ["quote"],
   "sample": {

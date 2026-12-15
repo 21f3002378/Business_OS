@@ -13,21 +13,20 @@ from string import ascii_uppercase
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, select
 
 from app.core.employee_spec import EmployeeSpecDoc
 from app.core.fact_check import FactBook, spoken_date
 from app.core.money import format_money
 from app.core.task_kinds import TaskContext, TaskKind
 from app.core.tools import Tool
-from app.extensions import db
 from app.models.company import Company
-from app.models.ledger import CUSTOMER_ADVANCE, LedgerEntry
+from app.models.ledger import CUSTOMER_ADVANCE
 from app.runtime.agent import Brief, answer_from_facts, look_up
 from app.runtime.steps import record
 from app.services import ledger
 from app.services.companies import get_company, today_in
 from app.services.ledger import Totals
+from app.services.period_report import flows
 
 MONEY_REPORT = "fin.money_report"
 MONEY_SUMMARY = "fin_money_summary"
@@ -94,24 +93,15 @@ class MoneyReport:
 
 def money_report(company: Company, days: int) -> MoneyReport:
     today = today_in(company)
-    rows = db.session.execute(
-        select(LedgerEntry.kind, LedgerEntry.category, func.sum(LedgerEntry.amount_minor))
-        .where(
-            LedgerEntry.company_id == company.id,
-            LedgerEntry.status == "posted",
-            LedgerEntry.kind.in_(("income", "expense")),
-            LedgerEntry.entry_date > today - timedelta(days=days),
-            LedgerEntry.entry_date <= today,
-        )
-        .group_by(LedgerEntry.kind, LedgerEntry.category)
-        .order_by(func.sum(LedgerEntry.amount_minor).desc(), LedgerEntry.category)
-    ).all()
+    found = flows(company.id, today - timedelta(days=days - 1), today)
     return MoneyReport(
         day=today,
         days=days,
         currency=company.currency,
-        came_in={category: int(minor) for kind, category, minor in rows if kind == "income"},
-        went_out={category: int(minor) for kind, category, minor in rows if kind == "expense"},
+        came_in={category: minor for (kind, category), minor in found.items() if kind == "income"},
+        went_out={
+            category: minor for (kind, category), minor in found.items() if kind == "expense"
+        },
         totals=ledger.totals(company.id),
         owing=tuple(ledger.customer_balances(company.id, limit=MOST_NAMES)),
     )

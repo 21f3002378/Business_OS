@@ -42,7 +42,8 @@
     ]
   },
   "overview": {
-    "key_numbers": ["cash_on_hand", "stock_days_left", "orders_this_week", "open_purchase_orders"]
+    "key_numbers": ["cash_on_hand", "stock_days_left", "orders_this_week", "open_purchase_orders"],
+    "insights": ["best_sellers", "slow_goods", "product_earns", "sales_by_channel", "money_in_out", "late_payers"]
   },
   "sample": {
     "company_name": "Sitara Candles (sample)"

@@ -31,7 +31,8 @@
     ]
   },
   "overview": {
-    "key_numbers": ["cash_on_hand", "open_tasks", "unpaid_invoices"]
+    "key_numbers": ["cash_on_hand", "open_tasks", "unpaid_invoices"],
+    "insights": ["money_in_out", "late_payers"]
   },
   "sample": {
     "company_name": "Asha Home Services (sample)"

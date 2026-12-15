@@ -427,6 +427,62 @@ class OverviewOut(BaseModel):
     next_brief_at: datetime | None = Field(description="Null when nobody writes one here")
 
 
+class InsightRowOut(BaseModel):
+    name: str
+    value: int = Field(description="Money in paise, a count or days, as the unit says")
+    before: int | None = Field(description="The same in the time before, if there are records")
+    note: str | None
+
+
+class InsightOut(BaseModel):
+    key: str
+    label: str
+    unit: Literal["money", "count", "days"]
+    since: date | None
+    enough: bool = Field(description="False: too little to say, see why_not")
+    why_not: str | None
+    rows: list[InsightRowOut]
+
+
+class InsightsOut(BaseModel):
+    currency: str
+    insights: list[InsightOut]
+
+
+class ReportIn(BaseModel):
+    kind: Literal["month", "quarter"] = "month"
+    back: int = Field(0, ge=0, le=8, description="0 is this one, 1 the one before")
+
+
+class AmountOut(BaseModel):
+    key: str
+    label: str
+    amount_minor: int
+
+
+class ReportOut(BaseModel):
+    kind: Literal["month", "quarter"]
+    back: int
+    start: date
+    end: date
+    currency: str
+    earned: list[AmountOut]
+    earned_minor: int
+    spent: list[AmountOut]
+    spent_minor: int
+    left_over_minor: int
+    from_held_minor: int = Field(description="Of what was earned, paid ahead before")
+    paid_ahead_minor: int
+    given_back_minor: int
+    from_owner_minor: int
+    cash_start_minor: int
+    cash_end_minor: int
+    owed_to_you_minor: int
+    you_owe_minor: int
+    held_minor: int
+    records_since: date | None
+
+
 class ContactListIn(PageIn):
     kind: Literal[CONTACT_KINDS] | None = None
     status: Literal[CONTACT_STATUSES] | None = None

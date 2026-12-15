@@ -79,6 +79,8 @@ class TemplateMember(_Strict):
 
 class TemplateOverview(_Strict):
     key_numbers: list[Key] = Field(default_factory=list)
+    # The numbers that fit this kind of business, on Home (core/insights.py)
+    insights: list[Key] = Field(default_factory=list)
 
 
 class TemplateField(_Strict):

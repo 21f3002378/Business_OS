@@ -17,6 +17,7 @@ from flask import Blueprint, g
 from sqlalchemy import select
 
 from app.core.errors import NotFoundError
+from app.core.insights import Insight, register_insights
 from app.core.key_numbers import KeyNumber, register_key_numbers
 from app.core.task_kinds import TaskKind, register_task_kinds
 from app.core.tools import Action, Tool, register_actions, register_tools
@@ -40,6 +41,7 @@ class Pack:
     task_kinds: tuple[TaskKind, ...] = ()
     tools: tuple[Tool, ...] = ()
     actions: tuple[Action, ...] = ()
+    insights: tuple[Insight, ...] = ()
 
 
 _packs: dict[str, Pack] = {}
@@ -51,6 +53,7 @@ def register_pack(pack: Pack) -> None:
     register_task_kinds(*pack.task_kinds)
     register_tools(*pack.tools)
     register_actions(*pack.actions)
+    register_insights(*pack.insights)
 
 
 def registered_packs() -> dict[str, Pack]:

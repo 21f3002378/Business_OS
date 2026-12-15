@@ -2,7 +2,7 @@
 
 from app.core.key_numbers import KeyNumber
 from app.core.packs import Pack
-from app.packs.inventory import insights
+from app.packs.inventory import compare, insights
 from app.packs.inventory.api import bp
 from app.packs.inventory.position import STOCK_BELOW_THRESHOLD, STOCK_MOVED, notice_low_stock
 from app.packs.inventory.procurement import RESTOCK_OPTIONS_TOOL, RESTOCK_PLAN_KIND
@@ -37,4 +37,5 @@ PACK = Pack(
     task_kinds=(STOCK_REPORT_KIND, RESTOCK_PLAN_KIND, RESTOCK_KIND),
     tools=(*TOOLS, RESTOCK_OPTIONS_TOOL),
     actions=(ORDER_SUPPLIES_ACTION,),
+    insights=compare.INSIGHTS,
 )

@@ -2,16 +2,30 @@
 
 from dataclasses import asdict
 
-from flask import Blueprint, g
+from flask import Blueprint, g, request
 from flask_security import auth_required
 from spectree import Response
 
-from app.api.schemas import BriefOut, ErrorOut, KeyNumberOut, OverviewOut
+from app.api.schemas import (
+    AmountOut,
+    BriefOut,
+    ErrorOut,
+    InsightOut,
+    InsightRowOut,
+    InsightsOut,
+    KeyNumberOut,
+    OverviewOut,
+    ReportIn,
+    ReportOut,
+)
 from app.api.spec import spec
 from app.core.scope import company_access
 from app.services.briefs import next_brief_at, todays_brief
-from app.services.companies import get_company
+from app.services.companies import get_company, today_in
+from app.services.insights import insights_of
 from app.services.overview import key_numbers
+from app.services.period_report import period_of, period_report
+from app.workforce.money_report import LABELS
 
 bp = Blueprint("overview", __name__)
 
@@ -39,4 +53,59 @@ def overview(company_id):
         if brief
         else None,
         next_brief_at=next_brief_at(company) if is_owner else None,
+    )
+
+
+@bp.get("/companies/<uuid:company_id>/insights")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    resp=Response(HTTP_200=InsightsOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut), tags=["Overview"]
+)
+def insights(company_id):
+    """The numbers that fit this kind of business, compared with before."""
+    company = get_company(g.company_id)
+    return InsightsOut(
+        currency=company.currency,
+        insights=[
+            InsightOut(
+                key=found.insight.key,
+                label=found.insight.label,
+                unit=found.insight.unit,
+                since=found.result.since,
+                enough=found.result.enough,
+                why_not=found.result.why_not,
+                rows=[InsightRowOut(**asdict(row)) for row in found.result.rows],
+            )
+            for found in insights_of(company)
+        ],
+    )
+
+
+@bp.get("/companies/<uuid:company_id>/report")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    query=ReportIn,
+    resp=Response(HTTP_200=ReportOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut),
+    tags=["Overview"],
+)
+def report(company_id):
+    """What came in, what went out and what is left over, in a month or a quarter."""
+    query: ReportIn = request.context.query
+    company = get_company(g.company_id)
+    start, end = period_of(today_in(company), query.kind, query.back)
+    found = period_report(company, start, end)
+
+    def amounts(by_category: dict[str, int]) -> list[AmountOut]:
+        return [
+            AmountOut(key=key, label=LABELS.get(key, key), amount_minor=minor)
+            for key, minor in by_category.items()
+        ]
+
+    data = {name: getattr(found, name) for name in ReportOut.model_fields if hasattr(found, name)}
+    return ReportOut(
+        **data | {"earned": amounts(found.earned), "spent": amounts(found.spent)},
+        kind=query.kind,
+        back=query.back,
     )
