@@ -144,6 +144,7 @@ def money_came_in(
     on: date,
     actor: Actor,
     request_id: uuid.UUID | None = None,
+    paid_by: str | None = None,
 ) -> LedgerEntry:
     """The owner saw the money. The app itself never looks into a bank account."""
     today = today_in(get_company(company_id))
@@ -159,6 +160,7 @@ def money_came_in(
         description=f"Payment: {_name_of(company_id, bill_id)}"[:200],
         actor=actor,
         request_id=request_id,
+        paid_by=paid_by,
     )
 
 

@@ -84,7 +84,8 @@ def answer_quote(
         if answer == "accepted":
             first = parts_of(company_id, quote.id)[0]
             if first.key == START:
-                first.done_on = today
+                # The client's yes to the quote is also the yes to the start
+                first.done_on = first.client_ok_on = today
                 db.session.flush()
                 if on is None:
                     _ask_for_invoice(company_id, quote, first, actor=actor)
@@ -104,6 +105,16 @@ def mark_part_done(
         before = [p for p in parts_of(company_id, quote.id) if p.position < part.position]
         if not all(each.done_on for each in before):
             raise AppError("Another part comes first.", code="not_yet", status=409)
+        for each in before:
+            if each.client_ok_on is None:
+                if on is None:
+                    raise AppError(
+                        "The client has not said yes to the part before. Write it down first.",
+                        code="client_not_ok",
+                        status=409,
+                    )
+                # A made-up record of a day in the past: nobody waits for anybody
+                each.client_ok_on = on
         part.done_on = on or today_in(get_company(company_id))
         db.session.flush()
         details = {"quote_id": quote.id, "part": part.key, "on": part.done_on}
@@ -112,6 +123,41 @@ def mark_part_done(
             earn_what_is_held(company_id, quote, actor=actor, on=on)
         if on is None:
             _ask_for_invoice(company_id, quote, part, actor=actor)
+    return part
+
+
+def client_said_yes(
+    company_id: uuid.UUID,
+    part_id: uuid.UUID,
+    *,
+    actor: Actor,
+    user_id: int | None = None,
+    on: date | None = None,
+) -> JobPart:
+    """The client looked at a part of the work and said yes; the owner writes it down. Only
+    after that may the next part start (S20-05). Twice is once."""
+    with transaction():
+        part, quote = lock_part(company_id, part_id)
+        if quote.status != "accepted":
+            raise AppError("The client has not said yes to the job yet.", code="no_job", status=409)
+        if part.done_on is None:
+            raise AppError("This part is not done yet.", code="not_done", status=409)
+        if part.client_ok_on:
+            return part
+        today = today_in(get_company(company_id))
+        day = on or today
+        if day > today:
+            raise AppError("This day is in the future.", code="future", status=422)
+        part.client_ok_on, part.client_ok_by = day, user_id
+        db.session.flush()
+        note(
+            company_id,
+            "cw.part_client_ok",
+            JOB_PART,
+            part.id,
+            actor,
+            {"quote_id": quote.id, "part": part.key, "on": day},
+        )
     return part
 
 

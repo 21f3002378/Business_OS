@@ -7,6 +7,7 @@ from app.packs.client_work.api import bp
 from app.packs.client_work.chatting import open_job_room
 from app.packs.client_work.client_check import CLIENT_CHECK_KIND
 from app.packs.client_work.drafting import WRITE_QUOTE_KIND
+from app.packs.client_work.following_up import ask_after_quotes
 from app.packs.client_work.invoices import INVOICE_KIND, SEND_INVOICE_ACTION
 from app.packs.client_work.jobs import notice_late_start_money
 from app.packs.client_work.leading import QUOTE_KIND
@@ -14,6 +15,7 @@ from app.packs.client_work.morning_list import MORNING_LIST_KIND
 from app.packs.client_work.quotes import PACK as KEY
 from app.packs.client_work.quotes import SEND_QUOTE_ACTION
 from app.packs.client_work.reading import READ_ENQUIRY_KIND
+from app.packs.client_work.repeating import make_due as make_repeating_bills
 from app.packs.client_work.splitting import SPLIT_JOB_KIND
 
 PACK = Pack(
@@ -26,6 +28,7 @@ PACK = Pack(
         ),
         KeyNumber("running_jobs", "Running jobs", "count", insights.running_jobs, "service"),
     ),
+    daily=(make_repeating_bills, ask_after_quotes),
     event_handlers={
         "ledger.entry_recorded": notice_late_start_money,
         "cw.quote_accepted": open_job_room,

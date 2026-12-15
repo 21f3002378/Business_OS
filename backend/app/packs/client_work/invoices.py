@@ -10,20 +10,21 @@ import uuid
 from datetime import date, timedelta
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.core.errors import AppError
 from app.core.fact_check import spoken_date
 from app.core.history import Actor
 from app.core.money import format_money
 from app.core.quantities import plain
+from app.core.scope import scoped
 from app.core.task_kinds import AskOwner, TaskContext, TaskKind
 from app.core.tools import Action, Impact
 from app.core.transaction import transaction
 from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
-from app.models.ledger import CUSTOMER_ADVANCE
+from app.models.ledger import CUSTOMER_ADVANCE, LedgerEntry
 from app.packs.client_work.figures import PART_LABELS
 from app.packs.client_work.history import note
 from app.packs.client_work.jobs import (
@@ -44,11 +45,14 @@ from app.services.ledger import Source
 from app.services.receivables import agreed_days
 
 SEND_INVOICE = "cw_send_invoice"
+REPEATING = "cw_repeating_bill"
 NOT_A_TAX_INVOICE = "This is not a tax invoice. No GST is calculated."
 
 
 def run_invoice(context: TaskContext) -> dict[str, Any]:
     company = get_company(context.company_id)
+    if "bill_id" in context.input:
+        return run_repeating_invoice(context)
     part = get_part(company.id, uuid.UUID(context.input["part_id"]))
     quote = get_quote(company.id, part.quote_id)
     client = get_contact(company.id, quote.contact_id)
@@ -71,6 +75,48 @@ def run_invoice(context: TaskContext) -> dict[str, Any]:
     raise AskOwner(
         SEND_INVOICE,
         {"part_id": str(part.id), "amount_minor": part.amount_minor},
+        summary=headline,
+        card=result,
+        result=result,
+    )
+
+
+def run_repeating_invoice(context: TaskContext) -> dict[str, Any]:
+    """The bill of one month of a bill that repeats. Only code: the amount stands in it."""
+    from app.packs.client_work import repeating
+
+    company = get_company(context.company_id)
+    bill = repeating.get_bill(company.id, uuid.UUID(context.input["bill_id"]))
+    month = context.input["month"]
+    client = get_contact(company.id, bill.contact_id)
+    with record(context, "code", "work_out_invoice") as step:
+        today = today_in(company)
+        what = f"{bill.title}, {repeating.month_name(month)}"
+        pay_by = today + timedelta(days=agreed_days(client))
+        invoice = {
+            "client": client.name,
+            "quote_number": None,
+            "what": what,
+            "amount_minor": bill.amount_minor,
+            "total_minor": bill.amount_minor,
+            "pay_by": pay_by.isoformat(),
+            "text": "\n\n".join(
+                [
+                    f"Invoice\n{company.name}\n{spoken_date(today)} {today.year}",
+                    f"For: {client.name}",
+                    f"{what}: {format_money(bill.amount_minor, company.currency)}",
+                    f"Please pay by {spoken_date(pay_by)} {pay_by.year}.",
+                    NOT_A_TAX_INVOICE,
+                ]
+            ),
+        }
+        step.output = invoice
+    amount = format_money(bill.amount_minor, company.currency)
+    headline = f"Invoice for {client.name}: {amount}, {what}."
+    result = {"headline": headline, "invoice": invoice, "currency": company.currency}
+    raise AskOwner(
+        SEND_INVOICE,
+        {"bill_id": str(bill.id), "month": month, "amount_minor": bill.amount_minor},
         summary=headline,
         card=result,
         result=result,
@@ -117,13 +163,54 @@ def invoice_text(
 
 
 class InvoiceIn(BaseModel):
+    """The invoice of a part of a job, or of one month of a bill that repeats."""
+
     model_config = ConfigDict(extra="forbid")
 
-    part_id: uuid.UUID
+    part_id: uuid.UUID | None = None
+    bill_id: uuid.UUID | None = None
+    month: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}$")
     amount_minor: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def one_of_them(self) -> InvoiceIn:
+        if (self.part_id is None) == (self.bill_id is None):
+            raise ValueError("an invoice is for a part of a job or for a bill that repeats")
+        if self.bill_id is not None and self.month is None:
+            raise ValueError("a bill that repeats needs its month")
+        return self
+
+
+def _repeating_description(bill, month: str) -> str:
+    from app.packs.client_work import repeating
+
+    return f"{bill.title}, {repeating.month_name(month)}"[:200]
+
+
+def _already_made(company_id: uuid.UUID, bill, month: str):
+    return db.session.scalar(
+        scoped(LedgerEntry, company_id).where(
+            LedgerEntry.source_type == REPEATING,
+            LedgerEntry.source_id == bill.id,
+            LedgerEntry.description == _repeating_description(bill, month),
+        )
+    )
 
 
 def check_invoice(company_id: uuid.UUID, wanted: InvoiceIn) -> Impact:
+    if wanted.bill_id is not None:
+        from app.packs.client_work import repeating
+
+        bill = repeating.get_bill(company_id, wanted.bill_id)
+        if bill.amount_minor != wanted.amount_minor:
+            raise AppError("This bill is different by now.", code="changed", status=409)
+        if _already_made(company_id, bill, wanted.month):
+            raise AppError(
+                f"The bill for {repeating.month_name(wanted.month)} is there already.",
+                code="already_invoiced",
+                status=409,
+            )
+        return Impact()
     part = get_part(company_id, wanted.part_id)
     if part.invoice_number:
         raise AppError(
@@ -139,6 +226,8 @@ def send_invoice(
 ) -> dict[str, Any]:
     """The next number, and what the client owes from today. Nothing is sent.
     ``on`` is a day in the past, for made-up records."""
+    if wanted.bill_id is not None:
+        return _send_repeating(company_id, wanted, actor, on=on)
     with transaction():
         company = get_company(company_id)
         part, quote = lock_part(company_id, wanted.part_id)
@@ -169,6 +258,46 @@ def send_invoice(
         "yourself.",
         "number": number,
         "text": text,
+    }
+
+
+def _send_repeating(
+    company_id: uuid.UUID, wanted: InvoiceIn, actor: Actor, *, on: date | None
+) -> dict[str, Any]:
+    from app.packs.client_work import repeating
+
+    with transaction():
+        company = get_company(company_id)
+        check_invoice(company_id, wanted)
+        bill = repeating.get_bill(company_id, wanted.bill_id)
+        client = get_contact(company_id, bill.contact_id)
+        today = on or today_in(company)
+        description = _repeating_description(bill, wanted.month)
+        ledger.record_receivable(
+            company_id,
+            bill.amount_minor,
+            contact_id=bill.contact_id,
+            category="sales",
+            on=today,
+            description=description,
+            actor=actor,
+            source=Source(REPEATING, bill.id),
+            reference=description,
+        )
+        note(
+            company_id,
+            "cw.invoice_saved",
+            REPEATING,
+            bill.id,
+            actor,
+            {"month": wanted.month, "amount_minor": bill.amount_minor},
+        )
+    return {
+        "headline": f"The bill for {client.name} over "
+        f"{format_money(bill.amount_minor, company.currency)} is ready. Copy it and send it "
+        "yourself.",
+        "number": None,
+        "text": description,
     }
 
 

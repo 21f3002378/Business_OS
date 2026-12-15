@@ -9,7 +9,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from app.core.errors import ValidationFailedError
 from app.core.quantities import line_total_minor, plain
-from app.packs.client_work.models import PriceItem
+from app.packs.client_work.models import PAYMENT_WAYS, PriceItem
 
 START, MIDDLE, END = "start", "middle", "end"
 PART_LABELS = {
@@ -50,6 +50,7 @@ class Figures:
     # (what has to happen first, how much)
     parts: tuple[tuple[str, int], ...]
     valid_until: date
+    payment_way: str = "parts"
 
     @property
     def subtotal_minor(self) -> int:
@@ -76,6 +77,7 @@ def work_out(
     discount_percent: int,
     half_and_half_up_to_minor: int,
     valid_until: date,
+    payment_way: str = "parts",
 ) -> Figures:
     """``items`` are the lines of the price list that are in use."""
     if not wanted:
@@ -96,8 +98,8 @@ def work_out(
     total = subtotal - discount(subtotal, discount_percent)
     if not 0 < total <= MOST_TOTAL_MINOR:
         raise ValidationFailedError("The total is not possible. Please check the quantities.")
-    parts = split(total, half_and_half_up_to_minor)
-    return Figures(tuple(lines), discount_percent, parts, valid_until)
+    parts = split(total, half_and_half_up_to_minor, payment_way)
+    return Figures(tuple(lines), discount_percent, parts, valid_until, payment_way)
 
 
 def check_quantity(quantity: Decimal) -> Decimal:
@@ -108,9 +110,18 @@ def check_quantity(quantity: Decimal) -> Decimal:
     return quantity
 
 
-def split(total_minor: int, half_and_half_up_to_minor: int) -> tuple[tuple[str, int], ...]:
-    """Two halves, or three thirds of a large job. In whole rupees; the last part takes what
-    is left, so the parts always add up to the total."""
+def split(
+    total_minor: int, half_and_half_up_to_minor: int, payment_way: str = "parts"
+) -> tuple[tuple[str, int], ...]:
+    """Everything before the start, everything after the work, or (the proposal) two halves
+    or three thirds of a large job. In whole rupees; the last part takes what is left, so the
+    parts always add up to the total."""
+    if payment_way not in PAYMENT_WAYS:
+        raise ValidationFailedError("Choose before the work, in parts, or after the work.")
+    if payment_way == "before":
+        return ((START, total_minor),)
+    if payment_way == "after":
+        return ((END, total_minor),)
     keys = [START, END] if total_minor <= half_and_half_up_to_minor else [START, MIDDLE, END]
     each = total_minor // len(keys) // 100 * 100
     if each == 0:

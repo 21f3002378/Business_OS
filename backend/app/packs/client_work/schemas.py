@@ -75,6 +75,14 @@ class PrepareQuoteIn(_In):
         max_length=50,
         description="What the owner ticked in the price list, so that nobody reads the text",
     )
+    payment_way: Literal["before", "parts", "after"] = Field(
+        default="parts",
+        description="All before the work, in parts (the proposal), or all after the work",
+    )
+
+
+class ClientYesIn(_In):
+    on: date | None = Field(default=None, description="The day the client said yes; default today")
 
 
 class AnswerIn(_In):
@@ -95,6 +103,8 @@ class JobPartOut(BaseModel):
     key: Literal[PART_KEYS]
     amount_minor: int
     done_on: date | None = Field(description="For the start: the day the client said yes")
+    client_ok_on: date | None = Field(description="The day the client said yes to this part")
+    waits_for_client: bool = Field(description="Done, and the next part waits for the client's yes")
     is_next: bool = Field(description="The owner can say now that this is done")
     invoice_number: int | None
     invoiced_on: date | None
@@ -114,6 +124,9 @@ class QuoteOut(BaseModel):
     answered_on: date | None
     discount_percent: int
     total_minor: int
+    payment_way: Literal["before", "parts", "after"]
+    # A text to send when nobody answered for some days (S20-07)
+    follow_up: str | None = None
     letter: str
     lines: list[QuoteLineOut]
     parts: list[JobPartOut]
@@ -205,3 +218,28 @@ class PiecesOut(BaseModel):
 
 class SplitStartedOut(BaseModel):
     task_id: uuid.UUID
+
+
+class RepeatingBillIn(_In):
+    contact_id: uuid.UUID
+    title: str = Field(min_length=1, max_length=120)
+    amount_minor: int = Field(gt=0)
+    day_of_month: int = Field(ge=1, le=28)
+    starts_on: date | None = Field(default=None, description="Default: today")
+
+
+class RepeatingBillOut(BaseModel):
+    id: uuid.UUID
+    contact_id: uuid.UUID
+    client: str
+    title: str
+    amount_minor: int
+    day_of_month: int
+    starts_on: date
+    ends_on: date | None
+    paused: bool
+    last_month: str | None
+
+
+class RepeatingBillsOut(BaseModel):
+    bills: list[RepeatingBillOut]

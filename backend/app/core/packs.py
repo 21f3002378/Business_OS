@@ -11,6 +11,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from datetime import date
 from functools import wraps
 
 from flask import Blueprint, g
@@ -51,6 +52,10 @@ class Pack:
     # Yes-or-no facts about a company's records, for the first steps (sprint 12):
     # "priced" (something has a price) and "sold" (something was sold)
     facts: Mapping[str, Callable[[uuid.UUID], bool]] = field(default_factory=dict)
+    # Plain code the tick runs for each company that uses the pack, with the company's own day
+    # (sprint 20). It runs every minute, so it must be cheap and safe to run again: it looks
+    # for what is due, and does nothing when nothing is
+    daily: tuple[Callable[[uuid.UUID, date], object], ...] = ()
 
 
 _packs: dict[str, Pack] = {}

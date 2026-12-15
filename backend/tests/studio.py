@@ -135,12 +135,20 @@ class Studio:
         who = NewClient(client) if isinstance(client, str) else client
         return add_enquiry(self.company_id, client=who, text=text, actor=USER, **more)[0]
 
-    def prepare(self, enquiry: Enquiry, lines: dict | None = None) -> Task:
+    def prepare(
+        self, enquiry: Enquiry, lines: dict | None = None, payment_way: str = "parts"
+    ) -> Task:
         chosen = [
             {"item_id": self.items[name], "quantity": Decimal(quantity)}
             for name, quantity in (lines or {}).items()
         ]
-        return prepare_quote(self.company_id, enquiry.id, lines=chosen or None, actor=USER)[0]
+        return prepare_quote(
+            self.company_id,
+            enquiry.id,
+            lines=chosen or None,
+            payment_way=payment_way,
+            actor=USER,
+        )[0]
 
     def work(self) -> list[str]:
         """What the worker does: every job that was sent, until none is left."""
@@ -160,9 +168,14 @@ class Studio:
     def decide(self, decision="approve", task=None, **more) -> Approval:
         return decide(self.company_id, self.request(task).id, decision, actor=USER, **more)
 
-    def quote(self, enquiry: Enquiry | None = None, lines: dict | None = None) -> Quote:
+    def quote(
+        self,
+        enquiry: Enquiry | None = None,
+        lines: dict | None = None,
+        payment_way: str = "parts",
+    ) -> Quote:
         """From the enquiry to the approved quote in one go."""
-        task = self.prepare(enquiry or self.enquiry(), lines)
+        task = self.prepare(enquiry or self.enquiry(), lines, payment_way)
         self.work()
         self.decide(task=task)
         return self.quotes()[-1]
@@ -186,6 +199,10 @@ class Studio:
         return {part.key: part for part in rows}
 
     def done(self, quote: Quote, key: str) -> JobPart:
+        # The client said yes to every part that is done, so the next one may start (S20-05)
+        for part in self.parts(quote).values():
+            if part.done_on and not part.client_ok_on:
+                jobs.client_said_yes(self.company_id, part.id, actor=USER)
         return jobs.mark_part_done(self.company_id, self.parts(quote)[key].id, actor=USER)
 
     def invoice(self) -> Approval:

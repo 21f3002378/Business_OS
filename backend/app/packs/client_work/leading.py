@@ -39,6 +39,7 @@ def prepare_quote(
     *,
     actor: Actor,
     lines: list[dict[str, Any]] | None = None,
+    payment_way: str = "parts",
 ) -> tuple[Task, bool]:
     """Start the work on a quote, or give back the work that is going on.
 
@@ -68,7 +69,8 @@ def prepare_quote(
             actor=actor,
             about=enquiry.id,
             title=f"Quote for {client.name}",
-            more={"lines": chosen} if chosen else None,
+            more=({"lines": chosen} if chosen else {})
+            | ({"payment_way": payment_way} if payment_way != "parts" else {}),
         )
         if is_new:
             return task, True
@@ -190,7 +192,7 @@ def _ask_owner(context: TaskContext, *, question: str | None = None) -> AskOwner
     headline = f"Quote for {client.name}: {total}."
     shown = (
         "lines", "subtotal_minor", "discount_percent", "discount_minor", "total_minor", "parts",
-        "valid_until", "letter",
+        "payment_way", "valid_until", "letter",
     )  # fmt: skip
     quote = {key: draft[key] for key in shown} | {
         "client": client.name,
@@ -223,6 +225,7 @@ def _ask_owner(context: TaskContext, *, question: str | None = None) -> AskOwner
             "discount_percent": draft["discount_percent"],
             "total_minor": draft["total_minor"],
             "parts": draft["parts"],
+            "payment_way": draft.get("payment_way", "parts"),
             "valid_until": draft["valid_until"],
             "letter": draft["letter"],
         },

@@ -28,7 +28,15 @@ from app.models.company import CompanyPack
 from app.packs.client_work.enquiries import get_enquiry
 from app.packs.client_work.figures import MOST_OF_ONE, discount
 from app.packs.client_work.history import note
-from app.packs.client_work.models import PART_KEYS, Enquiry, JobPart, PriceItem, Quote, QuoteLine
+from app.packs.client_work.models import (
+    PART_KEYS,
+    PAYMENT_WAYS,
+    Enquiry,
+    JobPart,
+    PriceItem,
+    Quote,
+    QuoteLine,
+)
 from app.services.companies import get_company, origin_for, today_in
 from app.services.contacts import get_contact
 
@@ -60,6 +68,7 @@ class QuoteIn(_Strict):
     discount_percent: int = Field(ge=0, lt=100)
     total_minor: int = Field(gt=0)
     parts: list[PartIn] = Field(min_length=1, max_length=len(PART_KEYS))
+    payment_way: Literal[PAYMENT_WAYS] = "parts"
     valid_until: date
     letter: str = Field(min_length=1, max_length=20_000)
 
@@ -73,7 +82,13 @@ class QuoteIn(_Strict):
         if sum(part.amount_minor for part in self.parts) != self.total_minor:
             raise ValueError("the parts do not add up to the total")
         keys = [part.key for part in self.parts]
-        if keys != [key for key in PART_KEYS if key in keys] or keys[-1] != PART_KEYS[-1]:
+        if self.payment_way == "before":
+            if keys != ["start"]:
+                raise ValueError("paying before the work is one part, before the start")
+        elif self.payment_way == "after":
+            if keys != ["end"]:
+                raise ValueError("paying after the work is one part, when it is finished")
+        elif keys != [key for key in PART_KEYS if key in keys] or keys[-1] != PART_KEYS[-1]:
             raise ValueError("the parts are not in order")
         return self
 
@@ -150,6 +165,7 @@ def send_quote(
             discount_percent=wanted.discount_percent,
             total_minor=wanted.total_minor,
             letter=wanted.letter,
+            payment_way=wanted.payment_way,
             status="sent",
             data_origin=origin,
         )

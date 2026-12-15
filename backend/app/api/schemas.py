@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.contact import CONTACT_KINDS, CONTACT_STATUSES
 from app.models.control import APPLIES_TO, APPROVAL_STATUSES, RULES
-from app.models.ledger import LEDGER_KINDS, LEDGER_STATUSES
+from app.models.ledger import LEDGER_KINDS, LEDGER_STATUSES, PAID_BY
 from app.models.org import MEMBER_STATUSES
 from app.models.work import RUN_STATUSES, STEP_KINDS, TASK_STATUSES
 from app.services.builder import Chosen
@@ -647,6 +647,7 @@ class LedgerEntryOut(BaseModel):
     description: str
     contact_name: str | None
     reference: str | None = Field(description="The bank's or marketplace's number, if known")
+    paid_by: Literal[PAID_BY] | None = Field(default=None, description="How the money came")
     status: Literal[LEDGER_STATUSES]
 
 
@@ -678,12 +679,25 @@ class OpenBillListOut(BaseModel):
     bills: list[OpenBillOut]
 
 
+class MoneyWayOut(BaseModel):
+    paid_by: Literal[PAID_BY] | None = Field(description="None: from before the way was asked")
+    amount_minor: int
+
+
+class MoneyWaysOut(BaseModel):
+    currency: str
+    month_start: date
+    ways: list[MoneyWayOut]
+    total_minor: int
+
+
 class MoneyCameInIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     amount_minor: int = Field(gt=0)
     on: date
     request_id: uuid.UUID = Field(description="Made by the page; a second click sends the same")
+    paid_by: Literal[PAID_BY] | None = Field(default=None, description="How the money came")
 
 
 class ImportIn(BaseModel):
