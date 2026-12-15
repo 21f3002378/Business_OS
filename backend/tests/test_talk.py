@@ -8,7 +8,7 @@ from datetime import timedelta
 
 import pytest
 from sqlalchemy import select, text
-from talking import ask, said
+from talking import Browser, ask, said
 
 from app.core.errors import AppError
 from app.core.looks import Look, Seen, looks_for
@@ -27,31 +27,8 @@ from app.services.overview import key_numbers
 from app.services.ready_answers import QUESTIONS, answer
 from app.services.tasks import now_utc
 from app.workforce.talk import _invented_names
-from conftest import OWNER_EMAIL, csrf_headers, login, make_company, make_staff, make_user
+from conftest import make_company, make_staff, make_user
 from shop import USER, build_shop
-
-
-class Browser:
-    """A logged-in browser. Each request gets an application context of its own, so that a
-    test that reads the database directly does not share "who is logged in" with it."""
-
-    def __init__(self, app, email: str = OWNER_EMAIL) -> None:
-        self.app = app
-        with app.app_context():
-            self.client = app.test_client()
-            login(self.client, email)
-
-    def get(self, path: str):
-        with self.app.app_context():
-            return self.client.get(path)
-
-    def post(self, path: str, body: dict):
-        with self.app.app_context():
-            return self.client.post(path, json=body, headers=csrf_headers(self.client))
-
-    def delete(self, path: str):
-        with self.app.app_context():
-            return self.client.delete(path, headers=csrf_headers(self.client))
 
 
 def test_a_question_is_answered_from_the_records(money, model, user_id):

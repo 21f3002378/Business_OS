@@ -19,12 +19,15 @@ from app.core.transaction import transaction
 from app.core.words import shortened
 from app.extensions import db
 from app.models.company import Company, Membership
+from app.models.history import AuditEntry
 from app.models.invitation import Invitation
 from app.models.org import Department, Member
 from app.models.work import Task
 from app.services.companies import get_company, origin_for
 
 MOST_SKILLS = 8
+# Posts made by one card from a sentence to the CEO (S14-04)
+MOST_AT_ONCE = 10
 LONGEST_SKILL = 40
 LONGEST_NAME = 120
 # Work that was given to a person and is not finished
@@ -155,6 +158,96 @@ def add_person(
         )
         emit_event(company_id, "person.added", details)
     return member
+
+
+def _words(text: Any) -> str:
+    return " ".join(str(text or "").replace("\x00", "").split())
+
+
+def look_many(company_id: uuid.UUID, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """What a card of people would add, cleaned by the rules of ``add_person``. Nothing is saved.
+
+    A name that is left empty takes the job title. Each row says what is wrong with it
+    (``problems``) and what is only worth a look (``notes``)."""
+    here = {
+        (member.display_name.casefold(), member.title.casefold())
+        for member in list_people(company_id)
+    }
+    found = []
+    for row in rows[:MOST_AT_ONCE]:
+        title, name = _words(row.get("title")), _words(row.get("name"))
+        problems: list[str] = []
+        notes: list[str] = []
+        if not title:
+            problems.append("A job title is needed.")
+        if len(title) > LONGEST_NAME or len(name) > LONGEST_NAME:
+            problems.append("That name or title is too long.")
+        try:
+            skills = clean_skills(list(row.get("skills") or []))
+        except ValidationFailedError:
+            skills = []
+            problems.append(f"At most {MOST_SKILLS} skills for one person.")
+        name = name or title
+        if (name.casefold(), title.casefold()) in here:
+            notes.append("Somebody with this name and job is here already.")
+        found.append(
+            {"title": title, "name": name, "skills": skills, "problems": problems, "notes": notes}
+        )
+    return found
+
+
+def add_many(
+    company_id: uuid.UUID,
+    group_id: uuid.UUID,
+    rows: list[dict[str, Any]],
+    *,
+    department_id: uuid.UUID | None,
+    actor: Actor,
+) -> tuple[list[Member], bool]:
+    """Add all of a card, or nothing. The same ``group_id`` twice gives the same people: the
+    second press finds the first one in the audit log. Returns the people and whether they
+    were there already."""
+    with transaction():
+        # Two presses at once wait here, one after the other
+        db.session.scalars(select(Company).where(Company.id == company_id).with_for_update()).one()
+        before = db.session.scalars(
+            scoped(AuditEntry, company_id).where(
+                AuditEntry.action == "people.added_many",
+                AuditEntry.details["group_id"].as_string() == str(group_id),
+            )
+        ).first()
+        if before is not None:
+            ids = [uuid.UUID(each) for each in before.details["member_ids"]]
+            members = db.session.scalars(scoped(Member, company_id).where(Member.id.in_(ids)))
+            return sorted(members, key=lambda each: ids.index(each.id)), True
+        if not rows or len(rows) > MOST_AT_ONCE:
+            raise ValidationFailedError(f"Add one to {MOST_AT_ONCE} people at once.")
+        looked = look_many(company_id, rows)
+        for number, each in enumerate(looked, 1):
+            if each["problems"]:
+                raise ValidationFailedError(
+                    f"Person {number}: {each['problems'][0]}",
+                    fields=[{"field": f"people.{number - 1}", "message": each["problems"][0]}],
+                )
+        members = [
+            add_person(
+                company_id,
+                name=each["name"],
+                title=each["title"],
+                department_id=department_id,
+                reports_to_id=None,
+                skills=each["skills"],
+                actor=actor,
+            )
+            for each in looked
+        ]
+        audit(
+            company_id,
+            "people.added_many",
+            actor=actor,
+            details={"group_id": group_id, "member_ids": [member.id for member in members]},
+        )
+    return members, False
 
 
 def change_person(

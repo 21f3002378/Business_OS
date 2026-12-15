@@ -14,6 +14,8 @@ from app.core.scope import company_access
 from app.models.org import Member
 from app.services import invitations
 from app.services.people import (
+    MOST_AT_ONCE,
+    add_many,
     add_person,
     change_person,
     get_person,
@@ -35,6 +37,24 @@ class PersonIn(BaseModel):
     department_id: uuid.UUID | None = None
     reports_to_id: uuid.UUID | None = None
     skills: list[str] = Field(default_factory=list, max_length=20)
+
+
+class CardPersonIn(BaseModel):
+    """One row of the card that the CEO made from a sentence. An empty name takes the title."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=120)
+    name: str = Field(default="", max_length=120)
+    skills: list[str] = Field(default_factory=list, max_length=20)
+
+
+class ManyIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    group_id: uuid.UUID = Field(description="The card. The same one twice adds the people once")
+    department_id: uuid.UUID | None = None
+    people: list[CardPersonIn] = Field(min_length=1, max_length=MOST_AT_ONCE)
 
 
 class PersonChangeIn(BaseModel):
@@ -62,6 +82,11 @@ class PersonOut(BaseModel):
 
 class PeopleOut(BaseModel):
     people: list[PersonOut]
+
+
+class ManyOut(BaseModel):
+    people: list[PersonOut]
+    already: bool = Field(description="True when this card was saved before")
 
 
 class LinkOut(BaseModel):
@@ -147,6 +172,27 @@ def add(company_id):
         actor=_actor(),
     )
     return _out(member)
+
+
+@bp.post(f"{PATH}/many")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    json=ManyIn,
+    resp=Response(HTTP_200=ManyOut, HTTP_403=ErrorOut, HTTP_422=ErrorOut),
+    tags=TAGS,
+)
+def add_all(company_id):
+    """Add the people of a card, all or none. The same card pressed twice adds them once."""
+    body: ManyIn = request.context.json
+    members, already = add_many(
+        g.company_id,
+        body.group_id,
+        [each.model_dump() for each in body.people],
+        department_id=body.department_id,
+        actor=_actor(),
+    )
+    return ManyOut(people=[_out(member) for member in members], already=already)
 
 
 @bp.post(f"{PATH}/<uuid:member_id>")

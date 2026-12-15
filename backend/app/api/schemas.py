@@ -540,6 +540,9 @@ class TalkMessageOut(BaseModel):
     card: dict | None = Field(
         None, description="What was understood from a sentence to write down; nothing is saved yet"
     )
+    people_card: dict | None = Field(
+        None, description="People to add that were read from a sentence; nobody is added yet"
+    )
 
 
 class TalkHeadOut(BaseModel):

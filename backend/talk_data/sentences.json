@@ -40,7 +40,11 @@
     "help_try": "You can also ask how to do something, for example \"Where do I raise the limit?\"",
     "guide_not_yet": "This is not possible yet.",
     "guide_not_here": "This business does not have that, so there is nothing to show.",
-    "guide_credits_off": "Credits are not switched on for the app, so there is nothing to ask for."
+    "guide_credits_off": "Credits are not switched on for the app, so there is nothing to ask for.",
+    "people_card": "I understood this. Nobody is added yet: look at it, then press Add.",
+    "people_not_ai": "These are people, not AI employees. AI employees for these jobs do not exist yet.",
+    "people_too_many": "I read only the first {count} jobs. Ask again for the others.",
+    "people_none": "I could not find a job to add in that. Say it like \"add a tester and a code reviewer\"."
   },
   "hi": {
     "questions": {
@@ -83,7 +87,11 @@
     "help_try": "आप यह भी पूछ सकते हैं कि कोई काम कैसे करें, जैसे \"सीमा कहाँ बढ़ाऊँ?\"",
     "guide_not_yet": "यह अभी संभव नहीं है।",
     "guide_not_here": "इस कारोबार में यह नहीं है, इसलिए दिखाने को कुछ नहीं है।",
-    "guide_credits_off": "ऐप में क्रेडिट चालू नहीं हैं, इसलिए माँगने को कुछ नहीं है।"
+    "guide_credits_off": "ऐप में क्रेडिट चालू नहीं हैं, इसलिए माँगने को कुछ नहीं है।",
+    "people_card": "मैंने यह समझा है। अभी किसी को जोड़ा नहीं गया: देख लीजिए, फिर Add दबाइए।",
+    "people_not_ai": "ये लोग हैं, AI कर्मचारी नहीं। इन कामों के लिए AI कर्मचारी अभी नहीं हैं।",
+    "people_too_many": "मैंने सिर्फ़ पहले {count} काम पढ़े हैं। बाकी के लिए दोबारा कहिए।",
+    "people_none": "इसमें मुझे जोड़ने लायक कोई काम नहीं मिला। ऐसे कहिए: \"एक टेस्टर और एक कोड रिव्यूअर जोड़ दीजिए\"।"
   },
   "hinglish": {
     "no_ai": "Aapne AI ko is company ko padhne ki ijazat nahi di hai, isliye main iska jawab nahi de sakti. Neeche ke ready sawaal uske bina chalte hain.",
@@ -105,6 +113,10 @@
     "help_try": "Aap yeh bhi pooch sakte hain ki koi kaam kaise karein, jaise \"Limit kahan badhaoon?\"",
     "guide_not_yet": "Yeh abhi mumkin nahi hai.",
     "guide_not_here": "Is business mein yeh nahi hai, isliye dikhane ko kuch nahi hai.",
-    "guide_credits_off": "App mein credit chaalu nahi hain, isliye maangne ko kuch nahi hai."
+    "guide_credits_off": "App mein credit chaalu nahi hain, isliye maangne ko kuch nahi hai.",
+    "people_card": "Maine yeh samjha hai. Abhi kisi ko joda nahi gaya: dekh lijiye, phir Add dabaiye.",
+    "people_not_ai": "Yeh log hain, AI employee nahi. In kaamon ke liye AI employee abhi nahi hain.",
+    "people_too_many": "Maine sirf pehle {count} kaam padhe hain. Baaki ke liye dobara kahiye.",
+    "people_none": "Isme mujhe jodne layak koi kaam nahi mila. Aise kahiye: \"ek tester aur ek code reviewer jod dijiye\"."
   }
 }

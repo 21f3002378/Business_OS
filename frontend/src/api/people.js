@@ -48,6 +48,16 @@ export function addPerson(companyId, body) {
 }
 
 /**
+ * Adds the people of a card, all or none. The same `group_id` twice adds them once.
+ * @param {string} companyId
+ * @param {{ group_id: string, department_id?: string | null, people: { title: string, name: string, skills: string[] }[] }} body
+ * @returns {Promise<{ people: Person[], already: boolean }>}
+ */
+export function addPeople(companyId, body) {
+  return api.post(`${base(companyId)}/people/many`, body)
+}
+
+/**
  * @param {string} companyId
  * @param {string} personId
  * @param {Record<string, unknown>} body only what changes

@@ -8,7 +8,31 @@ from app.extensions import db
 from app.gateway.adapters.fake import FakeAdapter, fill
 from app.services import talk
 from app.services.execution import execute_task
+from conftest import OWNER_EMAIL, csrf_headers, login
 from shop import USER
+
+
+class Browser:
+    """A logged-in browser. Each request gets an application context of its own, so that a
+    test that reads the database directly does not share "who is logged in" with it."""
+
+    def __init__(self, app, email: str = OWNER_EMAIL) -> None:
+        self.app = app
+        with app.app_context():
+            self.client = app.test_client()
+            login(self.client, email)
+
+    def get(self, path: str):
+        with self.app.app_context():
+            return self.client.get(path)
+
+    def post(self, path: str, body: dict):
+        with self.app.app_context():
+            return self.client.post(path, json=body, headers=csrf_headers(self.client))
+
+    def delete(self, path: str):
+        with self.app.app_context():
+            return self.client.delete(path, headers=csrf_headers(self.client))
 
 
 class Model:
@@ -19,6 +43,7 @@ class Model:
         self.wish = "question"
         self.language = "en"
         self.topic = "none"
+        self.people: list[dict] = []
         self.looks = [{"look": "money", "period": "none"}]
         # One list of lines for each answer; the last one stays
         self.answers: list[list[str]] = [["Your cash is ₹900."]]
@@ -36,6 +61,8 @@ class Model:
                 "topic": self.topic,
                 "looks": self.looks,
             }
+        if "people" in fields:
+            return {"people": self.people}
         if "lines" in fields:
             lines = self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
             return {

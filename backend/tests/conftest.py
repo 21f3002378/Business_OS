@@ -24,7 +24,6 @@ REPO_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(REPO_DIR / ".env")  # real environment variables win
 
 from studio import Studio  # noqa: E402
-from talking import Model  # noqa: E402
 
 from app import create_app  # noqa: E402
 from app.core import jobs  # noqa: E402
@@ -217,7 +216,9 @@ def crew(company_id: uuid.UUID, sent_jobs: list[tuple[uuid.UUID, str]]) -> Crew:
 
 # --- The talk (sprint 10) -------------------------------------------------------------------
 @pytest.fixture
-def model(monkeypatch, sent_jobs) -> Model:
+def model(monkeypatch, sent_jobs):
+    from talking import Model  # here, because talking.py imports this file
+
     return Model(monkeypatch, sent_jobs)
 
 
