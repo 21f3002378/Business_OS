@@ -109,7 +109,7 @@ class LookOut(BaseModel):
 
 class AcceptIn(LookIn):
     email: str | None = Field(default=None, max_length=254)
-    password: str = Field(min_length=1, max_length=200)
+    password: str = Field(default="", max_length=200)
 
 
 class DoneOut(BaseModel):
@@ -290,5 +290,10 @@ def look():
 def accept():
     """Use the link: make the login, or set the new password. Then log in as usual."""
     body: AcceptIn = request.context.json
-    invitations.accept(body.token, email=body.email, password=body.password)
+    invitations.accept(
+        body.token,
+        email=body.email,
+        password=body.password,
+        logged_in=current_user if current_user.is_authenticated else None,
+    )
     return DoneOut()

@@ -8,7 +8,7 @@ from datetime import date
 
 from flask import Blueprint, request
 from flask_security import auth_required, current_user
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import select
 
 from app.core.admin import admin_only
@@ -24,6 +24,7 @@ from app.services import (
     control_room,
     credits,
     owner_limits,
+    owner_logins,
     running,
 )
 
@@ -131,6 +132,51 @@ def add_credits(user_id):
         user_id, body.credits, note=body.note, request_id=body.request_id, by_id=current_user.id
     )
     return {"credits_left": credits.balance(entry.wallet_id)}
+
+
+class NewOwnerIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: str = Field(min_length=3, max_length=254)
+
+
+def _link_out(token: str) -> dict:
+    hours = int(owner_logins.LIFETIME.total_seconds() // 3600)
+    return {"path": f"/join#{token}", "expires_in_hours": hours}
+
+
+@bp.post(f"{PREFIX}/owners")
+@admin_only
+def make_owner():
+    """A new owner login and a one-time link in which the owner chooses the password (48 hours)."""
+    try:
+        body = NewOwnerIn.model_validate(request.get_json(silent=True) or {})
+    except ValidationError as error:
+        raise ValidationFailedError("Write the email address of the owner.") from error
+    user, token = owner_logins.make(body.email, admin_id=current_user.id)
+    return {"user_id": user.id, "email": user.email, **_link_out(token)}
+
+
+@bp.post(f"{PREFIX}/owners/<int:user_id>/password-link")
+@admin_only
+def owner_password_link(user_id):
+    """A new password for an owner is a new one-time link. Nobody sees the password."""
+    return _link_out(owner_logins.new_password_link(user_id, admin_id=current_user.id))
+
+
+@bp.post(f"{PREFIX}/owners/<int:user_id>/block")
+@admin_only
+def block_owner(user_id):
+    """The login cannot log in, its sessions end, its AI employees are paused."""
+    owner_logins.block(user_id, admin_id=current_user.id)
+    return control_room.owner(user_id)
+
+
+@bp.post(f"{PREFIX}/owners/<int:user_id>/unblock")
+@admin_only
+def unblock_owner(user_id):
+    owner_logins.unblock(user_id, admin_id=current_user.id)
+    return control_room.owner(user_id)
 
 
 @bp.put(f"{PREFIX}/owners/<int:user_id>/limit")

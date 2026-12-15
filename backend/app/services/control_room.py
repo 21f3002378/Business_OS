@@ -17,9 +17,10 @@ from app.extensions import db
 from app.models.auth import User
 from app.models.company import Company, Membership
 from app.models.credits import CreditEntry, CreditRequest, Wallet
+from app.models.invitation import Invitation
 from app.models.org import Member
 from app.models.work import Run, RunStep, Task
-from app.services import credits, owner_limits
+from app.services import credits, owner_limits, owner_logins
 from app.services.tasks import now_utc
 
 MODEL = "model"
@@ -228,6 +229,7 @@ def _owner_row(user: User, wallet: Wallet | None) -> dict:
         "credits_left": left,
         "asked_for_credits": bool(asked),
         "request_note": request,
+        "blocked": not user.active,
         **owner_limits.describe(wallet, user.id),
     }
 
@@ -235,7 +237,10 @@ def _owner_row(user: User, wallet: Wallet | None) -> dict:
 def owners() -> list[dict]:
     users = db.session.scalars(
         select(User)
-        .where(User.id.in_(select(Membership.user_id).where(Membership.role == "owner")))
+        .where(
+            User.id.in_(select(Membership.user_id).where(Membership.role == "owner"))
+            | User.id.in_(select(Invitation.user_id).where(Invitation.kind == "owner"))
+        )
         .order_by(User.id)
     ).all()
     wallets = {w.user_id: w for w in db.session.scalars(select(Wallet))}
@@ -247,7 +252,7 @@ def owner(user_id: int) -> dict | None:
     owned = select(Membership.company_id).where(
         Membership.user_id == user_id, Membership.role == "owner"
     )
-    if user is None or db.session.scalar(select(func.count()).select_from(owned.subquery())) == 0:
+    if user is None or not owner_logins.is_owner_login(user_id):
         return None
     wallet = db.session.scalar(select(Wallet).where(Wallet.user_id == user_id))
     row = _owner_row(user, wallet)

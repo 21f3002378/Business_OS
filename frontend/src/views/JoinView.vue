@@ -36,12 +36,29 @@ onMounted(async () => {
     return
   }
   try {
+    // Somebody who is logged in already may join with that login
+    await session.ensureLoaded().catch(() => {})
     found.value = await lookAtLink(token.value)
     email.value = found.value.email ?? ''
   } catch (e) {
     error.value = e.message
   }
 })
+
+/** A person who is logged in already joins with the login they have. */
+async function joinWithMyLogin() {
+  error.value = ''
+  busy.value = true
+  try {
+    await acceptLink({ token: token.value })
+    await session.load()
+    await router.replace({ name: 'home' })
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    busy.value = false
+  }
+}
 
 async function submit() {
   error.value = ''
@@ -79,6 +96,9 @@ async function submit() {
         <template v-if="found?.kind === 'staff'">
           {{ found.person_name }}, you are asked to join {{ found.company_name }}.
         </template>
+        <template v-else-if="found?.kind === 'owner'">
+          Choose a password for {{ found.email }}.
+        </template>
         <template v-else-if="found">
           Choose a new password, {{ found.person_name }}.
         </template>
@@ -96,6 +116,17 @@ async function submit() {
             Log in
           </RouterLink>
         </p>
+        <div
+          v-else-if="found?.kind === 'staff' && session.isLoggedIn"
+          class="form"
+        >
+          <p>You are logged in as {{ session.user.email }}. Join {{ found.company_name }} with this login?</p>
+          <Button
+            :label="`Join ${found.company_name}`"
+            :loading="busy"
+            @click="joinWithMyLogin"
+          />
+        </div>
         <form
           v-else-if="found"
           class="form"
@@ -109,7 +140,7 @@ async function submit() {
               v-model="email"
               type="email"
               autocomplete="username"
-              :disabled="found.kind === 'password'"
+              :disabled="found.kind !== 'staff'"
               fluid
             />
           </div>

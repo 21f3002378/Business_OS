@@ -8,7 +8,11 @@ import {
   adminSession,
   getEverything,
   getLog,
+  blockOwner,
   getOwners,
+  makeOwner,
+  ownerPasswordLink,
+  unblockOwner,
   putOwnerLimit,
   getSettings,
   putSetting,
@@ -32,6 +36,8 @@ const settings = ref(null)
 const log = ref([])
 const adding = ref({})
 const limits = ref({})
+const newEmail = ref('')
+const link = ref(null)
 
 onMounted(async () => {
   try {
@@ -116,6 +122,46 @@ async function saveLimit(owner) {
       bonus_until: form.bonus_until || null,
     })
     delete limits.value[owner.user_id]
+    await load()
+  } catch (e) {
+    error.value = e.message
+  }
+}
+
+/** The page shows a link once: it is sent to the owner, and nobody sees the password. */
+function showLink(who, made) {
+  link.value = {
+    who,
+    url: `${window.location.origin}${made.path}`,
+    hours: made.expires_in_hours,
+  }
+}
+
+async function addOwner() {
+  error.value = ''
+  try {
+    const made = await makeOwner(newEmail.value.trim())
+    newEmail.value = ''
+    showLink(made.email, made)
+    await load()
+  } catch (e) {
+    error.value = e.message
+  }
+}
+
+async function newPassword(owner) {
+  error.value = ''
+  try {
+    showLink(owner.email, await ownerPasswordLink(owner.user_id))
+  } catch (e) {
+    error.value = e.message
+  }
+}
+
+async function block(owner, yes) {
+  error.value = ''
+  try {
+    await (yes ? blockOwner : unblockOwner)(owner.user_id)
     await load()
   } catch (e) {
     error.value = e.message
@@ -253,6 +299,35 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
       </section>
 
       <section v-if="part === 'owners'">
+        <form
+          class="row"
+          @submit.prevent="addOwner"
+        >
+          <input
+            v-model="newEmail"
+            aria-label="Email of the new owner"
+            type="email"
+            placeholder="Email of a new owner"
+          >
+          <Button
+            type="submit"
+            label="Make a login"
+            size="small"
+          />
+        </form>
+        <Message
+          v-if="link"
+          severity="success"
+        >
+          Send this link to {{ link.who }}. It works once, for {{ link.hours }} hours. They choose
+          the password.
+          <input
+            :value="link.url"
+            readonly
+            aria-label="The link"
+            @focus="$event.target.select()"
+          >
+        </Message>
         <article
           v-for="owner in owners"
           :key="owner.user_id"
@@ -264,6 +339,25 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
             {{ owner.employees }} employees, {{ owner.this_month.calls }} AI calls this month
             ({{ dollars(owner.this_month.cost_micros) }}). Credits used {{ owner.credits_used }},
             left {{ owner.credits_left }}.
+          </p>
+          <p v-if="owner.blocked">
+            <strong>Blocked.</strong> This login cannot log in and its AI employees are paused.
+          </p>
+          <p class="row">
+            <Button
+              type="button"
+              label="New password link"
+              size="small"
+              severity="secondary"
+              @click="newPassword(owner)"
+            />
+            <Button
+              type="button"
+              :label="owner.blocked ? 'Unblock' : 'Block this login'"
+              size="small"
+              :severity="owner.blocked ? 'secondary' : 'danger'"
+              @click="block(owner, !owner.blocked)"
+            />
           </p>
           <p v-if="owner.asked_for_credits">
             <strong>Asked for credits.</strong> {{ owner.request_note }}

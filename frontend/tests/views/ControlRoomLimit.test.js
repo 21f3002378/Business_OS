@@ -61,12 +61,39 @@ describe('the limit of an owner', () => {
     expect(wrapper.text()).toContain('AI calls today: 12 of 150')
     await wrapper.find('[aria-label="Calls a day"]').setValue('80')
     await wrapper.findAll('button').find((b) => b.text() === '+100').trigger('click')
-    await wrapper.findAll('form.row')[1].trigger('submit')
+    await wrapper.findAll('form.row')[2].trigger('submit')
     await flushPromises()
     expect(admin.putOwnerLimit).toHaveBeenCalledWith(7, {
       calls_a_day: 80,
       bonus: 200,
       bonus_until: '2026-12-30',
     })
+  })
+})
+
+describe('the logins of owners', () => {
+  beforeEach(() => vi.resetAllMocks())
+
+  it('makes a login and shows the one-time link', async () => {
+    const wrapper = await open()
+    admin.makeOwner.mockResolvedValue({
+      email: 'new@example.test',
+      path: '/join#abc',
+      expires_in_hours: 48,
+    })
+    await wrapper.find('[aria-label="Email of the new owner"]').setValue('new@example.test')
+    await wrapper.findAll('form.row')[0].trigger('submit')
+    await flushPromises()
+    expect(admin.makeOwner).toHaveBeenCalledWith('new@example.test')
+    expect(wrapper.text()).toContain('48 hours')
+    expect(wrapper.find('[aria-label="The link"]').element.value).toContain('/join#abc')
+  })
+
+  it('blocks and unblocks a login', async () => {
+    const wrapper = await open()
+    admin.blockOwner.mockResolvedValue({})
+    await wrapper.findAll('button').find((b) => b.text() === 'Block this login').trigger('click')
+    await flushPromises()
+    expect(admin.blockOwner).toHaveBeenCalledWith(7)
   })
 })

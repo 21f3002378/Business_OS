@@ -32,3 +32,12 @@ export const addCredits = (userId, body) => api.post(`/admin/owners/${userId}/cr
  * @param {{ calls_a_day: number | null, bonus: number | null, bonus_until: string | null }} body
  */
 export const putOwnerLimit = (userId, body) => api.put(`/admin/owners/${userId}/limit`, body)
+
+/** A new owner login and the one-time link (48 hours) in which the owner chooses the password. */
+export const makeOwner = (/** @type {string} */ email) => api.post('/admin/owners', { email })
+export const ownerPasswordLink = (/** @type {number} */ userId) =>
+  api.post(`/admin/owners/${userId}/password-link`, {})
+export const blockOwner = (/** @type {number} */ userId) =>
+  api.post(`/admin/owners/${userId}/block`, {})
+export const unblockOwner = (/** @type {number} */ userId) =>
+  api.post(`/admin/owners/${userId}/unblock`, {})

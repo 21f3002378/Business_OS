@@ -96,7 +96,7 @@ export function lookAtLink(token) {
 }
 
 /**
- * @param {{ token: string, email?: string, password: string }} body
+ * @param {{ token: string, email?: string, password?: string }} body
  */
 export function acceptLink(body) {
   return api.post('/invitations/accept', body)

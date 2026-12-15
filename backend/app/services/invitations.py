@@ -48,13 +48,14 @@ def _hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def _make(
+def make_link(
     *,
     kind: str,
     company_id: uuid.UUID | None,
     member: Member | None,
     user_id: int | None,
     created_by: int,
+    lifetime: timedelta = LIFETIME,
 ) -> tuple[Invitation, str]:
     token = secrets.token_urlsafe(32)
     row = Invitation(
@@ -64,7 +65,7 @@ def _make(
         member_id=member.id if member else None,
         user_id=user_id,
         token_hash=_hash(token),
-        expires_at=now_utc() + LIFETIME,
+        expires_at=now_utc() + lifetime,
         created_by_id=created_by,
     )
     db.session.add(row)
@@ -95,7 +96,7 @@ def invite_person(company_id: uuid.UUID, member_id: uuid.UUID, *, actor: Actor) 
                 status=409,
             )
         _cancel_open(member_id=member.id, kind="staff")
-        row, token = _make(
+        row, token = make_link(
             kind="staff",
             company_id=company_id,
             member=member,
@@ -127,7 +128,7 @@ def password_link(company_id: uuid.UUID, member_id: uuid.UUID, *, actor: Actor) 
                 status=409,
             )
         _cancel_open(member_id=member.id, kind="password")
-        row, token = _make(
+        row, token = make_link(
             kind="password",
             company_id=company_id,
             member=member,
@@ -210,6 +211,10 @@ def _find(token: str) -> Invitation | None:
         return None
     if row.kind == "staff" and member and member.user_id is not None:
         return None
+    if row.kind == "owner":
+        user = db.session.get(User, row.user_id) if row.user_id else None
+        if user is None or not user.active:
+            return None
     return row
 
 
@@ -219,7 +224,11 @@ def look(token: str) -> LinkLook:
         raise ForbiddenError(BAD_LINK)
     company = db.session.get(Company, row.company_id) if row.company_id else None
     member = db.session.get(Member, row.member_id) if row.member_id else None
-    user = db.session.get(User, row.user_id) if row.kind == "password" and row.user_id else None
+    user = (
+        db.session.get(User, row.user_id)
+        if row.kind in ("password", "owner") and row.user_id
+        else None
+    )
     return LinkLook(
         kind=row.kind,
         company_name=company.name if company else None,
@@ -228,9 +237,9 @@ def look(token: str) -> LinkLook:
     )
 
 
-def accept(token: str, *, email: str | None, password: str) -> None:
-    """Use the link once. A staff link makes the login (or adds the company to the login that
-    the email and password already open); a password link sets the new password."""
+def accept(token: str, *, email: str | None, password: str, logged_in: User | None = None) -> None:
+    """Use the link once. A staff link makes the login, or (for somebody who is logged in)
+    adds the company to the login they have; a password link sets the new password."""
     row = _find(token)
     if row is None:
         raise ForbiddenError(BAD_LINK)
@@ -238,10 +247,18 @@ def accept(token: str, *, email: str | None, password: str) -> None:
     if not claimed:
         raise ForbiddenError(BAD_LINK)
     try:
-        if row.kind == "password":
+        if row.kind in ("password", "owner"):
             _set_password(row, password)
+        elif row.kind == "staff" and logged_in is not None and logged_in.is_authenticated:
+            _join(row, logged_in)
         elif row.kind == "staff":
-            _join(row, email or "", password)
+            if (email or "").strip() and get_user_by_email(email or "") is not None:
+                raise AppError(
+                    "That email already has a login. Log in with it, then open this link again.",
+                    code="email_in_use",
+                    status=409,
+                )
+            _join(row, create_user(email or "", password))
         else:
             raise ForbiddenError(BAD_LINK)
     except Exception:
@@ -269,15 +286,9 @@ def _claim(invitation_id: uuid.UUID) -> bool:
     return claimed is not None
 
 
-def _join(row: Invitation, email: str, password: str) -> None:
-    if email.strip() and get_user_by_email(email) is not None:
-        # Never a password check here: a link would let anybody guess passwords (sprint 12)
-        raise AppError(
-            "Use another email address. Joining a second company with the same login comes later.",
-            code="email_in_use",
-            status=409,
-        )
-    user = create_user(email, password)
+def _join(row: Invitation, user: User) -> None:
+    """Put the person on this login. A login that exists is used only when the person is logged
+    in with it: a link never checks a password, or it would let anybody guess passwords."""
     with transaction():
         member = db.session.scalars(
             select(Member).where(Member.id == row.member_id).with_for_update()
