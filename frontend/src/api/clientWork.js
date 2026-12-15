@@ -162,3 +162,87 @@ export function markPartDone(companyId, partId) {
 export function prepareInvoice(companyId, partId) {
   return api.post(`${base(companyId)}/parts/${encodeURIComponent(partId)}/invoice`)
 }
+
+/**
+ * @typedef {object} Piece one piece of the work of a job
+ * @property {string} id
+ * @property {number} position
+ * @property {string} title
+ * @property {string} skill
+ * @property {number} days
+ * @property {string | null} after_id
+ * @property {'planned' | 'given' | 'done'} status
+ * @property {string | null} person_id
+ * @property {string | null} person_name
+ * @property {string | null} starts_on
+ * @property {string | null} due_on
+ * @property {string} source
+ * @property {string | null} work_status given, started, handed_in, sent_back, done
+ * @property {string | null} task_id the work of the person
+ * @property {boolean} late
+ */
+
+/**
+ * @typedef {object} Pieces
+ * @property {string} quote_id
+ * @property {Piece[]} pieces
+ * @property {{ id: string, name: string, title: string }[]} people
+ * @property {boolean} can_split an AI product manager holds the post
+ */
+
+/**
+ * @param {string} companyId
+ * @param {string} quoteId
+ * @returns {Promise<Pieces>}
+ */
+export function getPieces(companyId, quoteId) {
+  return api.get(`${base(companyId)}/quotes/${encodeURIComponent(quoteId)}/pieces`)
+}
+
+/**
+ * The owner writes the plan. Nobody gets work from this.
+ * @param {string} companyId
+ * @param {string} quoteId
+ * @param {{ title: string, days: number, skill?: string, after?: number | null }[]} pieces
+ * @returns {Promise<Pieces>}
+ */
+export function savePieces(companyId, quoteId, pieces) {
+  return api.put(`${base(companyId)}/quotes/${encodeURIComponent(quoteId)}/pieces`, { pieces })
+}
+
+/**
+ * Ask the product manager for a proposal; it appears in the plan when it is ready.
+ * @param {string} companyId
+ * @param {string} quoteId
+ * @param {string} words
+ * @returns {Promise<{ task_id: string }>}
+ */
+export function splitJob(companyId, quoteId, words) {
+  return api.post(`${base(companyId)}/quotes/${encodeURIComponent(quoteId)}/pieces/split`, {
+    words,
+  })
+}
+
+/**
+ * "Yes, give the work".
+ * @param {string} companyId
+ * @param {string} quoteId
+ * @returns {Promise<Pieces>}
+ */
+export function givePieces(companyId, quoteId) {
+  return api.post(`${base(companyId)}/quotes/${encodeURIComponent(quoteId)}/pieces/give`)
+}
+
+/**
+ * @param {string} companyId
+ * @param {string} quoteId
+ * @param {string} pieceId
+ * @param {string | null} personId
+ * @returns {Promise<Pieces>}
+ */
+export function choosePieceOwner(companyId, quoteId, pieceId, personId) {
+  return api.patch(
+    `${base(companyId)}/quotes/${encodeURIComponent(quoteId)}/pieces/${encodeURIComponent(pieceId)}`,
+    { person_id: personId },
+  )
+}

@@ -7,6 +7,7 @@ import { RouterLink } from 'vue-router'
 
 import { answerQuote, markPartDone, prepareInvoice, prepareQuote } from '@/api/clientWork.js'
 import ChooseLines from '@/components/clients/ChooseLines.vue'
+import JobBoard from '@/components/clients/JobBoard.vue'
 import QuoteSheet from '@/components/clients/QuoteSheet.vue'
 import CopyText from '@/components/CopyText.vue'
 import MoneyCameIn from '@/components/MoneyCameIn.vue'
@@ -46,6 +47,8 @@ const money = (amount) => formatMoney(amount, props.currency)
 const choosing = ref(false)
 const showText = ref(false)
 const showQuote = ref(false)
+/** The pieces of the job: the plan, and then the board. */
+const showWork = ref(false)
 /** The id of the part whose invoice is open. */
 const shownInvoice = ref(null)
 /** The name of the request that is on its way. */
@@ -210,6 +213,22 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
         />
       </li>
     </ol>
+
+    <template v-if="isJob && quote">
+      <button
+        type="button"
+        class="link-button"
+        :aria-expanded="showWork"
+        @click="showWork = !showWork"
+      >
+        {{ showWork ? 'Hide the work of this job' : 'The work of this job' }}
+      </button>
+      <JobBoard
+        v-if="showWork"
+        :company-id="companyId"
+        :quote-id="quote.id"
+      />
+    </template>
 
     <Message
       v-if="error"
