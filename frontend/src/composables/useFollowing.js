@@ -15,8 +15,10 @@ export function useFollowing(load, delay, shown = () => true) {
   const stream = useStreamStore()
   watch(
     () => stream.change,
-    () => {
-      if (shown()) load()
+    (change) => {
+      // The talk looks after itself: its messages change nothing else on any page
+      const onlyTalk = Boolean(change?.what.length) && change.what.every((each) => each === 'talk')
+      if (!onlyTalk && shown()) load()
     },
   )
   usePolling(load, () => (stream.connected || !shown() ? null : delay()))

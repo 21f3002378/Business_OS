@@ -4,19 +4,33 @@ import { RouterLink, useRoute } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import { forPhone, isHere, menuOf } from '@/lib/menu.js'
+import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
+import { useTalkStore } from '@/stores/talk.js'
 
 /** On a phone the menu stands at the bottom, where the thumb is (decision D100). */
 
-defineProps({
+const props = defineProps({
   open: { type: Boolean, default: false },
+  /** The owner may ask: the button for it stands in the middle (decision D100). */
+  talk: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['account'])
 
 const session = useSessionStore()
 const route = useRoute()
+const talking = useTalkStore()
 const entries = computed(() => forPhone(menuOf(session)).bar)
+const org = useOrgStore()
+/** Who the owner asks. Their name is known once the team was loaded. */
+const head = computed(() =>
+  org.graph?.company_id === session.currentCompanyId ? (org.head?.display_name ?? 'Ask') : 'Ask',
+)
+/** Two pages before the button and the rest after it. */
+const parts = computed(() =>
+  props.talk ? [entries.value.slice(0, 2), entries.value.slice(2)] : [entries.value, []],
+)
 </script>
 
 <template>
@@ -25,10 +39,32 @@ const entries = computed(() => forPhone(menuOf(session)).bar)
     aria-label="Main, at the bottom"
   >
     <RouterLink
-      v-for="entry in entries"
+      v-for="entry in parts[0]"
       :key="entry.name"
       :to="{ name: entry.name }"
-      :class="{ here: isHere(route, entry.name) }"
+      :class="{ here: isHere(route, entry.name) && !(props.talk && talking.open) }"
+      @click="talking.open = false"
+    >
+      <AppIcon :name="entry.icon" />
+      {{ entry.label }}
+    </RouterLink>
+    <button
+      v-if="props.talk"
+      type="button"
+      class="ask"
+      :class="{ here: talking.open }"
+      :aria-expanded="talking.open"
+      @click="talking.open = !talking.open"
+    >
+      <AppIcon name="talk" />
+      {{ head }}
+    </button>
+    <RouterLink
+      v-for="entry in parts[1]"
+      :key="entry.name"
+      :to="{ name: entry.name }"
+      :class="{ here: isHere(route, entry.name) && !(props.talk && talking.open) }"
+      @click="talking.open = false"
     >
       <AppIcon :name="entry.icon" />
       {{ entry.label }}
@@ -80,6 +116,15 @@ const entries = computed(() => forPhone(menuOf(session)).bar)
     font-size: 0.8125rem;
     font-weight: 550;
     text-decoration: none;
+  }
+
+  .ask {
+    color: var(--p-primary-700);
+    font-weight: 700;
+  }
+
+  button.here {
+    background: var(--p-primary-50);
   }
 
   a.here {

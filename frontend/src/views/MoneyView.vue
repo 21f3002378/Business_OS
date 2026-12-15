@@ -99,6 +99,12 @@ function retryEntries() {
         </p>
       </div>
       <RouterLink
+        :to="{ name: 'report' }"
+        class="link-button"
+      >
+        Report of a month or a quarter
+      </RouterLink>
+      <RouterLink
         v-if="!session.currentMembership.is_sample"
         :to="{ name: 'import' }"
         class="link-button"

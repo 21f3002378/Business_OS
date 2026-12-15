@@ -48,6 +48,13 @@ export const routes = [
         meta: { needsCompany: true, needsOwner: true },
       },
       {
+        path: 'money/report',
+        name: 'report',
+        component: () => import('@/views/ReportView.vue'),
+        // A page of "Money", so the menu keeps that marked
+        meta: { needsCompany: true, needsOwner: true, under: 'money' },
+      },
+      {
         path: 'control',
         name: 'control',
         component: () => import('@/views/ControlView.vue'),

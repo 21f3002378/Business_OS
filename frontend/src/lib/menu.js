@@ -30,7 +30,8 @@ export function menuOf(session) {
  * @param {import('vue-router').RouteLocationNormalizedLoaded} route
  * @param {string} name
  */
-export const isHere = (route, name) => route.matched.some((record) => record.name === name)
+export const isHere = (route, name) =>
+  route.meta.under === name || route.matched.some((record) => record.name === name)
 
 /** On a phone the pages needed most stay in the bar; the others stand behind "Menu". */
 const IN_THE_BAR = ['home', 'office', 'money']

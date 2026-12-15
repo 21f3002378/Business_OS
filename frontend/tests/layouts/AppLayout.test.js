@@ -8,10 +8,12 @@ import { getOrgGraph } from '@/api/companies.js'
 import { getTask } from '@/api/tasks.js'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { useSessionStore } from '@/stores/session.js'
+import { useTalkStore } from '@/stores/talk.js'
 
 import { ME } from '../helpers.js'
 
 vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn() }))
+vi.mock('@/api/talk.js', () => ({ getTalk: vi.fn(() => new Promise(() => {})) }))
 vi.mock('@/api/tasks.js', () => ({ getTask: vi.fn(), listTasks: vi.fn(), retryTask: vi.fn() }))
 
 const page = { template: '<p>page</p>' }
@@ -26,6 +28,7 @@ afterEach(() => wrapper?.unmount())
 beforeEach(() => {
   vi.resetAllMocks()
   localStorage.clear()
+  sessionStorage.clear()
   setActivePinia(createPinia())
   session = useSessionStore()
   session.user = ME.user
@@ -128,9 +131,10 @@ describe('the page on screen', () => {
 describe('on a phone', () => {
   it('keeps the pages needed most at the bottom and the others behind Menu', async () => {
     const { wrapper, atTheBottom } = await mountLayout('/home')
-    expect(atTheBottom()).toEqual(['Home', 'Office', 'Money', 'Menu'])
+    // The owner asks from the middle of the bar (decision D100)
+    expect(atTheBottom()).toEqual(['Home', 'Office', 'Ask', 'Money', 'Menu'])
 
-    await wrapper.get('.bottom-bar button').trigger('click')
+    await wrapper.get('.bottom-bar [data-opens-account]').trigger('click')
 
     const more = wrapper.findAll('.more-pages a').map((link) => link.text())
     expect(more).toEqual(['Stock', 'Control'])
@@ -141,6 +145,17 @@ describe('on a phone', () => {
     const { atTheBottom } = await mountLayout('/home')
 
     expect(atTheBottom()).toEqual(['Home', 'Office', 'Stock', 'Menu'])
+  })
+
+  it('opens the talk from the middle of the bar and closes it with a page', async () => {
+    const { wrapper } = await mountLayout('/home')
+    const talk = useTalkStore()
+
+    await wrapper.get('.bottom-bar .ask').trigger('click')
+    expect(talk.open).toBe(true)
+
+    await wrapper.get('.bottom-bar a').trigger('click')
+    expect(talk.open).toBe(false)
   })
 })
 

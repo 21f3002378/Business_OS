@@ -50,5 +50,11 @@ export const useOrgStore = defineStore('org', () => {
     }
   }
 
-  return { graph, loading, error, tree, membersById, departmentsById, nameOf, load }
+  /** Who the owner talks to: the AI employee at the top who may be asked. */
+  const head = computed(() => {
+    const contacts = (graph.value?.members ?? []).filter((m) => m.kind === 'ai' && m.owner_contact)
+    return contacts.find((m) => !m.reports_to_id) ?? contacts[0] ?? null
+  })
+
+  return { graph, loading, error, tree, head, membersById, departmentsById, nameOf, load }
 })

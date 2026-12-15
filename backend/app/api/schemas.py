@@ -248,6 +248,7 @@ class OrgMemberOut(BaseModel):
     department_id: uuid.UUID | None
     reports_to_id: uuid.UUID | None
     status: str
+    owner_contact: bool = Field(description="Somebody the owner asks (decision D43)")
 
 
 class OrgEdgeOut(BaseModel):

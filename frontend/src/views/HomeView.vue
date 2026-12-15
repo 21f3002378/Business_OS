@@ -6,6 +6,7 @@ import { RouterLink } from 'vue-router'
 import ApprovalCard from '@/components/ApprovalCard.vue'
 import BriefPanel from '@/components/BriefPanel.vue'
 import AddCompany from '@/components/builder/AddCompany.vue'
+import InsightsPanel from '@/components/home/InsightsPanel.vue'
 import KeyNumbersPanel from '@/components/KeyNumbersPanel.vue'
 import TaskLine from '@/components/TaskLine.vue'
 import TaskPanel from '@/components/TaskPanel.vue'
@@ -203,6 +204,10 @@ const news = computed(() => {
         />
         <KeyNumbersPanel :company-id="session.currentCompanyId" />
       </div>
+      <InsightsPanel
+        v-if="session.isOwner"
+        :company-id="session.currentCompanyId"
+      />
       <TaskPanel
         title="Team today"
         empty-text="Nobody has done anything yet today. Work starts by itself, or you can ask your CEO for it."

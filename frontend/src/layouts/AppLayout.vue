@@ -1,7 +1,8 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 
+import AppIcon from '@/components/AppIcon.vue'
 import AccountMenu from '@/components/frame/AccountMenu.vue'
 import BottomBar from '@/components/frame/BottomBar.vue'
 import TopBar from '@/components/frame/TopBar.vue'
@@ -9,13 +10,29 @@ import SampleBanner from '@/components/SampleBanner.vue'
 import TaskDrawer from '@/components/TaskDrawer.vue'
 import { useOpenTask } from '@/composables/useOpenTask.js'
 import { useStream } from '@/composables/useStream.js'
+import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
+import { useTalkStore } from '@/stores/talk.js'
+
+/** Loaded when it is first opened, so that a page does not wait for it. */
+const TalkWindow = defineAsyncComponent(() => import('@/components/talk/TalkWindow.vue'))
 
 const session = useSessionStore()
 const router = useRouter()
 const route = useRoute()
 const { openTaskId, openTask, closeTask } = useOpenTask()
 useStream()
+
+const talk = useTalkStore()
+const org = useOrgStore()
+const headName = computed(() =>
+  org.graph?.company_id === session.currentCompanyId ? org.head?.display_name : null,
+)
+/** Only the owner talks to the head of the company (decision D43). */
+const mayTalk = computed(
+  () => session.isOwner && Boolean(session.currentCompanyId) && !route.meta.otherCompany,
+)
+const talking = computed(() => mayTalk.value && talk.open)
 
 const accountOpen = ref(false)
 const toggleAccount = () => (accountOpen.value = !accountOpen.value)
@@ -37,7 +54,7 @@ const fills = computed(() => Boolean(route.meta.fills))
 <template>
   <div
     class="app"
-    :class="{ 'app-fills': fills }"
+    :class="{ 'app-fills': fills, 'app-talking': talking }"
   >
     <TopBar
       :open="accountOpen"
@@ -53,8 +70,19 @@ const fills = computed(() => Boolean(route.meta.fills))
     <BottomBar
       v-if="session.currentCompanyId"
       :open="accountOpen"
+      :talk="mayTalk"
       @account="toggleAccount"
     />
+    <button
+      v-if="mayTalk && !talking"
+      type="button"
+      class="talk-button"
+      @click="talk.open = true"
+    >
+      <AppIcon name="talk" />
+      <span>Ask {{ headName ?? 'your CEO' }}</span>
+    </button>
+    <TalkWindow v-if="talking" />
     <AccountMenu
       v-if="accountOpen"
       @close="accountOpen = false"
@@ -88,7 +116,38 @@ main {
   height: 100dvh;
 }
 
+.talk-button {
+  position: fixed;
+  z-index: 22;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.125rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--p-primary-700);
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  box-shadow: 0 8px 24px rgb(11 42 30 / 25%);
+  cursor: pointer;
+}
+
+/* On a wide screen the page moves aside, so that both can be used */
+@media (min-width: 80rem) {
+  .app-talking main {
+    padding-right: 26rem;
+  }
+}
+
 @media (max-width: 47.99rem) {
+  /* It stands in the middle of the bar at the bottom */
+  .talk-button {
+    display: none;
+  }
+
   main {
     padding-bottom: var(--bottom-bar);
   }

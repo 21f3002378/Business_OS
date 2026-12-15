@@ -7,7 +7,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { decide, listTold, listWaitingApprovals, markSeen } from '@/api/approvals.js'
 import { ApiError } from '@/api/client.js'
 import { getOrgGraph } from '@/api/companies.js'
-import { getOverview } from '@/api/overview.js'
+import { getInsights, getOverview } from '@/api/overview.js'
 import { listTasks } from '@/api/tasks.js'
 import { useSessionStore } from '@/stores/session.js'
 import HomeView from '@/views/HomeView.vue'
@@ -16,7 +16,7 @@ import { makeApproval, makeHire, makeTask, ME, ORG_GRAPH } from '../helpers.js'
 
 vi.mock('@/api/approvals.js', () => ({ decide: vi.fn(), listWaitingApprovals: vi.fn(), listTold: vi.fn(), markSeen: vi.fn() }))
 vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn(), createCompany: vi.fn() }))
-vi.mock('@/api/overview.js', () => ({ getOverview: vi.fn() }))
+vi.mock('@/api/overview.js', () => ({ getOverview: vi.fn(), getInsights: vi.fn() }))
 vi.mock('@/api/tasks.js', () => ({ listTasks: vi.fn(), getTask: vi.fn() }))
 
 let wrapper
@@ -36,6 +36,7 @@ beforeEach(() => {
   listWaitingApprovals.mockImplementation(async () => server.approvals)
   getOrgGraph.mockResolvedValue(ORG_GRAPH)
   getOverview.mockResolvedValue({ currency: 'INR', key_numbers: [] })
+  getInsights.mockResolvedValue({ currency: 'INR', insights: [] })
   listTasks.mockImplementation(async (_, { view }) => ({ items: server[view], nextCursor: null }))
 })
 
