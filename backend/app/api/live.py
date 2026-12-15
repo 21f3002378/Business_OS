@@ -17,6 +17,7 @@ from app.api.schemas import (
     LiveOut,
     MemberNowOut,
     NextWorkOut,
+    PersonNowOut,
     ProcessOut,
     ProcessStepOut,
     RecentHandoverOut,
@@ -30,7 +31,7 @@ from app.core.scope import company_access
 from app.extensions import db
 from app.models.auth import User
 from app.models.company import Company, Membership
-from app.services.live_status import LastWork, MemberNow, Process, live_status
+from app.services.live_status import LastWork, MemberNow, Process, live_status, people_now
 
 bp = Blueprint("live", __name__)
 TAGS = ["Live"]
@@ -105,6 +106,10 @@ def live(company_id):
         processes=[_process(process) for process in now.processes],
         rooms=[RoomNumberOut.model_validate(room) for room in now.rooms],
         worked_together=[WorkedTogetherOut.model_validate(pair) for pair in now.worked_together],
+        people=[
+            PersonNowOut(member_id=who, to_do=todo, handed_in=handed)
+            for who, todo, handed in people_now(g.company_id)
+        ],
         recent=[
             RecentHandoverOut(
                 task_id=each.task.id,

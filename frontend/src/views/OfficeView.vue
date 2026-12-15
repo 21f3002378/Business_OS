@@ -82,9 +82,34 @@ const looks = computed(() =>
   ),
 )
 
+const peopleById = computed(
+  () => new Map((live.data?.people ?? []).map((each) => [each.member_id, each])),
+)
+
+/** What a person has to do, in a few words; people have no live state. */
+function personWords(member) {
+  const found = peopleById.value.get(member.id)
+  if (!found) return ''
+  return [
+    found.to_do && `${found.to_do} to do`,
+    found.handed_in && `${found.handed_in} handed in`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
 /** @param {object} member */
 function desk(member) {
   const now = nowById.value.get(member.id)
+  if (member.kind === 'human') {
+    const words = personWords(member)
+    return {
+      member,
+      state: undefined,
+      words,
+      label: `${member.display_name}, ${member.title}, person.${words ? ` ${words}.` : ''}`,
+    }
+  }
   const kind = member.kind === 'ai' ? 'AI employee' : 'person'
   const sentence = now ? nowSentence(now, org.nameOf) : ''
   return {

@@ -397,6 +397,14 @@ class RecentHandoverOut(BaseModel):
     what: Literal["asked", "answered"]
 
 
+class PersonNowOut(BaseModel):
+    """How much work a person has, in numbers only."""
+
+    member_id: uuid.UUID
+    to_do: int = Field(description="Given, started or sent back")
+    handed_in: int = Field(description="Waiting to be checked")
+
+
 class LiveOut(BaseModel):
     members: list[MemberNowOut] = Field(description="AI employees only")
     handovers: list[HandoverOut]
@@ -404,6 +412,7 @@ class LiveOut(BaseModel):
     rooms: list[RoomNumberOut] = Field(description="One number for each room that has one")
     worked_together: list[WorkedTogetherOut]
     recent: list[RecentHandoverOut]
+    people: list[PersonNowOut] = Field(description="Persons who have work, counts only")
 
 
 class KeyNumberOut(BaseModel):

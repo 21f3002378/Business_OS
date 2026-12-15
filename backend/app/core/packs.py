@@ -48,9 +48,21 @@ class Pack:
     urgent: tuple[Urgent, ...] = ()
     # What the owner may write down in a sentence (sprint 11)
     write_kinds: tuple[WriteKind, ...] = ()
+    # Yes-or-no facts about a company's records, for the first steps (sprint 12):
+    # "priced" (something has a price) and "sold" (something was sold)
+    facts: Mapping[str, Callable[[uuid.UUID], bool]] = field(default_factory=dict)
 
 
 _packs: dict[str, Pack] = {}
+
+
+def pack_fact(company_id: uuid.UUID, name: str) -> bool:
+    """True when a pack that the company uses says so. No such pack: False."""
+    return any(
+        _packs[key].facts[name](company_id)
+        for key in enabled_packs(company_id)
+        if key in _packs and name in _packs[key].facts
+    )
 
 
 def register_pack(pack: Pack) -> None:

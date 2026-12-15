@@ -25,7 +25,7 @@ from app.models.company import Company, CompanyPlan, Membership
 from app.models.org import Member
 from app.models.work import Task
 from app.runtime.data_rule import ai_may_read
-from app.services import tasks
+from app.services import first_steps, tasks
 from app.services.builder import (
     Answers,
     Chosen,
@@ -297,6 +297,8 @@ def create_from_draft(company_id: uuid.UUID, chosen: Chosen, *, actor: Actor) ->
                 },
             },
         )
+        if not company.is_sample:
+            first_steps.begin(company)
     return company
 
 

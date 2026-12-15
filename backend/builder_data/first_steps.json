@@ -1,0 +1,19 @@
+{
+  "stages": {
+    "start": "You do not sell yet",
+    "runs": "You sell already"
+  },
+  "steps": [
+    {"key": "buyers", "stage": "start", "title": "Who could buy it?", "help": "Write down three people or shops that could buy from you.", "page": "first-steps"},
+    {"key": "price", "stage": "start", "title": "What do they pay?", "help": "Put a price on what you sell.", "page": "stock", "pack": "inventory"},
+    {"key": "needs", "stage": "start", "title": "What do you need to begin?", "help": "In your own words.", "page": "first-steps"},
+    {"key": "stops", "stage": "start", "title": "What stops you today?", "help": "In your own words. Aditi knows it then.", "page": "first-steps"},
+    {"key": "first_sale", "stage": "start", "title": "Your first sale", "help": "Write down the first thing you sold.", "page": "home"},
+    {"key": "customers", "stage": "runs", "title": "Your customers", "help": "Add the people who buy from you.", "page": "first-steps"},
+    {"key": "price", "stage": "runs", "title": "Your prices", "help": "Put a price on what you sell.", "page": "stock", "pack": "inventory"},
+    {"key": "sellers", "stage": "runs", "title": "Your sellers", "help": "Add the people you buy from.", "page": "first-steps"},
+    {"key": "sentence", "stage": "runs", "title": "Write down one sentence", "help": "Say what happened today, and see it back as a card.", "page": "home"},
+    {"key": "ai_reads", "stage": "runs", "title": "May the AI read along?", "help": "Only if you agree. Until then it reads nothing of yours.", "page": "this-company", "real_only": true},
+    {"key": "people", "stage": "runs", "title": "Your people", "help": "Add the people who work with you.", "page": "this-company"}
+  ]
+}

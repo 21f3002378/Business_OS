@@ -109,3 +109,14 @@ def test_work_for_people_never_goes_to_an_ai(app, team):
         # Not even a task that somebody wrongly set to "ready" is a task for a worker of a
         # person: the type is not one that any employee knows
         assert db.session.scalars(select(Task).where(Task.status == "ready")).first() is None
+
+
+def test_the_office_counts_work_of_people(app, team):
+    company, owner, people = team
+    dev = people["Dev"]
+    first = work_of(owner, company, dev["id"], "Poster").get_json()["id"]
+    work_of(owner, company, dev["id"], "Flyer")
+    post(dev["client"], f"/companies/{company}/person-work/{first}/hand_in")
+    live = owner.get(f"{BASE}/companies/{company}/org/live").get_json()
+    mine = next(p for p in live["people"] if p["member_id"] == dev["id"])
+    assert (mine["to_do"], mine["handed_in"]) == (1, 1)

@@ -122,6 +122,24 @@ class LiveStatus:
     recent: list[RecentHandover]
 
 
+def people_now(company_id: uuid.UUID) -> list[tuple[uuid.UUID, int, int]]:
+    """For each person with open work: who, how many to do, how many handed in."""
+    rows = db.session.execute(
+        select(Task.assignee_id, Task.status, func.count())
+        .where(
+            Task.company_id == company_id,
+            Task.type == "person.work",
+            Task.status.in_(("given", "started", "sent_back", "handed_in")),
+        )
+        .group_by(Task.assignee_id, Task.status)
+    ).all()
+    counts: dict[uuid.UUID, list[int]] = {}
+    for member_id, status, number in rows:
+        found = counts.setdefault(member_id, [0, 0])
+        found[1 if status == "handed_in" else 0] += number
+    return [(member_id, todo, handed) for member_id, (todo, handed) in counts.items()]
+
+
 def live_status(company_id: uuid.UUID, *, with_money: bool) -> LiveStatus:
     team = db.session.scalars(
         scoped(Member, company_id)

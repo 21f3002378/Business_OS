@@ -3,6 +3,13 @@
 import { api, API_BASE } from './client.js'
 
 /**
+ * @typedef {object} PersonNow how much work a person has
+ * @property {string} member_id
+ * @property {number} to_do given, started or sent back
+ * @property {number} handed_in waiting to be checked
+ */
+
+/**
  * @typedef {object} MemberNow an AI employee; people have no live status
  * @property {string} member_id
  * @property {'working' | 'needs_help' | 'waits_for_you' | 'with_colleagues' | 'waiting'
@@ -45,6 +52,7 @@ import { api, API_BASE } from './client.js'
  * @property {Process[]} processes
  * @property {{ department_id: string, key: string, label: string,
  *   unit: 'money' | 'count' | 'days', value: number, note: string | null }[]} [rooms]
+ * @property {PersonNow[]} [people] persons who have work
  * @property {{ a_id: string, b_id: string, times: number }[]} [worked_together]
  * @property {{ task_id: string, title: string, from_id: string, to_id: string, at: string,
  *   what: 'asked' | 'answered' }[]} [recent]
