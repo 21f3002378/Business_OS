@@ -201,6 +201,13 @@ and is taken out here.
 
 ## From sprint 13 (moved so that the checkpoint could be played)
 
+## Limits for each owner (asked by Mohit, 2026-12-15, D110)
+
+| Idea | From | Sprint |
+| --- | --- | --- |
+| In the control room, under Owners: give one owner more AI calls a day for a limited time (for example +100 or +200, with an end date; back to the default after it); logged. The default for everybody is already a setting | Mohit | 14 or 15 |
+| The app-wide limit stays in `.env` as a safety net; a page for it only with a ceiling that the server file sets | Agent | 15 |
+
 | Wish | From | Sprint |
 | --- | --- | --- |
 | Invite an owner and give an owner a new password with a link (S13-07); blocking a login, which also stops its employees | Mohit | 14 |
