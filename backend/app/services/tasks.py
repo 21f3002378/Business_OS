@@ -294,6 +294,10 @@ def claim_task(task_id: uuid.UUID, *, now: datetime | None = None) -> Claim | No
         ).one_or_none()
         if row is None:
             return None
+        from app.services import credits
+
+        if not credits.hold(task_id, row.company_id, row.type, row.parent_id):
+            return None
         run = Run(
             id=uuid.uuid4(),
             company_id=row.company_id,
