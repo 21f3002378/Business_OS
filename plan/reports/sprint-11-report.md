@@ -36,4 +36,5 @@ the card's sentences are in English.
 
 ## Checks
 
-Backend and frontend tests, lint and build: see the group report for the final numbers. Browser play-through: see the group report.
+Backend 1869 tests (1788 after sprint 10), frontend 479 (468), lint, format and build clean. The agent played it in a browser: a sentence on Home,
+the card, Save, Undo with a reason, then the form: it works, no errors in the console. Mohit tries it after sprint 13.
