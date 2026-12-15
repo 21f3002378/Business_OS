@@ -40,7 +40,7 @@ Each step is one group of sprints: planned together, built one after the other, 
 | [13](sprints/sprint-13.md) | Tue 5 Jan | **Control room and credits** | The credits run out, work stops, Mohit adds credits, work goes on by itself | Must |
 | | 6 to 8 Jan | **Next demo** with Owner 1, Owner 2 and somebody who has not started yet | At least 4 of 5 on average | Must |
 | [14](sprints/sprint-14.md) | Thu 14 Jan | **The CEO understands you, and right every time** | Free sentences get an answer, a card or "here is what I can do"; 98 of 100 pieces of work are right; the demo works five times in a row | Must |
-| [15](sprints/sprint-15.md) | Wed 20 Jan | **Online, with real owners** | Owner 1 writes down a real day and Owner 2 makes a real quote, on their own devices, without us | Must |
+| [15](sprints/sprint-15.md) | Wed 20 Jan | **Online, with real owners** (the code is built on 2026-12-15; the server and the owners wait, D118) | Owner 1 writes down a real day and Owner 2 makes a real quote, on their own devices, without us | Must |
 | [16](sprints/sprint-16.md) | Tue 26 Jan | **Your team, your way** | The owner gives each employee a model with its price, replaces one, and hires with a skill pack | Should |
 | [17](sprints/sprint-17.md) | Mon 1 Feb | **A software team** | The owner talks to the product manager, a job is split for four people, and the app says what is late and why | Should |
 | [18](sprints/sprint-18.md) | Sun 7 Feb | **The company chat** | Work is given and handed in in a room with people and AI; the owner reads every room | Should |

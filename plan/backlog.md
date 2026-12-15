@@ -229,3 +229,17 @@ and is taken out here.
 | A company chat like Teams, people and AI together, visible to the owner; work given in the chat, AI oversees a person (D115) | Mohit | 18 |
 | Employees as real agents with parallel threads, like Claude Code (D116); decision by Mohit after a plan | Mohit | Plan in [proposals/real-agents.md](proposals/real-agents.md): threads of work in 18, a real coding agent only after Mohit's decision |
 | Limits for each owner and special credit for a limited time (D110) | Mohit | 14 (S14-05) |
+
+## Left over from group 2 (2026-12-15)
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| The clean `flask check-all` run (about $0.20, a day with cost room); below 95 of 100 does not go online | S14-08 | When Mohit says "measure" |
+| The repairs after the demo of 6 to 8 January | S14-14 | After the demo |
+| "Report a problem" with a picture of the screen (off by default; needs a library and a look at what the picture may show) | S15-09 | 20 |
+| The two small test jobs in the queues, and the last error of the AI service, in the light of the control room | S15-04 | When the server is there |
+| A list of all companies over all owners in the control room (names and kinds only) | S15-13 | 20 |
+| UptimeRobot (or similar) on `/api/v1/health` with an e-mail to Mohit | S15-04 | With the deployment |
+| The real `pg_dump` inside `test_backup_run.py` (the tests do not find the program on this laptop) | S15-03 | With the deployment |
+| Everything once on real phones (S15-10) and the notice on an Android phone and an iPhone | S15-07, S15-10 | With the deployment (needs https) |
+| Wrong passwords are counted by the address Flask sees; behind the proxy of the server it must be the real one | S14-09 | With the deployment |

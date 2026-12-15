@@ -69,6 +69,15 @@ page, 4000* and *Support, month, 3000*. Keep it open in a second Edge window (In
 | 10:35 | On the card press **Add 2 people**, then press it again | "Pressing twice adds nobody twice. These are people, not AI employees: an AI employee exists only when it can really work." | 1 s |
 | 10:50 | In the control room, **Owners**: write an e-mail under "Make a login" | "I make the login. I send the link. The owner chooses the password, so nobody else knows it. It works once, for 48 hours." | 1 s |
 | 11:10 | Under an owner write "+200" for one week in "More for a while" and **Save limit** | "More AI calls for a while, with an end date. Back to normal after it." | 1 s |
+| **2g. Your records, your data** (sprint 15; adds about 3 minutes: every time after this is 3 minutes later; needs a real company, not a sample) | | | |
+| 11:30 | **Bring in your records** (menu "Import"), tab **Goods**: paste "Name, Unit, Price" with three lines, **Look at it** | "Goods, stock, sellers and prices come in from a table. I see every line first. Nothing is saved yet." | 1 s |
+| 11:50 | **Save all of it**, then paste the same table again | "The same table twice gives nothing double." | 1 s |
+| 12:05 | Tab **Stock**: "Name, Count" for one good, **Look**, **Save**. Then under "Earlier imports" press **Undo this import** on the stock line | "I can take an import back. It writes the opposite movement; nothing is removed." | 1 s |
+| 12:25 | Sell or move some stock of an imported good, then press **Undo this import** on the goods line | "After the goods were used, it says no and tells me which ones. Nothing is removed." | |
+| 12:45 | **Control, This company**: **Download everything** (zip of spreadsheets) | "All my data, in files that open in Excel." | |
+| 13:00 | Same page: **Speaking and listening**, read the text, **I agree** | "In a real company the sound goes to the maker of my browser, so the app asks first, says where it goes, and I can take it back." | |
+| 13:20 | Account menu, **Report a problem**: write two lines, **Send**. In the control room open **Problems** | "I tell the people who run the app. They get the page, the browser and my words, and nothing from my business." | |
+| 13:40 | **Not in the demo:** "Delete all my data" (you need the exact name of the company), and the notice on the phone (needs the keys on the server) | | |
 
 | **3. Control** | | | |
 | 6:15 | On **Home**, the card of Rohan: **Approve**, **See it again**, then **Copy** one text | "The reminder is ready to send, and nobody is reminded twice." | |

@@ -15,7 +15,8 @@ changed (edit the plan in the same commit as the code).
   four groups (D92).
 - **Group 1 (sprints 9 to 13) is built and in `main`** ([review](reports/group-1-review.md)): the office, talking to Aditi, writing down, real people,
   the control room and credits.
-- **Now: sprint 14 is built on the branch `sprint-14`** ([report](reports/sprint-14-report.md)); the part of sprint 15 that needs the server waits for
+- **Group 2 (sprints 14 and 15) is built** on the branches `sprint-14` and `sprint-15` ([review](reports/group-2-review.md), [14](reports/sprint-14-report.md),
+  [15](reports/sprint-15-report.md)), not in `main`. The part of sprint 15 that needs the server waits for
   Mohit's yes to the [price of the server](server-prices.md) (on hold, D118). Mohit's wishes from his review (D110 to D117) are placed in sprints 14 to 19; employees as real agents
   wait for his decision ([proposal](proposals/real-agents.md)). How: [start-a-sprint.md](start-a-sprint.md).
 - **The AI behind it:** Claude Haiku 5.5 on Mohit's machine (D55, D56), Google Gemini's small model as the free choice for samples (D24, D34).
