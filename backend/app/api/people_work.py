@@ -48,6 +48,8 @@ class WorkOut(BaseModel):
     notes: list[NoteOut]
     # What this user may do with it now
     may: list[str]
+    # Nobody has this post yet: the owner does it now
+    by_owner: bool = False
 
 
 class MyWorkOut(BaseModel):
@@ -62,7 +64,7 @@ def _out(item: people_work.WorkItem, user_id: int) -> WorkOut:
     for step, (who, starts, _goal) in people_work.RULES.items():
         if task.status not in starts:
             continue
-        if who == "person" and person.user_id == user_id:
+        if who == "person" and people_work.may_do_as_person(task.company_id, user_id, person):
             may.append(step)
         if who == "above" and (
             person.user_id != user_id
@@ -83,6 +85,7 @@ def _out(item: people_work.WorkItem, user_id: int) -> WorkOut:
             if n.get("text")
         ],
         may=may,
+        by_owner=person.user_id is None,
     )
 
 

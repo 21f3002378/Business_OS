@@ -185,8 +185,8 @@ and is taken out here.
 | The page for the guessed numbers (S11-11): days to pay, remind again, days of stock, days a quote is valid | Owner 1 | 19 |
 | A limit for a day for what an employee may do alone (S11-08, second half) | Owner 1 | 16 |
 | "Send with WhatsApp" under quotes and invoices (S11-10, second half); today only under the payment reminders | Both | 12 |
-| The card says its sentences in English also for a question in Hindi; the words of the card in Hindi | Mohit | 14 (S14-18) |
-| The card shows before and after for stock and cash, as the board asked; today it shows the words and notes | Mohit | 14 (S14-18) |
+| The card says its sentences in English also for a question in Hindi; the words of the card in Hindi. Looked at in sprint 14: the notes, problems and questions are about 40 sentences built in the code of each kind (`services/writing_money.py`, `packs/inventory/writing.py`), so this is a job for the Hindi sprint | Mohit | 20 (moved from S14-18) |
+| The card shows before and after for stock and cash, as the board asked; today it shows the words and notes. It needs a calculation of the result for each kind, next to the Hindi words | Mohit | 20 (moved from S14-18) |
 
 ## From sprint 12 (moved so that people could work in the app)
 
@@ -194,7 +194,7 @@ and is taken out here.
 | --- | --- | --- |
 | The new questions at the start of a company (S12-02): two cards with what the text did not answer, asked inside the builder, and what each answer changes. Today one question on Home, "Do you already sell?", chooses the list | Owner 2 | After the competition, unless the demo shows that new owners get stuck there |
 | Aditi proposes who does which part of a job, from department, job and skills (S12-09) | Owner 2 | 17 (the product manager) |
-| "You do this now" on a post without anybody (S12-10) | Owner 2 | 14 (S14-18) |
+| "You do this now" on a post without anybody (S12-10): done in S14-18 | Owner 2 | done |
 | A person who has a login joins a second company while logged in (today a new e-mail is needed; no password is ever checked on a link) | The helper | 14 (S14-17) |
 | "Late" work of a person on the desk and in the list; the CEO is told what stops the owner (the words are saved, the talk does not use them yet) | Mohit | 17 (S17-08) |
 | Skills on the people form are only words; Aditi does not read them yet | Mohit | 16 (skill packs), 17 (the product manager uses them) |

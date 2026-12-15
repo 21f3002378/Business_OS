@@ -67,7 +67,8 @@ def owner_of(company_id: uuid.UUID) -> int | None:
     return db.session.scalar(
         select(Membership.user_id)
         .where(Membership.company_id == company_id, Membership.role == OWNS)
-        .order_by(Membership.id)
+        # The ids are random: "the first" is the one who came first
+        .order_by(Membership.created_at, Membership.user_id)
         .limit(1)
     )
 

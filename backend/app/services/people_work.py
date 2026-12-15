@@ -65,6 +65,14 @@ def _is_owner(company_id: uuid.UUID, user_id: int) -> bool:
     )
 
 
+def may_do_as_person(company_id: uuid.UUID, user_id: int, person: Member) -> bool:
+    """The person with a login. A post nobody has yet (no login) is done by the owner: "you do
+    this now" (S14-18)."""
+    if person.user_id is not None:
+        return person.user_id == user_id
+    return _is_owner(company_id, user_id)
+
+
 def is_above(company_id: uuid.UUID, user_id: int, person: Member) -> bool:
     """The owner, or somebody higher in the chart than the person who has this login."""
     if _is_owner(company_id, user_id):
@@ -148,7 +156,7 @@ def take_step(
             raise NotFoundError("We could not find that work.", code="work_not_found")
         person = db.session.get_one(Member, task.assignee_id)
         if who == "person":
-            if person.user_id != user_id:
+            if not may_do_as_person(company_id, user_id, person):
                 raise ForbiddenError("Only the person who has this work can do this.")
         elif not is_above(company_id, user_id, person) or (
             person.user_id == user_id and not _is_owner(company_id, user_id)

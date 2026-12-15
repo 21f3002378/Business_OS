@@ -51,6 +51,12 @@ async function press(step) {
       {{ work.person_name }}
     </p>
     <p
+      v-if="work.by_owner && buttons.some((b) => b.step === 'start' || b.step === 'hand_in')"
+      class="muted"
+    >
+      Nobody has this post yet. You do this now.
+    </p>
+    <p
       v-if="lastNote"
       class="note"
     >
