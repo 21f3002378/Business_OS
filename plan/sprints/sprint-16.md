@@ -1,59 +1,57 @@
-# Sprint 16: A page for the business (draft)
+# Sprint 16: Your team, your way (draft)
 
-**Status:** draft of 2026-12-14. The goal is agreed (D92), the order of 16 to 19 and the details below are not. When sprints 16 to 19 are
-planned as one group, the agent checks this board against the code and asks Mohit ([start-a-sprint.md](../start-a-sprint.md)).
-**Need:** should. The order of 16 to 19 is decided after the next demo. **Size:** about 46 hours. **Ready by, at the latest:** Tuesday, 26 January.
-**Goal:** customers find the business on a page of its own, ask or order there, and it comes in like any other work.
-**Checkpoint:** somebody who does not know us opens the page of a sample agency on a phone and asks for something. Minutes later the quote waits for
-the owner. The client opens the link in the answer, reads the quote and says yes.
+**Status:** draft of 2026-12-15, **new content** after Mohit's review of group 1 (D112, D113). It takes the place of the old sprint 16 (a page for the business, now
+"after the competition", see the [backlog](../backlog.md)) and takes most of the old sprint 18 (employees like plugins). The order of 16 to 19 is confirmed after the demo and
+the first week online (D92); the details are planned with group 3 ([start-a-sprint.md](../start-a-sprint.md)).
+**Need:** should. **Size:** about 50 hours. **Ready by, at the latest:** Tuesday, 26 January.
+**Goal:** the owner puts the team together like apps on a phone: add, replace, teach, give skills, and choose how strong each one's AI is.
+**Checkpoint:** the owner gives the CEO the strongest model and a stock keeper the cheapest, sees the price in credits before saying yes, and the next report
+of each uses that model (visible in the control room). One employee is replaced and the open work goes on. A new hire gets a skill pack with one click.
 
-**Who asked for it:** all three. Owner 1 wants an app and later a website where customers buy. Owner 2 wants a place where clients see their quotes.
-Mohit wants employees who build an app for the business, connected with ours.
-
-**Why this way:** AI employees who write software need a safe place to run it, tests and repairs. That is a product of its own. Here **our code makes the
-page from a fixed pattern, and the AI only writes the texts.** So it cannot break, and it is real work (D59).
+**Who asked for it:** Mohit (2026-12-15): a model for each role or employee, skills when hiring, the CEO explains where to change it. Before: employees like
+plugins, "repair the instructions when an employee works badly" (Owner 2).
 
 ## What you will see at the end
 
-1. **A page for each business that wants one:** name, what it does, offers with prices, pictures, how to reach it. The owner looks at it first and then
-   switches it on.
-2. **A web writer** as an AI employee: writes the texts from what the company knows, and proposes a change when goods or prices change.
-3. **A form:** questions and orders land in the app, as an enquiry or as a sale that the owner confirms.
-4. **A link for each quote:** the client reads it, says yes, or asks for a change.
-5. **A door for an own website or app,** no matter who built it: sales, clients and questions come in through it.
+1. On an employee: **"How strong is the AI"**: light, normal, strong, each with its price in credits. Only offered when the business uses Claude.
+2. The CEO answers "how do I give one employee a cheaper model" with the page and the steps (the topic `model_for_employee` of sprint 14 becomes `available`).
+3. **When hiring, the CEO asks which kind:** "Which kind of developer? Python, Java, …" and one click gives the skill pack.
+4. **A page with all jobs that are ready,** "Add", "Replace" (the new one takes over the open work), "Change the job" with one click back.
+5. **"Tell Aditi what was wrong":** she proposes what should change in the job, and you say yes or no.
 
-## Tasks
+## Tasks (draft)
 
 | ID | Area | Task | Acceptance check | Hours |
 | --- | --- | --- | --- | --- |
-| S16-01 | Plan | Mohit's answers in `decisions.md` | Every question has a decision, or a reason why it stays open | 1 |
-| S16-02 | Full stack | **The page from a fixed pattern,** with an address of its own | The owner sees it before anybody else. A test looks at every field: nothing from stock, money or customers gets out. A sample says that it is a sample | 9 |
-| S16-03 | Full stack | **Small pictures** | Only real pictures, made smaller, without the place where they were taken; a limit for each company (tests) | 4 |
-| S16-04 | Backend | **The web writer** | Nothing is published without a click. No invented prizes, customers or reviews. Prices come from the price list, never from the AI (tests) | 6 |
-| S16-05 | Full stack | **Questions and orders from the form** | A limit and a trap for spam. They land as an enquiry or as a sale to confirm. Tricky texts do nothing (tests) | 6 |
-| S16-06 | Full stack | **The link for a client** | It cannot be guessed, shows only this quote, and ends with it. "Yes" and "I want a change" do the same as the buttons of the owner (tests) | 7 |
-| S16-07 | Backend | **The door:** an address and a key for each company, with one page that explains it and an example | The key can be taken back. Wrong data is refused in plain words. A limit for each hour (tests) | 7 |
-| S16-08 | Full stack | How many looked, and how many asked | Nobody is followed, no cookies | 3 |
-| S16-09 | Review | Tried on the real address; demo script, report | CI green | 3 |
+| S16-01 | Plan | Mohit's answers in `decisions.md` | Every question has a decision | 1 |
+| S16-02 | Backend | **A model level for each employee (D112).** `members.model_level` (`light`, `normal`, `strong`, null = as the routes file says). The routes file gets a section `levels`: for each level, the models of each tier (`claude_routes.json`: light = Haiku 5.5, normal = Haiku 5.5 with more thinking or Sonnet 5.5, strong = Sonnet 5.5 or Opus 5.5; names only in the JSON). `gateway.routes_for(tier)` becomes `routes_for(tier, level)`; the level comes from `TaskContext.member_id`. A file without `levels` (Gemini, the stand-in) offers no choice | Tests with the stand-in routes: each level picks its model; no level = today's behaviour; the data rule (D27, D68) is checked for the chosen route. No model name in Python code (a test greps for it) | 8 |
+| S16-03 | Backend | **The price follows the level.** `credits_data/prices.json` gets `"levels": {"light": 1, "normal": 1, "strong": <factor>}`; `credits.hold` multiplies. The control room shows the level of each employee and the cost per level (`control_room.by_model` exists) | Tests: the strong price is booked once, given back after "no" (D105). A change of level needs the owner and is in the audit log. **Before any strong model is used for real, Mohit is told the price** (rule of the plan) | 4 |
+| S16-04 | Full stack | **The choice on the employee** (`EmployeePanel.vue`): three buttons with the price, "only with Claude"; the topic `model_for_employee` in `talk_data/guide.json` becomes `available: true`. In the control room (left from S13-06): a page of the models with their price and which file of `models_data/` is used | Owner only; staff do not see it. Keys never on a page. Vitest | 5 |
+| S16-05 | Full stack | **Skill packs (D113).** `skills_data/*.json`: a pack has `key`, `for` (people, AI or both), `label` ("Python backend"), `words` (at most eight, for `members.skills`) and, for AI employees, `also` = role files that `services/specs.get_job(role, also)` already knows how to add. Hiring (`services/hiring.py`, `HireBox.vue`) and the people card of sprint 14 ask "Which kind?" with the packs that fit the title, one click | Tests: a pack for people fills `skills`; a pack for an AI employee adds only lines that pass `EmployeeSpecDoc` and the company's hard limits (D63). No pack can add a tool or a limit that the job does not allow | 6 |
+| S16-06 | Full stack | **The page with ready jobs, and "Add"** (old S18-02) | Only jobs that can really work here (D59). Two employees never remind the same customer (tests) | 6 |
+| S16-07 | Backend | **Replace** (old S18-03) | Open work goes to the new one, nothing is done twice. More freedom is not inherited (D82) (tests) | 5 |
+| S16-08 | Full stack | **Change the job** of a working employee (old S18-04) | Running work ends with the old job, the new starts after the practice run, one click back (tests) | 7 |
+| S16-09 | Full stack | **"Tell Aditi what was wrong"** (old S18-05) | Her proposal changes only what a job may contain; nothing without a yes; it becomes a case in the measurement (tests) | 6 |
+| S16-10 | Review | Demo script, CI, report | CI green | 3 |
 
-## To decide at planning
+## To decide at planning (group 3)
 
 | Question | Recommendation |
 | --- | --- |
-| **May something of a company be public?** Until now nothing leaves the app | Yes, but only this page, only after a click by the owner, and it can be switched off at once |
-| **Does an order from the page count at once?** | No. The owner confirms it, then stock and money change |
-| **Can customers pay on the page?** | No. Real payments come after the competition |
-| **Own address with the name of the business?** | Later. First an address under ours |
+| **Which models for which level?** | Light = Haiku 5.5 (today). Normal = Haiku 5.5 with `medium` thinking. Strong = **Sonnet 5.5** ($2 / $10, 20 times Haiku). Opus 5.5 ($4 / $20) only if Sonnet is measured too weak for the CEO |
+| **What does strong cost in credits?** | Measured in this sprint with ten reports, then a factor (my guess: 10 to 20 times) |
+| **Per role or per employee?** | Per employee, with "the same for all of this role" as one button |
+| **The analyst, the buyer, the writer for social media** (old S18-06 to 08) | After the competition, unless an owner asks for one. They are new jobs, not what Mohit asked for now |
 
 ## Builds on
 
-Enquiries and quotes (`packs/client_work`), sales orders (`packs/inventory/sales.py`), hiring from ready jobs (`hiring_data/`). It needs the open address from
-sprint 15.
+`gateway/routes.py` (`routes_for`), `gateway/__init__.py` (`_in_order`, `check_data_rule`), `services/credits.py` (`price_of`, `hold`), `services/specs.py`
+(`get_job(role, also)`, `with_limits`), `services/hiring.py`, `hiring_data/work.json`, `members.skills` (sprint 12), the guide of sprint 14.
 
 ## Cut first
 
-How many looked, then pictures, then the door.
+"Tell Aditi what was wrong", then "Change the job". **Never cut:** the price before the choice.
 
 ## Not in it
 
-A page where the owner moves boxes around; a shop with a basket and payment; software written by an AI; chat on the page.
+An owner writing a job freely; two versions of an employee side by side; shops where others offer jobs.

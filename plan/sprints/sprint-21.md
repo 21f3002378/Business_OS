@@ -15,7 +15,7 @@ competition.** They can change this sprint, so Mohit looks them up early.
 | --- | --- | --- | --- | --- |
 | S21-01 | Plan | The rules of the competition, read again | What is asked, how long, in which language, what must be handed in | 1 |
 | S21-02 | Infra | **One command for a fresh start:** a demo company with records up to today | Twice in a row within two minutes. It can never touch a real company (tests) | 4 |
-| S21-03 | Review | **The story of the demo,** about eight minutes | From words to a company, the office at work, talking to Aditi, one sentence written down, a request, a second business with its own page, credits and the control room | 3 |
+| S21-03 | Review | **The story of the demo,** about eight minutes | From words to a company, the office at work, talking to Aditi in own words, one sentence written down, a request, a software team with its product manager and its chat, credits and the control room | 3 |
 | S21-04 | Review | **A video** in case the internet fails | Plays without internet | 3 |
 | S21-05 | Review | **The pitch:** the problem, the app, what we measured, what two owners did with it, how it earns money | Only claims that stand in our documents, each with its source | 5 |
 | S21-06 | Review | **Hard questions and honest answers:** "What stops it from doing something stupid?" "Who pays if it is wrong?" "How is it different from Paperclip or Sintra?" | Short answers, and a place in the app to show each one | 2 |

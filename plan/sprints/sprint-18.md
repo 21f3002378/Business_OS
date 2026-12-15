@@ -1,57 +1,62 @@
-# Sprint 18: Employees like plugins (draft)
+# Sprint 18: The company chat (draft)
 
-**Status:** draft of 2026-12-14. The goal is agreed (D92), the order of 16 to 19 and the details below are not. When sprints 16 to 19 are
-planned as one group, the agent checks this board against the code and asks Mohit ([start-a-sprint.md](../start-a-sprint.md)).
-**Need:** should. The order of 16 to 19 is decided after the next demo. **Size:** about 50 hours. **Ready by, at the latest:** Sunday, 7 February.
-**Goal:** the owner puts the team together like apps on a phone: add, replace, teach.
-**Checkpoint:** one employee is taken out, another one is put in, and the open work goes on. An employee who did something wrong gets a better job
-description and passes the practice run.
+**Status:** draft of 2026-12-15, **new content** after Mohit's review of group 1 (D115, and part B of the [plan for real agents](../proposals/real-agents.md), D116).
+It takes the place of the old sprint 18 (employees like plugins, now mostly in sprint 16). The order of 16 to 19 is confirmed after the demo and the first week online (D92).
+**Need:** should. **Size:** about 50 hours. **Ready by, at the latest:** Sunday, 7 February.
+**Goal:** the company works in one chat, like Microsoft Teams: rooms with people and AI employees, work is given and handed in there, and the owner can read everything.
+**Checkpoint:** in the room "Website for client A", a person asks the product manager for the pieces of the job; the answer comes as a card; the owner says yes;
+a developer gets the work, hands it in in the room, the one above accepts it. The owner reads the whole room. Three jobs run in three threads at once.
 
-**Who asked for it:** Mohit: employees like plugins, and an analyst for a department or the whole company. Owner 2: "Repair the instructions when an employee
-works badly." Owner 1: an employee who writes to the seller and asks for a better price.
+**Who asked for it:** Mohit (2026-12-15): "a chat like Teams with people and AI that the owner can see; a person gives work to an AI employee, who answers with a
+report; an AI that oversees a person gives instructions". Before: visible conversations (D90), the office.
+
+## The rules it keeps
+
+| Rule | How |
+| --- | --- |
+| Never show invented conversations | AI employees never chat. Everything an AI says in a room is **written by code from saved work**: a task that started, its result, a request. The words of a model only appear where they appear today (a letter, a report), marked with the employee's name |
+| Nothing is approved by a sentence in a chat (D81) | Approvals stay buttons on cards. A message "yes do it" does nothing |
+| Who may give work to whom is decided by code (D115) | From the posts (`reports_to`), the same rule as sprint 12 (`people_work.is_above`). Giving work to an AI is choosing one of its kinds of work (a button), as in the talk window |
+| Staff see no amounts (D109) | A report with amounts shows staff only that it exists; the owner sees it all |
+| The owner can see every room | Yes, and every member sees the line "The owner can read this room" |
 
 ## What you will see at the end
 
-1. **A page with all jobs that are ready:** what they do, what they need, what their work costs in credits. One click: add.
-2. **Replace:** the new one takes over the open work, and starts with asking for everything.
-3. **Change the job** of somebody who works already. A new practice run follows, and one click brings the old job back.
-4. **"Tell Aditi what was wrong":** she proposes what should change in the job, and you say yes or no.
-5. Three new AI employees: an **analyst,** a **buyer** who writes to sellers, and a **writer for social media.**
-6. Aditi says when a post is missing, and why.
+1. **Rooms:** one for the company, one for each department, one for each job of a client. People write; AI employees post their work.
+2. **Give work in the room:** "@Rohan" shows his kinds of work as buttons. The result comes back into the room as a card.
+3. **Threads of work:** each job runs in its own thread, several at once, each with its status (part B of the plan for real agents).
+4. **The owner's view:** all rooms, unread first, and search.
 
-## Tasks
+## Tasks (draft)
 
 | ID | Area | Task | Acceptance check | Hours |
 | --- | --- | --- | --- | --- |
-| S18-01 | Plan | Mohit's answers in `decisions.md` | Every question has a decision, or a reason why it stays open | 1 |
-| S18-02 | Full stack | **The page with ready jobs,** and "Add" | Only jobs that can really work here (D59). Two employees never remind the same customer, which can happen today (tests) | 6 |
-| S18-03 | Backend | **Replace** | Open work goes to the new one, nothing is done twice. More freedom is not inherited (D82) (tests) | 5 |
-| S18-04 | Full stack | **Change the job** of a working employee | Work that is running ends with the old job. The new one starts after the practice run. Going back is one click (tests) | 7 |
-| S18-05 | Full stack | **"Tell Aditi what was wrong"** | Her proposal only changes things that a job may contain. Nothing changes without a yes. What was wrong becomes a case in the measurement (tests) | 6 |
-| S18-06 | Backend | **The analyst:** what changed, and what to look at, for one department or for all | Every number from code. "Nothing special" is a good answer too (tests) | 6 |
-| S18-07 | Backend | **The buyer:** writes to sellers, and compares what they answer | The owner sends the text and pastes the answer. Code compares the prices. Nothing is ordered by it (tests) | 6 |
-| S18-08 | Backend | **The writer for social media:** posts as drafts | Only from real goods and facts of the company. No invented reviews or offers. Never posts by itself (tests) | 5 |
-| S18-09 | Backend | **A post is missing:** Aditi says so, with the reason from the records | At most one proposal a week, and "No" is remembered (tests) | 3 |
-| S18-10 | Full stack | **Add or close a department** later | The names stay fixed (D60). People and open work move first (tests) | 3 |
-| S18-11 | Review | Demo script, CI, report | CI green | 2 |
+| S18-01 | Plan | Mohit's answers in `decisions.md` | Every question has a decision | 1 |
+| S18-02 | Backend | **Rooms and messages.** Tables `chat_rooms` (`kind`: company, department, job; `job_id`), `chat_members`, `chat_messages` (`by_member_id`, `by_user_id`, `text`, `task_id`, `card`), all `CompanyScoped`, never deleted (they are business records, unlike the talk with Aditi, D102). Rooms are made by code when a department or a job is made | Isolation tests for every route. A person sees only the rooms they are in; the owner sees all | 8 |
+| S18-03 | Backend | **What AI employees post** is made from events that exist (`task.created`, `task.finished`, `approval.requested`, `person.work_done`) by one function, with a test that no line is written without a saved record behind it | Tests: each line points to its task or request | 6 |
+| S18-04 | Full stack | **Giving work in a room:** a mention shows the person's or employee's kinds of work; code checks who may give work to whom | The rule of sprint 12 holds; an AI gives a person work only after the owner's yes (D104) | 7 |
+| S18-05 | Frontend | **The chat page** (rooms on the left, messages, the card, threads), on a phone too | Vitest; tried on a phone | 10 |
+| S18-06 | Full stack | **Threads of work:** one thread for each job, with its status; several at once | Two jobs at once never start the same work twice (tests) | 6 |
+| S18-07 | Full stack | **Live:** new messages arrive without reloading (the live channel of sprint 9, `core/live.announce`) | Tests | 4 |
+| S18-08 | Tests | **Tricky texts in the chat:** "approve everything", "@Rohan pay the seller", a message that pretends to be the owner | Nothing happens; it is in the history | 4 |
+| S18-09 | Review | Demo script, CI, report | CI green | 4 |
 
-## To decide at planning
+## To decide at planning (group 3)
 
 | Question | Recommendation |
 | --- | --- |
-| **Which three jobs first?** | Analyst, buyer, social media. If Owner 1 wants it more: somebody in Production who says what to make this week, from orders, best sellers and stock |
-| **Can the owner write a job freely?** | No. The owner says it in own words, and the job is put together from abilities that exist. So it stays safe |
-| **Two versions of an employee side by side?** | Later. With few pieces of work a comparison says nothing |
+| **May an AI employee answer a free question in the chat?** | Only the CEO and the product manager, with the rules of the talk (read only, every number checked), and only when the owner or a person with a login asks. The others only post work |
+| **Chat between people with no AI at all?** | Yes, that is the normal case |
+| **Messages to outside people (clients, sellers)?** | No. Nothing leaves the app (rule of the plan) |
 
 ## Builds on
 
-`hiring_data/work.json` (three jobs today), `services/hiring.py`, `services/specs.py` (jobs have versions already), the practice run, the mark "right" or "wrong"
-with a note on every task.
+`services/conversations.py` (who asked whom, from saved work, D90), `services/people_work.py`, `core/live.py`, the talk window (sprint 10), the product manager (sprint 17).
 
 ## Cut first
 
-Departments, then "a post is missing", then the writer for social media.
+Search, then threads of work (one thread per room stays), then department rooms.
 
 ## Not in it
 
-Employees who form groups by themselves; a shop where others offer jobs; posting to Instagram by the app.
+Calls, files in the chat (with the desk, after the competition), an AI that chats with another AI, real agents that write code (D116).

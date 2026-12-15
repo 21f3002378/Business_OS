@@ -107,12 +107,12 @@ could be lost; or the checkpoint is not reached, also not with the helper. **Eve
 | 11 | Saving into stock and cash, twice pressed, and undo |
 | 12 | The invitation, and what a person with a login can reach |
 | 13 | Who gets into the control room. The book of credits when two workers write at the same time |
-| 14 | Login and safety, the whole list |
+| 14 | Login and safety, the whole list; a sentence to the CEO never saves anything by itself (the people card) |
 | 15 | Keys, copies that can be put back, "delete everything" |
-| 16 | What a stranger sees and sends: the page, the link of a client, the door for other apps |
-| 17 | Bills that repeat, and the message of the payment service that comes twice |
-| 18 | Open work when an employee is replaced |
-| 19 | Who can open a file |
+| 16 | The model of each employee: the data rule (D27, D68) for every route, the price before the choice, credits booked once |
+| 17 | Direct talk to a top post: only marked posts, staff cannot open it, nothing "agreed" is invented |
+| 18 | Who sees which room, staff see no amounts, nothing in the chat is invented, a message never approves |
+| 19 | The link of a client that a stranger opens, and the message of the payment service that comes twice |
 | 20, 21 | Every repair once more, and the command for a fresh start |
 
 ## Part C: the review of the group

@@ -1,8 +1,8 @@
 # Backlog: every wish, and where it went
 
-**For:** Mohit and the agent. **State:** 2026-12-14. Put together from the owner tests, Mohit's reviews and messages, design-v3, the reports of sprints 1 to 8 and the
+**For:** Mohit and the agent. **State:** 2026-12-15 (group 2 planned). Put together from the owner tests, Mohit's reviews and messages, design-v3, the reports of sprints 1 to 8 and the
 research. A number means the sprint in the [roadmap](roadmap.md). Mohit agreed to the roadmap on 2026-12-14 (D92).
-The order of 16 to 19 is open until the next demo.
+The order of 16 to 19 was proposed again on 2026-12-15 after Mohit's review of group 1 (16 your team, 17 a software team, 18 the company chat, 19 clients and payments); it is confirmed after the demo and the first week online.
 
 **How to use it:** a new wish gets a line here on the same day. On each planning day the agent looks through it. A finished line moves to the report of the sprint
 and is taken out here.
@@ -27,7 +27,7 @@ and is taken out here.
 | On some weekdays (a Tuesday) a company filled with made-up records has nothing to reorder, so there is no restock to try. Found on 2026-12-15; the test now uses a fixed day | Agent | Before the demo, if time |
 | In a full office the small card can lie over a desk, and "Next on ..." over the number of a room. Seen on 2026-12-15 | Agent | 20 |
 | On a phone the rooms are very small; only the list is comfortable | Agent | 20, after the owners used it |
-| Aditi says "I cannot" to work that nobody in the company does, and does not always offer **Hire somebody** then. Seen on 2026-12-15 | Agent | 14 |
+| Aditi says "I cannot" to work that nobody in the company does, and does not always offer **Hire somebody** then. Seen on 2026-12-15 | Agent | 14 (S14-02: she says what she can do) |
 | The check of her numbers refuses a true sentence in about 1 of 20 questions when the wording is new, most in Hindi and Hinglish. She says "I am not sure". Each wording found goes into the word lists | Agent | 14, measured again |
 
 ## Talking to Aditi, and numbers that help
@@ -40,9 +40,9 @@ and is taken out here.
 | Best sellers, slow goods, what a product earns, sales by channel | O1 | 10 |
 | Report for a quarter, and a talk about it | O2 | 10 |
 | Big questions: invest now or wait? | O2 | 10. She shows facts and questions, she does not decide |
-| Aditi remembers what the owner told her | D | 10 (first to cut), 19 |
+| Aditi remembers what the owner told her | D | 10 (done) |
 | Which festivals come, what to prepare, buying before a festival | O1, R | 20 |
-| An analyst for a department or for the whole company | M | 18 |
+| An analyst for a department or for the whole company | M | After the competition, unless an owner asks (16 has the place for new jobs) |
 
 ## Writing things down
 
@@ -61,7 +61,7 @@ and is taken out here.
 | Shipping and tax shared over the goods of a purchase | O1 | Open. Look at it in 11 |
 | Count the cash box in the evening: the box as a place of its own, beside bank and phone payments | R | Open. Ask Owner 1 how the day is closed (11, question 3) |
 | Staff write down purchases and sales, not only the owner | R | Later |
-| Records from a bank, a marketplace or another app | O1, R | Later. Until then a table, or the door in 16 |
+| Records from a bank, a marketplace or another app | O1, R | Later. Until then a table (15 imports goods, stock, sellers, prices) |
 | Batches with a date of expiry | R | Later |
 
 ## People
@@ -73,13 +73,13 @@ and is taken out here.
 | People get work, hand it in, and it is accepted or sent back; a page for the phone | O2, D | 12 |
 | A login for everybody, made by the owner | O2 | 12 |
 | Staff do not see the phone numbers of customers | S | 12 |
-| Aditi gives the parts of a job to the right person | O2, M | 12 (proposal), 19 (project manager) |
-| Several developers with skills, a scrum master | M | 12 (people with skills), 19 |
+| Aditi gives the parts of a job to the right person | O2, M | 17 (the AI product manager) |
+| Several developers with skills, a scrum master | M | 12 (people with skills), 16 (skill packs), 17 (the software team) |
 | "You do this now" on posts that nobody fills | O1 | 12 |
 | The text of a job stops in the middle of a word | O1 | 12 |
-| Attendance and leave | O1 | 19 |
-| An AI employee for HR that looks at everybody | M, O2 | 19 |
-| Steps for helpers who work alone | O1 | 19 |
+| Attendance and leave | O1 | 17 |
+| An AI employee for HR that looks at everybody | M, O2 | After the competition (attendance comes in 17) |
+| Steps for helpers who work alone | O1 | After the competition |
 | A chat between people | O2 | Later. They have WhatsApp |
 
 ## The start
@@ -97,15 +97,15 @@ and is taken out here.
 | --- | --- | --- |
 | "The client wants a change" after the quote | O2 | 11 |
 | A letter must say yes or no to a wish for a lower price | R | 11 |
-| Everything before, in parts, or every month, for each quote | O2 | 17 |
-| A yes from the client after each part | O2 | 17 |
+| Everything before, in parts, or every month, for each quote | O2 | 19 |
+| A yes from the client after each part | O2 | 19 |
 | Add a customer or seller by hand | R | 12 |
-| Monthly fees, also for classes | O1, R | 17 |
-| Ask after a quote that nobody answered | R | 17 |
-| Kinds of payments in Money, and who pays late | O2 | 17 |
-| A budget for a month, for each employee or department | O1 | 17 |
-| E-mails that really go out | O2 | 17, after one click, and only if Mohit agrees |
-| A link where the client sees the quote and says yes | O2 | 16 |
+| Monthly fees, also for classes | O1, R | 19 |
+| Ask after a quote that nobody answered | R | 19 |
+| Kinds of payments in Money, and who pays late | O2 | 19 |
+| A budget for a month, for each employee or department | O1 | After the competition |
+| E-mails that really go out | O2 | After the competition, only if Mohit agrees |
+| A link where the client sees the quote and says yes | O2 | 19 |
 | A room for clients with a chat | O2 | Later |
 | A bill with tax | R | Later, with a chartered accountant |
 | Higher prices for urgent work, late fees, refunds, discounts on sales | S | Later, when an owner asks |
@@ -116,16 +116,16 @@ and is taken out here.
 
 | Wish | From | Sprint |
 | --- | --- | --- |
-| Employees like plugins: add, take out, replace | M | 18 |
-| Change the job of somebody who works already | R, D | 18 |
-| Kabir in the candle sample has no work: give him a job, or say why not | R | 18. Until then the office says "No work yet" (9) |
-| Repair the instructions when an employee works badly | O2 | 18 |
-| An employee who writes to sellers and gets better prices | O1 | 18 |
-| Posts for social media | O1 | 18, as drafts |
-| Aditi says which post is missing | D | 18 |
-| Add a department to a company that exists | R, D | 18 |
-| Two employees for reminders never remind the same customer | R | 18 |
-| A desk for each employee with a limit for files, such as 1 GB | M, D | 19, with a smaller limit at first |
+| Employees like plugins: add, take out, replace | M | 16 |
+| Change the job of somebody who works already | R, D | 16 |
+| Kabir in the candle sample has no work: give him a job, or say why not | R | 16. Until then the office says "No work yet" (9) |
+| Repair the instructions when an employee works badly | O2 | 16 |
+| An employee who writes to sellers and gets better prices | O1 | After the competition, unless Owner 1 asks for it first |
+| Posts for social media | O1 | After the competition |
+| Aditi says which post is missing | D | After the competition |
+| Add a department to a company that exists | R, D | 17 (with the software team) |
+| Two employees for reminders never remind the same customer | R | 16 |
+| A desk for each employee with a limit for files, such as 1 GB | M, D | After the competition |
 | Two versions of an employee against each other | O2 | Later |
 | Employees form a team by themselves | M | Later, or if we are faster, and through Aditi |
 | A place where others offer jobs and templates | D | Later |
@@ -134,8 +134,8 @@ and is taken out here.
 
 | Wish | From | Sprint |
 | --- | --- | --- |
-| A page for the business where customers ask and order | O1, M | 16 |
-| A connection between an own app and this one | M | 16 |
+| A page for the business where customers ask and order | O1, M | After the competition (the old sprint 16; its client link is in 19) |
+| A connection between an own app and this one | M | After the competition |
 | AI employees who write, run and repair an app | O1, M | Later. A product of its own |
 
 ## Mohit's control room, credits, the AI behind it
@@ -147,9 +147,9 @@ and is taken out here.
 | Is everything working? Failed and stuck work in one place | M, D | 13 |
 | Settings for the whole app | M | 13 |
 | A wallet with credits. At zero the work stops, after a payment it goes on | M | 13 |
-| Recharge with a payment service | M | 17 in test mode, real payments later |
+| Recharge with a payment service | M | 19 in test mode, real payments later |
 | A limit for each owner, so that one cannot use up the day of all others | R | 13 |
-| A link for a new password | D | 13 |
+| A link for a new password | D | 14 (S14-17), made by the admin |
 | Choose the AI (D57) | M | 13: Mohit chooses for the app. Owners pay for work, not for an AI |
 
 ## Right, safe and online
@@ -181,51 +181,51 @@ and is taken out here.
 
 | Wish | From | Sprint |
 | --- | --- | --- |
-| "The client wants a change" after a quote was sent (S11-09): the old quote stays, a new version waits for the owner, the letter never says "we looked at your wish" without a yes or a no | Owner 2 | 12 or 17 |
-| The page for the guessed numbers (S11-11): days to pay, remind again, days of stock, days a quote is valid | Owner 1 | 17 |
-| A limit for a day for what an employee may do alone (S11-08, second half) | Owner 1 | 17 |
+| "The client wants a change" after a quote was sent (S11-09): the old quote stays, a new version waits for the owner, the letter never says "we looked at your wish" without a yes or a no | Owner 2 | 19 |
+| The page for the guessed numbers (S11-11): days to pay, remind again, days of stock, days a quote is valid | Owner 1 | 19 |
+| A limit for a day for what an employee may do alone (S11-08, second half) | Owner 1 | 16 |
 | "Send with WhatsApp" under quotes and invoices (S11-10, second half); today only under the payment reminders | Both | 12 |
-| The card says its sentences in English also for a question in Hindi; the words of the card in Hindi | Mohit | 14 |
-| The card shows before and after for stock and cash, as the board asked; today it shows the words and notes | Mohit | 14 |
+| The card says its sentences in English also for a question in Hindi; the words of the card in Hindi | Mohit | 14 (S14-18) |
+| The card shows before and after for stock and cash, as the board asked; today it shows the words and notes | Mohit | 14 (S14-18) |
 
 ## From sprint 12 (moved so that people could work in the app)
 
 | Wish | From | Sprint |
 | --- | --- | --- |
-| The new questions at the start of a company (S12-02): two cards with what the text did not answer, asked inside the builder, and what each answer changes. Today one question on Home, "Do you already sell?", chooses the list | Owner 2 | 14 |
-| Aditi proposes who does which part of a job, from department, job and skills (S12-09) | Owner 2 | 14 |
-| "You do this now" on a post without anybody (S12-10) | Owner 2 | 14 |
-| A person who has a login joins a second company while logged in (today a new e-mail is needed; no password is ever checked on a link) | The helper | 13 |
-| "Late" work of a person on the desk and in the list; the CEO is told what stops the owner (the words are saved, the talk does not use them yet) | Mohit | 14 |
-| Skills on the people form are only words; Aditi does not read them yet | Mohit | 14 |
+| The new questions at the start of a company (S12-02): two cards with what the text did not answer, asked inside the builder, and what each answer changes. Today one question on Home, "Do you already sell?", chooses the list | Owner 2 | After the competition, unless the demo shows that new owners get stuck there |
+| Aditi proposes who does which part of a job, from department, job and skills (S12-09) | Owner 2 | 17 (the product manager) |
+| "You do this now" on a post without anybody (S12-10) | Owner 2 | 14 (S14-18) |
+| A person who has a login joins a second company while logged in (today a new e-mail is needed; no password is ever checked on a link) | The helper | 14 (S14-17) |
+| "Late" work of a person on the desk and in the list; the CEO is told what stops the owner (the words are saved, the talk does not use them yet) | Mohit | 17 (S17-08) |
+| Skills on the people form are only words; Aditi does not read them yet | Mohit | 16 (skill packs), 17 (the product manager uses them) |
 
 ## From sprint 13 (moved so that the checkpoint could be played)
 
 | Wish | From | Sprint |
 | --- | --- | --- |
-| Invite an owner and give an owner a new password with a link (S13-07); blocking a login, which also stops its employees | Mohit | 14 |
-| The pages of the control room in six parts (S13-04): today one page with four parts; one owner on a page of its own, companies, a log with filters | Mohit | 14 |
-| Settings for limits and the file of AI models, and a page of the models with their price (S13-06) | Mohit | 15 |
-| "Does everything run" per queue (a tiny job in each queue), work whose worker disappeared, the last error of the AI service and the last backup (S13-05) | Mohit | 15 |
-| An owner with a login in two companies' staff and owner roles shares one wallet by owner; "the first owner pays" for a company with two owners | Agent | 14 |
+| Invite an owner and give an owner a new password with a link (S13-07); blocking a login, which also stops its employees | Mohit | 14 (S14-17) |
+| The pages of the control room in six parts (S13-04): today one page with four parts; one owner on a page of its own, companies, a log with filters | Mohit | 15 (S15-13) |
+| Settings for limits and the file of AI models, and a page of the models with their price (S13-06) | Mohit | 16 (S16-04) |
+| "Does everything run" per queue (a tiny job in each queue), work whose worker disappeared, the last error of the AI service and the last backup (S13-05) | Mohit | 15 (S15-04) |
+| An owner with a login in two companies' staff and owner roles shares one wallet by owner; "the first owner pays" for a company with two owners | Agent | 14 (S14-18, a test) |
 
 ## Limits for each owner (asked by Mohit, 2026-12-15, D110)
 
 | Idea | From | Sprint |
 | --- | --- | --- |
-| In the control room, under Owners: give one owner more AI calls a day for a limited time (for example +100 or +200, with an end date; back to the default after it); logged. The default for everybody is already a setting | Mohit | 14 or 15 |
-| The app-wide limit stays in `.env` as a safety net; a page for it only with a ceiling that the server file sets | Agent | 15 |
+| In the control room, under Owners: give one owner more AI calls a day for a limited time (for example +100 or +200, with an end date; back to the default after it); logged. The default for everybody is already a setting | Mohit | 14 (S14-05) |
+| The app-wide limit stays in `.env` as a safety net; a page for it only with a ceiling that the server file sets | Agent | After the competition; `.env` is enough |
 
 ## What Mohit saw in group 1 (review of 2026-12-15, D111 to D117)
 
 | Wish | From | Sprint |
 | --- | --- | --- |
-| **Repair first:** when the CEO does not understand, she says what she can do and shows the page, not only "I am not sure" and "Office" | Mohit | before 14 |
-| The CEO understands free sentences: how-to questions (where is the limit, how do I give an employee another model) answered with the page and steps; "add these people" becomes a card to press (D111) | Mohit | 14 |
-| The model for each role or employee, chosen by the owner, shown in the control room (D112) | Mohit | 15 or later |
-| Skills when hiring: the CEO asks which kind of developer; one click gives the skill pack (D113) | Mohit | later |
-| A software team as a kind of business (project manager, scrum master, frontend, backend, tester, code reviewer); needs D59 and D60 checked (D113) | Mohit | later |
-| Talk directly to a top post such as the product manager; it tells the CEO (D114) | Mohit | later |
-| A company chat like Teams, people and AI together, visible to the owner; work given in the chat, AI oversees a person (D115) | Mohit | 18 or 19 |
-| Employees as real agents with parallel threads, like Claude Code (D116); decision by Mohit after a plan | Mohit | after the plan |
-| Limits for each owner and special credit for a limited time (D110) | Mohit | 14 or 15 |
+| **Repair first:** when the CEO does not understand, she says what she can do and shows the page, not only "I am not sure" and "Office" | Mohit | 14, the first task (S14-02) |
+| The CEO understands free sentences: how-to questions (where is the limit, how do I give an employee another model) answered with the page and steps; "add these people" becomes a card to press (D111) | Mohit | 14 (S14-03, S14-04) |
+| The model for each role or employee, chosen by the owner, shown in the control room (D112) | Mohit | 16 |
+| Skills when hiring: the CEO asks which kind of developer; one click gives the skill pack (D113) | Mohit | 16 |
+| A software team as a kind of business (project manager, scrum master, frontend, backend, tester, code reviewer); needs D59 and D60 checked (D113) | Mohit | 17 (developers, tester, reviewer are people; product manager and scrum master are AI posts that work from records) |
+| Talk directly to a top post such as the product manager; it tells the CEO (D114) | Mohit | 17 |
+| A company chat like Teams, people and AI together, visible to the owner; work given in the chat, AI oversees a person (D115) | Mohit | 18 |
+| Employees as real agents with parallel threads, like Claude Code (D116); decision by Mohit after a plan | Mohit | Plan in [proposals/real-agents.md](proposals/real-agents.md): threads of work in 18, a real coding agent only after Mohit's decision |
+| Limits for each owner and special credit for a limited time (D110) | Mohit | 14 (S14-05) |

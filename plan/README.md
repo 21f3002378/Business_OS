@@ -13,8 +13,11 @@ changed (edit the plan in the same commit as the code).
   ([what they found](research/owner-tests/findings.md)).
 - **The target is the competition, ready by the end of February 2027** (D89, D93). Mohit agreed on 2026-12-14 to the [roadmap](roadmap.md): 13 sprints, 9 to 21, in
   four groups (D92).
-- **Now: sprints 9 to 13 are being built as one group.** Mohit answered all questions on 2026-12-15 (D97 to D108): the office looks like
-  [draft A](drafts/office/README.md). Sprints 9, 10, 11, 12 and 13 are built, on branches `sprint-09` ([report](reports/sprint-09-report.md)), `sprint-10` ([report](reports/sprint-10-report.md)), `sprint-11` ([report](reports/sprint-11-report.md)) `sprint-12` ([report](reports/sprint-12-report.md)) and `sprint-13` ([report](reports/sprint-13-report.md)). Mohit looks after sprint 13 (D94). How: [start-a-sprint.md](start-a-sprint.md).
+- **Group 1 (sprints 9 to 13) is built and in `main`** ([review](reports/group-1-review.md)): the office, talking to Aditi, writing down, real people,
+  the control room and credits.
+- **Now: group 2 (sprints 14 and 15) is planned, on the branch `sprint-14`,** and waits for Mohit's answers and his yes to the
+  [price of the server](server-prices.md). Mohit's wishes from his review (D110 to D117) are placed in sprints 14 to 19; employees as real agents
+  wait for his decision ([proposal](proposals/real-agents.md)). How: [start-a-sprint.md](start-a-sprint.md).
 - **The AI behind it:** Claude Haiku 5.5 on Mohit's machine (D55, D56), Google Gemini's small model as the free choice for samples (D24, D34).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
   [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),
@@ -32,7 +35,7 @@ changed (edit the plan in the same commit as the code).
 | [start-a-sprint.md](start-a-sprint.md) | How a group of sprints is planned, built and reviewed, the prompt for a new chat, and the rules that always count. |
 | [backlog.md](backlog.md) | Every open wish of the owners and of Mohit, and the sprint it went to. |
 | [conventions.md](conventions.md) | Rules every change must follow (layering, company isolation, money, events, tests). |
-| [sprints/](sprints/) | One board per sprint: tasks, acceptance checks, status. Sprints 14 to 21 are drafts. |
+| [sprints/](sprints/) | One board per sprint: tasks, acceptance checks, status. Sprints 14 and 15 are planned in detail, 16 to 21 are drafts. |
 | [drafts/](drafts/office/README.md) | Drafts to click before something is built. Not part of the app. |
 | [reports/](reports/) | Stage and sprint reports: what was done, what is next. |
 | [research/](research/) | Owner research: reports, notes, interview cards, one brief per sprint. Input, not requirements (D16). [other-apps.md](research/other-apps.md): questions at the start, showing AI workers, credits. |

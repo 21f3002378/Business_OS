@@ -22,7 +22,7 @@ planned as one group, the agent checks this board against the code and asks Mohi
 | S20-03 | Frontend | **The app in Hindi** | Every text of a page comes from a file. Somebody who speaks Hindi well has read it. Long words do not break a page (tests) | 10 |
 | S20-04 | Full stack | **Festivals** | The list is confirmed by the owner. Last year's sales only if there are some (tests) | 4 |
 | S20-05 | Full stack | **A photo of a bill** (candidate) | Every amount is shown next to the picture, and nothing is saved before a yes. 20 bills measured | 6 |
-| S20-06 | Measure | **The big measurement again,** and the points of both owners | One table next to the one of sprint 14 | 2 |
+| S20-06 | Measure | **The big measurement again,** with the new kinds of sprints 16 to 18 (model levels, the product manager, the chat), and the points of both owners | One table next to the one of sprint 14 | 3 |
 | S20-07 | Review | Report. **Nothing new after this** | CI green | 1 |
 
 ## To decide at planning
