@@ -116,7 +116,8 @@ _OPENERS = frozenset(
         """A An The Our Your My His Her Its Their This That These Those In On At Of For From
         With And But Or So If As Is Are No Yes Not All Both Only Also Please Today Tomorrow
         Yesterday You We It They Then Now Here There Next Last Ask Check See Use Start Aap
-        Aapke Aapka Aapki Abhi Aaj Kul Iss Yeh Ye Aur Lekin Par""",
+        Aapke Aapka Aapki Abhi Aaj Kul Iss Yeh Ye Aur Lekin Par Reorder Order Restock Buy Sell
+        Send Remind Pay Collect Call Make Get Keep Hire Write Prepare Chase Follow Tell Look""",
     )
 )
 
@@ -221,7 +222,8 @@ def _write(ask: _Ask, facts: dict[str, Any], *, look_again: bool) -> dict[str, A
     offers = {offer.key: offer for offer in talk.offers_for(ask.head)}
     facts = facts | {
         "looked_up": {
-            key: seen.facts or "nothing is written down" for key, seen in ask.seen.items()
+            key: _in_words(seen.facts) or "nothing is written down"
+            for key, seen in ask.seen.items()
         }
     }
     book = _book(ask)
@@ -320,6 +322,15 @@ def _mistakes(book: FactBook, answer: dict[str, Any]) -> list[str]:
     problems += book.check("unknown", str(answer.get("unknown") or ""), longest=LONGEST)
     problems += book.check("remember", str(answer.get("remember") or ""), longest=LONGEST)
     return problems
+
+
+def _in_words(facts: Any) -> Any:
+    """The labels of the facts as words: "paid_ahead" copied into an answer would be refused."""
+    if isinstance(facts, dict):
+        return {str(key).replace("_", " "): _in_words(value) for key, value in facts.items()}
+    if isinstance(facts, list | tuple):
+        return [_in_words(value) for value in facts]
+    return facts
 
 
 def _invented_names(answer: dict[str, Any], known: str) -> list[str]:

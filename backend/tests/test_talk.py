@@ -395,7 +395,12 @@ def test_a_name_that_was_never_looked_up_is_refused(line):
 
 def test_names_from_the_facts_pass():
     known = '{"title": "finance manager", "who": "customer a"}'
-    lines = ["Ask the Finance Manager.", "Customer A owes you money.", "In December it is due."]
+    lines = [
+        "Ask the Finance Manager.",
+        "Customer A owes you money.",
+        "In December it is due.",
+        "Reorder Customer A today.",
+    ]
 
     assert _invented_names({"lines": lines}, known) == []
 

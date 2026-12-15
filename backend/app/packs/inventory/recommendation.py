@@ -359,6 +359,9 @@ class Facts:
         arrivals = {date.fromisoformat(order["arrives_on"]) for order in self.plan["orders"]}
         # "Everything arrives by 20 December"
         book.general.dates.add(max(arrivals))
+        # What is not bought has a reason with numbers of its own, which may be told
+        for item in self.plan["skipped"]:
+            book.learn(item["reason"], year=min(arrivals).year, about=item["name"])
         if self.money:
             add_cash(book, self.money)
         for alias, order in zip(self.names, self.plan["orders"], strict=False):

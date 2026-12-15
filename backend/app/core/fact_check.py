@@ -73,6 +73,8 @@ _ANY_AMOUNT = {"total", "कुल"}
 _PLACES = frozenset(CASH)
 # A character that no text uses stands where a name was
 _FIRST_MARK = 0xE000
+# "… and Ravi owes …": a half that opens with a name speaks of that one only
+_OPENS_WITH_NAME = re.compile(r"\s*(?:[Tt]he\s+)?[\ue000-\uf8ff]")
 _PERCENT = re.compile(
     r"(?<![\w.,])(\d[\d,]*(?:\.\d+)?)\s*(?:%|per ?cent\b|pratishat\b|प्रतिशत)", re.IGNORECASE
 )
@@ -186,12 +188,13 @@ class FactBook:
     ) -> None:
         """Take every number of a text that is known to be true, for example a colleague's
         sentence. With ``money_next_to`` its amounts count only beside one of those words,
-        with ``about`` only for that thing."""
+        with ``about`` its amounts, dates and quantities count only for that thing."""
+        target = self.about(about) if about else self.general
         text = _in_english(text)
         for match in _DAY_FIRST.finditer(text):
             with suppress(ValueError):
                 found = date(int(match[3] or year), _month_number(match[2]), int(match[1]))
-                self.general.dates.add(found)
+                target.dates.add(found)
         for pattern in (_ISO_DATE, _DAY_FIRST, _MONTH_FIRST):
             text = pattern.sub(" ", text)
         for match in _MONEY.finditer(text):
@@ -199,15 +202,17 @@ class FactBook:
             if money_next_to:
                 self.label(amount_minor, *money_next_to)
             else:
-                (self.about(about) if about else self.general).money_minor.add(amount_minor)
+                target.money_minor.add(amount_minor)
         text = _MONEY.sub(" ", text)
-        self.general.percents |= {_decimal(match[1]) for match in _PERCENT.finditer(text)}
+        target.percents |= {_decimal(match[1]) for match in _PERCENT.finditer(text)}
         for match in self._number.finditer(_PERCENT.sub(" ", text)):
             value, unit = _decimal(match["number"]), (match["unit"] or "").lower()
             if unit.startswith("day"):
-                self.general.days.add(value)
+                target.days.add(value)
             elif unit.startswith("piece"):
-                self.general.amounts.add((value, "pcs"))
+                target.amounts.add((value, "pcs"))
+            elif about and unit in self._units:
+                target.amounts.add((value, unit))
             else:
                 self.counts.add(value)
 
@@ -365,7 +370,8 @@ def _subjects(
 ) -> list[list[str]]:
     """For each half of a sentence, whose facts its numbers must be. A half without a number
     only names something ("jars, boxes and labels arrive on …") and lends its names to the
-    next; a half without a name speaks of the one before."""
+    next. A half that opens with a name speaks of that one; any other still speaks of the one
+    before too ("it runs out 3 days before the order from Supplier A arrives")."""
     out: list[list[str]] = []
     waiting: list[str] = []
     last: list[str] = []
@@ -376,7 +382,8 @@ def _subjects(
             waiting += here
             out.append(known)
             continue
-        last = [*waiting, *here] or last
+        new = [*waiting, *here]
+        last = new if _OPENS_WITH_NAME.match(clause) else [*last, *new]
         waiting = []
         out.append([*always, *last] if last else known)
     return out

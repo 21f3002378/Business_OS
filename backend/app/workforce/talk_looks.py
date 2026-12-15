@@ -169,7 +169,11 @@ def money(company: Company, _: Period | None, names: Names) -> Seen:
         "customers_owe_you": (totals.owed_to_you_minor, OWED_TO_YOU),
         "usual_costs_of_a_month_without_supplies": (usual, ("usual", "normal", "month", "महीने")),
     }
-    facts = {key: format_money(minor, company.currency) for key, (minor, _) in amounts.items()}
+    # "Nothing" is said as such: a zero is hard to word in any language
+    facts = {
+        key: format_money(minor, company.currency) if minor else "nothing"
+        for key, (minor, _) in amounts.items()
+    }
     facts["how_free_is_counted"] = "cash less what is held for customers and what you promised"
     any_records = ledger.has_entries(company.id)
 

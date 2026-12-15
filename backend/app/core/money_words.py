@@ -17,7 +17,7 @@ CASH = _said(
     "haath|hath|paas mein|pass mein",
 )
 HELD = _said(
-    "held|advance|paid ahead|in advance",
+    "held|advance|paid ahead|in advance|ahead",
     "एडवांस|अग्रिम|पहले से|पेशगी|के लिए रखा|के लिए रखे|रखा|रखे|रखी",
     "pehle se|pahle se|peshgi|ke liye rakha|ke liye rakhe|rakha|rakhe|rakhi",
 )
@@ -27,7 +27,9 @@ OWED_TO_YOU = _said(
     # "Customers aapko dene hain" is money for the owner, so who gives is named too
     "बकाया|बाकी|उधार|लेना|लेने|मिलना|मिलने|आना बाकी|ग्राहकों से|ग्राहक आपको|ग्राहकों को आपको",
     "baki|baaki|bakaya|udhaar|udhar|lena|lene|milna|milne|aana|customers se|clients se|"
-    "customers aapko|clients aapko|customers ko aapko|clients ko aapko|grahak aapko",
+    "customers aapko|clients aapko|customers aapka|clients aapka|"
+    "customers ko aapko|clients ko aapko|grahak aapko|"
+    "customers aap ko|clients aap ko|grahak aap ko",
 )
 YOU_OWE = _said(
     "you owe|to pay|you have to pay|promised|payable|suppliers",

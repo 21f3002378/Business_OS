@@ -152,6 +152,9 @@ def spoken() -> FactBook:
         "खर्च के लिए खुला पैसा ₹3,000 है।",
         "खर्च करने लायक रकम ₹3,000 है।",
         "Kharch ke liye ₹3,000 khula hai.",
+        "Customers paid ₹560 ahead.",
+        "Customers aapka ₹12,500 dene wale hain.",
+        "Customers aap ko ₹12,500 dene hain.",
     ],
 )
 def test_true_sentences_in_hindi_and_hinglish_pass(spoken, text):
@@ -232,6 +235,8 @@ def test_amounts_in_words_and_swapped_names_are_caught(shop_book, text):
         "Meera owes you ₹900 and Ravi owes you ₹450.",
         "Meera and Ravi owe you ₹1,350.",
         "Meera, who owes ₹900, has not paid.",
+        "Gift box is due on 21 December and lasts 6 days, more than Meera needs.",
+        "Glass jar lasts 5 days and comes on 19 December before Meera pays.",
         "Glass jar, Gift box and 2 more are low.",
         "Glass jar lasts 5 days, and Gift box lasts 6 days.",
         "Cash ₹900 hai jisme se free ₹700 hai.",
@@ -242,3 +247,11 @@ def test_amounts_in_words_and_swapped_names_are_caught(shop_book, text):
 )
 def test_true_sentences_with_several_names_and_amounts_pass(shop_book, text):
     assert wrong(shop_book, text) == []
+
+
+def test_a_learned_reason_belongs_to_its_thing(shop_book):
+    reason = "Enough is already on order: 6 pcs, expected on 19 December."
+    shop_book.learn(reason, year=2026, about="Wick")
+
+    assert wrong(shop_book, "Wick is not bought: 6 pcs are expected on 19 December.") == []
+    assert wrong(shop_book, "Gift box: 6 pcs are expected on 19 December.")
