@@ -3,6 +3,7 @@ import Message from 'primevue/message'
 import { computed, ref, watch } from 'vue'
 
 import { getMyWork } from '@/api/people.js'
+import AttendanceToday from '@/components/people/AttendanceToday.vue'
 import WorkCard from '@/components/people/WorkCard.vue'
 import { useSessionStore } from '@/stores/session.js'
 
@@ -44,6 +45,7 @@ const finished = computed(() =>
     >
       {{ error }}
     </Message>
+    <AttendanceToday :company-id="session.currentCompanyId" />
     <section v-if="data?.to_check.length">
       <h2>To check</h2>
       <ul class="plain">
