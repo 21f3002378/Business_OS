@@ -213,3 +213,43 @@ def test_a_person_with_a_login_cannot_get_a_join_link(app, firm):
     client = owner_client(app)
     meera, _ = join(app, client, firm)
     assert post(client, f"/companies/{firm}/people/{meera['id']}/invite").status_code == 409
+
+
+def test_a_link_never_checks_a_password_of_an_existing_login(app, firm):
+    make_user(app, "known@example.com")
+    client = owner_client(app)
+    token = invite(client, firm, add(client, firm))
+    guest = app.test_client()
+    body = {"token": token, "email": "known@example.com", "password": "guess-number-one-1"}
+    for _ in range(3):
+        refused = guest.post(f"{BASE}/invitations/accept", json=body)
+        assert refused.status_code == 409 and refused.get_json()["error"]["code"] == "email_in_use"
+    with app.app_context():
+        assert (
+            db.session.scalars(select(Membership).where(Membership.role == "staff")).first() is None
+        )
+
+
+def test_nobody_changes_a_password_that_opens_another_company(app, firm):
+    client = owner_client(app)
+    meera, _ = join(app, client, firm)
+    with app.app_context():
+        other_owner = make_user(app, "other@example.com")
+        other = make_company(app, other_owner, name="Other")
+        user = (
+            db.session.scalars(select(Member).where(Member.display_name == "Meera")).one().user_id
+        )
+        db.session.add(Membership(company_id=other, user_id=user, role="staff"))
+        db.session.commit()
+    refused = post(client, f"/companies/{firm}/people/{meera['id']}/password-link")
+    assert refused.status_code == 409 and refused.get_json()["error"]["code"] == "login_is_shared"
+
+
+def test_taking_the_login_away_ends_an_open_password_link(app, firm):
+    client = owner_client(app)
+    meera, _ = join(app, client, firm)
+    link = post(client, f"/companies/{firm}/people/{meera['id']}/password-link").get_json()
+    token = link["path"].split("#", 1)[1]
+    post(client, f"/companies/{firm}/people/{meera['id']}/remove-login")
+    gone = app.test_client().post(f"{BASE}/invitations/look", json={"token": token})
+    assert gone.status_code == 403

@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 
 from flask import current_app
-from flask_security import hash_password, verify_password
+from flask_security import hash_password
 from sqlalchemy import select, update
 
 from app.core.errors import AppError, ForbiddenError
@@ -86,7 +86,7 @@ def _cancel_open(*, member_id: uuid.UUID, kind: str) -> None:
 def invite_person(company_id: uuid.UUID, member_id: uuid.UUID, *, actor: Actor) -> str:
     """A new link for a person who has no login yet. An older open link stops working."""
     with transaction():
-        member = get_person(company_id, member_id)
+        member = get_person(company_id, member_id, lock=True)
         if member.user_id is not None or member.status == "retired":
             raise AppError(
                 "This person has a login already, or has left.",
@@ -115,9 +115,16 @@ def invite_person(company_id: uuid.UUID, member_id: uuid.UUID, *, actor: Actor) 
 def password_link(company_id: uuid.UUID, member_id: uuid.UUID, *, actor: Actor) -> str:
     """A link for a person with a login, to choose a new password."""
     with transaction():
-        member = get_person(company_id, member_id)
+        member = get_person(company_id, member_id, lock=True)
         if member.user_id is None:
             raise AppError("This person has no login.", code="no_login", status=409)
+        if not _only_here(company_id, member.user_id):
+            raise AppError(
+                "This login also opens other companies. The person must change the password "
+                "themselves.",
+                code="login_is_shared",
+                status=409,
+            )
         _cancel_open(member_id=member.id, kind="password")
         row, token = _make(
             kind="password",
@@ -135,6 +142,16 @@ def password_link(company_id: uuid.UUID, member_id: uuid.UUID, *, actor: Actor) 
             details={"name": member.display_name, "invitation_id": row.id},
         )
     return token
+
+
+def _only_here(company_id: uuid.UUID, user_id: int) -> bool:
+    """The login opens no other company: only then may an owner change its password."""
+    other = db.session.scalar(
+        select(Membership.id).where(
+            Membership.user_id == user_id, Membership.company_id != company_id
+        )
+    )
+    return other is None
 
 
 def open_links(company_id: uuid.UUID) -> dict[uuid.UUID, str]:
@@ -178,11 +195,20 @@ def _find(token: str) -> Invitation | None:
     ).one_or_none()
     if row is None or row.used_at or row.revoked_at or row.expires_at <= now_utc():
         return None
+    member = db.session.get(Member, row.member_id) if row.member_id else None
     if row.kind != "owner" and row.company_id is not None:
-        member = db.session.get(Member, row.member_id) if row.member_id else None
         company = db.session.get(Company, row.company_id)
         if member is None or member.status == "retired" or company is None or company.archived_at:
             return None
+    if row.kind == "password" and (
+        row.user_id is None
+        or not member
+        or member.user_id != row.user_id
+        or not _only_here(row.company_id, row.user_id)
+    ):
+        return None
+    if row.kind == "staff" and member and member.user_id is not None:
+        return None
     return row
 
 
@@ -243,19 +269,20 @@ def _claim(invitation_id: uuid.UUID) -> bool:
 
 
 def _join(row: Invitation, email: str, password: str) -> None:
-    existing = get_user_by_email(email) if email.strip() else None
-    if existing is not None:
-        if not verify_password(password, existing.password):
-            raise AppError(
-                "That email already has a login. Use its own password to add this company.",
-                code="wrong_password",
-                status=403,
-            )
-        user = existing
-    else:
-        user = create_user(email, password)
+    if email.strip() and get_user_by_email(email) is not None:
+        # Never a password check here: a link would let anybody guess passwords (sprint 12)
+        raise AppError(
+            "Use another email address. Joining a second company with the same login comes later.",
+            code="email_in_use",
+            status=409,
+        )
+    user = create_user(email, password)
     with transaction():
-        member = db.session.get_one(Member, row.member_id)
+        member = db.session.scalars(
+            select(Member).where(Member.id == row.member_id).with_for_update()
+        ).one()
+        if member.user_id is not None:
+            raise AppError("This person has a login already.", code="already_in", status=409)
         company = db.session.get_one(Company, row.company_id)
         if db.session.scalar(
             select(Membership.id).where(

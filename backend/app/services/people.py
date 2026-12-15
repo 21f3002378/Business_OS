@@ -10,7 +10,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 
 from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
@@ -18,7 +18,8 @@ from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.core.words import shortened
 from app.extensions import db
-from app.models.company import Membership
+from app.models.company import Company, Membership
+from app.models.invitation import Invitation
 from app.models.org import Department, Member
 from app.models.work import Task
 from app.services.companies import get_company, origin_for
@@ -30,10 +31,11 @@ LONGEST_NAME = 120
 OPEN_FOR_PEOPLE = ("given", "started", "handed_in", "sent_back")
 
 
-def get_person(company_id: uuid.UUID, member_id: uuid.UUID) -> Member:
-    member = db.session.scalars(
-        scoped(Member, company_id).where(Member.id == member_id, Member.kind == "human")
-    ).one_or_none()
+def get_person(company_id: uuid.UUID, member_id: uuid.UUID, *, lock: bool = False) -> Member:
+    query = scoped(Member, company_id).where(Member.id == member_id, Member.kind == "human")
+    if lock:
+        query = query.with_for_update().execution_options(populate_existing=True)
+    member = db.session.scalars(query).one_or_none()
     if member is None:
         raise NotFoundError("We could not find that person.", code="person_not_found")
     return member
@@ -160,6 +162,8 @@ def change_person(
 ) -> Member:
     """Name, title, department, boss or skills. Only what is in ``changes`` is touched."""
     with transaction():
+        # One change of the chart at a time, or two bosses could end in a circle
+        db.session.scalars(select(Company).where(Company.id == company_id).with_for_update()).one()
         member = get_person(company_id, member_id)
         if member.status == "retired":
             raise AppError("This person has left.", code="person_left", status=409)
@@ -231,6 +235,11 @@ def take_login_away(company_id: uuid.UUID, member: Member, *, actor: Actor) -> b
             )
         )
         member.user_id = None
+        db.session.execute(
+            update(Invitation)
+            .where(Invitation.member_id == member.id, Invitation.used_at.is_(None))
+            .values(revoked_at=func.now())
+        )
         if member.status in ("active", "probation"):
             member.status = "invited"
         audit(
