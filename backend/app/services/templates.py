@@ -111,6 +111,8 @@ class CompanyTemplate(_Strict):
     fields: dict[Key, list[TemplateField]] = Field(default_factory=dict)
     # Playbook files: processes that several of the members do together
     playbooks: list[Key] = Field(default_factory=list)
+    # The ready questions that fit this kind of business, in the order they are shown
+    ready_questions: list[Key] = Field(default_factory=list)
     sample: TemplateSample
 
     @model_validator(mode="after")

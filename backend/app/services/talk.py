@@ -25,7 +25,7 @@ from app.extensions import db
 from app.models.org import Member
 from app.models.talk import TalkMessage, TalkNote
 from app.models.work import Run, RunStep, Task
-from app.services import asking, tasks
+from app.services import asking, posts, tasks
 from app.services.companies import get_company, origin_for
 
 TALK = "org.talk"
@@ -427,7 +427,19 @@ def offers_for(head: Member) -> list[Offer]:
         for request in asking.requests_to(head)
     ]
     if "client_work" in enabled_packs(head.company_id):
-        found.append(Offer("quote", "Prepare a quote", "page", to="/clients"))
+        waiting = posts.missing_for(head.company_id, "quote")
+        if waiting:
+            # The process waits for a post: the way forward is to add it (D124)
+            found.append(
+                Offer(
+                    f"add_post:{waiting[0]}",
+                    f"Add a {posts.title_of(waiting[0])}",
+                    "page",
+                    to="/control/team",
+                )
+            )
+        else:
+            found.append(Offer("quote", "Prepare a quote", "page", to="/clients"))
     month = "/money/report?kind=month&back=0"
     quarter = "/money/report?kind=quarter&back=1"
     found += [

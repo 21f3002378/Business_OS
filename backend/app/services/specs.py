@@ -121,12 +121,14 @@ def install_spec(
     data_origin: str,
     created_by: str | None = None,
     probation_report: dict[str, Any] | None = None,
+    keep_triggers: bool = False,
 ) -> EmployeeSpec:
     """Give a member a job description, with its schedules and event rules.
 
     The hard limits of the company always become part of it. An earlier job description is
     kept, but no longer used; its schedules have to be gone already. With a
-    ``probation_report`` it is the one of a new employee on probation."""
+    ``probation_report`` it is the one of a new employee on probation. With ``keep_triggers`` the
+    schedules and rules are not touched (the owner changed only the words)."""
     spec = with_limits(spec, company)
     with transaction():
         before = db.session.scalars(
@@ -150,7 +152,8 @@ def install_spec(
         db.session.add(row)
         db.session.flush()
         member.current_spec_id = row.id
-        install_triggers(company, member.id, spec, data_origin=data_origin)
+        if not keep_triggers:
+            install_triggers(company, member.id, spec, data_origin=data_origin)
         details = {"member_id": member.id, "role": spec.role, "version": row.version}
         audit(
             company.id,

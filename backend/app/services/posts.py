@@ -140,6 +140,18 @@ def missing_error(company_id: uuid.UUID, doc: PlaybookDoc, missing: list[str]) -
     )
 
 
+def missing_for(company_id: uuid.UUID, playbook_key: str) -> list[str]:
+    """The posts that a process waits for now: empty when it runs or is not there."""
+    row = db.session.scalar(
+        scoped(Playbook, company_id).where(
+            Playbook.key == playbook_key, Playbook.enabled.is_(False)
+        )
+    )
+    if row is None:
+        return []
+    return missing_roles(PlaybookDoc.model_validate(row.definition), members_by_role(company_id))
+
+
 def refresh_playbooks(company_id: uuid.UUID, *, actor: Actor) -> None:
     """A process runs only while an AI employee holds each of its posts; its rules follow."""
     with transaction():

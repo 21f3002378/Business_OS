@@ -1149,3 +1149,24 @@ class PolicyListOut(BaseModel):
     policies: list[PolicyOut]
     actions: list[ActionOut] = Field(description="What a rule can be made for")
     currency: str
+
+
+class JobCardOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    mission: str
+    duties: list[str]
+    locked_limits: list[str] = Field(description="Set by the app: the owner cannot take these away")
+    own_limits: list[str]
+    may_use: list[str] = Field(description="The kinds of work, to read only")
+    changed_by_owner: bool
+    can_undo: bool
+    warnings: list[str]
+
+
+class JobCardIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mission: str = Field(max_length=300)
+    duties: list[str] = Field(max_length=30)
+    own_limits: list[str] = Field(default_factory=list, max_length=30)

@@ -41,6 +41,11 @@ def _words() -> dict[str, Any]:
     return json.loads(_FILE.read_text(encoding="utf-8"))
 
 
+def words() -> dict[str, Any]:
+    """The word lists, for the other places that read plain words."""
+    return _words()
+
+
 def tokens(text: str) -> list[str]:
     spaced = re.sub(r"([,;&])", r" \1 ", text.lower())
     found = [each.strip(_EDGES) for each in spaced.split()]

@@ -7,6 +7,7 @@ import { RouterLink } from 'vue-router'
 import { askForWork } from '@/api/tasks.js'
 import { useCreditsStore } from '@/stores/credits.js'
 import EmployeeSupervision from '@/components/EmployeeSupervision.vue'
+import JobCardEditor from '@/components/JobCardEditor.vue'
 import LoadError from '@/components/LoadError.vue'
 import MemberKindTag from '@/components/MemberKindTag.vue'
 import TaskLine from '@/components/TaskLine.vue'
@@ -320,6 +321,14 @@ watch(
           :name="member.display_name"
           :status="job.status"
           :supervision="job.supervision"
+          @changed="afterStep"
+        />
+        <JobCardEditor
+          v-if="session.isOwner && member.kind === 'ai'"
+          :key="`card-${member.id}`"
+          :company-id="session.currentCompanyId"
+          :member-id="member.id"
+          class="profile-section"
           @changed="afterStep"
         />
         <section

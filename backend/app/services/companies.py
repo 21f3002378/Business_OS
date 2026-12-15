@@ -91,6 +91,7 @@ def fill_company(
         company.settings = {
             "vocabulary": dict(template.vocabulary),
             "overview": template.overview.model_dump(),
+            "ready_questions": list(template.ready_questions),
             "fields": {
                 record_type: [field.model_dump() for field in fields]
                 for record_type, fields in template.fields.items()

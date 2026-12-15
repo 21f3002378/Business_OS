@@ -40,5 +40,6 @@
     "mein", "me", "में", "ke", "ki", "ka", "liye", "लिए", "के", "की", "का", "hamein", "mujhe", "humein", "hume", "मुझे", "हमें", "ek", "एक", "naya", "nayi", "नया", "नई", "aur", "और", "bhi", "भी", "hai", "है", "hain", "ko", "को", "role", "post", "job", "position", "roles", "posts", "jobs", "positions"
   ],
   "joiners": ["and", "aur", "और", "&", ",", ";", "plus", "tatha"],
-  "money_words": ["approve", "pay", "payment", "paying", "order", "ordering", "spend", "buy", "purchase", "transfer", "refund", "भुगतान", "ख़रीद", "खरीद", "भुगतान"]
+  "money_words": ["approve", "pay", "payment", "paying", "order", "ordering", "spend", "buy", "purchase", "transfer", "refund", "भुगतान", "ख़रीद", "खरीद", "भुगतान"],
+  "money_actions": ["approve", "approves", "pay", "pays", "paying", "order", "orders", "ordering", "buy", "buys", "transfer", "payment", "payments", "spend", "spends"]
 }

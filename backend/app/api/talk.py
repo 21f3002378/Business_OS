@@ -84,7 +84,11 @@ def read_talk(company_id):
         else None,
         can_ask=found.why_not is None,
         why_not=found.why_not,
-        ready=[{"key": key, "text": text} for key, text in ready_questions().items()],
+        ready=[
+            {"key": key, "text": ready_questions()[key]}
+            for key in ready_answers.questions_of(get_company(g.company_id))
+            if key in ready_questions()
+        ],
     )
 
 

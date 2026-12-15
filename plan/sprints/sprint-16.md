@@ -1,6 +1,6 @@
 # Sprint 16: Your team, your way
 
-**Status:** planned in detail on 2026-12-15 (group 3), checked against the code of the branch `sprint-15`. Waiting for Mohit's answers to the questions below.
+**Status:** built on branch `sprint-16` (2026-12-15). Report: [sprint-16-report.md](../reports/sprint-16-report.md). Mohit said yes to every recommendation (D131).
 **Need:** must. **Size:** about 50 hours. **Ready by, at the latest:** Tuesday, 26 January.
 **Branch:** `sprint-16`, from `plan-group-3`. Commits stay on the laptop until sprint 21 is finished and everything is tested; then all branches are pushed at once (D130).
 **Goal:** a new owner starts with only the CEO and adds the posts he wants, as AI or as a person; nothing ends in "not allowed"; the owner can change each job card;

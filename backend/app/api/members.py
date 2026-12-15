@@ -9,6 +9,8 @@ from spectree import Response
 from app.api.schemas import (
     ErrorOut,
     EvidenceOut,
+    JobCardIn,
+    JobCardOut,
     MemberStepIn,
     PerformanceOut,
     ProfileOut,
@@ -22,6 +24,7 @@ from app.api.schemas import (
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
+from app.services import job_card
 from app.services.asking import contacts, requests_to
 from app.services.companies import get_company
 from app.services.employees import evidence, performance, possible_steps, take_step
@@ -114,3 +117,48 @@ def _supervision(profile: Profile) -> SupervisionOut | None:
         trust=[TrustOut.model_validate(each) for each in trust_in(profile.member)],
         performance=PerformanceOut.model_validate(performance(profile.member)),
     )
+
+
+_CARD = Response(HTTP_200=JobCardOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut, HTTP_422=ErrorOut)
+
+
+@bp.get(f"{PATH}/job-card")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=_CARD, tags=TAGS)
+def get_job_card(company_id, member_id):
+    """The job card in words the owner can change."""
+    return JobCardOut.model_validate(job_card.card_of(g.company_id, member_id))
+
+
+@bp.put(f"{PATH}/job-card")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(json=JobCardIn, resp=_CARD, tags=TAGS)
+def change_job_card(company_id, member_id):
+    """A new version of the job description. The one before is kept."""
+    body: JobCardIn = request.context.json
+    card = job_card.change_card(
+        g.company_id, member_id, **body.model_dump(), actor=Actor.for_user(current_user)
+    )
+    return JobCardOut.model_validate(card)
+
+
+@bp.post(f"{PATH}/job-card/undo")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=_CARD, tags=TAGS)
+def undo_job_card(company_id, member_id):
+    """Take the last change of the owner back."""
+    card = job_card.undo(g.company_id, member_id, actor=Actor.for_user(current_user))
+    return JobCardOut.model_validate(card)
+
+
+@bp.post(f"{PATH}/job-card/default")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=_CARD, tags=TAGS)
+def default_job_card(company_id, member_id):
+    """Back to the first job of this kind of employee."""
+    card = job_card.back_to_default(g.company_id, member_id, actor=Actor.for_user(current_user))
+    return JobCardOut.model_validate(card)

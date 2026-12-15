@@ -214,7 +214,15 @@ def test_the_routes_ask_read_and_delete(app, money, model, user_id):
     assert answered["answering"] is None
     assert answered["messages"][-1]["text"] == "Your cash is ₹900."
     assert answered["head"]["name"] == "Aditi"
-    assert [each["key"] for each in answered["ready"]] == list(QUESTIONS)
+    assert [each["key"] for each in answered["ready"]] == [
+        "what_next",
+        "free_money",
+        "who_owes",
+        "running_out",
+        "best_sellers",
+        "money_this_month",
+    ]
+    assert set(QUESTIONS) >= {each["key"] for each in answered["ready"]}
 
     ready = client.post(f"{base}/ready", {"key": "free_money", "request_id": str(uuid.uuid4())})
     assert ready.status_code == 200

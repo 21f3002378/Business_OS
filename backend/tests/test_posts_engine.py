@@ -54,3 +54,15 @@ def test_a_person_can_hold_a_post_but_does_no_work(company_id):
 
     assert "finance_manager" not in members_by_role(company_id)
     assert posts.get_post(company_id, "finance_manager").holder == "human"
+
+
+def test_the_talk_offers_to_add_the_post_instead_of_a_quote(studio):
+    from app.services.talk import offers_for
+
+    head = studio.member("ceo")
+    assert "quote" in {offer.key for offer in offers_for(head)}
+
+    posts.remove_post(studio.company_id, "finance_manager", actor=USER)
+    keys = {offer.key for offer in offers_for(head)}
+    assert "add_post:finance_manager" in keys
+    assert "quote" not in keys
