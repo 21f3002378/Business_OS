@@ -128,6 +128,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   vi.useFakeTimers()
   localStorage.clear()
+  sessionStorage.clear()
   setActivePinia(createPinia())
   const session = useSessionStore()
   session.user = ME.user
@@ -213,7 +214,7 @@ describe('the office as rooms', () => {
 
     expect(wrapper.get('.strip').text()).toContain('It is quiet. Next: Isha on 6 Jan')
     expect(desk('isha').text()).toContain('Next on 6 Jan')
-    expect(wrapper.findAll('.room-sign')[1].text()).toContain('6 days days of stock left')
+    expect(wrapper.findAll('.room-sign')[1].text()).toContain('6 days of stock left')
   })
 
   it('opens the small card and the panel for an employee, and closes them', async () => {
@@ -255,6 +256,39 @@ describe('the office as rooms', () => {
     const more = wrapper.findAll('.desk-card button').find((each) => each.text() === 'More')
     await more.trigger('click')
     expect(wrapper.find('.side-panel').exists()).toBe(true)
+  })
+
+  it('gives the keyboard back to the desk, where Escape closes the card too', async () => {
+    await open()
+    await desk('isha').trigger('click')
+    await flushPromises()
+
+    await wrapper.get('.side-panel').trigger('keydown', { key: 'Escape' })
+    await flushPromises()
+    expect(wrapper.find('.side-panel').exists()).toBe(false)
+    expect(document.activeElement).toBe(desk('isha').element)
+    await desk('isha').trigger('keydown', { key: 'Escape' })
+    await flushPromises()
+
+    expect(wrapper.find('.desk-card').exists()).toBe(false)
+  })
+
+  it('opens the panel from the list, also when it was closed in the rooms', async () => {
+    await open()
+    await desk('isha').trigger('click')
+    await flushPromises()
+    await wrapper.get('.side-panel .close').trigger('click')
+    await router.push({ query: { view: 'list' } })
+    await flushPromises()
+
+    const row = wrapper.findAll('button').find((each) => each.text().includes('Ravi'))
+    await row.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('.side-panel').attributes('aria-label')).toBe('Ravi')
+    await wrapper.get('.side-panel .close').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.member).toBeUndefined()
   })
 
   it('shows the conversation of a piece of work, and nothing can be written there', async () => {

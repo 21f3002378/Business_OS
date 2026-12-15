@@ -112,6 +112,19 @@ describe('navigation', () => {
   })
 })
 
+describe('the page on screen', () => {
+  it.each([
+    ['/home', 'Home'],
+    ['/office', 'Office'],
+  ])('is the only one marked: %s', async (path, label) => {
+    const { wrapper } = await mountLayout(path)
+
+    for (const bar of ['.app-nav a.here', '.bottom-bar a.here']) {
+      expect(wrapper.findAll(bar).map((link) => link.text())).toEqual([label])
+    }
+  })
+})
+
 describe('on a phone', () => {
   it('keeps the pages needed most at the bottom and the others behind Menu', async () => {
     const { wrapper, atTheBottom } = await mountLayout('/home')

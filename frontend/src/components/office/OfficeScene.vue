@@ -94,7 +94,10 @@ function placeCard() {
   if (!card || !desk) return
   const frame = { w: stage.value.clientWidth, h: stage.value.clientHeight }
   const size = { w: card.offsetWidth, h: card.offsetHeight }
-  put(card, cardPlace(onScreen(headOf(desk)), size, frame))
+  const others = [...deskPlaces.value]
+    .filter(([id]) => id !== props.chosenId)
+    .map(([, other]) => onScreen(headOf(other)))
+  put(card, cardPlace(onScreen(headOf(desk)), size, frame, others))
 }
 
 /** The lamps and the lit floors, on the drawing itself. */
@@ -195,6 +198,7 @@ defineExpose({
     role="group"
     aria-label="The office. Arrow keys move it, plus and minus come nearer or go further, 0 shows all."
     tabindex="0"
+    @keydown.esc="chosenId && emit('nothing')"
   >
     <div
       ref="world"

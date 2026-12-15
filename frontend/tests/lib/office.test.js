@@ -165,6 +165,15 @@ describe('looking at the office', () => {
     expect(place.y + card.h).toBeLessThanOrEqual(frame.h)
   })
 
+  it('puts the small card where it hides the fewest colleagues', () => {
+    const card = { w: 300, h: 260 }
+    const desk = { x: 600, y: 350 }
+    const toTheRight = [{ x: 750, y: 350 }, { x: 800, y: 300 }]
+
+    expect(cardPlace(desk, card, frame, toTheRight).side).toBe('left')
+    expect(cardPlace(desk, card, frame, []).side).toBe('right')
+  })
+
   it('keeps the card on a small screen', () => {
     const card = { w: 330, h: 260 }
     const small = { w: 360, h: 640 }

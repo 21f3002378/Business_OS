@@ -1,9 +1,9 @@
 <script setup>
 import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
-import { forPhone, menuOf } from '@/lib/menu.js'
+import { forPhone, isHere, menuOf } from '@/lib/menu.js'
 import { useSessionStore } from '@/stores/session.js'
 
 /** On a phone the menu stands at the bottom, where the thumb is (decision D100). */
@@ -15,6 +15,7 @@ defineProps({
 const emit = defineEmits(['account'])
 
 const session = useSessionStore()
+const route = useRoute()
 const entries = computed(() => forPhone(menuOf(session)).bar)
 </script>
 
@@ -27,6 +28,7 @@ const entries = computed(() => forPhone(menuOf(session)).bar)
       v-for="entry in entries"
       :key="entry.name"
       :to="{ name: entry.name }"
+      :class="{ here: isHere(route, entry.name) }"
     >
       <AppIcon :name="entry.icon" />
       {{ entry.label }}
@@ -80,7 +82,7 @@ const entries = computed(() => forPhone(menuOf(session)).bar)
     text-decoration: none;
   }
 
-  a.router-link-active {
+  a.here {
     color: var(--p-primary-700);
     font-weight: 700;
   }

@@ -299,7 +299,10 @@ function ground(plan, name) {
   let out = face([[door - 1.1, d, 0], [door + 1.1, d, 0], [door + 1.1, d + far, 0], [door - 1.1, d + far, 0]], '#f1ead9')
   for (let i = 1; i < 14; i += 1) out += line([[door - 1.1, d + i * 1.1, 0], [door + 1.1, d + i * 1.1, 0]], '#e2d8c1', 2)
   out += face([[0.5, d + 0.4, -0.4], [w + 0.2, d + 0.4, -0.4], [w + 0.2, 0.7, -0.4], [w + 1.5, 0.7, -0.4], [w + 1.5, d + 1.6, -0.4], [1.2, d + 1.6, -0.4]], '#1d3a2c', 'opacity=".09"')
-  out += `<text class="name" transform="matrix(.866 -.5 .866 .5 ${tx} ${ty})" font-size="46">${escape(name)}</text>`
+  // A long name is written smaller, so that it ends where the building ends
+  const words = name.replace(/ \(sample\)$/, '')
+  const size = Math.min(46, Math.round((d * UNIT) / (words.length * 0.55)))
+  out += `<text class="name" transform="matrix(.866 -.5 .866 .5 ${tx} ${ty})" font-size="${size}">${escape(words)}</text>`
   const trees = [[-3, 2, 1.2], [-2.4, d * 0.6, 0.9], [2.5, -3, 1], [w * 0.55, -2.6, 1.25], [w + 3.6, -1.6, 1.1], [w + 5, d * 0.5, 1.35], [1.5, d + 4.5, 1.15], [-2.5, d + 2.6, 1], [w * 0.86, d + 4.2, 1.2]]
   return { under: out, behind: trees.filter(([x, y]) => x + y < (w + d) * 0.5).map((t) => tree(...t)).join(''), before: trees.filter(([x, y]) => x + y >= (w + d) * 0.5).map((t) => tree(...t)).join('') }
 }
@@ -351,9 +354,8 @@ export function drawOffice(plan, looks, companyName) {
 
 export const headOf = (desk) => at(desk.x, desk.y - 0.6, 1.95)
 export const deskOf = (desk) => at(desk.x, desk.y - 0.1, 0.95)
-/** Over the back wall, or on the floor in front, where no desk stands. */
-export const signOf = (room) =>
-  room.y < 0.01 ? at(room.x + room.w * 0.55, 0, WALL + 0.55) : at(room.x + room.w * 0.74, room.y + room.d - 0.35, 0)
+/** On the floor in front, where no desk stands and no name is written on a wall. */
+export const signOf = (room) => at(room.x + room.w * 0.72, room.y + room.d - 0.35, 0)
 export const doorOf = (plan) => {
   const head = plan.rooms.find((room) => room.isHead)
   return at(head.x + head.w / 2, plan.depth + 1.5, 0)

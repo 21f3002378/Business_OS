@@ -1,4 +1,5 @@
-/* The office. Not scoped: the drawing is put in as markup, so its parts have no scope. */
+/* The office. Not scoped: the drawing is put in as markup, so its parts have no scope. Every rule
+   begins with .stage, so that none of it reaches the rest of the app. */
 
 .stage {
   position: absolute;
@@ -19,74 +20,74 @@
   outline-offset: -3px;
 }
 
-.world {
+.stage .world {
   position: absolute;
   top: 0;
   left: 0;
   transform-origin: 0 0;
 }
 
-.world svg {
+.stage .world svg {
   position: absolute;
   display: block;
   overflow: visible;
 }
 
-.world .name {
+.stage .world .name {
   fill: #fff;
   font-weight: 750;
   opacity: 0.8;
 }
 
-.world .room-name {
+.stage .world .room-name {
   font-weight: 700;
   opacity: 0.62;
 }
 
-.world .wall-name {
+.stage .world .wall-name {
   font-weight: 700;
   opacity: 0.85;
 }
 
-.place {
+.stage .place {
   cursor: pointer;
 }
 
-.pool,
-.cone {
+.stage .pool,
+.stage .cone {
   opacity: 0;
   transition: opacity 0.4s;
 }
 
-.world .shade {
+.stage .world .shade {
   fill: #38463f;
   transition: fill 0.4s;
 }
 
-.beacon {
+.stage .beacon {
   fill: #b9c7bf;
   transition: fill 0.4s;
 }
 
-.is-on .pool {
+.stage .is-on .pool {
   opacity: 0.8;
 }
 
-.is-on .cone {
+.stage .is-on .cone {
   opacity: 0.62;
 }
 
-.world .is-on .shade,
-.is-on .beacon {
+.stage .world .is-on .shade,
+.stage .is-on .beacon {
   fill: #f6a723;
 }
 
-.alert {
+.stage .alert {
   fill: none;
   stroke: none;
 }
 
-.is-alert .alert {
+.stage .is-alert .alert {
   fill: #ffd97733;
   stroke: #f2b134;
   stroke-width: 7;
@@ -94,20 +95,20 @@
 
 /* Above the drawing */
 
-.layer {
+.stage .layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-.layer .lines {
+.stage .layer .lines {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.layer .pair {
+.stage .layer .pair {
   fill: none;
   stroke: var(--p-primary-700);
   stroke-width: 2.6;
@@ -115,7 +116,7 @@
   animation: office-flow 0.9s linear infinite;
 }
 
-.layer marker path {
+.stage .layer marker path {
   fill: var(--p-primary-700);
 }
 
@@ -125,23 +126,23 @@
   }
 }
 
-.tags > *,
-.signs > *,
-.card-spot > *,
-.notes > * {
+.stage .tags > *,
+.stage .signs > *,
+.stage .card-spot > *,
+.stage .notes > * {
   position: absolute;
   top: 0;
   left: 0;
 }
 
-.note {
+.stage .flying-note {
   width: 30px;
   height: 23px;
   margin: -24px 0 0 -15px;
   will-change: transform;
 }
 
-.note svg {
+.stage .flying-note svg {
   width: 100%;
   fill: #fffdf4;
   stroke: var(--p-primary-700);
@@ -150,8 +151,8 @@
 
 /* Who it is, and what they do: the text never grows with the zoom */
 
-.tag,
-.room-sign {
+.stage .tag,
+.stage .room-sign {
   padding: 0;
   border: 0;
   background: none;
@@ -162,21 +163,21 @@
   cursor: pointer;
 }
 
-.tag > *,
-.room-sign > * {
+.stage .tag > *,
+.stage .room-sign > * {
   position: relative;
   left: 0;
 }
 
-.tag .who,
-.tag .say,
-.tag.you b {
+.stage .tag .who,
+.stage .tag .say,
+.stage .tag.you b {
   display: flex;
   width: max-content;
   transform: translate(-50%, -100%);
 }
 
-.tag .who {
+.stage .tag .who {
   align-items: center;
   gap: 5px;
   height: 26px;
@@ -187,7 +188,7 @@
   font-size: 14px;
 }
 
-.tag i {
+.stage .tag i {
   padding: 1px 5px;
   border-radius: 5px;
   background: var(--p-primary-100);
@@ -198,12 +199,12 @@
   line-height: 1.35;
 }
 
-.tag i.human {
+.stage .tag i.human {
   background: #fbe6d2;
   color: #8a4b1c;
 }
 
-.tag .say {
+.stage .tag .say {
   position: absolute;
   top: -28px;
   max-width: 16rem;
@@ -219,59 +220,59 @@
   white-space: nowrap;
 }
 
-.tag.is-free .say,
-.tag.is-with_colleagues .say,
-.tag.is-waiting .say,
-.tag.is-comes_next .say {
+.stage .tag.is-free .say,
+.stage .tag.is-with_colleagues .say,
+.stage .tag.is-waiting .say,
+.stage .tag.is-comes_next .say {
   background: #fff;
   box-shadow: 0 2px 7px #17352b2b;
   color: var(--p-text-muted-color);
 }
 
-.tag.is-waits_for_you .say,
-.tag.is-needs_help .say {
+.stage .tag.is-waits_for_you .say,
+.stage .tag.is-needs_help .say {
   background: var(--p-amber-400);
   color: var(--p-amber-950);
 }
 
-.tag.is-waits_for_you .who,
-.tag.is-needs_help .who {
+.stage .tag.is-waits_for_you .who,
+.stage .tag.is-needs_help .who {
   box-shadow:
     0 0 0 2.5px var(--p-amber-400),
     0 2px 8px #17352b33;
 }
 
-.tag.is-no_job {
+.stage .tag.is-no_job {
   opacity: 0.72;
 }
 
-.tag.is-chosen .who {
+.stage .tag.is-chosen .who {
   box-shadow:
     0 0 0 2.5px var(--p-primary-700),
     0 2px 8px #17352b33;
 }
 
-.tag.is-working,
-.tag.is-waits_for_you {
+.stage .tag.is-working,
+.stage .tag.is-waits_for_you {
   z-index: 2;
 }
 
-.tag:focus-visible,
-.room-sign:focus-visible {
+.stage .tag:focus-visible,
+.stage .room-sign:focus-visible {
   outline: 0;
 }
 
-.tag:focus-visible .who,
-.room-sign:focus-visible > * {
+.stage .tag:focus-visible .who,
+.stage .room-sign:focus-visible > * {
   outline: 3px solid #37b98c;
   outline-offset: 2px;
 }
 
-.tag.you {
+.stage .tag.you {
   pointer-events: none;
 }
 
-.tag.you b {
+.stage .tag.you b {
   padding: 2px 12px;
   border-radius: 13px;
   background: var(--frame-dark);
@@ -280,36 +281,36 @@
   transform: translate(-50%, -50%);
 }
 
-.tag.you.is-waits_for_you b {
+.stage .tag.you.is-waits_for_you b {
   background: var(--p-amber-400);
   color: var(--p-amber-950);
 }
 
 /* From far away: which rooms work, wait or need you */
 
-[data-level='far'] .tag .say,
-[data-level='far'] .tag i {
+.stage[data-level='far'] .tag .say,
+.stage[data-level='far'] .tag i {
   display: none;
 }
 
-[data-level='far'] .tag:not(.is-working, .is-waits_for_you, .is-needs_help, .is-with_colleagues, .you) .who {
+.stage[data-level='far'] .tag:not(.is-working, .is-waits_for_you, .is-needs_help, .is-with_colleagues, .you) .who {
   display: none;
 }
 
-[data-level='far'] .tag .who {
+.stage[data-level='far'] .tag .who {
   height: 22px;
   padding: 0 7px;
   font-size: 12.5px;
 }
 
-.room-sign > * {
+.stage .room-sign > * {
   display: flex;
   align-items: center;
   width: max-content;
   transform: translate(-50%, -50%);
 }
 
-.room-sign > span {
+.stage .room-sign > span {
   gap: 5px;
   padding: 2px 10px;
   border-radius: 11px;
@@ -319,15 +320,15 @@
   white-space: nowrap;
 }
 
-.room-sign > span b {
+.stage .room-sign > span b {
   color: var(--p-text-color);
 }
 
-.room-sign .far-name {
+.stage .room-sign .far-name {
   display: none;
 }
 
-[data-level='far'] .room-sign .far-name {
+.stage[data-level='far'] .room-sign .far-name {
   display: flex;
   gap: 5px;
   padding: 1px 9px;
@@ -337,35 +338,35 @@
   font-size: 13px;
 }
 
-[data-level='far'] .room-sign > span {
+.stage[data-level='far'] .room-sign > span {
   border-radius: 0 0 11px 11px;
   font-size: 12.5px;
 }
 
-[data-level='far'] .room-sign.is-waits_for_you .far-name {
+.stage[data-level='far'] .room-sign.is-waits_for_you .far-name {
   background: var(--p-amber-400);
   color: var(--p-amber-950);
 }
 
 /* Very far, as on a phone that shows everything: only the rooms */
 
-[data-tiny='true'] .room-sign > span,
-[data-tiny='true'] .tag:not(.you) {
+.stage[data-tiny='true'] .room-sign > span,
+.stage[data-tiny='true'] .tag {
   display: none;
 }
 
-[data-tiny='true'] .room-sign .far-name {
+.stage[data-tiny='true'] .room-sign .far-name {
   border-radius: 11px;
 }
 
-.card-spot > * {
+.stage .card-spot > * {
   z-index: 6;
   pointer-events: auto;
 }
 
 /* On a phone the card lies at the bottom of the screen */
 @media (max-width: 47.99rem) {
-  .card-spot > * {
+  .stage .card-spot > * {
     position: fixed;
     top: auto;
     right: 0.5rem;
@@ -377,14 +378,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .layer .pair {
+  .stage .layer .pair {
     animation: none;
   }
 
-  .pool,
-  .cone,
-  .world .shade,
-  .beacon {
+  .stage .pool,
+  .stage .cone,
+  .stage .world .shade,
+  .stage .beacon {
     transition: none;
   }
 }

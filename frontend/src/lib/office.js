@@ -110,7 +110,8 @@ export function project(x, y, z = 0, unit = 40) {
 /** The rectangle around the whole building in the picture. */
 export function boundsOf({ width, depth }, wall = 2.95, unit = 40) {
   const left = project(0, depth, 0, unit)[0]
-  const right = project(width, 0, 0, unit)[0]
+  // The name of the company stands on the ground to the right of the building
+  const right = project(width + 2.4, 0, 0, unit)[0]
   const top = project(0, 0, wall, unit)[1]
   const bottom = project(width, depth, 0, unit)[1]
   return { x: left, y: top, w: right - left, h: bottom - top }
@@ -150,17 +151,30 @@ export function levelOf(pixelsPerMetre) {
   return pixelsPerMetre < 72 ? 'near' : 'desk'
 }
 
-/** Beside the desk where there is room: right, left, above or below. Always inside. */
-export function cardPlace(desk, card, frame, gap = 34, edge = 10) {
+/**
+ * Beside the desk where there is room: right, left, above or below, and where it hides the
+ * fewest other desks. Always inside the screen.
+ *
+ * @param {{ x: number, y: number }[]} [others] the other desks, on the screen
+ */
+export function cardPlace(desk, card, frame, others = [], gap = 34, edge = 10) {
   const inside = (value, size, room) => Math.min(Math.max(value, edge), room - size - edge)
   const middle = inside(desk.y - card.h * 0.42, card.h, frame.h)
-  if (desk.x + gap + card.w + edge <= frame.w) {
-    return { x: desk.x + gap, y: middle, side: 'right' }
-  }
-  if (desk.x - gap - card.w >= edge) return { x: desk.x - gap - card.w, y: middle, side: 'left' }
   const x = inside(desk.x - card.w / 2, card.w, frame.w)
-  if (desk.y - gap - card.h >= edge) return { x, y: desk.y - gap - card.h, side: 'above' }
-  return { x, y: inside(desk.y + gap, card.h, frame.h), side: 'below' }
+  const fitting = [
+    desk.x + gap + card.w + edge <= frame.w && { x: desk.x + gap, y: middle, side: 'right' },
+    desk.x - gap - card.w >= edge && { x: desk.x - gap - card.w, y: middle, side: 'left' },
+    desk.y - gap - card.h >= edge && { x, y: desk.y - gap - card.h, side: 'above' },
+    desk.y + gap + card.h + edge <= frame.h && { x, y: desk.y + gap, side: 'below' },
+  ].filter(Boolean)
+  const hides = (at) =>
+    others.filter(
+      (other) =>
+        other.x > at.x && other.x < at.x + card.w && other.y > at.y && other.y < at.y + card.h,
+    ).length
+  // The first of those that hide the fewest
+  const best = fitting.reduce((found, at) => (hides(at) < hides(found) ? at : found), fitting[0])
+  return best ?? { x, y: inside(desk.y + gap, card.h, frame.h), side: 'below' }
 }
 
 /** A note flies once for each new hand-over. At the first look everything counts as seen. */

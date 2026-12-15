@@ -23,6 +23,15 @@ export function menuOf(session) {
   ].filter(Boolean)
 }
 
+/**
+ * Whether the page on screen is this entry or one of its parts. The router's own mark does not
+ * do: to it, Home is part of every page, because every page stands in the same frame.
+ *
+ * @param {import('vue-router').RouteLocationNormalizedLoaded} route
+ * @param {string} name
+ */
+export const isHere = (route, name) => route.matched.some((record) => record.name === name)
+
 /** On a phone the pages needed most stay in the bar; the others stand behind "Menu". */
 const IN_THE_BAR = ['home', 'office', 'money']
 

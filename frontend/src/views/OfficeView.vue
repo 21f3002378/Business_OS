@@ -1,7 +1,7 @@
 <script setup>
 import Button from 'primevue/button'
 import Message from 'primevue/message'
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import FillWithRecords from '@/components/builder/FillWithRecords.vue'
@@ -104,7 +104,14 @@ function written(room) {
       : room.unit === 'days'
         ? formatDays(room.value)
         : formatCount(room.value)
-  return { value, label: room.label.toLowerCase() }
+  let label = room.label.toLowerCase()
+  // "5 days" and "Days of stock left" would read "days days"
+  if (room.unit === 'days') label = label.replace(/^days /, '')
+  // "1 open tasks" would not do
+  else if (room.unit !== 'money' && room.value === 1) {
+    label = label.replace('enquiries', 'enquiry').replace(/(job|order|invoice|task)s\b/, '$1')
+  }
+  return { value, label }
 }
 const numbers = computed(
   () => new Map((live.data?.rooms ?? []).map((room) => [room.department_id, written(room)])),
@@ -155,8 +162,11 @@ const { value: panel } = useRemembered('office.panel', () => 'open')
 const wanted = ref(false)
 watch(selectedMemberId, () => (wanted.value = false))
 
+// Only the rooms have a card. In the list and the chart, the panel is all there is to open
 const showsMember = computed(
-  () => member.value && (wanted.value || (!narrow.matches && panel.value === 'open')),
+  () =>
+    member.value &&
+    (view.value !== 'rooms' || wanted.value || (!narrow.matches && panel.value === 'open')),
 )
 const showsCard = computed(
   () => member.value && view.value === 'rooms' && !(narrow.matches && wanted.value),
@@ -171,9 +181,13 @@ function more() {
   wanted.value = true
 }
 function closePanel() {
-  panel.value = 'closed'
+  const id = selectedMemberId.value
   wanted.value = false
-  if (view.value !== 'rooms') closeMember()
+  // Closing it in the list says nothing about the rooms
+  if (view.value !== 'rooms') return closeMember()
+  panel.value = 'closed'
+  // The keyboard goes back to where it came from
+  if (id) nextTick(() => scene.value?.focusDesk(id))
 }
 function closeCard() {
   const id = selectedMemberId.value
@@ -476,6 +490,7 @@ const chartNow = computed(
   right: 0.75rem;
   left: 0.75rem;
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
   pointer-events: none;
 }

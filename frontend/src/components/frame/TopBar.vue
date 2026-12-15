@@ -1,10 +1,10 @@
 <script setup>
 import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import BrandMark from '@/components/BrandMark.vue'
-import { menuOf } from '@/lib/menu.js'
+import { isHere, menuOf } from '@/lib/menu.js'
 import { useSessionStore } from '@/stores/session.js'
 
 defineProps({
@@ -15,6 +15,7 @@ defineProps({
 const emit = defineEmits(['account'])
 
 const session = useSessionStore()
+const route = useRoute()
 const entries = computed(() => (session.currentCompanyId ? menuOf(session) : []))
 const name = computed(() => session.currentMembership?.company_name ?? 'BusinessOS')
 </script>
@@ -46,6 +47,7 @@ const name = computed(() => session.currentMembership?.company_name ?? 'Business
         v-for="entry in entries"
         :key="entry.name"
         :to="{ name: entry.name }"
+        :class="{ here: isHere(route, entry.name) }"
       >
         <AppIcon :name="entry.icon" />
         {{ entry.label }}
@@ -117,7 +119,7 @@ const name = computed(() => session.currentMembership?.company_name ?? 'Business
   background: rgb(255 255 255 / 10%);
 }
 
-.app-nav a.router-link-active {
+.app-nav a.here {
   background: #fff;
   color: var(--frame-dark);
 }

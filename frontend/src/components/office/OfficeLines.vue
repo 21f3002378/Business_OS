@@ -105,7 +105,7 @@ defineExpose({ place, fly })
     <div
       v-for="note in flying"
       :key="note.id"
-      class="note"
+      class="flying-note"
     >
       <svg viewBox="0 0 24 18">
         <path d="M1 1h16l6 6v10H1z" />
