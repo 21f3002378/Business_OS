@@ -244,6 +244,7 @@ def give(company_id: uuid.UUID, quote_id: uuid.UUID, *, user_id: int) -> list[Jo
                 title=piece.title,
                 note=_note(piece),
                 user_id=user_id,
+                due_on=piece.due_on,
             )
             piece.task_id, piece.status = task.id, "given"
         audit(

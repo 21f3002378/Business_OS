@@ -1,9 +1,11 @@
 <script setup>
 import Button from 'primevue/button'
 import Message from 'primevue/message'
+import Tag from 'primevue/tag'
 import { computed, ref, useId } from 'vue'
 
 import { takeStep } from '@/api/people.js'
+import { formatDay } from '@/lib/format.js'
 import { buttonsFor, WORK_STATES } from '@/lib/peopleWork.js'
 
 /** One piece of work for a person, with the steps that this user may take. */
@@ -44,6 +46,17 @@ async function press(step) {
       <strong>{{ work.title }}</strong>
       <span class="muted">{{ WORK_STATES[work.status] ?? work.status }}</span>
     </div>
+    <p
+      v-if="work.due_on"
+      class="muted"
+    >
+      By {{ formatDay(work.due_on) }}
+      <Tag
+        v-if="work.late"
+        value="Late"
+        severity="danger"
+      />
+    </p>
     <p
       v-if="showPerson"
       class="muted"

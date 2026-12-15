@@ -27,4 +27,12 @@ describe('a piece of work for a person', () => {
   it('says nothing of it for a person with a login', () => {
     expect(show(work()).text()).not.toContain('You do this now')
   })
+
+  it('shows the last day, and "Late" when it is past', () => {
+    const text = show(work({ due_on: '2026-12-10', late: true })).text()
+
+    expect(text).toContain('By ')
+    expect(text).toContain('Late')
+    expect(show(work({ due_on: '2026-12-30', late: false })).text()).not.toContain('Late')
+  })
 })

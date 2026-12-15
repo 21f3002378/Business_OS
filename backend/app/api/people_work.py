@@ -52,6 +52,9 @@ class WorkOut(BaseModel):
     may: list[str]
     # Nobody has this post yet: the owner does it now
     by_owner: bool = False
+    # The last day, when the work has one; late: it is past and the work is not finished
+    due_on: date | None = None
+    late: bool = False
 
 
 class MyWorkOut(BaseModel):
@@ -63,6 +66,7 @@ class MyWorkOut(BaseModel):
 def _out(item: people_work.WorkItem, user_id: int) -> WorkOut:
     task, person = item.task, item.person
     may: list[str] = []
+    due = date.fromisoformat(task.input["due_on"]) if task.input.get("due_on") else None
     for step, (who, starts, _goal) in people_work.RULES.items():
         if task.status not in starts:
             continue
@@ -88,6 +92,12 @@ def _out(item: people_work.WorkItem, user_id: int) -> WorkOut:
         ],
         may=may,
         by_owner=person.user_id is None,
+        due_on=due,
+        late=bool(
+            due
+            and task.status not in ("done", "cancelled")
+            and due < today_in(get_company(task.company_id))
+        ),
     )
 
 

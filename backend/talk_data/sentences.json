@@ -61,7 +61,8 @@
     "no_quotes": "This company does not write quotes.",
     "month_total": "This month so far: {came} came in and {went} went out.",
     "month_not_enough": "There are not enough days of records yet to say how this month goes.",
-    "enquiries_no_post": "{count} without a quote, and nobody writes quotes now: add a {post} under Control, Team."
+    "enquiries_no_post": "{count} without a quote, and nobody writes quotes now: add a {post} under Control, Team.",
+    "late_work": "{count} of the work given to people is late. The oldest is “{what}” of {who}."
   },
   "hi": {
     "questions": {
@@ -125,7 +126,8 @@
     "no_quotes": "यह कंपनी कोटेशन नहीं बनाती।",
     "month_total": "इस महीने अब तक: {came} आए और {went} गए।",
     "month_not_enough": "अभी इतने दिनों का रिकॉर्ड नहीं है कि बता सकूँ यह महीना कैसा चल रहा है।",
-    "enquiries_no_post": "{count} पूछताछ को कोटेशन नहीं मिला और अभी कोई कोटेशन नहीं लिखता: Control, Team में {post} जोड़िए।"
+    "enquiries_no_post": "{count} पूछताछ को कोटेशन नहीं मिला और अभी कोई कोटेशन नहीं लिखता: Control, Team में {post} जोड़िए।",
+    "late_work": "लोगों को दिए गए काम में से {count} देर से है। सबसे पुराना {who} का “{what}” है।"
   },
   "hinglish": {
     "no_ai": "Aapne AI ko is company ko padhne ki ijazat nahi di hai, isliye main iska jawab nahi de sakti. Neeche ke ready sawaal uske bina chalte hain.",
@@ -174,6 +176,7 @@
     "no_quotes": "Yeh company quote nahi banati.",
     "month_total": "Is mahine ab tak: {came} aaye aur {went} gaye.",
     "month_not_enough": "Abhi itne dinon ka record nahi hai ki bata sakoon yeh mahina kaisa chal raha hai.",
-    "enquiries_no_post": "{count} ko quote nahi mila aur abhi koi quote nahi likhta: Control, Team mein {post} jodiye."
+    "enquiries_no_post": "{count} ko quote nahi mila aur abhi koi quote nahi likhta: Control, Team mein {post} jodiye.",
+    "late_work": "Logon ko diye gaye kaam mein se {count} der se hai. Sabse purana {who} ka “{what}” hai."
   }
 }

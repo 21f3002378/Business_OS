@@ -280,7 +280,7 @@ def test_every_kind_of_work_has_a_price_or_is_free_on_purpose(app, ctx):
             kinds.add(kind["key"])
             if kind.get("button"):
                 buttons.add(kind["key"])
-    free_on_purpose = {"org.morning_brief"}
+    free_on_purpose = {"org.morning_brief", "sm.morning_list"}
     priced = set(credits.prices())
 
     assert buttons - priced - free_on_purpose == set(), "a button kind without a price"

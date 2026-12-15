@@ -25,6 +25,8 @@ import { api } from './client.js'
  * @property {string} created_at
  * @property {{ step: string, text: string, at: string }[]} notes
  * @property {string[]} may the steps that this user may take now
+ * @property {string | null} [due_on] the last day, when the work has one
+ * @property {boolean} [late] the last day is past and the work is not finished
  */
 
 /** @param {string} companyId */

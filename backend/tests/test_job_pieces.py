@@ -83,7 +83,9 @@ def test_the_person_with_the_skill_and_less_work_comes_first(studio):
     busy = person(studio, "Busy", "Developer", ["frontend"])
     free = person(studio, "Free", "Developer", ["frontend"])
     other = person(studio, "Tess", "Tester", ["testing"])
-    people_work.give_work(studio.company_id, busy.id, title="Old", note=None, user_id=1)
+    people_work.give_work(
+        studio.company_id, busy.id, title="Old", note=None, user_id=owner_id(studio)
+    )
 
     found = pieces.propose_people(studio.company_id, ["frontend", "testing", "legal"])
 

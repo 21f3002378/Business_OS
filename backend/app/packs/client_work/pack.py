@@ -9,6 +9,7 @@ from app.packs.client_work.drafting import WRITE_QUOTE_KIND
 from app.packs.client_work.invoices import INVOICE_KIND, SEND_INVOICE_ACTION
 from app.packs.client_work.jobs import notice_late_start_money
 from app.packs.client_work.leading import QUOTE_KIND
+from app.packs.client_work.morning_list import MORNING_LIST_KIND
 from app.packs.client_work.quotes import PACK as KEY
 from app.packs.client_work.quotes import SEND_QUOTE_ACTION
 from app.packs.client_work.reading import READ_ENQUIRY_KIND
@@ -32,6 +33,7 @@ PACK = Pack(
         QUOTE_KIND,
         INVOICE_KIND,
         SPLIT_JOB_KIND,
+        MORNING_LIST_KIND,
     ),
     actions=(SEND_QUOTE_ACTION, SEND_INVOICE_ACTION),
     insights=compare.INSIGHTS,

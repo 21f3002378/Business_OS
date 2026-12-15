@@ -18,6 +18,7 @@ from app.core.task_kinds import TaskContext, TaskKind, TaskStopped
 from app.extensions import db
 from app.runtime.agent import Brief, answer_from_facts
 from app.runtime.steps import record
+from app.services import first_steps
 from app.services.briefs import (
     MORNING_BRIEF,
     MOST_LINES,
@@ -108,8 +109,11 @@ def describe_morning(company_id: uuid.UUID, morning: Morning) -> dict[str, Any]:
         # Colleagues' sentences can name customers and suppliers (decision D27)
         return {"how_many": len(which), "first": [without_people(company_id, t) for t in texts]}
 
+    stops = without_people(company_id, first_steps.what_stops(company_id))
     return {
         "today": f"{morning.day:%A}, {spoken_date(morning.day)}",
+        # The owner's own words from the start, so that the brief helps with what stops them
+        **({"what_stops_the_owner": stops} if stops else {}),
         "waits_for_the_owner": lines(morning.waiting),
         "finished_since_yesterday": lines(morning.done),
         "done_without_asking_the_owner": lines(morning.told),
@@ -131,6 +135,7 @@ def find_mistakes(morning: Morning, facts: dict[str, Any], answer: dict[str, Any
         *facts["waits_for_the_owner"]["first"],
         *facts["finished_since_yesterday"]["first"],
         *facts["done_without_asking_the_owner"]["first"],
+        facts.get("what_stops_the_owner", ""),
     ]
     book = FactBook()
     book.general.dates.add(morning.day)

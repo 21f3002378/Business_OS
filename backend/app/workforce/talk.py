@@ -34,7 +34,7 @@ from app.models.org import Member
 from app.models.talk import TalkMessage
 from app.runtime.agent import Brief, answer_from_facts, may_ask
 from app.runtime.steps import record
-from app.services import credits, people, ready_answers, talk
+from app.services import credits, first_steps, people, ready_answers, talk
 from app.services.companies import get_company, today_in
 from app.services.tasks import now_utc
 from app.workforce import talk_people, talk_plain, talk_writing
@@ -234,6 +234,10 @@ def _answer(ask: _Ask) -> dict[str, Any]:
         ],
         "the_owner_wrote": ask.question,
     }
+    stops = first_steps.what_stops(ask.company.id)
+    if stops:
+        # What the owner said at the start stops their work: the head keeps it in mind
+        facts["what_stops_the_owner"] = ask.names.hide(stops)
     wanted = _call(
         ask,
         Brief(

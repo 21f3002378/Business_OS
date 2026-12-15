@@ -212,6 +212,14 @@
       "jobs": [{"role": "product_manager"}]
     },
     {
+      "key": "scrum_master",
+      "name": "Arjun",
+      "title": "Scrum Master",
+      "department": "service",
+      "lines": ["software"],
+      "jobs": [{"role": "scrum_master"}]
+    },
+    {
       "key": "frontend_developer",
       "name": "Frontend developer",
       "title": "Frontend Developer",
