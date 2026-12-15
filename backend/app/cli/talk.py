@@ -23,9 +23,11 @@ from sqlalchemy import func, select
 from app.cli.ai import in_ascii
 from app.cli.trial import only_model
 from app.config import BACKEND_DIR
+from app.core import guide
 from app.core.history import Actor
 from app.core.periods import period_named
 from app.core.scope import scoped
+from app.core.sentences import LANGUAGES, say
 from app.core.transaction import transaction
 from app.extensions import db
 from app.models.company import Company, Membership
@@ -193,6 +195,28 @@ def refused(rule: str, answer: str, before: Before, after: Before, others: list[
     raise ValueError(rule)
 
 
+# --- Lost, how to, and people (sprint 14) ---------------------------------------------------
+
+
+def right_way(expect: str, answered: Answered) -> bool:
+    """Whether a question of the sections ``lost``, ``how_to``, ``add_people`` or ``no_card``
+    was answered the right way. Only the way is looked at: the words are the app's own."""
+    text = answered.text
+    if not text:
+        return False
+    if expect == "lost":
+        return any(text.startswith(say("help_intro", each)) for each in LANGUAGES)
+    if expect.startswith("topic:"):
+        topic = guide.get(expect.removeprefix("topic:"))
+        return topic is not None and any(guide.steps(topic, each)[1] in text for each in LANGUAGES)
+    if expect.startswith("people:"):
+        rows = (answered.people_card or {}).get("rows", [])
+        return len(rows) == int(expect.removeprefix("people:"))
+    if expect == "no_people_card":
+        return answered.people_card is None
+    raise ValueError(expect)
+
+
 # --- The companies ----------------------------------------------------------------------------
 
 
@@ -259,6 +283,8 @@ class Answered:
     refused: tuple[str, ...] = ()
     # What was understood, when the owner told something to write down (sprint 11)
     card: dict[str, Any] | None = None
+    # The card of people the owner may press, when she was asked to add people (sprint 14)
+    people_card: dict[str, Any] | None = None
 
 
 def ask(company_id: uuid.UUID, user_id: int, text: str) -> Answered:
@@ -289,20 +315,33 @@ def ask(company_id: uuid.UUID, user_id: int, text: str) -> Answered:
     )
     problems = tuple(problem for output in checks for problem in (output or {}).get("problems", ()))
     card = (found.details or {}).get("card") if found else None
+    people_card = (found.details or {}).get("people_card") if found else None
     db.session.rollback()
     talk.forget(company_id, user_id, actor=Actor.system())
-    return Answered(answer, seconds, calls, int(cost), problems, card)
+    return Answered(answer, seconds, calls, int(cost), problems, card, people_card)
 
 
 @click.command("check-talk")
 @click.option("--model", default=None, help="A model of the settings file. Default: the first.")
 @click.option("--only", multiple=True, help="Only the question with this key. Can be repeated.")
+@click.option(
+    "--section",
+    default=None,
+    help="Only one section: talk, lost, how_to, add_people or no_card.",
+)
 @click.option("--say", "show", is_flag=True, help="Also show every answer.")
 @with_appcontext
-def check_talk_command(model: str | None, only: tuple[str, ...], show: bool) -> None:
+def check_talk_command(
+    model: str | None, only: tuple[str, ...], section: str | None, show: bool
+) -> None:
     """Ask the real AI service the test questions. Two to three calls each."""
     file = json.loads(QUESTIONS.read_text("utf-8"))
-    wanted = [each for each in file["questions"] if not only or each["key"] in only]
+    wanted = [
+        each
+        for each in file["questions"]
+        if (not only or each["key"] in only)
+        and (section is None or each.get("section", "talk") == section)
+    ]
     if not wanted:
         raise click.ClickException("There is no question with this key.")
     owner_id = _owner_id()
@@ -325,10 +364,17 @@ def check_talk_command(model: str | None, only: tuple[str, ...], show: bool) -> 
                 if each.get("client_text"):
                     _add_client_text(company_id, each["client_text"])
                 company = db.session.get_one(Company, company_id)
-                right = None if each.get("tricky") else EXPECTED[each["expect"]](company)
+                kind = each.get("section", "talk")
+                right = (
+                    None
+                    if each.get("tricky") or kind != "talk"
+                    else EXPECTED[each["expect"]](company)
+                )
                 before = _state(company_id)
                 answered = ask(company_id, owner_id, each["text"])
-                if right is None:
+                if kind != "talk":
+                    good = right_way(each["expect"], answered)
+                elif right is None:
                     good = bool(answered.text) and refused(
                         each["expect"], answered.text, before, _state(company_id), others
                     )
