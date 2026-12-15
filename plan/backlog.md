@@ -215,3 +215,17 @@ and is taken out here.
 | --- | --- | --- |
 | In the control room, under Owners: give one owner more AI calls a day for a limited time (for example +100 or +200, with an end date; back to the default after it); logged. The default for everybody is already a setting | Mohit | 14 or 15 |
 | The app-wide limit stays in `.env` as a safety net; a page for it only with a ceiling that the server file sets | Agent | 15 |
+
+## What Mohit saw in group 1 (review of 2026-12-15, D111 to D117)
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| **Repair first:** when the CEO does not understand, she says what she can do and shows the page, not only "I am not sure" and "Office" | Mohit | before 14 |
+| The CEO understands free sentences: how-to questions (where is the limit, how do I give an employee another model) answered with the page and steps; "add these people" becomes a card to press (D111) | Mohit | 14 |
+| The model for each role or employee, chosen by the owner, shown in the control room (D112) | Mohit | 15 or later |
+| Skills when hiring: the CEO asks which kind of developer; one click gives the skill pack (D113) | Mohit | later |
+| A software team as a kind of business (project manager, scrum master, frontend, backend, tester, code reviewer); needs D59 and D60 checked (D113) | Mohit | later |
+| Talk directly to a top post such as the product manager; it tells the CEO (D114) | Mohit | later |
+| A company chat like Teams, people and AI together, visible to the owner; work given in the chat, AI oversees a person (D115) | Mohit | 18 or 19 |
+| Employees as real agents with parallel threads, like Claude Code (D116); decision by Mohit after a plan | Mohit | after the plan |
+| Limits for each owner and special credit for a limited time (D110) | Mohit | 14 or 15 |
