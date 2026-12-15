@@ -1,6 +1,6 @@
 # Sprint 18: A software team
 
-**Status:** planned in detail on 2026-12-15 (group 3); **checked again on 2026-12-16 against the code of the branch `sprint-17`**, after sprints 16 and 17 were built.
+**Status:** **built locally on 2026-12-16 on branch `sprint-18`; not pushed yet (D130).** See [the report](../reports/sprint-18-report.md). Planned in detail on 2026-12-15 (group 3); **checked again on 2026-12-16 against the code of the branch `sprint-17`**, after sprints 16 and 17 were built.
 It is the old sprint 17 draft (D113, D114, D123), built on the posts of sprint 16. The questions below are answered (D131: yes to every recommendation). It also takes back
 what sprint 17 left out although Mohit had approved it (S18-10) and the small rest of sprints 16 and 17 (S18-11). Waiting for Mohit's yes to the plan of sprints 18 to 21.
 **Need:** should. **Size:** about 55 hours (45, and 10 taken back from sprints 16 and 17). **Ready by, at the latest:** Sunday, 7 February.

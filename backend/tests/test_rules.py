@@ -22,6 +22,7 @@ MAY_DELETE = {
     'api/talk.py: @bp.delete(f"{BASE}/notes/<uuid:note_id>")',
     "services/talk.py: delete(TalkMessage)",
     "services/talk.py: db.session.delete(note)",
+    "packs/client_work/pieces.py: db.session.delete(piece)",
     # A login is access, not a record: taking it away must work at once (sprint 12)
     "services/people.py: delete(Membership).where(",
     # The owner may take away all the data of their company (sprint 15, S15-05)

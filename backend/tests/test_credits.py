@@ -267,6 +267,13 @@ def test_a_strong_employee_whose_work_reached_the_owner_keeps_the_price_booked(c
     assert balance_of(owner) == 100 - 3 * PRICE
 
 
+class _NoKind:
+    built_in = None
+
+
+_no = _NoKind()
+
+
 def test_every_kind_of_work_has_a_price_or_is_free_on_purpose(app, ctx):
     """The owner presses a button, or a role starts work by its own: each kind either has a price
     in ``credits_data/prices.json`` or is free on purpose. No price is for a kind that is gone."""
@@ -280,6 +287,10 @@ def test_every_kind_of_work_has_a_price_or_is_free_on_purpose(app, ctx):
             kinds.add(kind["key"])
             if kind.get("button"):
                 buttons.add(kind["key"])
+    # Work that stands in no role file, because the owner asks the CEO for it (built in)
+    from app.core.task_kinds import get_task_kind
+
+    kinds |= {key for key in credits.prices() if (get_task_kind(key) or _no).built_in}
     free_on_purpose = {"org.morning_brief", "sm.morning_list"}
     priced = set(credits.prices())
 

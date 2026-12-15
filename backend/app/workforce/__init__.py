@@ -11,6 +11,7 @@ def load_workforce() -> None:
         company_builder,
         finance,
         hiring,
+        job_feedback,
         money_report,
         reminders,
         talk,
@@ -25,6 +26,7 @@ def load_workforce() -> None:
         brief.MORNING_BRIEF_KIND,
         company_builder.PLAN_COMPANY_KIND,
         talk.TALK_KIND,
+        job_feedback.JOB_FEEDBACK_KIND,
     )
     register_tools(
         finance.CASH_CHECK_TOOL, money_report.MONEY_SUMMARY_TOOL, reminders.LATE_PAYMENTS_TOOL

@@ -131,3 +131,42 @@ export function markTask(companyId, taskId, mark, note) {
     note: note || null,
   })
 }
+
+/**
+ * "This was wrong": the CEO proposes a better job card, or, when no AI may read this company,
+ * the owner changes it by hand.
+ * @param {string} companyId
+ * @param {string} taskId the finished work
+ * @param {string} words what was wrong
+ * @returns {Promise<{ mode: 'ai' | 'by_hand', task_id: string | null, member_id: string, words: string }>}
+ */
+export function thisWasWrong(companyId, taskId, words) {
+  return api.post(`${base(companyId)}/${encodeURIComponent(taskId)}/wrong`, { words })
+}
+
+/**
+ * @typedef {object} JobProposal
+ * @property {string} member_id
+ * @property {string} member_name
+ * @property {string} words
+ * @property {{ op: string, number: number | null, text: string, before: string | null, reason: string }[]} changes
+ * @property {'yes' | 'no' | null} answer
+ */
+
+/**
+ * @param {string} companyId
+ * @param {string} taskId the proposal task
+ * @returns {Promise<JobProposal>}
+ */
+export function getProposal(companyId, taskId) {
+  return api.get(`${base(companyId)}/${encodeURIComponent(taskId)}/proposal`)
+}
+
+/**
+ * @param {string} companyId
+ * @param {string} taskId the proposal task
+ * @param {'yes' | 'no'} answer
+ */
+export function answerProposal(companyId, taskId, answer) {
+  return api.post(`${base(companyId)}/${encodeURIComponent(taskId)}/proposal/${answer}`)
+}

@@ -9,6 +9,7 @@
     "cw.quote": 5,
     "cw.invoice": 2,
     "org.hire": 5,
-    "pm.split_job": 2
+    "pm.split_job": 2,
+    "org.job_feedback": 2
   }
 }
