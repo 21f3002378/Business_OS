@@ -1,0 +1,215 @@
+"""People in the company, links to join, and a login that can be taken away (sprint 12)."""
+
+from __future__ import annotations
+
+import hashlib
+
+import pytest
+from sqlalchemy import select
+
+from app.extensions import db
+from app.models.company import Membership
+from app.models.invitation import Invitation
+from app.models.org import Member
+from app.models.work import Task
+from conftest import PASSWORD, csrf_headers, login, make_company, make_staff, make_user
+
+BASE = "/api/v1"
+
+
+@pytest.fixture
+def firm(app, clean_db):
+    owner = make_user(app)
+    company_id = make_company(app, owner)
+    return company_id
+
+
+def owner_client(app):
+    client = app.test_client()
+    login(client)
+    return client
+
+
+def post(client, url, body=None):
+    return client.post(BASE + url, json=body or {}, headers=csrf_headers(client))
+
+
+def add(client, company_id, **more):
+    body = {"name": "Meera", "title": "Designer", "skills": ["web design"]} | more
+    response = post(client, f"/companies/{company_id}/people", body)
+    assert response.status_code == 200, response.get_json()
+    return response.get_json()
+
+
+def test_owner_adds_a_person_without_a_login(app, firm):
+    client = owner_client(app)
+    meera = add(client, firm)
+    assert meera["status"] == "invited" and meera["has_login"] is False
+    assert meera["skills"] == ["web design"]
+    listed = client.get(f"{BASE}/companies/{firm}/people").get_json()["people"]
+    assert [one["name"] for one in listed] == ["Ravi", "Meera"]
+
+
+def test_staff_may_read_but_not_change_people(app, firm):
+    make_staff(app, firm)
+    client = app.test_client()
+    login(client, "staff@example.com")
+    assert client.get(f"{BASE}/companies/{firm}/people").status_code == 200
+    denied = post(client, f"/companies/{firm}/people", {"name": "X", "title": "Y"})
+    assert denied.status_code == 403
+
+
+def test_boss_cannot_make_a_circle(app, firm):
+    client = owner_client(app)
+    one = add(client, firm, name="One")
+    two = add(client, firm, name="Two", reports_to_id=one["id"])
+    three = add(client, firm, name="Three", reports_to_id=two["id"])
+    circle = post(client, f"/companies/{firm}/people/{one['id']}", {"reports_to_id": three["id"]})
+    assert circle.status_code == 409 and circle.get_json()["error"]["code"] == "reports_in_circle"
+    itself = post(client, f"/companies/{firm}/people/{one['id']}", {"reports_to_id": one["id"]})
+    assert itself.status_code == 409
+
+
+def test_too_many_skills_and_empty_names_are_refused(app, firm):
+    client = owner_client(app)
+    many = post(
+        client,
+        f"/companies/{firm}/people",
+        {"name": "A", "title": "B", "skills": [f"skill {n}" for n in range(9)]},
+    )
+    assert many.status_code == 422
+    blank = post(client, f"/companies/{firm}/people", {"name": "  ", "title": "B"})
+    assert blank.status_code == 422
+
+
+def invite(client, company_id, person):
+    response = post(client, f"/companies/{company_id}/people/{person['id']}/invite")
+    assert response.status_code == 200, response.get_json()
+    path = response.get_json()["path"]
+    assert path.startswith("/join#")
+    return path.split("#", 1)[1]
+
+
+def test_a_link_works_once_and_only_its_hash_is_saved(app, firm):
+    client = owner_client(app)
+    meera = add(client, firm)
+    token = invite(client, firm, meera)
+    with app.app_context():
+        row = db.session.scalars(select(Invitation)).one()
+        assert row.token_hash == hashlib.sha256(token.encode()).hexdigest()
+        assert token not in row.token_hash
+    guest = app.test_client()
+    look = guest.post(f"{BASE}/invitations/look", json={"token": token})
+    assert look.get_json()["person_name"] == "Meera"
+    body = {"token": token, "email": "ravi@example.com", "password": PASSWORD}
+    assert guest.post(f"{BASE}/invitations/accept", json=body).status_code == 200
+    again = guest.post(f"{BASE}/invitations/accept", json=body | {"email": "other@example.com"})
+    assert again.status_code == 403
+    login(guest, "ravi@example.com")
+    mine = guest.get(f"{BASE}/me").get_json()["memberships"]
+    assert [m["role"] for m in mine] == ["staff"]
+    everybody = client.get(f"{BASE}/companies/{firm}/people").get_json()["people"]
+    listed = next(one for one in everybody if one["name"] == "Meera")
+    assert listed["status"] == "active" and listed["has_login"] is True
+
+
+def test_wrong_expired_and_cancelled_links_all_say_the_same(app, firm):
+    client = owner_client(app)
+    meera = add(client, firm)
+    token = invite(client, firm, meera)
+    guest = app.test_client()
+    wrong = guest.post(f"{BASE}/invitations/look", json={"token": "x" * 40}).get_json()
+    # A new link stops the old one
+    newer = invite(client, firm, meera)
+    old = guest.post(f"{BASE}/invitations/look", json={"token": token}).get_json()
+    assert old == wrong
+    with app.app_context():
+        db.session.execute(
+            Invitation.__table__.update()
+            .where(Invitation.token_hash == hashlib.sha256(newer.encode()).hexdigest())
+            .values(expires_at=Invitation.created_at)
+        )
+        db.session.commit()
+    assert guest.post(f"{BASE}/invitations/look", json={"token": newer}).get_json() == wrong
+    third = invite(client, firm, meera)
+    post(client, f"/companies/{firm}/people/{meera['id']}/cancel-link")
+    assert guest.post(f"{BASE}/invitations/look", json={"token": third}).get_json() == wrong
+
+
+def test_a_bad_password_does_not_use_the_link_up(app, firm):
+    client = owner_client(app)
+    token = invite(client, firm, add(client, firm))
+    guest = app.test_client()
+    weak = guest.post(
+        f"{BASE}/invitations/accept",
+        json={"token": token, "email": "r@example.com", "password": "a"},
+    )
+    assert weak.status_code == 422
+    good = guest.post(
+        f"{BASE}/invitations/accept",
+        json={"token": token, "email": "r@example.com", "password": PASSWORD},
+    )
+    assert good.status_code == 200
+
+
+def join(app, client, company_id, email="ravi@example.com"):
+    meera = add(client, company_id)
+    token = invite(client, company_id, meera)
+    guest = app.test_client()
+    body = {"token": token, "email": email, "password": PASSWORD}
+    assert guest.post(f"{BASE}/invitations/accept", json=body).status_code == 200
+    login(guest, email)
+    return meera, guest
+
+
+def test_taking_the_login_away_works_at_once(app, firm):
+    client = owner_client(app)
+    meera, guest = join(app, client, firm)
+    assert guest.get(f"{BASE}/companies/{firm}/people").status_code == 200
+    assert post(client, f"/companies/{firm}/people/{meera['id']}/remove-login").status_code == 200
+    assert guest.get(f"{BASE}/companies/{firm}/people").status_code == 404
+    with app.app_context():
+        assert (
+            db.session.scalars(select(Membership).where(Membership.role == "staff")).first() is None
+        )
+        assert (
+            db.session.scalars(select(Member).where(Member.display_name == "Meera")).one().user_id
+            is None
+        )
+
+
+def test_a_person_who_leaves_loses_the_login_and_open_work(app, firm):
+    client = owner_client(app)
+    meera, guest = join(app, client, firm)
+    left = post(client, f"/companies/{firm}/people/{meera['id']}/leave")
+    assert left.get_json()["status"] == "retired"
+    assert guest.get(f"{BASE}/companies/{firm}/people").status_code == 404
+    with app.app_context():
+        assert db.session.scalars(select(Task)).first() is None
+
+
+def test_a_password_link_sets_a_new_password_and_logs_the_old_session_out(app, firm):
+    client = owner_client(app)
+    meera, guest = join(app, client, firm)
+    response = post(client, f"/companies/{firm}/people/{meera['id']}/password-link")
+    token = response.get_json()["path"].split("#", 1)[1]
+    other = app.test_client()
+    look = other.post(f"{BASE}/invitations/look", json={"token": token}).get_json()
+    assert look["kind"] == "password" and look["email"] == "ravi@example.com"
+    new = "another-long-password-77"
+    done = other.post(f"{BASE}/invitations/accept", json={"token": token, "password": new})
+    assert done.status_code == 200
+    assert guest.get(f"{BASE}/me").status_code == 401
+    fresh = app.test_client()
+    assert (
+        fresh.post(
+            f"{BASE}/auth/login", json={"email": "ravi@example.com", "password": new}
+        ).status_code
+        == 200
+    )
+
+
+def test_a_person_with_a_login_cannot_get_a_join_link(app, firm):
+    client = owner_client(app)
+    meera, _ = join(app, client, firm)
+    assert post(client, f"/companies/{firm}/people/{meera['id']}/invite").status_code == 409

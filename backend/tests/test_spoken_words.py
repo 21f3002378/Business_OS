@@ -81,3 +81,11 @@ def test_another_thing_is_not_taken_for_it(name, text):
 
 def test_the_sound_of_a_word_is_rough():
     assert sound_of("वैक्स") == sound_of("wax") == "vks"
+
+
+def test_shortened_cuts_at_a_space():
+    from app.core.words import shortened
+
+    assert shortened("Sells  clay pots", 30) == "Sells clay pots"
+    assert shortened("Sells clay pots in the market", 18) == "Sells clay pots…"
+    assert len(shortened("x" * 50, 10)) == 10

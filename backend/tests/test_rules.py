@@ -22,10 +22,12 @@ MAY_DELETE = {
     'api/talk.py: @bp.delete(f"{BASE}/notes/<uuid:note_id>")',
     "services/talk.py: delete(TalkMessage)",
     "services/talk.py: db.session.delete(note)",
+    # A login is access, not a record: taking it away must work at once (sprint 12)
+    "services/people.py: delete(Membership).where(",
 }
 
 # Logins belong to a person, who may have several companies
-NOT_COMPANY_DATA = {"user", "role", "roles_users", "companies"}
+NOT_COMPANY_DATA = {"user", "role", "roles_users", "companies", "invitations"}
 
 
 def test_every_table_with_business_data_belongs_to_one_company(app):

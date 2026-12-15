@@ -13,7 +13,7 @@ from typing import Any
 from app.core.hide import hide_contact_details
 from app.core.spoken_numbers import in_digits
 from app.core.task_kinds import TaskContext, TaskKind
-from app.core.words import list_words, speaks_of
+from app.core.words import list_words, shortened, speaks_of
 from app.runtime.agent import Brief, answer_from_facts
 from app.runtime.steps import record
 from app.services.builder import MOST_PEOPLE, Reading, ReadLine, ReadPerson, Said
@@ -177,7 +177,7 @@ def _people(text: str, said: list[dict[str, Any]]) -> list[ReadPerson]:
     found: list[ReadPerson] = []
     for each in said:
         number = min(max(each["how_many"], 1), MOST_PEOPLE)
-        job = " ".join(each["job"].split())[:LONGEST_THING]
+        job = shortened(each["job"], LONGEST_THING)
         # "Teacher" may stand there as "टीचर"
         if find_words(text, job) is None and not speaks_of(job, text):
             if not re.search(rf"(?<![\w.,]){number}(?![\w]|[.,]\d)", in_digits(text)):

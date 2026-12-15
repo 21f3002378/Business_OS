@@ -29,6 +29,18 @@ def one_spelling(text: str) -> str:
     return unicodedata.normalize("NFC", text).casefold()
 
 
+def shortened(text: str, longest: int) -> str:
+    """The text, cut at a space and not in the middle of a word, with "…" when cut."""
+    text = " ".join(text.split())
+    if len(text) <= longest:
+        return text
+    room = max(longest - 1, 1)
+    cut = text[:room]
+    if text[room] != " " and " " in cut:
+        cut = cut[: cut.rindex(" ")]
+    return cut.rstrip(" ,.;:-") + "…"
+
+
 def list_words(text: str) -> list[str]:
     return WORD.findall(one_spelling(text))
 
