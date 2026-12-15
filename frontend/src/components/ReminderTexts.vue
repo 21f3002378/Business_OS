@@ -2,6 +2,7 @@
 import Button from 'primevue/button'
 import { ref } from 'vue'
 
+import WhatsAppButton from '@/components/WhatsAppButton.vue'
 import { formatDay, formatDays, formatMoney } from '@/lib/format.js'
 
 /**
@@ -67,6 +68,11 @@ async function copy({ contact_id: id, text }) {
           outlined
           size="small"
           @click="copy(reminder)"
+        />
+        <WhatsAppButton
+          :contact-id="reminder.contact_id"
+          :name="reminder.name"
+          :text="reminder.text"
         />
         <small aria-live="polite">
           <template v-if="copied === reminder.contact_id">

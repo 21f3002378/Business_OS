@@ -512,3 +512,32 @@ def test_the_same_new_name_twice_and_odd_values_are_a_card_problem_not_a_crash(s
     for kind, data in odd:
         card = writing.look(company_id, Thing(kind, data))[1]
         assert not card.ready or "\x00" not in card.sentence
+
+
+def test_only_the_owner_reads_one_contact_with_the_phone(app, shop, owner_id):
+    from app.services.contacts import update_contact
+
+    update_contact(shop.company_id, shop.customer, actor=USER, changes={"phone": "98765 43210"})
+    db.session.commit()
+    make_staff(app, shop.company_id, "worker2@example.com")
+    path = f"/api/v1/companies/{shop.company_id}/contacts/{shop.customer}"
+    found = Browser(app, "owner@example.com").get(path)
+    assert found.status_code == 200 and found.get_json()["phone"] == "98765 43210"
+    assert Browser(app, "worker2@example.com").get(path).status_code == 403
+
+
+def test_the_check_of_sentences_judges_kinds_amounts_and_day():
+    from app.cli.writing import judge
+
+    card = {
+        "ready": True,
+        "things": [{"kind": "spent", "data": {"amount_minor": 200_000, "on": "2026-12-12"}}],
+    }
+    each = {"kinds": ["spent"], "amounts": [200_000], "day_back": 1}
+    assert judge(each, card, TODAY) == []
+    assert judge(each | {"day_back": 2}, card, TODAY) == ["day is 2026-12-12, expected 2026-12-11"]
+    assert judge({"kinds": []}, None, TODAY) == []
+    assert judge({"kinds": ["spent"]}, None, TODAY)
+    assert judge({"kinds": ["spent"], "ready": False}, card, TODAY) == [
+        "ready is True, expected False"
+    ]

@@ -30,6 +30,15 @@ const rows = computed(() =>
         {{ formatMoney(amount, currency) }}
       </dd>
     </div>
+    <div
+      v-if="money.keep_minor"
+      class="kept"
+    >
+      <dt>You keep in hand</dt>
+      <dd class="nowrap">
+        {{ formatMoney(money.keep_minor, currency) }}
+      </dd>
+    </div>
     <div class="left">
       <dt>{{ money.left_minor < 0 ? 'Missing' : 'Left for the business' }}</dt>
       <dd class="nowrap">

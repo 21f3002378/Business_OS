@@ -53,3 +53,23 @@ export function getRules(companyId) {
 export function setRule(companyId, rule) {
   return api.put(`${base(companyId)}/policies`, rule)
 }
+
+/**
+ * The amount the owner always keeps in hand. Orders that would leave less are always asked.
+ * @param {string} companyId
+ * @returns {Promise<{ amount_minor: number, currency: string }>}
+ */
+export function getKeepInHand(companyId) {
+  return api.get(`/companies/${encodeURIComponent(companyId)}/keep-in-hand`)
+}
+
+/**
+ * @param {string} companyId
+ * @param {number} amountMinor 0 takes the wish away
+ * @returns {Promise<{ amount_minor: number, currency: string }>}
+ */
+export function setKeepInHand(companyId, amountMinor) {
+  return api.put(`/companies/${encodeURIComponent(companyId)}/keep-in-hand`, {
+    amount_minor: amountMinor,
+  })
+}

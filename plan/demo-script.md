@@ -46,6 +46,11 @@ page, 4000* and *Support, month, 3000*. Keep it open in a second Edge window (In
 | 5:35 | Write in Hindi: "ग्राहकों से कितना पैसा लेना है?", then in Hinglish: "Abhi stock mein kya khatam ho raha hai?" | "Hindi, English or in between: she answers the way I wrote." | 5 s each |
 | 5:55 | Under the stock answer press **Prepare a restock** | "She only offers. Work starts when I press: now Isha, Neha and Rohan do their parts." | |
 | 6:10 | Press **Check it: Money** under an answer | "Every number can be checked on its page. If she is not sure, she says that she is not sure." | |
+| **2c. Write it down** (adds about 1 minute: every time after this is 1 minute later) | | | |
+| 6:15 | On **Home**, in the box "Ask, or write down what happened", write: "Paid 2,000 for rent yesterday" | "I do not fill in forms. I say what happened." | 1 s |
+| 6:30 | Read the card, then press **Save**, then **Undo** with a reason | "She says it back first. Nothing is saved before I press. And I can take it back, nothing is deleted." | |
+| 6:45 | Write in Hinglish: "bijli bill 1800 bhara aur Arun se 2500 mile" | "Two things in one sentence: two lines on one card." | 6 s |
+| 7:00 | Press **Fill in a form instead**, **Sold**, three boxes, **Check** | "The same card also without any AI." | |
 | **3. Control** | | | |
 | 6:15 | On **Home**, the card of Rohan: **Approve**, **See it again**, then **Copy** one text | "The reminder is ready to send, and nobody is reminded twice." | |
 | 6:35 | **Office**, **Aditi**, **Job**, show "What Aditi may do alone" | "Everybody starts with asking. I give more freedom one step at a time, up to an amount, and take it back with one click." | |

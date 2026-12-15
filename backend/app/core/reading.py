@@ -214,7 +214,7 @@ _CATEGORIES = (
         ("ads", "ad ", "advert", "marketing", "promotion", "instagram", "facebook", "विज्ञापन"),
     ),
     ("platform_fees", ("commission", "platform fee", "marketplace fee")),
-    ("supplies", ("supplies", "material", "wax", "packaging", "raw", "stock", "सामान")),
+    ("supplies", ("supplies", "material", "packaging", "raw", "stock", "सामान")),
 )
 
 

@@ -4,6 +4,7 @@ import { watch } from 'vue'
 import AiAgreement from '@/components/AiAgreement.vue'
 import ArchiveCompany from '@/components/ArchiveCompany.vue'
 import FillWithRecords from '@/components/builder/FillWithRecords.vue'
+import KeepInHand from '@/components/KeepInHand.vue'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
 
@@ -35,6 +36,12 @@ watch(
 
     <FillWithRecords
       v-if="session.currentMembership?.is_sample"
+      :company-id="session.currentCompanyId"
+    />
+
+    <KeepInHand
+      v-if="session.isOwner"
+      :key="`keep-${session.currentCompanyId}`"
       :company-id="session.currentCompanyId"
     />
 

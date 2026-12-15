@@ -39,7 +39,7 @@ class Field:
 
 @dataclass(frozen=True)
 class Question:
-    """Something code cannot decide: does "Wax Bar" mean the item we already have?"""
+    """Something code cannot decide: does "Soy Bar" mean the item we already have?"""
 
     key: str
     text: str
@@ -54,7 +54,7 @@ class Understood:
     kind: str
     data: dict[str, Any]
     sentence: str = ""
-    # Things that will be added besides: "A new item, Wax, will be added."
+    # Things that will be added besides: "A new item, Oil, will be added."
     notes: list[str] = field(default_factory=list)
     questions: list[Question] = field(default_factory=list)
     # Why it cannot be saved as it stands

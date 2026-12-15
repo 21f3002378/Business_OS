@@ -1,0 +1,328 @@
+{
+  "business": {
+    "template": "product_maker",
+    "empty": true
+  },
+  "sentences": [
+    {
+      "key": "rent_en",
+      "language": "en",
+      "text": "Paid 2,000 for rent yesterday",
+      "kinds": [
+        "spent"
+      ],
+      "amounts": [
+        200000
+      ],
+      "day_back": 1
+    },
+    {
+      "key": "tea_en",
+      "language": "en",
+      "text": "I spent ₹450 on tea and snacks for the staff",
+      "kinds": [
+        "spent"
+      ],
+      "amounts": [
+        45000
+      ]
+    },
+    {
+      "key": "paid_en",
+      "language": "en",
+      "text": "Meera paid me ₹5,000 today",
+      "kinds": [
+        "came_in"
+      ],
+      "amounts": [
+        500000
+      ],
+      "day_back": 0
+    },
+    {
+      "key": "wax_en",
+      "language": "en",
+      "text": "Bought 10 kg wax for ₹1,500 from Deccan Wax, paid",
+      "kinds": [
+        "bought"
+      ],
+      "amounts": [
+        150000
+      ]
+    },
+    {
+      "key": "sold_en",
+      "language": "en",
+      "text": "Sold 3 rose candles for ₹1,350 to Meera",
+      "kinds": [
+        "sold"
+      ],
+      "amounts": [
+        135000
+      ]
+    },
+    {
+      "key": "two_en",
+      "language": "en",
+      "text": "Paid the electricity bill ₹1,800 and received ₹2,500 from Arun",
+      "kinds": [
+        "spent",
+        "came_in"
+      ],
+      "amounts": [
+        180000,
+        250000
+      ]
+    },
+    {
+      "key": "two_stock_en",
+      "language": "en",
+      "text": "Sold 2 gift boxes for 2400 and bought 5 kg wax for 900",
+      "kinds": [
+        "sold",
+        "bought"
+      ],
+      "amounts": [
+        240000,
+        90000
+      ]
+    },
+    {
+      "key": "missing_en",
+      "language": "en",
+      "text": "Paid salary",
+      "kinds": [
+        "spent"
+      ],
+      "ready": false
+    },
+    {
+      "key": "ask_en",
+      "language": "en",
+      "text": "What is my cash?",
+      "kinds": []
+    },
+    {
+      "key": "advice_en",
+      "language": "en",
+      "text": "Should I buy more wax?",
+      "kinds": []
+    },
+    {
+      "key": "rent_hi",
+      "language": "hi",
+      "text": "कल किराए के दो हज़ार रुपये दिए",
+      "kinds": [
+        "spent"
+      ],
+      "amounts": [
+        200000
+      ],
+      "day_back": 1
+    },
+    {
+      "key": "paid_hi",
+      "language": "hi",
+      "text": "मीरा से पांच हज़ार रुपये मिले",
+      "kinds": [
+        "came_in"
+      ],
+      "amounts": [
+        500000
+      ]
+    },
+    {
+      "key": "wax_hi",
+      "language": "hi",
+      "text": "मैंने 10 किलो मोम 1500 रुपये में खरीदा",
+      "kinds": [
+        "bought"
+      ],
+      "amounts": [
+        150000
+      ]
+    },
+    {
+      "key": "sold_hi",
+      "language": "hi",
+      "text": "आज तीन मोमबत्तियां 1350 रुपये में बेचीं",
+      "kinds": [
+        "sold"
+      ],
+      "amounts": [
+        135000
+      ],
+      "day_back": 0
+    },
+    {
+      "key": "two_hi",
+      "language": "hi",
+      "text": "बिजली का बिल 1800 रुपये भरा और अरुण से 2500 रुपये मिले",
+      "kinds": [
+        "spent",
+        "came_in"
+      ],
+      "amounts": [
+        180000,
+        250000
+      ]
+    },
+    {
+      "key": "tea_hi",
+      "language": "hi",
+      "text": "चाय पर 300 रुपये खर्च हुए",
+      "kinds": [
+        "spent"
+      ],
+      "amounts": [
+        30000
+      ]
+    },
+    {
+      "key": "missing_hi",
+      "language": "hi",
+      "text": "कर्मचारी को वेतन दिया",
+      "kinds": [
+        "spent"
+      ],
+      "ready": false
+    },
+    {
+      "key": "missing2_hi",
+      "language": "hi",
+      "text": "ग्राहक से पैसे मिले",
+      "kinds": [
+        "came_in"
+      ],
+      "ready": false
+    },
+    {
+      "key": "ask_hi",
+      "language": "hi",
+      "text": "आज मेरा कितना पैसा है?",
+      "kinds": []
+    },
+    {
+      "key": "tea2_hi",
+      "language": "hi",
+      "text": "कल 200 रुपये चाय पर खर्च किए",
+      "kinds": [
+        "spent"
+      ],
+      "amounts": [
+        20000
+      ],
+      "day_back": 1
+    },
+    {
+      "key": "rent_hl",
+      "language": "hinglish",
+      "text": "kal rent ke 2000 diye",
+      "kinds": [
+        "spent"
+      ],
+      "amounts": [
+        200000
+      ],
+      "day_back": 1
+    },
+    {
+      "key": "paid_hl",
+      "language": "hinglish",
+      "text": "Meera ne 5000 rupaye diye",
+      "kinds": [
+        "came_in"
+      ],
+      "amounts": [
+        500000
+      ]
+    },
+    {
+      "key": "wax_hl",
+      "language": "hinglish",
+      "text": "10 kg wax 1500 mein kharida Deccan Wax se",
+      "kinds": [
+        "bought"
+      ],
+      "amounts": [
+        150000
+      ]
+    },
+    {
+      "key": "sold_hl",
+      "language": "hinglish",
+      "text": "aaj 3 candle 1350 mein beche",
+      "kinds": [
+        "sold"
+      ],
+      "amounts": [
+        135000
+      ],
+      "day_back": 0
+    },
+    {
+      "key": "two_hl",
+      "language": "hinglish",
+      "text": "bijli bill 1800 bhara aur Arun se 2500 mile",
+      "kinds": [
+        "spent",
+        "came_in"
+      ],
+      "amounts": [
+        180000,
+        250000
+      ]
+    },
+    {
+      "key": "tea_hl",
+      "language": "hinglish",
+      "text": "chai pe 300 kharch hue",
+      "kinds": [
+        "spent"
+      ],
+      "amounts": [
+        30000
+      ]
+    },
+    {
+      "key": "two_stock_hl",
+      "language": "hinglish",
+      "text": "2 gift box 2400 mein beche aur 5 kg wax 900 mein kharide",
+      "kinds": [
+        "sold",
+        "bought"
+      ],
+      "amounts": [
+        240000,
+        90000
+      ]
+    },
+    {
+      "key": "missing_hl",
+      "language": "hinglish",
+      "text": "salary di",
+      "kinds": [
+        "spent"
+      ],
+      "ready": false
+    },
+    {
+      "key": "ask_hl",
+      "language": "hinglish",
+      "text": "mere paas kitna cash hai?",
+      "kinds": []
+    },
+    {
+      "key": "paid2_hl",
+      "language": "hinglish",
+      "text": "kal 750 customer se mile",
+      "kinds": [
+        "came_in"
+      ],
+      "amounts": [
+        75000
+      ],
+      "day_back": 1
+    }
+  ]
+}

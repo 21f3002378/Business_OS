@@ -181,19 +181,19 @@ The card comes as `details.card` of Aditi's message. She says nothing about the 
 
 | ID | Area | Task | Acceptance check | Hours | Status |
 | --- | --- | --- | --- | --- | --- |
-| S11-01 | Plan | Mohit's answers in `decisions.md` | Every question has a decision, or a reason why it stays open | 1 | To do |
-| S11-02 | Backend | **Read one sentence:** spent, bought, made, used or wasted, sold (also "pays later", and where: shop, Instagram, market), money came in, counted | Every amount, number and name must stand in the sentence or in the records. What is missing is asked, never guessed. English, Hindi and Hinglish (tests) | 8 | To do |
-| S11-03 | Backend | **Save it** with the functions that exist | Stock and cash are right afterwards; pressing twice counts once; history; isolation test | 7 | To do |
-| S11-04 | Frontend | **The card:** what was understood, what will change, every part can be corrected by hand | Nothing is saved before the tap. Several things in one sentence become several lines (tests) | 5 | To do |
-| S11-05 | Backend | **New things on first mention:** goods, sellers, customers | No doubles: "wax" next to "Soy wax" is asked (tests) | 3 | To do |
-| S11-06 | Full stack | **Undo** with a reason | It books the opposite, and the first entry stays visible. If it cannot be undone any more, it says why (tests) | 4 | To do |
-| S11-07 | Frontend | **A short form without AI** for each kind, three boxes at most at the start | Works when the AI is off or the owner said no to it (tests) | 4 | To do |
-| S11-08 | Full stack | **Always keep an amount in hand,** and a limit for a day, not only for one order | The example of Owner 1: 50,000 in hand, 30,000 kept, so 20,000 is free. Many small orders cannot get around it (tests) | 5 | To do |
-| S11-09 | Full stack | **The client wants a change,** after the quote was sent | The old quote stays visible, a new version waits for the owner. A letter never says "we looked at your wish" without a yes or a no to it (tests) | 5 | To do |
-| S11-10 | Frontend | **Send with WhatsApp** | The app only fills in the text. It sends nothing. Only the owner sees the number | 2 | To do |
-| S11-11 | Full stack | **The page for the guessed numbers** | They are used everywhere instead of fixed ones. New companies start with 7, 7 and 30 | 3 | To do |
-| S11-12 | Measure | **30 sentences with a known result,** in three languages | 27 of 30 right at once, none saved wrong without being seen | 3 | To do |
-| S11-13 | Review | Demo script, CI, report | CI green | 2 | To do |
+| S11-01 | Plan | Mohit's answers in `decisions.md` | Every question has a decision, or a reason why it stays open | 1 | Done |
+| S11-02 | Backend | **Read one sentence:** spent, bought, made, used or wasted, sold (also "pays later", and where: shop, Instagram, market), money came in, counted | Every amount, number and name must stand in the sentence or in the records. What is missing is asked, never guessed. English, Hindi and Hinglish (tests) | 8 | Done |
+| S11-03 | Backend | **Save it** with the functions that exist | Stock and cash are right afterwards; pressing twice counts once; history; isolation test | 7 | Done |
+| S11-04 | Frontend | **The card:** what was understood, what will change, every part can be corrected by hand | Nothing is saved before the tap. Several things in one sentence become several lines (tests) | 5 | Done |
+| S11-05 | Backend | **New things on first mention:** goods, sellers, customers | No doubles: "wax" next to "Soy wax" is asked (tests) | 3 | Done |
+| S11-06 | Full stack | **Undo** with a reason | It books the opposite, and the first entry stays visible. If it cannot be undone any more, it says why (tests) | 4 | Done |
+| S11-07 | Frontend | **A short form without AI** for each kind, three boxes at most at the start | Works when the AI is off or the owner said no to it (tests) | 4 | Done |
+| S11-08 | Full stack | **Always keep an amount in hand,** and a limit for a day, not only for one order | The example of Owner 1: 50,000 in hand, 30,000 kept, so 20,000 is free. Many small orders cannot get around it (tests) | 5 | Part: keep in hand done; limit for a day moved to the backlog |
+| S11-09 | Full stack | **The client wants a change,** after the quote was sent | The old quote stays visible, a new version waits for the owner. A letter never says "we looked at your wish" without a yes or a no to it (tests) | 5 | Moved to the backlog |
+| S11-10 | Frontend | **Send with WhatsApp** | The app only fills in the text. It sends nothing. Only the owner sees the number | 2 | Part: reminders done; quote and invoice later |
+| S11-11 | Full stack | **The page for the guessed numbers** | They are used everywhere instead of fixed ones. New companies start with 7, 7 and 30 | 3 | Moved to the backlog |
+| S11-12 | Measure | **30 sentences with a known result,** in three languages | 27 of 30 right at once, none saved wrong without being seen | 3 | Done: 30 of 30 |
+| S11-13 | Review | Demo script, CI, report | CI green | 2 | Done |
 
 ## Risks watched
 

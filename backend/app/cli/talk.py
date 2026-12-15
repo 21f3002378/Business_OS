@@ -257,6 +257,8 @@ class Answered:
     cost_micros: int
     # What the check of its own answers refused, for finding out why one is wrong
     refused: tuple[str, ...] = ()
+    # What was understood, when the owner told something to write down (sprint 11)
+    card: dict[str, Any] | None = None
 
 
 def ask(company_id: uuid.UUID, user_id: int, text: str) -> Answered:
@@ -286,9 +288,10 @@ def ask(company_id: uuid.UUID, user_id: int, text: str) -> Answered:
         .order_by(RunStep.seq)
     )
     problems = tuple(problem for output in checks for problem in (output or {}).get("problems", ()))
+    card = (found.details or {}).get("card") if found else None
     db.session.rollback()
     talk.forget(company_id, user_id, actor=Actor.system())
-    return Answered(answer, seconds, calls, int(cost), problems)
+    return Answered(answer, seconds, calls, int(cost), problems, card)
 
 
 @click.command("check-talk")

@@ -176,3 +176,14 @@ and is taken out here.
 | Wish | From | Sprint |
 | --- | --- | --- |
 | One main company with smaller ones below and one CEO above them (D62) | M | Later. If we are faster: first one page with the numbers of all own companies |
+
+## From sprint 11 (moved so that the checkpoint could be played)
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| "The client wants a change" after a quote was sent (S11-09): the old quote stays, a new version waits for the owner, the letter never says "we looked at your wish" without a yes or a no | Owner 2 | 12 or 17 |
+| The page for the guessed numbers (S11-11): days to pay, remind again, days of stock, days a quote is valid | Owner 1 | 17 |
+| A limit for a day for what an employee may do alone (S11-08, second half) | Owner 1 | 17 |
+| "Send with WhatsApp" under quotes and invoices (S11-10, second half); today only under the payment reminders | Both | 12 |
+| The card says its sentences in English also for a question in Hindi; the words of the card in Hindi | Mohit | 14 |
+| The card shows before and after for stock and cash, as the board asked; today it shows the words and notes | Mohit | 14 |
