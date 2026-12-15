@@ -36,7 +36,8 @@ import { api, withQuery } from './client.js'
 
 /**
  * @typedef {object} Talk
- * @property {{ member_id: string, name: string, title: string } | null} head
+ * @property {{ member_id: string, name: string, title: string } | null} head who is talked to
+ * @property {{ member_id: string, name: string, title: string }[]} contacts everybody to talk to
  * @property {TalkMessage[]} messages the oldest first
  * @property {boolean} more there are older ones
  * @property {{ task_id: string, looked_at: string[] } | null} answering
@@ -50,30 +51,46 @@ const base = (companyId) => `/companies/${encodeURIComponent(companyId)}/talk`
 
 /**
  * @param {string} companyId
+ * @param {string} [memberId] who to talk to; none: the head
  * @param {number} [before] only messages older than this one's seq
  * @returns {Promise<Talk>}
  */
-export function getTalk(companyId, before) {
-  return api.get(withQuery(base(companyId), { before: before && String(before) }))
+export function getTalk(companyId, memberId, before) {
+  return api.get(
+    withQuery(base(companyId), { member_id: memberId, before: before && String(before) }),
+  )
 }
 
 /**
  * The same `requestId` twice is one message.
  * @param {string} companyId
- * @param {{ text: string, requestId: string }} question
+ * @param {{ text: string, requestId: string, memberId?: string | null }} question
  * @returns {Promise<TalkMessage>}
  */
-export function say(companyId, { text, requestId }) {
-  return api.post(base(companyId), { text, request_id: requestId })
+export function say(companyId, { text, requestId, memberId }) {
+  return api.post(base(companyId), { text, request_id: requestId, member_id: memberId ?? null })
 }
 
 /**
  * @param {string} companyId
- * @param {{ key: string, requestId: string }} question
+ * @param {{ key: string, requestId: string, memberId?: string | null }} question
  * @returns {Promise<TalkMessage>} the answer
  */
-export function askReady(companyId, { key, requestId }) {
-  return api.post(`${base(companyId)}/ready`, { key, request_id: requestId })
+export function askReady(companyId, { key, requestId, memberId }) {
+  return api.post(`${base(companyId)}/ready`, {
+    key,
+    request_id: requestId,
+    member_id: memberId ?? null,
+  })
+}
+
+/**
+ * Pass one line of a talk to the head, word for word.
+ * @param {string} companyId
+ * @param {string} messageId
+ */
+export function tellHead(companyId, messageId) {
+  return api.post(`${base(companyId)}/tell-head`, { message_id: messageId })
 }
 
 /** @param {string} companyId */

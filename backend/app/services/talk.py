@@ -22,7 +22,7 @@ from app.core.packs import enabled_packs
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.extensions import db
-from app.models.org import Member
+from app.models.org import AT_WORK, Member
 from app.models.talk import TalkMessage, TalkNote
 from app.models.work import Run, RunStep, Task
 from app.services import asking, posts, tasks
@@ -50,6 +50,35 @@ def head_of(company_id: uuid.UUID) -> Member | None:
     ).first()
 
 
+def contacts(company_id: uuid.UUID) -> list[Member]:
+    """Everybody the owner may talk to: AI contacts at work, the head first (D114)."""
+    return list(
+        db.session.scalars(
+            scoped(Member, company_id)
+            .where(Member.kind == "ai", Member.owner_contact, Member.status.in_(AT_WORK))
+            .order_by(Member.reports_to_id.is_not(None), Member.sort_order, Member.display_name)
+        )
+    )
+
+
+def contact_of(company_id: uuid.UUID, member_id: uuid.UUID | None) -> Member | None:
+    """The one to talk to. None asks for the head. Somebody who is no contact: 404."""
+    if member_id is None:
+        return head_of(company_id)
+    found = next((each for each in contacts(company_id) if each.id == member_id), None)
+    if found is None:
+        raise NotFoundError("There is nobody like this to talk to.", code="contact_not_found")
+    return found
+
+
+def _stored_id(company_id: uuid.UUID, contact: Member | None) -> uuid.UUID | None:
+    """The head is kept as None, so that talks from before this stay with the head."""
+    if contact is None:
+        return None
+    head = head_of(company_id)
+    return None if head is not None and head.id == contact.id else contact.id
+
+
 def cannot_ask(head: Member | None) -> str | None:
     """Why a question cannot be answered by the AI now. None: it can."""
     return NO_HEAD if head is None else tasks.why_not(head, TALK)
@@ -59,7 +88,13 @@ def cannot_ask(head: Member | None) -> str | None:
 
 
 def say(
-    company_id: uuid.UUID, user_id: int, text: str, request_id: str, *, actor: Actor
+    company_id: uuid.UUID,
+    user_id: int,
+    text: str,
+    request_id: str,
+    *,
+    actor: Actor,
+    member_id: uuid.UUID | None = None,
 ) -> tuple[TalkMessage, bool]:
     """Keep the question and ask the head to answer it. Returns whether it is new: a message
     that arrives twice with one ``request_id`` is one message."""
@@ -69,7 +104,7 @@ def say(
     if len(text) > MOST_TEXT:
         raise ValidationFailedError(f"Keep a question under {MOST_TEXT:,} characters.")
     with transaction():
-        head = head_of(company_id)
+        head = contact_of(company_id, member_id)
         if head is not None:
             # Two clicks arrive together: the second one waits here and finds the message
             db.session.execute(select(Member.id).where(Member.id == head.id).with_for_update())
@@ -84,7 +119,15 @@ def say(
             raise AppError(
                 "The last question is still being answered.", code="still_answering", status=409
             )
-        message = _keep(company_id, user_id, "owner", text, request_id=request_id, actor=actor)
+        message = _keep(
+            company_id,
+            user_id,
+            "owner",
+            text,
+            request_id=request_id,
+            actor=actor,
+            member_id=_stored_id(company_id, head),
+        )
         task, _ = tasks.create_task(
             company_id,
             type=TALK,
@@ -109,13 +152,23 @@ def ask_ready(
     request_id: str,
     *,
     actor: Actor,
+    member_id: uuid.UUID | None = None,
 ) -> TalkMessage:
     """Keep a ready question and its answer. Twice with one ``request_id`` is once."""
     with transaction():
         kept = _by_request(company_id, user_id, request_id)
         if kept is None:
-            kept = _keep(company_id, user_id, "owner", question, request_id=request_id, actor=actor)
-            found = answer(company_id, user_id, text, details, actor=actor)
+            stored = _stored_id(company_id, contact_of(company_id, member_id))
+            kept = _keep(
+                company_id,
+                user_id,
+                "owner",
+                question,
+                request_id=request_id,
+                actor=actor,
+                member_id=stored,
+            )
+            found = answer(company_id, user_id, text, details, actor=actor, member_id=stored)
         else:
             later = _mine(company_id, user_id).where(TalkMessage.seq > kept.seq)
             found = db.session.scalars(later.order_by(TalkMessage.seq).limit(1)).one()
@@ -131,8 +184,9 @@ def answer(
     actor: Actor,
     task_id: uuid.UUID | None = None,
     request_id: str | None = None,
+    member_id: uuid.UUID | None = None,
 ) -> TalkMessage:
-    """Keep what the head says."""
+    """Keep what the one who is asked says."""
     with transaction():
         message = _keep(
             company_id,
@@ -143,6 +197,7 @@ def answer(
             task_id=task_id,
             request_id=request_id,
             actor=actor,
+            member_id=member_id,
         )
         announce(company_id, "talk.answered")
     return message
@@ -170,6 +225,7 @@ def before(message: TalkMessage, count: int) -> list[TalkMessage]:
     """The last messages of the same talk before this one, the oldest first."""
     found = db.session.scalars(
         _mine(message.company_id, message.user_id)
+        .where(TalkMessage.member_id.is_not_distinct_from(message.member_id))
         .where(TalkMessage.seq < message.seq)
         .order_by(TalkMessage.seq.desc())
         .limit(count)
@@ -187,6 +243,7 @@ def _keep(
     details: dict[str, Any] | None = None,
     task_id: uuid.UUID | None = None,
     request_id: str | None = None,
+    member_id: uuid.UUID | None = None,
 ) -> TalkMessage:
     message = TalkMessage(
         id=uuid.uuid4(),
@@ -197,6 +254,7 @@ def _keep(
         details=details or {},
         task_id=task_id,
         request_id=request_id,
+        member_id=member_id,
         data_origin=origin_for(get_company(company_id), actor),
     )
     db.session.add(message)
@@ -265,12 +323,21 @@ class Talk:
     why_not: str | None
 
 
-def read(company_id: uuid.UUID, user_id: int, *, before_seq: int | None = None) -> Talk:
-    query = _mine(company_id, user_id)
+def read(
+    company_id: uuid.UUID,
+    user_id: int,
+    *,
+    before_seq: int | None = None,
+    member_id: uuid.UUID | None = None,
+) -> Talk:
+    contact = contact_of(company_id, member_id)
+    query = _mine(company_id, user_id).where(
+        TalkMessage.member_id.is_not_distinct_from(_stored_id(company_id, contact))
+    )
     if before_seq is not None:
         query = query.where(TalkMessage.seq < before_seq)
     found = list(db.session.scalars(query.order_by(TalkMessage.seq.desc()).limit(PAGE + 1)))
-    head = head_of(company_id)
+    head = contact
     task = _open_task(company_id, user_id)
     if task is not None and task.created_at < tasks.now_utc() - TOO_OLD:
         task = None
@@ -293,6 +360,44 @@ def _looked_at(company_id: uuid.UUID, task_id: uuid.UUID) -> list[str]:
     )
     looks = (get_look(name.removeprefix("look:")) for name in names)
     return list(dict.fromkeys(look.label for look in looks if look))
+
+
+# --- Telling the head --------------------------------------------------------------------
+
+
+def tell_head(
+    company_id: uuid.UUID, user_id: int, message_id: uuid.UUID, *, actor: Actor
+) -> TalkMessage:
+    """One line of a talk with somebody else goes into the talk with the head, written by code
+    with the words exactly as they stand. The head decides nothing because of it (S18-04)."""
+    with transaction():
+        line = db.session.scalar(_mine(company_id, user_id).where(TalkMessage.id == message_id))
+        if line is None:
+            raise NotFoundError("We could not find that line.", code="message_not_found")
+        if line.member_id is None:
+            raise AppError(
+                "This is the talk with the head already.", code="already_with_head", status=409
+            )
+        who = db.session.get(Member, line.member_id)
+        name = f"{who.display_name} ({who.title})" if who else "a colleague"
+        told = _keep(
+            company_id,
+            user_id,
+            "owner",
+            f"Agreed with {name}: «{line.text}»",
+            actor=actor,
+            details={"told_from": str(line.id)},
+        )
+        audit(
+            company_id,
+            "talk.told_head",
+            actor=actor,
+            target_type="talk_message",
+            target_id=told.id,
+            details={"member_id": line.member_id},
+        )
+        announce(company_id, "talk.told_head")
+    return told
 
 
 # --- Forgetting ---------------------------------------------------------------------------

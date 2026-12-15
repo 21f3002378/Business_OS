@@ -6,7 +6,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { askToHire } from '@/api/hiring.js'
 import { askForWork } from '@/api/tasks.js'
-import { askReady, forgetTalk, getTalk, say } from '@/api/talk.js'
+import { askReady, forgetTalk, getTalk, say, tellHead } from '@/api/talk.js'
 import TalkWindow from '@/components/talk/TalkWindow.vue'
 import { useSessionStore } from '@/stores/session.js'
 import { useStreamStore } from '@/stores/live.js'
@@ -19,6 +19,7 @@ vi.mock('@/api/talk.js', () => ({
   say: vi.fn(),
   askReady: vi.fn(),
   forgetTalk: vi.fn(),
+  tellHead: vi.fn(),
   getNotes: vi.fn(),
   addNote: vi.fn(),
   deleteNote: vi.fn(),
@@ -177,6 +178,28 @@ describe('TalkWindow', () => {
     await flushPromises()
 
     expect(askReady).toHaveBeenCalledWith('c-sample', expect.objectContaining({ key: 'free_money' }))
+  })
+
+  it('talks to another top post and can tell the head a line, word for word', async () => {
+    const other = { member_id: 'p', name: 'Priya', title: 'Product manager' }
+    const line = message(5, 'head', 'Give Ravi the home page.')
+    getTalk.mockImplementation(async (_company, memberId) =>
+      memberId === 'p'
+        ? { ...TALK, head: other, contacts: [TALK.head, other], messages: [line] }
+        : { ...TALK, contacts: [TALK.head, other] },
+    )
+    tellHead.mockResolvedValue({})
+    await mountWindow()
+    expect(wrapper.text()).not.toContain('Tell Aditi')
+
+    await button('Priya').trigger('click')
+    await flushPromises()
+
+    expect(getTalk).toHaveBeenLastCalledWith('c-sample', 'p')
+    expect(wrapper.text()).toContain('Give Ravi the home page.')
+    await button('Tell Aditi').trigger('click')
+    await flushPromises()
+    expect(tellHead).toHaveBeenCalledWith('c-sample', 'm5')
   })
 
   it('asks again when the stream says something about the talk', async () => {

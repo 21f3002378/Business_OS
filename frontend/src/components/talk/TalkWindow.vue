@@ -6,7 +6,7 @@ import { useRouter } from 'vue-router'
 
 import { askToHire } from '@/api/hiring.js'
 import { askForWork } from '@/api/tasks.js'
-import { askReady, forgetTalk, say } from '@/api/talk.js'
+import { askReady, forgetTalk, say, tellHead } from '@/api/talk.js'
 import LoadError from '@/components/LoadError.vue'
 import SidePanel from '@/components/SidePanel.vue'
 import TalkInput from '@/components/talk/TalkInput.vue'
@@ -33,6 +33,7 @@ const { openTask } = useOpenTask()
 const companyId = computed(() => session.currentCompanyId)
 const load = () => talk.load(companyId.value)
 watch(companyId, load, { immediate: true })
+watch(() => talk.contact, load)
 watch(
   () => stream.change,
   (change) => {
@@ -45,6 +46,13 @@ const head = computed(() => talk.data?.head)
 const name = computed(() => head.value?.name ?? 'your CEO')
 const title = computed(() => (head.value ? `${head.value.name}, ${head.value.title}` : 'Talk'))
 const answering = computed(() => talk.data?.answering)
+/** Everybody to talk to; the choice only shows when there is more than one. */
+const contacts = computed(() => talk.data?.contacts ?? [])
+/** The head's name, while the owner talks to somebody else: a line can be passed on. */
+const headName = computed(() => {
+  const first = contacts.value[0]
+  return talk.contact && first && first.member_id !== talk.contact ? first.name : ''
+})
 const latest = computed(() => talk.messages.findLast((each) => each.by === 'head')?.id)
 
 const view = ref('talk')
@@ -83,7 +91,7 @@ async function send(text) {
   if (pending.text !== text) pending = { text, requestId: newRequestId() }
   const company = companyId.value
   await act(async () => {
-    await say(company, { text, requestId: pending.requestId })
+    await say(company, { text, requestId: pending.requestId, memberId: talk.contact })
     pending = { text: '', requestId: '' }
     if (talk.draft.trim() === text) talk.draft = ''
     await load()
@@ -106,7 +114,11 @@ async function ready(key) {
   if (sending.value) return
   sending.value = true
   await act(async () => {
-    await askReady(companyId.value, { key, requestId: newRequestId() })
+    await askReady(companyId.value, {
+      key,
+      requestId: newRequestId(),
+      memberId: talk.contact,
+    })
     await load()
   })
   sending.value = false
@@ -151,6 +163,17 @@ async function hire() {
   })
   working.value = false
 }
+
+async function tell(message) {
+  await act(async () => {
+    await tellHead(companyId.value, message.id)
+    problem.value = ''
+    told.value = `${headName.value} has it, in the talk with ${headName.value}.`
+  })
+}
+
+const told = ref('')
+watch(() => talk.contact, () => (told.value = ''))
 
 async function forget() {
   await act(async () => {
@@ -210,6 +233,33 @@ async function forget() {
           </template>
         </div>
 
+        <div
+          v-if="contacts.length > 1"
+          class="contacts"
+          role="group"
+          aria-label="Talk to"
+        >
+          <Button
+            v-for="each in contacts"
+            :key="each.member_id"
+            type="button"
+            :label="each.name"
+            size="small"
+            :severity="(talk.contact ?? contacts[0].member_id) === each.member_id ? 'primary' : 'secondary'"
+            :outlined="(talk.contact ?? contacts[0].member_id) !== each.member_id"
+            :aria-pressed="(talk.contact ?? contacts[0].member_id) === each.member_id"
+            :title="each.title"
+            @click="talk.talkTo(each.member_id === contacts[0].member_id ? null : each.member_id)"
+          />
+        </div>
+        <p
+          v-if="told"
+          role="status"
+          class="muted"
+        >
+          {{ told }}
+        </p>
+
         <TalkNotes
           v-if="view === 'notes'"
           :company-id="companyId"
@@ -252,6 +302,8 @@ async function forget() {
                 :is-sample="session.speechAllowed"
                 :latest="message.id === latest"
                 :busy="working && message.id === latest"
+                :tell-name="headName"
+                @tell="tell(message)"
                 @offer="(offer) => start(offer, message)"
                 @follow="follow"
               />
@@ -373,6 +425,12 @@ async function forget() {
   flex-direction: column;
   gap: 0.5rem;
   min-height: 0;
+}
+
+.contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
 }
 
 .tools {

@@ -18,9 +18,11 @@ const props = defineProps({
   latest: { type: Boolean, default: false },
   /** A button was pressed and the work is being asked for. */
   busy: { type: Boolean, default: false },
+  /** In the talk with somebody else: the name of the head, to pass a line on to. */
+  tellName: { type: String, default: '' },
 })
 
-const emit = defineEmits(['offer', 'follow'])
+const emit = defineEmits(['offer', 'follow', 'tell'])
 
 const mine = computed(() => props.message.by === 'owner')
 
@@ -52,6 +54,18 @@ const sentences = () => [
   >
     <p class="said">
       <span class="who">{{ mine ? 'You: ' : 'Answer: ' }}</span>{{ message.text }}
+    </p>
+    <p
+      v-if="tellName"
+      class="tell"
+    >
+      <button
+        type="button"
+        class="link-button"
+        @click="emit('tell')"
+      >
+        Tell {{ tellName }}
+      </button>
     </p>
     <p
       v-if="message.unknown"

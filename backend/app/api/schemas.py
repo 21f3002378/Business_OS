@@ -513,17 +513,24 @@ class ReportOut(BaseModel):
 
 class TalkListIn(BaseModel):
     before: int | None = Field(None, ge=0, description="Older than this seq")
+    member_id: uuid.UUID | None = Field(None, description="Who to talk to; none: the head")
 
 
 class TalkIn(BaseModel):
     text: str = Field(min_length=1, max_length=1000)
     request_id: uuid.UUID = Field(description="The same one twice is one message")
+    member_id: uuid.UUID | None = Field(None, description="Who to talk to; none: the head")
 
 
 class ReadyIn(BaseModel):
     key: Literal["what_next", "free_money", "who_owes", "best_sellers"]
     language: Literal["en", "hi"] = "en"
     request_id: uuid.UUID
+    member_id: uuid.UUID | None = None
+
+
+class TalkToldIn(BaseModel):
+    message_id: uuid.UUID = Field(description="The line to tell the head, word for word")
 
 
 class TalkSourceOut(BaseModel):
@@ -579,6 +586,7 @@ class ReadyQuestionOut(BaseModel):
 
 class TalkOut(BaseModel):
     head: TalkHeadOut | None
+    contacts: list[TalkHeadOut] = Field(description="Everybody the owner may talk to")
     messages: list[TalkMessageOut]
     more: bool = Field(description="There are older messages")
     answering: TalkAnsweringOut | None

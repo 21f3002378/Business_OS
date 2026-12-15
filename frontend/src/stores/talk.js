@@ -31,6 +31,8 @@ export const useTalkStore = defineStore('talk', () => {
   /** Typed on another page (Home): the window sends it as soon as it is open. */
   const outbox = ref('')
 
+  /** Who is talked to: null is the head (S18-04). */
+  const contact = ref(null)
   const record = remoteRecord(getTalk)
   /** Older messages that were asked for. @type {import('vue').ShallowRef<any[]>} */
   const older = shallowRef([])
@@ -44,8 +46,9 @@ export const useTalkStore = defineStore('talk', () => {
       older.value = []
       olderMore.value = null
       draft.value = ''
+      contact.value = null
     }
-    return record.load(companyId)
+    return record.load(companyId, contact.value ?? undefined)
   }
 
   const messages = computed(() => {
@@ -59,7 +62,7 @@ export const useTalkStore = defineStore('talk', () => {
   async function loadOlder(companyId) {
     const first = messages.value[0]?.seq
     if (!first) return
-    const found = await getTalk(companyId, first)
+    const found = await getTalk(companyId, contact.value ?? undefined, first)
     if (companyId !== shownFor) return
     older.value = [...found.messages, ...older.value]
     olderMore.value = found.more
@@ -71,5 +74,13 @@ export const useTalkStore = defineStore('talk', () => {
     olderMore.value = null
   }
 
-  return { open, draft, outbox, ...record, load, messages, more, loadOlder, clear }
+  /** @param {string | null} memberId */
+  function talkTo(memberId) {
+    contact.value = memberId
+    older.value = []
+    olderMore.value = null
+    draft.value = ''
+  }
+
+  return { open, draft, contact, talkTo, outbox, ...record, load, messages, more, loadOlder, clear }
 })

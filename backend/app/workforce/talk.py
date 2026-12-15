@@ -619,7 +619,8 @@ def _keep(
         "language": language,
     }
     with transaction():
-        if talk.asked(context.company_id, message_id) is None:
+        asked = talk.asked(context.company_id, message_id)
+        if asked is None:
             return {}
         talk.answer(
             context.company_id,
@@ -628,6 +629,7 @@ def _keep(
             details,
             actor=Actor(kind="member", id=str(context.member_id)),
             task_id=context.task_id,
+            member_id=asked.member_id,
         )
     return {"headline": "Answered."}
 
