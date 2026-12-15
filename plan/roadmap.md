@@ -7,7 +7,7 @@ of that month (D89, D93). Open until the next demo: the order of sprints 16 to 1
 
 Sprints 1 to 8 are done and in `main`. An owner describes a business and gets a company with AI employees who prepare restocks, quotes,
 bills, reminders and reports, and who ask before anything important. Two owners gave it 3 and 4 of 5; the bar was 4 on average.
-Sprint 9, the office, was built on 2026-12-15 ([report](reports/sprint-09-report.md)); it goes into `main` with the rest of its group.
+Sprint 9, the office, and sprint 10, talk to Aditi, were built on 2026-12-15 ([report 9](reports/sprint-09-report.md), [report 10](reports/sprint-10-report.md)); they go into `main` with the rest of their group.
 
 | Sprint | What it brought | Board | Report |
 | --- | --- | --- | --- |

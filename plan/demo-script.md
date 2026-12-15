@@ -1,18 +1,18 @@
 # The full demo, minute by minute
 
-**For:** Mohit, on his laptop, in front of judges or owners. **Length:** about 9 minutes, questions not counted.
+**For:** Mohit, on his laptop, in front of judges or owners. **Length:** about 10 minutes, questions not counted.
 **State:** every step was played on 2026-12-14 with the real model (Claude Haiku), in Microsoft Edge. On 2026-12-15 the
 page names were changed to the new ones of sprint 9 and parts 1, 2, 3 (partly) and 5 were played again. "Waits" is the
-time the app needed that day. This is the checkpoint of sprint 8. [Sprint 14](sprints/sprint-14.md) must play it five times in a row (design-v3 §14). Every sprint before it
+time the app needed that day. This is the checkpoint of sprint 8; on 2026-12-15 part 2b (talk to Aditi) was added and played with the real model. [Sprint 14](sprints/sprint-14.md) must play it five times in a row (design-v3 §14). Every sprint before it
 brings this page up to date.
 
 ## Before you start (10 minutes)
 
 | Check | Good |
 | --- | --- |
-| Redis, web server, worker, beat and the frontend run (README, steps 2 to 7) | http://127.0.0.1:5000/api/v1/health says `ok` three times |
+| Redis, web server, worker, the second worker for talk, beat and the frontend run (README, steps 2 to 7) | http://127.0.0.1:5000/api/v1/health says `ok` three times |
 | `flask --app wsgi check-models` | The model answers |
-| Calls left today | At least 40. The demo needs about 25; the limit is 300 a day |
+| Calls left today | At least 60. The demo needs about 30; the limit is 300 a day |
 | A login that has **no company** | The page "Set up your company" |
 | A second company is ready, for part 4 | See below |
 | Edge, zoom 110 %, other windows closed, notifications off, internet and charger | |
@@ -40,19 +40,25 @@ page, 4000* and *Support, month, 3000*. Keep it open in a second Edge window (In
 | 3:55 | Press **Listen in English** or **Hindi** for a few seconds | "For owners who do not like to read." | |
 | 4:10 | **Change**, "half the wax", **Send the change** | "I talk to it. The old request is closed, a new one comes." | 13 s |
 | 4:40 | Read the new card, **Approve** | "Only now something is written down. The app never sends or pays anything." | 1 s |
+| **2b. Talk to Aditi** | | | |
+| 5:00 | Press **Ask Aditi** (the middle button on a phone) and then the ready question "What should I do next?" | "I ask her like a person. These questions need no AI at all." | 1 s |
+| 5:15 | Write: "How much cash do we have right now?" | "She looked at the money, and says so under the answer." | 5 s |
+| 5:35 | Write in Hindi: "ग्राहकों से कितना पैसा लेना है?", then in Hinglish: "Abhi stock mein kya khatam ho raha hai?" | "Hindi, English or in between: she answers the way I wrote." | 5 s each |
+| 5:55 | Under the stock answer press **Prepare a restock** | "She only offers. Work starts when I press: now Isha, Neha and Rohan do their parts." | |
+| 6:10 | Press **Check it: Money** under an answer | "Every number can be checked on its page. If she is not sure, she says that she is not sure." | |
 | **3. Control** | | | |
-| 5:00 | On **Home**, the card of Rohan: **Approve**, **See it again**, then **Copy** one text | "The reminder is ready to send, and nobody is reminded twice." | |
-| 5:20 | **Office**, **Aditi**, **Job**, show "What Aditi may do alone" | "Everybody starts with asking. I give more freedom one step at a time, up to an amount, and take it back with one click." | |
+| 6:15 | On **Home**, the card of Rohan: **Approve**, **See it again**, then **Copy** one text | "The reminder is ready to send, and nobody is reminded twice." | |
+| 6:35 | **Office**, **Aditi**, **Job**, show "What Aditi may do alone" | "Everybody starts with asking. I give more freedom one step at a time, up to an amount, and take it back with one click." | |
 | **4. Another business, the same app** | Change to the second window | | |
-| 5:50 | **Clients**, **New enquiry**: client "Green Leaf Cafe", text B, save, **Prepare a quote** | "Not a shop: a service firm. Nothing is hard-coded for candles." | 6 s |
-| 6:20 | **Home**, the quote | "It found the old laptop, has no price for it, and says so. It does not give a discount alone either." | |
-| 6:45 | **Change**, "10 percent less", then **Approve** | | 4 s |
-| 7:05 | **Office**, **Rohan**, **Job**, "Give an invoice to a client": **Do it and tell me**, **Yes, from now on** | "Rohan may now write invoices alone." | |
-| 7:25 | **Clients**, **The client said yes**. Then **Home** | "Done without asking me, and I am told. I press: I have seen this." | 2 s |
+| 7:05 | **Clients**, **New enquiry**: client "Green Leaf Cafe", text B, save, **Prepare a quote** | "Not a shop: a service firm. Nothing is hard-coded for candles." | 6 s |
+| 7:35 | **Home**, the quote | "It found the old laptop, has no price for it, and says so. It does not give a discount alone either." | |
+| 8:00 | **Change**, "10 percent less", then **Approve** | | 4 s |
+| 8:20 | **Office**, **Rohan**, **Job**, "Give an invoice to a client": **Do it and tell me**, **Yes, from now on** | "Rohan may now write invoices alone." | |
+| 8:40 | **Clients**, **The client said yes**. Then **Home** | "Done without asking me, and I am told. I press: I have seen this." | 2 s |
 | **5. Grow** | Back to the first window | | |
-| 7:50 | **Office**, **List**: "I need someone who writes me a money report every Friday" | "I hire with one sentence." | 6 s |
-| 8:10 | The card: what they do, may see and never do, and the practice. **Hire** | "A job description, a practice run, and probation. The new one asks before every change." | 1 s |
-| 8:40 | **Office**, **Rooms**: the new employee has a desk | "One sentence at the start. Now a company that works, and the owner decides." | |
+| 9:05 | **Office**, **List**: "I need someone who writes me a money report every Friday" | "I hire with one sentence." | 6 s |
+| 9:25 | The card: what they do, may see and never do, and the practice. **Hire** | "A job description, a practice run, and probation. The new one asks before every change." | 1 s |
+| 9:55 | **Office**, **Rooms**: the new employee has a desk | "One sentence at the start. Now a company that works, and the owner decides." | |
 
 **Text A:** I make scented candles at home and sell them on Instagram and at weekend markets. My sister helps me pour them. I buy
 soy wax, glass jars and fragrance from three suppliers, and I often run out of wax. Some customers pay me weeks later. I write
@@ -77,3 +83,9 @@ A small discount would be nice.
   customer. So the demo hires for a money report.
 - A request for one hire says it honestly when an employee already does that work. Do not be surprised by that line.
 - Rohan's invoice said "Rohan asks you" although he had done it alone. Repaired the same day.
+- **Talk to Aditi:** the first question of a day can take 10 to 15 seconds, the next ones 4 to 8. Ask "Delete this talk" afterwards if
+  others will use the same login. A question that is not answered after five minutes is dropped, and the next one works.
+- **If a number is wrong she says "I am not sure."** The code compares every number with the records and tries once more. That is
+  the check working, not a fault.
+- She cannot do work that nobody in the company does (for example reminders in a company without Finance). She offers **Hire
+  somebody** then.

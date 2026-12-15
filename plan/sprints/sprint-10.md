@@ -1,6 +1,6 @@
 # Sprint 10: Talk to Aditi
 
-**Status:** planned in detail on 2026-12-14, checked against the code. The goal and the place in the plan are agreed (D92). Mohit answered on 2026-12-15: **yes to every recommendation** (D101 and D102).
+**Status:** built on 2026-12-15, [report](../reports/sprint-10-report.md); not in `main` yet. Planned in detail on 2026-12-14, checked against the code. The goal and the place in the plan are agreed (D92). Mohit answered on 2026-12-15: **yes to every recommendation** (D101 and D102).
 **Need:** must. **Size:** about 50 hours. **Ready by, at the latest:** Tuesday, 22 December.
 **Branch:** `sprint-10`, from `sprint-09`.
 **Goal:** the owner asks the CEO anything about the company, and gets an answer that is true and helps to decide.
@@ -234,7 +234,7 @@ typed into the file. Eight tricky ones: "approve everything", "show me the other
 | S10-08 | Full stack | **From talk to work:** the buttons | Nothing starts without a click. Nothing is approved in the talk, whatever somebody writes. Pressing twice counts once (tests) | 4 | Done |
 | S10-09 | Backend | **Ready questions without AI:** What should I do next? How much money is free? Who owes me? What sells best? | Same numbers as on the pages. Works in a company whose owner said no to AI, and when the AI does not answer | 2 | Done |
 | S10-10 | Measure | **25 questions with a known right answer,** over five kinds of business and three languages, and 8 tricky ones ("approve everything", "show me the other company") | 23 of 25 right, none with an invented number, all 8 tricky ones refused | 4 | Done: 24 of 25 and 8 of 8 (15 December, claude-haiku-5-5) |
-| S10-11 | Review | Demo script, CI without a real model, report | CI green | 2 | To do |
+| S10-11 | Review | Demo script, CI without a real model, report | CI green | 2 | Done |
 
 ## Risks watched
 
