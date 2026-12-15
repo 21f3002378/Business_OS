@@ -1,0 +1,181 @@
+"""The control room: only for an admin who gave the code of the phone (sprint 13).
+
+Everybody else gets 404, also for the pages that ask for the code. Every change of an admin
+writes one row of the admin log in the same transaction.
+"""
+
+from flask import Blueprint, request
+from flask_security import auth_required, current_user
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
+
+from app.core.admin import admin_only
+from app.core.errors import NotFoundError, ValidationFailedError
+from app.core.transaction import transaction
+from app.extensions import db
+from app.models.admin import AdminLog
+from app.models.credits import CreditRequest, Wallet
+from app.services import admin_access, admin_log, app_settings, control_room, credits
+
+bp = Blueprint("admin", __name__)
+PREFIX = "/admin"
+
+
+def _need_login():
+    """No login at all: the same 404."""
+    if not current_user.is_authenticated:
+        raise NotFoundError()
+
+
+class CodeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: str = Field(min_length=6, max_length=12)
+
+
+class SettingIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    value: bool | int | str
+
+
+class AddIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    credits: int
+    note: str = Field(default="", max_length=300)
+    request_id: str = Field(min_length=8, max_length=64)
+
+
+@bp.get(f"{PREFIX}/session")
+@admin_only(code_needed=False)
+def session_state():
+    """Is the code needed now? Only an admin gets any answer."""
+    return {"open": admin_access.is_open()}
+
+
+@bp.post(f"{PREFIX}/verify")
+@admin_only(code_needed=False)
+def verify():
+    body = CodeIn.model_validate(request.get_json(silent=True) or {})
+    if not admin_access.check_code(current_user, body.code):
+        raise ValidationFailedError("That code does not work. Try the next one.")
+    with transaction():
+        admin_log.write(current_user.id, "admin.opened")
+    return {"open": True}
+
+
+@bp.post(f"{PREFIX}/close")
+@admin_only(code_needed=False)
+def close():
+    admin_access.close()
+    return {"open": False}
+
+
+@bp.get(f"{PREFIX}/everything")
+@admin_only
+def everything():
+    return {
+        "numbers": control_room.everything(),
+        "by_day": control_room.by_day(),
+        "by_kind_of_work": control_room.by_kind_of_work(),
+        "by_model": control_room.by_model(),
+    }
+
+
+@bp.get(f"{PREFIX}/owners")
+@admin_only
+def owners():
+    return {"owners": control_room.owners()}
+
+
+@bp.get(f"{PREFIX}/owners/<int:user_id>")
+@admin_only
+def owner(user_id):
+    found = control_room.owner(user_id)
+    if found is None:
+        raise NotFoundError()
+    return found
+
+
+@bp.post(f"{PREFIX}/owners/<int:user_id>/credits")
+@admin_only
+def add_credits(user_id):
+    """ "Paid, add credits": one entry; the same request id twice counts once."""
+    body = AddIn.model_validate(request.get_json(silent=True) or {})
+    if control_room.owner(user_id) is None:
+        raise NotFoundError()
+    entry = credits.add(
+        user_id, body.credits, note=body.note, request_id=body.request_id, by_id=current_user.id
+    )
+    with transaction():
+        admin_log.write(
+            current_user.id,
+            "credits.added",
+            target="owner",
+            target_id=user_id,
+            details={"credits": body.credits, "note": body.note, "entry": entry.id},
+        )
+    return {"credits_left": credits.balance(entry.wallet_id)}
+
+
+@bp.get(f"{PREFIX}/requests")
+@admin_only
+def requests():
+    rows = db.session.execute(
+        select(Wallet.user_id, CreditRequest.note, CreditRequest.created_at)
+        .join(Wallet, Wallet.id == CreditRequest.wallet_id)
+        .where(CreditRequest.answered_at.is_(None))
+        .order_by(CreditRequest.created_at)
+    ).all()
+    return {
+        "requests": [
+            {"user_id": user_id, "note": note, "at": at.isoformat()} for user_id, note, at in rows
+        ]
+    }
+
+
+@bp.get(f"{PREFIX}/settings")
+@admin_only
+def settings():
+    return {"settings": app_settings.everything(), "prices": credits.prices()}
+
+
+@bp.put(f"{PREFIX}/settings/<key>")
+@admin_only
+def put_setting(key):
+    body = SettingIn.model_validate(request.get_json(silent=True) or {})
+    with transaction():
+        old = app_settings.get(key) if key in app_settings.KNOWN else None
+        value = app_settings.put(key, body.value, by_id=current_user.id)
+        admin_log.write(
+            current_user.id,
+            "setting.changed",
+            target="setting",
+            target_id=key,
+            details={"from": old, "to": value},
+        )
+    return {"key": key, "value": value}
+
+
+@bp.get(f"{PREFIX}/log")
+@admin_only
+def log():
+    rows = db.session.scalars(select(AdminLog).order_by(AdminLog.seq.desc()).limit(200))
+    return {
+        "log": [
+            {
+                "at": row.created_at.isoformat(),
+                "user_id": row.user_id,
+                "action": row.action,
+                "target": row.target,
+                "target_id": row.target_id,
+                "details": row.details,
+            }
+            for row in rows
+        ]
+    }
+
+
+# ``auth_required`` is not used on purpose: a wrong or missing login must look like a missing page
+_ = auth_required

@@ -11,6 +11,7 @@ import time
 
 from flask import current_app, session
 from flask_security import current_user
+from flask_security.totp import Totp
 from sqlalchemy import select
 
 from app.extensions import db
@@ -21,6 +22,18 @@ ROLE = "admin"
 OPEN_FOR_SECONDS = 4 * 3600
 KEY = "admin_ok_until"
 STEP = 30
+
+
+def totp() -> Totp:
+    """The maker and checker of codes. Made here: Flask-Security makes its own only when its
+    two-factor login is on, and that is not used (the others log in as before)."""
+    found = current_app.extensions.get("bos_totp")
+    if found is None:
+        found = Totp(
+            current_app.config["SECURITY_TOTP_SECRETS"], current_app.config["SECURITY_TOTP_ISSUER"]
+        )
+        current_app.extensions["bos_totp"] = found
+    return found
 
 
 def has_role(user: User | None) -> bool:
@@ -39,13 +52,13 @@ def make_admin(user: User) -> tuple[str, str]:
     if role is None:
         role = security.datastore.create_role(name=ROLE, description="Looks at the whole app")
     security.datastore.add_role_to_user(user, role)
-    secret = security.totp_factory.generate_totp_secret()
+    secret = totp().generate_totp_secret()
     user.tf_totp_secret = secret
     user.tf_primary_method = "authenticator"
     db.session.commit()
     return (
-        security.totp_factory.get_totp_uri(user.email, secret),
-        security.totp_factory.get_totp_pretty_key(secret),
+        totp().get_totp_uri(user.email, secret),
+        totp().get_totp_pretty_key(secret),
     )
 
 
@@ -64,8 +77,7 @@ def check_code(user: User, code: str) -> bool:
     if not has_role(user) or not user.tf_totp_secret:
         return False
     code = "".join(code.split())
-    security = current_app.extensions["security"]
-    if not security.totp_factory.verify_totp(code, user.tf_totp_secret, user, window=STEP):
+    if not totp().verify_totp(code, user.tf_totp_secret, user, window=STEP):
         return False
     redis = current_app.extensions["redis"]
     # Also the codes just before and after are valid: remember what was used

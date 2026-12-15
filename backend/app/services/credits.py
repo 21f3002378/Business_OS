@@ -297,6 +297,17 @@ def request_more(user_id: int, note: str | None) -> CreditRequest:
         return row
 
 
+def has_open_request(wallet_id: uuid.UUID) -> bool:
+    return (
+        db.session.scalar(
+            select(CreditRequest.id).where(
+                CreditRequest.wallet_id == wallet_id, CreditRequest.answered_at.is_(None)
+            )
+        )
+        is not None
+    )
+
+
 def entries(user_id: int, limit: int = 100) -> list[CreditEntry]:
     wallet = wallet_of(user_id)
     return list(

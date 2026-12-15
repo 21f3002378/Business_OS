@@ -73,6 +73,8 @@ class DraftOut(BaseModel):
 
 class MeOut(BaseModel):
     user: UserOut
+    is_admin: bool = Field(default=False, description="Has the role of the control room")
+    notice: str = Field(default="", description="A notice from the admin for everybody")
     memberships: list[MembershipOut]
     drafts: list[DraftOut]
 
