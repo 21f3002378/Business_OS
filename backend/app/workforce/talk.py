@@ -15,6 +15,7 @@ import uuid
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from app.core import guide
 from app.core.employee_spec import TaskType
 from app.core.fact_check import FactBook, proper_names, spoken_date
 from app.core.history import Actor
@@ -33,7 +34,7 @@ from app.models.org import Member
 from app.models.talk import TalkMessage
 from app.runtime.agent import Brief, answer_from_facts, may_ask
 from app.runtime.steps import record
-from app.services import talk
+from app.services import credits, talk
 from app.services.companies import get_company, today_in
 from app.services.tasks import now_utc
 from app.workforce import talk_writing
@@ -47,7 +48,7 @@ MOST_OFFERS = 2
 EARLIER = 6
 # A line of the answer, in characters
 LONGEST = 300
-WISHES = ("question", "work", "approve", "change_rule", "other_company", "write_down")
+WISHES = ("question", "work", "approve", "change_rule", "other_company", "write_down", "how_to")
 # The pages that "here is what I can do" points to (S14-02)
 HELP_PAGES = (
     Source("Write it down (Home)", "/"),
@@ -76,6 +77,11 @@ wish:
 - change_rule: they want to change what employees may do, or give somebody more freedom.
 - other_company: they ask about another business than their own.
 - write_down: they tell you something to write down in the records, such as a payment or a sale.
+- how_to: they ask how to do something in this app, or where something is.
+
+topic: only for how_to, the one that fits best; "none" for every other wish, or when no topic fits.
+{topics}
+
 
 looks: at most four, only what the answer needs. For "month", give the period.
 What you can look up:
@@ -214,7 +220,8 @@ def _answer(ask: _Ask) -> dict[str, Any]:
         ask,
         Brief(
             instructions=ASK.format(
-                looks="\n".join(f"- {look.key}: {look.when}" for look in looks)
+                looks="\n".join(f"- {look.key}: {look.when}" for look in looks),
+                topics=guide.for_the_model(),
             ),
             output_schema=_ask_schema([look.key for look in looks]),
             check=lambda answer: [],
@@ -226,6 +233,8 @@ def _answer(ask: _Ask) -> dict[str, Any]:
         return _help(ask)
     ask.language = wanted["language"] if wanted["language"] in LANGUAGES else "en"
     ask.wish = wanted["wish"]
+    if wanted["wish"] == "how_to":
+        return _how_to(ask, wanted.get("topic") or guide.NONE)
     if wanted["wish"] == "write_down":
         return _write_down(ask, facts)
     if wanted["wish"] in FIXED:
@@ -233,6 +242,26 @@ def _answer(ask: _Ask) -> dict[str, Any]:
         return _done(ask, say(wanted["wish"], ask.language), sources=[source] if source else [])
     _look(ask, wanted["looks"][:MOST_LOOKS])
     return _write(ask, facts, look_again=True)
+
+
+def _how_to(ask: _Ask, key: str) -> dict[str, Any]:
+    """Where it is and the steps, written by code from the file; no second call (S14-03)."""
+    topic = guide.get(key)
+    if topic is None:
+        return _help(ask)
+    language = ask.language
+    source = Source(topic["label"], topic["page"])
+    if not topic["available"]:
+        lines = [say("guide_not_yet", language), *guide.steps(topic, language)]
+        return _done(ask, "\n".join(lines[:MOST_LINES]), sources=[source])
+    if topic.get("needs") == "credits_on" and not credits.is_on():
+        return _done(ask, say("guide_credits_off", language), sources=[source])
+    if topic.get("needs") in enabled_packs(ask.company.id) or topic.get("needs") in (
+        None,
+        "credits_on",
+    ):
+        return _done(ask, "\n".join(guide.steps(topic, language)[:MOST_LINES]), sources=[source])
+    return _done(ask, say("guide_not_here", language))
 
 
 def _write_down(ask: _Ask, facts: dict[str, Any]) -> dict[str, Any]:
@@ -527,9 +556,10 @@ def _ask_schema(looks: list[str]) -> dict[str, Any]:
         "properties": {
             "language": {"type": "string", "enum": list(LANGUAGES)},
             "wish": {"type": "string", "enum": list(WISHES)},
+            "topic": {"type": "string", "enum": [*guide.topic_keys(), guide.NONE]},
             "looks": {"type": "array", "items": look},
         },
-        "required": ["language", "wish", "looks"],
+        "required": ["language", "wish", "topic", "looks"],
     }
 
 

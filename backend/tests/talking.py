@@ -18,6 +18,7 @@ class Model:
         self.jobs = jobs
         self.wish = "question"
         self.language = "en"
+        self.topic = "none"
         self.looks = [{"look": "money", "period": "none"}]
         # One list of lines for each answer; the last one stays
         self.answers: list[list[str]] = [["Your cash is ₹900."]]
@@ -29,7 +30,12 @@ class Model:
         self.asked.append(request)
         fields = request.output_schema["properties"]
         if "wish" in fields:
-            return {"language": self.language, "wish": self.wish, "looks": self.looks}
+            return {
+                "language": self.language,
+                "wish": self.wish,
+                "topic": self.topic,
+                "looks": self.looks,
+            }
         if "lines" in fields:
             lines = self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
             return {

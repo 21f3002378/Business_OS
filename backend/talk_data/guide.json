@@ -1,0 +1,378 @@
+{
+  "topics": [
+    {
+      "key": "raise_limit",
+      "label": "More AI calls a day",
+      "page": "/wallet",
+      "who": "admin",
+      "available": true,
+      "needs": null,
+      "steps": {
+        "en": [
+          "The limit of AI calls for each owner is set by the administrator of the app. You cannot change it yourself.",
+          "1. Open Wallet.",
+          "2. Write a few words and press \"Ask for credits\".",
+          "3. Tell the administrator that you need more calls a day."
+        ],
+        "hi": [
+          "हर मालिक के AI कॉल की सीमा ऐप का एडमिन तय करता है। आप इसे खुद नहीं बदल सकते।",
+          "1. Wallet खोलिए।",
+          "2. कुछ शब्द लिखकर \"Ask for credits\" दबाइए।",
+          "3. एडमिन को बताइए कि आपको रोज़ ज़्यादा कॉल चाहिए।"
+        ],
+        "hinglish": [
+          "Har owner ke AI call ki limit app ka admin tay karta hai. Aap ise khud nahi badal sakte.",
+          "1. Wallet kholiye.",
+          "2. Kuch shabd likhkar \"Ask for credits\" dabaiye.",
+          "3. Admin ko bataiye ki aapko roz zyada call chahiye."
+        ]
+      }
+    },
+    {
+      "key": "ask_more_credits",
+      "label": "More credits",
+      "page": "/wallet",
+      "who": "owner",
+      "available": true,
+      "needs": "credits_on",
+      "steps": {
+        "en": [
+          "Credits pay for finished AI work. When they run low, work waits.",
+          "1. Open Wallet.",
+          "2. Write how you paid, or how many you need.",
+          "3. Press \"Ask for credits\". They are added when the payment is seen."
+        ],
+        "hi": [
+          "क्रेडिट पूरे हुए AI काम के लिए चुकाए जाते हैं। कम होने पर काम रुक जाता है।",
+          "1. Wallet खोलिए।",
+          "2. लिखिए कि आपने कैसे चुकाया या कितने चाहिए।",
+          "3. \"Ask for credits\" दबाइए। भुगतान दिखने पर क्रेडिट जुड़ जाते हैं।"
+        ],
+        "hinglish": [
+          "Credit poore hue AI kaam ke liye chukaye jaate hain. Kam hone par kaam ruk jaata hai.",
+          "1. Wallet kholiye.",
+          "2. Likhiye ki aapne kaise chukaya ya kitne chahiye.",
+          "3. \"Ask for credits\" dabaiye. Payment dikhne par credit jud jaate hain."
+        ]
+      }
+    },
+    {
+      "key": "model_for_employee",
+      "label": "A model for each employee",
+      "page": "/office",
+      "who": "owner",
+      "available": false,
+      "needs": null,
+      "steps": {
+        "en": [
+          "This is not possible yet. It is planned: you will choose how strong the AI of each employee is, and see the price before you choose."
+        ],
+        "hi": [
+          "यह अभी संभव नहीं है। यह योजना में है: आप हर कर्मचारी के AI की ताक़त चुनेंगे और चुनने से पहले उसकी कीमत देखेंगे।"
+        ],
+        "hinglish": [
+          "Yeh abhi mumkin nahi hai. Yeh plan mein hai: aap har employee ke AI ki taakat chunenge aur chunne se pehle uski keemat dekhenge."
+        ]
+      }
+    },
+    {
+      "key": "add_person",
+      "label": "Add a person",
+      "page": "/control/this-company",
+      "who": "owner",
+      "available": true,
+      "needs": null,
+      "steps": {
+        "en": [
+          "You can add people to your team, with or without a login.",
+          "1. Open Control, then This company.",
+          "2. In the list of people press \"Add a person\".",
+          "3. Write the name, the job and the skills. Or tell me: \"add a tester and a code reviewer\"."
+        ],
+        "hi": [
+          "आप अपनी टीम में लोगों को जोड़ सकते हैं, लॉगिन के साथ या उसके बिना।",
+          "1. Control खोलिए, फिर This company।",
+          "2. लोगों की सूची में \"Add a person\" दबाइए।",
+          "3. नाम, काम और हुनर लिखिए। या मुझसे कहिए: \"एक टेस्टर और एक कोड रिव्यूअर जोड़ दीजिए\"।"
+        ],
+        "hinglish": [
+          "Aap apni team mein logon ko jod sakte hain, login ke saath ya uske bina.",
+          "1. Control kholiye, phir This company.",
+          "2. Logon ki list mein \"Add a person\" dabaiye.",
+          "3. Naam, kaam aur hunar likhiye. Ya mujhse kahiye: \"ek tester aur ek code reviewer jod dijiye\"."
+        ]
+      }
+    },
+    {
+      "key": "invite_person",
+      "label": "Let a person join",
+      "page": "/control/this-company",
+      "who": "owner",
+      "available": true,
+      "needs": null,
+      "steps": {
+        "en": [
+          "A person joins with a link that you send yourself. The app sends nothing.",
+          "1. Open Control, then This company.",
+          "2. Find the person and press \"Make a link to join\".",
+          "3. Copy the link, or send it with WhatsApp."
+        ],
+        "hi": [
+          "कोई व्यक्ति उस लिंक से जुड़ता है जो आप खुद भेजते हैं। ऐप कुछ नहीं भेजता।",
+          "1. Control खोलिए, फिर This company।",
+          "2. व्यक्ति को ढूँढिए और \"Make a link to join\" दबाइए।",
+          "3. लिंक कॉपी कीजिए या WhatsApp से भेजिए।"
+        ],
+        "hinglish": [
+          "Koi vyakti us link se judta hai jo aap khud bhejte hain. App kuch nahi bhejta.",
+          "1. Control kholiye, phir This company.",
+          "2. Vyakti ko dhoondhiye aur \"Make a link to join\" dabaiye.",
+          "3. Link copy kijiye ya WhatsApp se bhejiye."
+        ]
+      }
+    },
+    {
+      "key": "hire_ai",
+      "label": "Hire an AI employee",
+      "page": "/office",
+      "who": "owner",
+      "available": true,
+      "needs": null,
+      "steps": {
+        "en": [
+          "You hire an AI employee by saying what work you need.",
+          "1. Open Office.",
+          "2. Find \"Hire an AI employee\" and write what you need.",
+          "3. Check the card and press the button. Nothing starts before you press."
+        ],
+        "hi": [
+          "आप बताते हैं कि कौन-सा काम चाहिए, और AI कर्मचारी रखा जाता है।",
+          "1. Office खोलिए।",
+          "2. \"Hire an AI employee\" ढूँढिए और लिखिए कि क्या चाहिए।",
+          "3. कार्ड देखिए और बटन दबाइए। आपके दबाने से पहले कुछ शुरू नहीं होता।"
+        ],
+        "hinglish": [
+          "Aap batate hain ki kaun-sa kaam chahiye, aur AI employee rakha jaata hai.",
+          "1. Office kholiye.",
+          "2. \"Hire an AI employee\" dhoondhiye aur likhiye ki kya chahiye.",
+          "3. Card dekhiye aur button dabaiye. Aapke dabane se pehle kuch shuru nahi hota."
+        ]
+      }
+    },
+    {
+      "key": "write_down",
+      "label": "Write something down",
+      "page": "/",
+      "who": "owner",
+      "available": true,
+      "needs": null,
+      "steps": {
+        "en": [
+          "You can write down what happened, in your own words.",
+          "1. Open Home.",
+          "2. In \"Write it down\" write one sentence, for example \"Paid ₹2,000 for rent yesterday\".",
+          "3. Check the card and press Save. Or write it here to me."
+        ],
+        "hi": [
+          "आप जो हुआ उसे अपने शब्दों में लिख सकते हैं।",
+          "1. Home खोलिए।",
+          "2. \"Write it down\" में एक वाक्य लिखिए, जैसे \"कल किराए के ₹2,000 दिए\"।",
+          "3. कार्ड देखिए और Save दबाइए। या यहीं मुझे लिख दीजिए।"
+        ],
+        "hinglish": [
+          "Aap jo hua use apne shabdon mein likh sakte hain.",
+          "1. Home kholiye.",
+          "2. \"Write it down\" mein ek vaakya likhiye, jaise \"Kal kiraye ke ₹2,000 diye\".",
+          "3. Card dekhiye aur Save dabaiye. Ya yahin mujhe likh dijiye."
+        ]
+      }
+    },
+    {
+      "key": "delete_talk",
+      "label": "Delete this talk",
+      "page": "/",
+      "who": "owner",
+      "available": true,
+      "needs": null,
+      "steps": {
+        "en": [
+          "Your talk with me is private, and you can delete it for good.",
+          "1. Open my window.",
+          "2. Press \"Delete this talk\" and confirm.",
+          "3. Everything we said is gone, also the copies kept with the AI calls."
+        ],
+        "hi": [
+          "मुझसे आपकी बातचीत निजी है, और आप उसे हमेशा के लिए मिटा सकते हैं।",
+          "1. मेरी खिड़की खोलिए।",
+          "2. \"Delete this talk\" दबाइए और पक्का कीजिए।",
+          "3. हमारी सारी बात मिट जाती है, AI कॉल के साथ रखी नकलें भी।"
+        ],
+        "hinglish": [
+          "Mujhse aapki baatcheet nijee hai, aur aap use hamesha ke liye mita sakte hain.",
+          "1. Meri khidki kholiye.",
+          "2. \"Delete this talk\" dabaiye aur pakka kijiye.",
+          "3. Hamari saari baat mit jaati hai, AI call ke saath rakhi nakalen bhi."
+        ]
+      }
+    },
+    {
+      "key": "trust_rules",
+      "label": "What an employee may do alone",
+      "page": "/control/rules",
+      "who": "owner",
+      "available": true,
+      "needs": null,
+      "steps": {
+        "en": [
+          "You decide what each employee may do alone. It never goes up by itself.",
+          "1. Open Control, then Rules.",
+          "2. Under \"Rules for single employees\" choose the employee.",
+          "3. Raise the level one step at a time, with an amount. Going back is one click."
+        ],
+        "hi": [
+          "आप तय करते हैं कि हर कर्मचारी अकेले क्या कर सकता है। यह अपने आप कभी नहीं बढ़ता।",
+          "1. Control खोलिए, फिर Rules।",
+          "2. \"Rules for single employees\" में कर्मचारी चुनिए।",
+          "3. स्तर एक-एक कदम बढ़ाइए, रकम के साथ। वापस जाना एक क्लिक है।"
+        ],
+        "hinglish": [
+          "Aap tay karte hain ki har employee akele kya kar sakta hai. Yeh apne aap kabhi nahi badhta.",
+          "1. Control kholiye, phir Rules.",
+          "2. \"Rules for single employees\" mein employee chuniye.",
+          "3. Star ek-ek kadam badhaiye, raqam ke saath. Wapas jaana ek click hai."
+        ]
+      }
+    },
+    {
+      "key": "change_rules",
+      "label": "Change the rules",
+      "page": "/control/rules",
+      "who": "owner",
+      "available": true,
+      "needs": null,
+      "steps": {
+        "en": [
+          "I cannot change rules for you, but you can.",
+          "1. Open Control, then Rules.",
+          "2. Change a rule and press the button to keep it."
+        ],
+        "hi": [
+          "मैं आपके लिए नियम नहीं बदल सकती, लेकिन आप बदल सकते हैं।",
+          "1. Control खोलिए, फिर Rules।",
+          "2. नियम बदलिए और रखने के लिए बटन दबाइए।"
+        ],
+        "hinglish": [
+          "Main aapke liye niyam nahi badal sakti, lekin aap badal sakte hain.",
+          "1. Control kholiye, phir Rules.",
+          "2. Niyam badaliye aur rakhne ke liye button dabaiye."
+        ]
+      }
+    },
+    {
+      "key": "import_customers",
+      "label": "Bring in customers and bills",
+      "page": "/import",
+      "who": "owner",
+      "available": true,
+      "needs": null,
+      "steps": {
+        "en": [
+          "You can bring in customers and unpaid bills from a table.",
+          "1. Open the page \"Bring in customers and bills\".",
+          "2. Paste the table or choose the file and press \"Look at it\".",
+          "3. Check everything and press \"Save all of it\"."
+        ],
+        "hi": [
+          "आप एक तालिका से ग्राहक और बकाया बिल ला सकते हैं।",
+          "1. \"Bring in customers and bills\" पन्ना खोलिए।",
+          "2. तालिका चिपकाइए या फ़ाइल चुनिए और \"Look at it\" दबाइए।",
+          "3. सब देखिए और \"Save all of it\" दबाइए।"
+        ],
+        "hinglish": [
+          "Aap ek table se customer aur baaki bill la sakte hain.",
+          "1. \"Bring in customers and bills\" page kholiye.",
+          "2. Table paste kijiye ya file chuniye aur \"Look at it\" dabaiye.",
+          "3. Sab dekhiye aur \"Save all of it\" dabaiye."
+        ]
+      }
+    },
+    {
+      "key": "send_whatsapp",
+      "label": "Send a text with WhatsApp",
+      "page": "/money",
+      "who": "owner",
+      "available": true,
+      "needs": null,
+      "steps": {
+        "en": [
+          "The app sends no message by itself. It opens WhatsApp with the text ready, and you press send.",
+          "1. Open Money and find the payment reminders.",
+          "2. Press the WhatsApp button next to a customer.",
+          "3. WhatsApp opens with the text. You press send."
+        ],
+        "hi": [
+          "ऐप खुद कोई संदेश नहीं भेजता। वह तैयार लिखावट के साथ WhatsApp खोलता है, और भेजना आप दबाते हैं।",
+          "1. Money खोलिए और भुगतान की याद दिलाने वाले संदेश ढूँढिए।",
+          "2. ग्राहक के पास का WhatsApp बटन दबाइए।",
+          "3. WhatsApp लिखावट के साथ खुलता है। भेजना आप दबाते हैं।"
+        ],
+        "hinglish": [
+          "App khud koi message nahi bhejta. Woh taiyaar text ke saath WhatsApp kholta hai, aur bhejna aap dabate hain.",
+          "1. Money kholiye aur payment yaad dilane wale message dhoondhiye.",
+          "2. Customer ke paas ka WhatsApp button dabaiye.",
+          "3. WhatsApp text ke saath khulta hai. Bhejna aap dabate hain."
+        ]
+      }
+    },
+    {
+      "key": "see_what_employees_do",
+      "label": "See what the employees do",
+      "page": "/office",
+      "who": "owner",
+      "available": true,
+      "needs": null,
+      "steps": {
+        "en": [
+          "You see the company as an office. Each department has a room, each employee a desk.",
+          "1. Open Office.",
+          "2. Click a desk for a small card with what the person does now.",
+          "3. Zoom and move to see all rooms."
+        ],
+        "hi": [
+          "आप कंपनी को एक दफ़्तर की तरह देखते हैं। हर विभाग का एक कमरा, हर कर्मचारी की एक मेज़।",
+          "1. Office खोलिए।",
+          "2. मेज़ पर क्लिक कीजिए, छोटे कार्ड में दिखेगा कि अभी क्या कर रहा है।",
+          "3. सब कमरे देखने के लिए ज़ूम और खिसकाइए।"
+        ],
+        "hinglish": [
+          "Aap company ko ek office ki tarah dekhte hain. Har department ka ek kamra, har employee ki ek mez.",
+          "1. Office kholiye.",
+          "2. Mez par click kijiye, chhote card mein dikhega ki abhi kya kar raha hai.",
+          "3. Saare kamre dekhne ke liye zoom aur khisakaiye."
+        ]
+      }
+    },
+    {
+      "key": "control_room",
+      "label": "The control room",
+      "page": "/control-room",
+      "who": "admin",
+      "available": true,
+      "needs": null,
+      "steps": {
+        "en": [
+          "The control room is only for the administrator of the app. It shows numbers of all companies, never their records.",
+          "If you are an owner, you do not need it: your own pages are Home, Office, Money and Control."
+        ],
+        "hi": [
+          "कंट्रोल रूम सिर्फ़ ऐप के एडमिन के लिए है। वह सब कंपनियों के आँकड़े दिखाता है, उनके रिकॉर्ड कभी नहीं।",
+          "अगर आप मालिक हैं तो आपको उसकी ज़रूरत नहीं: आपके पन्ने Home, Office, Money और Control हैं।"
+        ],
+        "hinglish": [
+          "Control room sirf app ke admin ke liye hai. Woh saari companies ke aankde dikhata hai, unke records kabhi nahi.",
+          "Agar aap owner hain to aapko uski zaroorat nahi: aapke pages Home, Office, Money aur Control hain."
+        ]
+      }
+    }
+  ]
+}

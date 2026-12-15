@@ -37,7 +37,10 @@
     "help_can_write": "Write something down. Say it like \"Paid ₹2,000 for rent yesterday\".",
     "help_can_work": "Prepare work for you to start: {works}",
     "help_can_people": "Add people. Say \"add a tester and a code reviewer\" and I make a card for you to check.",
-    "help_try": "You can also ask how to do something, for example \"Where do I raise the limit?\""
+    "help_try": "You can also ask how to do something, for example \"Where do I raise the limit?\"",
+    "guide_not_yet": "This is not possible yet.",
+    "guide_not_here": "This business does not have that, so there is nothing to show.",
+    "guide_credits_off": "Credits are not switched on for the app, so there is nothing to ask for."
   },
   "hi": {
     "questions": {
@@ -77,7 +80,10 @@
     "help_can_write": "कुछ लिख देना। ऐसे बोलिए: \"कल किराए के ₹2,000 दिए\"।",
     "help_can_work": "काम तैयार करना, जिसे आप शुरू करें: {works}",
     "help_can_people": "लोगों को जोड़ना। बोलिए \"एक टेस्टर और एक कोड रिव्यूअर जोड़ दीजिए\", मैं आपके देखने के लिए कार्ड बना दूँगी।",
-    "help_try": "आप यह भी पूछ सकते हैं कि कोई काम कैसे करें, जैसे \"सीमा कहाँ बढ़ाऊँ?\""
+    "help_try": "आप यह भी पूछ सकते हैं कि कोई काम कैसे करें, जैसे \"सीमा कहाँ बढ़ाऊँ?\"",
+    "guide_not_yet": "यह अभी संभव नहीं है।",
+    "guide_not_here": "इस कारोबार में यह नहीं है, इसलिए दिखाने को कुछ नहीं है।",
+    "guide_credits_off": "ऐप में क्रेडिट चालू नहीं हैं, इसलिए माँगने को कुछ नहीं है।"
   },
   "hinglish": {
     "no_ai": "Aapne AI ko is company ko padhne ki ijazat nahi di hai, isliye main iska jawab nahi de sakti. Neeche ke ready sawaal uske bina chalte hain.",
@@ -96,6 +102,9 @@
     "help_can_write": "Kuch likh dena. Aise boliye: \"Kal kiraye ke ₹2,000 diye\".",
     "help_can_work": "Kaam taiyaar karna, jise aap shuru karein: {works}",
     "help_can_people": "Logon ko jodna. Boliye \"ek tester aur ek code reviewer jod dijiye\", main aapke dekhne ke liye card bana dungi.",
-    "help_try": "Aap yeh bhi pooch sakte hain ki koi kaam kaise karein, jaise \"Limit kahan badhaoon?\""
+    "help_try": "Aap yeh bhi pooch sakte hain ki koi kaam kaise karein, jaise \"Limit kahan badhaoon?\"",
+    "guide_not_yet": "Yeh abhi mumkin nahi hai.",
+    "guide_not_here": "Is business mein yeh nahi hai, isliye dikhane ko kuch nahi hai.",
+    "guide_credits_off": "App mein credit chaalu nahi hain, isliye maangne ko kuch nahi hai."
   }
 }
