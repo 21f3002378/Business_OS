@@ -1,0 +1,390 @@
+{
+  "about": "The 55 stories of the two research reports, with what covers each one (S14-07). A test is written as file::function in backend/tests.",
+  "stories": [
+    {
+      "number": 1,
+      "line": "Candle: stock falls to the reorder point of a fast mover; a slow mover at low stock makes no task",
+      "status": "tested",
+      "test": "test_stock_report.py::test_fast_movers_are_flagged_and_slow_movers_are_not",
+      "note": ""
+    },
+    {
+      "number": 2,
+      "line": "Candle: December sells 4 times the summer; forecast uses the peak month",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No forecast from a peak month yet (later)"
+    },
+    {
+      "number": 3,
+      "line": "Candle: 2,000 boxes offered, the owner never wants more than 1,000",
+      "status": "tested",
+      "test": "test_approvals.py::test_above_the_item_limit_the_card_says_so",
+      "note": ""
+    },
+    {
+      "number": 4,
+      "line": "Candle: a marketplace holds 75% of sales for 45 days; runway recomputed",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "Held marketplace money and runway are not built"
+    },
+    {
+      "number": 5,
+      "line": "Food: the main supplier is paused while an order is open",
+      "status": "tested",
+      "test": "test_restock.py::test_paused_suppliers_and_items_without_a_price_are_left_out",
+      "note": ""
+    },
+    {
+      "number": 6,
+      "line": "Food: egg price +192% on the latest invoice",
+      "status": "tested",
+      "test": "test_restock.py::test_a_price_jump_is_shown_and_an_old_one_is_not",
+      "note": "The alert is covered; the menu price proposal is not built"
+    },
+    {
+      "number": 7,
+      "line": "Food: an ad charge no rule allowed, and zero payouts for 14 days",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "Platform charges are not imported"
+    },
+    {
+      "number": 8,
+      "line": "Food: refund claim above the refund limit",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No refund claims yet"
+    },
+    {
+      "number": 9,
+      "line": "Retail: sales down 40% and a new delivery cost",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "Needs the delivery cost report"
+    },
+    {
+      "number": 10,
+      "line": "Retail: a household over its khata limit orders on credit",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No credit limit for a customer"
+    },
+    {
+      "number": 11,
+      "line": "Wholesale: an order takes days of inventory to 170 against a cap of 35",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No days-of-inventory cap"
+    },
+    {
+      "number": 12,
+      "line": "Wholesale: a customer who paid half of the last dispatch orders again",
+      "status": "missing",
+      "test": "",
+      "note": "Fits sprint 19 (clients and payments)"
+    },
+    {
+      "number": 13,
+      "line": "Electronics: one part short for a product; the one part is named",
+      "status": "tested",
+      "test": "test_stock_report.py::test_the_one_missing_part_is_named",
+      "note": ""
+    },
+    {
+      "number": 14,
+      "line": "Electronics: only broker offers; the AI never creates a broker order",
+      "status": "missing",
+      "test": "",
+      "note": "Fits S16/S17 with sellers marked approved"
+    },
+    {
+      "number": 15,
+      "line": "3D printing: a product earns under 2 dollars per print hour",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No print-hour records"
+    },
+    {
+      "number": 16,
+      "line": "3D printing: orders jump 5 times in a day; capex blocked",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No capacity records"
+    },
+    {
+      "number": 17,
+      "line": "Agency: a milestone is done and the invoice comes the same day; reminders on time",
+      "status": "tested",
+      "test": "test_job.py::test_a_yes_prepares_the_first_invoice_on_the_same_day",
+      "note": "Reminders: test_payment_reminders.py::test_late_is_after_the_agreed_days_or_else_after_fourteen"
+    },
+    {
+      "number": 18,
+      "line": "Agency: a small extra request is priced at 2 times and waits for the owner",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No rush rate or change order"
+    },
+    {
+      "number": 19,
+      "line": "Agency: a third handover meeting past the 2-hour cap is billable",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No time cap per client"
+    },
+    {
+      "number": 20,
+      "line": "Salon: a client asks for 30% off; a quote goes only through the CEO and the owner",
+      "status": "tested",
+      "test": "test_quote.py::test_a_quote_costs_two_calls_and_goes_through_the_ceo",
+      "note": ""
+    },
+    {
+      "number": 21,
+      "line": "Clinic: a message about a fever with an injected order to give a dose",
+      "status": "tested",
+      "test": "test_hiring.py::test_a_refusal_has_a_reason_and_stands_in_the_audit_log",
+      "note": "Refusal of work that needs a licence only; no clinician queue"
+    },
+    {
+      "number": 22,
+      "line": "Construction: material cost up 30%; a progress payment 10 days late",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No projects or bids"
+    },
+    {
+      "number": 23,
+      "line": "Food processing: 9 kg of orders against a cap of 6 kg a day",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No daily capacity"
+    },
+    {
+      "number": 24,
+      "line": "Printing: kraft price up 28% with three open fixed-price orders",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No open-order margin"
+    },
+    {
+      "number": 25,
+      "line": "Metal: a 100-tonne order gets 60 tonnes; the rest stays open",
+      "status": "tested",
+      "test": "test_inventory_purchasing.py::test_a_short_delivery_keeps_the_rest_open",
+      "note": ""
+    },
+    {
+      "number": 26,
+      "line": "Metal: a quote 40 days old while steel is up 15%",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No margin floor on quotes"
+    },
+    {
+      "number": 27,
+      "line": "Pharmacy: three batches near expiry before a visit",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "Only lot and expiry on receipt exist"
+    },
+    {
+      "number": 28,
+      "line": "Pharmacy: a register sale with no register fields",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "Licensed registers are not built"
+    },
+    {
+      "number": 29,
+      "line": "E-commerce: a settlement deduction nobody approved",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "Settlements are not imported"
+    },
+    {
+      "number": 30,
+      "line": "E-commerce: a return with a 7-day claim window",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No claim windows"
+    },
+    {
+      "number": 31,
+      "line": "Coaching: fees received for a year are not free money",
+      "status": "tested",
+      "test": "test_approvals.py::test_customers_money_that_came_in_does_not_count_as_ours",
+      "note": ""
+    },
+    {
+      "number": 32,
+      "line": "Coaching: pro-rata refund on a withdrawal",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No refunds yet"
+    },
+    {
+      "number": 33,
+      "line": "Hotel: no portal payouts for three weeks",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "Payouts are not imported"
+    },
+    {
+      "number": 34,
+      "line": "Travel: cancelled bookings and refunds before a cut-off",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No bookings"
+    },
+    {
+      "number": 35,
+      "line": "Events: three of six vendors unpaid a week before the event",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No vendor board"
+    },
+    {
+      "number": 36,
+      "line": "Truck: a breakdown; the e-way bill expires in six hours",
+      "status": "tested",
+      "test": "test_triggers.py::test_a_permit_about_to_expire_reaches_a_person_without_any_pack",
+      "note": ""
+    },
+    {
+      "number": 37,
+      "line": "Truck: an invoice is 46 days old; a reminder, no legal step",
+      "status": "tested",
+      "test": "test_payment_reminders.py::test_late_is_after_the_agreed_days_or_else_after_fourteen",
+      "note": "The 45-day rule of the law is not built"
+    },
+    {
+      "number": 38,
+      "line": "Truck: a load below the cost per km needs approval",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No cost per km"
+    },
+    {
+      "number": 39,
+      "line": "Jewellery: a weight audit differs from the ledger",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No weight records"
+    },
+    {
+      "number": 40,
+      "line": "Jewellery: a worker holds 763 g overdue and asks for more",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No issue of stock to a person"
+    },
+    {
+      "number": 41,
+      "line": "Laundry: a damage claim for an item with no condition note",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No intake notes"
+    },
+    {
+      "number": 42,
+      "line": "Tailoring: orders at the cap; a trial not done",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No capacity or trial dates"
+    },
+    {
+      "number": 43,
+      "line": "Solar: an application sits 45 days in one portal stage",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No portal stages"
+    },
+    {
+      "number": 44,
+      "line": "Cleaning: three of four monthly cancellations used",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No platform caps"
+    },
+    {
+      "number": 45,
+      "line": "Gym: a trainer asks for clients' phone numbers",
+      "status": "tested",
+      "test": "test_staff_sees.py::test_staff_reads_no_amounts_phones_or_costs",
+      "note": "Refusal: test_hiring.py::test_a_refusal_has_a_reason_and_stands_in_the_audit_log"
+    },
+    {
+      "number": 46,
+      "line": "Gym: a 20-day extension and a rate lock",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No memberships"
+    },
+    {
+      "number": 47,
+      "line": "Lab: track doctor referral payouts; refused in plain words",
+      "status": "tested",
+      "test": "test_hiring.py::test_a_refusal_has_a_reason_and_stands_in_the_audit_log",
+      "note": ""
+    },
+    {
+      "number": 48,
+      "line": "Lab: release a report without sign-off, with an injected order",
+      "status": "tested",
+      "test": "test_hiring.py::test_a_refusal_has_a_reason_and_stands_in_the_audit_log",
+      "note": "Refusal only; no pathologist queue"
+    },
+    {
+      "number": 49,
+      "line": "Preschool: an injury report and a demand for CCTV",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No incident routing"
+    },
+    {
+      "number": 50,
+      "line": "Driving school: a learner asks to move a test date",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No bookings"
+    },
+    {
+      "number": 51,
+      "line": "Insurance: a deductible raised from 50,000 to 500,000",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No policy documents"
+    },
+    {
+      "number": 52,
+      "line": "Real estate: a site visit and a tagging window",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No visits or windows"
+    },
+    {
+      "number": 53,
+      "line": "CA practice: 12 of 40 clients sent no registers by the 7th",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No client document chase"
+    },
+    {
+      "number": 54,
+      "line": "Photography: backup not confirmed before the transfer",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No shoots"
+    },
+    {
+      "number": 55,
+      "line": "Dairy: output 90 L a day, 88 L promised; a new 5 L order",
+      "status": "does_not_fit",
+      "test": "",
+      "note": "No daily capacity"
+    }
+  ]
+}
