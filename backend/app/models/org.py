@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
-from sqlalchemy import ForeignKey, String, UniqueConstraint, false
+from sqlalchemy import ForeignKey, String, UniqueConstraint, false, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.extensions import db
@@ -57,3 +59,7 @@ class Member(CompanyScoped, db.Model):
         server_default="active",
     )
     sort_order: Mapped[int] = mapped_column(nullable=False, default=0, server_default="0")
+    # Words for what a person can do ("web design"), at most eight (sprint 12)
+    skills: Mapped[list[Any]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
+    )

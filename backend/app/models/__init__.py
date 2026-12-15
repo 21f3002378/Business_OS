@@ -5,6 +5,7 @@ from app.models.company import Company, CompanyPack, CompanyPlan, Membership
 from app.models.contact import Contact
 from app.models.control import Approval, Policy
 from app.models.history import AuditEntry, Event
+from app.models.invitation import Invitation
 from app.models.ledger import LedgerEntry
 from app.models.org import Department, Member
 from app.models.talk import TalkMessage, TalkNote
@@ -45,5 +46,6 @@ __all__ = [
     "TaskDependency",
     "Trigger",
     "User",
+    "Invitation",
     "WrittenDown",
 ]

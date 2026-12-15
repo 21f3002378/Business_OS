@@ -32,6 +32,11 @@ TASK_STATUSES = (
     "needs_help",
     "failed",
     "cancelled",
+    # Work that a person was given (sprint 12)
+    "given",
+    "started",
+    "handed_in",
+    "sent_back",
 )
 OWNER_MARKS = ("right", "wrong")
 
