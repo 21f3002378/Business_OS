@@ -43,11 +43,31 @@ def judge(member: Member, action: Action, impact: Impact) -> Verdict:
     if any(policy.rule == "refuse" for policy in rules):
         return Verdict("refuse")
     nearest = rules[0] if rules else None
-    over = _over_limits(get_company(member.company_id).currency, rules, impact)
+    company = get_company(member.company_id)
+    over = _over_limits(company.currency, rules, impact)
+    kept = _breaks_keep(company, action, impact)
+    if kept:
+        over.append(kept)
     if over or nearest is None or member.status == "probation":
         # On probation every change is asked for, whatever the rules allow (decision D48)
         return Verdict(DEFAULT_RULE, over)
     return Verdict(nearest.rule)
+
+
+def _breaks_keep(company, action: Action, impact: Impact) -> str | None:
+    """Whatever the rule allows, an order that leaves less than the owner keeps in hand is
+    asked (S11-08)."""
+    from app.services.finance import cash_after
+
+    if not impact.amount_minor:
+        return None
+    check = cash_after(company, impact.amount_minor)
+    if check.verdict not in ("reserve", "short") or not check.keep_minor:
+        return None
+    return (
+        f"Only {format_money(max(check.left_minor, 0), company.currency)} would be left. "
+        f"You keep {format_money(check.keep_minor, company.currency)} in hand."
+    )
 
 
 def rules_for(member: Member, action: Action) -> list[Policy]:

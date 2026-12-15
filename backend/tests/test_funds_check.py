@@ -93,7 +93,7 @@ def test_what_is_left_after_the_purchase(books):
     assert (check.held_minor, check.promised_minor) == (300_000, 100_000)
     assert (check.left_minor, check.usual_month_minor) == (550_000, 200_000)
     assert check.verdict == "enough"
-    assert books.check(600_000).verdict == "tight"
+    assert books.check(650_000).verdict == "tight"
     assert books.check(700_001).verdict == "short"
 
 
@@ -197,3 +197,34 @@ def test_it_works_in_a_company_without_the_inventory_pack(app, ctx, owner_id, mo
     result, _ = check_with(company_id, member, 150_000, monkeypatch)
 
     assert result["left_minor"] == 650_000
+
+
+def test_money_the_owner_keeps_in_hand_is_not_spent_without_asking(books):
+    finance_service.set_keep_in_hand(books.company_id, 300_000, actor=USER)
+
+    assert books.check(400_000).verdict == "enough"
+    reserve = books.check(600_000)
+    assert (reserve.left_minor, reserve.keep_minor, reserve.verdict) == (
+        200_000,
+        300_000,
+        "reserve",
+    )
+    assert plain_words(reserve, "INR") == {
+        "headline": "It can be paid, but it uses money you keep in hand: only ₹2,000 is left.",
+        "advice": "You keep ₹3,000 in hand.",
+        "words_by": "code",
+    }
+    # Money that belongs to others still comes first
+    assert books.check(900_000).verdict == "short"
+    finance_service.set_keep_in_hand(books.company_id, 0, actor=USER)
+    assert books.check(650_000).verdict == "tight"
+
+
+def test_an_answer_that_forgets_the_money_kept_in_hand_is_refused(books):
+    finance_service.set_keep_in_hand(books.company_id, 300_000, actor=USER)
+    check = books.check(600_000)
+
+    said = {"headline": "Yes, it can be paid.", "advice": "Fine."}
+    assert any("keeps in hand" in p for p in find_mistakes(check, said))
+    said = {"headline": "It uses the money you keep in hand.", "advice": "₹2,000 is left."}
+    assert find_mistakes(check, said) == []

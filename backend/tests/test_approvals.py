@@ -89,6 +89,21 @@ def test_above_the_money_limit_the_owner_is_asked(desk):
     assert over.card["over_limit"] == ["₹110 is above your limit of ₹100."]
 
 
+def test_money_kept_in_hand_is_asked_whatever_the_rule_allows(desk):
+    """Many small orders cannot get around it: each one is checked against what is left."""
+    from app.services.finance import set_keep_in_hand
+
+    set_keep_in_hand(desk.company_id, 30_000, actor=USER)
+    desk.rule("allow")
+
+    assert desk.request(boxes=60).status == "by_rule"  # ₹600 of ₹1,000: ₹400 is left
+    asked = desk.request(boxes=15)  # ₹150 would leave ₹250, under the ₹300 kept
+    assert asked.status == "pending"
+    assert asked.card["over_limit"] == ["Only ₹250 would be left. You keep ₹300 in hand."]
+    assert desk.request(boxes=10).status == "by_rule"  # ₹100 leaves ₹300: exactly what is kept
+    assert desk.spent() == [60_000, 10_000]
+
+
 def test_above_the_item_limit_the_card_says_so(desk):
     """Research test 3: 2,000 boxes are offered, the owner never wants more than 1,000."""
     desk.rule("ask", limit_quantities={BOXES: "1000"})

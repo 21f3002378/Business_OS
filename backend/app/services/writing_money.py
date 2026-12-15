@@ -111,7 +111,7 @@ def look_came_in(company: Company, data: dict[str, Any], answers: dict[str, str]
                 (
                     each
                     for each in ledger.open_entries(company.id, "receivable")
-                    if each.contact_id == who
+                    if each.contact_id == who and each.entry_date <= day
                 ),
                 key=lambda each: (each.entry_date, str(each.id)),
             )
@@ -158,11 +158,14 @@ def look_came_in(company: Company, data: dict[str, Any], answers: dict[str, str]
         "pays": bills,
         "rest_minor": rest if amount else 0,
     }
+    # Which bills it pays is part of what the owner sees, so it is part of the words saved against
+    if notes:
+        words += " " + " ".join(notes)
     return Understood(
         "came_in",
         cleaned,
         words if amount else "",
-        notes=notes,
+        notes=[],
         questions=questions,
         problems=problems,
     )

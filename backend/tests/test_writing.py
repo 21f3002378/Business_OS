@@ -447,3 +447,68 @@ def test_only_the_owner_writes_down_and_only_in_their_own_company(app, company_i
     ).get_json()["items"][0]["id"]
     other_base = f"/api/v1/companies/{other}/written-down"
     assert stranger.post(f"{other_base}/{saved}/undo", {"because": "x"}).status_code == 404
+
+
+# --- What the helper found ----------------------------------------------------------------------
+
+
+def test_counting_on_a_past_day_uses_the_books_of_that_day(shop, owner_id):
+    company_id = shop.company_id
+    shop.stock(shop.jar, "10", on=TODAY - timedelta(days=5))
+    write(
+        company_id, owner_id, "used",
+        {"items": [{"name": "Glass jar", "quantity": "8"}], "on": (TODAY - timedelta(days=2)).isoformat()},  # noqa: E501
+    )  # fmt: skip
+    data = {
+        "items": [{"name": "Glass jar", "quantity": "10"}],
+        "on": (TODAY - timedelta(days=5)).isoformat(),
+    }
+    card = writing.look(company_id, Thing("counted", data))[1]
+    assert "already" in card.notes[0]
+
+
+def test_a_payment_taken_back_opens_the_bill_for_money_that_comes_in_again(shop, owner_id):
+    company_id = shop.company_id
+    ledger.record_receivable(
+        company_id, 50_000, contact_id=shop.customer, category="sales",
+        on=TODAY - timedelta(days=3), description="Sale", actor=USER,
+    )  # fmt: skip
+    data = {"amount_minor": 50_000, "from": "Meera"}
+    row, _ = write(company_id, owner_id, "came_in", data)
+    undo(company_id, owner_id, row)
+    again = writing.look(company_id, Thing("came_in", data))[1]
+    assert again.data["pays"] and again.data["rest_minor"] == 0
+    assert "goes against" in again.sentence
+
+
+def test_money_written_on_its_own_stops_the_sale_from_being_taken_back(shop, owner_id):
+    company_id = shop.company_id
+    shop.stock(shop.candle, "5")
+    sale, _ = write(
+        company_id, owner_id, "sold",
+        {"customer": "Meera", "paid": False, "items": [{"name": "Rose candle", "quantity": "2"}]},
+    )  # fmt: skip
+    write(company_id, owner_id, "came_in", {"amount_minor": 90_000, "from": "Meera"})
+    with pytest.raises(AppError) as refused:
+        undo(company_id, owner_id, sale)
+    assert refused.value.code == "paid_separately"
+
+
+def test_the_same_new_name_twice_and_odd_values_are_a_card_problem_not_a_crash(shop):
+    company_id = shop.company_id
+    twice = {"items": [{"name": "Lavender", "quantity": "1", "total_minor": 100}] * 2}
+    assert not writing.look(company_id, Thing("bought", twice))[1].ready
+    counted = {
+        "items": [{"name": "Glass jar", "quantity": "5"}, {"name": "glass jar", "quantity": "8"}]
+    }
+    assert not writing.look(company_id, Thing("counted", counted))[1].ready
+    odd = [
+        ("bought", {"items": [{"name": "Jar", "quantity": "1", "unit": ["kg"], "total_minor": 5}]}),
+        ("bought", {"items": [{"name": "Jar", "quantity": "1", "total_minor": 10**19}]}),
+        ("spent", {"amount_minor": "²"}),
+        ("spent", {"amount_minor": 100, "what": "tea\x00"}),
+        ("sold", {"items": [{"item_id": str(shop.wax), "quantity": "1", "total_minor": 100}]}),
+    ]
+    for kind, data in odd:
+        card = writing.look(company_id, Thing(kind, data))[1]
+        assert not card.ready or "\x00" not in card.sentence

@@ -207,7 +207,10 @@ def _money(result: dict[str, Any] | None) -> CashCheck | None:
     if result is None:
         return None
     fields = ("cash", "held", "promised", "purchase", "usual_month")
-    return CashCheck(**{f"{name}_minor": result[f"{name}_minor"] for name in fields})
+    return CashCheck(
+        **{f"{name}_minor": result[f"{name}_minor"] for name in fields},
+        keep_minor=result.get("keep_minor", 0),
+    )
 
 
 def _warnings(plan: dict[str, Any], money: CashCheck | None, currency: str) -> list[str]:
@@ -217,6 +220,11 @@ def _warnings(plan: dict[str, Any], money: CashCheck | None, currency: str) -> l
         found.append(
             f"{format_money(-money.left_minor, currency)} is missing. This would use money that "
             "belongs to customers or is promised to suppliers."
+        )
+    elif money and money.verdict == "reserve":
+        found.append(
+            f"Only {format_money(money.left_minor, currency)} would be left. "
+            f"You keep {format_money(money.keep_minor, currency)} in hand."
         )
     elif money and money.verdict == "tight":
         found.append(

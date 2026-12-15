@@ -143,6 +143,16 @@ def move_stock(
     return movements
 
 
+def level_on(item: Item, on: date) -> Decimal:
+    """What the books say is in stock at the end of a day."""
+    total = db.session.scalar(
+        select(func.coalesce(func.sum(StockMovement.quantity), 0)).where(
+            StockMovement.item_id == item.id, StockMovement.moved_on <= on
+        )
+    )
+    return Decimal(total)
+
+
 def still_counts() -> tuple:
     """Conditions for movements that were not undone and are not an undo themselves:
     for use per day, what sold, what was made."""

@@ -122,7 +122,7 @@ def day_of(data: dict[str, Any], today: date, problems: list[str]) -> date:
 def amount_of(data: dict[str, Any], key: str, problems: list[str], *, label: str) -> int:
     """A whole number of paise above zero, or 0 with a problem noted."""
     value = data.get(key)
-    if isinstance(value, str) and value.isdigit():
+    if isinstance(value, str) and value.isascii() and value.isdigit():
         value = int(value)
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
         problems.append(f"Say how much the {label} was.")
@@ -134,7 +134,7 @@ def amount_of(data: dict[str, Any], key: str, problems: list[str], *, label: str
 
 
 def text_of(data: dict[str, Any], key: str, *, limit: int = 120) -> str:
-    return " ".join(str(data.get(key) or "").split())[:limit]
+    return " ".join(str(data.get(key) or "").replace("\x00", " ").split())[:limit]
 
 
 # --- Finding what the owner means by a name ------------------------------------------------

@@ -584,7 +584,11 @@ def _with_open_amount(company_id: uuid.UUID, kind: str, *more: Any) -> Select:
     payment = aliased(LedgerEntry)
     paid = (
         select(payment.settles_id, func.sum(payment.amount_minor).label("minor"))
-        .where(payment.company_id == company_id, payment.settles_id.is_not(None))
+        .where(
+            payment.company_id == company_id,
+            payment.settles_id.is_not(None),
+            payment.status == "posted",
+        )
         .group_by(payment.settles_id)
         .subquery()
     )

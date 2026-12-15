@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from app.core.day_words import day_in_words
@@ -31,6 +31,8 @@ from app.core.writing import (
 from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
+from app.models.ledger import LedgerEntry
+from app.models.written import WrittenDown
 from app.packs.inventory.items import create_item, current_price, get_item, record_supplier_price
 from app.packs.inventory.models import Item
 from app.packs.inventory.orders import Line
@@ -52,11 +54,13 @@ from app.packs.inventory.stock import (
     PRODUCTION,
     ZERO,
     available_on,
+    level_on,
     make_product,
     move_stock,
     undo_movements,
 )
 from app.packs.inventory.units import UNITS, to_item_unit
+from app.services import ledger
 from app.services.companies import today_in
 from app.services.contacts import create_contact
 from app.services.ledger import Source
@@ -112,16 +116,24 @@ class _Reading:
             if not isinstance(entry, dict):
                 self.problems.append("Say what it was.")
                 continue
-            line = self._line(entry, names, new_kind)
+            line = self._line(entry, names, new_kind, kinds)
             if line is None:
                 continue
-            if any(other["item_id"] and other["item_id"] == line["item_id"] for other in found):
+            if any(
+                (other["item_id"] and other["item_id"] == line["item_id"])
+                or _same_name(other["name"], line["name"])
+                for other in found
+            ):
                 self.problems.append(f"{line['name']} is there twice. Put them together.")
             found.append(line)
         return found
 
     def _line(
-        self, entry: dict[str, Any], names: dict[uuid.UUID, str], new_kind: str | None
+        self,
+        entry: dict[str, Any],
+        names: dict[uuid.UUID, str],
+        new_kind: str | None,
+        kinds: tuple[str, ...],
     ) -> dict[str, Any] | None:
         item: Item | None = None
         item_id = entry.get("item_id")
@@ -129,6 +141,8 @@ class _Reading:
             try:
                 item = self.items.get(uuid.UUID(str(item_id)))
             except ValueError:
+                item = None
+            if item is not None and item.kind not in kinds:
                 item = None
         name = text_of(entry, "name")
         if item is not None:
@@ -144,7 +158,7 @@ class _Reading:
                     self.problems.append(f"There is nothing called {name} yet.")
                 return None
         unit = entry.get("unit") or None
-        if unit is not None and unit not in UNITS:
+        if unit is not None and (not isinstance(unit, str) or unit not in UNITS):
             self.problems.append(f"{unit} is not a unit I know: {', '.join(UNITS)}.")
             return None
         try:
@@ -161,7 +175,7 @@ class _Reading:
             return None
         total = entry.get("total_minor")
         if total is not None and (
-            isinstance(total, bool) or not isinstance(total, int) or total <= 0
+            isinstance(total, bool) or not isinstance(total, int) or not 0 < total < 10**13
         ):
             self.problems.append(f"{name}: the sum must be more than zero.")
             return None
@@ -215,6 +229,10 @@ class _Reading:
             questions=self.questions,
             problems=self.problems,
         )
+
+
+def _same_name(first: str, second: str) -> bool:
+    return " ".join(first.lower().split()) == " ".join(second.lower().split())
 
 
 def _about(lines: list[dict[str, Any]]) -> str:
@@ -317,7 +335,14 @@ def save_bought(company: Company, found: Understood, actor: Actor) -> list[dict[
     receive_purchase_order(company.id, order.id, on=day, actor=actor)
     # What was paid is the next price to expect from this seller
     for line in lines:
-        price = max(round(line.total_minor / Decimal(str(line.quantity))), 1)
+        price = max(
+            int(
+                (Decimal(line.total_minor) / Decimal(str(line.quantity))).quantize(
+                    Decimal(1), rounding=ROUND_HALF_UP
+                )
+            ),
+            1,
+        )
         known = current_price(company.id, seller.id, line.item_id, on=day)
         if known is None or known.price_minor != price:
             record_supplier_price(
@@ -335,8 +360,35 @@ def save_bought(company: Company, found: Understood, actor: Actor) -> list[dict[
     return [{"type": PURCHASE_ORDER, "id": str(order.id)}]
 
 
+def _refuse_if_paid_elsewhere(company: Company, promise: LedgerEntry | None) -> None:
+    """Money that was written down on its own (a "came in") and went against this bill
+    stays until that one is taken back."""
+    if promise is None:
+        return
+    mine = {str(payment.id) for payment in ledger.payments_of(company.id, promise.id)}
+    if not mine:
+        return
+    for row in db.session.scalars(
+        scoped(WrittenDown, company.id).where(
+            WrittenDown.undone_at.is_(None), WrittenDown.kind.in_(("came_in", "spent"))
+        )
+    ):
+        if any(ref["id"] in mine for ref in row.refs):
+            raise AppError(
+                "Money that you wrote down separately was paid on this. Take that back first.",
+                code="paid_separately",
+                status=409,
+            )
+
+
 def undo_bought(company: Company, refs: list[dict[str, str]], actor: Actor) -> None:
     for ref in refs:
+        _refuse_if_paid_elsewhere(
+            company,
+            ledger.find_promise(
+                company.id, "commitment", Source(PURCHASE_ORDER, uuid.UUID(ref["id"]))
+            ),
+        )
         undo_purchase_order(company.id, uuid.UUID(ref["id"]), on=today_in(company), actor=actor)
 
 
@@ -415,6 +467,12 @@ def save_sold(company: Company, found: Understood, actor: Actor) -> list[dict[st
 
 def undo_sold(company: Company, refs: list[dict[str, str]], actor: Actor) -> None:
     for ref in refs:
+        _refuse_if_paid_elsewhere(
+            company,
+            ledger.find_promise(
+                company.id, "receivable", Source(SALES_ORDER, uuid.UUID(ref["id"]))
+            ),
+        )
         undo_sales_order(company.id, uuid.UUID(ref["id"]), on=today_in(company), actor=actor)
 
 
@@ -514,7 +572,7 @@ def look_counted(company: Company, data: dict[str, Any], answers: dict[str, str]
     for line in counted:
         if line["item_id"]:
             item = reading.items[uuid.UUID(line["item_id"])]
-            have = available_on(item, reading.day)
+            have = level_on(item, reading.day)
             now = Decimal(line["quantity"])
             if now == have:
                 reading.notes.append(f"{item.name}: that is what the books say already.")
@@ -547,6 +605,12 @@ def _count_lines(reading: _Reading, raw: list[dict[str, Any]]) -> list[dict[str,
             reading.problems.append("Say what you counted.")
             continue
         unit = entry.get("unit") or None
+        if unit is not None and (not isinstance(unit, str) or unit not in UNITS):
+            reading.problems.append(f"{name}: that is not a unit I know.")
+            continue
+        if any(_same_name(other["name"], name) for other in found):
+            reading.problems.append(f"{name} is there twice. Put them together.")
+            continue
         try:
             quantity = to_item_unit(
                 entry.get("quantity"),
@@ -577,7 +641,7 @@ def save_counted(company: Company, found: Understood, actor: Actor) -> list[dict
     changes: dict[uuid.UUID, Decimal] = {}
     for line in data["items"]:
         item = _get_or_make_item(company, line, "material", actor)
-        change = Decimal(line["quantity"]) - max(available_on(item, day), ZERO)
+        change = Decimal(line["quantity"]) - level_on(item, day)
         if change:
             changes[item.id] = change
     if not changes:

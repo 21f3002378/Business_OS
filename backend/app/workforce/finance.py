@@ -40,6 +40,7 @@ SCHEMA = {
     "properties": {"headline": {"type": "string"}, "advice": {"type": "string"}},
     "required": ["headline", "advice"],
 }
+_SAYS_KEEP = re.compile(r"\bkeep\b|\bkept\b|\bin hand\b|\breserve", re.IGNORECASE)
 _SAYS_MISSING = re.compile(r"\bmissing\b|\bnot enough\b|\bshort\b|\btoo little\b", re.IGNORECASE)
 
 
@@ -88,6 +89,12 @@ def plain_words(check: CashCheck, currency: str) -> dict[str, Any]:
     if check.verdict == "short":
         headline = f"There is not enough money: {money(-check.left_minor)} is missing."
         advice = "It would come out of money that belongs to customers or is promised to suppliers."
+    elif check.verdict == "reserve":
+        headline = (
+            f"It can be paid, but it uses money you keep in hand: only {money(check.left_minor)} "
+            f"is left."
+        )
+        advice = f"You keep {money(check.keep_minor)} in hand."
     elif check.verdict == "tight":
         headline = f"It can be paid, but only {money(check.left_minor)} is left."
         advice = f"That is less than a usual month costs ({money(check.usual_month_minor)})."
@@ -123,6 +130,8 @@ def add_cash(book: FactBook, check: CashCheck) -> None:
     book.label(free_minor(check), "free", "spend", "available", "have", "has", "now")
     book.label(check.purchase_minor, "purchase", "cost", "buy", "pay", "order", "spend", "total")
     book.label(check.usual_month_minor, "usual", "month")
+    if check.keep_minor:
+        book.label(check.keep_minor, "keep", "kept", "hand", "reserve", "stay", "always")
     if check.left_minor < 0:
         book.label(-check.left_minor, "missing", "short", "enough", "lack")
     else:
@@ -147,6 +156,10 @@ def find_mistakes(check: CashCheck, answer: dict[str, Any]) -> list[str]:
         problems += book.check(key, text, longest=MAX_LENGTHS[key])
     if hides_missing_money(check, texts["headline"]):
         problems.append("headline: say that money is missing.")
+    if check.verdict == "reserve" and not _SAYS_KEEP.search(
+        f"{texts['headline']} {texts['advice']}"
+    ):
+        problems.append("advice: say that it uses money the owner keeps in hand.")
     return problems
 
 

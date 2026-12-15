@@ -2,6 +2,7 @@
 
 from flask import Blueprint, g, request
 from flask_security import auth_required, current_user
+from pydantic import BaseModel, ConfigDict, Field
 from spectree import Response
 
 from app.api.schemas import (
@@ -21,7 +22,7 @@ from app.api.schemas import (
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services import approvals, policies
+from app.services import approvals, finance, policies
 from app.services.companies import get_company
 
 bp = Blueprint("control", __name__)
@@ -155,3 +156,42 @@ def set_policy(company_id):
         g.company_id, **body.model_dump(), actor=Actor.for_user(current_user)
     )
     return PolicyOut.model_validate(policy)
+
+
+class KeepInHandIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    amount_minor: int = Field(ge=0, description="Whole paise; 0 means nothing is kept")
+
+
+class KeepInHandOut(BaseModel):
+    amount_minor: int
+    currency: str
+
+
+@bp.get(f"{BASE}/keep-in-hand")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    resp=Response(HTTP_200=KeepInHandOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut), tags=TAGS
+)
+def read_keep_in_hand(company_id):
+    """The amount the owner always keeps in hand."""
+    company = get_company(g.company_id)
+    return KeepInHandOut(amount_minor=finance.keep_in_hand(company), currency=company.currency)
+
+
+@bp.put(f"{BASE}/keep-in-hand")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    json=KeepInHandIn,
+    resp=Response(HTTP_200=KeepInHandOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut, HTTP_422=ErrorOut),
+    tags=TAGS,
+)
+def set_keep_in_hand(company_id):
+    """Orders that would leave less than this are always asked, whatever the rules allow."""
+    body: KeepInHandIn = request.context.json
+    finance.set_keep_in_hand(g.company_id, body.amount_minor, actor=Actor.for_user(current_user))
+    company = get_company(g.company_id)
+    return KeepInHandOut(amount_minor=finance.keep_in_hand(company), currency=company.currency)
