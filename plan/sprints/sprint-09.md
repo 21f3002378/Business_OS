@@ -1,7 +1,6 @@
 # Sprint 9: The office
 
-**Status:** planned in detail on 2026-12-14, checked against the code. **Open: questions 2 to 8 below.** They are asked together with those of sprints 10 to 13,
-because the five are one group (D94, [start-a-sprint.md](../start-a-sprint.md)).
+**Status:** in progress since 2026-12-15. Mohit answered on 2026-12-15: **yes to every recommendation** (D97 to D100). Question 1 was answered before (D92).
 **Length:** the tasks below add up to about 52 hours, like sprint 7. "What to cut first" says what goes if it is too much.
 **Ready by, at the latest:** Friday, 18 December.
 **Branch:** `sprint-09`, from `main` after `owner-tests` was merged.
@@ -45,6 +44,8 @@ The answers are word for word. For the questions we use one fixed sentence for e
 7. **Home:** what needs you stands first and large. Empty boxes are one line.
 
 ## Questions, with my recommendation
+
+Mohit answered on 2026-12-15: **yes to every recommendation** (D97 to D100).
 
 ### Question 1. Do you agree with the new plan?
 
@@ -293,8 +294,8 @@ Mark Status as To do, In progress, Done or Blocked, in the same commit as the wo
 
 | ID | Area | Task | Acceptance check | Hours | Status |
 | --- | --- | --- | --- | --- | --- |
-| S9-01 | Plan | Record Mohit's answers in `decisions.md`, from D97 on | Every question above has a decision, or stays open with a reason | 1 | To do |
-| S9-02 | Design | **Three drafts to click,** outside the app, with made-up content: A, B and C, each with Home, the menu and the places for sprints 10, 11 and 13 | They open on the laptop and on a phone. How smoothly they move and how much memory they take is measured on this laptop and written here. **Mohit has chosen** | 6 | In progress |
+| S9-01 | Plan | Record Mohit's answers in `decisions.md`, from D97 on | Every question above has a decision, or stays open with a reason | 1 | Done |
+| S9-02 | Design | **Three drafts to click,** outside the app, with made-up content: A, B and C, each with Home, the menu and the places for sprints 10, 11 and 13 | They open on the laptop and on a phone. How smoothly they move and how much memory they take is measured on this laptop and written here. **Mohit has chosen** | 6 | Done |
 | S9-03 | Frontend | **The frame:** five entries (six for a business with goods and clients); on the phone a bar at the bottom (question 8); company, e-mail and log out behind one button at the top | Every page of today can still be reached, also with old links; the head takes at most an eighth of a phone screen (tests) | 4 | To do |
 | S9-04 | Frontend | **Home:** "Needs you" first and large, empty boxes one line | Right with a request, without one, in a new company, and for staff (tests) | 3 | To do |
 | S9-05 | Backend | **What the office needs:** the last finished work, what comes next and when, who worked together, the conversation of a task, and one number for each room that exists already (days of stock left, unpaid bills, open enquiries) | The conversation is put together from saved hand-overs, results and decisions, word for word. It also works for a restock with "Change" and for a refused one. Staff see no amounts; isolation test (tests) | 6 | To do |

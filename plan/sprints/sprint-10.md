@@ -1,7 +1,6 @@
 # Sprint 10: Talk to Aditi
 
-**Status:** planned in detail on 2026-12-14, checked against the code. The goal and the place in the plan are agreed (D92). **Open: the questions below.** They are
-asked together with those of sprints 9 to 13 ([start-a-sprint.md](../start-a-sprint.md)).
+**Status:** planned in detail on 2026-12-14, checked against the code. The goal and the place in the plan are agreed (D92). Mohit answered on 2026-12-15: **yes to every recommendation** (D101 and D102).
 **Need:** must. **Size:** about 50 hours. **Ready by, at the latest:** Tuesday, 22 December.
 **Branch:** `sprint-10`, from `sprint-09`.
 **Goal:** the owner asks the CEO anything about the company, and gets an answer that is true and helps to decide.
@@ -22,6 +21,8 @@ answers lead to work that starts with one click.
    payers for a service firm.
 
 ## Questions, with my recommendation
+
+Mohit answered on 2026-12-15: **yes to every recommendation** (D101 and D102).
 
 | | Question | Recommendation |
 | --- | --- | --- |

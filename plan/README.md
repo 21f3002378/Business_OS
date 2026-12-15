@@ -13,8 +13,8 @@ changed (edit the plan in the same commit as the code).
   ([what they found](research/owner-tests/findings.md)).
 - **The target is the competition, ready by the end of February 2027** (D89, D93). Mohit agreed on 2026-12-14 to the [roadmap](roadmap.md): 13 sprints, 9 to 21, in
   four groups (D92).
-- **Next: sprints 9 to 13 as one group.** All five are planned in detail (2026-12-14), and [three drafts of the office](drafts/office/README.md) are ready
-  to click. **Waiting for Mohit:** to choose one, and to answer the questions on the five boards. Nothing is built before that. Then they are built one after the other, and Mohit looks after sprint 13 (D94). How: [start-a-sprint.md](start-a-sprint.md).
+- **Now: sprints 9 to 13 are being built as one group.** Mohit answered all questions on 2026-12-15 (D97 to D108): the office looks like
+  [draft A](drafts/office/README.md). Sprint 9 is in progress. Mohit looks after sprint 13 (D94). How: [start-a-sprint.md](start-a-sprint.md).
 - **The AI behind it:** Claude Haiku 5.5 on Mohit's machine (D55, D56), Google Gemini's small model as the free choice for samples (D24, D34).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
   [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),

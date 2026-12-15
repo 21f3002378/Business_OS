@@ -1,7 +1,6 @@
 # Sprint 13: Control room and credits
 
-**Status:** planned in detail on 2026-12-14, checked against the code. The goal and the place in the plan are agreed (D92), the wish itself too (D91). **Open: the questions
-below.** They are asked together with those of sprints 9 to 12 ([start-a-sprint.md](../start-a-sprint.md)).
+**Status:** planned in detail on 2026-12-14, checked against the code. The goal and the place in the plan are agreed (D92), the wish itself too (D91). Mohit answered on 2026-12-15: **yes to every recommendation** (D105 and D106).
 **Need:** must. **Size:** about 52 hours. **Ready by, at the latest:** Tuesday, 5 January.
 **Branch:** `sprint-13`, from `sprint-12`.
 **Goal:** Mohit sees how the whole app is doing and what each owner uses, and an owner pays for work with credits.
@@ -22,6 +21,8 @@ What it would show today, from the laptop: 4 logins, 21 companies (20 of them sa
 to an AI.
 
 ## Questions, with my recommendation
+
+Mohit answered on 2026-12-15: **yes to every recommendation** (D105 and D106).
 
 | | Question | Recommendation |
 | --- | --- | --- |

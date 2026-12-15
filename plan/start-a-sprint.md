@@ -143,7 +143,7 @@ could be lost; or the checkpoint is not reached, also not with the helper. **Eve
 - The cheapest Claude model with little thinking does the daily work; `.env` already chooses it (D56, D76). Gemini's small model is the free
   choice (`routes.json`). Build with the stand-in model, and use Claude only when a real answer is needed.
 - Tell Mohit before a more expensive model is used in the app, and what it will cost. There are 25 dollars of credit (D55).
-- `.env` keeps 100 calls a day for daily work. Own measuring with the cheapest model may use more (D75). The limits on cost stay.
+- `.env` keeps 300 calls a day for daily work (D101). Own measuring with the cheapest model may use more (D75). The limits on cost stay.
 - Automated tests and CI never call a real model. Model names go in configuration, never in code.
 - Billing at Google stays off. Gemini gets sample companies only. Claude gets a real company only after its owner agreed in the app (D68).
 

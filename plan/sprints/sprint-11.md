@@ -1,7 +1,6 @@
 # Sprint 11: Write it down
 
-**Status:** planned in detail on 2026-12-14, checked against the code. The goal and the place in the plan are agreed (D92). **Open: the questions below.** They are
-asked together with those of sprints 9 to 13 ([start-a-sprint.md](../start-a-sprint.md)).
+**Status:** planned in detail on 2026-12-14, checked against the code. The goal and the place in the plan are agreed (D92). Mohit answered on 2026-12-15: **yes to every recommendation** (D103).
 **Need:** must. **Size:** about 52 hours. **Ready by, at the latest:** Sunday, 27 December.
 **Branch:** `sprint-11`, from `sprint-10`.
 **Goal:** what happened today is in the app within seconds, so that the numbers are real.
@@ -24,6 +23,8 @@ because it was too many steps. On paper there was only what was spent each day. 
 8. A page with the numbers we had only guessed: a quote is valid for 7 days, remind after 7 days, stock for 30 days. You can change them.
 
 ## Questions, with my recommendation
+
+Mohit answered on 2026-12-15: **yes to every recommendation** (D103).
 
 | | Question | Recommendation |
 | --- | --- | --- |

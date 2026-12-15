@@ -1,7 +1,6 @@
 # Sprint 12: A better start, and real people
 
-**Status:** planned in detail on 2026-12-14, checked against the code. The goal and the place in the plan are agreed (D92). **Open: the questions below.** They are
-asked together with those of sprints 9 to 13 ([start-a-sprint.md](../start-a-sprint.md)).
+**Status:** planned in detail on 2026-12-14, checked against the code. The goal and the place in the plan are agreed (D92). Mohit answered on 2026-12-15: **yes to every recommendation** (D104).
 **Need:** must. **Size:** about 50 hours. **Ready by, at the latest:** Thursday, 31 December.
 **Branch:** `sprint-12`, from `sprint-11`.
 **Goal:** the company in the app looks like the real one from the first day, and its people can work in it.
@@ -22,6 +21,8 @@ that nobody fills. Mohit, who wants better questions at the start and developers
 7. **"You do this now"** on posts that nobody fills yet.
 
 ## Questions, with my recommendation
+
+Mohit answered on 2026-12-15: **yes to every recommendation** (D104).
 
 | | Question | Recommendation |
 | --- | --- | --- |
