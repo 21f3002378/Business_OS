@@ -7,6 +7,7 @@ platform they are set as service variables.
 
 from __future__ import annotations
 
+import hashlib
 import os
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -151,6 +152,11 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         "WTF_CSRF_TIME_LIMIT": None,
         # Flask-Security in single-page-app mode (design-v3 section 8)
         "SECURITY_PASSWORD_SALT": env("SECURITY_PASSWORD_SALT"),
+        # The codes of the control room (sprint 13): one key, made from the secret of the app
+        "SECURITY_TOTP_SECRETS": {
+            "1": hashlib.sha256(f"totp:{env('SECRET_KEY')}".encode()).hexdigest()
+        },
+        "SECURITY_TOTP_ISSUER": "BusinessOS",
         "SECURITY_URL_PREFIX": "/api/v1/auth",
         "SECURITY_REDIRECT_BEHAVIOR": "spa",
         "SECURITY_FLASH_MESSAGES": False,

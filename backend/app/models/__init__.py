@@ -1,9 +1,11 @@
 """All models, imported here so Alembic and the app see every table."""
 
+from app.models.admin import AdminLog, AppSetting
 from app.models.auth import Role, User
 from app.models.company import Company, CompanyPack, CompanyPlan, Membership
 from app.models.contact import Contact
 from app.models.control import Approval, Policy
+from app.models.credits import CreditEntry, CreditPrice, CreditRequest, Wallet
 from app.models.history import AuditEntry, Event
 from app.models.invitation import Invitation
 from app.models.ledger import LedgerEntry
@@ -22,12 +24,17 @@ from app.models.workforce import EmployeeSpec
 from app.models.written import WrittenDown
 
 __all__ = [
+    "AdminLog",
+    "AppSetting",
     "Approval",
     "AuditEntry",
     "Company",
     "CompanyPack",
     "CompanyPlan",
     "Contact",
+    "CreditEntry",
+    "CreditPrice",
+    "CreditRequest",
     "Department",
     "EmployeeSpec",
     "Event",
@@ -38,6 +45,7 @@ __all__ = [
     "PlaybookRun",
     "Policy",
     "Role",
+    "Wallet",
     "Run",
     "RunStep",
     "TalkMessage",

@@ -37,6 +37,8 @@ TASK_STATUSES = (
     "started",
     "handed_in",
     "sent_back",
+    # Work that waits until the owner has credits (sprint 13)
+    "waiting_credits",
 )
 OWNER_MARKS = ("right", "wrong")
 

@@ -28,6 +28,14 @@ MAY_DELETE = {
 
 # Logins belong to a person, who may have several companies
 NOT_COMPANY_DATA = {"user", "role", "roles_users", "companies", "invitations"}
+NOT_COMPANY_DATA |= {
+    "wallets",
+    "credit_entries",
+    "credit_prices",
+    "credit_requests",
+    "app_settings",
+    "admin_log",
+}
 
 
 def test_every_table_with_business_data_belongs_to_one_company(app):
