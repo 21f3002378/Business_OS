@@ -1,6 +1,6 @@
 # Sprint 9: The office
 
-**Status:** in progress since 2026-12-15. Mohit answered on 2026-12-15: **yes to every recommendation** (D97 to D100). Question 1 was answered before (D92).
+**Status:** built on 2026-12-15, [report](../reports/sprint-09-report.md); not in `main` yet. Mohit answered on 2026-12-15: **yes to every recommendation** (D97 to D100). Question 1 was answered before (D92).
 **Length:** the tasks below add up to about 52 hours, like sprint 7. "What to cut first" says what goes if it is too much.
 **Ready by, at the latest:** Friday, 18 December.
 **Branch:** `sprint-09`, from `main` after `owner-tests` was merged.
@@ -309,8 +309,8 @@ Mark Status as To do, In progress, Done or Blocked, in the same commit as the wo
 | S9-09 | Frontend | **The panel on the right** does not darken the page any more, and has two parts: Work, and Job with the rules | The next employee can be clicked while it is open; everything of today is still in it (tests) | 3 | Done |
 | S9-10 | Frontend | **Control:** Decisions, Rules and This company on one page | Old links lead there (tests) | 2 | Done |
 | S9-11 | Frontend | **For everybody:** the list on the phone, keyboard, screen reader, less motion, never only a colour | The checkpoint also works on a phone width, and without a mouse. Smooth with 12 and with 40 employees, measured | 3 | Done |
-| S9-12 | Review | Played with the real model; [demo script](../demo-script.md), README and pictures brought up to date | The checkpoint works. Every step of the demo script fits the new pages | 2 | To do |
-| S9-13 | Review | `plan/reports/sprint-09-report.md`, backlog, roadmap, preview of sprint 10 | CI green on the last commit | 1 | To do |
+| S9-12 | Review | Played with the real model; [demo script](../demo-script.md), README and pictures brought up to date | The checkpoint works. Every step of the demo script fits the new pages | 2 | Done |
+| S9-13 | Review | `plan/reports/sprint-09-report.md`, backlog, roadmap, preview of sprint 10 | CI green on the last commit | 1 | Done |
 
 ## What I need from Mohit
 
