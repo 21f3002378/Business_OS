@@ -7,6 +7,7 @@ import ApprovalCard from '@/components/ApprovalCard.vue'
 import BriefPanel from '@/components/BriefPanel.vue'
 import AddCompany from '@/components/builder/AddCompany.vue'
 import InsightsPanel from '@/components/home/InsightsPanel.vue'
+import WritePanel from '@/components/home/WritePanel.vue'
 import KeyNumbersPanel from '@/components/KeyNumbersPanel.vue'
 import TaskLine from '@/components/TaskLine.vue'
 import TaskPanel from '@/components/TaskPanel.vue'
@@ -196,6 +197,10 @@ const news = computed(() => {
         :done="told.data"
         @open="openTask"
         @seen="loadTold"
+      />
+      <WritePanel
+        v-if="session.isOwner"
+        :company-id="session.currentCompanyId"
       />
       <div class="home-pair">
         <BriefPanel

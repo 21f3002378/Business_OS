@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router'
 
 import { addNote } from '@/api/talk.js'
 import ListenButton from '@/components/ListenButton.vue'
+import UnderstoodCard from '@/components/writing/UnderstoodCard.vue'
 
 /** One thing that was said. The head's words are shown as text, never as HTML. */
 
@@ -22,6 +23,8 @@ const emit = defineEmits(['offer', 'follow'])
 
 const mine = computed(() => props.message.by === 'owner')
 
+/** "Not right" was pressed: the card goes away. Nothing was saved. */
+const dropped = ref(false)
 const kept = ref('')
 const saving = ref(false)
 async function keep() {
@@ -56,6 +59,12 @@ const sentences = () => [
       Not known: {{ message.unknown }}
     </p>
     <template v-if="!mine">
+      <UnderstoodCard
+        v-if="message.card && !dropped"
+        :company-id="companyId"
+        :card="message.card"
+        @discard="dropped = true"
+      />
       <p
         v-if="message.looked_at.length"
         class="looked muted"

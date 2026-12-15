@@ -28,6 +28,8 @@ export const useTalkStore = defineStore('talk', () => {
   })
   /** What was typed and not sent yet. */
   const draft = ref('')
+  /** Typed on another page (Home): the window sends it as soon as it is open. */
+  const outbox = ref('')
 
   const record = remoteRecord(getTalk)
   /** Older messages that were asked for. @type {import('vue').ShallowRef<any[]>} */
@@ -69,5 +71,5 @@ export const useTalkStore = defineStore('talk', () => {
     olderMore.value = null
   }
 
-  return { open, draft, ...record, load, messages, more, loadOlder, clear }
+  return { open, draft, outbox, ...record, load, messages, more, loadOlder, clear }
 })

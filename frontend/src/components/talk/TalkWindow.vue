@@ -91,6 +91,17 @@ async function send(text) {
   sending.value = false
 }
 
+// Something was typed on the Home page: it is sent here, so that the card appears in the talk
+watch(
+  () => [talk.outbox, talk.data?.can_ask],
+  ([text, can]) => {
+    if (!text || !can || sending.value) return
+    talk.outbox = ''
+    send(text)
+  },
+  { immediate: true },
+)
+
 async function ready(key) {
   if (sending.value) return
   sending.value = true

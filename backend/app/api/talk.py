@@ -54,6 +54,7 @@ def _message(found) -> TalkMessageOut:
         remember=details.get("remember"),
         words_by=details.get("words_by"),
         language=details.get("language"),
+        card=details.get("card"),
     )
 
 

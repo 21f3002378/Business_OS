@@ -526,6 +526,9 @@ class TalkMessageOut(BaseModel):
     remember: str | None = Field(None, description="Something the owner may keep as a note")
     words_by: Literal["ai", "code"] | None = None
     language: str | None = None
+    card: dict | None = Field(
+        None, description="What was understood from a sentence to write down; nothing is saved yet"
+    )
 
 
 class TalkHeadOut(BaseModel):
