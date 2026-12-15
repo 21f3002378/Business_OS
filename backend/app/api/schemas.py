@@ -191,6 +191,10 @@ class ProposedMemberOut(BaseModel):
     title: str
     department: str
     jobs: list[ProposedJobOut]
+    # The processes that wait while nobody holds this post
+    stops_without: list[str] = []
+    # The CEO: always there, cannot be left out
+    must: bool = False
 
 
 class ProposedPersonOut(BaseModel):

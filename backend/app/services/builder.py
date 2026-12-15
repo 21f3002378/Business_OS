@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from dataclasses import dataclass, field
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -26,6 +27,7 @@ from app.services.building_blocks import (
     fits,
 )
 from app.services.playbook_files import playbooks_of
+from app.services.posts import processes_needing
 from app.services.specs import get_job
 from app.services.templates import CompanyTemplate, TemplateMember, get_template
 
@@ -117,6 +119,10 @@ class ProposedMember:
     department: str
     # The first one whose departments are all there; none of them: not created
     jobs: list[ProposedJob]
+    # The processes that wait while nobody holds this post (D124)
+    stops_without: list[str] = field(default_factory=list)
+    # Only the CEO: always there
+    must: bool = False
 
 
 @dataclass(frozen=True)
@@ -210,6 +216,8 @@ def propose(reading: Reading, answers: Answers, text: str) -> Proposal:
     lines = _lines(blocks, reading, answers)
     included = _included(blocks, reading, answers, text)
     limits = _limits(blocks, reading, answers, text, included=included)
+    line_keys = {line.key for line in lines}
+    playbooks = [c.playbook for c in blocks.playbooks if fits(c, included, line_keys)]
     return Proposal(
         company_name=reading.company_name,
         lines=[_proposed_line(blocks, line) for line in lines],
@@ -220,7 +228,7 @@ def propose(reading: Reading, answers: Answers, text: str) -> Proposal:
         members=[
             found
             for member in blocks.members
-            if (found := _proposed_member(member, {line.key for line in lines}))
+            if (found := _proposed_member(member, {line.key for line in lines}, playbooks))
         ],
         people=[
             person
@@ -321,7 +329,9 @@ def _proposed_department(
     )
 
 
-def _proposed_member(member: MemberBlock, lines: set[str]) -> ProposedMember | None:
+def _proposed_member(
+    member: MemberBlock, lines: set[str], playbooks: list[str]
+) -> ProposedMember | None:
     """None: there is nothing to do for this employee in such a business."""
     jobs = member.jobs_in(lines)
     if not jobs:
@@ -338,6 +348,8 @@ def _proposed_member(member: MemberBlock, lines: set[str]) -> ProposedMember | N
             )
             for job in jobs
         ],
+        stops_without=processes_needing(member.key, playbooks),
+        must=member.key == building_blocks().head.key,
     )
 
 
@@ -362,6 +374,11 @@ class Chosen(_Strict):
     people: list[ChosenPerson] = Field(default_factory=list, max_length=MOST_PEOPLE)
     # May the AI read this real company? None: not asked, so not agreed (D68, D127)
     ai_reads: bool | None = None
+    # Who holds each post besides the CEO: an AI employee, a person, or nobody yet (D124).
+    # A post that is not named is held by an AI employee, as before
+    posts: dict[str, Literal["ai", "person", "none"]] = Field(default_factory=dict)
+    # The name of the person who holds a post, by its key; without one the title is used
+    post_people: dict[str, str] = Field(default_factory=dict)
 
 
 def first_fitting(jobs: list[Job], departments: set[str]) -> Job | None:
@@ -394,7 +411,7 @@ def build_template(proposal: Proposal, chosen: Chosen) -> CompanyTemplate:
         members=members,
         playbooks=[choice.playbook for choice in playbooks],
     )
-    playbooks_of(template)
+    playbooks_of(template, need_all=False)
     return template
 
 
@@ -438,19 +455,11 @@ def _members(
             fields=[{"field": "names", "message": f"There is no {unknown[0]}."}],
         )
     head = blocks.head.key
+    holders = _holders(blocks, chosen, set(jobs))
     team = [
-        TemplateMember(
-            key=member.key,
-            kind="ai",
-            display_name=_name(chosen.names.get(member.key)) or member.name,
-            title=member.title,
-            department=member.department,
-            reports_to=None if member.key == head else head,
-            role=jobs[member.key].role,
-            also=jobs[member.key].also,
-        )
+        _post_member(member, jobs[member.key], holders[member.key], chosen, kept, head)
         for member in blocks.members
-        if jobs[member.key]
+        if jobs[member.key] and holders[member.key] != "none"
     ]
     jobs_without_name = Counter(
         _name(person.job) for person in chosen.people if not _name(person.name)
@@ -482,6 +491,55 @@ def _members(
         )
     _check_names(team)
     return team
+
+
+def _holders(blocks: BuildingBlocks, chosen: Chosen, there: set[str]) -> dict[str, str]:
+    """Who holds each post: an AI employee unless the owner said a person, or nobody (D124)."""
+    unknown = sorted(set(chosen.posts) - {member.key for member in blocks.members})
+    if unknown:
+        raise ValidationFailedError(
+            "One of these posts is not in our list.",
+            code="unknown_post",
+            fields=[{"field": "posts", "message": f"There is no {unknown[0]}."}],
+        )
+    head = blocks.head.key
+    if chosen.posts.get(head, "ai") != "ai":
+        raise ValidationFailedError(
+            "The CEO is always there.",
+            code="ceo_is_a_must",
+            fields=[{"field": "posts", "message": "The CEO cannot be left out."}],
+        )
+    return {member.key: chosen.posts.get(member.key, "ai") for member in blocks.members}
+
+
+def _post_member(
+    member: MemberBlock,
+    job: Job,
+    holder: str,
+    chosen: Chosen,
+    kept: set[str],
+    head: str,
+) -> TemplateMember:
+    if holder == "person":
+        # A person who does this post already: no AI job, the post is theirs
+        return TemplateMember(
+            key=member.key,
+            kind="human",
+            display_name=_name(chosen.post_people.get(member.key)) or member.title,
+            title=member.title,
+            department=member.department if member.department in kept else None,
+            reports_to=head,
+        )
+    return TemplateMember(
+        key=member.key,
+        kind="ai",
+        display_name=_name(chosen.names.get(member.key)) or member.name,
+        title=member.title,
+        department=member.department,
+        reports_to=None if member.key == head else head,
+        role=job.role,
+        also=job.also,
+    )
 
 
 def _name(text: str | None) -> str | None:

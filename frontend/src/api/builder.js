@@ -32,7 +32,11 @@ import { api } from './client.js'
  * @property {string} department
  * @property {{ needs: string[], work: string[] }[]} jobs the first one counts whose departments
  *   are all there; without one, this employee is not created
+ * @property {string[]} stops_without the processes that wait while nobody holds this post
+ * @property {boolean} must only the CEO: always there
  */
+
+/** @typedef {{ version: number, service: string, company: string, promises: string[] }} Terms */
 
 /** @typedef {{ name: string | null, job: string, department: string | null }} Person */
 
@@ -57,6 +61,8 @@ import { api } from './client.js'
  * @property {boolean} is_sample
  * @property {boolean} by_hand the owner ticks everything, and no AI reads the text
  * @property {boolean} ai_may_read
+ * @property {boolean} ai_question the plan asks the owner whether the AI may read this company
+ * @property {Terms | null} ai_terms
  * @property {string | null} problem why the AI cannot read the text now
  * @property {Question[]} questions
  * @property {Proposal | null} proposal

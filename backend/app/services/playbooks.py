@@ -76,14 +76,18 @@ def process_plans(company_id: uuid.UUID) -> list[ProcessPlan]:
     return found
 
 
-def playbook_led_by(member: Member, task_type: str) -> Playbook | None:
-    """The process that this member leads with this kind of work, if there is one."""
+def playbook_led_by(
+    member: Member, task_type: str, *, enabled: bool | None = True
+) -> Playbook | None:
+    """The process that this member leads with this kind of work, if there is one. With
+    ``enabled=None`` also one that waits for a post."""
+    query = scoped(Playbook, member.company_id)
+    if enabled is not None:
+        query = query.where(Playbook.enabled == enabled)
     return next(
         (
             playbook
-            for playbook in db.session.scalars(
-                scoped(Playbook, member.company_id).where(Playbook.enabled)
-            )
+            for playbook in db.session.scalars(query)
             if playbook.definition["lead"] == {"role": member.role_key, "task_type": task_type}
         ),
         None,
@@ -112,6 +116,11 @@ def start_playbook(
         if playbook is None:
             raise NotFoundError("We could not find that process.", code="playbook_not_found")
         doc = PlaybookDoc.model_validate(playbook.definition)
+        missing = missing_roles(doc, members_by_role(company_id))
+        if missing or not playbook.enabled:
+            from app.services import posts
+
+            raise posts.missing_error(company_id, doc, missing)
         if bool(doc.one_for_each) != bool(about):
             raise AppError(
                 "This has to be started from what it is about, for example an enquiry.",
@@ -172,6 +181,11 @@ def next_parts(context: TaskContext) -> list[Part]:
     ).one()
     doc = PlaybookDoc.model_validate(definition)
     members = members_by_role(context.company_id)
+    missing = missing_roles(doc, members)
+    if missing:
+        from app.services import posts
+
+        raise posts.missing_error(context.company_id, doc, missing)
     steps = [step for step in doc.steps if context.round == 1 or not step.only_once]
     keys = {step.key for step in steps}
     return [
@@ -226,7 +240,20 @@ def _open_task(playbook: Playbook, subject: dict[str, str]) -> Task | None:
 
 
 def members_by_role(company_id: uuid.UUID) -> dict[str, Member]:
-    return {member.role_key: member for member in db.session.scalars(scoped(Member, company_id))}
+    """The AI employees by their post. A person in a post, or one who left, does no AI step."""
+    return {
+        member.role_key: member
+        for member in db.session.scalars(
+            scoped(Member, company_id).where(Member.kind == "ai", Member.status != "retired")
+        )
+        if member.role_key
+    }
+
+
+def missing_roles(doc: PlaybookDoc, members: dict[str, Member]) -> list[str]:
+    """The posts of this process that no AI employee holds."""
+    roles = [doc.lead.role, *(step.role for step in doc.steps)]
+    return list(dict.fromkeys(role for role in roles if role not in members))
 
 
 def _title(member: Member, task_type: str) -> str:

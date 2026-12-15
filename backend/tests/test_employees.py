@@ -179,7 +179,6 @@ def test_the_people_below_get_the_manager_above(office, priya):
     [
         ("ceo", "pause", "You talk to your company through Aditi"),
         ("ceo", "let_go", "You talk to your company through Aditi"),
-        ("finance_manager", "let_go", "has a part in a process"),
         ("finance_manager", "end_probation", None),
         ("production_lead", "pause", "has no job in the app"),
         ("sales_manager", "let_go", "has no job in the app"),
@@ -199,7 +198,7 @@ def test_the_steps_the_owner_is_offered(office, priya):
     step(priya, "pause")
     assert possible_steps(priya) == ["go_on", "let_go"]
     assert possible_steps(office.member("ceo")) == []
-    assert possible_steps(office.member("finance_manager")) == ["pause"]
+    assert possible_steps(office.member("finance_manager")) == ["pause", "let_go"]
 
 
 # --- The evidence ---------------------------------------------------------------------------------

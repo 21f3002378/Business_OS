@@ -18,7 +18,13 @@ from app.models.org import AT_WORK, Member
 from app.models.work import Task
 from app.models.workforce import EmployeeSpec
 from app.services import tasks
-from app.services.playbooks import ask_again, playbook_led_by, start_playbook
+from app.services.playbooks import (
+    ask_again,
+    members_by_role,
+    missing_roles,
+    playbook_led_by,
+    start_playbook,
+)
 
 
 @dataclass(frozen=True)
@@ -48,6 +54,13 @@ def ask(
     if playbook:
         task, is_new = start_playbook(company_id, playbook.key, actor=actor)
         return (task, True) if is_new else (ask_again(company_id, task, actor=actor), False)
+    waiting = playbook_led_by(contact, type, enabled=None)
+    if waiting is not None:
+        from app.core.playbook import PlaybookDoc
+        from app.services import posts
+
+        doc = PlaybookDoc.model_validate(waiting.definition)
+        raise posts.missing_error(company_id, doc, missing_roles(doc, members_by_role(company_id)))
     request = next((each for each in requests_to(contact) if each.work.key == type), None)
     if request is None:
         raise AppError(
@@ -76,8 +89,14 @@ def requests_to(contact: Member) -> list[Request]:
         for member, spec in rows
         if nearest[member.id].id == contact.id
         for work in EmployeeSpecDoc.model_validate(spec).task_types
-        if work.button
+        if work.button and not _waits_for_a_post(member, work.key)
     ]
+
+
+def _waits_for_a_post(member: Member, type: str) -> bool:
+    """The kind of work that leads a process which cannot run now: it is not offered as a button
+    (the head says which post is missing instead)."""
+    return playbook_led_by(member, type, enabled=False) is not None
 
 
 def contacts(company_id: uuid.UUID) -> dict[uuid.UUID, Member]:

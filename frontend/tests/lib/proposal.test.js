@@ -54,8 +54,28 @@ describe('the proposal while it is changed', () => {
       company_name: 'Meera’s Pottery',
       departments: ['sales', 'inventory', 'procurement', 'finance'],
       names: { ceo: 'Kavya', procurement_manager: 'Neha' },
+      posts: {},
+      post_people: {},
+      ai_reads: null,
       // The department of this person was taken away
       people: [{ name: null, job: 'Helper', department: null }],
     })
+  })
+
+  it('lets a person or nobody hold a post, and sends it', () => {
+    const edit = startEdit(PROPOSAL)
+    edit.posts.procurement_manager = 'person'
+    edit.post_people.procurement_manager = ' Ravi '
+    edit.ai_reads = false
+    const preview = previewOf(PROPOSAL, edit)
+
+    expect(preview.employees.map((each) => each.name)).toEqual(['Aditi'])
+    expect(preview.posts.map((each) => each.holder)).toEqual(['ai', 'person'])
+    expect(preview.notCreated).toEqual([])
+    const sent = toCreate(PROPOSAL, edit)
+    expect(sent.posts).toEqual({ procurement_manager: 'person' })
+    expect(sent.post_people).toEqual({ procurement_manager: 'Ravi' })
+    expect(sent.names).toEqual({ ceo: 'Aditi' })
+    expect(sent.ai_reads).toBe(false)
   })
 })

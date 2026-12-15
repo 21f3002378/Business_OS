@@ -1,10 +1,11 @@
 <script setup>
 import { RouterLink, RouterView } from 'vue-router'
 
-/** Everything the owner decides about the company, on one page with three parts. */
+/** Everything the owner decides about the company, on one page with four parts. */
 const PARTS = [
   { name: 'decisions', label: 'Decisions' },
   { name: 'rules', label: 'Rules' },
+  { name: 'team', label: 'Team' },
   { name: 'this-company', label: 'This company' },
 ]
 </script>

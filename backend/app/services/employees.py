@@ -21,7 +21,7 @@ from app.core.transaction import transaction
 from app.extensions import db
 from app.models.control import Approval
 from app.models.org import Member
-from app.models.work import Playbook, Run, RunStep, Task, Trigger
+from app.models.work import Run, RunStep, Task, Trigger
 from app.models.workforce import EmployeeSpec
 from app.services import tasks
 from app.services.companies import get_company, today_in
@@ -79,8 +79,8 @@ def possible_steps(member: Member) -> list[Step]:
     if member.status == "probation":
         steps.append("end_probation")
     steps.append("go_on" if member.status == "paused" else "pause")
-    if member.role_key not in _roles_in_playbooks(member.company_id):
-        steps.append("let_go")
+    # A post that a process needs may go too: the process waits for it (D124, D131)
+    steps.append("let_go")
     return steps
 
 
@@ -109,6 +109,9 @@ def take_step(company_id: uuid.UUID, member_id: uuid.UUID, step: Step, *, actor:
             member.status = "probation" if spec.status == "probation" else "active"
         else:
             _let_go(member, spec, actor)
+            from app.services import posts
+
+            posts.refresh_playbooks(company_id, actor=actor)
         details = {"member_id": member.id, "name": member.display_name, "status": member.status}
         audit(
             company_id,
@@ -138,20 +141,7 @@ def _why_not(member: Member, step: Step) -> str:
         return f"You talk to your company through {name}, so {name} always stays at work."
     if member.status == "retired":
         return f"{name} does not work here any more."
-    if step == "let_go":
-        return f"{name} has a part in a process of the company, so it needs {name}."
     return f"{name} is not on probation."
-
-
-def _roles_in_playbooks(company_id: uuid.UUID) -> set[str]:
-    definitions = db.session.scalars(
-        scoped(Playbook, company_id).with_only_columns(Playbook.definition).where(Playbook.enabled)
-    )
-    return {
-        job["role"]
-        for definition in definitions
-        for job in (definition["lead"], *definition["steps"])
-    }
 
 
 def _end_probation(member: Member, spec: EmployeeSpec, actor: Actor) -> None:

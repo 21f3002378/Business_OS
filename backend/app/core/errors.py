@@ -55,6 +55,14 @@ class AppError(Exception):
         super().__init__(self.message)
 
 
+class PostMissingError(AppError):
+    """Work that needs a post nobody holds. The company is fine; it only needs that post (D124)."""
+
+    status = 409
+    code = "post_missing"
+    message = "Nobody does this yet. Add the post under Control, Team."
+
+
 class UnauthenticatedError(AppError):
     status = 401
     code = "unauthenticated"

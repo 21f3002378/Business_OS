@@ -19,7 +19,7 @@ from app.core.transaction import transaction
 from app.extensions import db
 from app.models.company import Company
 from app.models.work import Playbook, Trigger
-from app.services.playbooks import members_by_role
+from app.services.playbooks import members_by_role, missing_roles
 from app.services.specs import get_job
 from app.services.templates import CompanyTemplate
 
@@ -54,8 +54,9 @@ def load_playbooks(directory: str | Path) -> dict[str, PlaybookDoc]:
 _cached_playbooks = lru_cache(maxsize=4)(load_playbooks)
 
 
-def playbooks_of(template: CompanyTemplate) -> list[PlaybookDoc]:
-    """The template's playbooks, checked against the people it has."""
+def playbooks_of(template: CompanyTemplate, *, need_all: bool = True) -> list[PlaybookDoc]:
+    """The template's playbooks, checked against the people it has. With ``need_all=False`` a post
+    that is not there is allowed: the process waits for it (D124)."""
     known = _cached_playbooks(current_app.config["PLAYBOOKS_DATA_DIR"])
     members = {member.key: member for member in template.members}
     found = []
@@ -66,6 +67,8 @@ def playbooks_of(template: CompanyTemplate) -> list[PlaybookDoc]:
         for job in (doc.lead, *doc.steps):
             member = members.get(job.role)
             if member is None or member.role is None:
+                if not need_all:
+                    continue
                 raise PlaybookError(f"{key}: nobody in {template.key} works as {job.role!r}")
             if get_job(member.role, member.also).task_type(job.task_type) is None:
                 raise PlaybookError(f"{key}: {job.role!r} does not do {job.task_type!r}")
@@ -76,18 +79,26 @@ def playbooks_of(template: CompanyTemplate) -> list[PlaybookDoc]:
 def install_playbook(company: Company, doc: PlaybookDoc, *, actor: Actor, data_origin: str) -> None:
     """Copy a playbook into a company, with the rules that start it."""
     with transaction():
-        lead = members_by_role(company.id)[doc.lead.role]
+        members = members_by_role(company.id)
+        lead = members.get(doc.lead.role)
+        # Waiting for a post that nobody holds yet: installed, but off (D124)
+        ready = not missing_roles(doc, members)
         row = Playbook(
             id=uuid.uuid4(),
             company_id=company.id,
             key=doc.key,
             version=doc.version,
             definition=doc.model_dump(mode="json"),
+            enabled=ready,
             data_origin=data_origin,
         )
         db.session.add(row)
         for rule in doc.starts_when:
-            target = {"playbook": doc.key, "member_id": str(lead.id), "label": rule.label}
+            target = {
+                "playbook": doc.key,
+                "member_id": str(lead.id) if lead else None,
+                "label": rule.label,
+            }
             if rule.once_per:
                 target["once_per"] = rule.once_per
             db.session.add(
@@ -99,6 +110,7 @@ def install_playbook(company: Company, doc: PlaybookDoc, *, actor: Actor, data_o
                     filter=rule.filter,
                     action="start_playbook",
                     target=target,
+                    enabled=ready,
                     data_origin=data_origin,
                 )
             )

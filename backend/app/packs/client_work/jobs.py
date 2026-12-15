@@ -33,6 +33,20 @@ WHO_INVOICES = "finance_manager"
 Answer = Literal["accepted", "declined"]
 
 
+def _who_invoices(company_id: uuid.UUID):
+    """The Finance manager. Without one the bill waits: say which post is missing (D124)."""
+    member = members_by_role(company_id).get(WHO_INVOICES)
+    if member is None:
+        from app.core.errors import PostMissingError
+        from app.services.posts import title_of
+
+        raise PostMissingError(
+            f"Nobody writes bills yet: there is no {title_of(WHO_INVOICES)}. "
+            "Add one under Control, Team."
+        )
+    return member
+
+
 def answer_quote(
     company_id: uuid.UUID,
     quote_id: uuid.UUID,
@@ -128,7 +142,7 @@ def _ask_for_invoice(company_id: uuid.UUID, quote: Quote, part: JobPart, *, acto
         company_id,
         type=INVOICE_WORK,
         title=f"Invoice for {client.name}, {PART_LABELS[part.key]}",
-        member=members_by_role(company_id)[WHO_INVOICES],
+        member=_who_invoices(company_id),
         actor=actor,
         input={"part_id": str(part.id)},
         idempotency_key=f"invoice:{part.id}:{len(earlier) + 1}",

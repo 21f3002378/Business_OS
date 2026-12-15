@@ -116,6 +116,7 @@ def add_person(
     reports_to_id: uuid.UUID | None,
     skills: list[str] | None,
     actor: Actor,
+    role_key: str | None = None,
 ) -> Member:
     name = " ".join(name.replace("\x00", "").split())
     title = " ".join(title.replace("\x00", "").split())
@@ -136,6 +137,7 @@ def add_person(
             id=uuid.uuid4(),
             company_id=company_id,
             kind="human",
+            role_key=role_key,
             display_name=name,
             title=title,
             department_id=department_id,

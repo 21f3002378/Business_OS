@@ -1,0 +1,93 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import PrimeVue from 'primevue/config'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { addAiPost, listPosts, removePost } from '@/api/posts.js'
+import { useSessionStore } from '@/stores/session.js'
+import TeamView from '@/views/TeamView.vue'
+
+import { ME } from '../helpers.js'
+
+vi.mock('@/api/posts.js', () => ({
+  listPosts: vi.fn(),
+  addAiPost: vi.fn(),
+  markPerson: vi.fn(),
+  removePost: vi.fn(),
+}))
+
+const post = (changes) => ({
+  key: 'finance_manager',
+  title: 'Finance Manager',
+  name: 'Rohan',
+  department: 'finance',
+  does: 'Writes bills.',
+  stops_without: ['Send a bill'],
+  must: false,
+  holder: null,
+  member_id: null,
+  holder_name: null,
+  ...changes,
+})
+const CEO = post({
+  key: 'ceo',
+  title: 'CEO',
+  must: true,
+  holder: 'ai',
+  holder_name: 'Aditi',
+  stops_without: [],
+})
+
+let wrapper
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  localStorage.clear()
+  setActivePinia(createPinia())
+  const session = useSessionStore()
+  session.user = ME.user
+  session.memberships = ME.memberships
+})
+afterEach(() => wrapper?.unmount())
+
+async function show() {
+  wrapper = mount(TeamView, { global: { plugins: [PrimeVue] } })
+  await flushPromises()
+}
+const button = (label) => wrapper.findAll('button').find((b) => b.text().includes(label))
+
+describe('the team page', () => {
+  it('has no button for the CEO and says what waits for an empty post', async () => {
+    listPosts.mockResolvedValue({ posts: [CEO, post()] })
+    await show()
+
+    expect(wrapper.find('[data-post="ceo"] button').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Waiting for this post: Send a bill.')
+  })
+
+  it('adds an AI employee and reads the team again', async () => {
+    listPosts
+      .mockResolvedValueOnce({ posts: [CEO, post()] })
+      .mockResolvedValueOnce({ posts: [CEO, post({ holder: 'ai', holder_name: 'Rohan' })] })
+    addAiPost.mockResolvedValue({})
+    await show()
+
+    await button('Add Rohan').trigger('click')
+    await flushPromises()
+
+    expect(addAiPost).toHaveBeenCalledOnce()
+    expect(wrapper.text()).toContain('AI employee: Rohan')
+  })
+
+  it('takes a post away', async () => {
+    listPosts.mockResolvedValue({ posts: [CEO, post({ holder: 'ai', holder_name: 'Rohan' })] })
+    removePost.mockResolvedValue({})
+    await show()
+
+    await button('Take away').trigger('click')
+    await button('Yes, take away').trigger('click')
+    await flushPromises()
+
+    expect(removePost).toHaveBeenCalledOnce()
+  })
+})

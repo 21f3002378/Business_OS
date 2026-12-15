@@ -52,10 +52,16 @@ def install_triggers(
             "title": spec.task_type(rule.task_type).title,
             "label": rule.label,
         }
+        key = f"{spec.role}.{rule.key}"
+        old = db.session.scalar(scoped(Trigger, company.id).where(Trigger.key == key))
+        if old is not None and not old.enabled:
+            # The same post again after somebody left: the old rule stays as history
+            old.key = f"{key}~{old.id.hex[:8]}"
+            db.session.flush()
         db.session.add(
             Trigger(
                 company_id=company.id,
-                key=f"{spec.role}.{rule.key}",
+                key=key,
                 action="create_task",
                 target=about | target,
                 data_origin=data_origin,
