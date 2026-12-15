@@ -17,6 +17,7 @@ from flask import current_app
 from flask_security import hash_password
 from sqlalchemy import select, update
 
+from app.core import passwords
 from app.core.errors import AppError, ForbiddenError
 from app.core.history import Actor, audit, emit_event
 from app.core.transaction import transaction
@@ -319,6 +320,8 @@ def _set_password(row: Invitation, password: str) -> None:
 
         message = " ".join(str(problem) for problem in problems)
         raise ValidationFailedError(message, fields=[{"field": "password", "message": message}])
+    user = db.session.get_one(User, row.user_id)
+    passwords.check(normalized, user.email)
     with transaction():
         user = db.session.get_one(User, row.user_id)
         user.password = hash_password(normalized)

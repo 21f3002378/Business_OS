@@ -13,8 +13,8 @@ from datetime import UTC, date, datetime, time, timedelta
 from sqlalchemy import func, select
 
 from app.core.errors import ValidationFailedError
+from app.core.local import LOCAL_PREFIX
 from app.extensions import db
-from app.gateway.routes import LOCAL_PREFIX
 from app.models.company import Membership
 from app.models.credits import Wallet
 from app.models.work import RunStep

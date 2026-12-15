@@ -19,10 +19,10 @@ from flask import current_app
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.core.employee_spec import Tier
+from app.core.local import LOCAL_PREFIX
 from app.gateway.types import Usage
 
 # The record of each call keeps the provider's name, so it also tells which calls were free
-LOCAL_PREFIX = "local_"
 Name = Annotated[str, StringConstraints(min_length=1, max_length=100)]
 
 

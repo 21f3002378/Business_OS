@@ -6,6 +6,7 @@ from flask import current_app
 from flask_security import hash_password
 from sqlalchemy import func, select
 
+from app.core import passwords
 from app.core.errors import AppError, ValidationFailedError
 from app.extensions import db
 from app.models.auth import User
@@ -30,6 +31,8 @@ def create_user(email: str, password: str) -> User:
     if problems:
         message = " ".join(str(problem) for problem in problems)
         raise ValidationFailedError(message, fields=[{"field": "password", "message": message}])
+
+    passwords.check(normalized_password, normalized_email)
 
     if get_user_by_email(normalized_email) is not None:
         raise AppError("A user with this email already exists.", code="user_exists", status=409)

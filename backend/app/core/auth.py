@@ -16,6 +16,7 @@ from flask_security import Security, SQLAlchemyUserDatastore
 
 from app.core.errors import CSRF_MESSAGE, HTTP_ERRORS, error_body, error_response
 from app.core.live import end_streams_of
+from app.core.login_guard import init_login_guard
 from app.extensions import db
 from app.models.auth import Role, User
 
@@ -68,6 +69,7 @@ def init_security(app: Flask) -> Security:
     security.unauthz_handler(_unauthorized)
     security.render_json(_render_json)
     user_logged_out.connect(_after_logout, app)
+    init_login_guard(app)
     return security
 
 

@@ -48,7 +48,7 @@ def test_create_user_refuses_a_short_password(app, clean_db):
     )
 
     assert result.exit_code != 0
-    assert "at least 8 characters" in result.output
+    assert "at least 10 characters" in result.output
 
 
 def test_create_user_refuses_an_invalid_email(app, clean_db):

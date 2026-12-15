@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
@@ -171,6 +172,9 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
             "That email and password do not match. Please try again.",
             "error",
         ),
+        "SECURITY_PASSWORD_LENGTH_MIN": 10,
+        # A login stays for 14 days of not being used; every use renews it (S14-09)
+        "PERMANENT_SESSION_LIFETIME": timedelta(days=14),
         "SECURITY_TRACKABLE": True,
         "SECURITY_REGISTERABLE": False,
         "SECURITY_SEND_REGISTER_EMAIL": False,

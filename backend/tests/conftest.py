@@ -106,6 +106,17 @@ def sent_jobs() -> Iterator[list[tuple[uuid.UUID, str]]]:
         yield sent
 
 
+@pytest.fixture(autouse=True)
+def fresh_login_counts(app: Flask) -> Iterator[None]:
+    """Wrong passwords of one test must never lock the logins of the next one."""
+    redis = app.extensions["redis"]
+    for key in redis.keys("bos:login:*"):
+        redis.delete(key)
+    yield
+    for key in redis.keys("bos:login:*"):
+        redis.delete(key)
+
+
 @pytest.fixture
 def ctx(app: Flask, clean_db: None) -> Iterator[None]:
     """An app context for calling services directly."""
