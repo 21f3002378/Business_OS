@@ -16,6 +16,8 @@ dependencies = [
     "flask-security[fsqla,common]>=5.9,<6",
     # The code for the control room is shown as a picture in the terminal (sprint 13)
     "qrcode>=7.4",
+    # The login code of the control room is stored encrypted (passlib needs it)
+    "cryptography>=42",
     "flask-wtf>=1.2,<2",
     "psycopg[binary]>=3.2,<4",
     "pydantic>=2.11,<3",
