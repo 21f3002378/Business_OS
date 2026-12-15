@@ -96,7 +96,7 @@ def list_movements(company_id, item_id):
 
 @bp.get(f"{BASE}/purchase-orders")
 @auth_required()
-@company_access(role="staff")
+@company_access(role="owner")
 @pack_required("inventory")
 @spec.validate(
     query=PurchaseOrderListIn,
@@ -134,7 +134,7 @@ def list_purchase_orders(company_id):
 
 @bp.get(f"{BASE}/sales-orders")
 @auth_required()
-@company_access(role="staff")
+@company_access(role="owner")
 @pack_required("inventory")
 @spec.validate(
     query=SalesOrderListIn,

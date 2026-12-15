@@ -35,10 +35,11 @@ def contacts(company_id):
                 id=contact.id,
                 kind=contact.kind,
                 name=contact.name,
-                email=contact.email,
-                phone=contact.phone,
+                # Staff know whom the company deals with, not how to reach them (sprint 12)
+                email=contact.email if g.company_role == "owner" else None,
+                phone=contact.phone if g.company_role == "owner" else None,
                 status=contact.status,
-                details=contact.attributes,
+                details=contact.attributes if g.company_role == "owner" else {},
             )
             for contact in page.items
         ],
