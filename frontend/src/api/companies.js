@@ -119,3 +119,16 @@ export function restoreCompany(companyId) {
 export function getOrgGraph(companyId) {
   return api.get(`/companies/${encodeURIComponent(companyId)}/org/graph`)
 }
+
+/** Where the owner downloads all the data of a company (a zip of CSV files). */
+export const exportUrl = (companyId) => `/api/v1/companies/${encodeURIComponent(companyId)}/export`
+
+/**
+ * Delete everything of a company. Needs the exact name; it cannot be undone.
+ * @param {string} companyId
+ * @param {string} name the company name, typed by the owner
+ * @returns {Promise<{deleted: boolean, rows: number}>}
+ */
+export function deleteEverything(companyId, name) {
+  return api.post(`/companies/${encodeURIComponent(companyId)}/delete-everything`, { name })
+}

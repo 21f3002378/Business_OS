@@ -30,7 +30,9 @@ reject changes that do not.
 
 - Money is integer minor units (`amount_minor`, paise) plus a currency code. Never floats.
 - Derived values (stock, cash) are computed from movements and entries, never stored as truth.
-- Business records are never hard-deleted; cancel or archive them.
+- Business records are never hard-deleted; cancel or archive them. Two exceptions: the talk with the CEO
+  (D102), and the owner's own button "Delete everything" (sprint 15, S15-05, `services/data_delete.py`), which
+  needs the exact company name and leaves one audit row with counts and no names.
 - Sample data only in `is_sample` companies, always `data_origin = "generated"`.
 - No hard-coded industry data, secrets, URLs or model names in code: use config
   (`.env`), template JSON files, or database rows (`model_routes`).

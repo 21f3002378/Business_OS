@@ -5,6 +5,7 @@ import AiAgreement from '@/components/AiAgreement.vue'
 import ArchiveCompany from '@/components/ArchiveCompany.vue'
 import FillWithRecords from '@/components/builder/FillWithRecords.vue'
 import KeepInHand from '@/components/KeepInHand.vue'
+import MyData from '@/components/MyData.vue'
 import PeoplePanel from '@/components/people/PeoplePanel.vue'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
@@ -56,6 +57,13 @@ watch(
       v-if="session.currentMembership && !session.currentMembership.is_sample"
       :key="session.currentCompanyId"
       :company-id="session.currentCompanyId"
+    />
+
+    <MyData
+      v-if="session.isOwner && session.currentMembership"
+      :key="`data-${session.currentCompanyId}`"
+      :company-id="session.currentCompanyId"
+      :name="session.currentMembership.company_name"
     />
 
     <ArchiveCompany

@@ -24,6 +24,10 @@ MAY_DELETE = {
     "services/talk.py: db.session.delete(note)",
     # A login is access, not a record: taking it away must work at once (sprint 12)
     "services/people.py: delete(Membership).where(",
+    # The owner may take away all the data of their company (sprint 15, S15-05)
+    "services/data_delete.py: "
+    "db.session.execute(delete(table).where(table.c.company_id == company_id))",
+    "services/data_delete.py: db.session.execute(delete(Company).where(Company.id == company_id))",
 }
 
 # Logins belong to a person, who may have several companies
