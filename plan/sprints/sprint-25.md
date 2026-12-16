@@ -1,7 +1,6 @@
 # Sprint 25: Your team from a catalog, and the CEO plans a team
 
-**Status:** planned on 2026-12-16 (group 4, [plan](../group-4-plan.md)). Built straight after sprint 24 (D146); check it against the code then, and
-take in what the owners said.
+**Status:** done on 2026-12-16, [report](../reports/sprint-25-report.md).
 **Need:** should. **Size:** about 40 hours. **Ready by, at the latest:** Wednesday, 13 January.
 **Branch:** `sprint-25`, from `sprint-24`. Local commits only (D146).
 **Goal:** the owner sees every post the business can have as a card and adds what is needed; a goal in one sentence to the CEO becomes a team card; software firms get
@@ -56,9 +55,9 @@ right boss; pressed twice, nothing is added twice. A new software firm has the d
 | S25-04 ✓ | Data and backend | **More posts:** person posts in five departments; **the Analyst** (AI) with a weekly report of numbers | The Analyst's numbers equal the records (fact check); person posts can never be AI (422) | 7 |
 | S25-05 ✓ | Full stack | **The CEO plans a team:** the wish `plan_team`, one model call that chooses from the catalog, the team card, "Add these" once | Tests below; no row before the press; pressed twice, added once | 10 |
 | S25-06 ✓ | Frontend | **"What do you want to build?"** on the Team page: the sentence goes to Aditi | The talk opens with the sentence; nothing is done by it | 2 |
-| S25-07 | Full stack | **The control room: a post off for the whole app** | Admin only; a post that is off is not in any catalog or card; posts that exist stay | 3 |
-| S25-08 | Backend | **`flask check-team`:** 20 goals, the posts that must and must not come | With the stand-in in CI; the real run waits for Mohit's "measure" | 2 |
-| S25-09 | Review | Report, board, demo script, backlog; the checkpoint in the browser; all checks | All green | 1 |
+| S25-07 ✓ | Full stack | **The control room: a post off for the whole app** | Admin only; a post that is off is not in any catalog or card; posts that exist stay | 3 |
+| S25-08 ✓ | Backend | **`flask check-team`:** 20 goals, the posts that must and must not come | With the stand-in in CI; the real run waits for Mohit's "measure" | 2 |
+| S25-09 ✓ | Review | Report, board, demo script, backlog; the checkpoint in the browser; all checks | All green | 1 |
 
 ## How to build each task
 

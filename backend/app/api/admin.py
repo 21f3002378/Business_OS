@@ -22,6 +22,7 @@ from app.services import (
     admin_access,
     admin_log,
     app_settings,
+    building_blocks,
     control_room,
     credits,
     error_log,
@@ -246,7 +247,13 @@ def requests():
 @bp.get(f"{PREFIX}/settings")
 @admin_only
 def settings():
-    return {"settings": app_settings.everything(), "prices": credits.prices()}
+    blocks = building_blocks.building_blocks()
+    posts = [
+        {"key": each.key, "title": each.title}
+        for each in blocks.members
+        if each.key != blocks.head.key
+    ]
+    return {"settings": app_settings.everything(), "prices": credits.prices(), "posts": posts}
 
 
 @bp.put(f"{PREFIX}/settings/<key>")

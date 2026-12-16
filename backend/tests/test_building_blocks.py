@@ -32,7 +32,8 @@ def member(data: dict, key: str) -> dict:
 
 def test_the_departments_are_the_ones_the_test_businesses_use(ctx):
     kinds = json.loads((BACKEND_DIR / "evals" / "business_kinds.json").read_text("utf-8"))
-    assert [block.key for block in building_blocks().departments] == list(kinds["departments"])
+    offered = [block.key for block in building_blocks().departments if not block.template_only]
+    assert offered == list(kinds["departments"])
 
 
 @pytest.mark.parametrize(

@@ -353,6 +353,18 @@ const person = (post) =>
   grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
   gap: 1rem;
   align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.post {
+  padding: 0.875rem 1rem;
+}
+.head h2 {
+  font-size: 1.0625rem;
+}
+.post p {
+  margin: 0.375rem 0;
 }
 .goal {
   display: flex;

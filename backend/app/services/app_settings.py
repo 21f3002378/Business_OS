@@ -34,6 +34,7 @@ KNOWN = {
         Setting("start_credits", "Free credits for a new owner", int, 100, 0, 100000),
         Setting("owner_calls_a_day", "AI calls a day for each owner", int, 300, 1, 100000),
         Setting("notice", "A notice for everybody (empty for none)", str, "", 0, 300),
+        Setting("posts_off", "Posts that no company can add now", str, "", 0, 2000),
     )
 }
 

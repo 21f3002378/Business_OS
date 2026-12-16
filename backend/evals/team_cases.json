@@ -1,0 +1,204 @@
+[
+ {
+  "key": "sell-online",
+  "line": "makes",
+  "goal": "I want to start selling online and tell people about it",
+  "must": [
+   "marketing_lead"
+  ],
+  "must_not": [
+   "tester"
+  ]
+ },
+ {
+  "key": "social",
+  "line": "makes",
+  "goal": "Somebody should post photos of our work every week",
+  "must": [
+   "social_writer"
+  ],
+  "must_not": [
+   "backend_developer"
+  ]
+ },
+ {
+  "key": "complaints",
+  "line": "resells",
+  "goal": "Customers keep messaging us after they bought and nobody answers",
+  "must": [
+   "support_person"
+  ],
+  "must_not": []
+ },
+ {
+  "key": "delivery",
+  "line": "resells",
+  "goal": "We now deliver to homes and need someone for that",
+  "must": [
+   "delivery_person"
+  ],
+  "must_not": []
+ },
+ {
+  "key": "numbers",
+  "line": "makes",
+  "goal": "I never know how the business did last week",
+  "must": [
+   "analyst"
+  ],
+  "must_not": [
+   "delivery_person"
+  ]
+ },
+ {
+  "key": "tax",
+  "line": "resells",
+  "goal": "My tax papers and licences are a mess",
+  "must": [
+   "accountant"
+  ],
+  "must_not": []
+ },
+ {
+  "key": "staff",
+  "line": "visits",
+  "goal": "I have eight helpers and lose track of who is on leave",
+  "must": [
+   "hr_person"
+  ],
+  "must_not": []
+ },
+ {
+  "key": "marketing-support",
+  "line": "visits",
+  "goal": "Set up marketing and support for me",
+  "must": [
+   "marketing_lead",
+   "support_person"
+  ],
+  "must_not": [
+   "tester"
+  ]
+ },
+ {
+  "key": "hindi-online",
+  "line": "makes",
+  "goal": "मुझे अपना सामान ऑनलाइन बेचना है और लोगों को बताना है",
+  "must": [
+   "marketing_lead"
+  ],
+  "must_not": [
+   "tester"
+  ]
+ },
+ {
+  "key": "hindi-hisab",
+  "line": "resells",
+  "goal": "मुझे हर हफ़्ते जानना है कि कमाई कैसी रही",
+  "must": [
+   "analyst"
+  ],
+  "must_not": []
+ },
+ {
+  "key": "hindi-delivery",
+  "line": "resells",
+  "goal": "घर तक माल पहुँचाने के लिए कोई चाहिए",
+  "must": [
+   "delivery_person"
+  ],
+  "must_not": []
+ },
+ {
+  "key": "hinglish-insta",
+  "line": "makes",
+  "goal": "Instagram pe regular post karne wala chahiye",
+  "must": [
+   "social_writer"
+  ],
+  "must_not": []
+ },
+ {
+  "key": "hinglish-support",
+  "line": "visits",
+  "goal": "customer ke complaint dekhne wala koi nahi hai",
+  "must": [
+   "support_person"
+  ],
+  "must_not": []
+ },
+ {
+  "key": "hinglish-gst",
+  "line": "resells",
+  "goal": "GST aur licence ka kaam sambhalne wala chahiye",
+  "must": [
+   "accountant"
+  ],
+  "must_not": []
+ },
+ {
+  "key": "software-plan",
+  "line": "software",
+  "goal": "We take bigger projects now and need someone to plan the sprints",
+  "must": [
+   "scrum_master"
+  ],
+  "must_not": [
+   "delivery_person"
+  ]
+ },
+ {
+  "key": "software-quality",
+  "line": "software",
+  "goal": "Clients find bugs before we do",
+  "must": [
+   "tester"
+  ],
+  "must_not": [
+   "delivery_person"
+  ]
+ },
+ {
+  "key": "software-review",
+  "line": "software",
+  "goal": "Nobody looks at the code before it goes out",
+  "must": [
+   "code_reviewer"
+  ],
+  "must_not": []
+ },
+ {
+  "key": "school-parents",
+  "line": "classes",
+  "goal": "Parents call all day with questions",
+  "must": [
+   "support_person"
+  ],
+  "must_not": [
+   "tester",
+   "backend_developer"
+  ]
+ },
+ {
+  "key": "school-known",
+  "line": "classes",
+  "goal": "I want more families to hear about our preschool",
+  "must": [
+   "marketing_lead"
+  ],
+  "must_not": [
+   "code_reviewer"
+  ]
+ },
+ {
+  "key": "shop-numbers",
+  "line": "resells",
+  "goal": "Give me a short report of my numbers every Monday",
+  "must": [
+   "analyst"
+  ],
+  "must_not": [
+   "scrum_master"
+  ]
+ }
+]

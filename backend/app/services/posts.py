@@ -30,7 +30,7 @@ from app.extensions import db
 from app.models.company import Company, CompanyPack
 from app.models.org import AT_WORK, Department, Member
 from app.models.work import Playbook, Trigger
-from app.services import credits, employees, people, tasks
+from app.services import app_settings, credits, employees, people, tasks
 from app.services.building_blocks import MemberBlock, building_blocks
 from app.services.companies import get_company, origin_for, today_in
 from app.services.playbooks import members_by_role, missing_roles
@@ -111,8 +111,12 @@ def catalogue(company_id: uuid.UUID) -> list[Post]:
     playbooks = _playbooks_of(company_id)
     head = building_blocks().head.key
     found = []
+    off = set(app_settings.get("posts_off").split(",")) - {head}
     for block in _blocks_for(_lines_of(company)):
         held = _holder(company_id, block.key)
+        # Switched off for the whole app: not offered, but whoever holds it stays
+        if held is None and block.key in off:
+            continue
         found.append(
             Post(
                 key=block.key,

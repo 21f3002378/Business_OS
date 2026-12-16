@@ -41,6 +41,14 @@ const settings = ref(null)
 const log = ref([])
 const problems = ref(null)
 const companies = ref([])
+
+/** One post on or off for the whole app: the setting holds the keys that are off. */
+function switchPost(setting, key, off) {
+  const others = setting.value.split(',').filter((each) => each && each !== key)
+  const value = (off ? [...others, key] : others).join(',')
+  setting.value = value
+  change(setting, value)
+}
 /** The use of the company whose row is open, by employee and department. */
 const companyUse = ref(null)
 
@@ -649,8 +657,25 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
           class="setting"
         >
           <label :for="`s-${setting.key}`">{{ setting.label }}</label>
+          <fieldset
+            v-if="setting.key === 'posts_off'"
+            :id="`s-${setting.key}`"
+          >
+            <label
+              v-for="post in settings.posts ?? []"
+              :key="post.key"
+              class="post-off"
+            >
+              <input
+                type="checkbox"
+                :checked="setting.value.split(',').includes(post.key)"
+                @change="switchPost(setting, post.key, $event.target.checked)"
+              >
+              {{ post.title }}
+            </label>
+          </fieldset>
           <input
-            v-if="typeof setting.default === 'boolean'"
+            v-else-if="typeof setting.default === 'boolean'"
             :id="`s-${setting.key}`"
             type="checkbox"
             :checked="setting.value"

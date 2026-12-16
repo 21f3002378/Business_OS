@@ -425,7 +425,8 @@ def build_template(proposal: Proposal, chosen: Chosen) -> CompanyTemplate:
             *(
                 {"key": block.key, "name": names[block.key]}
                 for block in blocks.departments
-                if block.key in kept
+                # A department that the proposal does not hold cannot be kept
+                if block.key in kept and block.key in names
             ),
         ],
         members=members,
