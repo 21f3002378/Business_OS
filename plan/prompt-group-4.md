@@ -6,7 +6,7 @@ Written at the end of sprint 21 (2026-12-16), after group 3 was built. Fill in t
 ```text
 You are my scrum master and planner for BusinessOS. Repo: C:\vscoding\Business_OS\Business_OS. Sprints 1 to 21 are built and in main (if CI was green; check
 plan/README.md, "Status"). Read in this order: AGENTS.md, plan/README.md, plan/conventions.md, plan/decisions.md (all, especially D43, D68, D81, D94, D105,
-D108, D109, D118, D128, D130 to D132), plan/reports/group-3-review.md, plan/backlog.md, plan/honest-answers.md, plan/demo-script.md.
+D108, D109, D118, D128, D130 to D132), plan/reports/group-3-review.md, plan/reports/usability-feedback-1.md, plan/proposals/outside-review-1.md (another agent's review: 7 bugs, a role catalog, a Use page, agent workspaces; proposed D133 to D135), plan/backlog.md, plan/honest-answers.md, plan/demo-script.md.
 Use simple words with me.
 
 YOUR TASK: plan the next group of sprints so exact that a smaller model (Sonnet 5.5 medium) can build from the boards. Check every task against the real code.

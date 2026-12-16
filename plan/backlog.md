@@ -283,3 +283,7 @@ These need the server, Mohit's hands, his money or the real owners. Nothing of i
 | Skill packs for AI employees | Their skills are their job and job card |
 | Changing the kinds of work or tools of a working employee | Never by text (D125); a new job is a new post |
 | The analyst, the buyer, the writer for social media | New posts after the competition, unless an owner asks |
+
+## From the outside review (2026-12-16)
+
+See [proposals/outside-review-1.md](proposals/outside-review-1.md): 7 bugs (tick boxes, stale key numbers, nested close button, department rooms and links, saved cards, human tasks, Hindi), the owner's "Use" page, a role and department catalog, the CEO as architect, a workspace for each employee, the Tech department (needs a decision on real agents), a knowledge base.
