@@ -1,6 +1,6 @@
 # Sprint 22: Nothing looks wrong
 
-**Status:** planned on 2026-12-16 (group 4, [plan](../group-4-plan.md)), checked against the code of the branch `self-feedback-1`. Agreed by Mohit on 2026-12-16 (D133 to D147).
+**Status:** done on 2026-12-16, see the [report](../reports/sprint-22-report.md).
 **Need:** must. **Size:** about 40 hours. **Ready by, at the latest:** Saturday, 19 December.
 **Branch:** `sprint-22`, from `plan-group-4`. Local commits only (D146).
 **Goal:** the seven bugs of the outside review and the odd things of the agent's own test are gone. Every bug gets a test that fails before the fix.
@@ -75,7 +75,7 @@ looks like a software firm; all checks green.
 | S22-13 ✓ | Frontend | **Three examples on the first screen** | A click fills the text; the owner can change it before sending | 1.5 |
 | S22-14 ✓ | Backend | **A limit for making logins** | The 6th new login from one address within an hour gets 429; 50 a day for the whole app | 2 |
 | S22-15 ✓ | Frontend | **`/admin` opens the control room** | Router test; a non-admin still sees "not found" | 0.5 |
-| S22-16 | Review | Report, board, demo script, backlog; the browser check of the seven steps at both widths; all checks | All green; screenshots in the scratchpad, not in the repository | 3 |
+| S22-16 ✓ | Review | Report, board, demo script, backlog; the browser check of the seven steps at both widths; all checks | All green; screenshots in the scratchpad, not in the repository | 3 |
 
 ## How to build each task
 

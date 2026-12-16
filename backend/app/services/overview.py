@@ -42,6 +42,7 @@ class KeyNumberResult:
 
 
 RESTOCK = "inv.restock"
+STOCK_DAYS = "stock_days_left"
 
 
 def key_numbers(company: Company, *, with_money: bool) -> list[KeyNumberResult]:
@@ -155,15 +156,14 @@ class RunsOut:
 
 def runs_out(company: Company) -> RunsOut | None:
     """For Home, which must not say "nothing needs you" beside "0 days of stock left"."""
-    from app.core.packs import enabled_packs
-    from app.packs.inventory.insights import first_to_run_out
-    from app.packs.inventory.pack import PACK as inventory
     from app.services import asking, talk
 
-    if inventory.key not in enabled_packs(company.id):
+    number = get_key_number(STOCK_DAYS)
+    owners = {n.key: key for key, pack in registered_packs().items() for n in pack.key_numbers}
+    if number is None or owners.get(STOCK_DAYS) not in enabled_packs(company.id):
         return None
-    found = first_to_run_out(company)
-    if found is None or found[0] > 0:
+    found = number.calculate(company)
+    if found.value != 0 or not found.subject:
         return None
     on_it = db.session.scalar(
         scoped(Task, company.id)
@@ -174,5 +174,5 @@ def runs_out(company: Company) -> RunsOut | None:
         return None
     for contact in talk.contacts(company.id):
         if any(each.work.key == RESTOCK for each in asking.requests_to(contact)):
-            return RunsOut(found[1], contact.id, RESTOCK)
+            return RunsOut(found.subject, contact.id, RESTOCK)
     return None

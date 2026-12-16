@@ -110,7 +110,7 @@ def stock_days_left(company: Company) -> KeyNumberValue:
     if found is None:
         return KeyNumberValue(None)
     days, name = found
-    return KeyNumberValue(days, f"{name} runs out first")
+    return KeyNumberValue(days, f"{name} runs out first", subject=name)
 
 
 def orders_this_week(company: Company) -> KeyNumberValue:

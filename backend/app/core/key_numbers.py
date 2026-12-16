@@ -23,6 +23,8 @@ class KeyNumberValue:
     note: str | None = None
     # The note tells an amount of money, so only the owner may read it (decision D29)
     note_is_money: bool = False
+    # What the number is about, when it is about one thing: the material that runs out first
+    subject: str | None = None
 
 
 @dataclass(frozen=True)
