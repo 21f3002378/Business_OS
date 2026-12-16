@@ -69,6 +69,18 @@ export const routes = [
         meta: { needsCompany: true, under: 'office' },
       },
       {
+        path: 'lists',
+        name: 'lists',
+        component: () => import('@/views/ListsView.vue'),
+        meta: { needsCompany: true, under: 'office' },
+      },
+      {
+        path: 'lists/:listId',
+        name: 'list',
+        component: () => import('@/views/ListView.vue'),
+        meta: { needsCompany: true, under: 'office' },
+      },
+      {
         path: 'first-steps',
         name: 'first-steps',
         component: () => import('@/views/FirstStepsView.vue'),

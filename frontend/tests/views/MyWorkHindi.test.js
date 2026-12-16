@@ -45,7 +45,7 @@ afterEach(() => wrapper?.unmount())
 
 describe('My work in Hindi', () => {
   it('shows the fixed words in Hindi and none of the English ones', async () => {
-    wrapper = mount(MyWorkView, { global: { plugins: [PrimeVue] } })
+    wrapper = mount(MyWorkView, { global: { plugins: [PrimeVue], stubs: { RouterLink: true, ListReminders: true } } })
     await flushPromises()
 
     const text = wrapper.text()

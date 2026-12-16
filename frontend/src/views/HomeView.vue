@@ -11,6 +11,7 @@ import AddCompany from '@/components/builder/AddCompany.vue'
 import FirstStepsCard from '@/components/home/FirstStepsCard.vue'
 import InsightsPanel from '@/components/home/InsightsPanel.vue'
 import WritePanel from '@/components/home/WritePanel.vue'
+import ListReminders from '@/components/ListReminders.vue'
 import KeyNumbersPanel from '@/components/KeyNumbersPanel.vue'
 import TaskLine from '@/components/TaskLine.vue'
 import TaskPanel from '@/components/TaskPanel.vue'
@@ -187,6 +188,7 @@ const news = computed(() => {
       :key="`first-${session.currentCompanyId}`"
       :company-id="session.currentCompanyId"
     />
+    <ListReminders />
     <div class="home-parts">
       <section
         v-if="runsOut"

@@ -1,6 +1,6 @@
 # Sprint 27: Tools you ask for (the safe Tech department)
 
-**Status:** planned on 2026-12-16 (group 4, [plan](../group-4-plan.md)). Mohit said yes (question 14, D144). Check it again against the code of `sprint-26`.
+**Status:** done on 2026-12-16 ([report](../reports/sprint-27-report.md)).
 **Need:** could. **Size:** about 40 hours. **Ready by, at the latest:** Monday, 25 January.
 **Branch:** `sprint-27`, from `sprint-26`. Local commits only (D146).
 **Goal:** the owner asks for a small tool for the business (a list of vendors, a register of repairs, a visit plan) and gets it the way the outside review wanted from a
@@ -34,15 +34,15 @@ the owner can export it. A proposal with a field for a card number or a password
 
 | ID | Area | Task | Acceptance check | Hours |
 | --- | --- | --- | --- | --- |
-| S27-01 | Plan | Board checked against `sprint-26` | Changes written | 1 |
-| S27-02 | Backend | **The tables and the rules:** `custom_lists` (definition, version, department, who sees, who changes, archived), `custom_rows` (data checked against the definition); migration | Every write checks the data by code; audit; isolation tests | 7 |
-| S27-03 | Backend | **The Tool maker:** role file, post in Technology, the kind of work `tech.design_list` (one call: only choices from closed lists and words) | The stand-in gives a proposal; an unknown kind or too many fields is dropped by code | 6 |
-| S27-04 | Backend | **The check** (the tester) and **the practice** (three made-up rows) | Card numbers, passwords, OTP, Aadhaar and bank PINs are refused by a word list (test); nothing saved by the practice | 5 |
-| S27-05 | Full stack | **The proposal card** and Approve, Change, Reject; a new version on change | Approve twice makes one list; Change asks again | 5 |
-| S27-06 | Frontend | **The list page:** table, add, change, archive, search, CSV; under its department in the office list | Staff see a list only when their post may; no amount for staff unless the owner allows money fields for that post | 8 |
-| S27-07 | Backend | **Reminders** on their day (the tick, once a day) | Once per row and day, also after a day off; Home and My work | 3 |
-| S27-08 | Backend | **In the export and in "delete everything"** | Tests | 2 |
-| S27-09 | Review | Report, board, demo script; the checkpoint in the browser; all checks | All green | 3 |
+| S27-01 ✓ | Plan | Board checked against `sprint-26` | Changes written | 1 |
+| S27-02 ✓ | Backend | **The tables and the rules:** `custom_lists` (definition, version, department, who sees, who changes, archived), `custom_rows` (data checked against the definition); migration | Every write checks the data by code; audit; isolation tests | 7 |
+| S27-03 ✓ | Backend | **The Tool maker:** role file, post in Technology, the kind of work `tech.design_list` (one call: only choices from closed lists and words) | The stand-in gives a proposal; an unknown kind or too many fields is dropped by code | 6 |
+| S27-04 ✓ | Backend | **The check** (the tester) and **the practice** (three made-up rows) | Card numbers, passwords, OTP, Aadhaar and bank PINs are refused by a word list (test); nothing saved by the practice | 5 |
+| S27-05 ✓ | Full stack | **The proposal card** and Approve, Change, Reject; a new version on change | Approve twice makes one list; Change asks again | 5 |
+| S27-06 ✓ | Frontend | **The list page:** table, add, change, archive, search, CSV; under its department in the office list | Staff see a list only when their post may; no amount for staff unless the owner allows money fields for that post | 8 |
+| S27-07 ✓ | Backend | **Reminders** on their day (the tick, once a day) | Once per row and day, also after a day off; Home and My work | 3 |
+| S27-08 ✓ | Backend | **In the export and in "delete everything"** | Tests | 2 |
+| S27-09 ✓ | Review | Report, board, demo script; the checkpoint in the browser; all checks | All green | 3 |
 
 ## How to build the risky parts
 

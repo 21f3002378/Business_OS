@@ -10,6 +10,7 @@ import InvoiceSheet from '@/components/clients/InvoiceSheet.vue'
 import QuoteSheet from '@/components/clients/QuoteSheet.vue'
 import JobDescription from '@/components/JobDescription.vue'
 import ListenButton from '@/components/ListenButton.vue'
+import ListProposal from '@/components/ListProposal.vue'
 import PurchaseLines from '@/components/PurchaseLines.vue'
 import ReminderTexts from '@/components/ReminderTexts.vue'
 import SpeakButton from '@/components/SpeakButton.vue'
@@ -150,6 +151,10 @@ async function send(decision) {
       </ul>
     </Message>
 
+    <ListProposal
+      v-if="card.list_proposal"
+      :proposal="card.list_proposal"
+    />
     <JobDescription
       v-if="card.work"
       :job="card"

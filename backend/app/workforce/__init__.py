@@ -18,6 +18,7 @@ def load_workforce() -> None:
         reminders,
         talk,
         talk_looks,
+        tool_maker,
     )
 
     register_task_kinds(
@@ -31,9 +32,12 @@ def load_workforce() -> None:
         job_feedback.JOB_FEEDBACK_KIND,
         post_practice.POST_PRACTICE_KIND,
         analyst.WEEKLY_NUMBERS_KIND,
+        tool_maker.DESIGN_LIST_KIND,
     )
     register_tools(
         finance.CASH_CHECK_TOOL, money_report.MONEY_SUMMARY_TOOL, reminders.LATE_PAYMENTS_TOOL
     )
-    register_actions(reminders.NOTE_REMINDERS_ACTION, hiring.HIRE_ACTION)
+    register_actions(
+        reminders.NOTE_REMINDERS_ACTION, hiring.HIRE_ACTION, tool_maker.SAVE_LIST_ACTION
+    )
     register_looks(*talk_looks.CORE_LOOKS)

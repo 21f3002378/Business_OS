@@ -8,6 +8,7 @@ const PARTS = [
   { name: 'team', label: 'Team' },
   { name: 'this-company', label: 'This company' },
   { name: 'use', label: 'Use' },
+  { name: 'lists', label: 'Lists' },
 ]
 </script>
 
