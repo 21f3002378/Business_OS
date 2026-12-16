@@ -3,7 +3,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import PrimeVue from 'primevue/config'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { addAiPost, listPosts, removePost } from '@/api/posts.js'
+import { addAiPost, listPosts, removePost, tryPost } from '@/api/posts.js'
+import { getTask } from '@/api/tasks.js'
+import { useTalkStore } from '@/stores/talk.js'
 import { useSessionStore } from '@/stores/session.js'
 import TeamView from '@/views/TeamView.vue'
 
@@ -14,6 +16,7 @@ vi.mock('@/api/posts.js', () => ({
   addAiPost: vi.fn(),
   markPerson: vi.fn(),
   removePost: vi.fn(),
+  tryPost: vi.fn(),
 }))
 
 const post = (changes) => ({
@@ -37,6 +40,8 @@ const CEO = post({
   holder_name: 'Aditi',
   stops_without: [],
 })
+
+vi.mock('@/api/tasks.js', () => ({ getTask: vi.fn() }))
 
 let wrapper
 
@@ -99,5 +104,56 @@ describe('the team page', () => {
     await flushPromises()
 
     expect(removePost).toHaveBeenCalledOnce()
+  })
+})
+
+describe('the catalog', () => {
+  it('finds a post by a word and by a filter', async () => {
+    listPosts.mockResolvedValue({
+      posts: [CEO, post(), post({ key: 'tester', title: 'Tester', person_only: true })],
+    })
+    await show()
+
+    await wrapper.find('input[aria-label="Search the posts"]').setValue('test')
+    expect(wrapper.findAll('[data-post]').map((each) => each.attributes('data-post'))).toEqual([
+      'tester',
+    ])
+    await wrapper.find('input[aria-label="Search the posts"]').setValue('')
+    await button('Not added yet').trigger('click')
+    expect(wrapper.find('[data-post="ceo"]').exists()).toBe(false)
+  })
+
+  it('says what a post costs a month', async () => {
+    listPosts.mockResolvedValue({ posts: [post({ credits_a_month: 9, works: ['Every Monday'] })] })
+    await show()
+
+    expect(wrapper.text()).toContain('About 9 credits a month')
+    expect(wrapper.text()).toContain('Every Monday')
+  })
+
+  it('shows what the practice run found', async () => {
+    listPosts.mockResolvedValue({ posts: [post()] })
+    tryPost.mockResolvedValue({ task_id: 't1' })
+    getTask.mockResolvedValue({ status: 'done', result: { headline: 'Two bills are late.' } })
+    await show()
+
+    await button('Try it first').trigger('click')
+    await flushPromises()
+
+    expect(tryPost).toHaveBeenCalledWith('c-sample', 'finance_manager')
+    expect(wrapper.text()).toContain('Two bills are late.')
+    expect(addAiPost).not.toHaveBeenCalled()
+  })
+
+  it('sends a goal to the CEO and adds nobody', async () => {
+    listPosts.mockResolvedValue({ posts: [post()] })
+    await show()
+
+    await wrapper.find('#team-goal').setValue('I want to sell online')
+    await wrapper.find('form.goal').trigger('submit')
+
+    expect(useTalkStore().outbox).toBe('I want to sell online')
+    expect(useTalkStore().open).toBe(true)
+    expect(addAiPost).not.toHaveBeenCalled()
   })
 })

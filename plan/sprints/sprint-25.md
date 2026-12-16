@@ -50,12 +50,12 @@ right boss; pressed twice, nothing is added twice. A new software firm has the d
 
 | ID | Area | Task | Acceptance check | Hours |
 | --- | --- | --- | --- | --- |
-| S25-01 | Plan | Board checked against `main`; what the owners said at the demo taken in | Changes written | 1 |
-| S25-02 | Full stack | **Technology, the 13th department** (D123, D131, D140) | Software tick gives Technology with the team; without it nothing changes; the builder's model never sees it (D58) | 5 |
-| S25-03 | Full stack | **The catalog:** cards with what a post does, may use, when it works, the price a month; search and filters; try it first; probation | Tests of the service; Vitest of the cards; a practice run saves nothing | 9 |
+| S25-01 ✓ | Plan | Board checked against `main`; what the owners said at the demo taken in | Changes written | 1 |
+| S25-02 ✓ | Full stack | **Technology, the 13th department** (D123, D131, D140) | Software tick gives Technology with the team; without it nothing changes; the builder's model never sees it (D58) | 5 |
+| S25-03 ✓ | Full stack | **The catalog:** cards with what a post does, may use, when it works, the price a month; search and filters; try it first; probation | Tests of the service; Vitest of the cards; a practice run saves nothing | 9 |
 | S25-04 | Data and backend | **More posts:** person posts in five departments; **the Analyst** (AI) with a weekly report of numbers | The Analyst's numbers equal the records (fact check); person posts can never be AI (422) | 7 |
 | S25-05 | Full stack | **The CEO plans a team:** the wish `plan_team`, one model call that chooses from the catalog, the team card, "Add these" once | Tests below; no row before the press; pressed twice, added once | 10 |
-| S25-06 | Frontend | **"What do you want to build?"** on the Team page: the sentence goes to Aditi | The talk opens with the sentence; nothing is done by it | 2 |
+| S25-06 ✓ | Frontend | **"What do you want to build?"** on the Team page: the sentence goes to Aditi | The talk opens with the sentence; nothing is done by it | 2 |
 | S25-07 | Full stack | **The control room: a post off for the whole app** | Admin only; a post that is off is not in any catalog or card; posts that exist stay | 3 |
 | S25-08 | Backend | **`flask check-team`:** 20 goals, the posts that must and must not come | With the stand-in in CI; the real run waits for Mohit's "measure" | 2 |
 | S25-09 | Review | Report, board, demo script, backlog; the checkpoint in the browser; all checks | All green | 1 |

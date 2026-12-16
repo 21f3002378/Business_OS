@@ -50,3 +50,12 @@ export const markPerson = (companyId, key, name) =>
  */
 export const removePost = (companyId, key) =>
   api.post(`${base(companyId)}/${encodeURIComponent(key)}/remove`, {})
+
+/**
+ * "Try it first": a practice run of the post's work, which saves nothing.
+ * @param {string} companyId
+ * @param {string} key
+ * @returns {Promise<{ task_id: string }>}
+ */
+export const tryPost = (companyId, key) =>
+  api.post(`${base(companyId)}/${encodeURIComponent(key)}/practice`, {})

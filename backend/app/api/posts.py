@@ -30,6 +30,13 @@ class PostOut(BaseModel):
     member_id: uuid.UUID | None
     holder_name: str | None
     person_only: bool = Field(default=False, description="Only a person can hold it")
+    may_use: list[str] = Field(default=[], description="What it may use, in words")
+    works: list[str] = Field(default=[], description="When it works, in words")
+    credits_a_month: int = Field(default=0, description="For what runs by itself")
+
+
+class PracticeOut(BaseModel):
+    task_id: uuid.UUID
 
 
 class PostsOut(BaseModel):
@@ -65,6 +72,9 @@ def _out(post: posts.Post) -> PostOut:
         member_id=post.member_id,
         holder_name=post.holder_name,
         person_only=post.person_only,
+        may_use=list(post.may_use),
+        works=list(post.works),
+        credits_a_month=post.credits_a_month,
     )
 
 
@@ -94,6 +104,19 @@ def add_ai(company_id, key):
     body: AiIn = request.context.json
     posts.add_ai_post(g.company_id, key, name=body.name, actor=_actor())
     return _out(posts.get_post(g.company_id, key))
+
+
+@bp.post(f"{PATH}/<string:key>/practice")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    json=EmptyIn,
+    resp=Response(HTTP_200=PracticeOut, HTTP_404=ErrorOut, HTTP_422=ErrorOut),
+    tags=TAGS,
+)
+def try_first(company_id, key):
+    """A practice run of the post's work on the company's records. Nothing is saved."""
+    return PracticeOut(task_id=posts.practice(g.company_id, key, actor=_actor()))
 
 
 @bp.post(f"{PATH}/<string:key>/person")
