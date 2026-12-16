@@ -6,6 +6,7 @@ import Textarea from 'primevue/textarea'
 import { ref, useId, watch } from 'vue'
 
 import SpeakButton from '@/components/SpeakButton.vue'
+import { t } from '@/lib/i18n.js'
 
 /** The owner tells about the business, as they would tell a friend. */
 
@@ -30,6 +31,13 @@ watch(written, (now) => emit('typed', now))
 const tooShort = ref(false)
 
 const SHORTEST = 20
+const EXAMPLES = ['pickle', 'software', 'tailor']
+
+/** An example goes into the box, to be changed. Nothing is sent. */
+function useExample(key) {
+  written.value = t(`examples.${key}.text`)
+  tooShort.value = false
+}
 
 /** @param {boolean} byHand */
 function send(byHand) {
@@ -78,6 +86,24 @@ function send(byHand) {
       >
         Please write two or three sentences about your business.
       </Message>
+      <div
+        class="examples"
+        role="group"
+        :aria-label="t('examples.label')"
+      >
+        <span class="field-help">{{ t('examples.label') }}</span>
+        <Button
+          v-for="key in EXAMPLES"
+          :key="key"
+          type="button"
+          size="small"
+          severity="secondary"
+          outlined
+          :label="t(`examples.${key}.button`)"
+          :disabled="sending"
+          @click="useExample(key)"
+        />
+      </div>
     </div>
 
     <div
@@ -127,3 +153,13 @@ function send(byHand) {
     </div>
   </form>
 </template>
+
+<style scoped>
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+</style>

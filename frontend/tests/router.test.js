@@ -125,3 +125,12 @@ describe('route guards', () => {
     expect((await visit('/no/such/page')).name).toBe('not-found')
   })
 })
+
+describe('/admin', () => {
+  it('leads to the control room', async () => {
+    const { routes } = await import('@/router.js')
+    const route = routes.find((each) => each.path === '/admin')
+    expect(route.redirect).toEqual({ name: 'control-room' })
+  })
+})
+

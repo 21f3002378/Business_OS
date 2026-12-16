@@ -136,6 +136,12 @@ onBeforeUnmount(() => {
         @click="session.chooseLanguage(each)"
       />
     </div>
+    <p
+      v-if="session.user?.language === 'hi'"
+      class="muted account-partly"
+    >
+      {{ t('language.partly') }}
+    </p>
     <div class="account-end">
       <span class="user-email">{{ session.user?.email }}</span>
       <Button

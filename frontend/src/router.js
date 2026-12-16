@@ -142,6 +142,7 @@ export const routes = [
   },
   // Pages that have another name since sprint 9
   { path: '/company', redirect: (to) => ({ name: 'office', query: to.query }) },
+  { path: '/admin', redirect: { name: 'control-room' } },
   {
     path: '/employees',
     redirect: (to) => ({ name: 'office', query: { ...to.query, view: 'list' } }),

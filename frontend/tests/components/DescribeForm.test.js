@@ -21,6 +21,16 @@ describe('DescribeForm', () => {
     expect(wrapper.text()).not.toContain('Please write two or three sentences')
   })
 
+  it('puts an example into the box and sends nothing', async () => {
+    const wrapper = form()
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'A pickle maker')
+      .trigger('click')
+    expect(wrapper.find('textarea').element.value).toContain('We make pickles at home')
+    expect(wrapper.emitted('send')).toBeUndefined()
+  })
+
   it('still wants two sentences for the other button', async () => {
     const wrapper = form()
     await wrapper.find('form').trigger('submit')

@@ -9,7 +9,7 @@
   "menu.control": "Control",
   "language.label": "Language",
   "language.en": "English",
-  "language.hi": "हिन्दी",
+  "language.hi": "हिन्दी (कुछ पन्ने अभी अंग्रेज़ी में)",
   "home.setup.title": "Set up your company",
   "home.setup.text": "Tell us about your business in your own words. Your new CEO reads it and shows you the departments and the AI team that fit; nothing is created before you say so.",
   "home.sub": "What needs you, and how the business is doing.",
@@ -56,5 +56,13 @@
   "day.leave": "On leave",
   "change.title": "Before and after",
   "change.cash": "Cash",
-  "change.from_to": "{before} → {after}"
+  "change.from_to": "{before} → {after}",
+  "examples.label": "Or start from an example",
+  "examples.pickle.button": "A pickle maker",
+  "examples.pickle.text": "We make pickles at home and sell them in two shops. My sister packs the jars. I never know when the oil and the jars run out.",
+  "examples.software.button": "A software firm",
+  "examples.software.text": "We build websites and small apps for local businesses. There are four of us. I lose time writing quotes and reminding clients to pay.",
+  "examples.tailor.button": "A tailoring shop",
+  "examples.tailor.text": "We stitch blouses and school uniforms. Two tailors work with me. Customers order on WhatsApp and I forget who has paid and who has not.",
+  "language.partly": "Some pages are still in English."
 }
