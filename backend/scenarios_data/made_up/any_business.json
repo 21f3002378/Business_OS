@@ -26,6 +26,10 @@
   ],
   "projects": {
     "line": "projects",
+    "names_by_line": {
+      "projects": {"small": "Logo and visiting card", "large": "Website, five pages", "care": "Social media, one month"},
+      "software": {"small": "Website, five pages", "large": "Mobile app, first version", "care": "Support, each month"}
+    },
     "price_list": [
       {"key": "small", "name": "Small project", "unit": "each", "price_minor": 1200000},
       {"key": "large", "name": "Large project", "unit": "each", "price_minor": 4500000},

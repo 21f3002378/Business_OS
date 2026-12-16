@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import click
@@ -16,6 +18,7 @@ from app.models.company import Company, Membership
 from app.scenarios.base import ScenarioError
 from app.scenarios.loader import load_scenario
 from app.scenarios.made_up import fill_company_with_records
+from app.services import chat, posts
 from app.services.companies import create_company, set_archived
 from app.services.templates import get_template
 from app.services.users import create_user, get_user_by_email
@@ -27,6 +30,19 @@ MADE_UP = (
     ("Pixel Forge Software (sample)", "software_firm", {"key": "software", "label": "Software"}),
 )
 STUDIO_DAYS = 60
+# The posts a sample has on top of those of its template, by template
+TEAMS = Path(__file__).resolve().parents[2] / "scenarios_data" / "made_up" / "demo_teams.json"
+
+
+def _add_team(company: Company, template_key: str, *, actor: Actor) -> None:
+    team = json.loads(TEAMS.read_text(encoding="utf-8")).get(template_key)
+    if not team:
+        return
+    for key in team["ai"]:
+        posts.add_ai_post(company.id, key, name=None, actor=actor)
+    for key, name in team["people"].items():
+        posts.mark_person(company.id, key, name=name, actor=actor)
+    db.session.commit()
 
 
 def put_away_old_samples(owner_id: int, *, actor: Actor) -> int:
@@ -62,10 +78,13 @@ def make_demo(owner_id: int, *, actor: Actor, first: str) -> list[Company]:
             "business": {"lines": [line], "goods": [], "materials": []}
         }
         db.session.commit()
+        _add_team(company, template_key, actor=actor)
         filled = fill_company_with_records(company.id, actor=actor)
         if filled is not None and filled.problems:
             raise AppError("; ".join(filled.problems), code="demo_not_in_order")
         made.append(company)
+    for company in made:
+        chat.lines_from_saved_events(company.id)
     return made
 
 

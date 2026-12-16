@@ -68,10 +68,10 @@ looks like a software firm; all checks green.
 | S22-06 ✓ | Full stack | **A saved card stays saved** (bug 5): the talk tells each card's state; "Not right" is kept | Tests below; a second Save never makes a second row (stays tested) | 5 |
 | S22-07 ✓ | Full stack | **The work of people** (bug 6): the right sentence with the note; a new person under a boss | Tests below; no row of an existing company is changed | 5 |
 | S22-08 ✓ | Frontend | **Hindi: say what is not translated yet** (bug 7, first step) | The switch and one line say it in Hindi | 0.5 |
-| S22-09 | Full stack | **The software sample looks like a software firm:** its team, the goods in the office follow the kind of business (question 4) | `demo-fresh` test: the posts are there, no candle words in its texts; office test: no candle shape for "boxes" | 5 |
-| S22-10 | Data | **The same clients in bills and jobs, and price names that fit the line** | `test_made_up_records.py`: every customer with a bill is a client of a job or an enquiry | 3 |
+| S22-09 ✓ | Full stack | **The software sample looks like a software firm:** its team, the goods in the office follow the kind of business (question 4) | `demo-fresh` test: the posts are there, no candle words in its texts; office test: no candle shape for "boxes" | 5 |
+| S22-10 ✓ | Data | **The same clients in bills and jobs, and price names that fit the line** | `test_made_up_records.py`: every customer with a bill is a client of a job or an enquiry | 3 |
 | S22-11 | Full stack | **"0 days of stock" never beside "Nothing needs you"** | Home shows the line and the button; the button starts the restock once | 3 |
-| S22-12 | Backend | **Chat lines in the samples** from the saved work of the last 7 days | Lines with their real times; a second run adds none; every line belongs to a saved event | 3 |
+| S22-12 ✓ | Backend | **Chat lines in the samples** from the saved work of the last 7 days | Lines with their real times; a second run adds none; every line belongs to a saved event | 3 |
 | S22-13 ✓ | Frontend | **Three examples on the first screen** | A click fills the text; the owner can change it before sending | 1.5 |
 | S22-14 ✓ | Backend | **A limit for making logins** | The 6th new login from one address within an hour gets 429; 50 a day for the whole app | 2 |
 | S22-15 ✓ | Frontend | **`/admin` opens the control room** | Router test; a non-admin still sees "not found" | 0.5 |

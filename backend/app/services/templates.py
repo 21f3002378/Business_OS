@@ -114,6 +114,8 @@ class CompanyTemplate(_Strict):
     # The ready questions that fit this kind of business, in the order they are shown
     ready_questions: list[Key] = Field(default_factory=list)
     sample: TemplateSample
+    # What is drawn on the counters of the office: a look, nothing else (D138)
+    office_goods: str = "boxes"
 
     @model_validator(mode="after")
     def check_references(self) -> Self:

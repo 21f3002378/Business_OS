@@ -112,6 +112,8 @@ def simulate_into(
         mark_as_old_news(company.id)
         about = {"key": spec.key, "version": spec.version, "seed": seed, "days": days}
         company.settings = company.settings | {"scenario": about | {"until": end.isoformat()}}
+        if spec.office_goods:
+            company.settings = company.settings | {"looks": {"office_goods": spec.office_goods}}
         audit(
             company.id,
             "scenario.loaded",

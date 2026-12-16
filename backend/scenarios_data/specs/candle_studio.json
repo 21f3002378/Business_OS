@@ -4,6 +4,7 @@
   "archetype": "handmade_candles",
   "seed_line": "handmade candles, 3 people, WhatsApp, weekend market and an online marketplace",
   "company_name": "Kumudini Candle Studio (sample)",
+  "office_goods": "candles",
   "description": "I make candles at home with two helpers. We pour jar candles in rose and sandalwood, small tealight packs, and hand-painted candles that sell mostly around Diwali. Most people message me on WhatsApp. On weekends I take a table at the local market, and I also sell on one online marketplace, which sends me the money later and keeps its fee. Three gift shops buy from me on credit. I buy wax, wicks and colours from a trader in the city, perfumes from another one, and jars and boxes from a third. When the trader has no wax I order it online, which costs more. I write orders in a diary and the stock in a notebook. I always notice too late that the wax is finishing, and before the festivals I never know if I can afford to buy enough.",
   "team": [
     {"name": "Kumudini", "job": "Owner, designs and paints"},

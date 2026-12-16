@@ -323,6 +323,7 @@ class OrgGraphOut(BaseModel):
     former: list[FormerMemberOut] = Field(description="Who was let go; their work stays")
     edges: list[OrgEdgeOut]
     lines: list[str] = Field(description="What the business does, if it was described")
+    office_goods: str = Field(description="What is drawn on the counters of the office")
     limits: list[OrgLimitOut] = Field(description="What no AI employee may ever do here")
     processes: list[ProcessPlanOut]
 

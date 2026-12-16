@@ -16,6 +16,8 @@ import { boundsOf, cardPlace, levelOf, newNotes } from '@/lib/office.js'
 
 const props = defineProps({
   plan: { type: Object, required: true },
+  /** What lies on the counters: "boxes", "candles" or "screens". */
+  goods: { type: String, default: 'boxes' },
   /** @type {import('vue').PropType<Record<string, object>>} by member id */
   looks: { type: Object, required: true },
   companyName: { type: String, required: true },
@@ -40,7 +42,7 @@ const lines = useTemplateRef('lines')
 const PAD = 700
 const bounds = computed(() => boundsOf(props.plan))
 const picture = computed(() =>
-  drawOffice(props.plan, props.looks, props.companyName),
+  drawOffice(props.plan, props.looks, props.companyName, props.goods),
 )
 const deskPlaces = computed(
   () => new Map(props.plan.rooms.flatMap((room) => room.desks.map((desk) => [desk.memberId, desk]))),

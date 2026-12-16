@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 import uuid
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import func, select
@@ -38,6 +39,7 @@ from app.models.chat import (
     ChatRead,
     ChatRoom,
 )
+from app.models.history import Event
 from app.models.org import Department, Member
 from app.models.talk import TalkMessage
 from app.models.work import Task
@@ -287,6 +289,7 @@ def post_line(
     dedupe_key: str | None = None,
     thread_id: uuid.UUID | None = None,
     details: dict[str, Any] | None = None,
+    at: datetime | None = None,
 ) -> ChatMessage | None:
     """One line. A line from the same record twice is one line (None the second time)."""
     if dedupe_key is not None:
@@ -322,6 +325,8 @@ def post_line(
         details=details or {},
         data_origin="system" if by_user_id is None else "entered",
     )
+    if at is not None:
+        message.created_at = at
     db.session.add(message)
     db.session.flush()
     announce(company_id, "chat.message")
@@ -606,6 +611,53 @@ LINES = {
     "work.send_back": "Sent back to {name}: {title}",
     "work.take_back": "{name} took back: {title}",
 }
+
+
+# What the history of a sample company says in its chat. No names and no amounts
+SAMPLE_LINES = {
+    "inv.purchase_order_placed": "An order to a supplier went out.",
+    "inv.purchase_order_received": "Materials arrived and were counted in.",
+    "inv.payout_received": "A shop platform paid out.",
+    "cw.enquiry_added": "A new enquiry came in.",
+    "cw.quote_saved": "A quote is ready.",
+    "cw.quote_accepted": "A client said yes to a quote.",
+    "cw.part_done": "A part of a job is finished.",
+    "cw.invoice_saved": "An invoice was written.",
+}
+MOST_SAMPLE_LINES = 40
+
+
+def lines_from_saved_events(company_id: uuid.UUID, days: int = 7) -> int:
+    """The chat lines of a sample company from what is saved of its last days, each with the
+    time of its event. The history of a sample never passes the dispatcher (D23), so without
+    this its chat is empty. Running it again adds nothing. Returns how many lines are new."""
+    if not get_company(company_id).is_sample:
+        return 0
+    added = 0
+    with transaction():
+        since = datetime.now(UTC) - timedelta(days=days)
+        events = db.session.scalars(
+            scoped(Event, company_id)
+            .where(Event.occurred_at >= since, Event.type.in_([*LINES, *SAMPLE_LINES]))
+            .order_by(Event.occurred_at.desc(), Event.seq.desc())
+            .limit(MOST_SAMPLE_LINES)
+        ).all()
+        for event in reversed(events):
+            with db.session.begin_nested():
+                if event.type in SAMPLE_LINES:
+                    line = post_line(
+                        company_id,
+                        company_room(company_id),
+                        SAMPLE_LINES[event.type],
+                        owner_only=True,
+                        dedupe_key=f"sample:{event.id}",
+                        details={"event": event.type},
+                        at=event.occurred_at,
+                    )
+                    added += line is not None
+                else:
+                    from_event(event)
+    return added
 
 
 def from_event(event) -> None:
