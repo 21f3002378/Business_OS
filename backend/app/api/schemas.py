@@ -458,9 +458,18 @@ class BriefOut(BaseModel):
     written_at: datetime
 
 
+class RunsOutOut(BaseModel):
+    material: str
+    member_id: uuid.UUID = Field(description="The contact to ask for a restock")
+    type: str
+
+
 class OverviewOut(BaseModel):
     currency: str
     key_numbers: list[KeyNumberOut]
+    runs_out: RunsOutOut | None = Field(
+        None, description="A material that is gone today and not being restocked. Owner only"
+    )
     brief: BriefOut | None = Field(description="Today's, once it is written. Null for staff")
     next_brief_at: datetime | None = Field(description="Null when nobody writes one here")
 

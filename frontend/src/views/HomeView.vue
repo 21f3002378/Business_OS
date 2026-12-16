@@ -1,4 +1,6 @@
 <script setup>
+import { askForWork } from '@/api/tasks.js'
+import Button from 'primevue/button'
 import Message from 'primevue/message'
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -93,6 +95,25 @@ watch(moving, () => {
 })
 
 /** Orders change the key numbers, and a change starts new work. */
+/** A material that is gone today and that nobody is restocking yet. */
+const runsOut = computed(() => (session.isOwner && overview.data?.runs_out) || null)
+const restocking = ref(false)
+const restockError = ref('')
+async function askRestock() {
+  if (restocking.value || !runsOut.value) return
+  restocking.value = true
+  restockError.value = ''
+  const companyId = session.currentCompanyId
+  try {
+    await askForWork(companyId, { memberId: runsOut.value.member_id, type: runsOut.value.type })
+    await Promise.all([overview.load(companyId), loadTasks()])
+  } catch (e) {
+    restockError.value = e.message
+  } finally {
+    restocking.value = false
+  }
+}
+
 async function afterDecision(approval) {
   overview.load(session.currentCompanyId)
   await loadTasks()
@@ -167,8 +188,29 @@ const news = computed(() => {
       :company-id="session.currentCompanyId"
     />
     <div class="home-parts">
+      <section
+        v-if="runsOut"
+        class="runs-out"
+        aria-labelledby="runs-out-title"
+      >
+        <p id="runs-out-title">
+          {{ t('home.runs_out', { material: runsOut.material }) }}
+        </p>
+        <Button
+          :label="t('home.ask_restock')"
+          :loading="restocking"
+          @click="askRestock"
+        />
+        <p
+          v-if="restockError"
+          class="problem"
+          role="alert"
+        >
+          {{ restockError }}
+        </p>
+      </section>
       <TaskPanel
-        v-if="session.isOwner"
+        v-if="session.isOwner && (!runsOut || needsYou.items?.length)"
         class="needs-you"
         :class="{ urgent: needsYou.items?.length }"
         short
@@ -241,6 +283,23 @@ const news = computed(() => {
 </template>
 
 <style scoped>
+.runs-out {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: 1rem;
+  background: var(--p-amber-50, #fffbeb);
+  border: 1px solid var(--p-amber-200, #fde68a);
+}
+
+.runs-out p {
+  margin: 0;
+  font-weight: 600;
+}
+
 .home-parts {
   display: flex;
   flex-direction: column;

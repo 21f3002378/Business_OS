@@ -64,5 +64,7 @@
   "examples.software.text": "We build websites and small apps for local businesses. There are four of us. I lose time writing quotes and reminding clients to pay.",
   "examples.tailor.button": "A tailoring shop",
   "examples.tailor.text": "We stitch blouses and school uniforms. Two tailors work with me. Customers order on WhatsApp and I forget who has paid and who has not.",
-  "language.partly": "Some pages are still in English."
+  "language.partly": "Some pages are still in English.",
+  "home.runs_out": "{material} runs out today.",
+  "home.ask_restock": "Ask for a restock now"
 }
