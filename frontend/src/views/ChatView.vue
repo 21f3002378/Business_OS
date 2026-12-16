@@ -188,7 +188,10 @@ async function give(body) {
             :class="['line', line.message.kind, { mine: line.message.mine }]"
           >
             <span class="who">{{ line.message.by_name ?? (line.message.mine ? 'You' : '') }}</span>
-            <span class="words">{{ line.message.text }}</span>
+            <span
+              class="words"
+              :data-own-words="line.message.mine || null"
+            >{{ line.message.text }}</span>
             <Tag
               v-if="line.message.kind === 'work' && line.message.status"
               :value="statusWords(line.message.status)"

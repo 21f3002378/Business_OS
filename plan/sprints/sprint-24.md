@@ -1,6 +1,6 @@
 # Sprint 24: Hindi on every page
 
-**Status:** planned on 2026-12-16 (group 4, [plan](../group-4-plan.md)). Check it again against the code of `sprint-23` before building.
+**Status:** done on 2026-12-16, [report](../reports/sprint-24-report.md). Built with one dictionary instead of keys (D148), so S24-02 to S24-07 are one piece of work.
 **Need:** should. **Size:** about 42 hours. **Ready by, at the latest:** Tuesday, 29 December. No stop after it (D146): sprint 25 follows at once.
 **Branch:** `sprint-24`, from `sprint-23`. Local commits only (D146).
 **Goal:** a login that chose Hindi reads every owner and staff page in Hindi: the pages, the drawers, the cards, the start of a company, the rules and the states of work.
@@ -32,15 +32,15 @@ the browser check opens each page in Hindi at the phone width without a broken l
 
 | ID | Area | Task | Acceptance check | Hours |
 | --- | --- | --- | --- | --- |
-| S24-01 | Plan | Board checked against `sprint-23` | Changes written | 0.5 |
-| S24-02 | Frontend | **A finder and a guard:** a script that lists every fixed English text of a page, and a test for every page in Hindi | The test fails today on every page outside the first eight | 4 |
-| S24-03 | Frontend | **Office:** rooms, chart, list, the card on a desk, the employee panel (Work, Job, the job card, trust, level, skills), the task drawer, the result views | The page test passes in Hindi | 8 |
-| S24-04 | Frontend | **Chat, Clients, Money, the report, Stock** | The page tests pass | 9 |
-| S24-05 | Frontend | **Control:** decisions, rules (with "what runs by itself"), team, this company, wallet, use; the request cards that are not translated yet | The page tests pass | 7 |
-| S24-06 | Frontend | **The start:** describe, questions, the proposal, first steps, import, login, registration, joining, the page "not found" | The page tests pass | 6 |
-| S24-07 | Full stack | **What the server says:** error codes, department and post names by key, rule names by key, the states of work | A list test: every code in `hi.json` exists in the server code; names by key on the pages | 5 |
-| S24-08 | Review | `plan/reports/hindi-to-read.md`; the line of sprint 22 removed; the browser check in Hindi at the phone width | Nothing breaks; the list is complete | 1.5 |
-| S24-09 | Review | Report, board, demo script, backlog; all checks; then sprint 25 without waiting (D146) | All green | 1.5 |
+| S24-01 ✓ | Plan | Board checked against `sprint-23` | Changes written | 0.5 |
+| S24-02 ✓ | Frontend | **A finder and a guard:** a script that lists every fixed English text of a page, and a test for every page in Hindi | The test fails today on every page outside the first eight | 4 |
+| S24-03 ✓ | Frontend | **Office:** rooms, chart, list, the card on a desk, the employee panel (Work, Job, the job card, trust, level, skills), the task drawer, the result views | The page test passes in Hindi | 8 |
+| S24-04 ✓ | Frontend | **Chat, Clients, Money, the report, Stock** | The page tests pass | 9 |
+| S24-05 ✓ | Frontend | **Control:** decisions, rules (with "what runs by itself"), team, this company, wallet, use; the request cards that are not translated yet | The page tests pass | 7 |
+| S24-06 ✓ | Frontend | **The start:** describe, questions, the proposal, first steps, import, login, registration, joining, the page "not found" | The page tests pass | 6 |
+| S24-07 ✓ | Full stack | **What the server says:** error codes, department and post names by key, rule names by key, the states of work | A list test: every code in `hi.json` exists in the server code; names by key on the pages | 5 |
+| S24-08 ✓ | Review | `plan/reports/hindi-to-read.md`; the line of sprint 22 removed; the browser check in Hindi at the phone width | Nothing breaks; the list is complete | 1.5 |
+| S24-09 ✓ | Review | Report, board, demo script, backlog; all checks; then sprint 25 without waiting (D146) | All green | 1.5 |
 
 ## How to build each task
 

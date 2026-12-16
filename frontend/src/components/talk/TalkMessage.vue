@@ -57,7 +57,7 @@ const sentences = () => [
     :class="mine ? 'mine' : 'theirs'"
   >
     <p class="said">
-      <span class="who">{{ mine ? 'You: ' : 'Answer: ' }}</span>{{ message.text }}
+      <span class="who">{{ mine ? 'You: ' : 'Answer: ' }}</span><span :data-own-words="mine || null">{{ message.text }}</span>
     </p>
     <p
       v-if="tellName"
