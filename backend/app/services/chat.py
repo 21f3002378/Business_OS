@@ -328,6 +328,58 @@ def post_line(
     return message
 
 
+def _is_named(member: Member, text: str) -> bool:
+    """Whether the text calls this member with "@Name" or "@First"."""
+    names = [member.display_name, *member.display_name.split()[:1]]
+    return any(name and re.search(rf"(?<!\w)@{re.escape(name)}\b", text, re.I) for name in names)
+
+
+def answering(company_id: uuid.UUID) -> list[Member]:
+    """Who answers a question in a room: the CEO first, then a product manager."""
+    from app.services import talk
+
+    head = talk.head_of(company_id)
+    found = [
+        each
+        for each in talk.contacts(company_id)
+        if each.role_key in ANSWERING_ROLES and each.id != (head.id if head else None)
+    ]
+    return [head, *found] if head else found
+
+
+def _silent_employee(company_id: uuid.UUID, text: str) -> Member | None:
+    """An AI employee who is called by name but does not answer in rooms."""
+    speaking = {each.id for each in answering(company_id)}
+    members = db.session.scalars(
+        scoped(Member, company_id)
+        .where(Member.kind == "ai", Member.status != "retired")
+        .order_by(Member.sort_order, Member.display_name)
+    )
+    return next(
+        (each for each in members if each.id not in speaking and _is_named(each, text)), None
+    )
+
+
+def _say_who_answers(
+    company_id: uuid.UUID, user_id: int, room: ChatRoom, message: ChatMessage, member: Member
+) -> None:
+    """A fixed line of the app, without a speaker and without a model (D137)."""
+    from app.services import talk
+
+    name = member.display_name
+    head = talk.head_of(company_id)
+    if not _is_owner(company_id, user_id):
+        words = f"{name} does not answer here. Please tell the owner."
+    elif head is not None:
+        words = (
+            f"{name} answers through {head.display_name}. Write @{head.display_name} and your "
+            f"question, or give {name} work with the buttons below."
+        )
+    else:
+        words = f"{name} does not answer here. Give {name} work with the buttons below."
+    post_line(company_id, room, words, thread_id=message.id, dedupe_key=f"mention:{message.id}")
+
+
 def _mentioned(company_id: uuid.UUID, text: str) -> Member | None:
     """The CEO or a product manager, when the text starts a question to them with "@Name"."""
     from app.services import talk
@@ -361,6 +413,8 @@ def write(
         contact = _mentioned(company_id, text)
         if contact is not None:
             _answer_mention(company_id, user_id, room, message, contact, text, actor=actor)
+        elif (silent := _silent_employee(company_id, text)) is not None:
+            _say_who_answers(company_id, user_id, room, message, silent)
     return message
 
 
@@ -456,9 +510,18 @@ def people_in(company_id: uuid.UUID, user_id: int, room: ChatRoom) -> list[Who]:
         found.where(Member.status != "retired").order_by(Member.sort_order, Member.display_name)
     ).all()
     out: list[Who] = []
+    nearest = asking.contacts(company_id) if owner else {}
+    by_contact: dict[uuid.UUID, list] = {}
     for member in rows:
         if member.kind == "ai":
-            requests = asking.requests_to(member) if owner else []
+            requests = []
+            if owner and member.owner_contact:
+                requests = asking.requests_to(member)
+            elif owner and (contact := nearest.get(member.id)) is not None:
+                # What the contact may be asked for and this employee does itself
+                if contact.id not in by_contact:
+                    by_contact[contact.id] = asking.requests_to(contact)
+                requests = [r for r in by_contact[contact.id] if r.done_by.id == member.id]
             out.append(Who(member, requests, False))
         else:
             out.append(
@@ -498,7 +561,7 @@ def give_work(
                 raise ForbiddenError("Only the owner asks an AI employee for work.")
             if not type:
                 raise ValidationFailedError("Choose the work.")
-            task, is_new = asking.ask(company_id, member.id, type, actor=actor)
+            task, is_new = asking.ask_member(company_id, member.id, type, actor=actor)
         else:
             if not title:
                 raise ValidationFailedError("Say what the work is.")

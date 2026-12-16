@@ -300,3 +300,131 @@ def test_the_owner_asks_the_head_in_a_room_and_the_answer_comes_back_into_the_th
     ).all()
     assert [each.by_member_id for each in replies] == [head.id]
     assert replies[0].owner_only and replies[0].text
+
+
+# --- Department rooms (sprint 22, bug 4) -------------------------------------------------------
+
+
+def finance_room(studio):
+    from app.models.org import Department
+
+    rohan = db.session.scalars(
+        select(Member).where(Member.company_id == studio.company_id, Member.display_name == "Rohan")
+    ).one()
+    department = db.session.get(Department, rohan.department_id)
+    return rohan, chat.department_room(studio.company_id, department.id)
+
+
+def test_department_room_offers_the_work_of_an_employee_below_the_top(app, studio):
+    rohan, room = finance_room(studio)
+    assert not rohan.owner_contact
+    owner = owner_id(studio)
+
+    who = next(
+        each for each in chat.people_in(studio.company_id, owner, room) if each.member.id == rohan.id
+    )
+    assert who.requests
+    assert {each.done_by.id for each in who.requests} == {rohan.id}
+
+    ravi = person(studio, "Ravi", "Developer")
+    ravi_user = login_for(app, studio, ravi, "ravi@example.com")
+    for each in chat.people_in(studio.company_id, ravi_user, chat.company_room(studio.company_id)):
+        assert each.requests == []
+
+
+def test_department_room_work_for_an_employee_below_the_top_goes_through_the_contact_once(studio):
+    rohan, room = finance_room(studio)
+    owner = owner_id(studio)
+    who = next(
+        each for each in chat.people_in(studio.company_id, owner, room) if each.member.id == rohan.id
+    )
+    request = next(
+        (each for each in who.requests if each.work.key == "finance.money_report"), who.requests[0]
+    )
+
+    def give():
+        return chat.give_work(
+            studio.company_id,
+            owner,
+            room.id,
+            rohan.id,
+            type=request.work.key,
+            title=None,
+            note=None,
+            actor=USER,
+        )
+
+    first, second = give(), give()
+    assert first.id == second.id
+    task = db.session.scalars(select(Task).where(Task.id == first.task_id)).one()
+    assert task.assignee_id == rohan.id
+    assert first.text == f"Rohan: {task.title}"
+
+
+def test_department_room_a_kind_that_is_not_his_is_refused(studio):
+    from app.core.errors import AppError
+
+    rohan, room = finance_room(studio)
+    with pytest.raises(AppError) as refused:
+        chat.give_work(
+            studio.company_id,
+            owner_id(studio),
+            room.id,
+            rohan.id,
+            type="sales.no_such_work",
+            title=None,
+            note=None,
+            actor=USER,
+        )
+    assert refused.value.code == "cannot_run"
+
+
+def test_department_room_staff_cannot_ask_an_ai_employee(app, studio):
+    rohan, room = finance_room(studio)
+    ravi = person(studio, "Ravi", "Developer")
+    ravi.department_id = rohan.department_id
+    ravi_user = login_for(app, studio, ravi, "ravi@example.com")
+    with pytest.raises(ForbiddenError):
+        chat.give_work(
+            studio.company_id,
+            ravi_user,
+            room.id,
+            rohan.id,
+            type="finance.money_report",
+            title=None,
+            note=None,
+            actor=USER,
+        )
+
+
+def test_department_room_a_mention_of_an_employee_gets_a_fixed_line_and_no_question(studio):
+    from app.services import talk
+
+    rohan, room = finance_room(studio)
+    head = talk.head_of(studio.company_id)
+
+    question = chat.write(
+        studio.company_id, owner_id(studio), room.id, "@Rohan how much is owed?", actor=USER
+    )
+
+    replies = db.session.scalars(
+        select(ChatMessage).where(ChatMessage.thread_id == question.id)
+    ).all()
+    assert len(replies) == 1
+    assert replies[0].by_member_id is None and replies[0].by_user_id is None
+    assert replies[0].text == (
+        f"Rohan answers through {head.display_name}. Write @{head.display_name} and your "
+        "question, or give Rohan work with the buttons below."
+    )
+    assert db.session.scalars(select(Task).where(Task.type == talk.TALK)).all() == []
+
+
+def test_department_room_says_who_answers(studio):
+    from app.services import talk
+
+    head = talk.head_of(studio.company_id)
+    answering = chat.answering(studio.company_id)
+    assert answering[0].id == head.id
+    assert all(
+        each.id == head.id or each.role_key in chat.ANSWERING_ROLES for each in answering
+    )

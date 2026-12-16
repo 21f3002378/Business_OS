@@ -7,6 +7,7 @@ import Textarea from 'primevue/textarea'
 import { computed, nextTick, ref, watch } from 'vue'
 
 import { getMessages, giveWork, listRooms, markRead, sendMessage } from '@/api/chat.js'
+import { useOpenTask } from '@/composables/useOpenTask.js'
 import { merged, statusWords, threadsOf } from '@/lib/chat.js'
 import { useSessionStore } from '@/stores/session.js'
 import { useStreamStore } from '@/stores/live.js'
@@ -15,11 +16,13 @@ import { useStreamStore } from '@/stores/live.js'
 
 const session = useSessionStore()
 const stream = useStreamStore()
+const { openTask } = useOpenTask()
 
 const rooms = ref([])
 const roomId = ref(null)
 const messages = ref([])
 const people = ref([])
+const answering = ref([])
 const error = ref('')
 const text = ref('')
 const sending = ref(false)
@@ -55,6 +58,7 @@ async function loadRoom({ fresh = false } = {}) {
     )
     messages.value = fresh ? page.messages : merged(messages.value, page.messages)
     people.value = page.people
+    answering.value = page.answering ?? []
     error.value = ''
     await nextTick()
     if (log.value) log.value.scrollTop = log.value.scrollHeight
@@ -164,6 +168,14 @@ async function give(body) {
           <p class="muted">
             The owner can read this room.
           </p>
+          <p
+            v-if="answering.length"
+            class="muted"
+          >
+            Who answers here:
+            {{ answering.map((each) => `@${each.name} (${each.title})`).join(', ') }}. The others get
+            work with the buttons.
+          </p>
         </header>
 
         <ol
@@ -181,12 +193,22 @@ async function give(body) {
               v-if="line.message.kind === 'work' && line.message.status"
               :value="statusWords(line.message.status)"
             />
-            <router-link
-              v-if="line.message.kind === 'card'"
-              :to="{ name: 'home' }"
-            >
-              Look at it
-            </router-link>
+            <template v-if="line.message.kind === 'card'">
+              <button
+                v-if="line.message.task_id"
+                type="button"
+                class="look"
+                @click="openTask(line.message.task_id)"
+              >
+                Look at it
+              </button>
+              <router-link
+                v-else
+                :to="{ name: 'home' }"
+              >
+                Look at it
+              </router-link>
+            </template>
             <ol
               v-if="line.replies.length"
               class="thread"
@@ -286,6 +308,16 @@ async function give(body) {
 </template>
 
 <style scoped>
+.look {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--p-primary-color);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .chat-layout {
   display: grid;
   grid-template-columns: 14rem 1fr;

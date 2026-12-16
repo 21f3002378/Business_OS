@@ -52,11 +52,18 @@ class MessagesIn(BaseModel):
     after: int = Field(default=0, ge=0)
 
 
+class AnsweringOut(BaseModel):
+    name: str
+    title: str
+
+
 class MessagesOut(BaseModel):
     room: RoomOut
     messages: list[MessageOut]
     # Who can be given work here, and how
     people: list["PersonOut"]
+    # Who answers a question written in a room
+    answering: list[AnsweringOut]
 
 
 class RequestOut(BaseModel):
@@ -164,6 +171,10 @@ def _page(room_id, after: int) -> MessagesOut:
         room=_room_out(room),
         messages=[_message_out(each, names) for each in rows],
         people=[_person_out(each) for each in chat.people_in(g.company_id, current_user.id, room)],
+        answering=[
+            AnsweringOut(name=each.display_name, title=each.title)
+            for each in chat.answering(g.company_id)
+        ],
     )
 
 

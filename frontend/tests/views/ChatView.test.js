@@ -10,6 +10,9 @@ import ChatView from '@/views/ChatView.vue'
 
 import { ME } from '../helpers.js'
 
+const openTask = vi.fn()
+vi.mock('@/composables/useOpenTask.js', () => ({ useOpenTask: () => ({ openTask }) }))
+
 vi.mock('@/api/chat.js', () => ({
   listRooms: vi.fn(),
   getMessages: vi.fn(),
@@ -53,7 +56,12 @@ beforeEach(() => {
   session.user = ME.user
   session.memberships = ME.memberships
   listRooms.mockResolvedValue({ rooms: [ROOM] })
-  getMessages.mockResolvedValue({ room: ROOM, messages: [message()], people: [RAVI, ROHAN] })
+  getMessages.mockResolvedValue({
+    room: ROOM,
+    messages: [message()],
+    people: [RAVI, ROHAN],
+    answering: [{ name: 'Aditi', title: 'CEO' }],
+  })
   markRead.mockResolvedValue(null)
 })
 afterEach(() => wrapper?.unmount())
@@ -125,6 +133,35 @@ describe('the chat page', () => {
 
     expect(wrapper.get('.line.work').text()).toContain('To check')
     expect(wrapper.get('.thread').text()).toContain('Done it')
+  })
+
+  it('opens the task of a card with "Look at it"', async () => {
+    getMessages.mockResolvedValue({
+      room: ROOM,
+      messages: [message({ kind: 'card', text: 'A reminder waits', task_id: 't-9' })],
+      people: [],
+      answering: [],
+    })
+    wrapper = mount(ChatView, {
+      global: { plugins: [PrimeVue], stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+    })
+    await flushPromises()
+
+    await wrapper
+      .findAll('button')
+      .find((each) => each.text() === 'Look at it')
+      .trigger('click')
+
+    expect(openTask).toHaveBeenCalledWith('t-9')
+  })
+
+  it('says who answers in the room', async () => {
+    wrapper = mount(ChatView, {
+      global: { plugins: [PrimeVue], stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+    })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Who answers here: @Aditi (CEO).')
   })
 
   it('asks for the new messages when the stream says the chat changed', async () => {
