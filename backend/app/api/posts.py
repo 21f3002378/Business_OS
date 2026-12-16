@@ -1,6 +1,7 @@
 """The posts of a company: who holds each one, add, a person does it, take away (S16-08, D124)."""
 
 import uuid
+from typing import Literal
 
 from flask import Blueprint, g, request
 from flask_security import auth_required, current_user
@@ -11,7 +12,7 @@ from app.api.schemas import ErrorOut
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services import posts
+from app.services import posts, team_plan
 
 bp = Blueprint("posts", __name__)
 TAGS = ["Team"]
@@ -146,3 +147,46 @@ def remove(company_id, key):
     """Take the post away. What needs it waits; its open work is cancelled."""
     posts.remove_post(g.company_id, key, actor=_actor())
     return _out(posts.get_post(g.company_id, key))
+
+
+class TeamRowIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    key: str | None = Field(default=None, max_length=80)
+    kind: Literal["ai", "person"]
+    title: str = Field(default="", max_length=120)
+    name: str = Field(default="", max_length=120)
+    department_id: uuid.UUID | None = None
+
+
+class TeamPlanIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    group_id: uuid.UUID
+    rows: list[TeamRowIn] = Field(min_length=1, max_length=team_plan.MOST)
+
+
+class AddedOut(BaseModel):
+    id: uuid.UUID
+    name: str
+
+
+class TeamPlanOut(BaseModel):
+    added: list[AddedOut]
+
+
+@bp.post("/companies/<uuid:company_id>/team-plan")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    json=TeamPlanIn,
+    resp=Response(HTTP_200=TeamPlanOut, HTTP_404=ErrorOut, HTTP_409=ErrorOut, HTTP_422=ErrorOut),
+    tags=TAGS,
+)
+def add_team(company_id):
+    """ "Add these": the ticked rows of a team card, all or nothing, and only once."""
+    body: TeamPlanIn = request.context.json
+    members = team_plan.apply(
+        g.company_id, body.group_id, [row.model_dump() for row in body.rows], actor=_actor()
+    )
+    return TeamPlanOut(added=[AddedOut(id=m.id, name=m.display_name) for m in members])

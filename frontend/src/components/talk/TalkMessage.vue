@@ -6,6 +6,7 @@ import { RouterLink } from 'vue-router'
 import { addNote, dropCard } from '@/api/talk.js'
 import ListenButton from '@/components/ListenButton.vue'
 import PeopleCard from '@/components/talk/PeopleCard.vue'
+import TeamCard from '@/components/talk/TeamCard.vue'
 import UnderstoodCard from '@/components/writing/UnderstoodCard.vue'
 
 /** One thing that was said. The head's words are shown as text, never as HTML. */
@@ -88,6 +89,12 @@ const sentences = () => [
         v-if="message.people_card && !dropped"
         :company-id="companyId"
         :card="message.people_card"
+        @discard="discard"
+      />
+      <TeamCard
+        v-if="message.team_card && !dropped"
+        :company-id="companyId"
+        :card="message.team_card"
         @discard="discard"
       />
       <p

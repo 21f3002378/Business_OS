@@ -925,5 +925,8 @@
  "What it may use, and when it works": "यह क्या इस्तेमाल कर सकता है, और कब काम करता है",
  "About {} credits a month, plus what you ask for.": "महीने के करीब {} क्रेडिट, और जो आप कहें वह अलग।",
  "Costs only what you ask for.": "पैसा सिर्फ़ उसी का जो आप कहें।",
- "Trying it on your records. Nothing is saved...": "आपके रिकॉर्ड पर आज़मा रहे हैं। कुछ सेव नहीं होगा..."
+ "Trying it on your records. Nothing is saved...": "आपके रिकॉर्ड पर आज़मा रहे हैं। कुछ सेव नहीं होगा...",
+ "Add these": "इन्हें जोड़ें",
+ "Team to add": "जोड़ने वाली टीम",
+ "Added: {}. You find them under Control, Team.": "जुड़ गए: {}। ये कंट्रोल, टीम में मिलेंगे।"
 }

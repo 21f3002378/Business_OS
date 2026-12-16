@@ -55,6 +55,13 @@ def _message(found, states=None) -> TalkMessageOut:
             **people_card,
             "added": [{"id": str(each.id), "name": each.display_name} for each in members],
         }
+    team_card = details.get("team_card")
+    if team_card:
+        members = added.get(team_card.get("group_id"), [])
+        team_card = {
+            **team_card,
+            "added": [{"id": str(each.id), "name": each.display_name} for each in members],
+        }
     return TalkMessageOut(
         id=found.id,
         seq=found.seq,
@@ -70,6 +77,7 @@ def _message(found, states=None) -> TalkMessageOut:
         language=details.get("language"),
         card=card,
         people_card=people_card,
+        team_card=team_card,
         card_dropped=bool(details.get("card_dropped")),
     )
 

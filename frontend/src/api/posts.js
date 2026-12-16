@@ -59,3 +59,12 @@ export const removePost = (companyId, key) =>
  */
 export const tryPost = (companyId, key) =>
   api.post(`${base(companyId)}/${encodeURIComponent(key)}/practice`, {})
+
+/**
+ * "Add these": the ticked rows of a team card. The same `group_id` counts once.
+ * @param {string} companyId
+ * @param {{ group_id: string, rows: object[] }} body
+ * @returns {Promise<{ added: { id: string, name: string }[] }>}
+ */
+export const addTeam = (companyId, body) =>
+  api.post(`/companies/${encodeURIComponent(companyId)}/team-plan`, body)

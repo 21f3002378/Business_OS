@@ -465,8 +465,9 @@ def card_states(
         details = message.details or {}
         if (details.get("card") or {}).get("group_id"):
             writes.add(details["card"]["group_id"])
-        if (details.get("people_card") or {}).get("group_id"):
-            adds.add(details["people_card"]["group_id"])
+        for kind in ("people_card", "team_card"):
+            if (details.get(kind) or {}).get("group_id"):
+                adds.add(details[kind]["group_id"])
     saved: dict[str, list[WrittenDown]] = {}
     if writes:
         rows = db.session.scalars(
@@ -481,7 +482,7 @@ def card_states(
         entries = list(
             db.session.scalars(
                 scoped(AuditEntry, company_id).where(
-                    AuditEntry.action == "people.added_many",
+                    AuditEntry.action.in_(("people.added_many", "team.planned")),
                     AuditEntry.details["group_id"].as_string().in_(adds),
                 )
             )
@@ -508,7 +509,9 @@ def drop_card(
             )
         )
         details = (message.details or {}) if message is not None else {}
-        if message is None or not (details.get("card") or details.get("people_card")):
+        if message is None or not (
+            details.get("card") or details.get("people_card") or details.get("team_card")
+        ):
             raise NotFoundError("We could not find that message.", code="message_not_found")
         message.details = {**details, "card_dropped": True}
         audit(company_id, "talk.card_dropped", actor=actor, target_type="talk_message")

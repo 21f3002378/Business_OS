@@ -594,6 +594,9 @@ class TalkMessageOut(BaseModel):
     people_card: dict | None = Field(
         None, description="People to add that were read from a sentence; nobody is added yet"
     )
+    team_card: dict | None = Field(
+        None, description="Posts proposed for a goal; nobody is added yet"
+    )
     card_dropped: bool = Field(False, description="The owner said the card was not right")
 
 
