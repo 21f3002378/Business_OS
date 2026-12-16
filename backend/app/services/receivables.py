@@ -144,6 +144,7 @@ def money_came_in(
     on: date,
     actor: Actor,
     request_id: uuid.UUID | None = None,
+    paid_by: str | None = None,
 ) -> LedgerEntry:
     """The owner saw the money. The app itself never looks into a bank account."""
     today = today_in(get_company(company_id))
@@ -159,6 +160,7 @@ def money_came_in(
         description=f"Payment: {_name_of(company_id, bill_id)}"[:200],
         actor=actor,
         request_id=request_id,
+        paid_by=paid_by,
     )
 
 
@@ -199,6 +201,9 @@ def note_reminders(company_id: uuid.UUID, texts: dict[uuid.UUID, str], *, actor:
             .execution_options(populate_existing=True)
         ).all()
         for contact in contacts:
+            if contact.attributes.get(LAST_REMINDED_ON) == today:
+                # Another list noted this customer today already (S17-07)
+                continue
             contact.attributes = contact.attributes | {LAST_REMINDED_ON: today}
             details: dict[str, Any] = {"contact_id": contact.id, "text": texts[contact.id]}
             audit(

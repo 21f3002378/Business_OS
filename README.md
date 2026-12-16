@@ -132,6 +132,17 @@ asked whom and what they answered. **Chart** and **List** are two other ways to 
 people, and a phone starts with the list. Live needs Redis; without it the page still works and
 looks again by itself every few seconds.
 
+### Ready to show: a fresh demo in one command
+
+```powershell
+flask --app wsgi demo-fresh you@example.com
+```
+
+It puts the old **sample** companies of that login away (a real company is never touched) and
+makes three new ones with records up to today: a candle studio, a service firm and a software
+firm. If the login does not exist, set `BUSINESSOS_USER_PASSWORD` first; the password is never
+printed. The script to play is [`plan/demo-script.md`](plan/demo-script.md).
+
 ### 6. A sample business with history
 
 `seed-sample` creates an empty company. `load-scenario` creates one that has been running

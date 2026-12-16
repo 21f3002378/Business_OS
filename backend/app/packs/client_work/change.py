@@ -91,7 +91,7 @@ def read_change(
         return Change(
             "The AI may not read texts of this company, so I only understand a discount, for "
             f'example "10 percent less". {NOT_CHANGED} For anything else, say no and choose the '
-            "lines again."
+            "lines again. You can allow the AI under Control, This company."
         )
     answer = answer_from_facts(
         context,

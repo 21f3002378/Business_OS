@@ -35,6 +35,8 @@ export const PROPOSAL = {
       name: 'Aditi',
       title: 'CEO',
       department: 'leadership',
+      must: true,
+      stops_without: [],
       jobs: [
         { needs: ['inventory', 'procurement'], work: ['Morning brief', 'Restock decision'] },
         { needs: [], work: ['Morning brief'] },
@@ -45,6 +47,8 @@ export const PROPOSAL = {
       name: 'Neha',
       title: 'Procurement Manager',
       department: 'procurement',
+      must: false,
+      stops_without: ['Restock'],
       jobs: [{ needs: ['inventory', 'procurement'], work: ['Restock plan'] }],
     },
   ],

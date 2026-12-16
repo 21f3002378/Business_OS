@@ -32,6 +32,8 @@ class TalkMessage(CompanyScoped, db.Model):
     task_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tasks.id"), index=True)
     # Makes a message that arrives twice one message
     request_id: Mapped[str | None] = mapped_column(String(64))
+    # Who the owner talks to. None: the head of the company, as before (S18-04)
+    member_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("members.id"), index=True)
 
 
 class TalkNote(CompanyScoped, db.Model):

@@ -214,7 +214,15 @@ def test_the_routes_ask_read_and_delete(app, money, model, user_id):
     assert answered["answering"] is None
     assert answered["messages"][-1]["text"] == "Your cash is ₹900."
     assert answered["head"]["name"] == "Aditi"
-    assert [each["key"] for each in answered["ready"]] == list(QUESTIONS)
+    assert [each["key"] for each in answered["ready"]] == [
+        "what_next",
+        "free_money",
+        "who_owes",
+        "running_out",
+        "best_sellers",
+        "money_this_month",
+    ]
+    assert set(QUESTIONS) >= {each["key"] for each in answered["ready"]}
 
     ready = client.post(f"{base}/ready", {"key": "free_money", "request_id": str(uuid.uuid4())})
     assert ready.status_code == 200
@@ -312,7 +320,9 @@ def test_without_the_owners_yes_no_model_reads_a_real_company(
     ask(company_id, user_id=owner_id)
     model.work()
 
-    assert said(company_id, owner_id)[-1].text == sentence("no_ai")
+    last = said(company_id, owner_id)[-1]
+    assert last.text.startswith(sentence("no_ai_plain", name="Aditi"))
+    assert last.details["offers"][0]["key"] == "allow_ai"
     assert model.asked == []
     found = answer(get_company(company_id), "what_next", "en")
     assert found.lines == [sentence("nothing_urgent")]

@@ -296,7 +296,8 @@ def claim_task(task_id: uuid.UUID, *, now: datetime | None = None) -> Claim | No
             return None
         from app.services import credits
 
-        if not credits.hold(task_id, row.company_id, row.type, row.parent_id):
+        level = db.session.scalar(select(Member.model_level).where(Member.id == row.assignee_id))
+        if not credits.hold(task_id, row.company_id, row.type, row.parent_id, level):
             return None
         run = Run(
             id=uuid.uuid4(),

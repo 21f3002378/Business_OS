@@ -1,4 +1,5 @@
 <script setup>
+import SkillPacks from '@/components/SkillPacks.vue'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import { ref, useId, watch } from 'vue'
@@ -229,6 +230,10 @@ const act = (person, what) =>
         maxlength="120"
         autocomplete="off"
       >
+      <SkillPacks
+        :title="title"
+        @pick="skills = $event.join(', ')"
+      />
       <label :for="`${id}-skills`">Skills (with commas)</label>
       <input
         :id="`${id}-skills`"

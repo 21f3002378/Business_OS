@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 import uuid
+from dataclasses import replace
 from decimal import Decimal
 from string import ascii_uppercase
 from typing import Any
@@ -68,7 +69,7 @@ _PLACEHOLDER = re.compile(r"[\[\]{}<>]")
 def run_payment_reminders(context: TaskContext) -> dict[str, Any]:
     company = get_company(context.company_id)
     with record(context, "code", "find_late_payments") as step:
-        late = late_payments(company)
+        late = _without_those_asked_elsewhere(late_payments(company), context)
         step.output = _tables(late)
     if not late.to_remind:
         headline = "Nobody is late with paying."
@@ -102,6 +103,22 @@ def run_payment_reminders(context: TaskContext) -> dict[str, Any]:
         answer = None
     texts = _texts(late, answer)
     raise _ask_owner(context, late, texts, by_model=answer is not None, question=question)
+
+
+def _without_those_asked_elsewhere(late: LatePayments, context: TaskContext) -> LatePayments:
+    """A customer who stands in a list that waits for the owner (of anybody) is left to that
+    list: two employees never remind the same customer (S17-07)."""
+    from app.models.control import Approval
+
+    waiting = db.session.scalars(
+        scoped(Approval, context.company_id)
+        .with_only_columns(Approval.card)
+        .where(Approval.status == "pending", Approval.task_id != context.task_id)
+        .where(Approval.action["tool"].astext == NOTE_REMINDERS)
+    )
+    taken = {row["contact_id"] for card in waiting for row in card.get("reminders", [])}
+    kept = tuple(who for who in late.to_remind if str(who.contact_id) not in taken)
+    return replace(late, to_remind=kept)
 
 
 def in_this_go(late: LatePayments) -> dict[str, LateCustomer]:

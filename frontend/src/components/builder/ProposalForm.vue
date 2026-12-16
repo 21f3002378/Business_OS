@@ -6,6 +6,7 @@ import Message from 'primevue/message'
 import Select from 'primevue/select'
 import { computed, ref, useId } from 'vue'
 
+import AiQuestion from '@/components/builder/AiQuestion.vue'
 import MemberKindTag from '@/components/MemberKindTag.vue'
 import { useRemembered } from '@/composables/useRemembered.js'
 import { previewOf, startEdit, toCreate } from '@/lib/proposal.js'
@@ -34,7 +35,20 @@ const { value: remembered, forget } = useRemembered(
   () => ({ proposed, edit: startEdit(props.plan.proposal) }),
   (old) => old.proposed === proposed,
 )
-const edit = computed(() => remembered.value.edit)
+const edit = computed(() => {
+  const old = remembered.value.edit
+  // Changes remembered before the team could be chosen
+  old.posts ??= {}
+  old.post_people ??= {}
+  old.ai_reads ??= null
+  return old
+})
+const askAi = computed(() => props.plan.ai_question && props.plan.ai_terms)
+const HOLDERS = [
+  { value: 'ai', label: 'AI employee' },
+  { value: 'person', label: 'A person' },
+  { value: 'none', label: 'Not now' },
+]
 const preview = computed(() => previewOf(proposal.value, edit.value))
 const missing = ref('')
 
@@ -58,6 +72,8 @@ function create() {
   if (props.sending) return
   missing.value = ''
   if (!edit.value.company_name.trim()) missing.value = 'Give your company a name.'
+  else if (askAi.value && edit.value.ai_reads === null)
+    missing.value = 'Say whether the AI may read this company.'
   else if (edit.value.people.some((person) => !person.job.trim()))
     missing.value = 'Write for each person what they do, or remove the line.'
   if (missing.value) return
@@ -157,27 +173,73 @@ function create() {
     </section>
 
     <section class="section">
-      <h2>Your AI employees</h2>
+      <h2>Your team</h2>
       <p class="muted">
-        They start to work as soon as there are records. You can give them other names.
+        Choose for each post: an AI employee, a person you have, or nobody for now. You can change it
+        later under Control, Team.
       </p>
       <div class="panel list">
         <div
-          v-for="member in preview.employees"
+          v-for="member in preview.posts"
           :key="member.key"
           class="row"
         >
           <div class="person">
-            <MemberKindTag kind="ai" />
+            <MemberKindTag :kind="member.holder === 'ai' ? 'ai' : 'human'" />
+            <strong>{{ member.title }}</strong>
+            <span
+              v-if="member.must"
+              class="muted"
+            >Always there</span>
+          </div>
+          <div
+            v-if="member.holder === 'ai'"
+            class="person"
+          >
             <InputText
               v-model="edit.names[member.key]"
               :aria-label="`Name of the ${member.title}`"
               maxlength="60"
               size="small"
             />
-            <span>{{ member.title }}</span>
+          </div>
+          <div
+            v-else-if="member.holder === 'person'"
+            class="person"
+          >
+            <InputText
+              v-model="edit.post_people[member.key]"
+              :aria-label="`Name of the person who is your ${member.title}`"
+              placeholder="Name"
+              maxlength="120"
+              size="small"
+            />
           </div>
           <small class="field-help">{{ member.work.join(', ') }}</small>
+          <div
+            v-if="!member.must"
+            class="person holders"
+            role="group"
+            :aria-label="`Who is your ${member.title}`"
+          >
+            <Button
+              v-for="holder in HOLDERS.filter((each) => !member.person_only || each.value !== 'ai')"
+              :key="holder.value"
+              type="button"
+              :label="holder.label"
+              size="small"
+              :severity="member.holder === holder.value ? 'primary' : 'secondary'"
+              :outlined="member.holder !== holder.value"
+              :aria-pressed="member.holder === holder.value"
+              @click="edit.posts[member.key] = holder.value"
+            />
+          </div>
+          <small
+            v-if="member.holder !== 'ai' && member.stops_without?.length"
+            class="field-help"
+          >
+            Without an AI employee here, this waits: {{ member.stops_without?.join(', ') }}.
+          </small>
         </div>
       </div>
       <p
@@ -286,6 +348,12 @@ function create() {
       You also use {{ proposal.outside.join(', ') }}. BusinessOS cannot work with these yet, so this
       part stays with you.
     </p>
+
+    <AiQuestion
+      v-if="askAi"
+      v-model="edit.ai_reads"
+      :terms="plan.ai_terms"
+    />
 
     <Message
       v-if="missing || error"

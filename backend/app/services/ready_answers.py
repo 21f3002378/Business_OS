@@ -20,7 +20,19 @@ from app.services import approvals, ledger, receivables
 from app.services.companies import today_in
 
 MOST_LINES = 5
-QUESTIONS = ("what_next", "free_money", "who_owes", "best_sellers")
+QUESTIONS = (
+    "what_next",
+    "free_money",
+    "who_owes",
+    "best_sellers",
+    "running_out",
+    "open_quotes",
+    "money_this_month",
+)
+# What a company is asked when its kind of business gives no list of its own
+DEFAULT = QUESTIONS[:4]
+# A question that needs a pack is not shown to a company without it
+NEEDS = {"best_sellers": "inventory", "running_out": "inventory", "open_quotes": "client_work"}
 MONEY = Source("Money", "/money")
 
 
@@ -28,6 +40,19 @@ MONEY = Source("Money", "/money")
 class Ready:
     lines: list[str]
     sources: list[Source]
+
+
+def questions_of(company: Company) -> tuple[str, ...]:
+    """The ready questions of this company: its own list (from its kind of business), else all."""
+    own = (company.settings or {}).get("ready_questions")
+    if isinstance(own, list):
+        packs = enabled_packs(company.id)
+        kept = tuple(
+            key for key in own if key in QUESTIONS and (key not in NEEDS or NEEDS[key] in packs)
+        )
+        if kept:
+            return kept
+    return DEFAULT
 
 
 def answer(company: Company, key: str, language: str = "en") -> Ready:
@@ -157,9 +182,54 @@ def best_sellers(company: Company, language: str) -> Ready:
     return Ready(lines, [source])
 
 
+def running_out(company: Company, language: str) -> Ready:
+    insight = get_insight("running_out")
+    if insight is None or "inventory" not in enabled_packs(company.id):
+        return Ready([say("no_goods", language)], [])
+    source = Source("Stock", "/stock")
+    rows = insight.calculate(company, today_in(company)).rows[:MOST_LINES]
+    if not rows:
+        return Ready([say("runs_out_none", language)], [source])
+    lines = [say("runs_out_total", language)]
+    for row in rows:
+        key = "runs_out_line" if row.value >= 0 else "runs_out_line_unknown"
+        lines.append(say(key, language, name=row.name, left=row.note, days=row.value))
+    return Ready(lines, [source])
+
+
+def open_quotes(company: Company, language: str) -> Ready:
+    insight = get_insight("waiting_quotes")
+    if insight is None or "client_work" not in enabled_packs(company.id):
+        return Ready([say("no_quotes", language)], [])
+    source = Source("Clients", "/clients")
+    rows = insight.calculate(company, today_in(company)).rows
+    if not rows:
+        return Ready([say("quotes_none", language)], [source])
+    total = format_money(sum(row.value for row in rows), company.currency)
+    key = "quotes_one" if len(rows) == 1 else "quotes_total"
+    return Ready([say(key, language, count=len(rows), total=total, oldest=rows[0].note)], [source])
+
+
+def money_this_month(company: Company, language: str) -> Ready:
+    found = get_insight("money_in_out").calculate(company, today_in(company))
+    if not found.enough or not found.rows:
+        return Ready([say("month_not_enough", language)], [MONEY])
+    came, went = (row.value for row in found.rows)
+    line = say(
+        "month_total",
+        language,
+        came=format_money(came, company.currency),
+        went=format_money(went, company.currency),
+    )
+    return Ready([line], [MONEY])
+
+
 _ANSWERS = {
     "what_next": what_next,
     "free_money": free_money,
     "who_owes": who_owes,
     "best_sellers": best_sellers,
+    "running_out": running_out,
+    "open_quotes": open_quotes,
+    "money_this_month": money_this_month,
 }

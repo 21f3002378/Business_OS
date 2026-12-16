@@ -11,6 +11,8 @@ import LoadError from '@/components/LoadError.vue'
 import { resultViews } from '@/components/results/index.js'
 import TaskLine from '@/components/TaskLine.vue'
 import TaskRuns from '@/components/TaskRuns.vue'
+import JobFeedback from '@/components/JobFeedback.vue'
+import JobProposal from '@/components/JobProposal.vue'
 import WorkMark from '@/components/WorkMark.vue'
 import { useFollowing } from '@/composables/useFollowing.js'
 import { formatMoment } from '@/lib/format.js'
@@ -179,6 +181,22 @@ const visible = computed({
         :company-id="companyId"
         :task="task"
         @marked="load"
+      />
+
+      <JobFeedback
+        v-if="task.status === 'done' && task.member_id && session.isOwner && !task.type.startsWith('org.')"
+        :key="`feedback-${task.id}`"
+        class="details"
+        :company-id="companyId"
+        :task-id="task.id"
+      />
+      <JobProposal
+        v-if="task.type === 'org.job_feedback' && task.status === 'done' && session.isOwner"
+        :key="`proposal-${task.id}`"
+        class="details"
+        :company-id="companyId"
+        :task-id="task.id"
+        @answered="load"
       />
 
       <section

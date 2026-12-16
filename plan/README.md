@@ -19,6 +19,9 @@ changed (edit the plan in the same commit as the code).
   [15](reports/sprint-15-report.md)), not in `main`. The part of sprint 15 that needs the server waits for
   Mohit's yes to the [price of the server](server-prices.md) (on hold, D118). Mohit's wishes from his review (D110 to D117) are placed in sprints 14 to 19; employees as real agents
   wait for his decision ([proposal](proposals/real-agents.md)). How: [start-a-sprint.md](start-a-sprint.md).
+- **Group 3 (sprints 16 to 21) is built** on the branches `sprint-16` to `sprint-21` ([review](reports/group-3-review.md)): your team and the job card (16), stronger AI and skills (17),
+  a software team (18), the company chat (19), Hindi screens and payments in parts (20), ready to show with `flask demo-fresh`, the control room with all companies and the models (21).
+  Pushed and merged into `main` at the end (D130). The server, the real owners, payments that need a key, the video and the pitch are left for the next group (D132, [prompt](prompt-group-4.md)).
 - **The AI behind it:** Claude Haiku 5.5 on Mohit's machine (D55, D56), Google Gemini's small model as the free choice for samples (D24, D34).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
   [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),
@@ -36,7 +39,7 @@ changed (edit the plan in the same commit as the code).
 | [start-a-sprint.md](start-a-sprint.md) | How a group of sprints is planned, built and reviewed, the prompt for a new chat, and the rules that always count. |
 | [backlog.md](backlog.md) | Every open wish of the owners and of Mohit, and the sprint it went to. |
 | [conventions.md](conventions.md) | Rules every change must follow (layering, company isolation, money, events, tests). |
-| [sprints/](sprints/) | One board per sprint: tasks, acceptance checks, status. Sprints 14 and 15 are planned in detail, 16 to 21 are drafts. |
+| [sprints/](sprints/) | One board per sprint: tasks, acceptance checks, status. Sprints 14 to 21 are planned in detail. |
 | [drafts/](drafts/office/README.md) | Drafts to click before something is built. Not part of the app. |
 | [reports/](reports/) | Stage and sprint reports: what was done, what is next. |
 | [research/](research/) | Owner research: reports, notes, interview cards, one brief per sprint. Input, not requirements (D16). [other-apps.md](research/other-apps.md): questions at the start, showing AI workers, credits. |

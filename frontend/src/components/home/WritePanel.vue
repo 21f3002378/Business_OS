@@ -5,6 +5,7 @@ import { ref, useTemplateRef } from 'vue'
 import TalkInput from '@/components/talk/TalkInput.vue'
 import WriteForms from '@/components/writing/WriteForms.vue'
 import WrittenList from '@/components/writing/WrittenList.vue'
+import { t } from '@/lib/i18n.js'
 import { useSessionStore } from '@/stores/session.js'
 import { useTalkStore } from '@/stores/talk.js'
 
@@ -36,18 +37,18 @@ function send(words) {
     aria-labelledby="write-title"
   >
     <h2 id="write-title">
-      Ask, or write down what happened
+      {{ t('write.title') }}
     </h2>
     <TalkInput
       v-model="text"
       :is-sample="session.speechAllowed"
-      placeholder="For example: Paid 2,000 for rent yesterday"
+      :placeholder="t('write.placeholder')"
       @send="send"
     />
     <div>
       <Button
         type="button"
-        :label="forms ? 'Close the form' : 'Fill in a form instead'"
+        :label="forms ? t('write.form_close') : t('write.form_open')"
         severity="secondary"
         text
         size="small"

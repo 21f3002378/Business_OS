@@ -75,6 +75,14 @@ class PrepareQuoteIn(_In):
         max_length=50,
         description="What the owner ticked in the price list, so that nobody reads the text",
     )
+    payment_way: Literal["before", "parts", "after"] = Field(
+        default="parts",
+        description="All before the work, in parts (the proposal), or all after the work",
+    )
+
+
+class ClientYesIn(_In):
+    on: date | None = Field(default=None, description="The day the client said yes; default today")
 
 
 class AnswerIn(_In):
@@ -95,6 +103,8 @@ class JobPartOut(BaseModel):
     key: Literal[PART_KEYS]
     amount_minor: int
     done_on: date | None = Field(description="For the start: the day the client said yes")
+    client_ok_on: date | None = Field(description="The day the client said yes to this part")
+    waits_for_client: bool = Field(description="Done, and the next part waits for the client's yes")
     is_next: bool = Field(description="The owner can say now that this is done")
     invoice_number: int | None
     invoiced_on: date | None
@@ -114,6 +124,9 @@ class QuoteOut(BaseModel):
     answered_on: date | None
     discount_percent: int
     total_minor: int
+    payment_way: Literal["before", "parts", "after"]
+    # A text to send when nobody answered for some days (S20-07)
+    follow_up: str | None = None
     letter: str
     lines: list[QuoteLineOut]
     parts: list[JobPartOut]
@@ -144,3 +157,89 @@ class EnquiryListOut(BaseModel):
     )
     enquiries: list[EnquiryOut]
     next_cursor: str | None
+
+
+# --- The pieces of a job (S18-05) ----------------------------------------------------------
+
+
+class PieceIn(_In):
+    title: str = Field(min_length=1, max_length=120)
+    skill: str = Field(default="", max_length=40)
+    days: int = Field(ge=1, le=60)
+    after: int | None = Field(
+        default=None, ge=1, description="The number (from 1) of an earlier piece that comes first"
+    )
+    person_id: uuid.UUID | None = None
+
+
+class PlanIn(_In):
+    pieces: list[PieceIn] = Field(min_length=1, max_length=15)
+
+
+class SplitIn(_In):
+    words: str = Field(default="", max_length=1000, description="What the owner wants, in words")
+
+
+class PieceOwnerIn(_In):
+    person_id: uuid.UUID | None
+
+
+class PieceOut(BaseModel):
+    id: uuid.UUID
+    position: int
+    title: str
+    skill: str
+    days: int
+    after_id: uuid.UUID | None
+    status: Literal["planned", "given", "done"]
+    person_id: uuid.UUID | None
+    person_name: str | None
+    starts_on: date | None
+    due_on: date | None
+    source: str
+    # Where the work of the person stands: given, started, handed_in, sent_back, done
+    work_status: str | None
+    task_id: uuid.UUID | None
+    late: bool
+
+
+class PersonOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    title: str
+
+
+class PiecesOut(BaseModel):
+    quote_id: uuid.UUID
+    pieces: list[PieceOut]
+    people: list[PersonOut]
+    can_split: bool = Field(description="An AI product manager holds the post")
+
+
+class SplitStartedOut(BaseModel):
+    task_id: uuid.UUID
+
+
+class RepeatingBillIn(_In):
+    contact_id: uuid.UUID
+    title: str = Field(min_length=1, max_length=120)
+    amount_minor: int = Field(gt=0)
+    day_of_month: int = Field(ge=1, le=28)
+    starts_on: date | None = Field(default=None, description="Default: today")
+
+
+class RepeatingBillOut(BaseModel):
+    id: uuid.UUID
+    contact_id: uuid.UUID
+    client: str
+    title: str
+    amount_minor: int
+    day_of_month: int
+    starts_on: date
+    ends_on: date | None
+    paused: bool
+    last_month: str | None
+
+
+class RepeatingBillsOut(BaseModel):
+    bills: list[RepeatingBillOut]

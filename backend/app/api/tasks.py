@@ -5,6 +5,7 @@ from typing import Any
 
 from flask import Blueprint, g, request
 from flask_security import auth_required, current_user
+from pydantic import BaseModel, ConfigDict, Field
 from spectree import Response
 
 from app.api.hiding import is_hidden
@@ -25,7 +26,7 @@ from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
 from app.models.work import Run, RunStep, Task
-from app.services import approvals, asking, task_history
+from app.services import approvals, asking, job_feedback, task_history
 from app.services import tasks as tasks_service
 from app.services.asking import contacts
 from app.services.delegation import dismiss, held_up_by, parts_of
@@ -228,3 +229,111 @@ def mark_task(company_id, task_id):
         g.company_id, task_id, body.mark, note=body.note, actor=Actor.for_user(current_user)
     )
     return task_out(task)
+
+
+# --- "This was wrong": a better job card (S18-10) ------------------------------------------
+
+
+class WrongIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    words: str = Field(min_length=1, max_length=500, description="What was wrong")
+
+
+class WrongOut(BaseModel):
+    mode: str = Field(description='"ai": the CEO proposes; "by_hand": change the job card')
+    task_id: uuid.UUID | None
+    member_id: uuid.UUID
+    words: str
+
+
+class ChangeOut(BaseModel):
+    op: str
+    number: int | None
+    text: str
+    before: str | None
+    reason: str
+
+
+class ProposalOut(BaseModel):
+    member_id: uuid.UUID
+    member_name: str
+    words: str
+    changes: list[ChangeOut]
+    answer: str | None = Field(description='"yes" or "no" once the owner answered')
+
+
+class AnsweredOut(BaseModel):
+    applied: bool
+
+
+@bp.post(f"{BASE}/<uuid:task_id>/wrong")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    json=WrongIn,
+    resp=Response(
+        HTTP_200=WrongOut,
+        HTTP_403=ErrorOut,
+        HTTP_404=ErrorOut,
+        HTTP_409=ErrorOut,
+        HTTP_422=ErrorOut,
+    ),
+    tags=TAGS,
+)
+def this_was_wrong(company_id, task_id):
+    """Say what was wrong with finished work. The CEO proposes a better job card, or, when no AI
+    may read this company, the owner changes the job card by hand."""
+    body: WrongIn = request.context.json
+    tasks_service.visible_task(g.company_id, task_id)
+    started = job_feedback.propose(
+        g.company_id, task_id, body.words, actor=Actor.for_user(current_user)
+    )
+    return WrongOut(
+        mode=started.mode, task_id=started.task_id, member_id=started.member_id, words=started.words
+    )
+
+
+@bp.get(f"{BASE}/<uuid:task_id>/proposal")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=Response(HTTP_200=ProposalOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut), tags=TAGS)
+def job_proposal(company_id, task_id):
+    """The changes of a job card that the CEO proposes, with the lines before and after."""
+    tasks_service.visible_task(g.company_id, task_id)
+    result = job_feedback.proposal_of(g.company_id, task_id)
+    return ProposalOut(
+        member_id=result["member_id"],
+        member_name=result["member_name"],
+        words=result["words"],
+        changes=[ChangeOut(**change) for change in result["changes"]],
+        answer=result.get("answer"),
+    )
+
+
+@bp.post(f"{BASE}/<uuid:task_id>/proposal/yes")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    resp=Response(HTTP_200=AnsweredOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut, HTTP_409=ErrorOut),
+    tags=TAGS,
+)
+def job_proposal_yes(company_id, task_id):
+    """Yes: the proposed changes become a new version of the job card."""
+    tasks_service.visible_task(g.company_id, task_id)
+    job_feedback.apply(g.company_id, task_id, actor=Actor.for_user(current_user))
+    return AnsweredOut(applied=True)
+
+
+@bp.post(f"{BASE}/<uuid:task_id>/proposal/no")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    resp=Response(HTTP_200=AnsweredOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut, HTTP_409=ErrorOut),
+    tags=TAGS,
+)
+def job_proposal_no(company_id, task_id):
+    """No: nothing changes."""
+    tasks_service.visible_task(g.company_id, task_id)
+    job_feedback.dismiss(g.company_id, task_id, actor=Actor.for_user(current_user))
+    return AnsweredOut(applied=False)

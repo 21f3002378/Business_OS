@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 from sqlalchemy import select
@@ -97,7 +98,13 @@ def member_of(company_id: uuid.UUID, user_id: int) -> Member | None:
 
 
 def give_work(
-    company_id: uuid.UUID, person_id: uuid.UUID, *, title: str, note: str | None, user_id: int
+    company_id: uuid.UUID,
+    person_id: uuid.UUID,
+    *,
+    title: str,
+    note: str | None,
+    user_id: int,
+    due_on: date | None = None,
 ) -> Task:
     title = _clean(" ".join(title.split()), LONGEST_TITLE)
     if not title:
@@ -119,7 +126,8 @@ def give_work(
             created_by_kind="user",
             created_by_id=str(user_id),
             status="given",
-            input={"notes": _notes([], "given", note, user_id)},
+            input={"notes": _notes([], "given", note, user_id)}
+            | ({"due_on": due_on.isoformat()} if due_on else {}),
             data_origin=origin_for(company, actor),
         )
         db.session.add(task)

@@ -31,6 +31,7 @@ class TickResult:
     expired: int
     given_back: int = 0
     woken: int = 0
+    daily: int = 0
 
 
 def run_tick(now: datetime | None = None) -> TickResult:
@@ -49,7 +50,33 @@ def run_tick(now: datetime | None = None) -> TickResult:
         expired=_part(approvals.close_unanswered, now, 0),
         given_back=_part(lambda _now: credits.give_back_ended(), now, 0),
         woken=_part(lambda _now: credits.wake_all_waiting(), now, 0),
+        daily=_part(run_daily_of_packs, now, 0),
     )
+
+
+def run_daily_of_packs(now: datetime) -> int:
+    """What the packs look for each day (bills that repeat, quotes nobody answered). One
+    company's fault does not stop the others."""
+    from sqlalchemy import select
+
+    from app.core.packs import enabled_packs, registered_packs
+    from app.extensions import db
+    from app.models.company import Company
+    from app.services.companies import today_in
+
+    packs = registered_packs()
+    done = 0
+    for company in db.session.scalars(select(Company).where(Company.archived_at.is_(None))):
+        company_id, today = company.id, today_in(company)
+        for key in enabled_packs(company_id):
+            for handler in packs[key].daily if key in packs else ():
+                try:
+                    handler(company_id, today)
+                    done += 1
+                except Exception:
+                    db.session.rollback()
+                    logger.exception("daily %s of %s failed", handler.__name__, key)
+    return done
 
 
 def _part(work: Callable[[datetime], Any], now: datetime, nothing: Any) -> Any:

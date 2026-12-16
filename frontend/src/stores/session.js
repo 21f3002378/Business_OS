@@ -142,6 +142,12 @@ export const useSessionStore = defineStore('session', () => {
     selectCompany(null)
   }
 
+  /** @param {'en' | 'hi'} language */
+  async function chooseLanguage(language) {
+    const saved = await authApi.setLanguage(language)
+    if (user.value) user.value = { ...user.value, language: saved.language }
+  }
+
   /** Drop what we know about the user, for example after their session ended. */
   function forget() {
     apply(null)
@@ -208,6 +214,7 @@ export const useSessionStore = defineStore('session', () => {
     ensureLoaded,
     login,
     logout,
+    chooseLanguage,
     forget,
     selectCompany,
     addCompany,

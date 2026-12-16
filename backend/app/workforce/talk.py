@@ -34,10 +34,10 @@ from app.models.org import Member
 from app.models.talk import TalkMessage
 from app.runtime.agent import Brief, answer_from_facts, may_ask
 from app.runtime.steps import record
-from app.services import credits, people, talk
+from app.services import credits, first_steps, people, ready_answers, talk
 from app.services.companies import get_company, today_in
 from app.services.tasks import now_utc
-from app.workforce import talk_people, talk_writing
+from app.workforce import talk_people, talk_plain, talk_writing
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +45,7 @@ MOST_CALLS = 4
 MOST_LOOKS = 4
 MOST_LINES = 6
 MOST_OFFERS = 2
+ALLOW_AI_PAGE = "/control/this-company#ai"
 EARLIER = 6
 # A line of the answer, in characters
 LONGEST = 300
@@ -195,8 +196,7 @@ def run_talk(context: TaskContext) -> dict[str, Any]:
         if simple:
             return _card(ask, simple)
         if not may_ask(context):
-            language = _language_of(message.text)
-            return _keep(context, user_id, message_id, say("no_ai", language), language=language)
+            return _without_ai(ask)
         return _answer(ask)
     except TaskStopped as stopped:
         language = ask.language if ask else "en"
@@ -234,6 +234,10 @@ def _answer(ask: _Ask) -> dict[str, Any]:
         ],
         "the_owner_wrote": ask.question,
     }
+    stops = first_steps.what_stops(ask.company.id)
+    if stops:
+        # What the owner said at the start stops their work: the head keeps it in mind
+        facts["what_stops_the_owner"] = ask.names.hide(stops)
     wanted = _call(
         ask,
         Brief(
@@ -264,6 +268,24 @@ def _answer(ask: _Ask) -> dict[str, Any]:
         return _done(ask, say(wanted["wish"], ask.language), sources=[source] if source else [])
     _look(ask, wanted["looks"][:MOST_LOOKS])
     return _write(ask, facts, look_again=True)
+
+
+def _without_ai(ask: _Ask) -> dict[str, Any]:
+    """No AI service may read this company (D68). Never a bare refusal (D127, S16-02).
+
+    Code understands a ready question, a "how do I" question and a wish to add people. Nothing
+    else is understood, so the answer is help and a button that allows the AI."""
+    found = talk_plain.understand(
+        ask.message.text, ask.company.id, ready_answers.questions_of(ask.company)
+    )
+    if found is not None and found.kind == "ready":
+        ready = ready_answers.answer(ask.company, found.key, ask.language)
+        return _done(ask, "\n".join(ready.lines), sources=ready.sources)
+    if found is not None and found.kind == "how_to":
+        return _how_to(ask, found.key)
+    if found is not None and found.kind == "people":
+        return _people_card(ask, list(found.rows), found.department_id)
+    return _help(ask, lead=say("no_ai_plain", ask.language, name=ask.head.display_name), allow=True)
 
 
 def _how_to(ask: _Ask, key: str) -> dict[str, Any]:
@@ -326,7 +348,13 @@ def _add_people(ask: _Ask, facts: dict[str, Any]) -> dict[str, Any]:
     )
     if read is None:
         return _help(ask)
-    card = talk_people.card_of(ask.company.id, _shown(ask, read.get("people") or []))
+    return _people_card(ask, _shown(ask, read.get("people") or []))
+
+
+def _people_card(
+    ask: _Ask, rows: list[dict[str, Any]], department_id: uuid.UUID | None = None
+) -> dict[str, Any]:
+    card = talk_people.card_of(ask.company.id, rows, department_id=department_id)
     if card is None:
         return _done(ask, say("people_none", ask.language), sources=list(HELP_PAGES[:3]))
     lines = [say("people_card", ask.language), say("people_not_ai", ask.language)]
@@ -353,7 +381,7 @@ def _shown(ask: _Ask, value: Any) -> Any:
 
 def _card(ask: _Ask, things: list[dict[str, Any]]) -> dict[str, Any]:
     card, left_out = talk_writing.card_of(
-        ask.company.id, things, today_in(ask.company), ask.message.text
+        ask.company.id, things, today_in(ask.company), ask.message.text, ask.language
     )
     if card is None:
         return _done(ask, say("write_down_not_here" if left_out else "write_down", ask.language))
@@ -504,14 +532,17 @@ def _with_help_pages(ask: _Ask) -> list[Source]:
     return list(dict.fromkeys([*seen, *HELP_PAGES]))[:5]
 
 
-def _help(ask: _Ask) -> dict[str, Any]:
+def _help(ask: _Ask, lead: str | None = None, allow: bool = False) -> dict[str, Any]:
     """Not understood, or not safe to answer: say what she can do and where the pages are.
 
     Written by code from files, never by the model (S14-02), so it is always the same and
     always true for this company."""
     language = ask.language
-    questions = ", ".join(f"\u201c{each}\u201d" for each in ready_questions(language).values())
-    lines = [
+    words = ready_questions(language)
+    own = ready_answers.questions_of(ask.company)
+    questions = ", ".join(f"\u201c{words[key]}\u201d" for key in own if key in words)
+    lines = [lead] if lead else []
+    lines += [
         say("help_intro", language),
         say("help_can_look", language, questions=questions),
         say("help_can_write", language),
@@ -522,6 +553,11 @@ def _help(ask: _Ask) -> dict[str, Any]:
             say("help_can_work", language, works=", ".join(offer.label for offer in buttons[:3]))
         )
     lines += [say("help_can_people", language), say("help_try", language)]
+    if allow:
+        # The way out of the wall comes first (D127)
+        buttons.insert(
+            0, talk.Offer("allow_ai", say("allow_ai_label", language), "page", to=ALLOW_AI_PAGE)
+        )
     return _done(
         ask,
         "\n".join(lines[:MOST_LINES]),
@@ -587,7 +623,8 @@ def _keep(
         "language": language,
     }
     with transaction():
-        if talk.asked(context.company_id, message_id) is None:
+        asked = talk.asked(context.company_id, message_id)
+        if asked is None:
             return {}
         talk.answer(
             context.company_id,
@@ -596,6 +633,7 @@ def _keep(
             details,
             actor=Actor(kind="member", id=str(context.member_id)),
             task_id=context.task_id,
+            member_id=asked.member_id,
         )
     return {"headline": "Answered."}
 

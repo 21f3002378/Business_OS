@@ -1,0 +1,15 @@
+{
+  "key": "code_review",
+  "label": "Code review",
+  "titles": [
+    "reviewer",
+    "review",
+    "lead",
+    "senior"
+  ],
+  "words": [
+    "Reading code",
+    "Security checks",
+    "Clear feedback"
+  ]
+}

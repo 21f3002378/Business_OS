@@ -22,6 +22,8 @@ from app.models.base import CompanyScoped, check_enum, sequence_column
 
 LEDGER_KINDS = ("income", "expense", "commitment", "receivable", "advance_earned")
 LEDGER_STATUSES = ("posted", "cancelled")
+# How money came in or went out (S20-08); old rows have none
+PAID_BY = ("cash", "bank", "upi", "card", "other")
 
 # Money received before the work is done: in the bank, but not the owner's yet
 CUSTOMER_ADVANCE = "customer_advance"
@@ -65,6 +67,7 @@ class LedgerEntry(CompanyScoped, db.Model):
     settles_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("ledger_entries.id"), index=True
     )
+    paid_by: Mapped[str | None] = mapped_column(check_enum("ledger_paid_by", *PAID_BY))
     status: Mapped[str] = mapped_column(
         check_enum("ledger_status", *LEDGER_STATUSES),
         nullable=False,

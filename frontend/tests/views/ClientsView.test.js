@@ -107,6 +107,7 @@ async function show(enquiries = [], { prices = PRICES, ai = true } = {}) {
       { path: '/clients', component: ClientsView },
       { path: '/today', name: 'today', component: page },
       { path: '/control/this-company', name: 'this-company', component: page },
+      { path: '/control/team', name: 'team', component: page },
     ],
   })
   await router.push('/clients')
@@ -212,7 +213,7 @@ describe('from the enquiry to the quote', () => {
   it('lets the employees prepare it', async () => {
     await show([enquiry('new')])
     await click('Prepare a quote')
-    expect(api.prepareQuote).toHaveBeenCalledWith('c-sample', 'e1', null)
+    expect(api.prepareQuote).toHaveBeenCalledWith('c-sample', 'e1', null, 'parts')
   })
 
   it('lets the owner choose the lines where the AI may not read', async () => {
@@ -231,7 +232,7 @@ describe('from the enquiry to the quote', () => {
 
     expect(api.prepareQuote).toHaveBeenCalledWith('c-sample', 'e1', [
       { item_id: 'logo', quantity: '2.5' },
-    ])
+    ], 'parts')
   })
 
   it('offers a line that the owner adds to the price list meanwhile', async () => {
@@ -252,6 +253,18 @@ describe('from the enquiry to the quote', () => {
     expect(text()).toContain('No such line.')
     expect(button('Try again')).toBeTruthy()
     expect(button('Choose the lines myself')).toBeTruthy()
+  })
+
+  it('links to the Team page when a post is missing', async () => {
+    api.prepareQuote.mockRejectedValue(
+      new ApiError(409, 'post_missing', 'Nobody does “Quote” yet: there is no Sales Manager.'),
+    )
+    await show([enquiry('new')])
+    await click('Prepare a quote')
+
+    expect(text()).toContain('there is no Sales Manager')
+    const link = wrapper.find('a[href="/control/team"]')
+    expect(link.exists()).toBe(true)
   })
 
   it('opens the quote that waits for a yes', async () => {

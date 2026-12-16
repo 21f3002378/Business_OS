@@ -50,6 +50,7 @@ def run_write_quote(context: TaskContext) -> dict[str, Any]:
             discount_percent=context.input.get("discount_percent", 0),
             half_and_half_up_to_minor=context.input["half_and_half_up_to_minor"],
             valid_until=today_in(company) + timedelta(days=context.input["valid_days"]),
+            payment_way=context.input.get("payment_way", "parts"),
         )
         found = as_dict(figures, assumed={line["item_id"] for line in kept if line.get("assumed")})
         step.output = found
@@ -98,6 +99,7 @@ def as_dict(figures: Figures, *, assumed: set[str] = frozenset()) -> dict[str, A
         "discount_minor": figures.discount_minor,
         "total_minor": figures.total_minor,
         "parts": [{"key": key, "amount_minor": amount} for key, amount in figures.parts],
+        "payment_way": figures.payment_way,
         "valid_until": figures.valid_until.isoformat(),
     }
 

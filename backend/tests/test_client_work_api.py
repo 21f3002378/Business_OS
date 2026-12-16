@@ -65,6 +65,13 @@ def browser(app, owner_client, firm, sent_jobs):
 # The same for every worker that runs the tests
 SOME_ID = uuid.UUID(int=7)
 ROUTES = [
+    ("get", "/client-work/repeating-bills", None),
+    (
+        "post",
+        "/client-work/repeating-bills",
+        {"contact_id": str(SOME_ID), "title": "X", "amount_minor": 1, "day_of_month": 1},
+    ),
+    ("post", f"/client-work/repeating-bills/{SOME_ID}/pause", None),
     ("get", "/client-work/price-list", None),
     ("post", "/client-work/price-list", {"name": "X", "unit": "each", "price_minor": 1}),
     ("patch", f"/client-work/price-list/{SOME_ID}", {"price_minor": 1}),

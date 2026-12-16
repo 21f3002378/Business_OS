@@ -12,11 +12,13 @@ from app.cli.backup import backup_db_command, backup_run_command, restore_db_com
 from app.cli.builder import check_builder_command
 from app.cli.businesses import write_businesses_command
 from app.cli.check_all import check_all_command
+from app.cli.demo import demo_fresh_command
 from app.cli.enquiries import check_enquiries_command
 from app.cli.hiring import check_hiring_command
 from app.cli.load_test import load_test_companies_command
 from app.cli.restock import check_restock_command
 from app.cli.scenarios import load_scenario_command, reconcile_command
+from app.cli.splits import check_splits_command
 from app.cli.talk import check_talk_command
 from app.cli.writing import check_writing_command
 from app.core.errors import AppError
@@ -83,6 +85,7 @@ def register_cli(app: Flask) -> None:
     app.cli.add_command(seed_sample_command)
     app.cli.add_command(load_scenario_command)
     app.cli.add_command(reconcile_command)
+    app.cli.add_command(demo_fresh_command)
     app.cli.add_command(check_models_command)
     app.cli.add_command(check_inventory_report_command)
     app.cli.add_command(check_restock_command)
@@ -91,6 +94,7 @@ def register_cli(app: Flask) -> None:
     app.cli.add_command(check_enquiries_command)
     app.cli.add_command(check_talk_command)
     app.cli.add_command(check_all_command)
+    app.cli.add_command(check_splits_command)
     app.cli.add_command(backup_db_command)
     app.cli.add_command(backup_run_command)
     app.cli.add_command(load_test_companies_command)

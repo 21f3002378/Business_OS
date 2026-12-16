@@ -1,0 +1,16 @@
+{
+  "key": "social_media",
+  "label": "Social media",
+  "titles": [
+    "social",
+    "marketing",
+    "content",
+    "designer"
+  ],
+  "words": [
+    "Posts",
+    "Photos",
+    "Reels",
+    "Replies"
+  ]
+}

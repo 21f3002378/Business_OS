@@ -16,7 +16,7 @@ from app.core.scope import company_access
 from app.models.company import Company
 from app.models.contact import Contact
 from app.packs.client_work import enquiries as enquiries_service
-from app.packs.client_work import jobs, prices
+from app.packs.client_work import following_up, jobs, pieces, prices, repeating
 from app.packs.client_work.enquiries import NewClient, Progress, progress_of
 from app.packs.client_work.invoices import invoice_text
 from app.packs.client_work.leading import prepare_quote
@@ -24,10 +24,16 @@ from app.packs.client_work.models import Enquiry, JobPart, Quote, QuoteLine
 from app.packs.client_work.quotes import PACK, get_quote, lines_of, too_old
 from app.packs.client_work.schemas import (
     AnswerIn,
+    ClientYesIn,
     EnquiryIn,
     EnquiryListOut,
     EnquiryOut,
     JobPartOut,
+    PersonOut,
+    PieceOut,
+    PieceOwnerIn,
+    PiecesOut,
+    PlanIn,
     PrepareQuoteIn,
     PriceItemChangeIn,
     PriceItemIn,
@@ -35,6 +41,11 @@ from app.packs.client_work.schemas import (
     PriceListOut,
     QuoteLineOut,
     QuoteOut,
+    RepeatingBillIn,
+    RepeatingBillOut,
+    RepeatingBillsOut,
+    SplitIn,
+    SplitStartedOut,
     StuckOut,
 )
 from app.runtime.data_rule import ai_may_read
@@ -166,7 +177,9 @@ def prepare(company_id, enquiry_id):
     """Let the employees prepare a quote. The owner sees it before it counts."""
     body: PrepareQuoteIn = request.context.json
     lines = [line.model_dump() for line in body.lines] if body.lines else None
-    _, is_new = prepare_quote(g.company_id, enquiry_id, lines=lines, actor=_actor())
+    _, is_new = prepare_quote(
+        g.company_id, enquiry_id, lines=lines, payment_way=body.payment_way, actor=_actor()
+    )
     enquiry = enquiries_service.get_enquiry(g.company_id, enquiry_id)
     return _one(enquiry), 201 if is_new else 200
 
@@ -196,6 +209,20 @@ def answer_quote(company_id, quote_id):
 def part_done(company_id, part_id):
     """This part of the work is done, so its invoice is prepared today."""
     part = jobs.mark_part_done(g.company_id, part_id, actor=_actor())
+    return _of_part(part)
+
+
+@bp.post(f"{BASE}/parts/<uuid:part_id>/client-yes")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(json=ClientYesIn, resp=Response(HTTP_200=EnquiryOut, **_ERRORS), tags=TAGS)
+def client_yes(company_id, part_id):
+    """The client said yes to this part of the work; the owner writes it down."""
+    body: ClientYesIn = request.context.json
+    part = jobs.client_said_yes(
+        g.company_id, part_id, actor=_actor(), user_id=current_user.id, on=body.on
+    )
     return _of_part(part)
 
 
@@ -276,6 +303,13 @@ class _Page:
     def _quote(self, quote: Quote, parts: tuple[JobPart, ...]) -> QuoteOut:
         to_do = [part.id for part in parts if part.done_on is None]
         next_id = to_do[0] if to_do and quote.status == "accepted" else None
+        # A part cannot start before the client said yes to the one before
+        first_open = next(
+            (index for index, part in enumerate(parts) if part.done_on is None), len(parts)
+        )
+        waiting = first_open > 0 and parts[first_open - 1].client_ok_on is None
+        if waiting:
+            next_id = None
         return QuoteOut(
             id=quote.id,
             number=quote.number,
@@ -286,6 +320,12 @@ class _Page:
             answered_on=quote.answered_on,
             discount_percent=quote.discount_percent,
             total_minor=quote.total_minor,
+            payment_way=quote.payment_way,
+            follow_up=(
+                following_up.text_for(self.company, quote)
+                if quote.status == "sent" and quote.followed_up_on
+                else None
+            ),
             letter=quote.letter,
             lines=[
                 QuoteLineOut(
@@ -297,10 +337,25 @@ class _Page:
                 )
                 for line in self.lines[quote.id]
             ],
-            parts=[self._part(quote, part, is_next=part.id == next_id) for part in parts],
+            parts=[
+                self._part(
+                    quote,
+                    part,
+                    is_next=part.id == next_id,
+                    waiting_for_client=(
+                        quote.status == "accepted"
+                        and part.done_on is not None
+                        and part.client_ok_on is None
+                        and part is not parts[-1]
+                    ),
+                )
+                for part in parts
+            ],
         )
 
-    def _part(self, quote: Quote, part: JobPart, *, is_next: bool) -> JobPartOut:
+    def _part(
+        self, quote: Quote, part: JobPart, *, is_next: bool, waiting_for_client: bool = False
+    ) -> JobPartOut:
         bill = self.bills.get(part.id, {})
         text = None
         if part.invoice_number:
@@ -317,6 +372,8 @@ class _Page:
             key=part.key,
             amount_minor=part.amount_minor,
             done_on=part.done_on,
+            client_ok_on=part.client_ok_on,
+            waits_for_client=waiting_for_client,
             is_next=is_next,
             invoice_number=part.invoice_number,
             invoiced_on=part.invoiced_on,
@@ -325,3 +382,183 @@ class _Page:
             bill_id=bill.get("bill_id"),
             open_minor=bill.get("open_minor"),
         )
+
+
+# --- The pieces of a job ------------------------------------------------------------------
+
+
+def _pieces_out(quote_id: uuid.UUID) -> PiecesOut:
+    from app.services import posts
+
+    found = pieces.pieces_of(g.company_id, quote_id)
+    today = today_in(get_company(g.company_id))
+    people = {each.id: each for each in pieces.team(g.company_id)}
+    status = pieces.work_status(g.company_id, [p.task_id for p in found if p.task_id])
+    holder = posts.holder_of(g.company_id, "product_manager")
+    return PiecesOut(
+        quote_id=quote_id,
+        pieces=[
+            PieceOut(
+                id=piece.id,
+                position=piece.position,
+                title=piece.title,
+                skill=piece.skill,
+                days=piece.days,
+                after_id=piece.after_id,
+                status=piece.status,
+                person_id=piece.person_id,
+                person_name=people[piece.person_id].display_name
+                if piece.person_id in people
+                else None,
+                starts_on=piece.starts_on,
+                due_on=piece.due_on,
+                source=piece.source,
+                work_status=status.get(piece.task_id),
+                task_id=piece.task_id,
+                late=pieces.is_late(piece, status.get(piece.task_id), today),
+            )
+            for piece in found
+        ],
+        people=[
+            PersonOut(id=each.id, name=each.display_name, title=each.title)
+            for each in people.values()
+        ],
+        can_split=holder is not None and holder.kind == "ai",
+    )
+
+
+@bp.get(f"{BASE}/quotes/<uuid:quote_id>/pieces")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(resp=Response(HTTP_200=PiecesOut, **_ERRORS), tags=TAGS)
+def get_pieces(company_id, quote_id):
+    """The plan of a job: its pieces, who does them and by when."""
+    get_quote(g.company_id, quote_id)
+    return _pieces_out(quote_id)
+
+
+@bp.put(f"{BASE}/quotes/<uuid:quote_id>/pieces")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(json=PlanIn, resp=Response(HTTP_200=PiecesOut, **_ERRORS), tags=TAGS)
+def write_pieces(company_id, quote_id):
+    """The owner writes the pieces. Nobody gets work from this: it is only the plan."""
+    body: PlanIn = request.context.json
+    pieces.save_plan(
+        g.company_id,
+        quote_id,
+        [
+            pieces.Wanted(
+                each.title, each.days, each.skill, each.after, "owner_words", each.person_id
+            )
+            for each in body.pieces
+        ],
+        created_by=f"user:{current_user.id}",
+        actor=_actor(),
+    )
+    return _pieces_out(quote_id)
+
+
+@bp.post(f"{BASE}/quotes/<uuid:quote_id>/pieces/split")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(json=SplitIn, resp=Response(HTTP_202=SplitStartedOut, **_ERRORS), tags=TAGS)
+def split(company_id, quote_id):
+    """Ask the product manager to propose the pieces. The plan is only read by the owner."""
+    from app.packs.client_work import splitting
+
+    body: SplitIn = request.context.json
+    task, _ = splitting.ask_to_split(g.company_id, quote_id, body.words, actor=_actor())
+    return SplitStartedOut(task_id=task.id), 202
+
+
+@bp.post(f"{BASE}/quotes/<uuid:quote_id>/pieces/give")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(resp=Response(HTTP_200=PiecesOut, **_ERRORS), tags=TAGS)
+def give_pieces(company_id, quote_id):
+    """ "Yes, give the work": the people get the work of the planned pieces."""
+    pieces.give(g.company_id, quote_id, user_id=current_user.id)
+    return _pieces_out(quote_id)
+
+
+@bp.patch(f"{BASE}/quotes/<uuid:quote_id>/pieces/<uuid:piece_id>")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(json=PieceOwnerIn, resp=Response(HTTP_200=PiecesOut, **_ERRORS), tags=TAGS)
+def choose_person(company_id, quote_id, piece_id):
+    """Change who does a piece that is only planned."""
+    body: PieceOwnerIn = request.context.json
+    pieces.choose_person(g.company_id, quote_id, piece_id, body.person_id)
+    return _pieces_out(quote_id)
+
+
+# --- Bills that repeat every month (S20-06) -----------------------------------------------
+
+
+def _repeating_out(bill) -> RepeatingBillOut:
+    client = get_contact(g.company_id, bill.contact_id)
+    return RepeatingBillOut(
+        id=bill.id,
+        contact_id=bill.contact_id,
+        client=client.name,
+        title=bill.title,
+        amount_minor=bill.amount_minor,
+        day_of_month=bill.day_of_month,
+        starts_on=bill.starts_on,
+        ends_on=bill.ends_on,
+        paused=bill.paused,
+        last_month=bill.last_month,
+    )
+
+
+@bp.get(f"{BASE}/repeating-bills")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(resp=Response(HTTP_200=RepeatingBillsOut, **_ERRORS), tags=TAGS)
+def list_repeating(company_id):
+    found = repeating.list_bills(g.company_id)
+    return RepeatingBillsOut(bills=[_repeating_out(each) for each in found])
+
+
+@bp.post(f"{BASE}/repeating-bills")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(json=RepeatingBillIn, resp=Response(HTTP_201=RepeatingBillOut, **_ERRORS), tags=TAGS)
+def add_repeating(company_id):
+    body: RepeatingBillIn = request.context.json
+    bill = repeating.add_bill(
+        g.company_id,
+        body.contact_id,
+        title=body.title,
+        amount_minor=body.amount_minor,
+        day_of_month=body.day_of_month,
+        starts_on=body.starts_on,
+        actor=_actor(),
+    )
+    # The first month may be due already: prepare it now, not at the next tick
+    repeating.make_due(g.company_id, today_in(get_company(g.company_id)))
+    return _repeating_out(bill), 201
+
+
+@bp.post(f"{BASE}/repeating-bills/<uuid:bill_id>/<what>")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(resp=Response(HTTP_200=RepeatingBillOut, **_ERRORS), tags=TAGS)
+def change_repeating(company_id, bill_id, what):
+    """pause, resume or end."""
+    if what not in ("pause", "resume", "end"):
+        raise ValidationFailedError("Choose pause, resume or end.")
+    if what == "end":
+        bill = repeating.end(g.company_id, bill_id, actor=_actor())
+    else:
+        bill = repeating.pause(g.company_id, bill_id, paused=what == "pause", actor=_actor())
+    return _repeating_out(bill)

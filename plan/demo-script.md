@@ -1,6 +1,6 @@
 # The full demo, minute by minute
 
-**For:** Mohit, on his laptop, in front of judges or owners. **Length:** about 10 minutes, questions not counted.
+**For:** Mohit, on his laptop, in front of judges or owners. **Length:** the core (parts 1 to 5) about 10 minutes; parts 2b to 2g and 6 are added when there is time. Questions not counted. Start from a fresh state with `flask --app wsgi demo-fresh EMAIL` (sprint 21).
 **State:** part 2f (sprint 14) was played five times in a row on 2026-12-15 through the API with the stand-in model (`tests/test_demo_group2.py`, 0.5 to 1.5 s a play); by hand with the real model it waits for the AI as in the table. Every step before it was played on 2026-12-14 with the real model (Claude Haiku), in Microsoft Edge. On 2026-12-15 the
 page names were changed to the new ones of sprint 9 and parts 1, 2, 3 (partly) and 5 were played again. "Waits" is the
 time the app needed that day. This is the checkpoint of sprint 8; on 2026-12-15 part 2b (talk to Aditi) was added and played with the real model. [Sprint 14](sprints/sprint-14.md) must play it five times in a row (design-v3 §14). Every sprint before it
@@ -93,6 +93,19 @@ page, 4000* and *Support, month, 3000*. Keep it open in a second Edge window (In
 | 9:25 | The card: what they do, may see and never do, and the practice. **Hire** | "A job description, a practice run, and probation. The new one asks before every change." | 1 s |
 | 9:55 | **Office**, **Rooms**: the new employee has a desk | "One sentence at the start. Now a company that works, and the owner decides." | |
 
+| **6. Group 3: your team, chat, Hindi, payments** (sprints 16 to 20; adds about 4 minutes; start with `flask --app wsgi demo-fresh EMAIL`) | | | |
+| 10:00 | New company: say what the business is. On the plan, tick which posts are AI, leave the CEO as AI | "Only the CEO is a must. I choose my team. Nothing exists before I say yes." | |
+| 10:30 | **Office**, an employee, **Job**: add one duty of your own in the job card, save | "The job card is mine to change. Her list of what she may never do stays." | |
+| 10:50 | **Team**: pick the model level of one employee ("light", "normal", "strong") and read the price on it | "I choose how strong the AI is, per employee, and I see the price first." | |
+| 11:10 | Open the software firm sample (Pixel Forge Software): **Clients**, an enquiry, **How will the client pay?** "Before the work" or "In parts", **Prepare a quote** | "The way of payment is on the quote. The numbers come from code." | 6 s |
+| 11:40 | After the client said yes, mark a part done, press **The client said yes to this part** | "The next part cannot start before the client said yes to the one before." | |
+| 12:00 | **Chat**: open the room of the job. Write "@CEO what is open?" | "A room for the company, each department and each job. People and AI employees in one place. A message never approves anything." | 5 s |
+| 12:30 | In the chat give work to a person, and to an AI employee | "A line with a record behind it, nothing else." | |
+| 12:50 | Account menu: **Language**, **Hindi** (हिन्दी). Open **Home**, **My work**, and write "Paid 2,000 for rent yesterday" | "The daily pages and the card that says it back are in Hindi. Amounts and dates are the same." | 1 s |
+| 13:20 | **Clients**: "Bills each month": pause one | "A bill that repeats each month is prepared on its day. I say yes to each one." | |
+| 13:40 | **Money**: **Money came in**, choose UPI | "How the money came: cash, bank, UPI, card." | |
+| 14:00 | Control room (`/control-room`): **Companies** and **Models** | "I see every company by name and kind, never its records; and each model with its price and its use." | |
+
 **Text A:** I make scented candles at home and sell them on Instagram and at weekend markets. My sister helps me pour them. I buy
 soy wax, glass jars and fragrance from three suppliers, and I often run out of wax. Some customers pay me weeks later. I write
 everything in a notebook.
@@ -109,6 +122,17 @@ A small discount would be nice.
 | **Speak** hears nothing | Paste the text. Do not try twice |
 | A card looks different from this page | Amounts can differ, because the made-up records differ. The steps are the same |
 | The limit of calls is reached | The task says so and waits. Use the ready company |
+
+## Plan B (written down in sprint 21)
+
+| What fails | What you do | What the app does (and where it is tested) |
+| --- | --- | --- |
+| **No internet / the AI does not answer** | Say so, show a ready company. Start the server with `MODEL_ROUTES_FILE=fake_routes.json` to play the whole script with the stand-in models | Work goes on in plain words; nothing is sent to a service that is not allowed (`test_agreement.py`, "without it nothing is sent and the work is done in plain words") |
+| **Worker or Redis stops** | The control room, **Everything**, says in red what does not run. Start the worker again (README step 6); the waiting work starts by itself | `test_admin.py`, "a worker that is off shows red and a tick makes it green" |
+| **A page is slow or empty** | Reload once; then go to the ready company | |
+| **The phone width looks wrong** | Use the laptop | |
+
+Not yet tried by hand on a stage, only by tests: please try each row once before a real show.
 
 ## What we saw when playing it
 

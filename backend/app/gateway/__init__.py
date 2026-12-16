@@ -21,7 +21,7 @@ from app.core.task_kinds import NeedsHelp, TaskContext, TryAgainLater, WaitUntil
 from app.extensions import db
 from app.gateway import limits
 from app.gateway.adapters import get_adapter
-from app.gateway.routes import Route, Terms, routes_for
+from app.gateway.routes import Level, Route, Terms, routes_for
 from app.gateway.types import (
     ModelAnswer,
     ModelError,
@@ -35,6 +35,7 @@ from app.gateway.types import (
     UserText,
 )
 from app.models.company import AI_AGREEMENT, Company
+from app.models.org import Member
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +51,7 @@ def complete(request: ModelRequest, context: TaskContext) -> ModelAnswer:
     Raises what the engine understands: ``TryAgainLater``, ``WaitUntil`` or ``NeedsHelp``.
     """
     failures: list[tuple[Route, ModelError]] = []
-    for route in _in_order(request):
+    for route in _in_order(request, level_of(context)):
         seconds = context.deadline - time.monotonic()
         if seconds < LEAST_SECONDS:
             raise NeedsHelp("It took longer than an employee may work on one task.")
@@ -87,9 +88,14 @@ def check_data_rule(context: TaskContext, route: Route) -> None:
         )
 
 
-def some_model_may_read(company_id: uuid.UUID, tier: str) -> bool:
-    """Whether any model of this tier may see what belongs to this company."""
-    return any(_may_read(route, company_id) for route in routes_for(tier))
+def level_of(context: TaskContext) -> Level | None:
+    """How strong the AI of the employee is; none: the normal route of each tier (D112)."""
+    return db.session.scalar(select(Member.model_level).where(Member.id == context.member_id))
+
+
+def some_model_may_read(company_id: uuid.UUID, tier: str, level: Level | None = None) -> bool:
+    """Whether any model of this tier (and level) may see what belongs to this company."""
+    return any(_may_read(route, company_id) for route in routes_for(tier, level))
 
 
 def _may_read(route: Route, company_id: uuid.UUID) -> bool:
@@ -131,9 +137,9 @@ def terms_to_agree_with() -> Terms | None:
     return None
 
 
-def _in_order(request: ModelRequest) -> list[Route]:
+def _in_order(request: ModelRequest, level: Level | None = None) -> list[Route]:
     """The tier's order, but a conversation stays with the model that answered last."""
-    routes = routes_for(request.tier)
+    routes = routes_for(request.tier, level)
     turns = [message for message in request.messages if isinstance(message, ModelTurn)]
     if not turns:
         return routes

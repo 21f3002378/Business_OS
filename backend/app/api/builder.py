@@ -18,10 +18,12 @@ from app.api.schemas import (
     ProposalOut,
     QuestionOut,
     StartDraftIn,
+    TermsOut,
 )
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
+from app.runtime.data_rule import terms_to_agree_with
 from app.services import drafts
 from app.services.builder import Chosen
 from app.services.building_blocks import building_blocks
@@ -41,6 +43,7 @@ CHANGED = Response(
 def _plan_out(company_id) -> PlanOut:
     seen = drafts.look_at(company_id)
     answers = seen.plan.answers or {}
+    terms = None if seen.company.is_sample else terms_to_agree_with()
     return PlanOut(
         company_id=seen.company.id,
         head_name=building_blocks().head.name,
@@ -50,6 +53,8 @@ def _plan_out(company_id) -> PlanOut:
         by_hand=seen.plan.by_hand,
         ai_may_read=seen.ai_may_read,
         problem=seen.problem,
+        ai_question=terms is not None,
+        ai_terms=TermsOut.model_validate(terms) if terms is not None else None,
         questions=[
             QuestionOut(key=q.key, group=q.group, text=q.text, answer=answers.get(q.key))
             for q in seen.questions

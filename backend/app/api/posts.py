@@ -1,0 +1,125 @@
+"""The posts of a company: who holds each one, add, a person does it, take away (S16-08, D124)."""
+
+import uuid
+
+from flask import Blueprint, g, request
+from flask_security import auth_required, current_user
+from pydantic import BaseModel, ConfigDict, Field
+from spectree import Response
+
+from app.api.schemas import ErrorOut
+from app.api.spec import spec
+from app.core.history import Actor
+from app.core.scope import company_access
+from app.services import posts
+
+bp = Blueprint("posts", __name__)
+TAGS = ["Team"]
+PATH = "/companies/<uuid:company_id>/posts"
+
+
+class PostOut(BaseModel):
+    key: str
+    title: str
+    name: str = Field(description="The name an AI employee would get")
+    department: str
+    does: str
+    stops_without: list[str] = Field(description="What waits while nobody holds this post")
+    must: bool = Field(description="Only the CEO")
+    holder: str | None = Field(description="ai or human; none: nobody")
+    member_id: uuid.UUID | None
+    holder_name: str | None
+    person_only: bool = Field(default=False, description="Only a person can hold it")
+
+
+class PostsOut(BaseModel):
+    posts: list[PostOut]
+
+
+class AiIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str | None = Field(default=None, max_length=120)
+
+
+class PersonIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=120)
+
+
+class EmptyIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+def _out(post: posts.Post) -> PostOut:
+    return PostOut(
+        key=post.key,
+        title=post.title,
+        name=post.name,
+        department=post.department,
+        does=post.does,
+        stops_without=post.stops_without,
+        must=post.must,
+        holder=post.holder,
+        member_id=post.member_id,
+        holder_name=post.holder_name,
+        person_only=post.person_only,
+    )
+
+
+def _actor() -> Actor:
+    return Actor.for_user(current_user)
+
+
+@bp.get(PATH)
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=Response(HTTP_200=PostsOut, HTTP_404=ErrorOut), tags=TAGS)
+def list_posts(company_id):
+    """Every post this business can have, and who holds it."""
+    return PostsOut(posts=[_out(post) for post in posts.catalogue(g.company_id)])
+
+
+@bp.post(f"{PATH}/<string:key>/ai")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    json=AiIn,
+    resp=Response(HTTP_200=PostOut, HTTP_404=ErrorOut, HTTP_409=ErrorOut, HTTP_422=ErrorOut),
+    tags=TAGS,
+)
+def add_ai(company_id, key):
+    """An AI employee takes this post, at work at once."""
+    body: AiIn = request.context.json
+    posts.add_ai_post(g.company_id, key, name=body.name, actor=_actor())
+    return _out(posts.get_post(g.company_id, key))
+
+
+@bp.post(f"{PATH}/<string:key>/person")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    json=PersonIn,
+    resp=Response(HTTP_200=PostOut, HTTP_404=ErrorOut, HTTP_409=ErrorOut, HTTP_422=ErrorOut),
+    tags=TAGS,
+)
+def a_person(company_id, key):
+    """A person who already does this is marked as the one who holds the post."""
+    body: PersonIn = request.context.json
+    posts.mark_person(g.company_id, key, name=body.name, actor=_actor())
+    return _out(posts.get_post(g.company_id, key))
+
+
+@bp.post(f"{PATH}/<string:key>/remove")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    json=EmptyIn,
+    resp=Response(HTTP_200=PostOut, HTTP_404=ErrorOut, HTTP_409=ErrorOut),
+    tags=TAGS,
+)
+def remove(company_id, key):
+    """Take the post away. What needs it waits; its open work is cancelled."""
+    posts.remove_post(g.company_id, key, actor=_actor())
+    return _out(posts.get_post(g.company_id, key))

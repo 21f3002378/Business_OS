@@ -1,18 +1,105 @@
 {
-  "providers": {"fake": {"adapter": "fake"}},
+  "providers": {
+    "fake": {
+      "adapter": "fake"
+    }
+  },
   "models": {
     "fake-small": {
       "provider": "fake",
-      "prices": [{"valid_from": "2026-01-01", "tokens_in": "1", "tokens_out": "5"}]
+      "prices": [
+        {
+          "valid_from": "2026-01-01",
+          "tokens_in": "1",
+          "tokens_out": "5"
+        }
+      ]
     },
     "fake-large": {
       "provider": "fake",
-      "prices": [{"valid_from": "2026-01-01", "tokens_in": "2", "tokens_out": "10"}]
+      "prices": [
+        {
+          "valid_from": "2026-01-01",
+          "tokens_in": "2",
+          "tokens_out": "10"
+        }
+      ]
     }
   },
   "tiers": {
-    "fast": [{"model": "fake-small"}],
-    "standard": [{"model": "fake-large"}, {"model": "fake-small"}],
-    "reasoning": [{"model": "fake-large"}]
+    "fast": [
+      {
+        "model": "fake-small"
+      }
+    ],
+    "standard": [
+      {
+        "model": "fake-large"
+      },
+      {
+        "model": "fake-small"
+      }
+    ],
+    "reasoning": [
+      {
+        "model": "fake-large"
+      }
+    ]
+  },
+  "levels": {
+    "light": {
+      "fast": [
+        {
+          "model": "fake-small"
+        }
+      ],
+      "standard": [
+        {
+          "model": "fake-small"
+        }
+      ],
+      "reasoning": [
+        {
+          "model": "fake-small"
+        }
+      ]
+    },
+    "normal": {
+      "fast": [
+        {
+          "model": "fake-small"
+        }
+      ],
+      "standard": [
+        {
+          "model": "fake-large"
+        },
+        {
+          "model": "fake-small"
+        }
+      ],
+      "reasoning": [
+        {
+          "model": "fake-large"
+        }
+      ]
+    },
+    "strong": {
+      "fast": [
+        {
+          "model": "fake-large"
+        }
+      ],
+      "standard": [
+        {
+          "model": "fake-large"
+        }
+      ],
+      "reasoning": [
+        {
+          "model": "fake-large"
+        }
+      ]
+    }
   }
 }

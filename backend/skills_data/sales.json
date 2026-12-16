@@ -1,0 +1,16 @@
+{
+  "key": "sales",
+  "label": "Sales",
+  "titles": [
+    "sales",
+    "seller",
+    "marketing",
+    "executive"
+  ],
+  "words": [
+    "Calling clients",
+    "Quotes",
+    "Following up",
+    "Negotiation"
+  ]
+}

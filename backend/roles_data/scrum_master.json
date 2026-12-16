@@ -1,0 +1,30 @@
+{
+  "role": "scrum_master",
+  "version": 1,
+  "mission": "Tell the team every morning what is late, what waits for it and who is away.",
+  "responsibilities": [
+    "Collect from the records which pieces of work are past their day.",
+    "Say who is away today, so nobody waits for them by mistake."
+  ],
+  "out_of_scope": [
+    "Giving work to a person, or taking it away. Only the owner does that.",
+    "Judging anybody. The list tells what the records say, nothing more."
+  ],
+  "tools": [],
+  "task_types": [
+    {
+      "key": "sm.morning_list",
+      "title": "The morning list",
+      "button": "The morning list",
+      "tier": "fast"
+    }
+  ],
+  "schedules": [
+    {
+      "key": "morning_list",
+      "label": "Every day at 8:30",
+      "cron": "30 8 * * *",
+      "task_type": "sm.morning_list"
+    }
+  ]
+}

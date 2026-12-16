@@ -223,7 +223,24 @@ def product_earns(company: Company, today: date) -> InsightResult:
     return InsightResult(tuple(rows[:MOST_ROWS]), why_not=why_not)
 
 
+def running_out(company: Company, today: date) -> InsightResult:
+    """Goods that end first, with nothing on the way. The value is the days left (-1: unknown)."""
+    from app.packs.inventory.position import stock_position
+
+    low = [item for item in stock_position(company).low if item.on_order is None]
+    rows = tuple(
+        Row(
+            item.name,
+            item.days_left if item.days_left is not None else -1,
+            note=f"{item.on_hand.normalize():f} {item.unit}",
+        )
+        for item in low[:MOST_ROWS]
+    )
+    return InsightResult(rows)
+
+
 INSIGHTS = (
+    Insight("running_out", "Running out", "count", running_out),
     Insight("best_sellers", "Best sellers, last 30 days", "money", best_sellers),
     Insight("slow_goods", "Not selling", "count", slow_goods),
     Insight("product_earns", "What a product earns", "money", product_earns),

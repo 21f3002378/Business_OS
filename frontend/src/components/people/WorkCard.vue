@@ -1,9 +1,12 @@
 <script setup>
 import Button from 'primevue/button'
 import Message from 'primevue/message'
+import Tag from 'primevue/tag'
 import { computed, ref, useId } from 'vue'
 
 import { takeStep } from '@/api/people.js'
+import { formatDay } from '@/lib/format.js'
+import { t } from '@/lib/i18n.js'
 import { buttonsFor, WORK_STATES } from '@/lib/peopleWork.js'
 
 /** One piece of work for a person, with the steps that this user may take. */
@@ -42,8 +45,19 @@ async function press(step) {
   <li class="work-card">
     <div class="top">
       <strong>{{ work.title }}</strong>
-      <span class="muted">{{ WORK_STATES[work.status] ?? work.status }}</span>
+      <span class="muted">{{ WORK_STATES[work.status] ? t(`work.state.${work.status}`) : work.status }}</span>
     </div>
+    <p
+      v-if="work.due_on"
+      class="muted"
+    >
+      {{ t('work.by', { day: formatDay(work.due_on) }) }}
+      <Tag
+        v-if="work.late"
+        :value="t('work.late')"
+        severity="danger"
+      />
+    </p>
     <p
       v-if="showPerson"
       class="muted"
@@ -54,7 +68,7 @@ async function press(step) {
       v-if="work.by_owner && buttons.some((b) => b.step === 'start' || b.step === 'hand_in')"
       class="muted"
     >
-      Nobody has this post yet. You do this now.
+      {{ t('work.no_post') }}
     </p>
     <p
       v-if="lastNote"
@@ -67,7 +81,7 @@ async function press(step) {
         v-if="needsNote"
         :for="`${id}-note`"
         class="muted"
-      >A few words (needed to send back)</label>
+      >{{ t('work.note_label') }}</label>
       <input
         v-if="needsNote"
         :id="`${id}-note`"
@@ -79,7 +93,7 @@ async function press(step) {
         <Button
           v-for="button in buttons"
           :key="button.step"
-          :label="button.label"
+          :label="t(`work.step.${button.step}`)"
           size="small"
           :severity="button.step === 'accept' || button.step === 'start' || button.step === 'hand_in' ? undefined : 'secondary'"
           :loading="busy"

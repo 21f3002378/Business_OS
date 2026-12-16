@@ -2,7 +2,7 @@
 
 import { api } from './client.js'
 
-/** @typedef {{ id: number, email: string }} User */
+/** @typedef {{ id: number, email: string, language?: 'en' | 'hi' }} User */
 
 /**
  * @typedef {object} Membership
@@ -37,6 +37,15 @@ export function getMe() {
  */
 export function login(email, password) {
   return api.post('/auth/login', { email, password })
+}
+
+/**
+ * The language of the daily pages for this login.
+ * @param {'en' | 'hi'} language
+ * @returns {Promise<User>}
+ */
+export function setLanguage(language) {
+  return api.put('/me/language', { language })
 }
 
 /** @returns {Promise<unknown>} */

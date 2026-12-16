@@ -79,7 +79,25 @@ def open_jobs(company: Company, today: date) -> InsightResult:
     return InsightResult(tuple(rows[:MOST_ROWS]))
 
 
+def waiting_quotes(company: Company, today: date) -> InsightResult:
+    """Quotes sent and still valid, the oldest first. The note is the day it was sent."""
+    found = db.session.scalars(
+        scoped(Quote, company.id)
+        .where(Quote.status == "sent", Quote.valid_until >= today)
+        .order_by(Quote.created_at)
+    ).all()
+    return InsightResult(
+        tuple(
+            Row(
+                f"Quote {quote.number}", quote.total_minor, note=quote.created_at.date().isoformat()
+            )
+            for quote in found
+        )
+    )
+
+
 INSIGHTS = (
+    Insight("waiting_quotes", "Quotes waiting for a yes", "money", waiting_quotes),
     Insight("quotes_won", "Quotes won, last 90 days", "count", quotes_won),
     Insight("open_jobs", "Open jobs", "money", open_jobs),
 )

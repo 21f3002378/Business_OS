@@ -1,5 +1,6 @@
 {
   "start_credits": 100,
+  "levels": {"light": 1, "normal": 1, "strong": 3},
   "prices": {
     "inv.restock": 10,
     "inv.stock_report": 2,
@@ -7,6 +8,8 @@
     "fin.payment_reminders": 2,
     "cw.quote": 5,
     "cw.invoice": 2,
-    "org.hire": 5
+    "org.hire": 5,
+    "pm.split_job": 2,
+    "org.job_feedback": 2
   }
 }

@@ -28,7 +28,7 @@ from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.extensions import db
 from app.models.contact import Contact
-from app.models.ledger import CUSTOMER_ADVANCE, LEDGER_CATEGORIES, LedgerEntry
+from app.models.ledger import CUSTOMER_ADVANCE, LEDGER_CATEGORIES, PAID_BY, LedgerEntry
 from app.services.companies import get_company, moment_on, origin_for
 
 
@@ -229,6 +229,7 @@ def receive_payment(
     actor: Actor,
     reference: str | None = None,
     request_id: uuid.UUID | None = None,
+    paid_by: str | None = None,
 ) -> LedgerEntry:
     """A customer pays all or part of what they owe. The same ``request_id`` counts once."""
     return _settle(
@@ -242,6 +243,7 @@ def receive_payment(
         actor=actor,
         reference=reference,
         request_id=request_id,
+        paid_by=paid_by,
     )
 
 
@@ -339,6 +341,7 @@ def _settle(
     actor: Actor,
     reference: str | None,
     request_id: uuid.UUID | None = None,
+    paid_by: str | None = None,
 ) -> LedgerEntry:
     with transaction():
         if request_id:
@@ -364,6 +367,7 @@ def _settle(
             settles_id=promise.id,
             reference=reference,
             request_id=request_id,
+            paid_by=paid_by,
         )
 
 
@@ -382,9 +386,12 @@ def _post(
     currency: str | None = None,
     reference: str | None = None,
     request_id: uuid.UUID | None = None,
+    paid_by: str | None = None,
 ) -> LedgerEntry:
     """Write one entry with its audit row and event."""
     _check_amount(amount_minor)
+    if paid_by is not None and paid_by not in PAID_BY:
+        raise ValidationFailedError("Choose cash, bank, UPI, card or other.")
     if category not in LEDGER_CATEGORIES:
         raise ValidationFailedError(f"There is no ledger category called {category!r}.")
     with transaction():
@@ -409,6 +416,7 @@ def _post(
             source_type=source.type if source else None,
             source_id=source.id if source else None,
             settles_id=settles_id,
+            paid_by=paid_by,
             status="posted",
             # The number of a bill, or the bank's or marketplace's own number for a payment
             attributes=({"reference": reference} if reference else {})
@@ -526,6 +534,23 @@ def totals(company_id: uuid.UUID, *, until: date | None = None) -> Totals:
         query = query.where(LedgerEntry.entry_date <= until)
     cash, held, owed, promised = db.session.execute(query).one()
     return Totals(int(cash), int(held), int(owed), int(promised))
+
+
+def money_in_by_way(company_id: uuid.UUID, first: date, last: date) -> dict[str | None, int]:
+    """The money that came in from ``first`` to ``last``, for each way it came ("cash", "bank",
+    "upi", "card", "other"; None for entries from before the way was asked). Equal to the
+    entries: nothing is stored on the side."""
+    rows = db.session.execute(
+        select(LedgerEntry.paid_by, func.sum(LedgerEntry.amount_minor))
+        .where(
+            LedgerEntry.company_id == company_id,
+            LedgerEntry.status == "posted",
+            LedgerEntry.kind == "income",
+            LedgerEntry.entry_date.between(first, last),
+        )
+        .group_by(LedgerEntry.paid_by)
+    ).all()
+    return {way: int(total) for way, total in rows}
 
 
 def held_for(

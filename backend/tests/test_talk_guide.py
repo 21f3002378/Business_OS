@@ -59,14 +59,14 @@ def test_the_steps_come_in_the_language_of_the_question(money, model, user_id):
     )
 
 
-def test_a_topic_that_is_planned_says_not_possible_yet(money, model, user_id):
+def test_a_model_for_each_employee_is_a_real_topic_now(money, model, user_id):
     model.wish, model.topic = "how_to", "model_for_employee"
     ask(money.company_id, "How do I give one employee a cheaper model?", user_id=user_id)
     model.work()
 
     text = said(money.company_id, user_id)[-1].text
-    assert text.startswith(sentence("guide_not_yet"))
-    assert "planned" in text
+    assert "How strong is the AI" in text
+    assert not text.startswith(sentence("guide_not_yet"))
 
 
 def test_no_topic_ends_in_help(money, model, user_id):

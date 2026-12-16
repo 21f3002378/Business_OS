@@ -14,7 +14,8 @@ from app.core.scope import scoped
 from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
-from app.packs.client_work import compare, enquiries
+from app.packs.client_work import compare, enquiries, morning_list
+from app.services import posts
 from app.services.companies import today_in
 
 CLIENTS = Source("Clients", "/clients")
@@ -100,10 +101,34 @@ def unanswered(company: Company) -> Nudge | None:
         scoped(Contact, company.id).where(Contact.id == waiting[-1].contact_id)
     ).one()
     count = "1 enquiry" if len(waiting) == 1 else f"{len(waiting)} enquiries"
+    missing = posts.missing_for(company.id, "quote")
+    if missing:
+        # Nobody can answer them: the way forward is a post (D124)
+        values = {"count": count, "post": posts.title_of(missing[0])}
+        return Nudge("enquiries_no_post", values, CLIENTS)
     return Nudge("enquiries", {"count": count, "who": oldest.name}, CLIENTS)
 
 
-URGENT = (Urgent("enquiries", 50, unanswered, pack="client_work"),)
+def late_work(company: Company) -> Nudge | None:
+    late, _ = morning_list.late_work(company.id, today_in(company))
+    if not late:
+        return None
+    count = "1 piece" if len(late) == 1 else f"{len(late)} pieces"
+    oldest = late[0]
+    values = {"count": count, "who": oldest.person, "what": oldest.piece.title}
+    return Nudge("late_work", values, CLIENTS)
+
+
+def work(company: Company, _: Period | None, names: Names) -> Seen:
+    """The morning list of the scrum master, for a question about the pieces of work."""
+    lines = morning_list.lines_of(company.id, today_in(company))
+    return Seen({"morning_list": [names.hide(line) for line in lines]}, sources=(CLIENTS,))
+
+
+URGENT = (
+    Urgent("enquiries", 50, unanswered, pack="client_work"),
+    Urgent("late_work", 40, late_work, pack="client_work"),
+)
 
 LOOKS = (
     Look(
@@ -111,6 +136,13 @@ LOOKS = (
         "Looks at clients and quotes",
         "enquiries, quotes, what clients answered, open jobs",
         clients,
+        pack="client_work",
+    ),
+    Look(
+        "job_work",
+        "Looks at the work of the jobs",
+        "which pieces of the jobs are late, who waits for whom, and who is away today",
+        work,
         pack="client_work",
     ),
 )

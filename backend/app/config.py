@@ -137,6 +137,7 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         "PLAYBOOKS_DATA_DIR": env("PLAYBOOKS_DATA_DIR", str(BACKEND_DIR / "playbooks_data")),
         "SCENARIOS_DATA_DIR": env("SCENARIOS_DATA_DIR", str(BACKEND_DIR / "scenarios_data")),
         "CREDITS_DATA_DIR": env("CREDITS_DATA_DIR", str(BACKEND_DIR / "credits_data")),
+        "SKILLS_DATA_DIR": env("SKILLS_DATA_DIR", str(BACKEND_DIR / "skills_data")),
         "FRONTEND_DIST_DIR": env("FRONTEND_DIST_DIR", str(REPO_DIR / "frontend" / "dist")),
         # The API docs page is for development and sample workspaces only
         "API_DOCS_ENABLED": not is_production,

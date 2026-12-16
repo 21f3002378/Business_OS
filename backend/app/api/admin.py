@@ -17,6 +17,7 @@ from app.core.transaction import transaction
 from app.extensions import db
 from app.models.admin import AdminLog
 from app.models.credits import CreditRequest, Wallet
+from app.runtime import model_list
 from app.services import (
     admin_access,
     admin_log,
@@ -111,6 +112,18 @@ def everything():
 @admin_only
 def owners():
     return {"owners": control_room.owners()}
+
+
+@bp.get(f"{PREFIX}/companies")
+@admin_only
+def companies():
+    return {"companies": control_room.companies()}
+
+
+@bp.get(f"{PREFIX}/models")
+@admin_only
+def models():
+    return model_list.models()
 
 
 @bp.get(f"{PREFIX}/owners/<int:user_id>")

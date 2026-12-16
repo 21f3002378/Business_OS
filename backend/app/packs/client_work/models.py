@@ -32,6 +32,10 @@ PRICE_ITEM_STATUSES = ("active", "archived")
 QUOTE_STATUSES = ("sent", "accepted", "declined", "replaced")
 # What has to happen before the money for it is asked
 PART_KEYS = ("start", "middle", "end")
+# All before the work, in parts (before, middle, end), or all after the work (S20-04)
+PAYMENT_WAYS = ("before", "parts", "after")
+# A piece of a job: planned (only a plan), given (a person has the work), done
+PIECE_STATUSES = ("planned", "given", "done")
 
 
 class PriceItem(CompanyScoped, db.Model):
@@ -111,6 +115,14 @@ class Quote(CompanyScoped, db.Model):
         server_default="sent",
     )
     answered_on: Mapped[date | None] = mapped_column(Date)
+    payment_way: Mapped[str] = mapped_column(
+        check_enum("cw_payment_way", *PAYMENT_WAYS),
+        nullable=False,
+        default="parts",
+        server_default="parts",
+    )
+    # The day the owner was given a text to ask the client about this quote (S20-07)
+    followed_up_on: Mapped[date | None] = mapped_column(Date)
 
 
 class QuoteLine(CompanyScoped, db.Model):
@@ -153,3 +165,67 @@ class JobPart(CompanyScoped, db.Model):
     done_on: Mapped[date | None] = mapped_column(Date)
     invoice_number: Mapped[int | None] = mapped_column()
     invoiced_on: Mapped[date | None] = mapped_column(Date)
+    # The client said yes to this part, as the owner recorded it (S20-05): the next one may start
+    client_ok_on: Mapped[date | None] = mapped_column(Date)
+    client_ok_by: Mapped[int | None] = mapped_column(ForeignKey("user.id"))
+
+
+class JobPiece(CompanyScoped, db.Model):
+    """One piece of the work of a job, who does it and when (S18-05).
+
+    The job is an accepted quote. A piece is only a plan until the owner says "Yes, give the
+    work"; then the person gets a task of ``person.work`` and the piece is "given".
+    """
+
+    __tablename__ = "cw_job_pieces"
+    __table_args__ = (
+        UniqueConstraint("quote_id", "position"),
+        CheckConstraint("days BETWEEN 1 AND 60", name="days_in_range"),
+    )
+
+    quote_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("cw_quotes.id"), nullable=False, index=True
+    )
+    position: Mapped[int] = mapped_column(nullable=False)
+    title: Mapped[str] = mapped_column(String(120), nullable=False)
+    # What is needed to do it: "frontend", "testing"; may be empty
+    skill: Mapped[str] = mapped_column(String(40), nullable=False, default="", server_default="")
+    person_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("members.id"), index=True)
+    days: Mapped[int] = mapped_column(nullable=False)
+    # Another piece of the same job that has to be done first
+    after_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("cw_job_pieces.id"))
+    status: Mapped[str] = mapped_column(
+        check_enum("cw_job_piece_status", *PIECE_STATUSES),
+        nullable=False,
+        default="planned",
+        server_default="planned",
+    )
+    task_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tasks.id"), index=True)
+    starts_on: Mapped[date | None] = mapped_column(Date)
+    due_on: Mapped[date | None] = mapped_column(Date)
+    # "quote_line:2" or "owner_words"
+    source: Mapped[str] = mapped_column(String(40), nullable=False)
+    created_by: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+class RepeatingBill(CompanyScoped, db.Model):
+    """A bill that comes every month: support, classes, rent (S20-06). Each month's bill is
+    prepared on its day and waits for the owner's yes."""
+
+    __tablename__ = "cw_repeating_bills"
+    __table_args__ = (
+        CheckConstraint("amount_minor > 0", name="amount_positive"),
+        CheckConstraint("day_of_month BETWEEN 1 AND 28", name="day_in_every_month"),
+    )
+
+    contact_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("contacts.id"), nullable=False, index=True
+    )
+    title: Mapped[str] = mapped_column(String(120), nullable=False)
+    amount_minor: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    day_of_month: Mapped[int] = mapped_column(nullable=False)
+    starts_on: Mapped[date] = mapped_column(Date, nullable=False)
+    ends_on: Mapped[date | None] = mapped_column(Date)
+    paused: Mapped[bool] = mapped_column(nullable=False, default=False, server_default="false")
+    # The last month a bill was made for, "2026-12"
+    last_month: Mapped[str | None] = mapped_column(String(7))

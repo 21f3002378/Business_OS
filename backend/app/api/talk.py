@@ -21,6 +21,7 @@ from app.api.schemas import (
     TalkListIn,
     TalkMessageOut,
     TalkOut,
+    TalkToldIn,
 )
 from app.api.spec import spec
 from app.core.history import Actor
@@ -70,13 +71,19 @@ def _message(found) -> TalkMessageOut:
 def read_talk(company_id):
     """The last messages, and whether an answer is on the way."""
     query: TalkListIn = request.context.query
-    found = talk.read(g.company_id, current_user.id, before_seq=query.before)
+    found = talk.read(
+        g.company_id, current_user.id, before_seq=query.before, member_id=query.member_id
+    )
     head = found.head
     answering = found.answering
     return TalkOut(
         head=TalkHeadOut(member_id=head.id, name=head.display_name, title=head.title)
         if head
         else None,
+        contacts=[
+            TalkHeadOut(member_id=each.id, name=each.display_name, title=each.title)
+            for each in talk.contacts(g.company_id)
+        ],
         messages=[_message(each) for each in found.messages],
         more=found.more,
         answering=TalkAnsweringOut(task_id=answering.task_id, looked_at=answering.looked_at)
@@ -84,7 +91,11 @@ def read_talk(company_id):
         else None,
         can_ask=found.why_not is None,
         why_not=found.why_not,
-        ready=[{"key": key, "text": text} for key, text in ready_questions().items()],
+        ready=[
+            {"key": key, "text": ready_questions()[key]}
+            for key in ready_answers.questions_of(get_company(g.company_id))
+            if key in ready_questions()
+        ],
     )
 
 
@@ -100,7 +111,12 @@ def say(company_id):
     """Ask something. The answer comes later; the stream says when."""
     body: TalkIn = request.context.json
     message, _ = talk.say(
-        g.company_id, current_user.id, body.text, str(body.request_id), actor=_actor()
+        g.company_id,
+        current_user.id,
+        body.text,
+        str(body.request_id),
+        actor=_actor(),
+        member_id=body.member_id,
     )
     return _message(message), 202
 
@@ -136,8 +152,24 @@ def ask_ready(company_id):
             details,
             str(body.request_id),
             actor=_actor(),
+            member_id=body.member_id,
         )
     )
+
+
+@bp.post(f"{BASE}/tell-head")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    json=TalkToldIn,
+    resp=Response(HTTP_201=TalkMessageOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut, HTTP_409=ErrorOut),
+    tags=TAGS,
+)
+def tell_head(company_id):
+    """Pass one line of this talk to the head, word for word. Nothing is decided by it."""
+    body: TalkToldIn = request.context.json
+    told = talk.tell_head(g.company_id, current_user.id, body.message_id, actor=_actor())
+    return _message(told), 201
 
 
 @bp.delete(BASE)

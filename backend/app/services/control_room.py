@@ -104,7 +104,8 @@ def everything(day: date | None = None) -> dict:
 def by_day(days: int = 30, today: date | None = None) -> list[dict]:
     today = today or now_utc().date()
     first = today - timedelta(days=days - 1)
-    day = cast(RunStep.created_at, Date)
+    # A day is a day in UTC, as everywhere here, whatever time zone the database session has
+    day = cast(func.timezone("UTC", RunStep.created_at), Date)
     rows = db.session.execute(
         select(
             day,
@@ -285,3 +286,30 @@ def owner(user_id: int) -> dict | None:
         else []
     )
     return row
+
+
+def companies() -> list[dict]:
+    """Every company of every owner: names and kinds only, never records of the business."""
+    owner_of = {
+        company_id: email
+        for company_id, email in db.session.execute(
+            select(Membership.company_id, User.email)
+            .join(User, User.id == Membership.user_id)
+            .where(Membership.role == "owner")
+        )
+    }
+    rows = db.session.scalars(
+        select(Company).where(Company.draft.is_(False)).order_by(Company.created_at.desc())
+    )
+    return [
+        {
+            "id": str(c.id),
+            "name": c.name,
+            "kind_of_business": c.template_key,
+            "owner": owner_of.get(c.id, ""),
+            "sample": c.is_sample,
+            "archived": c.archived_at is not None,
+            "created": c.created_at.date().isoformat(),
+        }
+        for c in rows
+    ]

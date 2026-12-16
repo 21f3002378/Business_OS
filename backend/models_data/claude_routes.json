@@ -12,8 +12,14 @@
           "Anthropic deletes it within 30 days. It may keep it longer if a law asks for that, or if a text breaks its rules."
         ],
         "links": [
-          {"label": "Terms", "url": "https://www.anthropic.com/legal/commercial-terms"},
-          {"label": "How long data is kept", "url": "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data"}
+          {
+            "label": "Terms",
+            "url": "https://www.anthropic.com/legal/commercial-terms"
+          },
+          {
+            "label": "How long data is kept",
+            "url": "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data"
+          }
         ]
       }
     }
@@ -22,13 +28,114 @@
     "claude-haiku-5-5": {
       "provider": "claude",
       "prices": [
-        {"valid_from": "2026-12-01", "tokens_in": "0.10", "tokens_out": "0.50", "tokens_cached": "0.01"}
+        {
+          "valid_from": "2026-12-01",
+          "tokens_in": "0.10",
+          "tokens_out": "0.50",
+          "tokens_cached": "0.01"
+        }
+      ]
+    },
+    "claude-sonnet-5-5": {
+      "provider": "claude",
+      "prices": [
+        {
+          "valid_from": "2026-12-01",
+          "tokens_in": "2.00",
+          "tokens_out": "10.00",
+          "tokens_cached": "0.10"
+        }
       ]
     }
   },
   "tiers": {
-    "fast": [{"model": "claude-haiku-5-5", "thinking": "low"}],
-    "standard": [{"model": "claude-haiku-5-5", "thinking": "low"}],
-    "reasoning": [{"model": "claude-haiku-5-5", "thinking": "medium"}]
+    "fast": [
+      {
+        "model": "claude-haiku-5-5",
+        "thinking": "low"
+      }
+    ],
+    "standard": [
+      {
+        "model": "claude-haiku-5-5",
+        "thinking": "low"
+      }
+    ],
+    "reasoning": [
+      {
+        "model": "claude-haiku-5-5",
+        "thinking": "medium"
+      }
+    ]
+  },
+  "levels": {
+    "light": {
+      "fast": [
+        {
+          "model": "claude-haiku-5-5",
+          "thinking": "low"
+        }
+      ],
+      "standard": [
+        {
+          "model": "claude-haiku-5-5",
+          "thinking": "low"
+        }
+      ],
+      "reasoning": [
+        {
+          "model": "claude-haiku-5-5",
+          "thinking": "medium"
+        }
+      ]
+    },
+    "normal": {
+      "fast": [
+        {
+          "model": "claude-haiku-5-5",
+          "thinking": "low"
+        }
+      ],
+      "standard": [
+        {
+          "model": "claude-haiku-5-5",
+          "thinking": "medium"
+        }
+      ],
+      "reasoning": [
+        {
+          "model": "claude-haiku-5-5",
+          "thinking": "high"
+        }
+      ]
+    },
+    "strong": {
+      "fast": [
+        {
+          "model": "claude-haiku-5-5",
+          "thinking": "low"
+        }
+      ],
+      "standard": [
+        {
+          "model": "claude-sonnet-5-5",
+          "thinking": "low"
+        },
+        {
+          "model": "claude-haiku-5-5",
+          "thinking": "medium"
+        }
+      ],
+      "reasoning": [
+        {
+          "model": "claude-sonnet-5-5",
+          "thinking": "medium"
+        },
+        {
+          "model": "claude-haiku-5-5",
+          "thinking": "high"
+        }
+      ]
+    }
   }
 }

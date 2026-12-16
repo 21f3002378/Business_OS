@@ -62,6 +62,12 @@ export const routes = [
         meta: { needsCompany: true, needsOwner: true },
       },
       {
+        path: 'chat',
+        name: 'chat',
+        component: () => import('@/views/ChatView.vue'),
+        meta: { needsCompany: true },
+      },
+      {
         path: 'my-work',
         name: 'my-work',
         component: () => import('@/views/MyWorkView.vue'),
@@ -99,6 +105,7 @@ export const routes = [
             component: () => import('@/views/DecisionsView.vue'),
           },
           { path: 'rules', name: 'rules', component: () => import('@/views/RulesView.vue') },
+          { path: 'team', name: 'team', component: () => import('@/views/TeamView.vue') },
           {
             path: 'this-company',
             name: 'this-company',
@@ -175,7 +182,15 @@ export function installGuards(router) {
  * @returns {import('vue-router').Router}
  */
 export function createAppRouter(history = createWebHistory()) {
-  const router = createRouter({ history, routes })
+  const router = createRouter({
+    history,
+    routes,
+    // A link such as /control/this-company#ai lands on that part of the page
+    scrollBehavior(to) {
+      if (to.hash) return { el: to.hash }
+      return undefined
+    },
+  })
   installGuards(router)
   return router
 }

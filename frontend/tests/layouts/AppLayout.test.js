@@ -17,7 +17,7 @@ vi.mock('@/api/talk.js', () => ({ getTalk: vi.fn(() => new Promise(() => {})) })
 vi.mock('@/api/tasks.js', () => ({ getTask: vi.fn(), listTasks: vi.fn(), retryTask: vi.fn() }))
 
 const page = { template: '<p>page</p>' }
-const names = ['home', 'office', 'my-work', 'new-company', 'login']
+const names = ['home', 'office', 'chat', 'my-work', 'new-company', 'login']
 
 let session
 let wrapper
@@ -64,12 +64,12 @@ async function mountLayout(path) {
 describe('navigation', () => {
   it('shows Stock only with the inventory pack, and some pages only to the owner', async () => {
     const { links } = await mountLayout('/home')
-    expect(links()).toEqual(['Home', 'Office', 'Money', 'Stock', 'Control'])
+    expect(links()).toEqual(['Home', 'Office', 'Chat', 'Money', 'Stock', 'Control'])
 
     session.selectCompany('c-real')
     await flushPromises()
 
-    expect(links()).toEqual(['Home', 'Office', 'My work'])
+    expect(links()).toEqual(['Home', 'Office', 'Chat', 'My work'])
   })
 
   it('shows Clients to an owner whose business sells its work', async () => {
@@ -137,7 +137,7 @@ describe('on a phone', () => {
     await wrapper.get('.bottom-bar [data-opens-account]').trigger('click')
 
     const more = wrapper.findAll('.more-pages a').map((link) => link.text())
-    expect(more).toEqual(['Stock', 'Control'])
+    expect(more).toEqual(['Chat', 'Stock', 'Control'])
   })
 
   it('gives the staff their own work in place of the money', async () => {

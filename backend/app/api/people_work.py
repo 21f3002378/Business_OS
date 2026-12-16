@@ -1,7 +1,8 @@
 """Work for people: what I have to do, what I have to check, and the steps (sprint 12)."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
+from typing import Literal
 
 from flask import Blueprint, g, request
 from flask_security import auth_required, current_user
@@ -11,7 +12,8 @@ from spectree import Response
 from app.api.schemas import ErrorOut
 from app.api.spec import spec
 from app.core.scope import company_access
-from app.services import people_work
+from app.services import attendance, people_work
+from app.services.companies import get_company, today_in
 from app.services.people import get_person
 
 bp = Blueprint("people_work", __name__)
@@ -50,6 +52,9 @@ class WorkOut(BaseModel):
     may: list[str]
     # Nobody has this post yet: the owner does it now
     by_owner: bool = False
+    # The last day, when the work has one; late: it is past and the work is not finished
+    due_on: date | None = None
+    late: bool = False
 
 
 class MyWorkOut(BaseModel):
@@ -61,6 +66,7 @@ class MyWorkOut(BaseModel):
 def _out(item: people_work.WorkItem, user_id: int) -> WorkOut:
     task, person = item.task, item.person
     may: list[str] = []
+    due = date.fromisoformat(task.input["due_on"]) if task.input.get("due_on") else None
     for step, (who, starts, _goal) in people_work.RULES.items():
         if task.status not in starts:
             continue
@@ -86,6 +92,12 @@ def _out(item: people_work.WorkItem, user_id: int) -> WorkOut:
         ],
         may=may,
         by_owner=person.user_id is None,
+        due_on=due,
+        late=bool(
+            due
+            and task.status not in ("done", "cancelled")
+            and due < today_in(get_company(task.company_id))
+        ),
     )
 
 
@@ -161,3 +173,78 @@ def _item(task):
 
     person = db.session.get_one(Member, task.assignee_id)
     return people_work.WorkItem(task, person, list(task.input.get("notes", [])))
+
+
+# --- Present and absent (S18-07) -------------------------------------------------------------
+
+
+class DayIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    day: date | None = Field(default=None, description="Default: today")
+    kind: Literal["present", "absent", "half_day", "leave"]
+    note: str | None = Field(default=None, max_length=200)
+
+
+class DayOut(BaseModel):
+    member_id: uuid.UUID
+    name: str
+    title: str
+    kind: str | None
+    note: str
+    # This user may set the day of this person
+    may_set: bool
+
+
+class DaysOut(BaseModel):
+    day: date
+    me: uuid.UUID | None
+    people: list[DayOut]
+
+
+def _days(day: date) -> DaysOut:
+    me = people_work.member_of(g.company_id, current_user.id)
+    return DaysOut(
+        day=day,
+        me=me.id if me else None,
+        people=[
+            DayOut(
+                member_id=each.person.id,
+                name=each.person.display_name,
+                title=each.person.title,
+                kind=each.kind,
+                note=each.note,
+                may_set=people_work.may_do_as_person(g.company_id, current_user.id, each.person)
+                or people_work.is_above(g.company_id, current_user.id, each.person),
+            )
+            for each in attendance.days_of(g.company_id, day)
+            if me is not None
+            and each.person.id == me.id
+            or people_work.is_above(g.company_id, current_user.id, each.person)
+        ],
+    )
+
+
+@bp.get(f"{BASE}/attendance")
+@auth_required()
+@company_access(role="staff")
+@spec.validate(resp=Response(HTTP_200=DaysOut, HTTP_404=ErrorOut), tags=TAGS)
+def attendance_today(company_id):
+    """Today: me, and the people below me (the owner sees everybody)."""
+    return _days(today_in(get_company(g.company_id)))
+
+
+@bp.put(f"{BASE}/attendance/<uuid:member_id>")
+@auth_required()
+@company_access(role="staff")
+@spec.validate(
+    json=DayIn,
+    resp=Response(HTTP_200=DaysOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut, HTTP_422=ErrorOut),
+    tags=TAGS,
+)
+def set_attendance(company_id, member_id):
+    """Set a day: the person for themselves, or the owner or somebody above for them."""
+    body: DayIn = request.context.json
+    day = body.day or today_in(get_company(g.company_id))
+    attendance.set_day(g.company_id, member_id, day, body.kind, body.note, user_id=current_user.id)
+    return _days(day)

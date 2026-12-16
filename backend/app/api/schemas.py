@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.contact import CONTACT_KINDS, CONTACT_STATUSES
 from app.models.control import APPLIES_TO, APPROVAL_STATUSES, RULES
-from app.models.ledger import LEDGER_KINDS, LEDGER_STATUSES
+from app.models.ledger import LEDGER_KINDS, LEDGER_STATUSES, PAID_BY
 from app.models.org import MEMBER_STATUSES
 from app.models.work import RUN_STATUSES, STEP_KINDS, TASK_STATUSES
 from app.services.builder import Chosen
@@ -52,6 +52,13 @@ class HealthOut(BaseModel):
 class UserOut(BaseModel):
     id: int
     email: str
+    language: Literal["en", "hi"] = Field(default="en", description="The language of the pages")
+
+
+class LanguageIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    language: Literal["en", "hi"]
 
 
 class MembershipOut(BaseModel):
@@ -191,6 +198,12 @@ class ProposedMemberOut(BaseModel):
     title: str
     department: str
     jobs: list[ProposedJobOut]
+    # The processes that wait while nobody holds this post
+    stops_without: list[str] = []
+    # The CEO: always there, cannot be left out
+    must: bool = False
+    # Only a person can hold it
+    person_only: bool = False
 
 
 class ProposedPersonOut(BaseModel):
@@ -223,6 +236,10 @@ class PlanOut(BaseModel):
     by_hand: bool
     ai_may_read: bool = Field(description="False for a real company, while that is our rule")
     problem: str | None = Field(description="Why the AI cannot read the text now")
+    ai_question: bool = Field(
+        description="True: a real company, and a service asks for the owner's yes first"
+    )
+    ai_terms: TermsOut | None = Field(description="The text behind that question")
     questions: list[QuestionOut]
     proposal: ProposalOut | None
 
@@ -503,17 +520,24 @@ class ReportOut(BaseModel):
 
 class TalkListIn(BaseModel):
     before: int | None = Field(None, ge=0, description="Older than this seq")
+    member_id: uuid.UUID | None = Field(None, description="Who to talk to; none: the head")
 
 
 class TalkIn(BaseModel):
     text: str = Field(min_length=1, max_length=1000)
     request_id: uuid.UUID = Field(description="The same one twice is one message")
+    member_id: uuid.UUID | None = Field(None, description="Who to talk to; none: the head")
 
 
 class ReadyIn(BaseModel):
     key: Literal["what_next", "free_money", "who_owes", "best_sellers"]
     language: Literal["en", "hi"] = "en"
     request_id: uuid.UUID
+    member_id: uuid.UUID | None = None
+
+
+class TalkToldIn(BaseModel):
+    message_id: uuid.UUID = Field(description="The line to tell the head, word for word")
 
 
 class TalkSourceOut(BaseModel):
@@ -569,6 +593,7 @@ class ReadyQuestionOut(BaseModel):
 
 class TalkOut(BaseModel):
     head: TalkHeadOut | None
+    contacts: list[TalkHeadOut] = Field(description="Everybody the owner may talk to")
     messages: list[TalkMessageOut]
     more: bool = Field(description="There are older messages")
     answering: TalkAnsweringOut | None
@@ -629,6 +654,7 @@ class LedgerEntryOut(BaseModel):
     description: str
     contact_name: str | None
     reference: str | None = Field(description="The bank's or marketplace's number, if known")
+    paid_by: Literal[PAID_BY] | None = Field(default=None, description="How the money came")
     status: Literal[LEDGER_STATUSES]
 
 
@@ -660,12 +686,25 @@ class OpenBillListOut(BaseModel):
     bills: list[OpenBillOut]
 
 
+class MoneyWayOut(BaseModel):
+    paid_by: Literal[PAID_BY] | None = Field(description="None: from before the way was asked")
+    amount_minor: int
+
+
+class MoneyWaysOut(BaseModel):
+    currency: str
+    month_start: date
+    ways: list[MoneyWayOut]
+    total_minor: int
+
+
 class MoneyCameInIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     amount_minor: int = Field(gt=0)
     on: date
     request_id: uuid.UUID = Field(description="Made by the page; a second click sends the same")
+    paid_by: Literal[PAID_BY] | None = Field(default=None, description="How the money came")
 
 
 class ImportIn(BaseModel):
@@ -1120,6 +1159,9 @@ class PolicyIn(BaseModel):
     applies_to: Literal[APPLIES_TO] = "all"
     target: str = Field(default="", max_length=64, description="A role key or a member id")
     limit_amount_minor: int | None = Field(default=None, ge=0)
+    limit_day_minor: int | None = Field(
+        default=None, ge=0, description="The most this employee may do alone in one day"
+    )
     limit_quantities: dict[str, str] = Field(default_factory=dict, description="Item id to most")
 
 
@@ -1141,3 +1183,45 @@ class PolicyListOut(BaseModel):
     policies: list[PolicyOut]
     actions: list[ActionOut] = Field(description="What a rule can be made for")
     currency: str
+
+
+class JobCardOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    mission: str
+    duties: list[str]
+    locked_limits: list[str] = Field(description="Set by the app: the owner cannot take these away")
+    own_limits: list[str]
+    may_use: list[str] = Field(description="The kinds of work, to read only")
+    changed_by_owner: bool
+    can_undo: bool
+    warnings: list[str]
+
+
+class JobCardIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mission: str = Field(max_length=300)
+    duties: list[str] = Field(max_length=30)
+    own_limits: list[str] = Field(default_factory=list, max_length=30)
+
+
+class LevelOptionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    level: Literal["light", "normal", "strong"]
+    label: str
+    credits: int = Field(description="What the dearest kind of work of this employee costs")
+
+
+class LevelChoiceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    level: Literal["light", "normal", "strong"] | None
+    options: list[LevelOptionOut] = Field(description="Empty: this AI service has no choice")
+
+
+class LevelIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    level: Literal["light", "normal", "strong"] | None

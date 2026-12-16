@@ -15,6 +15,7 @@ import TaskPanel from '@/components/TaskPanel.vue'
 import ToldPanel from '@/components/ToldPanel.vue'
 import { useFollowing } from '@/composables/useFollowing.js'
 import { useOpenTask } from '@/composables/useOpenTask.js'
+import { t } from '@/lib/i18n.js'
 import { requestWords } from '@/lib/requests.js'
 import { isMoving, pollDelay } from '@/lib/tasks.js'
 import { useOrgStore } from '@/stores/org.js'
@@ -104,7 +105,7 @@ async function afterDecision(approval) {
 const news = computed(() => {
   const answered = decided.value
   if (!answered || approvals.data?.some((waiting) => waiting.task_id === answered.task_id)) return ''
-  if (answered.status === 'approved') return answered.outcome?.headline ?? 'You approved this.'
+  if (answered.status === 'approved') return answered.outcome?.headline ?? t('home.approved')
   const task = today.items?.find(({ id }) => id === answered.task_id)
   const { nothing } = requestWords(answered.card)
   if (!task || !isMoving(task)) return task?.status_reason ?? nothing
@@ -120,10 +121,9 @@ const news = computed(() => {
     class="page page-narrow"
   >
     <header>
-      <h1>Set up your company</h1>
+      <h1>{{ t('home.setup.title') }}</h1>
       <p class="muted">
-        Tell us about your business in your own words. Your new CEO reads it and shows you the
-        departments and the AI team that fit; nothing is created before you say so.
+        {{ t('home.setup.text') }}
       </p>
     </header>
     <AddCompany />
@@ -137,7 +137,7 @@ const news = computed(() => {
       <div>
         <h1>{{ session.currentMembership.company_name }}</h1>
         <p class="muted">
-          What needs you, and how the business is doing.
+          {{ t('home.sub') }}
         </p>
       </div>
     </header>
@@ -155,7 +155,7 @@ const news = computed(() => {
           class="link-button"
           @click="openTask(decided.task_id)"
         >
-          See it again
+          {{ t('home.see_again') }}
         </button>
       </Message>
     </div>
@@ -172,8 +172,8 @@ const news = computed(() => {
         class="needs-you"
         :class="{ urgent: needsYou.items?.length }"
         short
-        title="Needs you"
-        empty-text="Nothing needs you right now."
+        :title="t('home.needs_you')"
+        :empty-text="t('home.needs_you.empty')"
         :list="needsYou"
         @open="openTask"
         @retry="loadNeedsYou"
@@ -220,8 +220,8 @@ const news = computed(() => {
         :company-id="session.currentCompanyId"
       />
       <TaskPanel
-        title="Team today"
-        empty-text="Nobody has done anything yet today. Work starts by itself, or you can ask your CEO for it."
+        :title="t('home.team_today')"
+        :empty-text="t('home.team_today.empty')"
         :list="today"
         :most="TEAM_LINES"
         @open="openTask"
@@ -232,7 +232,7 @@ const news = computed(() => {
             :to="{ name: 'office' }"
             class="link-button"
           >
-            See everybody in the office
+            {{ t('home.see_office') }}
           </RouterLink>
         </template>
       </TaskPanel>

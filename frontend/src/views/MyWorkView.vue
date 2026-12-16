@@ -3,7 +3,9 @@ import Message from 'primevue/message'
 import { computed, ref, watch } from 'vue'
 
 import { getMyWork } from '@/api/people.js'
+import AttendanceToday from '@/components/people/AttendanceToday.vue'
 import WorkCard from '@/components/people/WorkCard.vue'
+import { t } from '@/lib/i18n.js'
 import { useSessionStore } from '@/stores/session.js'
 
 /** What I was given to do, and what people handed in to me to check. */
@@ -33,9 +35,9 @@ const finished = computed(() =>
 <template>
   <section class="page page-narrow">
     <header>
-      <h1>My work</h1>
+      <h1>{{ t('work.title') }}</h1>
       <p class="muted">
-        What you were given to do. Hand it in when it is ready; somebody above you checks it.
+        {{ t('work.sub') }}
       </p>
     </header>
     <Message
@@ -44,8 +46,9 @@ const finished = computed(() =>
     >
       {{ error }}
     </Message>
+    <AttendanceToday :company-id="session.currentCompanyId" />
     <section v-if="data?.to_check.length">
-      <h2>To check</h2>
+      <h2>{{ t('work.to_check') }}</h2>
       <ul class="plain">
         <WorkCard
           v-for="work in data.to_check"
@@ -58,12 +61,12 @@ const finished = computed(() =>
       </ul>
     </section>
     <section>
-      <h2>To do</h2>
+      <h2>{{ t('work.to_do') }}</h2>
       <p
         v-if="data && !open.length"
         class="muted"
       >
-        Nothing to do now.
+        {{ t('work.nothing') }}
       </p>
       <ul class="plain">
         <WorkCard
@@ -76,7 +79,7 @@ const finished = computed(() =>
       </ul>
     </section>
     <section v-if="finished.length">
-      <h2>Done lately</h2>
+      <h2>{{ t('work.done_lately') }}</h2>
       <ul class="plain">
         <WorkCard
           v-for="work in finished"

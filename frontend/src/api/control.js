@@ -12,6 +12,7 @@ import { api, withQuery } from './client.js'
  * @property {'all' | 'role' | 'member'} applies_to
  * @property {string} target a role key or a member id; empty for everyone
  * @property {number | null} limit_amount_minor above it the owner is asked
+ * @property {number | null} limit_day_minor above it, all of one day together, the owner is asked
  * @property {Record<string, string>} limit_quantities
  */
 
@@ -47,7 +48,7 @@ export function getRules(companyId) {
 /**
  * Make or replace the rule for everyone. Waiting requests that it forbids are closed.
  * @param {string} companyId
- * @param {Pick<Rule, 'tool_key' | 'rule' | 'limit_amount_minor' | 'limit_quantities'>} rule
+ * @param {Pick<Rule, 'tool_key' | 'rule' | 'limit_amount_minor' | 'limit_day_minor' | 'limit_quantities'>} rule
  * @returns {Promise<Rule>}
  */
 export function setRule(companyId, rule) {

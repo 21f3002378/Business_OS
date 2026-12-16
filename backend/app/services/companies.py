@@ -91,6 +91,7 @@ def fill_company(
         company.settings = {
             "vocabulary": dict(template.vocabulary),
             "overview": template.overview.model_dump(),
+            "ready_questions": list(template.ready_questions),
             "fields": {
                 record_type: [field.model_dump() for field in fields]
                 for record_type, fields in template.fields.items()
@@ -167,7 +168,7 @@ def fill_company(
             if head_also_does and row.reports_to_id is None:
                 spec = spec.model_copy(update={"task_types": [*spec.task_types, head_also_does]})
             install_spec(company, row, spec, actor=actor, data_origin=copied_origin)
-        for playbook in playbooks_of(template):
+        for playbook in playbooks_of(template, need_all=False):
             install_playbook(company, playbook, actor=actor, data_origin=copied_origin)
 
 

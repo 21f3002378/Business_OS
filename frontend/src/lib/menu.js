@@ -1,3 +1,5 @@
+import { translate } from '@/lib/i18n.js'
+
 /** The pages in the menu. The bar at the top and the one at the bottom read this list. */
 
 /**
@@ -12,9 +14,10 @@
  * @returns {MenuEntry[]}
  */
 export function menuOf(session) {
-  return [
+  const entries = [
     { name: 'home', label: 'Home', icon: 'home' },
     { name: 'office', label: 'Office', icon: 'office' },
+    { name: 'chat', label: 'Chat', icon: 'talk' },
     !session.isOwner && { name: 'my-work', label: 'My work', icon: 'work' },
     session.isOwner && { name: 'money', label: 'Money', icon: 'money' },
     session.hasPack('inventory') && { name: 'stock', label: 'Stock', icon: 'stock' },
@@ -22,6 +25,8 @@ export function menuOf(session) {
       session.hasPack('client_work') && { name: 'clients', label: 'Clients', icon: 'clients' },
     session.isOwner && { name: 'control', label: 'Control', icon: 'control' },
   ].filter(Boolean)
+  const language = session.user?.language
+  return entries.map((entry) => ({ ...entry, label: translate(language, `menu.${entry.name}`) }))
 }
 
 /**

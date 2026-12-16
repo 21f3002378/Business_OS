@@ -39,6 +39,14 @@
       "with_what": "Projects",
       "question": "You work for days or weeks on one job for a client",
       "departments": ["service", "sales"]
+    },
+    {
+      "key": "software",
+      "for_model": "Builds software for clients: apps, websites, systems or tools, made by developers over weeks or months",
+      "label": "Builds software for clients",
+      "with_what": "Builds software",
+      "question": "You build software for clients",
+      "departments": ["service", "sales"]
     }
   ],
   "departments": [
@@ -159,14 +167,14 @@
         {"role": "ceo", "needs": ["inventory", "procurement"]},
         {"role": "general_manager"}
       ],
-      "also": [{"role": "quote_lead", "lines": ["projects"], "needs": ["sales"]}]
+      "also": [{"role": "quote_lead", "lines": ["projects", "software"], "needs": ["sales"]}]
     },
     {
       "key": "sales_manager",
       "name": "Kabir",
       "title": "Sales Manager",
       "department": "sales",
-      "lines": ["projects"],
+      "lines": ["projects", "software"],
       "jobs": [{"role": "sales_manager", "needs": ["sales"]}]
     },
     {
@@ -192,19 +200,73 @@
         {"role": "finance_lead_with_stock", "needs": ["inventory", "procurement"]},
         {"role": "finance_lead"}
       ],
-      "also": [{"role": "client_finance", "lines": ["projects"], "needs": ["sales"]}]
+      "also": [{"role": "client_finance", "lines": ["projects", "software"], "needs": ["sales"]}]
+    },
+    {
+      "key": "product_manager",
+      "name": "Priya",
+      "title": "Product Manager",
+      "department": "service",
+      "lines": ["software"],
+      "owner_contact": true,
+      "jobs": [{"role": "product_manager"}]
+    },
+    {
+      "key": "scrum_master",
+      "name": "Arjun",
+      "title": "Scrum Master",
+      "department": "service",
+      "lines": ["software"],
+      "jobs": [{"role": "scrum_master"}]
+    },
+    {
+      "key": "frontend_developer",
+      "name": "Frontend developer",
+      "title": "Frontend Developer",
+      "department": "service",
+      "lines": ["software"],
+      "person_only": true,
+      "does": "Builds what the client sees and clicks: pages, screens and forms."
+    },
+    {
+      "key": "backend_developer",
+      "name": "Backend developer",
+      "title": "Backend Developer",
+      "department": "service",
+      "lines": ["software"],
+      "person_only": true,
+      "does": "Builds what runs behind the screens: data, logins and rules."
+    },
+    {
+      "key": "tester",
+      "name": "Tester",
+      "title": "Tester",
+      "department": "service",
+      "lines": ["software"],
+      "person_only": true,
+      "does": "Tries every piece before the client sees it and says what is wrong."
+    },
+    {
+      "key": "code_reviewer",
+      "name": "Code reviewer",
+      "title": "Code Reviewer",
+      "department": "service",
+      "lines": ["software"],
+      "person_only": true,
+      "does": "Reads the work of the developers and says what to change before it goes out."
     }
   ],
   "builder_role": "company_builder",
   "only_in_samples": {"key": "org.fill_records", "title": "Made-up records", "tier": "fast"},
   "templates": [
     {"template": "product_maker", "needs": ["inventory"]},
+    {"template": "software_firm", "needs": ["sales"], "lines": ["software"]},
     {"template": "service_firm", "needs": ["sales"], "lines": ["projects"]},
     {"template": "generic_business"}
   ],
   "playbooks": [
     {"playbook": "restock", "needs": ["inventory", "procurement"]},
-    {"playbook": "quote", "needs": ["sales"], "lines": ["projects"], "pack": "client_work"}
+    {"playbook": "quote", "needs": ["sales"], "lines": ["projects", "software"], "pack": "client_work"}
   ],
   "limits": [
     {

@@ -25,6 +25,8 @@ import { api } from './client.js'
  * @property {string} created_at
  * @property {{ step: string, text: string, at: string }[]} notes
  * @property {string[]} may the steps that this user may take now
+ * @property {string | null} [due_on] the last day, when the work has one
+ * @property {boolean} [late] the last day is past and the work is not finished
  */
 
 /** @param {string} companyId */
@@ -138,4 +140,33 @@ export function giveWork(companyId, personId, body) {
  */
 export function takeStep(companyId, taskId, step, note) {
   return api.post(`${base(companyId)}/person-work/${encodeURIComponent(taskId)}/${step}`, { note })
+}
+
+/**
+ * @typedef {object} AttendanceDay
+ * @property {string} member_id
+ * @property {string} name
+ * @property {string} title
+ * @property {'present' | 'absent' | 'half_day' | 'leave' | null} kind
+ * @property {string} note
+ * @property {boolean} may_set
+ */
+
+/**
+ * Today: me, and the people below me (the owner sees everybody).
+ * @param {string} companyId
+ * @returns {Promise<{ day: string, me: string | null, people: AttendanceDay[] }>}
+ */
+export function getAttendance(companyId) {
+  return api.get(`${base(companyId)}/attendance`)
+}
+
+/**
+ * @param {string} companyId
+ * @param {string} memberId
+ * @param {'present' | 'absent' | 'half_day' | 'leave'} kind
+ * @param {string} [note]
+ */
+export function setAttendance(companyId, memberId, kind, note) {
+  return api.put(`${base(companyId)}/attendance/${encodeURIComponent(memberId)}`, { kind, note })
 }
