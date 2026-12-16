@@ -5,6 +5,7 @@
     "inv.restock": 10,
     "inv.stock_report": 2,
     "fin.money_report": 2,
+    "an.weekly_numbers": 2,
     "fin.payment_reminders": 2,
     "cw.quote": 5,
     "cw.invoice": 2,

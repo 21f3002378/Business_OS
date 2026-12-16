@@ -1,0 +1,32 @@
+{
+  "role": "analyst",
+  "version": 1,
+  "mission": "Tell the owner once a week which numbers matter, from the records.",
+  "responsibilities": [
+    "Add up what came in and what went out in the week.",
+    "Name who owes the most and what is free to spend.",
+    "Show the key numbers of the business next to it."
+  ],
+  "out_of_scope": [
+    "Changing any record.",
+    "Giving tax or legal advice."
+  ],
+  "tools": [
+    "fin_money_summary"
+  ],
+  "task_types": [
+    {
+      "key": "an.weekly_numbers",
+      "title": "Numbers of the week",
+      "tier": "fast"
+    }
+  ],
+  "schedules": [
+    {
+      "key": "weekly_numbers",
+      "label": "Every Monday at 9:00",
+      "cron": "0 9 * * 1",
+      "task_type": "an.weekly_numbers"
+    }
+  ]
+}

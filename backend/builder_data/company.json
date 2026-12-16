@@ -255,7 +255,14 @@
       "lines": ["software"],
       "person_only": true,
       "does": "Reads the work of the developers and says what to change before it goes out."
-    }
+    },
+    {"key": "analyst", "name": "Tara", "title": "Analyst", "department": "leadership", "catalog_only": true, "jobs": [{"role": "analyst"}]},
+    {"key": "marketing_lead", "name": "Marketing lead", "title": "Marketing lead", "department": "marketing", "person_only": true, "does": "Decides how the business is made known, and what is posted."},
+    {"key": "social_writer", "name": "Social media writer", "title": "Social media writer", "department": "marketing", "person_only": true, "does": "Takes the photos and writes the posts."},
+    {"key": "support_person", "name": "Support person", "title": "Support person", "department": "customer_support", "person_only": true, "does": "Answers customers who ask or complain after they bought."},
+    {"key": "delivery_person", "name": "Delivery person", "title": "Delivery person", "department": "delivery", "person_only": true, "does": "Packs orders and brings or sends them to the customer."},
+    {"key": "hr_person", "name": "HR person", "title": "HR person", "department": "people", "person_only": true, "does": "Looks after attendance, leave and new people."},
+    {"key": "accountant", "name": "Accountant", "title": "Accountant", "department": "compliance", "person_only": true, "does": "Keeps the papers for tax and the licences in order."}
   ],
   "builder_role": "company_builder",
   "only_in_samples": {"key": "org.fill_records", "title": "Made-up records", "tier": "fast"},

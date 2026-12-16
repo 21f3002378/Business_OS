@@ -104,6 +104,8 @@ class MemberBlock(_Strict):
     does: Sentence | None = None
     # The owner may ask this employee for work too (D43, D114)
     owner_contact: bool = False
+    # Never part of a proposed company: the owner adds it from the catalog
+    catalog_only: bool = False
 
     @model_validator(mode="after")
     def check_kind(self) -> Self:

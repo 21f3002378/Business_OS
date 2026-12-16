@@ -235,7 +235,8 @@ def propose(reading: Reading, answers: Answers, text: str) -> Proposal:
         members=[
             found
             for member in blocks.members
-            if (found := _proposed_member(member, {line.key for line in lines}, playbooks))
+            if not member.catalog_only
+            and (found := _proposed_member(member, {line.key for line in lines}, playbooks))
         ],
         people=[
             person
@@ -464,7 +465,8 @@ def _members(
     blocks: BuildingBlocks, kept: set[str], lines: set[str], chosen: Chosen
 ) -> list[TemplateMember]:
     jobs: dict[str, Job | None] = {
-        member.key: first_fitting(member.jobs_in(lines), kept) for member in blocks.members
+        member.key: None if member.catalog_only else first_fitting(member.jobs_in(lines), kept)
+        for member in blocks.members
     }
     unknown = sorted(set(chosen.names) - set(jobs))
     if unknown:

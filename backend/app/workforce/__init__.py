@@ -7,6 +7,7 @@ from app.core.tools import register_actions, register_tools
 def load_workforce() -> None:
     from app.core.looks import register_looks
     from app.workforce import (
+        analyst,
         brief,
         company_builder,
         finance,
@@ -29,6 +30,7 @@ def load_workforce() -> None:
         talk.TALK_KIND,
         job_feedback.JOB_FEEDBACK_KIND,
         post_practice.POST_PRACTICE_KIND,
+        analyst.WEEKLY_NUMBERS_KIND,
     )
     register_tools(
         finance.CASH_CHECK_TOOL, money_report.MONEY_SUMMARY_TOOL, reminders.LATE_PAYMENTS_TOOL

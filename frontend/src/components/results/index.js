@@ -11,6 +11,7 @@ import StockReport from './StockReport.vue'
 /** @type {Record<string, import('vue').Component>} */
 export const resultViews = {
   'fin.funds_check': FundsCheck,
+  'an.weekly_numbers': MoneyReport,
   'fin.money_report': MoneyReport,
   'fin.payment_reminders': PaymentReminders,
   'inv.restock_plan': PurchasePlan,
