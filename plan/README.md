@@ -19,10 +19,9 @@ changed (edit the plan in the same commit as the code).
   [15](reports/sprint-15-report.md)), not in `main`. The part of sprint 15 that needs the server waits for
   Mohit's yes to the [price of the server](server-prices.md) (on hold, D118). Mohit's wishes from his review (D110 to D117) are placed in sprints 14 to 19; employees as real agents
   wait for his decision ([proposal](proposals/real-agents.md)). How: [start-a-sprint.md](start-a-sprint.md).
-- **Group 3 (sprints 16 to 21) is planned in detail** on the branch `plan-group-3` (D129): only the CEO is a must and the owner chooses the team, never a wall
-  without the AI's yes, the job card the owner can change (16); stronger AI and skills (17); a software team (18); the company chat (19); Hindi screens and payments
-  in parts (20); ready to show (21). Waiting for Mohit's answers. Built one sprint after the other with commits on the laptop, pushed and merged at the end (D130).
-  The server, the owners and the competition are parked for the group after it.
+- **Group 3 (sprints 16 to 21) is built** on the branches `sprint-16` to `sprint-21` ([review](reports/group-3-review.md)): your team and the job card (16), stronger AI and skills (17),
+  a software team (18), the company chat (19), Hindi screens and payments in parts (20), ready to show with `flask demo-fresh`, the control room with all companies and the models (21).
+  Pushed and merged into `main` at the end (D130). The server, the real owners, payments that need a key, the video and the pitch are left for the next group (D132, [prompt](prompt-group-4.md)).
 - **The AI behind it:** Claude Haiku 5.5 on Mohit's machine (D55, D56), Google Gemini's small model as the free choice for samples (D24, D34).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
   [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),

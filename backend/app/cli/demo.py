@@ -20,13 +20,13 @@ from app.services.companies import create_company, set_archived
 from app.services.templates import get_template
 from app.services.users import create_user, get_user_by_email
 
-# What is made, in this order: (name, template, line of business). The candle studio has its
+# What is made, in this order: (name, template, line of business). The first one has its
 # own scenario; the other two get the made-up records of any business (D59).
 MADE_UP = (
     ("Sharma Service Works (sample)", "service_firm", {"key": "visits", "label": "Visits"}),
     ("Pixel Forge Software (sample)", "software_firm", {"key": "software", "label": "Software"}),
 )
-CANDLE_DAYS = 60
+STUDIO_DAYS = 60
 
 
 def put_away_old_samples(owner_id: int, *, actor: Actor) -> int:
@@ -46,9 +46,9 @@ def put_away_old_samples(owner_id: int, *, actor: Actor) -> int:
     return len(ids)
 
 
-def make_demo(owner_id: int, *, actor: Actor) -> list[Company]:
+def make_demo(owner_id: int, *, actor: Actor, first: str) -> list[Company]:
     """The three samples, with history up to today."""
-    made = [load_scenario(owner_id, "candle_studio", days=CANDLE_DAYS, actor=actor).company]
+    made = [load_scenario(owner_id, first, days=STUDIO_DAYS, actor=actor).company]
     for name, template_key, line in MADE_UP:
         template = get_template(template_key)
         company = create_company(
@@ -77,8 +77,9 @@ def make_demo(owner_id: int, *, actor: Actor) -> list[Company]:
     default=None,
     help="Only needed when the login does not exist yet (or set BUSINESSOS_USER_PASSWORD).",
 )
+@click.option("--first", default="candle_studio", show_default=True, help="Scenario of the first.")
 @with_appcontext
-def demo_fresh_command(email: str, password: str | None) -> None:
+def demo_fresh_command(email: str, password: str | None, first: str) -> None:
     """Put the old sample companies of this login away and make new ones up to today."""
     started = datetime.now(UTC)
     user = get_user_by_email(email)
@@ -93,7 +94,7 @@ def demo_fresh_command(email: str, password: str | None) -> None:
             click.echo(f"Made the login {user.email}.")
         actor = Actor.system()
         away = put_away_old_samples(user.id, actor=actor)
-        companies = make_demo(user.id, actor=actor)
+        companies = make_demo(user.id, actor=actor, first=first)
     except (AppError, ScenarioError) as error:
         raise click.ClickException(str(error)) from error
     click.echo(f"Put away {away} old sample companies. Made:")

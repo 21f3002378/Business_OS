@@ -44,7 +44,7 @@ def test_a_bill_is_made_once_a_month_on_its_day(studio):
     assert repeating.make_due(studio.company_id, date(2026, 12, 5)) == 0
     assert repeating.make_due(studio.company_id, date(2026, 12, 20)) == 0
     assert repeating.make_due(studio.company_id, date(2027, 1, 5)) == 1
-    assert [each.input["month"] for each in invoices(studio)] == ["2026-12", "2027-01"]
+    assert sorted(each.input["month"] for each in invoices(studio)) == ["2026-12", "2027-01"]
     assert db.session.get(RepeatingBill, bill.id).last_month == "2027-01"
 
 

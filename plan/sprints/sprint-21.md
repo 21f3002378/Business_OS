@@ -1,6 +1,6 @@
 # Sprint 21: Ready to show
 
-**Status:** planned in detail on 2026-12-15 (group 3); checked again on 2026-12-16 against the code of the branch `sprint-17`. It takes back the part "Models" of the
+**Status:** built locally on 2026-12-16 on branch `sprint-21` ([review of group 3](../reports/group-3-review.md)); earlier: planned in detail on 2026-12-15 (group 3); checked again on 2026-12-16 against the code of the branch `sprint-17`. It takes back the part "Models" of the
 control room, which sprint 17 left out (S21-06). The old draft "The competition" needed Mohit, real owners and
 rehearsals with people; those parts (the video, the pitch, five rehearsals, the rules of the competition) move to the next group (D108, D129). What stays can be done by the
 agent alone. The questions below are answered (D131). Waiting for Mohit's yes to the plan of sprints 18 to 21.

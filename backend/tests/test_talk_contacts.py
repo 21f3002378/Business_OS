@@ -18,14 +18,19 @@ from shop import USER
 
 
 def second_contact(company_id) -> Member:
-    other = db.session.scalars(
+    others = db.session.scalars(
         select(Member).where(
             Member.company_id == company_id, Member.kind == "ai", Member.reports_to_id.is_not(None)
         )
-    ).first()
-    other.owner_contact = True
-    db.session.commit()
-    return other
+    ).all()
+    # Only an employee who can answer a talk may be a contact
+    for other in others:
+        other.owner_contact = True
+        if not talk.cannot_ask(other):
+            db.session.commit()
+            return other
+        other.owner_contact = False
+    raise AssertionError("nobody can be asked")
 
 
 def test_nothing_changes_for_the_head(money, model, user_id):
