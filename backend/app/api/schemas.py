@@ -1063,6 +1063,9 @@ class TaskOut(BaseModel):
     updated_at: datetime
     next_attempt_at: datetime | None = Field(description="When a waiting task goes on")
     held_up: HeldUpOut | None = Field(description="The colleague this task waits for, if stuck")
+    last_note: dict | None = Field(
+        None, description="Work of a person: the newest words about it, for who may read them"
+    )
 
 
 class TaskListOut(BaseModel):

@@ -107,6 +107,31 @@ def _no_circle(company_id: uuid.UUID, member_id: uuid.UUID, boss_id: uuid.UUID |
         here = db.session.scalar(select(Member.reports_to_id).where(Member.id == here))
 
 
+def default_boss(company_id: uuid.UUID, department_id: uuid.UUID | None) -> uuid.UUID | None:
+    """Who a new person reports to when nobody was chosen: the post at the top of their
+    department, else the head of the company. A person who was added without a post is not
+    made the boss of the next one."""
+    from app.services.talk import head_of
+
+    members = db.session.scalars(
+        scoped(Member, company_id)
+        .where(Member.status != "retired")
+        .order_by(Member.sort_order, Member.display_name)
+    ).all()
+    by_id = {each.id: each for each in members}
+    if department_id is not None:
+        for member in members:
+            boss = by_id.get(member.reports_to_id)
+            if (
+                member.department_id == department_id
+                and (member.kind == "ai" or member.role_key)
+                and (boss is None or boss.department_id != department_id)
+            ):
+                return member.id
+    head = head_of(company_id)
+    return head.id if head else None
+
+
 def add_person(
     company_id: uuid.UUID,
     *,
@@ -130,6 +155,8 @@ def add_person(
     with transaction():
         company = get_company(company_id)
         _check_places(company_id, department_id, reports_to_id)
+        if reports_to_id is None:
+            reports_to_id = default_boss(company_id, department_id)
         last = db.session.scalar(
             select(func.max(Member.sort_order)).where(Member.company_id == company_id)
         )

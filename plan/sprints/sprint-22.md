@@ -66,7 +66,7 @@ looks like a software firm; all checks green.
 | S22-04 | Frontend | **The X of the task drawer closes it** (bug 3): played in Edge first, then the cause fixed | The drawer and its dark layer are gone after X, at both widths; a test | 3 (at most) |
 | S22-05 ✓ | Full stack | **Department rooms** (bug 4): buttons for every AI employee through its contact, who answers here, a fixed line for a mention, "Look at it" opens the task | Tests below; no model call for the fixed line | 6 |
 | S22-06 ✓ | Full stack | **A saved card stays saved** (bug 5): the talk tells each card's state; "Not right" is kept | Tests below; a second Save never makes a second row (stays tested) | 5 |
-| S22-07 | Full stack | **The work of people** (bug 6): the right sentence with the note; a new person under a boss | Tests below; no row of an existing company is changed | 5 |
+| S22-07 ✓ | Full stack | **The work of people** (bug 6): the right sentence with the note; a new person under a boss | Tests below; no row of an existing company is changed | 5 |
 | S22-08 | Frontend | **Hindi: say what is not translated yet** (bug 7, first step) | The switch and one line say it in Hindi | 0.5 |
 | S22-09 | Full stack | **The software sample looks like a software firm:** its team, the goods in the office follow the kind of business (question 4) | `demo-fresh` test: the posts are there, no candle words in its texts; office test: no candle shape for "boxes" | 5 |
 | S22-10 | Data | **The same clients in bills and jobs, and price names that fit the line** | `test_made_up_records.py`: every customer with a bill is a client of a job or an enquiry | 3 |

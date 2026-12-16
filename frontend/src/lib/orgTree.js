@@ -28,10 +28,29 @@ export function buildOrgTree(graph) {
     ]),
   )
 
+  const head = graph.members.find((each) => each.owner_contact && !each.reports_to_id)
+
+  /**
+   * Who a person who was added without a boss is drawn under: the top of their department,
+   * else the head of the company. Nothing is saved.
+   */
+  function standIn(person) {
+    const same = graph.members.filter(
+      (each) =>
+        each.id !== person.id &&
+        each.department_id === person.department_id &&
+        each.department_id !== null &&
+        (each.kind === 'ai' || each.reports_to_id) &&
+        nodes.get(each.reports_to_id)?.member.department_id !== each.department_id,
+    )
+    return (same[0] ?? head)?.id
+  }
+
   /** @type {OrgNode[]} */
   const roots = []
   for (const node of nodes.values()) {
-    const manager = nodes.get(node.member.reports_to_id)
+    const { kind, reports_to_id: boss } = node.member
+    const manager = nodes.get(kind === 'human' && !boss ? standIn(node.member) : boss)
     if (manager && manager !== node) {
       manager.children.push(node)
     } else {

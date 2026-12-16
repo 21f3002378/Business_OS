@@ -144,6 +144,16 @@ def _notes(old: list[dict], step: str, text: str | None, user_id: int) -> list[d
     return [*old, entry][-MOST_NOTES:]
 
 
+def last_note(task: Task) -> dict[str, str] | None:
+    """The newest words that somebody wrote about this work of a person."""
+    if task.type != TYPE:
+        return None
+    for note in reversed(task.input.get("notes", [])):
+        if note.get("text"):
+            return {"step": note["step"], "text": note["text"]}
+    return None
+
+
 def _record(company_id, action, task: Task, person: Member, actor: Actor) -> None:
     details = {"task_id": task.id, "person": person.display_name, "title": task.title}
     audit(company_id, action, actor=actor, target_type="task", target_id=task.id, details=details)
