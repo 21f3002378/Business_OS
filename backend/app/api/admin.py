@@ -113,6 +113,18 @@ def owners():
     return {"owners": control_room.owners()}
 
 
+@bp.get(f"{PREFIX}/companies")
+@admin_only
+def companies():
+    return {"companies": control_room.companies()}
+
+
+@bp.get(f"{PREFIX}/models")
+@admin_only
+def models():
+    return control_room.models()
+
+
 @bp.get(f"{PREFIX}/owners/<int:user_id>")
 @admin_only
 def owner(user_id):

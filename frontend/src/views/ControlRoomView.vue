@@ -12,6 +12,8 @@ import {
   getOwner,
   blockOwner,
   getOwners,
+  getCompanies,
+  getModels,
   makeOwner,
   ownerPasswordLink,
   unblockOwner,
@@ -37,6 +39,8 @@ const owners = ref([])
 const settings = ref(null)
 const log = ref([])
 const problems = ref(null)
+const companies = ref([])
+const models = ref(null)
 const logFilter = ref('')
 /** The owner who has a page of his own, with the companies. */
 const selected = ref(null)
@@ -81,6 +85,20 @@ const shownOwners = computed(() =>
 
 async function showPart(key) {
   part.value = key
+  if (key === 'companies') {
+    try {
+      companies.value = (await getCompanies()).companies
+    } catch (e) {
+      error.value = e.message
+    }
+  }
+  if (key === 'models') {
+    try {
+      models.value = await getModels()
+    } catch (e) {
+      error.value = e.message
+    }
+  }
   if (key === 'problems') {
     try {
       problems.value = (await getErrors()).errors
@@ -256,7 +274,7 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
         aria-label="Control room"
       >
         <button
-          v-for="[key, label] in [['everything', 'Everything'], ['owners', 'Owners'], ['problems', 'Problems'], ['settings', 'Settings'], ['log', 'Log']]"
+          v-for="[key, label] in [['everything', 'Everything'], ['owners', 'Owners'], ['companies', 'Companies'], ['models', 'Models'], ['problems', 'Problems'], ['settings', 'Settings'], ['log', 'Log']]"
           :key="key"
           type="button"
           :aria-pressed="part === key"
@@ -333,6 +351,73 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
             </tr>
           </tbody>
         </table>
+      </section>
+
+      <section v-if="part === 'companies'">
+        <table>
+          <caption>
+            All companies (names and kinds only)
+          </caption>
+          <tbody>
+            <tr
+              v-for="company in companies"
+              :key="company.id"
+            >
+              <th scope="row">
+                {{ company.name }}
+              </th>
+              <td>{{ company.kind_of_business }}</td>
+              <td>{{ company.owner }}</td>
+              <td>{{ company.sample ? 'sample' : 'real' }}{{ company.archived ? ', put away' : '' }}</td>
+              <td>{{ company.created }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section v-if="part === 'models' && models">
+        <p>The models file in use: {{ models.file }}</p>
+        <table>
+          <caption>
+            Models and their price for a million words (US dollars)
+          </caption>
+          <tbody>
+            <tr
+              v-for="row in models.models"
+              :key="row.model"
+            >
+              <th scope="row">
+                {{ row.model }}
+              </th>
+              <td>{{ row.provider }}{{ row.local ? ' (on our computer)' : '' }}</td>
+              <td>in {{ row.tokens_in_per_million }}</td>
+              <td>out {{ row.tokens_out_per_million }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <table>
+          <caption>
+            Used in the last {{ models.days }} days
+          </caption>
+          <tbody>
+            <tr
+              v-for="row in models.used"
+              :key="`${row.provider}-${row.model}`"
+            >
+              <th scope="row">
+                {{ row.model }}
+              </th>
+              <td>{{ row.calls }} calls</td>
+              <td>{{ dollars(row.cost_micros) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p
+          v-for="(by_tier, level) in models.levels"
+          :key="level"
+        >
+          Level {{ level }}: {{ Object.entries(by_tier).map(([t, m]) => `${t} ${m.join(', ')}`).join('; ') }}
+        </p>
       </section>
 
       <section v-if="part === 'owners'">

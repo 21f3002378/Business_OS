@@ -286,3 +286,64 @@ def owner(user_id: int) -> dict | None:
         else []
     )
     return row
+
+
+def companies() -> list[dict]:
+    """Every company of every owner: names and kinds only, never records of the business."""
+    owner_of = {
+        company_id: email
+        for company_id, email in db.session.execute(
+            select(Membership.company_id, User.email)
+            .join(User, User.id == Membership.user_id)
+            .where(Membership.role == "owner")
+        )
+    }
+    rows = db.session.scalars(
+        select(Company).where(Company.draft.is_(False)).order_by(Company.created_at.desc())
+    )
+    return [
+        {
+            "id": str(c.id),
+            "name": c.name,
+            "kind_of_business": c.template_key,
+            "owner": owner_of.get(c.id, ""),
+            "sample": c.is_sample,
+            "archived": c.archived_at is not None,
+            "created": c.created_at.date().isoformat(),
+        }
+        for c in rows
+    ]
+
+
+def models(days: int = 30) -> dict:
+    """Which models file is in use, each model with its price for a million words, the levels,
+    and what was used. Never a key or an address."""
+    from pathlib import Path
+
+    from flask import current_app
+
+    from app.gateway.routes import load_routes
+
+    path = Path(current_app.config["MODEL_ROUTES_FILE"])
+    data = load_routes(path)
+    today = now_utc().date()
+    return {
+        "file": path.name,
+        "models": [
+            {
+                "model": name,
+                "provider": model.provider,
+                "local": data.providers[model.provider].local,
+                "tokens_in_per_million": str(model.price_on(today).tokens_in),
+                "tokens_out_per_million": str(model.price_on(today).tokens_out),
+            }
+            for name, model in data.models.items()
+        ],
+        "tiers": {tier: [route.model for route in routes] for tier, routes in data.tiers.items()},
+        "levels": {
+            level: {tier: [route.model for route in routes] for tier, routes in by_tier.items()}
+            for level, by_tier in data.levels.items()
+        },
+        "used": by_model(days),
+        "days": days,
+    }

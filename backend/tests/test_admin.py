@@ -385,3 +385,24 @@ def test_the_bonus_counts_until_its_last_day_and_not_after(app, room):
         assert owner_limits.allowed(None, on=date(2027, 2, 1)) == owner_limits.allowed(
             Wallet(), on=date(2027, 2, 1)
         )
+
+
+def test_all_companies_and_the_models_are_shown_without_records_or_keys(app, room):
+    client, _ = open_room(app, room)
+    companies = client.get(f"{BASE}/admin/companies").get_json()["companies"]
+    assert companies and set(companies[0]) == {
+        "id",
+        "name",
+        "kind_of_business",
+        "owner",
+        "sample",
+        "archived",
+        "created",
+    }
+    models = client.get(f"{BASE}/admin/models")
+    assert models.status_code == 200
+    body = models.get_json()
+    assert body["file"].endswith(".json") and body["models"]
+    text = json.dumps(body).lower()
+    for word in ("api_key", "apikey", "secret", "http", "sk-", "bearer"):
+        assert word not in text
