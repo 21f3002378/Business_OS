@@ -1,9 +1,9 @@
 # Sprint 25: Your team from a catalog, and the CEO plans a team
 
-**Status:** planned on 2026-12-16 (group 4, [plan](../group-4-plan.md)). Built **after stop 1** and the demo with the owners; check it again against `main` then, and
+**Status:** planned on 2026-12-16 (group 4, [plan](../group-4-plan.md)). Built straight after sprint 24 (D146); check it against the code then, and
 take in what the owners said.
 **Need:** should. **Size:** about 40 hours. **Ready by, at the latest:** Wednesday, 13 January.
-**Branch:** `sprint-25`, from `main` after stop 1 (or from `sprint-24` if Mohit has not merged yet). Local commits only (D146).
+**Branch:** `sprint-25`, from `sprint-24`. Local commits only (D146).
 **Goal:** the owner sees every post the business can have as a card and adds what is needed; a goal in one sentence to the CEO becomes a team card; software firms get
 their department Technology.
 **Checkpoint:** in a new real company (AI allowed), "I want to start selling online and answer customers on WhatsApp" to Aditi gives a team card with posts from the

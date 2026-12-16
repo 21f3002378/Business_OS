@@ -24,7 +24,7 @@ changed (edit the plan in the same commit as the code).
   Pushed and merged into `main` at the end (D130). The server, the real owners, payments that need a key, the video and the pitch are left for the next group (D132, [prompt](prompt-group-4.md)).
 - **Group 4 (sprints 22 to 28) is planned** on 2026-12-16 from an outside review and the agent's own test ([plan](group-4-plan.md), boards
   [22](sprints/sprint-22.md) to [28](sprints/sprint-28.md), [build prompt](prompt-group-4-build.md)): the seven bugs first, then the Use page and budgets, Hindi on every
-  page (stop 1, then the demo with the owners), then the catalog and the CEO's team card, a desk for each employee, and with Mohit's yes tools you ask for and files Aditi
+  page , then the catalog and the CEO's team card, a desk for each employee, and with Mohit's yes tools you ask for and files Aditi
   may read (stop 2). **Waiting for Mohit's answers.** The branch `self-feedback-1` (registration, repeating bills screen, demo data) is pushed, CI green, not merged yet.
 - **The AI behind it:** Claude Haiku 5.5 on Mohit's machine (D55, D56), Google Gemini's small model as the free choice for samples (D24, D34).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in

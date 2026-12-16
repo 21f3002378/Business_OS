@@ -2,7 +2,7 @@
 
 **For:** Mohit. **Written:** 2026-12-16, with Opus 5.5 at max effort, from the outside review (the file `businessos_feedback_and_roadmap.md` that Mohit keeps), the
 [triage](proposals/outside-review-1.md), my own [usability test](reports/usability-feedback-1.md) and the code of the branch `self-feedback-1`.
-**State:** proposed. Nothing is built. The questions are at the end; "yes to all" is a possible answer. Then the building is done by Sonnet 5.5 (medium) with
+**State:** agreed on 2026-12-16 ("yes to all", D133 to D147), with one change by Mohit: **no stop 1**, sprints 22 to 28 are built in one go and reviewed at stop 2 (D146). The building is done by Sonnet 5.5 (medium) with
 [the build prompt](prompt-group-4-build.md).
 
 ## What you have at the end
@@ -11,14 +11,13 @@
 2. **You see what the AI costs** (23): a "Use" page for the owner (today, this month, the forecast, by department, by employee, by level), a budget for each
    company, and a list of "what runs by itself" with a switch for each.
 3. **Hindi on every page** (24), not only on the daily ones. The control room stays English.
-4. **Stop 1:** you try it for 60 minutes, then one push and one merge after your yes, then the demo with the owners (6 to 8 January).
-5. **Choose your team from a catalog, and the CEO plans a team** (25): every post as a card (what it does, what it may use, when it works, what it costs), the
+4. **Choose your team from a catalog, and the CEO plans a team** (25): every post as a card (what it does, what it may use, when it works, what it costs), the
    department Technology for software firms, and a sentence to Aditi such as "I want to sell online and answer customers" becomes a team card that you tick.
-6. **A desk for each employee** (26): one page with its work, its results, the talk with its boss and with its team, its tools and its cost.
-7. **If you say yes: tools you ask for** (27): the safe part of the "Tech department". The AI proposes a list (for example vendors with GST number and the next
+5. **A desk for each employee** (26): one page with its work, its results, the talk with its boss and with its team, its tools and its cost.
+6. **Tools you ask for** (27): the safe part of the "Tech department". The AI proposes a list (for example vendors with GST number and the next
    visit), code checks and makes it, you approve. No code written by an AI ever runs.
-8. **If you say yes: what the company knows** (28): price lists, rules and how-tos as files; Aditi reads only the files you allow.
-9. **Stop 2:** you try it, then one push and one merge after your yes.
+7. **What the company knows** (28): price lists, rules and how-tos as files; Aditi reads only the files you allow.
+8. **Stop 2:** you review everything with the help of an agent, then one push and one merge after your yes.
 
 ## Every point of the feedback, and where it goes
 
@@ -79,12 +78,11 @@ built already (branch `self-feedback-1`). More than three parts of a quote and t
 | [22](sprints/sprint-22.md) | **Nothing looks wrong** | The browser check plays the seven steps of the review and each ends right; my five odd things are gone; all checks green | Must | about 40 h | Sat 19 Dec |
 | [23](sprints/sprint-23.md) | **What the AI costs, and what runs by itself** | The owner reads today's and this month's use by employee; a budget stops paid work at 100 % and lets free work go on; a recipe switched off starts nothing | Must | about 34 h | Wed 23 Dec |
 | [24](sprints/sprint-24.md) | **Hindi on every page** | A login in Hindi opens every owner and staff page without an English word from the words file, and no page breaks on a phone | Should | about 42 h | Tue 29 Dec |
-| | **Stop 1** | You try it (60 minutes, the list in the review of sprint 24), then one push and one merge after your yes. Then the demo with Owner 1, Owner 2 and a newcomer, 6 to 8 January | | | Sun 3 Jan |
 | [25](sprints/sprint-25.md) | **Your team from a catalog; the CEO plans a team** | "I want to sell online and answer customers on WhatsApp" gives a team card; ticked and pressed, the posts stand in the chart under the right boss; nothing happened before the press | Should | about 40 h | Wed 13 Jan |
 | [26](sprints/sprint-26.md) | **A desk for each employee** | From the chart to Rohan's desk: his work, his results, what Aditi gave him and what he reported, what he may use, what he cost this month; a person sees only their own desk and those below, without amounts | Should | about 30 h | Tue 19 Jan |
 | [27](sprints/sprint-27.md) | **Tools you ask for** (your yes) | "I need a list of my vendors with GST number and next visit" gives a proposed list; code checks it; after the practice and your yes the list has its page, and the reminder of a visit comes on its day | Could | about 40 h | Mon 25 Jan |
 | [28](sprints/sprint-28.md) | **What the company knows** (your yes) | Aditi answers "What is our return rule?" from a file the owner allowed, with the file as the source; a file that is not allowed is never sent | Could | about 36 h | Sun 31 Jan |
-| | **Stop 2** | You try it, then one push and one merge after your yes | | | |
+| | **Stop 2** | You review everything with the help of an agent, then one push and one merge after your yes. The demo with Owner 1, Owner 2 and a newcomer stays 6 to 8 January | | | |
 
 After that, as before: the server when you say so (D118), four weeks of real use, the video, the pitch and the rehearsals, everything ready on 25 February (D93).
 
@@ -93,9 +91,8 @@ After that, as before: the server when you say so (D118), four weeks of real use
 1. **Bugs first,** as the review itself and the triage said (D133): the demo with the owners must not show a wrong number or a dead button.
 2. **Cost before new modules:** owners pay for their own AI (D110). A Use page and a budget make every later module safe to try.
 3. **Hindi before the demo:** two of the three interviews were mostly in Hindi (D78).
-4. **Stop 1 before new modules:** you and the owners see a stable app; what they say can still change 25 to 28.
-5. **Catalog and team before desks:** the desk shows the posts the catalog makes.
-6. **Tools and knowledge last:** they are the largest and need your yes; both can be left out without hurting anything before them.
+4. **Catalog and team before desks:** the desk shows the posts the catalog makes.
+5. **Tools and knowledge last:** they are the largest; both can be left out without hurting anything before them.
 
 ## What costs money
 
@@ -120,7 +117,7 @@ After that, as before: the server when you say so (D118), four weeks of real use
 | # | Question | My recommendation |
 | --- | --- | --- |
 | 1 | **Merge `self-feedback-1` into `main` now?** It holds the registration portal, the screen for repeating bills, the demo-data fix and the plan notes. CI is green on it | **Yes.** Then `plan-group-4` (this plan) goes on top of `main` |
-| 2 | **The order** 22, 23, 24, stop 1, demo with the owners, 25, 26, 27, 28, stop 2 | **Yes** |
+| 2 | **The order** 22, 23, 24, stop 1, demo with the owners, 25, 26, 27, 28, stop 2 | **Yes**, without stop 1 (Mohit, D146) |
 | 3 | **Bug 4: should department heads such as Rohan answer in their rooms?** Each answer is a model call, and D131 said only the CEO and the product manager | **No.** Instead: in every department room you can give work to each AI employee with buttons (it goes through the CEO, D43), the room says who answers there, and "@Rohan" gets a fixed line "Rohan answers through Aditi: write @Aditi ..." at no cost |
 | 4 | **The office (10 of 10, D128): may the goods on the counters follow the kind of business?** Candles only for a candle business, boxes for others, screens for software. A setting in the template, the drawing stays | **Yes** |
 | 5 | **A login for the browser check:** may the agent make its own login `agent-check@example.com` in the local `businessos` database (with `demo-fresh`), with a password that lives only in memory for the run and is never written to a file? | **Yes.** Otherwise the agent asks you for a login each time |

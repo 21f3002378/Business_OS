@@ -1,6 +1,6 @@
 # Sprint 22: Nothing looks wrong
 
-**Status:** planned on 2026-12-16 (group 4, [plan](../group-4-plan.md)), checked against the code of the branch `self-feedback-1`. Waiting for Mohit's answers.
+**Status:** planned on 2026-12-16 (group 4, [plan](../group-4-plan.md)), checked against the code of the branch `self-feedback-1`. Agreed by Mohit on 2026-12-16 (D133 to D147).
 **Need:** must. **Size:** about 40 hours. **Ready by, at the latest:** Saturday, 19 December.
 **Branch:** `sprint-22`, from `plan-group-4`. Local commits only (D146).
 **Goal:** the seven bugs of the outside review and the odd things of the agent's own test are gone. Every bug gets a test that fails before the fix.

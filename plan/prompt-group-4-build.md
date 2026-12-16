@@ -19,7 +19,7 @@ FIRST: where are we? git status, the branches sprint-22 to sprint-28, the status
 - If I said yes to question 1 and self-feedback-1 is not in main yet: merge self-feedback-1 into main (no push yet), then go on.
 - Go on with the first sprint that has no report.
 
-BUILD, part 1: sprints 22, 23, 24. Then STOP.
+BUILD: sprints 22 to 28 in one go, without a stop in between (D146).
 - Each sprint on its own branch: sprint-22 from plan-group-4, each next one from the one before. Local commits only. Do not push.
 - For every bug of sprint 22: write the test first, see it fail, then fix.
 - Run everything yourself: PostgreSQL (database businessos), Redis in WSL, Flask from backend/ on 127.0.0.1:5000, a Celery worker and beat. Look first at what is
@@ -28,12 +28,9 @@ BUILD, part 1: sprints 22, 23, 24. Then STOP.
   The check login is agent-check@example.com made with demo-fresh, its password only in an environment variable of that shell (D139). Never write a password to a file.
 - After each sprint: its report in plan/reports/, the board, the roadmap, the backlog, the demo script; all checks green. Three lines to me: what is new, what did not
   work, what comes next. Then the next sprint, without waiting.
-- After sprint 24: all checks (backend ruff check, ruff format --check, pytest -n 4 in the background, never two runs at once; frontend from /C/vscoding/... npm run lint,
-  npm test, npm run build; migrations from an empty database and one step down and up; the browser check). Write plan/reports/stop-1-review.md with a list for me to
-  try (at most 60 minutes). Then ASK ME before pushing and merging. Stop.
-
-BUILD, part 2 (only after my yes and my try): sprints 25 and 26, and 27 and 28 if I said yes to questions 14 and 15. The same way. Sprint 25 starts from main if I
-merged after stop 1. After the last one: all checks, plan/reports/stop-2-review.md, then ASK ME before pushing and merging.
+- After sprint 28 (stop 2): all checks (backend ruff check, ruff format --check, pytest -n 4 in the background, never two runs at once; frontend from /C/vscoding/...
+  npm run lint, npm test, npm run build; migrations from an empty database and one step down and up; the browser check). Write plan/reports/stop-2-review.md with what
+  I and my review agent should check. Then ASK ME before pushing and merging. Stop.
 
 STOP ON THE WAY ONLY IF: something costs money; a rule below would be broken or has to change; only I have what is needed (a login, a key, an owner); records could
 be lost; or a checkpoint is not reached, also not with the helper. For everything else take the recommendation of the board and write it into plan/decisions.md

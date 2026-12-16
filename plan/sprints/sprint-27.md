@@ -1,6 +1,6 @@
 # Sprint 27: Tools you ask for (the safe Tech department)
 
-**Status:** planned on 2026-12-16 (group 4, [plan](../group-4-plan.md)). **Built only if Mohit says yes to question 14.** Check it again against the code of `sprint-26`.
+**Status:** planned on 2026-12-16 (group 4, [plan](../group-4-plan.md)). Mohit said yes (question 14, D144). Check it again against the code of `sprint-26`.
 **Need:** could. **Size:** about 40 hours. **Ready by, at the latest:** Monday, 25 January.
 **Branch:** `sprint-27`, from `sprint-26`. Local commits only (D146).
 **Goal:** the owner asks for a small tool for the business (a list of vendors, a register of repairs, a visit plan) and gets it the way the outside review wanted from a

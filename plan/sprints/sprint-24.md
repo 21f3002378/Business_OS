@@ -1,7 +1,7 @@
 # Sprint 24: Hindi on every page
 
 **Status:** planned on 2026-12-16 (group 4, [plan](../group-4-plan.md)). Check it again against the code of `sprint-23` before building.
-**Need:** should. **Size:** about 42 hours. **Ready by, at the latest:** Tuesday, 29 December. Then **stop 1** (see the end).
+**Need:** should. **Size:** about 42 hours. **Ready by, at the latest:** Tuesday, 29 December. No stop after it (D146): sprint 25 follows at once.
 **Branch:** `sprint-24`, from `sprint-23`. Local commits only (D146).
 **Goal:** a login that chose Hindi reads every owner and staff page in Hindi: the pages, the drawers, the cards, the start of a company, the rules and the states of work.
 The control room stays English (D131, D136).
@@ -40,7 +40,7 @@ the browser check opens each page in Hindi at the phone width without a broken l
 | S24-06 | Frontend | **The start:** describe, questions, the proposal, first steps, import, login, registration, joining, the page "not found" | The page tests pass | 6 |
 | S24-07 | Full stack | **What the server says:** error codes, department and post names by key, rule names by key, the states of work | A list test: every code in `hi.json` exists in the server code; names by key on the pages | 5 |
 | S24-08 | Review | `plan/reports/hindi-to-read.md`; the line of sprint 22 removed; the browser check in Hindi at the phone width | Nothing breaks; the list is complete | 1.5 |
-| S24-09 | Review | Report, board, demo script, backlog; all checks; **stop 1**: the review of the stop, the list to try, then ask Mohit | All green | 1.5 |
+| S24-09 | Review | Report, board, demo script, backlog; all checks; then sprint 25 without waiting (D146) | All green | 1.5 |
 
 ## How to build each task
 
@@ -75,14 +75,10 @@ anywhere` where a word does not fit at 390 px). Numbers and money stay in the In
 `plan/reports/hindi-to-read.md`: one table for each page (key, English, Hindi), and the words that stay English with the reason. **No name of an owner, no business record**:
 only the texts of the pages.
 
-### S24-09 Stop 1
+### S24-09 Report
 
-1. All checks (backend `ruff check . && ruff format --check . && pytest -n 4` in the background; frontend `npm run lint && npm test && npm run build`; migrations from an empty
-   database to the newest and one step down and up; the browser check `smoke` and `bugs` at both widths).
-2. `plan/reports/stop-1-review.md`: what sprints 22 to 24 brought, each checkpoint with its result, what the agent decided on the way, what was left out, what the AI cost,
-   and **a list for Mohit to try (at most 60 minutes)**: where to click and what should happen.
-3. **Ask Mohit** before anything is pushed (D146): "Everything is green. May I push `plan-group-4` and `sprint-22` to `sprint-24` and, when CI is green on `sprint-24`,
-   merge it into `main`?" Nothing is pushed or merged before his yes. Then the demo with the owners (6 to 8 January) runs on `main`.
+1. All checks, the browser check in Hindi at both widths, `plan/reports/sprint-24-report.md`, this board, the roadmap, the backlog, the demo script.
+2. No stop and no question (D146). The list of what to try goes into `plan/reports/stop-2-review.md` after sprint 28. Then sprint 25.
 
 ## Order of building
 

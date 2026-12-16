@@ -1,6 +1,6 @@
 # Sprint 28: What the company knows (files Aditi may read)
 
-**Status:** planned on 2026-12-16 (group 4, [plan](../group-4-plan.md)). **Built only if Mohit says yes to question 15.** Check it again against the code of `sprint-27`
+**Status:** planned on 2026-12-16 (group 4, [plan](../group-4-plan.md)). Mohit said yes (question 15, D145). Check it again against the code of `sprint-27`
 (or `sprint-26` if 27 was left out). Then **stop 2**.
 **Need:** could. **Size:** about 36 hours. **Ready by, at the latest:** Sunday, 31 January.
 **Branch:** `sprint-28`, from the sprint before. Local commits only (D146).
