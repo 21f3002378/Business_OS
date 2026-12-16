@@ -321,7 +321,9 @@ def test_department_room_offers_the_work_of_an_employee_below_the_top(app, studi
     owner = owner_id(studio)
 
     who = next(
-        each for each in chat.people_in(studio.company_id, owner, room) if each.member.id == rohan.id
+        each
+        for each in chat.people_in(studio.company_id, owner, room)
+        if each.member.id == rohan.id
     )
     assert who.requests
     assert {each.done_by.id for each in who.requests} == {rohan.id}
@@ -336,7 +338,9 @@ def test_department_room_work_for_an_employee_below_the_top_goes_through_the_con
     rohan, room = finance_room(studio)
     owner = owner_id(studio)
     who = next(
-        each for each in chat.people_in(studio.company_id, owner, room) if each.member.id == rohan.id
+        each
+        for each in chat.people_in(studio.company_id, owner, room)
+        if each.member.id == rohan.id
     )
     request = next(
         (each for each in who.requests if each.work.key == "finance.money_report"), who.requests[0]
@@ -425,6 +429,4 @@ def test_department_room_says_who_answers(studio):
     head = talk.head_of(studio.company_id)
     answering = chat.answering(studio.company_id)
     assert answering[0].id == head.id
-    assert all(
-        each.id == head.id or each.role_key in chat.ANSWERING_ROLES for each in answering
-    )
+    assert all(each.id == head.id or each.role_key in chat.ANSWERING_ROLES for each in answering)

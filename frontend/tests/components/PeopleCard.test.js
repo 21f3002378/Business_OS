@@ -116,4 +116,23 @@ describe('PeopleCard', () => {
     const values = wrapper.findAll('input').map((i) => i.element.value)
     expect(values).toContain('<script>alert(1)</script>')
   })
+
+  it('shows who was added when the card was used before, with no button', () => {
+    const wrapper = mount(PeopleCard, {
+      props: {
+        companyId: 'c-a',
+        card: {
+          group_id: 'g-1',
+          department_id: null,
+          rows: [{ title: 'Tester', name: '', skills: [], problems: [], notes: [] }],
+          too_many: false,
+          ready: true,
+          added: [{ id: 'm1', name: 'Meena' }],
+        },
+      },
+      global: { plugins: [createPinia(), PrimeVue], stubs: { SkillPacks: true } },
+    })
+    expect(wrapper.text()).toContain('Added: Meena')
+    expect(wrapper.findAll('button')).toEqual([])
+  })
 })

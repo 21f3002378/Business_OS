@@ -68,6 +68,14 @@ describe('UnderstoodCard', () => {
     expect(wrapper.text()).toContain('Saved.')
   })
 
+  it('shows a card that was saved before as saved, with Undo and without Save', () => {
+    const saved = [{ id: 'w1', card: 'You spent ₹2,000 on rent yesterday.', undone: false }]
+    const wrapper = mountCard({ card: { ...card(), saved } })
+    expect(wrapper.text()).toContain('Saved.')
+    expect(button(wrapper, 'Undo')).toBeDefined()
+    expect(button(wrapper, 'Save')).toBeUndefined()
+  })
+
   it('loads the key numbers again after a save and after an undo', async () => {
     const item = { id: 'w1', card: 'You spent ₹2,000 on rent yesterday.', undone: false }
     saveWritten.mockResolvedValue({ items: [item], new: true })

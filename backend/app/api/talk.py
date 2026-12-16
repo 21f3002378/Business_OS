@@ -24,6 +24,7 @@ from app.api.schemas import (
     TalkToldIn,
 )
 from app.api.spec import spec
+from app.api.writing import _out as written_out
 from app.core.history import Actor
 from app.core.scope import company_access
 from app.core.sentences import ready_questions
@@ -40,8 +41,20 @@ def _actor() -> Actor:
     return Actor.for_user(current_user)
 
 
-def _message(found) -> TalkMessageOut:
+def _message(found, states=None) -> TalkMessageOut:
     details = found.details or {}
+    saved, added = states or talk.card_states(found.company_id, [found])
+    card = details.get("card")
+    if card:
+        rows = saved.get(card.get("group_id"), [])
+        card = {**card, "saved": [written_out(row).model_dump(mode="json") for row in rows]}
+    people_card = details.get("people_card")
+    if people_card:
+        members = added.get(people_card.get("group_id"), [])
+        people_card = {
+            **people_card,
+            "added": [{"id": str(each.id), "name": each.display_name} for each in members],
+        }
     return TalkMessageOut(
         id=found.id,
         seq=found.seq,
@@ -55,8 +68,9 @@ def _message(found) -> TalkMessageOut:
         remember=details.get("remember"),
         words_by=details.get("words_by"),
         language=details.get("language"),
-        card=details.get("card"),
-        people_card=details.get("people_card"),
+        card=card,
+        people_card=people_card,
+        card_dropped=bool(details.get("card_dropped")),
     )
 
 
@@ -84,7 +98,11 @@ def read_talk(company_id):
             TalkHeadOut(member_id=each.id, name=each.display_name, title=each.title)
             for each in talk.contacts(g.company_id)
         ],
-        messages=[_message(each) for each in found.messages],
+        messages=[
+            _message(each, states)
+            for states in [talk.card_states(g.company_id, found.messages)]
+            for each in found.messages
+        ],
         more=found.more,
         answering=TalkAnsweringOut(task_id=answering.task_id, looked_at=answering.looked_at)
         if answering
@@ -119,6 +137,19 @@ def say(company_id):
         member_id=body.member_id,
     )
     return _message(message), 202
+
+
+@bp.post(f"{BASE}/messages/<uuid:message_id>/drop-card")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    resp=Response(HTTP_200=TalkMessageOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut),
+    tags=TAGS,
+)
+def drop_card(company_id, message_id):
+    """The owner says a card is not right. Nothing was saved, and the card stays away."""
+    message = talk.drop_card(g.company_id, current_user.id, message_id, actor=_actor())
+    return _message(message)
 
 
 @bp.post(f"{BASE}/ready")

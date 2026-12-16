@@ -25,8 +25,10 @@ const overview = useOverviewStore()
 const things = ref(props.card.things)
 /** What was answered, by the place of the thing. */
 const answers = ref({})
-const state = ref('looking') // looking | saving | saved
-const saved = ref([])
+/** A card that was saved before comes back with what was saved. */
+const wasSaved = (card) => (card.saved?.length ? card.saved : null)
+const state = ref(wasSaved(props.card) ? 'saved' : 'looking') // looking | saving | saved
+const saved = ref(wasSaved(props.card) ?? [])
 const error = ref('')
 const looking = ref(false)
 
@@ -35,8 +37,8 @@ watch(
   (card) => {
     things.value = card.things
     answers.value = {}
-    state.value = 'looking'
-    saved.value = []
+    state.value = wasSaved(card) ? 'saved' : 'looking'
+    saved.value = wasSaved(card) ?? []
     error.value = ''
   },
 )

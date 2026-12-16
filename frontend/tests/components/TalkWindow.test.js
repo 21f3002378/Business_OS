@@ -20,6 +20,7 @@ vi.mock('@/api/talk.js', () => ({
   askReady: vi.fn(),
   forgetTalk: vi.fn(),
   tellHead: vi.fn(),
+  dropCard: vi.fn(),
   getNotes: vi.fn(),
   addNote: vi.fn(),
   deleteNote: vi.fn(),

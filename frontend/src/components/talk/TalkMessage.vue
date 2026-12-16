@@ -3,7 +3,7 @@ import Button from 'primevue/button'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
-import { addNote } from '@/api/talk.js'
+import { addNote, dropCard } from '@/api/talk.js'
 import ListenButton from '@/components/ListenButton.vue'
 import PeopleCard from '@/components/talk/PeopleCard.vue'
 import UnderstoodCard from '@/components/writing/UnderstoodCard.vue'
@@ -26,8 +26,12 @@ const emit = defineEmits(['offer', 'follow', 'tell'])
 
 const mine = computed(() => props.message.by === 'owner')
 
-/** "Not right" was pressed: the card goes away. Nothing was saved. */
-const dropped = ref(false)
+/** "Not right" was pressed: the card goes away, also the next time. Nothing was saved. */
+const dropped = ref(Boolean(props.message.card_dropped))
+function discard() {
+  dropped.value = true
+  dropCard(props.companyId, props.message.id).catch(() => {})
+}
 const kept = ref('')
 const saving = ref(false)
 async function keep() {
@@ -78,13 +82,13 @@ const sentences = () => [
         v-if="message.card && !dropped"
         :company-id="companyId"
         :card="message.card"
-        @discard="dropped = true"
+        @discard="discard"
       />
       <PeopleCard
         v-if="message.people_card && !dropped"
         :company-id="companyId"
         :card="message.people_card"
-        @discard="dropped = true"
+        @discard="discard"
       />
       <p
         v-if="message.looked_at.length"

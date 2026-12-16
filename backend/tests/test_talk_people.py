@@ -13,6 +13,7 @@ from app.extensions import db
 from app.models.org import Department, Member
 from app.services import people
 from conftest import make_company, make_staff, make_user
+from shop import USER
 
 SENTENCE = (
     "add new persons in the roles project manager, frontend, backend developer, "
@@ -218,3 +219,26 @@ def test_the_talk_route_gives_the_card_to_the_page(app, money, model, user_id):
 
     card = body["messages"][-1]["people_card"]
     assert card["rows"][0]["title"] == "Tester" and card["ready"] is True
+
+
+def test_a_people_card_that_was_used_says_who_was_added(app, money, model, user_id):
+    model.wish = "add_people"
+    model.people = rows("Tester")
+    ask(money.company_id, "add a tester", user_id=user_id)
+    model.work()
+    url = f"/api/v1/companies/{money.company_id}/talk"
+    card = Browser(app).get(url).get_json()["messages"][-1]["people_card"]
+    assert card["added"] == []
+
+    with app.app_context():
+        members, _ = people.add_many(
+            money.company_id,
+            uuid.UUID(card["group_id"]),
+            [{"title": "Tester", "name": "Meena"}],
+            department_id=None,
+            actor=USER,
+        )
+        member_id = str(members[0].id)
+
+    card = Browser(app).get(url).get_json()["messages"][-1]["people_card"]
+    assert card["added"] == [{"id": member_id, "name": "Meena"}]
