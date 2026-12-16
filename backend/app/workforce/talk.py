@@ -226,7 +226,11 @@ def _language_of(text: str) -> str:
 
 
 def _answer(ask: _Ask) -> dict[str, Any]:
-    looks = looks_for(enabled_packs(ask.company.id))
+    looks = [
+        look
+        for look in looks_for(enabled_packs(ask.company.id))
+        if look.there is None or look.there(ask.company)
+    ]
     facts = {
         "today": spoken_date(today_in(ask.company)),
         "earlier": [
@@ -498,7 +502,10 @@ def _look(ask: _Ask, wanted: list[dict[str, str]]) -> None:
             period = period_named(key, today_in(ask.company))
         with record(ask.context, "code", f"look:{look.key}") as step:
             with read_only():
-                seen = look.run(get_company(company_id), period, ask.names)
+                if look.search:
+                    seen = look.search(get_company(company_id), ask.message.text, ask.names)
+                else:
+                    seen = look.run(get_company(company_id), period, ask.names)
             step.output = {"enough": seen.enough}
         ask.seen[look.key] = seen
         ask.looked_at.append(look.label)
@@ -508,7 +515,9 @@ def _look(ask: _Ask, wanted: list[dict[str, str]]) -> None:
 
 def _looks_now(ask: _Ask) -> list[str]:
     return [
-        look.key for look in looks_for(enabled_packs(ask.company.id)) if look.key not in ask.seen
+        look.key
+        for look in looks_for(enabled_packs(ask.company.id))
+        if look.key not in ask.seen and (look.there is None or look.there(ask.company))
     ]
 
 

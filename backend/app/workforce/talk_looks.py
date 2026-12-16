@@ -39,8 +39,9 @@ from app.models.company import Company
 from app.models.contact import Contact
 from app.models.org import Member
 from app.models.work import Task
-from app.services import approvals, finance, ledger, overview, policies, receivables
+from app.services import approvals, files, finance, ledger, overview, policies, receivables
 from app.services.companies import today_in
+from app.services.contacts import without_people
 from app.services.live_status import live_status
 from app.services.period_report import period_report
 from app.services.task_history import finished_time
@@ -347,7 +348,41 @@ def rules(company: Company, _: Period | None, names: Names) -> Seen:
     return Seen(facts, teach, (RULES,))
 
 
+def owner_files(company: Company, question: str, names: Names) -> Seen:
+    """The best pieces of the files the owner allowed, each with the name of its file."""
+    found = files.search(company.id, question)
+    rows = [
+        {
+            "from_the_file": names.hide(without_people(company.id, piece.name)),
+            "it_says": names.hide(without_people(company.id, piece.text)),
+        }
+        for piece in found
+    ]
+
+    def teach(book: FactBook) -> None:
+        # The numbers are the owner's own text. They are not compared with the records
+        year = today_in(company).year
+        for row in rows:
+            book.learn(row["it_says"], year=year)
+            book.learn(row["from_the_file"], year=year)
+
+    sources = tuple(dict.fromkeys(Source(piece.name, "/control/files") for piece in found))
+    return Seen({"from_your_files": rows}, teach, sources, enough=bool(rows))
+
+
+def _no_period(company: Company, period: Period | None, names: Names) -> Seen:
+    return Seen({})
+
+
 CORE_LOOKS = (
+    Look(
+        "files",
+        "Looks in your files",
+        "what the owner wrote down in their own files: price lists, shop rules, terms, how-tos",
+        _no_period,
+        search=owner_files,
+        there=lambda company: files.any_to_read(company.id),
+    ),
     Look("team", "Looks at who does what", "who is busy, stuck or free; who works here", team),
     Look("requests", "Looks at what waits for you", "what needs the owner's yes", requests),
     Look("recent_work", "Looks at finished work", "what was done lately", recent_work),

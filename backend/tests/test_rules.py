@@ -29,6 +29,12 @@ MAY_DELETE = {
     "services/data_delete.py: "
     "db.session.execute(delete(table).where(table.c.company_id == company_id))",
     "services/data_delete.py: db.session.execute(delete(Company).where(Company.id == company_id))",
+    # A file the owner deletes is really gone, with the text taken out of it (sprint 28, D145)
+    'api/files.py: @bp.delete(f"{BASE}/<uuid:file_id>")',
+    "services/files.py: delete(pieces).where(pieces.company_id == company_id, "
+    "pieces.file_id == file_id)",
+    "services/files.py: db.session.execute(delete(kept).where(kept.company_id == company_id, "
+    "kept.id == file_id))",
 }
 
 # Logins belong to a person, who may have several companies

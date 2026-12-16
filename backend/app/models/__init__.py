@@ -9,6 +9,7 @@ from app.models.contact import Contact
 from app.models.control import Approval, Policy
 from app.models.credits import CreditEntry, CreditPrice, CreditRequest, Wallet
 from app.models.errors import ErrorNote
+from app.models.files import CompanyFile, CompanyFilePiece
 from app.models.history import AuditEntry, Event
 from app.models.imports import ImportBatch
 from app.models.invitation import Invitation
@@ -37,6 +38,8 @@ __all__ = [
     "AuditEntry",
     "ImportBatch",
     "Company",
+    "CompanyFile",
+    "CompanyFilePiece",
     "CompanyPack",
     "CompanyPlan",
     "Contact",

@@ -19,6 +19,7 @@ def register_api(app: Flask) -> None:
         control,
         conversations,
         data,
+        files,
         first_steps,
         health,
         hiring,
@@ -79,6 +80,7 @@ def register_api(app: Flask) -> None:
         skill_packs,
         use,
         lists,
+        files,
     )
     for module in core:
         app.register_blueprint(module.bp, url_prefix=API_PREFIX)

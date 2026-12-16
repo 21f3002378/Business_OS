@@ -30,6 +30,8 @@ dependencies = [
     "httpx>=0.28,<1",
     "anthropic>=2.20,<3",
     "python-dotenv>=1.0",
+    # Takes the text out of a PDF the owner uploads (sprint 28). BSD licence, pure Python
+    "pypdf>=6,<7",
     # The nightly copy goes to an S3 bucket (sprint 15)
     "boto3>=1.35,<2",
     # Time zone data for zoneinfo on Windows

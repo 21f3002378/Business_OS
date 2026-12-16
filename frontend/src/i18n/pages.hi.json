@@ -983,5 +983,17 @@
   "Yes, put this list away": "हाँ, यह सूची हटा दें",
   "Put this list away": "यह सूची हटा दें",
   "Make this list": "यह सूची बनाएं",
-  "Change the list": "सूची बदलें"
+  "Change the list": "सूची बदलें",
+  "Files": "फ़ाइलें",
+  "Price lists, rules of your shop, how you do things. You decide for each file whether the AI may read it to answer you.": "दाम की सूचियाँ, आपकी दुकान के नियम, आप काम कैसे करते हैं। हर फ़ाइल के लिए आप तय करते हैं कि जवाब देने के लिए AI उसे पढ़ सकता है या नहीं।",
+  "Add a file": "फ़ाइल जोड़ें",
+  "PDF, TXT, MD or CSV, at most 2 MB. A photo or a scan cannot be read.": "PDF, TXT, MD या CSV, ज़्यादा से ज़्यादा 2 MB। फ़ोटो या स्कैन नहीं पढ़ा जा सकता।",
+  "There is no file yet.": "अभी कोई फ़ाइल नहीं है।",
+  "The AI may read this": "AI इसे पढ़ सकता है",
+  "The whole company": "पूरी कंपनी",
+  "The file is deleted for good. It cannot be brought back.": "फ़ाइल हमेशा के लिए हट जाएगी। यह वापस नहीं आ सकती।",
+  "Download": "डाउनलोड करें",
+  "Yes, delete it": "हाँ, हटा दें",
+  "The file could not be read. Try again.": "फ़ाइल नहीं पढ़ी जा सकी। दोबारा कोशिश करें।",
+  "The file is larger than 2 MB. Choose a smaller one.": "फ़ाइल 2 MB से बड़ी है। छोटी फ़ाइल चुनें।"
 }

@@ -53,7 +53,7 @@ Each step is one group of sprints: planned together, built one after the other, 
 | [21](sprints/sprint-21.md) | Thu 25 Feb | **Ready to show** | A fresh start in two minutes, the demo played twice, everything tested, pushed and in `main` | Must |
 | | until Sun 28 Feb | Free days | | |
 
-**Group 4 (proposed on 2026-12-16, [plan](group-4-plan.md)).** Sprints 9 to 21 were built by 16 December, far before their dates, so group 4 uses the time before the demo
+**Group 4 (planned and built on 2026-12-16, [plan](group-4-plan.md); waiting at [stop 2](reports/stop-2-review.md) for Mohit's review, not pushed).** Sprints 9 to 21 were built by 16 December, far before their dates, so group 4 uses the time before the demo
 with the owners and before the server.
 
 | Sprint | Ready by, at the latest | Name | Checkpoint | Need |

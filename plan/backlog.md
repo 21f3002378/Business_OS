@@ -287,7 +287,7 @@ These need the server, Mohit's hands, his money or the real owners. Nothing of i
 ## From the outside review (2026-12-16)
 
 See [proposals/outside-review-1.md](proposals/outside-review-1.md): 7 bugs (tick boxes, stale key numbers, nested close button, department rooms and links, saved cards, human tasks, Hindi), the owner's "Use" page, a role and department catalog, the CEO as architect, a workspace for each employee, the Tech department (needs a decision on real agents), a knowledge base.
-**Planned on 2026-12-16 in [group 4](group-4-plan.md)** (every point of the review with its sprint):
+**Planned and built on 2026-12-16 in [group 4](group-4-plan.md)**, waiting for [stop 2](reports/stop-2-review.md) (every point of the review with its sprint):
 
 | Wish | From | Sprint |
 | --- | --- | --- |

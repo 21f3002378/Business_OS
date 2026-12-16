@@ -137,6 +137,7 @@ export const routes = [
             component: () => import('@/views/ThisCompanyView.vue'),
           },
           { path: 'use', name: 'use', component: () => import('@/views/UseView.vue') },
+          { path: 'files', name: 'files', component: () => import('@/views/FilesView.vue') },
         ],
       },
       {

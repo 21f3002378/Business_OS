@@ -1,7 +1,6 @@
 # Sprint 28: What the company knows (files Aditi may read)
 
-**Status:** planned on 2026-12-16 (group 4, [plan](../group-4-plan.md)). Mohit said yes (question 15, D145). Check it again against the code of `sprint-27`
-(or `sprint-26` if 27 was left out). Then **stop 2**.
+**Status:** done on 2026-12-16 ([report](../reports/sprint-28-report.md)). Waiting at [stop 2](../reports/stop-2-review.md).
 **Need:** could. **Size:** about 36 hours. **Ready by, at the latest:** Sunday, 31 January.
 **Branch:** `sprint-28`, from the sprint before. Local commits only (D146).
 **Goal:** the owner keeps price lists, rules of the shop, how-tos and terms as files in the app, chooses for each whether the AI may read it, and Aditi answers from those
@@ -29,14 +28,14 @@ is not allowed is never sent to a model (test of the prompt); a real company wit
 
 | ID | Area | Task | Acceptance check | Hours |
 | --- | --- | --- | --- | --- |
-| S28-01 | Plan | Board checked; `pypdf` added to `backend/pyproject.toml` (BSD licence, free) | Licence noted in the report | 1 |
-| S28-02 | Backend | **Tables:** `company_files` (name, kind, size, department, `ai_may_read`, bytes) and `company_file_pieces` (text up to 1,500 letters, a full-text column with an index); migration | Isolation tests; nothing of another company is ever found | 5 |
-| S28-03 | Backend | **Upload and reading** in a worker job (no model call): the kind by its first bytes, not by its name; PDFs at most 50 pages, no encrypted ones, a time limit; split into pieces | A broken or too large file is refused in plain words; nothing is run | 7 |
-| S28-04 | Backend | **Aditi reads allowed files:** code finds the best 3 pieces (PostgreSQL full text, `simple` dictionary), removes phone numbers and e-mails, adds them with their names; sources | A file that is not allowed never reaches the prompt (test of the prompt text); D68 and D27 hold | 8 |
-| S28-05 | Frontend | **Control → Files:** upload, the switch, department, download, delete with a question | Vitest; works on a phone | 6 |
-| S28-06 | Backend | **Delete really deletes** the file and its pieces; one audit row with the name's length and the size, not the text | Test | 2 |
-| S28-07 | Backend | **The export** includes the files; "delete everything" deletes them | Tests | 2 |
-| S28-08 | Review | Report, board, demo script; the checkpoint; **stop 2**: all checks, the review of the stop, the list to try, then ask Mohit before pushing | All green | 5 |
+| S28-01 ✓ | Plan | Board checked; `pypdf` added to `backend/pyproject.toml` (BSD licence, free) | Licence noted in the report | 1 |
+| S28-02 ✓ | Backend | **Tables:** `company_files` (name, kind, size, department, `ai_may_read`, bytes) and `company_file_pieces` (text up to 1,500 letters, a full-text column with an index); migration | Isolation tests; nothing of another company is ever found | 5 |
+| S28-03 ✓ | Backend | **Upload and reading** in a worker job (no model call): the kind by its first bytes, not by its name; PDFs at most 50 pages, no encrypted ones, a time limit; split into pieces | A broken or too large file is refused in plain words; nothing is run | 7 |
+| S28-04 ✓ | Backend | **Aditi reads allowed files:** code finds the best 3 pieces (PostgreSQL full text, `simple` dictionary), removes phone numbers and e-mails, adds them with their names; sources | A file that is not allowed never reaches the prompt (test of the prompt text); D68 and D27 hold | 8 |
+| S28-05 ✓ | Frontend | **Control → Files:** upload, the switch, department, download, delete with a question | Vitest; works on a phone | 6 |
+| S28-06 ✓ | Backend | **Delete really deletes** the file and its pieces; one audit row with the name's length and the size, not the text | Test | 2 |
+| S28-07 ✓ | Backend | **The export** includes the files; "delete everything" deletes them | Tests | 2 |
+| S28-08 ✓ | Review | Report, board, demo script; the checkpoint; **stop 2**: all checks, the review of the stop, the list to try, then ask Mohit before pushing | All green | 5 |
 
 ## How to build the risky parts
 
