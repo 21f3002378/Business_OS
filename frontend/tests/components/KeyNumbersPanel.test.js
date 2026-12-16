@@ -6,8 +6,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/client.js'
 import { getOverview } from '@/api/overview.js'
 import KeyNumbersPanel from '@/components/KeyNumbersPanel.vue'
+import { useStreamStore } from '@/stores/live.js'
 
 vi.mock('@/api/overview.js', () => ({ getOverview: vi.fn() }))
+vi.mock('@/api/live.js', () => ({ getLive: vi.fn(), openStream: vi.fn() }))
 
 const number = (key, unit, value, note = null) => ({ key, label: key, unit, value, note })
 
@@ -31,6 +33,23 @@ const mountPanel = () =>
   mount(KeyNumbersPanel, { props: { companyId: 'c-a' }, global: { plugins: [PrimeVue] } })
 
 describe('KeyNumbersPanel', () => {
+  it.each([
+    [['written'], 2],
+    [['task', 'approval'], 2],
+    [[], 2],
+    [['chat'], 1],
+    [['talk'], 1],
+  ])('after a live change of %j it has asked %i times', async (what, times) => {
+    getOverview.mockResolvedValue(OVERVIEW)
+    mountPanel()
+    await flushPromises()
+
+    useStreamStore().change = { what }
+    await flushPromises()
+
+    expect(getOverview).toHaveBeenCalledTimes(times)
+  })
+
   it('shows the numbers of the API, each in its own unit', async () => {
     getOverview.mockResolvedValue(OVERVIEW)
     const wrapper = mountPanel()

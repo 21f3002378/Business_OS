@@ -5,6 +5,7 @@ import { watch } from 'vue'
 import LoadError from '@/components/LoadError.vue'
 import StatTile from '@/components/StatTile.vue'
 import { formatCount, formatDays, formatMoney } from '@/lib/format.js'
+import { useStreamStore } from '@/stores/live.js'
 import { useOverviewStore } from '@/stores/overview.js'
 
 const props = defineProps({
@@ -14,6 +15,18 @@ const props = defineProps({
 const overview = useOverviewStore()
 
 watch(() => props.companyId, (companyId) => overview.load(companyId), { immediate: true })
+
+/** Words that are said or written change no number. */
+const NO_NUMBER = ['chat', 'talk']
+const stream = useStreamStore()
+watch(
+  () => stream.change,
+  (change) => {
+    if (!change.what.length || change.what.some((kind) => !NO_NUMBER.includes(kind))) {
+      overview.load(props.companyId)
+    }
+  },
+)
 
 /** @param {import('@/api/overview.js').KeyNumber} number */
 function text({ value, unit }) {

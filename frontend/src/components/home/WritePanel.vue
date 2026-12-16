@@ -7,6 +7,7 @@ import WriteForms from '@/components/writing/WriteForms.vue'
 import WrittenList from '@/components/writing/WrittenList.vue'
 import { t } from '@/lib/i18n.js'
 import { useSessionStore } from '@/stores/session.js'
+import { useOverviewStore } from '@/stores/overview.js'
 import { useTalkStore } from '@/stores/talk.js'
 
 /**
@@ -14,7 +15,7 @@ import { useTalkStore } from '@/stores/talk.js'
  * CEO says it back as a card; nothing is saved before "Save".
  */
 
-defineProps({
+const props = defineProps({
   companyId: { type: String, required: true },
 })
 
@@ -23,6 +24,12 @@ const talk = useTalkStore()
 const text = ref('')
 const forms = ref(false)
 const list = useTemplateRef('list')
+const overview = useOverviewStore()
+
+function savedByForm() {
+  list.value?.load()
+  overview.load(props.companyId)
+}
 
 function send(words) {
   talk.outbox = words
@@ -59,7 +66,7 @@ function send(words) {
     <WriteForms
       v-if="forms"
       :company-id="companyId"
-      @saved="list?.load()"
+      @saved="savedByForm"
     />
     <h3>Written down lately</h3>
     <WrittenList
