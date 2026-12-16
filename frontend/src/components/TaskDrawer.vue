@@ -83,10 +83,19 @@ async function act(name, request) {
   acting.value = null
 }
 
+// The X and Escape hide the drawer at once. The address follows, and a slow or cancelled
+// navigation must not leave the drawer lying over the page
+const hiding = ref(false)
+watch(
+  () => props.taskId,
+  () => (hiding.value = false),
+)
 const visible = computed({
-  get: () => props.taskId !== null,
+  get: () => props.taskId !== null && !hiding.value,
   set: (isOpen) => {
-    if (!isOpen) emit('close')
+    if (isOpen) return
+    hiding.value = true
+    emit('close')
   },
 })
 </script>
