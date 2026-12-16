@@ -287,3 +287,20 @@ These need the server, Mohit's hands, his money or the real owners. Nothing of i
 ## From the outside review (2026-12-16)
 
 See [proposals/outside-review-1.md](proposals/outside-review-1.md): 7 bugs (tick boxes, stale key numbers, nested close button, department rooms and links, saved cards, human tasks, Hindi), the owner's "Use" page, a role and department catalog, the CEO as architect, a workspace for each employee, the Tech department (needs a decision on real agents), a knowledge base.
+**Planned on 2026-12-16 in [group 4](group-4-plan.md)** (every point of the review with its sprint):
+
+| Wish | From | Sprint |
+| --- | --- | --- |
+| The seven bugs of the review | Outside review | 22 (Hindi on all pages: 24) |
+| The software sample with candles and without its team; customers that are not the job clients; "0 days of stock" beside "Nothing needs you"; an empty chat in samples; no example on the first screen; plain price names; no limit for making logins | Agent (usability feedback 1) | 22 |
+| `/admin` | Outside review | 22 (opens the control room) |
+| Tokens and cost per day, month, department and employee; budgets | Outside review, M | 23 |
+| Chains that start by themselves, visible and switchable | Outside review | 23 |
+| A screen for the follow-up days; money this month by way | Group 3 review | 23 |
+| Hindi on every page, read by a person | Outside review, M | 24 |
+| A catalog of posts, Technology (D131), the Analyst, the CEO plans a team | Outside review, M | 25 |
+| A desk for each employee with the talk up and down | Outside review | 26 |
+| Tools the business asks for (the safe Tech department) | Outside review | 27, if Mohit says yes |
+| Files Aditi may read (knowledge base) | Outside review | 28, if Mohit says yes |
+| A coding agent that writes and runs apps | Outside review, M | After the competition, a one-day trial outside the app (D122, D135) |
+| Streaming the text of a model; plans and subscriptions; e-mail checks for new logins | Outside review | Not planned (cost; D105; needs a mail service with the server) |
