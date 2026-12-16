@@ -6,6 +6,7 @@ import { RouterLink, useRouter } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import ReportProblem from '@/components/frame/ReportProblem.vue'
+import { t } from '@/lib/i18n.js'
 import { forPhone, menuOf } from '@/lib/menu.js'
 import { useSessionStore } from '@/stores/session.js'
 
@@ -118,6 +119,23 @@ onBeforeUnmount(() => {
 
     <ReportProblem />
 
+    <div
+      class="account-language"
+      role="group"
+      :aria-label="t('language.label')"
+    >
+      <Button
+        v-for="each in ['en', 'hi']"
+        :key="each"
+        type="button"
+        :label="t(`language.${each}`)"
+        size="small"
+        :severity="(session.user?.language ?? 'en') === each ? 'primary' : 'secondary'"
+        :outlined="(session.user?.language ?? 'en') !== each"
+        :aria-pressed="(session.user?.language ?? 'en') === each"
+        @click="session.chooseLanguage(each)"
+      />
+    </div>
     <div class="account-end">
       <span class="user-email">{{ session.user?.email }}</span>
       <Button
@@ -161,6 +179,12 @@ ul {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.account-language {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.25rem 0.625rem;
 }
 
 .account-title {

@@ -213,7 +213,7 @@ describe('from the enquiry to the quote', () => {
   it('lets the employees prepare it', async () => {
     await show([enquiry('new')])
     await click('Prepare a quote')
-    expect(api.prepareQuote).toHaveBeenCalledWith('c-sample', 'e1', null)
+    expect(api.prepareQuote).toHaveBeenCalledWith('c-sample', 'e1', null, 'parts')
   })
 
   it('lets the owner choose the lines where the AI may not read', async () => {
@@ -232,7 +232,7 @@ describe('from the enquiry to the quote', () => {
 
     expect(api.prepareQuote).toHaveBeenCalledWith('c-sample', 'e1', [
       { item_id: 'logo', quantity: '2.5' },
-    ])
+    ], 'parts')
   })
 
   it('offers a line that the owner adds to the price list meanwhile', async () => {

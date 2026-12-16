@@ -8,6 +8,7 @@ from app.core.day_words import day_in_words
 from app.core.history import Actor
 from app.core.money import format_money
 from app.core.scope import scoped
+from app.core.sentences import say
 from app.core.writing import (
     Field,
     Question,
@@ -18,6 +19,7 @@ from app.core.writing import (
     pick,
     text_of,
 )
+from app.core.writing_local import register as register_local
 from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
@@ -243,4 +245,65 @@ MONEY_KINDS = (
         save=save_came_in,
         undo=undo_entries,
     ),
+)
+
+
+# --- In the owner's language, and what changes (S20-03) ---------------------------------------
+
+
+def _day_words(company: Company, data: dict[str, Any]) -> str:
+    from datetime import date
+
+    from app.core.day_words import day_in_hindi
+
+    return day_in_hindi(date.fromisoformat(data["on"]), today_in(company))
+
+
+def cash_change(company: Company, minus: int = 0, plus: int = 0) -> dict[str, str]:
+    """Cash before and after, from the ledger as it stands now."""
+    now = ledger.totals(company.id).cash_minor
+    return {
+        "what": "cash",
+        "name": "",
+        "before": format_money(now, company.currency),
+        "after": format_money(now - minus + plus, company.currency),
+    }
+
+
+def words_spent(company: Company, data: dict[str, Any], language: str) -> str | None:
+    if language != "hi":
+        return None
+    to = say("w_spent_to", "hi", to=data["to"]) if data["to"] else ""
+    return say(
+        "w_spent",
+        "hi",
+        when=_day_words(company, data),
+        what=data["what"],
+        money=format_money(data["amount_minor"], company.currency),
+        to=to,
+    )
+
+
+def words_came_in(company: Company, data: dict[str, Any], language: str) -> str | None:
+    if language != "hi":
+        return None
+    return say(
+        "w_came_in",
+        "hi",
+        when=_day_words(company, data),
+        money=format_money(data["amount_minor"], company.currency),
+        from_=say("w_from", "hi", name=data["from"]) if data["from"] else "",
+        for_=say("w_for", "hi", what=data["what"]) if data["what"] else "",
+    )
+
+
+register_local(
+    "spent",
+    words=words_spent,
+    changes=lambda company, data: [cash_change(company, minus=data["amount_minor"])],
+)
+register_local(
+    "came_in",
+    words=words_came_in,
+    changes=lambda company, data: [cash_change(company, plus=data["amount_minor"])],
 )

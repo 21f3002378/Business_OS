@@ -4,6 +4,7 @@ import Message from 'primevue/message'
 import { computed, ref, watch } from 'vue'
 
 import { lookAtWritten, saveWritten, undoWritten } from '@/api/writing.js'
+import { t } from '@/lib/i18n.js'
 import { thingsToSave } from '@/lib/writing.js'
 
 /**
@@ -122,8 +123,21 @@ async function undo(item) {
             v-if="thing.sentence"
             class="sentence"
           >
-            {{ thing.sentence }}
+            {{ thing.words ?? thing.sentence }}
           </p>
+          <ul
+            v-if="thing.changes?.length"
+            class="changes"
+            :aria-label="t('change.title')"
+          >
+            <li
+              v-for="change in thing.changes"
+              :key="`${change.what}-${change.name}`"
+            >
+              <strong>{{ change.what === 'cash' ? t('change.cash') : change.name }}</strong>
+              {{ t('change.from_to', { before: change.before, after: change.after }) }}
+            </li>
+          </ul>
           <p
             v-for="note in thing.notes"
             :key="note"
@@ -273,6 +287,12 @@ async function undo(item) {
   flex-direction: column;
   gap: 0.75rem;
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.changes {
+  margin: 0.25rem 0;
   padding: 0;
   list-style: none;
 }

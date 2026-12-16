@@ -381,7 +381,7 @@ def _shown(ask: _Ask, value: Any) -> Any:
 
 def _card(ask: _Ask, things: list[dict[str, Any]]) -> dict[str, Any]:
     card, left_out = talk_writing.card_of(
-        ask.company.id, things, today_in(ask.company), ask.message.text
+        ask.company.id, things, today_in(ask.company), ask.message.text, ask.language
     )
     if card is None:
         return _done(ask, say("write_down_not_here" if left_out else "write_down", ask.language))

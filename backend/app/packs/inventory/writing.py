@@ -28,6 +28,7 @@ from app.core.writing import (
     pick,
     text_of,
 )
+from app.core.writing_local import register as register_local
 from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
@@ -725,3 +726,122 @@ STOCK_KINDS = (
         pack="inventory",
     ),
 )
+
+
+# --- In the owner's language, and what changes (S20-03) ---------------------------------------
+
+
+def _about_local(lines: list[dict[str, Any]], language: str) -> str:
+    from app.core.sentences import say
+
+    parts = [f"{plain(Decimal(line['quantity']))} {line['unit']} {line['name']}" for line in lines]
+    return say("w_and", language).join(parts)
+
+
+def _when_local(company: Company, data: dict[str, Any]) -> str:
+    from app.core.day_words import day_in_hindi
+
+    return day_in_hindi(date.fromisoformat(data["on"]), today_in(company))
+
+
+def _words_trade(key: str, who: str, total_of: str):
+    def words(company: Company, data: dict[str, Any], language: str) -> str | None:
+        from app.core.sentences import say
+
+        if language != "hi":
+            return None
+        total = sum(line.get(total_of) or 0 for line in data["items"])
+        name = data.get(who)
+        absent = name in (None, NO_SELLER, NO_CUSTOMER)
+        paid_key = (
+            ("w_paid_out" if key == "w_bought" else "w_paid_in") if data["paid"] else "w_unpaid"
+        )
+        return say(
+            key,
+            "hi",
+            when=_when_local(company, data),
+            about=_about_local(data["items"], language),
+            money=format_money(total, company.currency),
+            from_="" if absent else say("w_seller", "hi", name=name),
+            to="" if absent else say("w_buyer", "hi", name=name),
+            paid=say(paid_key, "hi"),
+        )
+
+    return words
+
+
+def _words_made(company: Company, data: dict[str, Any], language: str) -> str | None:
+    from app.core.sentences import say
+
+    if language != "hi":
+        return None
+    return say(
+        "w_made",
+        "hi",
+        when=_when_local(company, data),
+        about=_about_local(data["items"], language),
+    )
+
+
+def _words_used(company: Company, data: dict[str, Any], language: str) -> str | None:
+    from app.core.sentences import say
+
+    if language != "hi":
+        return None
+    why = say("w_why", "hi", what=data["what"]) if data.get("what") else ""
+    return say(
+        "w_used",
+        "hi",
+        when=_when_local(company, data),
+        about=_about_local(data["items"], language),
+        why=why,
+    )
+
+
+def _stock_changes(sign: int, *, cash: str | None, total_of: str):
+    """Stock of each item before and after, and the cash when it moves now."""
+    from app.services.writing_money import cash_change
+
+    def changes(company: Company, data: dict[str, Any]) -> list[dict[str, str]]:
+        day = date.fromisoformat(data["on"])
+        out: list[dict[str, str]] = []
+        for line in data["items"]:
+            if not line.get("item_id"):
+                continue
+            item = get_item(company.id, uuid.UUID(line["item_id"]))
+            before = available_on(item, day)
+            after = before + sign * Decimal(line["quantity"])
+            out.append(
+                {
+                    "what": "stock",
+                    "name": item.name,
+                    "before": f"{plain(before)} {item.unit}",
+                    "after": f"{plain(after)} {item.unit}",
+                }
+            )
+        if cash and data.get("paid", True):
+            total = sum(line.get(total_of) or 0 for line in data["items"])
+            out.append(
+                cash_change(
+                    company,
+                    minus=total if cash == "out" else 0,
+                    plus=total if cash == "in" else 0,
+                )
+            )
+        return out
+
+    return changes
+
+
+register_local(
+    "bought",
+    words=_words_trade("w_bought", "seller", "total_minor"),
+    changes=_stock_changes(+1, cash="out", total_of="total_minor"),
+)
+register_local(
+    "sold",
+    words=_words_trade("w_sold", "customer", "sum_minor"),
+    changes=_stock_changes(-1, cash="in", total_of="sum_minor"),
+)
+register_local("made", words=_words_made, changes=_stock_changes(+1, cash=None, total_of=""))
+register_local("used", words=_words_used, changes=_stock_changes(-1, cash=None, total_of=""))

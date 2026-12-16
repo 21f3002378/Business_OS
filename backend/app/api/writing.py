@@ -15,8 +15,10 @@ from app.api.schemas import ErrorOut, PageIn
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
+from app.core.writing_local import changes_for, words_for
 from app.models.written import WrittenDown
 from app.services import writing
+from app.services.companies import get_company
 
 bp = Blueprint("writing", __name__)
 BASE = "/companies/<uuid:company_id>/written-down"
@@ -44,10 +46,21 @@ class QuestionOut(BaseModel):
     options: list[dict[str, str]]
 
 
+class ChangeOut(BaseModel):
+    what: str = Field(description="cash or stock")
+    name: str
+    before: str
+    after: str
+
+
 class CardOut(BaseModel):
     kind: str
     label: str
     sentence: str
+    words: str | None = Field(
+        default=None, description="The same sentence in the language of the login, if not English"
+    )
+    changes: list[ChangeOut] = Field(default_factory=list, description="Before and after")
     notes: list[str]
     questions: list[QuestionOut]
     problems: list[str]
@@ -182,7 +195,14 @@ def kinds(company_id):
 def look(company_id):
     """Say back what was understood. Nothing is saved."""
     body: LookIn = request.context.json
-    cards = [card_of(*writing.look(g.company_id, thing)) for thing in _things(body.things)]
+    company = get_company(g.company_id)
+    cards = []
+    for thing in _things(body.things):
+        kind, found = writing.look(g.company_id, thing)
+        card = card_of(kind, found)
+        card.words = words_for(company, found, current_user.language)
+        card.changes = [ChangeOut(**each) for each in changes_for(company, found)]
+        cards.append(card)
     return LookOut(cards=cards, ready=all(card.ready for card in cards))
 
 

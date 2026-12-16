@@ -1,6 +1,6 @@
 # Sprint 20: Hindi screens, and payments in parts
 
-**Status:** planned in detail on 2026-12-15 (group 3); checked again on 2026-12-16 against the code of the branch `sprint-17`: nothing in it changes. It joins the old sprint 19 draft (clients and payments) and the
+**Status:** built locally on 2026-12-16 on branch `sprint-20` (not pushed, D130); report in [sprint-20-report.md](../reports/sprint-20-report.md). (Earlier note: planned in detail on 2026-12-15, group 3.)
 parts of the old sprint 20 draft that do not need real owners (Hindi screens, the card in Hindi with before and after). **"What real use showed" needs the owners using the app
 online, so it moves to the next group** together with the deployment (D118, D129). The questions below are answered (D131). Waiting for Mohit's yes to the plan of sprints
 18 to 21.

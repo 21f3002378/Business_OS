@@ -4,17 +4,13 @@ import Message from 'primevue/message'
 import { computed, ref, watch } from 'vue'
 
 import { getAttendance, setAttendance } from '@/api/people.js'
+import { t } from '@/lib/i18n.js'
 
 /** Present or absent today: my own day, and for the one above also the people below. */
 
 const props = defineProps({ companyId: { type: String, required: true } })
 
-const KINDS = [
-  { key: 'present', label: 'Present' },
-  { key: 'half_day', label: 'Half day' },
-  { key: 'absent', label: 'Absent' },
-  { key: 'leave', label: 'On leave' },
-]
+const KINDS = ['present', 'half_day', 'absent', 'leave'].map((key) => ({ key }))
 
 const data = ref(null)
 const error = ref('')
@@ -50,9 +46,9 @@ async function set(person, kind) {
 <template>
   <section
     v-if="data && data.people.length"
-    aria-label="Present and absent today"
+    :aria-label="t('day.aria')"
   >
-    <h2>Today</h2>
+    <h2>{{ t('day.title') }}</h2>
     <Message
       v-if="error"
       severity="error"
@@ -63,17 +59,17 @@ async function set(person, kind) {
       v-if="mine"
       class="who"
     >
-      <strong>You</strong>
+      <strong>{{ t('day.you') }}</strong>
       <div
         class="buttons"
         role="group"
-        aria-label="Your day"
+        :aria-label="t('day.yours')"
       >
         <Button
           v-for="kind in KINDS"
           :key="kind.key"
           type="button"
-          :label="kind.label"
+          :label="t(`day.${kind.key}`)"
           size="small"
           :severity="mine.kind === kind.key ? 'primary' : 'secondary'"
           :outlined="mine.kind !== kind.key"
@@ -97,13 +93,13 @@ async function set(person, kind) {
         <div
           class="buttons"
           role="group"
-          :aria-label="`Day of ${person.name}`"
+          :aria-label="t('day.of', { name: person.name })"
         >
           <Button
             v-for="kind in KINDS"
             :key="kind.key"
             type="button"
-            :label="kind.label"
+            :label="t(`day.${kind.key}`)"
             size="small"
             :severity="person.kind === kind.key ? 'primary' : 'secondary'"
             :outlined="person.kind !== kind.key"

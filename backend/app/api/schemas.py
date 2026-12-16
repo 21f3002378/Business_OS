@@ -52,6 +52,13 @@ class HealthOut(BaseModel):
 class UserOut(BaseModel):
     id: int
     email: str
+    language: Literal["en", "hi"] = Field(default="en", description="The language of the pages")
+
+
+class LanguageIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    language: Literal["en", "hi"]
 
 
 class MembershipOut(BaseModel):

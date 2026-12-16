@@ -34,6 +34,8 @@ import { api, withQuery } from './client.js'
  * @property {string | null} invoice_text
  * @property {boolean} invoice_asked it is being prepared, or waits for a yes
  * @property {string | null} bill_id
+ * @property {string | null} client_ok_on the day the client said yes to this part
+ * @property {boolean} waits_for_client done, and the next part waits for the client's yes
  * @property {number | null} open_minor what is still to be paid of this invoice
  */
 
@@ -48,6 +50,8 @@ import { api, withQuery } from './client.js'
  * @property {string | null} answered_on
  * @property {number} discount_percent
  * @property {number} total_minor
+ * @property {'before' | 'parts' | 'after'} payment_way
+ * @property {string | null} follow_up a text to send when nobody answered for some days
  * @property {string} letter
  * @property {QuoteLine[]} lines
  * @property {JobPart[]} parts
@@ -130,8 +134,62 @@ export function addEnquiry(companyId, enquiry) {
  *   them an employee reads the text
  * @returns {Promise<Enquiry>}
  */
-export function prepareQuote(companyId, enquiryId, lines = null) {
-  return api.post(`${base(companyId)}/enquiries/${encodeURIComponent(enquiryId)}/quote`, { lines })
+export function prepareQuote(companyId, enquiryId, lines = null, paymentWay = 'parts') {
+  return api.post(`${base(companyId)}/enquiries/${encodeURIComponent(enquiryId)}/quote`, {
+    lines,
+    payment_way: paymentWay,
+  })
+}
+
+/**
+ * The client said yes to a part of the work that is done; the next part may start.
+ * @param {string} companyId
+ * @param {string} partId
+ * @returns {Promise<Enquiry>}
+ */
+export function clientSaidYes(companyId, partId) {
+  return api.post(`${base(companyId)}/parts/${encodeURIComponent(partId)}/client-yes`, {})
+}
+
+/**
+ * @typedef {object} RepeatingBill
+ * @property {string} id
+ * @property {string} contact_id
+ * @property {string} client
+ * @property {string} title
+ * @property {number} amount_minor
+ * @property {number} day_of_month
+ * @property {string} starts_on
+ * @property {string | null} ends_on
+ * @property {boolean} paused
+ * @property {string | null} last_month
+ */
+
+/**
+ * @param {string} companyId
+ * @returns {Promise<{ bills: RepeatingBill[] }>}
+ */
+export function listRepeatingBills(companyId) {
+  return api.get(`${base(companyId)}/repeating-bills`)
+}
+
+/**
+ * @param {string} companyId
+ * @param {{ contact_id: string, title: string, amount_minor: number, day_of_month: number }} bill
+ * @returns {Promise<RepeatingBill>}
+ */
+export function addRepeatingBill(companyId, bill) {
+  return api.post(`${base(companyId)}/repeating-bills`, bill)
+}
+
+/**
+ * @param {string} companyId
+ * @param {string} billId
+ * @param {'pause' | 'resume' | 'end'} what
+ * @returns {Promise<RepeatingBill>}
+ */
+export function changeRepeatingBill(companyId, billId, what) {
+  return api.post(`${base(companyId)}/repeating-bills/${encodeURIComponent(billId)}/${what}`)
 }
 
 /**

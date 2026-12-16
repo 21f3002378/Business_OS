@@ -5,12 +5,19 @@ import Tag from 'primevue/tag'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
-import { answerQuote, markPartDone, prepareInvoice, prepareQuote } from '@/api/clientWork.js'
+import {
+  answerQuote,
+  clientSaidYes,
+  markPartDone,
+  prepareInvoice,
+  prepareQuote,
+} from '@/api/clientWork.js'
 import ChooseLines from '@/components/clients/ChooseLines.vue'
 import JobBoard from '@/components/clients/JobBoard.vue'
 import QuoteSheet from '@/components/clients/QuoteSheet.vue'
 import CopyText from '@/components/CopyText.vue'
 import MoneyCameIn from '@/components/MoneyCameIn.vue'
+import WhatsAppButton from '@/components/WhatsAppButton.vue'
 import { PART_LABELS, stageOf } from '@/lib/clientWork.js'
 import { formatDay, formatMoney } from '@/lib/format.js'
 
@@ -45,6 +52,13 @@ const wantsQuote = computed(
 const money = (amount) => formatMoney(amount, props.currency)
 
 const choosing = ref(false)
+/** How the client pays: all before the work, in parts (the proposal), or all after it. */
+const paymentWay = ref('parts')
+const WAYS = [
+  { key: 'before', label: 'All before the work' },
+  { key: 'parts', label: 'In parts' },
+  { key: 'after', label: 'All after the work' },
+]
 const showText = ref(false)
 const showQuote = ref(false)
 /** The pieces of the job: the plan, and then the board. */
@@ -82,7 +96,7 @@ async function send(name, request) {
 
 /** @param {{ item_id: string, quantity: string }[] | null} lines */
 const prepare = (lines) =>
-  send('prepare', () => prepareQuote(props.companyId, props.enquiry.id, lines))
+  send('prepare', () => prepareQuote(props.companyId, props.enquiry.id, lines, paymentWay.value))
 
 /** @param {'accepted' | 'declined'} answer */
 const answer = (answer) =>
@@ -142,6 +156,22 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
     <p v-else-if="stage === 'quoted' && quote.too_old">
       The quote was valid until {{ formatDay(quote.valid_until) }}, and the client has not answered.
     </p>
+    <div
+      v-else-if="stage === 'quoted' && quote.follow_up"
+      class="follow-up"
+    >
+      <p>Nobody has answered this quote for some days. You may ask the client:</p>
+      <CopyText
+        :text="quote.follow_up"
+        what="the question"
+        :then="`Now send it to ${enquiry.client}.`"
+      />
+      <WhatsAppButton
+        :contact-id="enquiry.contact_id"
+        :name="enquiry.client"
+        :text="quote.follow_up"
+      />
+    </div>
     <p v-else-if="stage === 'quoted'">
       Copy the letter and send it, if you have not done so. The quote is valid until
       {{ formatDay(quote.valid_until) }}.
@@ -164,9 +194,22 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
           class="muted"
         >{{ stateOfPart(part) }}</small>
         <div
-          v-if="part.is_next || part.invoice_number || (part.done_on && !part.invoice_asked)"
+          v-if="
+            part.is_next ||
+              part.waits_for_client ||
+              part.invoice_number ||
+              (part.done_on && !part.invoice_asked)
+          "
           class="buttons"
         >
+          <Button
+            v-if="part.waits_for_client"
+            label="The client said yes to this part"
+            size="small"
+            :loading="sending === part.id"
+            :disabled="sending !== null"
+            @click="send(part.id, () => clientSaidYes(companyId, part.id))"
+          />
           <Button
             v-if="part.is_next"
             :label="doneLabel[part.key]"
@@ -242,6 +285,20 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
         Open the Team page
       </RouterLink>
     </Message>
+
+    <label
+      v-if="wantsQuote || stage === 'needs_help'"
+      class="way"
+    >
+      <span class="muted">How will the client pay?</span>
+      <select v-model="paymentWay">
+        <option
+          v-for="way in WAYS"
+          :key="way.key"
+          :value="way.key"
+        >{{ way.label }}</option>
+      </select>
+    </label>
 
     <ChooseLines
       v-if="choosing"

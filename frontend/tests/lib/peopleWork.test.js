@@ -27,7 +27,7 @@ describe('buttonsFor', () => {
 
 describe('the menu', () => {
   it('gives staff My work, Office and Stock, and no money', () => {
-    expect(menuOf(session(false)).map((e) => e.name)).toEqual(['home', 'office', 'my-work', 'stock'])
+    expect(menuOf(session(false)).map((e) => e.name)).toEqual(['home', 'office', 'chat', 'my-work', 'stock'])
   })
 
   it('does not give the owner My work', () => {

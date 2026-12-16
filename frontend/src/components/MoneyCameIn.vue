@@ -24,11 +24,21 @@ const emit = defineEmits(['paid'])
 
 const amountId = useId()
 const dayId = useId()
+const wayId = useId()
 
 const writing = ref(false)
 /** In whole rupees (or another currency's main unit). */
 const amount = ref(null)
 const day = ref('')
+const paidBy = ref('')
+const WAYS = [
+  ['', 'Not said'],
+  ['cash', 'Cash'],
+  ['bank', 'Bank'],
+  ['upi', 'UPI'],
+  ['card', 'Card'],
+  ['other', 'Other'],
+]
 const sending = ref(false)
 const error = ref('')
 /** One form, one payment: a second click sends the same mark. */
@@ -60,6 +70,7 @@ async function save() {
       amount_minor: amountMinor,
       on: day.value,
       request_id: requestId,
+      paid_by: paidBy.value || null,
     })
     writing.value = false
     emit('paid', entry)
@@ -109,6 +120,21 @@ async function save() {
         :max="today()"
         size="small"
       />
+    </div>
+    <div class="field">
+      <label :for="wayId">How did it come?</label>
+      <select
+        :id="wayId"
+        v-model="paidBy"
+      >
+        <option
+          v-for="[value, label] in WAYS"
+          :key="value"
+          :value="value"
+        >
+          {{ label }}
+        </option>
+      </select>
     </div>
     <div class="buttons">
       <Button

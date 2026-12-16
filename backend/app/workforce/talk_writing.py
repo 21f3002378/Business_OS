@@ -14,7 +14,9 @@ from typing import Any
 from app.core.errors import ValidationFailedError
 from app.core.reading import build
 from app.core.writing import write_kind
+from app.core.writing_local import changes_for, words_for
 from app.services import writing
+from app.services.companies import get_company
 
 MOST_THINGS = writing.MAX_PER_TAP
 
@@ -84,12 +86,17 @@ def instructions(company_id: uuid.UUID) -> tuple[str, list[str]]:
 
 
 def card_of(
-    company_id: uuid.UUID, things: list[dict[str, Any]], today, sentence: str
+    company_id: uuid.UUID,
+    things: list[dict[str, Any]],
+    today,
+    sentence: str,
+    language: str = "en",
 ) -> tuple[dict[str, Any] | None, int]:
     """The card for the things that were read (None when nothing could be made of them), and
     how many things were left out because this company does not keep that."""
     cards = []
     left_out = 0
+    company = get_company(company_id)
     for kind_key, data in build(things[:MOST_THINGS], today):
         kind = write_kind(kind_key)
         try:
@@ -102,6 +109,9 @@ def card_of(
                 "kind": kind_key,
                 "label": kind.label if kind else kind_key,
                 "sentence": found.sentence,
+                # The same sentence in the language of the question, and what changes (S20-03)
+                "words": words_for(company, found, language),
+                "changes": changes_for(company, found),
                 "notes": found.notes,
                 "questions": [
                     {

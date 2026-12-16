@@ -204,6 +204,7 @@ describe('unpaid bills', () => {
       amount_minor: 30050,
       on,
       request_id: expect.stringMatching(/^[0-9a-f-]{36}$/),
+      paid_by: null,
     })
     expect(wrapper.text()).toContain('₹300.50 from Meera')
     expect(getLedgerSummary).toHaveBeenCalledTimes(2)
