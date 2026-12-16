@@ -4,9 +4,10 @@ import Card from 'primevue/card'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Password from 'primevue/password'
-import { ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { onMounted, ref } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
+import { registrationOpen } from '@/api/auth.js'
 import BrandMark from '@/components/BrandMark.vue'
 import { safeRedirect } from '@/lib/redirect.js'
 import { useSessionStore } from '@/stores/session.js'
@@ -20,6 +21,14 @@ const password = ref('')
 const error = ref('')
 const busy = ref(false)
 const sessionEnded = route.query.expired === '1'
+const canRegister = ref(false)
+onMounted(async () => {
+  try {
+    canRegister.value = (await registrationOpen()).open
+  } catch {
+    canRegister.value = false
+  }
+})
 
 async function submit() {
   error.value = ''
@@ -99,6 +108,12 @@ async function submit() {
             :loading="busy"
             fluid
           />
+          <p
+            v-if="canRegister"
+            class="register-link"
+          >
+            New here? <RouterLink :to="{ name: 'register' }">Make your login</RouterLink>
+          </p>
         </form>
       </template>
     </Card>

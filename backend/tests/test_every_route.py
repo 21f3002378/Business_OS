@@ -15,6 +15,8 @@ OPEN = {
     "health.health": "the check of the server for the hoster; shows no data",
     "people.look": "a join link shows only what the link is for",
     "people.accept": "a join link makes the login; the token is the proof",
+    "account.registration_open": "the login page asks only yes or no",
+    "account.register": "an owner makes their own login, only while the admin has opened it",
 }
 STATIC = {"security.static", "static", "web.index", "web.assets", "web.spa"}
 

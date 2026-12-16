@@ -304,3 +304,18 @@ export function choosePieceOwner(companyId, quoteId, pieceId, personId) {
     { person_id: personId },
   )
 }
+
+/**
+ * The customers of the company, by name, for choosing whom a monthly bill is for.
+ * @param {string} companyId
+ * @returns {Promise<{ contacts: { id: string, name: string }[] }>}
+ */
+export function listCustomers(companyId) {
+  return api.get(
+    withQuery(`/companies/${encodeURIComponent(companyId)}/contacts`, {
+      kind: 'customer',
+      status: 'active',
+      limit: 100,
+    }),
+  )
+}

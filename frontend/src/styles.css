@@ -201,3 +201,17 @@ p {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Plain selects look like the other fields (the chat, the way of payment, how money came) */
+select {
+  font: inherit;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--p-surface-300, #cbd5e1);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: inherit;
+}
+select:focus-visible {
+  outline: 2px solid var(--p-primary-color, #0b7a55);
+  outline-offset: 1px;
+}

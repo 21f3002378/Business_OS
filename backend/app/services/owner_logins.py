@@ -91,6 +91,32 @@ def make(email: str, *, admin_id: int) -> tuple[User, str]:
     return user, token
 
 
+def register(email: str, password: str) -> User:
+    """An owner makes their own login, only while the admin has opened registration.
+
+    Same rules for the email and the password as everywhere. The login counts as an owner login
+    (a used invitation of its own), so the first page is "Set up your company".
+    """
+    from app.services import app_settings
+    from app.services.users import create_user
+
+    if not app_settings.get("registration_open"):
+        raise NotFoundError()
+    user = create_user(email, password)
+    with transaction():
+        db.session.add(
+            Invitation(
+                kind="owner",
+                user_id=user.id,
+                token_hash=secrets.token_hex(32),
+                expires_at=now_utc(),
+                used_at=now_utc(),
+                created_by_id=user.id,
+            )
+        )
+    return user
+
+
 def new_password_link(user_id: int, *, admin_id: int) -> str:
     with transaction():
         user = _owner(user_id)

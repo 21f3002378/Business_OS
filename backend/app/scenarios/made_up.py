@@ -281,7 +281,9 @@ def fill_company_with_records(
         packs = enabled_packs(company_id)
         way = _stock_way(data, lines) if inventory.PACK.key in packs else None
         # Jobs with quotes and invoices take the place of plain bills
-        with_jobs = client_work.PACK.key in packs and data.projects.line in lines
+        # A software firm works in jobs with quotes too (its line has bills as well)
+        job_lines = {data.projects.line, "software"}
+        with_jobs = client_work.PACK.key in packs and bool(job_lines & set(lines))
         if way:
             simulator = Simulator(
                 company_id,
