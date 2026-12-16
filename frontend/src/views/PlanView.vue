@@ -177,7 +177,7 @@ const create = (chosen, forget) =>
       </template>
 
       <template v-else-if="step === 'reading' || step === 'waiting'">
-        <blockquote>{{ plan.description }}</blockquote>
+        <blockquote>{{ plan.description || 'You tick the boxes' }}</blockquote>
         <div
           v-if="step === 'reading'"
           role="status"

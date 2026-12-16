@@ -134,6 +134,8 @@ class DescribeIn(BaseModel):
 
 
 class StartDraftIn(DescribeIn):
+    # Empty when the owner ticks boxes; the service asks for two sentences otherwise
+    text: str = Field(default="", max_length=3000)
     is_sample: bool = True
     by_hand: bool = Field(default=False, description="Tick everything; no AI reads the text")
 

@@ -35,7 +35,8 @@ const SHORTEST = 20
 function send(byHand) {
   // A double click arrives before the button is drawn as busy
   if (props.sending) return
-  tooShort.value = written.value.trim().length < SHORTEST
+  // Ticking boxes needs no text; only reading the text does
+  tooShort.value = !byHand && written.value.trim().length < SHORTEST
   if (tooShort.value) return
   emit('send', { text: written.value.trim(), isSample: isSample.value, byHand })
 }

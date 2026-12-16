@@ -60,8 +60,8 @@ looks like a software firm; all checks green.
 
 | ID | Area | Task | Acceptance check | Hours |
 | --- | --- | --- | --- | --- |
-| S22-01 | Plan | Mohit's answers into `decisions.md` (D133 to D147, see the [plan](../group-4-plan.md)); this board's questions closed | Each answer written | 1 |
-| S22-02 | Full stack | **Tick boxes without a text** (bug 1) | Tests below fail before and pass after; in the browser the button leads to the questions | 2 |
+| S22-01 ✓ | Plan | Mohit's answers into `decisions.md` (D133 to D147, see the [plan](../group-4-plan.md)); this board's questions closed | Each answer written | 1 |
+| S22-02 ✓ | Full stack | **Tick boxes without a text** (bug 1) | Tests below fail before and pass after; in the browser the button leads to the questions | 2 |
 | S22-03 | Frontend | **Key numbers right after a save and an undo** (bug 2) | Cash on hand changes within 2 seconds, without a reload, also when the live line is down | 2 |
 | S22-04 | Frontend | **The X of the task drawer closes it** (bug 3): played in Edge first, then the cause fixed | The drawer and its dark layer are gone after X, at both widths; a test | 3 (at most) |
 | S22-05 | Full stack | **Department rooms** (bug 4): buttons for every AI employee through its contact, who answers here, a fixed line for a mention, "Look at it" opens the task | Tests below; no model call for the fixed line | 6 |
