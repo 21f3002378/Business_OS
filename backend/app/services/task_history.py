@@ -52,6 +52,7 @@ def list_tasks(
     *,
     view: View | None = None,
     member_id: uuid.UUID | None = None,
+    title_has: str | None = None,
     cursor: str | None = None,
     limit: int | None = None,
 ) -> Page:
@@ -65,6 +66,8 @@ def list_tasks(
         query = query.where(or_(Task.status.in_(MOVING), Task.updated_at >= midnight))
     if member_id:
         query = query.where(Task.assignee_id == member_id)
+    if title_has and title_has.strip():
+        query = query.where(Task.title.icontains(title_has.strip(), autoescape=True))
     columns = [Task.created_at, Task.id]
     return paginate(query, columns, cursor=cursor, limit=limit, newest_first=True)
 

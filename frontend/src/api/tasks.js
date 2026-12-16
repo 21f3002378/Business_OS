@@ -70,11 +70,11 @@ const base = (companyId) => `/companies/${encodeURIComponent(companyId)}/tasks`
 /**
  * Newest first.
  * @param {string} companyId
- * @param {{ view?: 'today' | 'needs_you', memberId?: string, cursor?: string | null }} [query]
+ * @param {{ view?: 'today' | 'needs_you', memberId?: string, q?: string | null, cursor?: string | null }} [query]
  * @returns {Promise<{ items: Task[], nextCursor: string | null }>}
  */
-export async function listTasks(companyId, { view, memberId, cursor } = {}) {
-  const data = await api.get(withQuery(base(companyId), { view, member_id: memberId, cursor }))
+export async function listTasks(companyId, { view, memberId, q, cursor } = {}) {
+  const data = await api.get(withQuery(base(companyId), { view, member_id: memberId, q, cursor }))
   return { items: data.tasks, nextCursor: data.next_cursor }
 }
 

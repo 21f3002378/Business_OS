@@ -1006,6 +1006,7 @@ class ProfileOut(BaseModel):
 class TaskListIn(PageIn):
     view: Literal["today", "needs_you"] | None = None
     member_id: uuid.UUID | None = None
+    q: str | None = Field(None, max_length=100, description="Only work with this in its title")
 
 
 class ConversationListIn(PageIn):

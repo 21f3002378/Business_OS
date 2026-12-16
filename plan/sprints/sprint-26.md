@@ -1,6 +1,6 @@
 # Sprint 26: A desk for each employee
 
-**Status:** planned on 2026-12-16 (group 4, [plan](../group-4-plan.md)). Check it again against the code of `sprint-25` before building.
+**Status:** done on 2026-12-16 ([report](../reports/sprint-26-report.md)).
 **Need:** should. **Size:** about 30 hours. **Ready by, at the latest:** Tuesday, 19 January.
 **Branch:** `sprint-26`, from `sprint-25`. Local commits only (D146).
 **Goal:** every employee, AI or person, has one page where the owner sees what it does, what it made, what it was told and what it told others, what it may use and what
@@ -43,14 +43,14 @@ it, and sees no amount (test).
 
 | ID | Area | Task | Acceptance check | Hours |
 | --- | --- | --- | --- | --- |
-| S26-01 | Plan | Board checked against `sprint-25` | Changes written | 1 |
-| S26-02 | Full stack | **The desk page** and its route; the button on the panel and in the list | Opens for AI and people; staff rules (tests) | 4 |
-| S26-03 | Full stack | **Work:** open and next, finished with results as documents, a search | Equal to the tasks of the member (tests) | 6 |
-| S26-04 | Full stack | **Up and down:** `services/desk.py` makes both threads from saved records only | Every line belongs to a saved task, approval or chat line (test); nothing for staff with an amount | 8 |
-| S26-05 | Frontend | **What it may use and never does;** job card link; level; credits this month | Owner sees credits; staff do not | 3 |
-| S26-06 | Frontend | **The trace** (owner only) | Steps, model, tokens, time, cost; nothing for staff | 2 |
-| S26-07 | Full stack | **Staff:** their own desk and those below them; nothing else | 404 for any other desk (test); no amount anywhere | 3 |
-| S26-08 | Review | Report, board, demo script, backlog; the checkpoint in the browser at both widths; all checks | All green | 3 |
+| S26-01 ✓ | Plan | Board checked against `sprint-25` | Changes written | 1 |
+| S26-02 ✓ | Full stack | **The desk page** and its route; the button on the panel and in the list | Opens for AI and people; staff rules (tests) | 4 |
+| S26-03 ✓ | Full stack | **Work:** open and next, finished with results as documents, a search | Equal to the tasks of the member (tests) | 6 |
+| S26-04 ✓ | Full stack | **Up and down:** `services/desk.py` makes both threads from saved records only | Every line belongs to a saved task, approval or chat line (test); nothing for staff with an amount | 8 |
+| S26-05 ✓ | Frontend | **What it may use and never does;** job card link; level; credits this month | Owner sees credits; staff do not | 3 |
+| S26-06 ✓ | Frontend | **The trace** (owner only) | Steps, model, tokens, time, cost; nothing for staff | 2 |
+| S26-07 ✓ | Full stack | **Staff:** their own desk and those below them; nothing else | 404 for any other desk (test); no amount anywhere | 3 |
+| S26-08 ✓ | Review | Report, board, demo script, backlog; the checkpoint in the browser at both widths; all checks | All green | 3 |
 
 ## How to build each task
 

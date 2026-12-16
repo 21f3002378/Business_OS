@@ -63,6 +63,12 @@ export const routes = [
         meta: { needsCompany: true, fills: true },
       },
       {
+        path: 'office/employee/:memberId',
+        name: 'desk',
+        component: () => import('@/views/DeskView.vue'),
+        meta: { needsCompany: true, under: 'office' },
+      },
+      {
         path: 'first-steps',
         name: 'first-steps',
         component: () => import('@/views/FirstStepsView.vue'),

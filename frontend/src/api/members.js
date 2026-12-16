@@ -177,3 +177,10 @@ export const getModelLevel = (companyId, memberId) =>
  */
 export const setModelLevel = (companyId, memberId, level) =>
   api.put(`${path(companyId, memberId)}/model-level`, { level })
+
+/**
+ * One employee's desk: the header, what it was given and reported, and what it passed on.
+ * @param {string} companyId
+ * @param {string} memberId
+ */
+export const getDesk = (companyId, memberId) => api.get(`${path(companyId, memberId)}/desk`)

@@ -142,6 +142,7 @@ def list_tasks(company_id):
         g.company_id,
         view=query.view,
         member_id=query.member_id,
+        title_has=query.q,
         cursor=query.cursor,
         limit=query.limit,
     )

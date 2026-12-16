@@ -133,6 +133,12 @@ watch(
       <MemberKindTag :kind="member.kind" />
       <span class="muted">{{ memberStatusLabel(member.status) }}</span>
     </p>
+    <RouterLink
+      :to="`/office/employee/${member.id}`"
+      class="link-button"
+    >
+      Open the desk
+    </RouterLink>
 
     <LoadError
       v-if="profile.error"
