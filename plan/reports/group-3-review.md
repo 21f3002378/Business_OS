@@ -58,3 +58,10 @@ A screen for "follow up after how many days"; a screen to add a bill that repeat
 - The server for hosting (show the price first, then your yes), Razorpay test keys or any payment that needs a key from you, the client's own link.
 - The video and the pitch.
 - Say "measure" when you want `check-splits` and `check-all` run with the real model (it costs; the strong model Claude Sonnet 5.5 costs $2 / $10 per million words and is only used after you see this).
+
+## Numbers of the last full run (2026-12-16)
+
+- Backend: `ruff check .` and `ruff format --check .` clean; `pytest -n 4`: **2265 passed, 2 skipped** (pg_dump is not on this laptop; one kind of business has no invoices to watch).
+- Frontend: `npm run lint` clean; `npm test`: **569 passed** (70 files); `npm run build` green.
+- Migrations: from an empty database to the newest, then one step down and up: green.
+- The browser check in "smoke" mode and the demo played by hand were **not** done by the agent.
