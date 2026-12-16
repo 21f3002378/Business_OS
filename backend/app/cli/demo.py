@@ -23,7 +23,7 @@ from app.services.users import create_user, get_user_by_email
 # What is made, in this order: (name, template, line of business). The first one has its
 # own scenario; the other two get the made-up records of any business (D59).
 MADE_UP = (
-    ("Sharma Service Works (sample)", "service_firm", {"key": "visits", "label": "Visits"}),
+    ("Sharma Service Works (sample)", "service_firm", {"key": "projects", "label": "Projects"}),
     ("Pixel Forge Software (sample)", "software_firm", {"key": "software", "label": "Software"}),
 )
 STUDIO_DAYS = 60

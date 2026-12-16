@@ -12,6 +12,13 @@ export const routes = [
     meta: { public: true },
   },
   {
+    // An owner makes their own login, while the admin has opened it
+    path: '/register',
+    name: 'register',
+    component: () => import('@/views/RegisterView.vue'),
+    meta: { public: true },
+  },
+  {
     // The link that a person gets to join a company or to choose a new password
     path: '/join',
     name: 'join',

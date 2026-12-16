@@ -4,12 +4,13 @@ from dataclasses import asdict
 
 from flask import Blueprint, request
 from flask_security import auth_required, current_user
+from pydantic import BaseModel, ConfigDict, Field
 from spectree import Response
 
 from app.api.schemas import DraftOut, ErrorOut, LanguageIn, MembershipOut, MeOut, UserOut
 from app.api.spec import spec
 from app.core.transaction import transaction
-from app.services import admin_access, app_settings
+from app.services import admin_access, app_settings, owner_logins
 from app.services.companies import list_memberships
 from app.services.drafts import list_drafts
 
@@ -41,3 +42,24 @@ def set_language():
     with transaction():
         current_user.language = body.language
     return UserOut(id=current_user.id, email=current_user.email, language=current_user.language)
+
+
+class RegisterIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=200)
+
+
+@bp.get("/register/open")
+def registration_open():
+    """Does the login page offer "make your own login"? Anybody may ask."""
+    return {"open": bool(app_settings.get("registration_open"))}
+
+
+@bp.post("/register")
+def register():
+    """An owner makes their own login while registration is open. Then they log in as usual."""
+    body = RegisterIn.model_validate(request.get_json(silent=True) or {})
+    user = owner_logins.register(body.email, body.password)
+    return {"email": user.email}

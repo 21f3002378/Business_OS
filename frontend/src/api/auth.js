@@ -52,3 +52,7 @@ export function setLanguage(language) {
 export function logout() {
   return api.post('/auth/logout')
 }
+
+export const registrationOpen = () => api.get('/register/open')
+/** @param {{ email: string, password: string }} body */
+export const registerOwner = (body) => api.post('/register', body)

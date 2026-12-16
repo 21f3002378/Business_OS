@@ -298,6 +298,7 @@ async function give(body) {
   gap: 0.25rem;
 }
 .room {
+  font: inherit;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -350,6 +351,11 @@ async function give(body) {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+.give label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
 }
 .buttons {
   display: flex;
