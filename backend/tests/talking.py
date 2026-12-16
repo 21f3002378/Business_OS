@@ -30,6 +30,10 @@ class Browser:
         with self.app.app_context():
             return self.client.post(path, json=body, headers=csrf_headers(self.client))
 
+    def put(self, path: str, body: dict):
+        with self.app.app_context():
+            return self.client.put(path, json=body, headers=csrf_headers(self.client))
+
     def delete(self, path: str):
         with self.app.app_context():
             return self.client.delete(path, headers=csrf_headers(self.client))

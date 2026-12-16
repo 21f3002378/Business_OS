@@ -4,6 +4,7 @@ import { watch } from 'vue'
 import AiAgreement from '@/components/AiAgreement.vue'
 import ArchiveCompany from '@/components/ArchiveCompany.vue'
 import FillWithRecords from '@/components/builder/FillWithRecords.vue'
+import FollowUpDays from '@/components/FollowUpDays.vue'
 import KeepInHand from '@/components/KeepInHand.vue'
 import MyData from '@/components/MyData.vue'
 import NoticeSwitch from '@/components/NoticeSwitch.vue'
@@ -46,6 +47,12 @@ watch(
     <KeepInHand
       v-if="session.isOwner"
       :key="`keep-${session.currentCompanyId}`"
+      :company-id="session.currentCompanyId"
+    />
+
+    <FollowUpDays
+      v-if="session.isOwner && session.hasPack('client_work')"
+      :key="`follow-${session.currentCompanyId}`"
       :company-id="session.currentCompanyId"
     />
 

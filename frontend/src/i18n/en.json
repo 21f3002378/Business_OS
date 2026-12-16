@@ -65,6 +65,7 @@
   "examples.tailor.button": "A tailoring shop",
   "examples.tailor.text": "We stitch blouses and school uniforms. Two tailors work with me. Customers order on WhatsApp and I forget who has paid and who has not.",
   "language.partly": "Some pages are still in English.",
+  "home.budget_near": "You used {spent} of {budget} budget credits this month",
   "home.runs_out": "{material} runs out today.",
   "home.ask_restock": "Ask for a restock now"
 }

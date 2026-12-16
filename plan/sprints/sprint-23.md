@@ -1,6 +1,6 @@
 # Sprint 23: What the AI costs, and what runs by itself
 
-**Status:** planned on 2026-12-16 (group 4, [plan](../group-4-plan.md)). Check it again against the code of `sprint-22` before building.
+**Status:** done on 2026-12-16, [report](../reports/sprint-23-report.md).
 **Need:** must. **Size:** about 34 hours. **Ready by, at the latest:** Wednesday, 23 December.
 **Branch:** `sprint-23`, from `sprint-22`. Local commits only (D146).
 **Goal:** an owner sees what the AI does and costs, by day, month, department and employee, can set a budget for each company, and sees every chain of work that starts
@@ -45,14 +45,14 @@ budget of 10 credits the sixth paid task waits and free work goes on; a chain th
 
 | ID | Area | Task | Acceptance check | Hours |
 | --- | --- | --- | --- | --- |
-| S23-01 | Plan | Board checked against `sprint-22` | Changes written on the board | 0.5 |
-| S23-02 | Backend | **The use of a company and of a login:** `services/use.py` and two routes | Every number equal to the rows (tests with made rows); staff and other owners get 404 | 6 |
-| S23-03 | Frontend | **The Use page** and the month on the Wallet page | Calm page, one large number; works on a phone; Vitest | 6 |
-| S23-04 | Full stack | **A budget for each company** | Tests below: waits at 100 %, free work goes on, wakes on raise and on the 1st, one notice at 80 % | 7 |
-| S23-05 | Full stack | **The control room: use by employee and department** for one company | Admin only; a test finds no text of the business in the answer | 2 |
-| S23-06 | Full stack | **What runs by itself** (recipes) on the Rules page | A switched-off trigger starts nothing (test); audit and event; owner only | 7 |
-| S23-07 | Full stack | **Two small screens:** follow-up days, money this month by way | Tests; the setting accepts 1 to 60 only | 3 |
-| S23-08 | Review | Report, board, demo script, backlog; the checkpoint in the browser; all checks | All green | 2.5 |
+| S23-01 ✓ | Plan | Board checked against `sprint-22` | Changes written on the board | 0.5 |
+| S23-02 ✓ | Backend | **The use of a company and of a login:** `services/use.py` and two routes | Every number equal to the rows (tests with made rows); staff and other owners get 404 | 6 |
+| S23-03 ✓ | Frontend | **The Use page** and the month on the Wallet page | Calm page, one large number; works on a phone; Vitest | 6 |
+| S23-04 ✓ | Full stack | **A budget for each company** | Tests below: waits at 100 %, free work goes on, wakes on raise and on the 1st, one notice at 80 % | 7 |
+| S23-05 ✓ | Full stack | **The control room: use by employee and department** for one company | Admin only; a test finds no text of the business in the answer | 2 |
+| S23-06 ✓ | Full stack | **What runs by itself** (recipes) on the Rules page | A switched-off trigger starts nothing (test); audit and event; owner only | 7 |
+| S23-07 ✓ | Full stack | **Two small screens:** follow-up days, money this month by way | Tests; the setting accepts 1 to 60 only | 3 |
+| S23-08 ✓ | Review | Report, board, demo script, backlog; the checkpoint in the browser; all checks | All green | 2.5 |
 
 ## How to build each task
 

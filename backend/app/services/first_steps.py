@@ -198,7 +198,7 @@ def _pause_schedules(company: Company, *, enabled: bool) -> None:
     rules = scoped(Trigger, company.id).where(Trigger.kind == "schedule")
     for rule in db.session.scalars(rules):
         if rule.target.get("task_type") != MORNING_BRIEF:
-            rule.enabled = enabled
+            rule.enabled = enabled and not rule.target.get("off_by_owner")
 
 
 def say(company_id: uuid.UUID, *, needs: str | None, stops: str | None, actor: Actor) -> None:

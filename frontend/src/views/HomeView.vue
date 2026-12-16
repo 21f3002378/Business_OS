@@ -209,6 +209,13 @@ const news = computed(() => {
           {{ restockError }}
         </p>
       </section>
+      <RouterLink
+        v-if="session.isOwner && overview.data?.budget"
+        :to="{ name: 'use' }"
+        class="budget-line"
+      >
+        {{ t('home.budget_near', { spent: overview.data.budget.spent, budget: overview.data.budget.monthly_credits }) }}
+      </RouterLink>
       <TaskPanel
         v-if="session.isOwner && (!runsOut || needsYou.items?.length)"
         class="needs-you"
@@ -283,6 +290,15 @@ const news = computed(() => {
 </template>
 
 <style scoped>
+.budget-line {
+  display: block;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
 .runs-out {
   display: flex;
   flex-wrap: wrap;

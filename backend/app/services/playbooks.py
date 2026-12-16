@@ -13,8 +13,9 @@ from typing import Any
 
 from sqlalchemy import select
 
-from app.core.errors import AppError, NotFoundError
-from app.core.history import Actor
+from app.core.errors import AppError, NotFoundError, ValidationFailedError
+from app.core.history import Actor, audit, emit_event
+from app.core.live import announce
 from app.core.playbook import PlaybookDoc
 from app.core.scope import scoped
 from app.core.task_kinds import Part, TaskContext
@@ -74,6 +75,41 @@ def process_plans(company_id: uuid.UUID) -> list[ProcessPlan]:
             )
         )
     return found
+
+
+# The settings of a process an owner may change, with the smallest and largest value
+SETTINGS = {("quote", "follow_up_after_days"): (1, 60)}
+
+
+def set_setting(
+    company_id: uuid.UUID, playbook_key: str, name: str, value: int, *, actor: Actor
+) -> None:
+    bounds = SETTINGS.get((playbook_key, name))
+    if bounds is None:
+        raise NotFoundError("We could not find that.", code="setting_not_found")
+    lowest, highest = bounds
+    if not lowest <= value <= highest:
+        raise ValidationFailedError(f"Choose a number from {lowest} to {highest}.")
+    with transaction():
+        row = db.session.scalar(
+            scoped(Playbook, company_id).where(Playbook.key == playbook_key).with_for_update()
+        )
+        if row is None:
+            raise NotFoundError("We could not find that.", code="setting_not_found")
+        settings = dict(row.definition.get("settings") or {})
+        before = settings.get(name)
+        row.definition = row.definition | {"settings": settings | {name: value}}
+        details = {"setting": f"{playbook_key}.{name}", "before": before, "after": value}
+        audit(
+            company_id,
+            "playbook.setting_changed",
+            actor=actor,
+            target_type="playbook",
+            target_id=row.id,
+            details=details,
+        )
+        emit_event(company_id, "playbook.setting_changed", details)
+        announce(company_id, "playbook.setting_changed")
 
 
 def playbook_led_by(

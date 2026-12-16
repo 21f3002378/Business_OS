@@ -40,6 +40,10 @@ def next_due(cron: str, timezone: str, after: datetime) -> datetime:
     return next(CronSim(cron, after.astimezone(ZoneInfo(timezone)))).astimezone(UTC)
 
 
+# Set on a rule that the owner switched off under "What runs by itself"
+OFF_BY_OWNER = "off_by_owner"
+
+
 def install_triggers(
     company: Company, member_id: uuid.UUID, spec: EmployeeSpecDoc, *, data_origin: str
 ) -> None:
@@ -54,6 +58,10 @@ def install_triggers(
         }
         key = f"{spec.role}.{rule.key}"
         old = db.session.scalar(scoped(Trigger, company.id).where(Trigger.key == key))
+        if old is not None and old.target.get(OFF_BY_OWNER):
+            # What the owner switched off stays off, also with a new job description
+            about[OFF_BY_OWNER] = True
+            columns["enabled"] = False
         if old is not None and not old.enabled:
             # The same post again after somebody left: the old rule stays as history
             old.key = f"{key}~{old.id.hex[:8]}"

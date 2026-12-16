@@ -180,7 +180,7 @@ def refresh_playbooks(company_id: uuid.UUID, *, actor: Actor) -> None:
             lead = members.get(doc.lead.role)
             mine = Trigger.target["playbook"].astext == row.key
             for rule in db.session.scalars(scoped(Trigger, company_id).where(mine)):
-                rule.enabled = ready
+                rule.enabled = ready and not rule.target.get("off_by_owner")
                 if lead:
                     rule.target = rule.target | {"member_id": str(lead.id)}
             if row.enabled != ready:

@@ -3,6 +3,7 @@ import { computed, watch } from 'vue'
 
 import LoadError from '@/components/LoadError.vue'
 import RuleForm from '@/components/RuleForm.vue'
+import WhatRuns from '@/components/WhatRuns.vue'
 import { ruleLabel } from '@/lib/labels.js'
 import { useRulesStore } from '@/stores/control.js'
 import { useOrgStore } from '@/stores/org.js'
@@ -60,6 +61,11 @@ const special = computed(() =>
         </p>
       </div>
     </header>
+
+    <WhatRuns
+      v-if="session.isOwner && session.currentCompanyId"
+      :company-id="session.currentCompanyId"
+    />
 
     <LoadError
       v-if="rules.error"

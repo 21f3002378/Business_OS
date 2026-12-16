@@ -13,6 +13,7 @@ import {
   blockOwner,
   getOwners,
   getCompanies,
+  getCompanyUse,
   getModels,
   makeOwner,
   ownerPasswordLink,
@@ -40,6 +41,21 @@ const settings = ref(null)
 const log = ref([])
 const problems = ref(null)
 const companies = ref([])
+/** The use of the company whose row is open, by employee and department. */
+const companyUse = ref(null)
+
+async function showUse(company) {
+  if (companyUse.value?.id === company.id) {
+    companyUse.value = null
+    return
+  }
+  error.value = ''
+  try {
+    companyUse.value = { id: company.id, ...(await getCompanyUse(company.id)) }
+  } catch (e) {
+    error.value = e.message
+  }
+}
 const models = ref(null)
 const logFilter = ref('')
 /** The owner who has a page of his own, with the companies. */
@@ -370,9 +386,44 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
               <td>{{ company.owner }}</td>
               <td>{{ company.sample ? 'sample' : 'real' }}{{ company.archived ? ', put away' : '' }}</td>
               <td>{{ company.created }}</td>
+              <td>
+                <button
+                  type="button"
+                  :aria-expanded="companyUse?.id === company.id"
+                  @click="showUse(company)"
+                >
+                  {{ companyUse?.id === company.id ? 'Close' : 'Use' }}
+                </button>
+              </td>
             </tr>
           </tbody>
         </table>
+        <div v-if="companyUse">
+          <table
+            v-for="[caption, rows, field] in [['By employee', companyUse.by_employee, 'name'], ['By department', companyUse.by_department, 'department']]"
+            :key="caption"
+          >
+            <caption>
+              {{ caption }}, the last {{ companyUse.days }} days
+            </caption>
+            <tbody>
+              <tr
+                v-for="row in rows"
+                :key="row[field] ?? 'none'"
+              >
+                <th scope="row">
+                  {{ row[field] ?? 'No department' }}
+                </th>
+                <td>{{ row.calls }} AI calls</td>
+                <td>{{ row.tokens }} tokens</td>
+                <td>{{ dollars(row.cost_micros) }}</td>
+              </tr>
+              <tr v-if="!rows.length">
+                <td>No AI calls in this time.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section v-if="part === 'models' && models">

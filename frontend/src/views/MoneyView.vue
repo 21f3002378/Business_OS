@@ -7,6 +7,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import LoadError from '@/components/LoadError.vue'
+import MoneyByWay from '@/components/MoneyByWay.vue'
 import OpenBills from '@/components/OpenBills.vue'
 import StatTile from '@/components/StatTile.vue'
 import { formatDay, formatMoney } from '@/lib/format.js'
@@ -132,6 +133,11 @@ function retryEntries() {
           v-bind="tile"
         />
       </dl>
+
+      <MoneyByWay
+        :company-id="session.currentCompanyId"
+        :stamp="summary.data"
+      />
 
       <section class="section">
         <h2>Who owes you</h2>

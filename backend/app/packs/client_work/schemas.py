@@ -243,3 +243,7 @@ class RepeatingBillOut(BaseModel):
 
 class RepeatingBillsOut(BaseModel):
     bills: list[RepeatingBillOut]
+
+
+class FollowUpDays(BaseModel):
+    days: int = Field(ge=1, le=60)

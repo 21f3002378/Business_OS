@@ -83,3 +83,12 @@ export function listOpenBills(companyId) {
 export function moneyCameIn(companyId, billId, payment) {
   return api.post(`${base(companyId)}/open-bills/${encodeURIComponent(billId)}/payments`, payment)
 }
+
+/**
+ * Money that came in this month, for each way it came (`paid_by` null: nobody said how).
+ * @param {string} companyId
+ * @returns {Promise<{ currency: string, total_minor: number, ways: { paid_by: string | null, amount_minor: number }[] }>}
+ */
+export function getMoneyInWays(companyId) {
+  return api.get(`${base(companyId)}/money-in-ways`)
+}

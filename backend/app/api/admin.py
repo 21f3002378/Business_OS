@@ -120,6 +120,12 @@ def companies():
     return {"companies": control_room.companies()}
 
 
+@bp.get(f"{PREFIX}/use/<uuid:of_company>")
+@admin_only
+def company_use(of_company):
+    return control_room.company_use(of_company)
+
+
 @bp.get(f"{PREFIX}/models")
 @admin_only
 def models():

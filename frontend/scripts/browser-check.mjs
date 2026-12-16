@@ -39,7 +39,7 @@ const PAGES = [
   '/control/rules',
   '/control/team',
   '/control/use',
-  '/control/company',
+  '/control/this-company',
 ]
 
 async function login(page) {

@@ -38,6 +38,7 @@ def register_api(app: Flask) -> None:
         talk,
         tasks,
         templates,
+        use,
         wallet,
         writing,
     )
@@ -75,6 +76,7 @@ def register_api(app: Flask) -> None:
         report,
         push,
         skill_packs,
+        use,
     )
     for module in core:
         app.register_blueprint(module.bp, url_prefix=API_PREFIX)

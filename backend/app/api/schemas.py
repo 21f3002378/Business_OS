@@ -464,7 +464,16 @@ class RunsOutOut(BaseModel):
     type: str
 
 
+class BudgetLineOut(BaseModel):
+    monthly_credits: int
+    spent: int
+
+
 class OverviewOut(BaseModel):
+    budget: BudgetLineOut | None = Field(
+        None,
+        description="Only when credits are on and most of the month's budget is used. Owner only",
+    )
     currency: str
     key_numbers: list[KeyNumberOut]
     runs_out: RunsOutOut | None = Field(
