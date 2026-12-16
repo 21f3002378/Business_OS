@@ -94,7 +94,11 @@ def read_description(context: TaskContext, text: str) -> Reading | None:
         ),
         {
             "lines_of_business": {line.key: line.for_model for line in blocks.lines},
-            "departments": {block.key: block.for_model for block in blocks.departments},
+            "departments": {
+                block.key: block.for_model
+                for block in blocks.departments
+                if not block.template_only
+            },
             "limits": {limit.key: limit.for_model for limit in blocks.limits},
             "owner_wrote": text,
         },

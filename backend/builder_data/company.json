@@ -46,7 +46,7 @@
       "label": "Builds software for clients",
       "with_what": "Builds software",
       "question": "You build software for clients",
-      "departments": ["service", "sales"]
+      "departments": ["technology", "sales"]
     }
   ],
   "departments": [
@@ -112,6 +112,7 @@
       "reason": "This is the work your customers pay for.",
       "without": "Nobody is responsible for the work your customers pay for."
     },
+    {"key": "technology", "name": "Technology", "for_model": "Builds and tests the software", "question": "Do developers build software for your clients?", "reason": "Your developers build what clients pay for.", "template_only": true, "without": "Nobody is responsible for building the software."},
     {
       "key": "scheduling",
       "name": "Scheduling",
@@ -206,7 +207,7 @@
       "key": "product_manager",
       "name": "Priya",
       "title": "Product Manager",
-      "department": "service",
+      "department": "technology",
       "lines": ["software"],
       "owner_contact": true,
       "jobs": [{"role": "product_manager"}]
@@ -215,7 +216,7 @@
       "key": "scrum_master",
       "name": "Arjun",
       "title": "Scrum Master",
-      "department": "service",
+      "department": "technology",
       "lines": ["software"],
       "jobs": [{"role": "scrum_master"}]
     },
@@ -223,7 +224,7 @@
       "key": "frontend_developer",
       "name": "Frontend developer",
       "title": "Frontend Developer",
-      "department": "service",
+      "department": "technology",
       "lines": ["software"],
       "person_only": true,
       "does": "Builds what the client sees and clicks: pages, screens and forms."
@@ -232,7 +233,7 @@
       "key": "backend_developer",
       "name": "Backend developer",
       "title": "Backend Developer",
-      "department": "service",
+      "department": "technology",
       "lines": ["software"],
       "person_only": true,
       "does": "Builds what runs behind the screens: data, logins and rules."
@@ -241,7 +242,7 @@
       "key": "tester",
       "name": "Tester",
       "title": "Tester",
-      "department": "service",
+      "department": "technology",
       "lines": ["software"],
       "person_only": true,
       "does": "Tries every piece before the client sees it and says what is wrong."
@@ -250,7 +251,7 @@
       "key": "code_reviewer",
       "name": "Code reviewer",
       "title": "Code Reviewer",
-      "department": "service",
+      "department": "technology",
       "lines": ["software"],
       "person_only": true,
       "does": "Reads the work of the developers and says what to change before it goes out."

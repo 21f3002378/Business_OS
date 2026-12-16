@@ -154,7 +154,11 @@ def all_questions() -> list[Question]:
     blocks = building_blocks()
     return [
         *(Question(key_of(LINE, line.key), LINE, line.question) for line in blocks.lines),
-        *(_ask_department(block) for block in blocks.departments if block.presence != "always"),
+        *(
+            _ask_department(block)
+            for block in blocks.departments
+            if block.presence != "always" and not block.template_only
+        ),
         *(_ask_limit(limit) for limit in blocks.limits),
     ]
 
@@ -226,6 +230,7 @@ def propose(reading: Reading, answers: Answers, text: str) -> Proposal:
         departments=[
             _proposed_department(blocks, block, reading, lines, included)
             for block in blocks.departments
+            if block.key in included or not block.template_only
         ],
         members=[
             found

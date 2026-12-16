@@ -67,6 +67,9 @@ class DepartmentBlock(_Strict):
     ask: Ask | None = None
     # What is missing when the owner leaves it out
     without: Sentence | None = None
+    # Comes only with a line of business that brings it: never in the model's list (D58) and
+    # never asked about
+    template_only: bool = False
 
 
 class Job(_Strict):

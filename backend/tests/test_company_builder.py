@@ -682,3 +682,12 @@ def test_looking_at_the_plan_asks_no_model(aditi):
         RunStep.company_id == seen.company.id, RunStep.kind == "model"
     )
     assert db.session.scalar(steps) == len(aditi.asked) == 1
+
+
+def test_technology_comes_with_the_software_line_and_is_never_offered_otherwise(aditi):
+    seen = aditi.read(by_hand=True)
+    assert "department:technology" not in {each.key for each in seen.questions}
+    proposal = aditi.answer(seen, "line:software").proposal
+    assert "technology" in included(proposal)
+    developers = {each.key: each for each in proposal.members}
+    assert "tester" in developers
