@@ -783,6 +783,10 @@ def run_fill(context: TaskContext) -> dict[str, Any]:
             context.company_id, actor=Actor(kind="member", id=str(context.member_id))
         )
         if filled:
+            from app.services import chat
+
+            # The history of a sample never passes the dispatcher, so its chat is written here
+            chat.lines_from_saved_events(context.company_id)
             start_first_day(context.company_id)
     return {
         "headline": "This company has made-up records now, and everybody starts to work.",

@@ -87,7 +87,7 @@ Every bug: write the test first, see it fail, then fix. Each task ends with its 
    (D68, "cannot_ask") → 200 with its sentence; a staff mention → 200 with the new staff line (S29-07); a question that works → one talk message, one task (no double).
    Vitest for the error under the box.
 
-### S29-02 A ready-made sample is a full company (P0, 4 h)
+### S29-02 A ready-made sample is a full company (P0, 4 h) — done 2026-12-17
 
 1. New `backend/app/services/samples.py` with `make_sample(owner_id, template_key, name, *, actor) -> Company`: the same steps `make_demo` does for that template
    (business line from `MADE_UP`, `_add_team` from `demo_teams.json`, `fill_company_with_records`, `chat.lines_from_saved_events`). For `product_maker` use

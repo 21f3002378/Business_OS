@@ -628,8 +628,31 @@ SAMPLE_LINES = {
     "cw.quote_accepted": "A client said yes to a quote.",
     "cw.part_done": "A part of a job is finished.",
     "cw.invoice_saved": "An invoice was written.",
+    "ledger.entry_recorded": "Money was written down.",
 }
 MOST_SAMPLE_LINES = 40
+# Many and alike: only when nothing else says what happened
+MONEY = "ledger.entry_recorded"
+# The department room that also gets the line, when the company has that department
+SAMPLE_DEPARTMENT = {
+    "inv.purchase_order_placed": "procurement",
+    "inv.purchase_order_received": "inventory",
+    "inv.payout_received": "finance",
+    "cw.enquiry_added": "sales",
+    "cw.quote_saved": "sales",
+    "cw.quote_accepted": "sales",
+    "cw.invoice_saved": "finance",
+}
+
+
+def _sample_room(company_id: uuid.UUID, event_type: str) -> ChatRoom:
+    key = SAMPLE_DEPARTMENT.get(event_type)
+    department = (
+        db.session.scalar(scoped(Department, company_id).where(Department.key == key))
+        if key
+        else None
+    )
+    return department_room(company_id, department.id) if department else company_room(company_id)
 
 
 def lines_from_saved_events(company_id: uuid.UUID, days: int = 7) -> int:
@@ -643,7 +666,10 @@ def lines_from_saved_events(company_id: uuid.UUID, days: int = 7) -> int:
         since = datetime.now(UTC) - timedelta(days=days)
         events = db.session.scalars(
             scoped(Event, company_id)
-            .where(Event.occurred_at >= since, Event.type.in_([*LINES, *SAMPLE_LINES]))
+            .where(
+                Event.occurred_at >= since,
+                Event.type.in_([*LINES, *(each for each in SAMPLE_LINES if each != MONEY)]),
+            )
             .order_by(Event.occurred_at.desc(), Event.seq.desc())
             .limit(MOST_SAMPLE_LINES)
         ).all()
@@ -652,7 +678,7 @@ def lines_from_saved_events(company_id: uuid.UUID, days: int = 7) -> int:
                 if event.type in SAMPLE_LINES:
                     line = post_line(
                         company_id,
-                        company_room(company_id),
+                        _sample_room(company_id, event.type),
                         SAMPLE_LINES[event.type],
                         owner_only=True,
                         dedupe_key=f"sample:{event.id}",
@@ -662,6 +688,33 @@ def lines_from_saved_events(company_id: uuid.UUID, days: int = 7) -> int:
                     added += line is not None
                 else:
                     from_event(event)
+        if not added:
+            added += _money_lines(company_id, since)
+    return added
+
+
+def _money_lines(company_id: uuid.UUID, since: datetime) -> int:
+    """A business without stock or jobs has only its money: a few lines say so, so that its
+    chat is not empty. Only when nothing else was written."""
+    events = db.session.scalars(
+        scoped(Event, company_id)
+        .where(Event.occurred_at >= since, Event.type == MONEY)
+        .order_by(Event.occurred_at.desc(), Event.seq.desc())
+        .limit(5)
+    ).all()
+    added = 0
+    for event in reversed(events):
+        with db.session.begin_nested():
+            line = post_line(
+                company_id,
+                _sample_room(company_id, "cw.invoice_saved"),
+                SAMPLE_LINES[MONEY],
+                owner_only=True,
+                dedupe_key=f"sample:{event.id}",
+                details={"event": event.type},
+                at=event.occurred_at,
+            )
+            added += line is not None
     return added
 
 

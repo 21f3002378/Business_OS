@@ -11,6 +11,7 @@ from app.core.packs import enabled_packs
 from app.core.scope import company_access
 from app.models.company import Company
 from app.services import companies as companies_service
+from app.services import samples
 
 bp = Blueprint("companies", __name__)
 
@@ -48,6 +49,9 @@ def create_company():
         is_sample=body.is_sample,
         actor=Actor.for_user(current_user),
     )
+    if body.is_sample:
+        # A ready-made sample is not an empty shell: records, team and chat come at once
+        samples.fill_ready_sample(company, actor=Actor.for_user(current_user))
     return company_out(company, role="owner"), 201
 
 
