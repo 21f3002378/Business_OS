@@ -348,3 +348,16 @@ After the repairs the reviewer gave **3.7 of 5** (from 2.8), no P0 left. Also re
 | Switching company on Chat asks once for the old room (a 404 in the background) | Review 3 | Next group, small |
 | Sample chat lines: all alike, no sender; Sales room has no "Give work to" | Review 3 | Next group, small |
 | "1 calls" in the control room; blue links on login and register; show-password on the second password of the join page; Desk "0 AI calls, 0 tokens" at the top | Review 3 | Next group, small |
+
+### Mohit's own try as a video editing company (2026-12-17)
+
+Full note: [reports/mohit-try-video-editing-2026-12-17.md](reports/mohit-try-video-editing-2026-12-17.md). Role research: [research/company-roles-agent-plugin-atlas.md](research/company-roles-agent-plugin-atlas.md) (made by the reviewer). The next group is planned from these two, with [vision.md](vision.md).
+
+| Wish | From | Where |
+| --- | --- | --- |
+| Real AI posts, built one by one: Reception/Intake, Order desk, File preparer, Video editor, Delivery, Support, Analyst, HR, Researcher (then the atlas waves) | Mohit's try | Next group, first |
+| A research agent for "which roles does this business need", report to HR, CEO approves | Mohit's try | Next group |
+| A catalog panel with drag and drop in the office, and an org chart | Mohit's try | Next group (talk first, D90) |
+| A public portal where a client places an order | Mohit's try | Next group, Mohit decides |
+| The CEO knows the company description from the first minute; "Allow the AI" asked once at sign-up | Mohit's try | Next group, small |
+| No production question for service businesses | Mohit's try | Next group, small |
