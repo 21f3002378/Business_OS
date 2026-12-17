@@ -148,7 +148,7 @@ Every task: tests first where something is broken, one commit, the board marked 
    `check_all.KINDS` (`backend/app/cli/check_all.py:40`) gets "about the company" (`--section company`). Measure with Haiku, at most 3 runs.
 5. Tests: the facts given to the stand-in model hold `your_company` with the description; a company without a plan; the answer without AI; Hindi.
 
-### S30-06 A person post always has a department (P1, 3 h)
+### S30-06 A person post always has a department (P1, 3 h) — done 2026-12-17
 
 1. New data `backend/builder_data/person_words.json`, the words of job titles for each department key: sales ["reception", "receptionist", "front
    desk", "sales", "salesman", "seller", "counter"]; service ["editor", "editing", "designer", "design", "writer", "translator", "teacher", "trainer",

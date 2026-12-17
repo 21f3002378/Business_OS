@@ -161,6 +161,8 @@ class TeamRowIn(BaseModel):
     title: str = Field(default="", max_length=120)
     name: str = Field(default="", max_length=120)
     department_id: uuid.UUID | None = None
+    # A fixed department that the company does not have yet, by its key
+    department_key: str | None = Field(default=None, max_length=40)
 
 
 class TeamPlanIn(BaseModel):

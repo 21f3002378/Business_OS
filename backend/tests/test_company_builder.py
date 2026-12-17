@@ -415,6 +415,25 @@ def test_the_company_is_what_the_owner_saw_and_changed(aditi):
     assert lines == ["makes", "classes"]
 
 
+def test_a_person_without_a_department_gets_one_from_the_words_of_the_job(aditi):
+    seen = aditi.answer(aditi.read(), "department:inventory")
+    company = aditi.create(
+        seen,
+        people=[
+            {"name": "Raju", "job": "Storekeeper", "department": None},
+            {"name": "Sam", "job": "Helper", "department": None},
+        ],
+    )
+    humans = {m.display_name: m for m in team(company.id).values() if m.kind == "human"}
+    inventory = db.session.scalar(
+        select(Department).where(Department.company_id == company.id, Department.key == "inventory")
+    )
+
+    assert humans["Raju"].department_id == inventory.id
+    # No word fits: it stays open, and the card asks for a choice later
+    assert humans["Sam"].department_id is None
+
+
 def test_aditi_keeps_her_place_and_gets_her_real_job(aditi):
     seen = aditi.answer(aditi.read(), "department:inventory")
     before = team(seen.company.id)["ceo"].id

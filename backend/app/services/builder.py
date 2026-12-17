@@ -27,6 +27,7 @@ from app.services.building_blocks import (
     department_name,
     fits,
 )
+from app.services.person_words import department_key_for
 from app.services.playbook_files import playbooks_of
 from app.services.posts import processes_needing
 from app.services.specs import get_job
@@ -494,6 +495,8 @@ def _members(
                 fields=[{"field": "people", "message": "Choose another department."}],
             )
         job = name = _name(person.job)
+        # Nobody stands outside the chart: the words of the job choose among the kept ones
+        department = person.department or department_key_for(job, kept)
         if _name(person.name):
             name = _name(person.name)
         elif jobs_without_name[job] > 1:
@@ -506,7 +509,7 @@ def _members(
                 kind="human",
                 display_name=name,
                 title=job,
-                department=person.department,
+                department=department,
                 reports_to=head,
             )
         )
