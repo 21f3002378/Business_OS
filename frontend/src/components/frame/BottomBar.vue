@@ -4,7 +4,6 @@ import { RouterLink, useRoute } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import { forPhone, isHere, menuOf } from '@/lib/menu.js'
-import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
 import { useTalkStore } from '@/stores/talk.js'
 
@@ -22,11 +21,8 @@ const session = useSessionStore()
 const route = useRoute()
 const talking = useTalkStore()
 const entries = computed(() => forPhone(menuOf(session)).bar)
-const org = useOrgStore()
-/** Who the owner asks. Their name is known once the team was loaded. */
-const head = computed(() =>
-  org.graph?.company_id === session.currentCompanyId ? (org.head?.display_name ?? 'Ask') : 'Ask',
-)
+/** One word on every page: it flipped between "Ask" and the head's name (review 3) */
+const head = 'Ask'
 /** Two pages before the button and the rest after it. */
 const parts = computed(() =>
   props.talk ? [entries.value.slice(0, 2), entries.value.slice(2)] : [entries.value, []],

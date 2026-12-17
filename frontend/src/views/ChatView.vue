@@ -151,7 +151,8 @@ async function give(body) {
           :class="{ here: each.id === roomId }"
           @click="open(each.id)"
         >
-          <span>{{ each.title }}</span>
+          <!-- The company's own room carries its name: kept as written (review 3) -->
+          <span :data-own-words="each.kind === 'company' ? '' : null">{{ each.title }}</span>
           <Tag
             v-if="each.unread"
             :value="String(each.unread)"
@@ -171,7 +172,9 @@ async function give(body) {
             text
             @click="inRoom = false"
           />
-          <h1>{{ room.title }}</h1>
+          <h1 :data-own-words="room.kind === 'company' ? '' : null">
+            {{ room.title }}
+          </h1>
           <p class="muted">
             The owner can read this room.
           </p>
