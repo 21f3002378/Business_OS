@@ -11,11 +11,11 @@ The plan is committed on the local branch sprint-28. I am Mohit, the owner. Use 
 
 READ, in this order, and nothing more than needed:
 1. AGENTS.md, plan/conventions.md, plan/start-a-sprint.md (part B and "Rules").
-2. plan/proposals/outside-review-2.md: what is a bug and what is not, my questions 1 to 12, the decisions D149 to D159 to write.
+2. plan/proposals/outside-review-2.md: what is a bug and what is not, my questions 1 to 13, the decisions D149 to D160 to write.
 3. plan/sprints/sprint-29.md: the tasks, with the files and causes already found. Read the files a task names when you build that task, not before.
 
 FIRST: where are we? git status, the branches sprint-28 and sprint-29, the status of the tasks on the board, plan/reports/sprint-29-report.md if it exists.
-- If sprint-29 does not exist: make it from sprint-28. Its first commit writes D149 to D159 into plan/decisions.md (the table "Decisions to write" of the triage,
+- If sprint-29 does not exist: make it from sprint-28. Its first commit writes D149 to D160 into plan/decisions.md (the table "Decisions to write" of the triage,
   changed where my answers below differ) and puts my answers on the board.
 - Otherwise go on with the first task that is not marked done on the board.
 

@@ -322,3 +322,4 @@ architecture. The bugs go into [sprint 29](sprints/sprint-29.md); the architectu
 | Gmail, WhatsApp, Slack, GitHub, Stripe or Razorpay, Notion | Stop 2 review | After going online, one at a time, each message approved (C6) |
 | Technology builds apps that run; BYOK; subscription plans | Stop 2 review | Not before the competition (D122, D105) |
 | One orchestrator with tool calls and limits; tool rights in code | Stop 2 review | Already there (`app/runtime/agent.py`, `app/runtime/gate.py`, `app/gateway/limits.py`) |
+| Mohit's own list: research of every kind of business and every post, agents made by owners, everything an employee gets in an office, access by post, will it make money | M (2026-12-17) | [vision.md](vision.md); the research step starts the next group |

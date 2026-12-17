@@ -39,6 +39,7 @@ the Hindi scan finds no English text on the listed pages; all checks green.
 | 7 | Prove the budget in the test database with the stand-in model? | Yes; the daily app keeps credits off (D105) |
 | 8 | "measure": run `flask check-team` with Claude Haiku 5.5? | Yes; about 20 calls, about 1 cent, at most 5 cents |
 | 9 | Lists stay under Office; `/control/lists` leads there? | Yes |
+| 13 | Three money questions for each owner at the demo ([vision.md](../vision.md), point 10)? | Yes; S29-14 adds them to the demo script |
 
 ## What was checked in the code (2026-12-17)
 
@@ -220,6 +221,7 @@ Every bug: write the test first, see it fail, then fix. Each task ends with its 
 2. A fresh `demo-fresh` for `agent-check@example.com` (D139), then the checkpoint at the four sizes; no new row in `errors` during the run.
 3. If Mohit said "measure" (question 8): `flask check-team` with Claude Haiku 5.5; the result and its cost in the report.
 4. `plan/reports/sprint-29-report.md`, the board, the roadmap, the backlog, `plan/README.md`, `plan/reports/stop-2-review.md` (what changed, what to try again).
+   If Mohit said yes to question 13: the three money questions go into `plan/demo-script.md`.
 5. Push and merge as in D149. Then stop and give Mohit the short report.
 
 ## Order of building

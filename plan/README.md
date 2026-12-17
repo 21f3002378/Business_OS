@@ -39,6 +39,7 @@ changed (edit the plan in the same commit as the code).
 
 | File | What it holds |
 | --- | --- |
+| [vision.md](vision.md) | What Mohit wants from the app, in his own points, with where each stands. Read it first when a group is planned. |
 | [design-v3.md](design-v3.md) | The approved product and technical design. Sections 1, 4, 6, 8 and 9 matter most for coding. |
 | [decisions.md](decisions.md) | Every decision so far, with its reason. Add new ones; never silently change old ones. |
 | [roadmap.md](roadmap.md) | All sprints until the competition: goals, checkpoints, dates, what goes first if time gets short. |

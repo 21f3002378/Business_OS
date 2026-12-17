@@ -10,7 +10,8 @@ small browser window taken for a laptop) or describe what we decided on purpose.
 gate that gives each employee only its own tools, and limits on cost. What is really missing is mostly what our rules keep out on purpose.
 
 **My plan:** one repair sprint (29, about two days of building), then the push and the merge, then the demo with the owners (6 to 8 January). After the demo, the
-next group: the server, and from the architecture wishes the two that fit the rules (Aditi plans work from a goal; an AI post made from parts).
+next group: the server, Mohit's own list ([vision.md](../vision.md)), and from the architecture wishes the ones that fit the rules (Aditi plans work from a goal,
+with agents asking each other as part of it; an AI post made from parts).
 
 ## A. Real bugs, and where they are fixed
 
@@ -50,7 +51,7 @@ next group: the server, and from the architecture wishes the two that fit the ru
 | --- | --- | --- | --- | --- |
 | C1 | **Make your own AI employee from 5 blocks** (job, boss, tools, data, budget) | Each post is already a file: mission, what it does not do, schedules, kinds of work, tools (`roles_data/*.json`). You can already edit the job card (D125), choose its model level (D112) and set a budget a month (sprint 23). Missing: you cannot make a **new** AI post | D59, D141: no blank AI employee | **Next group, as "an AI post from parts":** you give a title and a department and tick kinds of work from the existing list (each is real code that works); code chooses the boss; you set its credits a month. It never gets a tool that is not in the list. Changes D141 in this one point |
 | C2 | **Aditi plans, gives out and sums up** a goal (CEO → heads → specialists, with a check before it reaches you) | Aditi answers, plans a team (sprint 25), splits a job for a software team (sprint 18); work already passes between employees (restock chain); numbers in her answers are checked by code | None, if the AI only chooses from lists and you press | **Next group, first:** a goal becomes a plan card (kinds of work from the list, who does it chosen by code, dates by code); you press "Start these"; the work goes down the chart, the desks fill ("With the team"), the head checks the results, Aditi sums up for you. This is what makes it feel like a company (your 2–3 of 5 on 14 December) |
-| C3 | **Agents chat with each other**, 1-on-1 and in channels | Rooms with people and AI, threads of work (sprint 19); only the CEO and the product manager answer (D131, D137) | "Never show invented conversations"; free AI-to-AI chat costs without an end | **Through C2 only:** every hand-off and every answer is a real line in the room and on the desk. No free AI-to-AI talk |
+| C3 | **Agents chat with each other**, 1-on-1 and in channels (also Mohit's point 7 in [vision.md](../vision.md)) | Rooms with people and AI, threads of work (sprint 19); only the CEO and the product manager answer (D131, D137) | "Never show invented conversations"; free AI-to-AI chat costs without an end | **With C2, as part of real work:** an agent asks another for what it needs (in a room or one to one), the other answers from its records; every line is real and visible to you; a hard limit of messages and credits for each job. No chat only to look busy |
 | C4 | **One orchestrator with tool calls and loop limits** | **There:** one agent loop (`app/runtime/agent.py`) that asks the model, runs the tools it asks for and checks the answer; the gateway stops it at limits of calls, cost and time | | Nothing to build. Shown in the report |
 | C5 | **Tool and data rights for AI enforced in code, not in the prompt** | **There:** a gate (`app/runtime/gate.py`) gives each employee only the tools of its role file and its company's packs; "the model can ask for anything by name, what it may use is decided here" | | Nothing to build. One more test that a Technology post holds no money tool |
 | C6 | **Real outside connections** (Gmail, WhatsApp, Slack, GitHub, Stripe or Razorpay, Notion) | None. The app sends nothing itself; WhatsApp opens with the text ready and you press send (D103) | "No real money, orders or messages leave the app"; needs the server, accounts and your keys | **After going online,** one at a time, each message approved by you. The first: e-mail a quote or a bill |
@@ -63,7 +64,8 @@ next group: the server, and from the architecture wishes the two that fit the ru
 1. Sprint 29, the repairs ([board](../sprints/sprint-29.md)). Built by Sonnet 5.5 (medium) with [the build prompt](../prompt-sprint-29-build.md).
 2. All checks green → push `plan-group-4`, `sprint-22` to `sprint-29` → merge `sprint-29` into `main` (question 2).
 3. The demo with Owner 1, Owner 2 and a newcomer, 6 to 8 January (your hands).
-4. The next group, planned in a new chat with Opus 5.5 after the demo: the server (prices first, D118), C2, C1, and what the owners said.
+4. The next group, planned in a new chat with Opus 5.5 after the demo. It reads [vision.md](../vision.md) (Mohit's own list) first: the research step, the server
+   (prices first, D118), C2 with C3, C1, and what the owners said.
 
 ## Questions, with my recommendation
 
@@ -80,9 +82,10 @@ next group: the server, and from the architecture wishes the two that fit the ru
 | 7 | The budget is shown working in the test database, with credits on and the stand-in model (no cost)? Your daily app keeps credits off | **Yes** |
 | 8 | "measure": run `flask check-team` with Claude Haiku 5.5 (about 20 calls, about 1 cent, at most 5 cents)? | **Yes** |
 | 9 | Lists stay under Office in the menu, and `/control/lists` leads there? | **Yes** |
-| 10 | For the next group: C2 (Aditi plans work from a goal) first, then C1 (an AI post from parts, changes D141 in one point), C3 only through C2; C6 after going online; C7 and C8 (BYOK, plans) not before the competition? | **Yes** |
+| 10 | For the next group (it reads [vision.md](../vision.md) first): a research step first (kinds of business and posts from public job catalogs, and what the app can do for each); then C2 (Aditi plans work from a goal) with C3 (agents ask each other as part of that work, with limits); then C1 (an AI post from parts, changes D141 in one point); access by department for people with a login; C6 after going online; C7 and C8 (BYOK, plans) not before the competition? | **Yes** |
 | 11 | Aditi answers in Hindi when your screen is in Hindi: next group (more words cost more, and the number check must be tried with it)? | **Yes, next group** |
 | 12 | Building with Sonnet 5.5 (medium), in a new chat with the build prompt? Haiku is cheaper, but this sprint changes saving, safety checks and the layout, where a mistake costs more than it saves | **Yes, Sonnet** |
+| 13 | At the demo, ask each owner three money questions: what would you pay for this a month, what would you stop paying for instead, which three jobs matter most? The build agent adds them to the demo script ([vision.md](../vision.md), point 10) | **Yes** |
 
 ## Decisions to write after your answers
 
@@ -98,6 +101,7 @@ The build agent writes them into [decisions.md](../decisions.md), changed where 
 | D154 | The budget is proven in the running app on `businessos_test` with the stand-in model and its own Redis database; Mohit's daily app keeps credits off (D105) (question 7) |
 | D155 | Mohit said "measure" for `flask check-team` with Claude Haiku 5.5, about 20 calls (question 8) |
 | D156 | Lists stay under Office; `/control/lists` leads to them (question 9) |
-| D157 | For the next group: Aditi plans work from a goal (C2) first; then an AI post from parts, only from kinds of work that really run, boss by code, a credit cap (C1; changes D141 in this point); talk between employees only as real hand-offs (C3); outside connections after going online, each message approved (C6); no code from an AI runs (D122), no BYOK, no subscription plans before the competition (C7, C8) (question 10) |
+| D157 | For the next group, which reads `plan/vision.md` first: a research step (kinds of business and posts from public job catalogs, with what the app can do for each); Aditi plans work from a goal (C2), and agents ask each other as part of that work, every line real and visible, with a limit of messages and credits for each job (C3); then an AI post from parts, only from kinds of work that really run, boss by code, a credit cap (C1; changes D141 in this point); access by department for people with a login; outside connections after going online, each message approved (C6); no code from an AI runs (D122), no BYOK, no subscription plans before the competition (C7, C8) (question 10) |
 | D158 | Aditi answering in Hindi is planned with the next group (question 11) |
 | D159 | Sprint 29 is built by Sonnet 5.5 at medium effort in a new chat (question 12) |
+| D160 | At the demo with the owners, each is asked three money questions: what they would pay a month, what they would stop paying for instead, which three jobs matter most; added to `plan/demo-script.md` in S29-14 (question 13) |
