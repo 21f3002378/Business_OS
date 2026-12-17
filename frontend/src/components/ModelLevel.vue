@@ -1,7 +1,7 @@
 <script setup>
 import Button from 'primevue/button'
 import Message from 'primevue/message'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import { getModelLevel, setModelLevel } from '@/api/members.js'
 
@@ -26,6 +26,12 @@ async function load() {
 }
 load()
 
+/** Light and Normal cost the same credits (D131): say so, or it looks like a mistake (review 3). */
+const sameLight = computed(() => {
+  const price = (level) => choice.value?.options.find((option) => option.level === level)?.credits
+  return price('light') !== undefined && price('light') === price('normal')
+})
+
 /** @param {'light' | 'normal' | 'strong'} level */
 async function choose(level) {
   if (busy.value) return
@@ -49,6 +55,9 @@ async function choose(level) {
     <h3>How strong is the AI</h3>
     <p class="muted">
       Only with Claude. A stronger AI costs more credits for the same work.
+      <template v-if="sameLight">
+        Light and Normal cost the same; Light is quicker, Normal thinks more carefully.
+      </template>
     </p>
     <div
       class="buttons"

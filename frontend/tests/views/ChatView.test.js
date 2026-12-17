@@ -95,6 +95,26 @@ describe('the chat page', () => {
     expect(getMessages).toHaveBeenCalledTimes(2)
   })
 
+  it('lets the owner write in another room while a line is on its way (review 3)', async () => {
+    listRooms.mockResolvedValue({ rooms: [ROOM, { ...ROOM, id: 'r2', title: 'Technology' }] })
+    let arrive
+    sendMessage.mockReturnValue(new Promise((resolve) => (arrive = resolve)))
+    await show()
+
+    await wrapper.get('textarea').setValue('Hello all')
+    await wrapper.get('form.composer').trigger('submit')
+    await flushPromises()
+    await wrapper.findAll('button.room')[1].trigger('click')
+    await flushPromises()
+    await wrapper.get('textarea').setValue('A new line')
+
+    expect(wrapper.get('form.composer button[type="submit"]').attributes('disabled')).toBeUndefined()
+    arrive(message({ id: 'm2', seq: 2, mine: true }))
+    await flushPromises()
+    // The line of the other room is not wiped when the first one arrives
+    expect(wrapper.get('textarea').element.value).toBe('A new line')
+  })
+
   it('shows a failed send next to the box and keeps the words', async () => {
     sendMessage.mockRejectedValue(new Error('Something went wrong on our side.'))
     await show()

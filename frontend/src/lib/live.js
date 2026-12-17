@@ -17,6 +17,7 @@ const TEXT = {
   working: ({ title }) => `Working: ${title}`,
   needs_help: ({ title }) => `Needs help: ${title}`,
   waits_for_you: ({ title }) => `Waits for you: ${title}`,
+  waits_for_owner: ({ title }) => `Waits for the owner: ${title}`,
   waiting: ({ title }) => `Tries again later: ${title}`,
   comes_next: ({ title }) => `Comes next: ${title}`,
   free: () => 'Free',
@@ -29,6 +30,7 @@ const WORD = {
   working: 'Works',
   with_colleagues: 'Waits for a colleague',
   waits_for_you: 'Needs you',
+  waits_for_owner: 'Waits for the owner',
   needs_help: 'Needs help',
   waiting: 'Tries again later',
   comes_next: 'Comes next',
@@ -95,6 +97,6 @@ export function pairsOf(handovers) {
  * @returns {number} milliseconds
  */
 export function livePollDelay(live) {
-  const busy = live?.members.some(({ state }) => !['free', 'paused', 'no_job', 'waits_for_you'].includes(state))
+  const busy = live?.members.some(({ state }) => !['free', 'paused', 'no_job', 'waits_for_you', 'waits_for_owner'].includes(state))
   return busy ? 3_000 : 30_000
 }

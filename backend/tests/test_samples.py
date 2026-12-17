@@ -35,6 +35,8 @@ def test_a_ready_made_sample_has_records_money_and_chat_lines(app, owner_client,
         assert count(Contact) > 0
         assert count(LedgerEntry) > 0
         assert count(ChatMessage) > 0
+        # Not one lonely line: a product maker talks about its orders too (review 3)
+        assert count(ChatMessage) >= 5
 
 
 def test_the_software_sample_has_its_software_team(app, owner_client):

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { showPagesIn } from '@/lib/pageWords.js'
+import { followPages } from '@/lib/speech.js'
 import { useSessionStore } from '@/stores/session.js'
 
 const session = useSessionStore()
@@ -17,6 +18,7 @@ watch(
   (on) => {
     document.documentElement.lang = on ? 'hi' : 'en'
     showPagesIn(document.body, on)
+    followPages(on)
   },
   { immediate: true },
 )

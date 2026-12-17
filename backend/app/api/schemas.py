@@ -353,6 +353,7 @@ class MemberNowOut(BaseModel):
         "working",
         "needs_help",
         "waits_for_you",
+        "waits_for_owner",
         "with_colleagues",
         "waiting",
         "comes_next",

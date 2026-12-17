@@ -12,7 +12,7 @@ import { api, API_BASE } from './client.js'
 /**
  * @typedef {object} MemberNow an AI employee; people have no live status
  * @property {string} member_id
- * @property {'working' | 'needs_help' | 'waits_for_you' | 'with_colleagues' | 'waiting'
+ * @property {'working' | 'needs_help' | 'waits_for_you' | 'waits_for_owner' | 'with_colleagues' | 'waiting'
  *   | 'comes_next' | 'free' | 'paused' | 'no_job'} state
  * @property {string | null} task_id
  * @property {string | null} title

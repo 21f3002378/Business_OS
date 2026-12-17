@@ -57,6 +57,8 @@ def test_the_checkpoint_of_sprint_19(app, studio):
 
     # The work of this task is one thread, and nothing was written twice
     dispatch()
-    rows = db.session.scalars(select(ChatMessage).where(ChatMessage.room_id == room.id)).all()
+    rows = db.session.scalars(
+        select(ChatMessage).where(ChatMessage.room_id == room.id).order_by(ChatMessage.seq)
+    ).all()
     assert len(rows) == 4
     assert [each.thread_id for each in rows[1:]] == [rows[0].id] * 3

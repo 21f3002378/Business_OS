@@ -49,12 +49,14 @@ def _last(last: LastWork | None) -> LastWorkOut | None:
     )
 
 
-def _member(now: MemberNow) -> MemberNowOut:
+def _member(now: MemberNow, *, is_owner: bool = True) -> MemberNowOut:
+    # Staff are not the "you" whose yes is waited for (review 3)
+    state = "waits_for_owner" if not is_owner and now.state == "waits_for_you" else now.state
     return MemberNowOut(
         last=_last(now.last),
         next=NextWorkOut.model_validate(now.next) if now.next else None,
         member_id=now.member_id,
-        state=now.state,
+        state=state,
         task_id=now.task.id if now.task else None,
         title=now.task.title if now.task else None,
         given_by_id=now.given_by_id,
@@ -88,11 +90,13 @@ def _process(process: Process) -> ProcessOut:
 def live(company_id):
     """What each AI employee does now, who asked whom, and the processes that are running.
 
-    Staff read it too: no amounts, and no results or reasons that could name one (D29).
+    Staff read it too: no amounts, no numbers of the rooms, and no results or reasons that could
+    name one (D29).
     """
-    now = live_status(g.company_id, with_money=g.company_role == "owner")
+    is_owner = g.company_role == "owner"
+    now = live_status(g.company_id, with_money=is_owner)
     return LiveOut(
-        members=[_member(member) for member in now.members],
+        members=[_member(member, is_owner=is_owner) for member in now.members],
         handovers=[
             HandoverOut(
                 task_id=each.task.id,
@@ -104,7 +108,8 @@ def live(company_id):
             for each in now.handovers
         ],
         processes=[_process(process) for process in now.processes],
-        rooms=[RoomNumberOut.model_validate(room) for room in now.rooms],
+        # The numbers of the business (unpaid invoices, open enquiries) are the owner's (review 3)
+        rooms=[RoomNumberOut.model_validate(room) for room in now.rooms] if is_owner else [],
         worked_together=[WorkedTogetherOut.model_validate(pair) for pair in now.worked_together],
         people=[
             PersonNowOut(member_id=who, to_do=todo, handed_in=handed)

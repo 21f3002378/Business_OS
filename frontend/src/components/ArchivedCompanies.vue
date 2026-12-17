@@ -54,7 +54,7 @@ async function bringBack(companyId) {
         v-for="company in session.archived"
         :key="company.company_id"
       >
-        <span>{{ company.company_name }}</span>
+        <span data-own-words>{{ company.company_name }}</span>
         <Button
           v-if="company.role === 'owner'"
           label="Bring back"

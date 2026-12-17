@@ -28,9 +28,30 @@ function write(key, value) {
   }
 }
 
+const stored = read(LANGUAGE_KEY)
+/** Until the owner chooses, speaking follows the language of the pages (review 3) */
+let followsPages = stored !== 'en-IN' && stored !== 'hi-IN'
+let byPages = false
+
 /** The language the owner speaks, the same on every page. */
-export const language = ref(read(LANGUAGE_KEY) === 'en-IN' ? 'en-IN' : 'hi-IN')
-watch(language, (now) => write(LANGUAGE_KEY, now))
+export const language = ref(stored === 'hi-IN' ? 'hi-IN' : 'en-IN')
+watch(
+  language,
+  (now) => {
+    if (byPages) return
+    followsPages = false
+    write(LANGUAGE_KEY, now)
+  },
+  { flush: 'sync' },
+)
+
+/** The pages are shown in Hindi or in English: speaking follows, if the owner did not choose. */
+export function followPages(hindi) {
+  if (!followsPages) return
+  byPages = true
+  language.value = hindi ? 'hi-IN' : 'en-IN'
+  byPages = false
+}
 
 /** The owner has read where the sound goes. */
 export const agreed = ref(read(AGREED_KEY) === 'yes')

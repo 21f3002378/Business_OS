@@ -203,7 +203,7 @@ describe('the two small screens', () => {
     await show(MoneyByWay, { companyId: 'c-sample' })
 
     expect(text()).toContain('UPI')
-    expect(text()).toContain('Not said')
+    expect(text()).toContain('Way not written down')
     expect(text()).toContain('1,500')
   })
 })
