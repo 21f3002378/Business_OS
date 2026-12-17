@@ -94,7 +94,7 @@ Every task: tests first where something is broken, one commit, the board marked 
    an old version: 409 and no company; a sample ignores it; create after a yes writes no second row. Vitest: the question shows only for a real
    company; the card in the Aditi window and its Allow.
 
-### S30-03 By hand: only the questions that fit (P0, 3 h)
+### S30-03 By hand: only the questions that fit (P0, 3 h) — done 2026-12-17
 
 1. `builder.all_questions()` (`backend/app/services/builder.py:152`): the kinds of business; then department questions **only for departments with
    `ask`**, as `open_questions` does, each with `lines = ask.lines` (empty: for every kind); then the limits, each with `lines = ask_for_lines`.

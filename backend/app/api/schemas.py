@@ -155,6 +155,10 @@ class QuestionOut(BaseModel):
     group: Literal["line", "department", "limit"]
     text: str
     answer: bool | None = Field(description="What the owner said before, if anything")
+    lines: list[str] = Field(
+        default_factory=list,
+        description="Shown only when one of these kinds is ticked; none: always",
+    )
 
 
 class ProposedLineOut(BaseModel):

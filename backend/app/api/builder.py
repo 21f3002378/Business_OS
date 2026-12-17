@@ -56,7 +56,13 @@ def _plan_out(company_id) -> PlanOut:
         ai_question=terms is not None,
         ai_terms=TermsOut.model_validate(terms) if terms is not None else None,
         questions=[
-            QuestionOut(key=q.key, group=q.group, text=q.text, answer=answers.get(q.key))
+            QuestionOut(
+                key=q.key,
+                group=q.group,
+                text=q.text,
+                answer=answers.get(q.key),
+                lines=list(q.lines),
+            )
             for q in seen.questions
         ],
         proposal=ProposalOut.model_validate(seen.proposal) if seen.proposal else None,

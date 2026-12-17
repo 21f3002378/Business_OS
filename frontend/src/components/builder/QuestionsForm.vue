@@ -38,10 +38,18 @@ const GROUPS = [
   { key: 'department', title: 'What else is part of it?' },
   { key: 'limit', title: 'Where does somebody have to be careful?' },
 ]
+/** By hand, a question shows only when a kind of business it fits is ticked (S30-03). */
+function fits(question) {
+  const lines = question.lines ?? []
+  if (!props.plan.by_hand || question.group === 'line' || !lines.length) return true
+  return lines.some((line) => answers.value[`line:${line}`])
+}
 const groups = computed(() =>
   GROUPS.map((group) => ({
     ...group,
-    questions: props.plan.questions.filter((question) => question.group === group.key),
+    questions: props.plan.questions.filter(
+      (question) => question.group === group.key && fits(question),
+    ),
   })).filter((group) => group.questions.length),
 )
 
@@ -50,9 +58,17 @@ function send() {
   missing.value =
     !props.plan.by_hand && props.plan.questions.some(({ key }) => answers.value[key] === null)
   if (missing.value) return
+  // A question that is hidden sends no answer
+  const shown = new Set(
+    groups.value.flatMap((group) => group.questions.map((question) => question.key)),
+  )
   emit(
     'answered',
-    Object.fromEntries(Object.entries(answers.value).map(([key, yes]) => [key, Boolean(yes)])),
+    Object.fromEntries(
+      Object.entries(answers.value)
+        .filter(([key]) => !props.plan.by_hand || shown.has(key))
+        .map(([key, yes]) => [key, Boolean(yes)]),
+    ),
     forget,
   )
 }

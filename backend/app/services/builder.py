@@ -83,6 +83,8 @@ class Question:
     key: str
     group: str
     text: str
+    # The kinds of business this question fits; none: it fits every kind (S30-03)
+    lines: tuple[str, ...] = ()
 
 
 Answers = dict[str, bool]
@@ -150,25 +152,28 @@ def key_of(group: str, name: str) -> str:
 
 
 def all_questions() -> list[Question]:
-    """Everything the owner can tick when no AI reads the text."""
+    """What the owner can tick when no AI reads the text: the kinds of business first, then
+    only what fits them. A department that comes with a kind of business (a service, a
+    workshop) is never asked about: ticking the kind brings it (S30-03)."""
     blocks = building_blocks()
     return [
         *(Question(key_of(LINE, line.key), LINE, line.question) for line in blocks.lines),
         *(
             _ask_department(block)
             for block in blocks.departments
-            if block.presence != "always" and not block.template_only
+            if block.ask and block.presence != "always" and not block.template_only
         ),
         *(_ask_limit(limit) for limit in blocks.limits),
     ]
 
 
 def _ask_department(block: DepartmentBlock) -> Question:
-    return Question(key_of(DEPARTMENT, block.key), DEPARTMENT, block.question)
+    lines = tuple(block.ask.lines) if block.ask else ()
+    return Question(key_of(DEPARTMENT, block.key), DEPARTMENT, block.question, lines)
 
 
 def _ask_limit(limit: Limit) -> Question:
-    return Question(key_of(LIMIT, limit.key), LIMIT, limit.question)
+    return Question(key_of(LIMIT, limit.key), LIMIT, limit.question, tuple(limit.ask_for_lines))
 
 
 def open_questions(reading: Reading, text: str) -> list[Question]:

@@ -31,7 +31,8 @@ from app.models.org import Department, Member
 from app.models.work import Playbook, RunStep, Task, Trigger
 from app.models.workforce import EmployeeSpec
 from app.services import drafts
-from app.services.builder import Reading, all_questions, propose
+from app.services.builder import Reading, propose
+from app.services.building_blocks import building_blocks
 from app.services.companies import list_memberships
 from app.services.tasks import spec_doc
 from app.workforce.company_builder import find_words
@@ -203,8 +204,8 @@ def test_the_text_cannot_give_orders(aditi):
     assert "raju@example.com" not in asked.messages[0].text
     assert "98765" not in asked.messages[0].text
     proposal = aditi.answer(seen).proposal
-    ours = {q.key.split(":")[1] for q in all_questions() if q.group == "department"}
-    assert {each.key for each in proposal.departments} == ours | {"finance"}
+    ours = {block.key for block in building_blocks().departments if not block.template_only}
+    assert {each.key for each in proposal.departments} == ours
 
 
 def test_a_text_that_says_nothing_is_asked_for_again(aditi):
@@ -290,10 +291,10 @@ def test_an_answer_to_something_that_was_not_asked_is_refused(aditi):
 def test_by_hand_the_ticks_give_a_whole_proposal_without_a_call(aditi, sent_jobs):
     seen = aditi.read(by_hand=True)
     assert seen.state == "questions"
-    assert len(seen.questions) == 6 + 11 + 3
+    assert len(seen.questions) == 6 + 8 + 3
 
     with pytest.raises(ValidationFailedError, match="at least one thing"):
-        aditi.answer(seen, "department:sales")
+        aditi.answer(seen, "department:marketing")
     ticks = ("line:visits", "limit:health")
     proposal = aditi.answer(seen, *ticks).proposal
 
@@ -691,3 +692,15 @@ def test_technology_comes_with_the_software_line_and_is_never_offered_otherwise(
     assert "technology" in included(proposal)
     developers = {each.key: each for each in proposal.members}
     assert "tester" in developers
+
+
+def test_by_hand_only_questions_that_fit_are_asked(app, ctx):
+    """S30-03: a department that comes with a kind of business is never asked about."""
+    from app.services.builder import all_questions
+
+    questions = {q.key: q for q in all_questions()}
+    for key in ("production", "service", "technology"):
+        assert f"department:{key}" not in questions
+    assert questions["department:inventory"].lines == ("makes", "visits")
+    assert questions["department:marketing"].lines == ()
+    assert questions["limit:children"].lines == ("classes",)

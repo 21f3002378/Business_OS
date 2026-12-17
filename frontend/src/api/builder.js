@@ -8,6 +8,7 @@ import { api } from './client.js'
  * @property {'line' | 'department' | 'limit'} group
  * @property {string} text
  * @property {boolean | null} answer what the owner said before, if anything
+ * @property {string[]} [lines] shown by hand only when one of these kinds is ticked
  */
 
 /** @typedef {{ key: string, title: string, text: string }} Limit a rule that cannot be removed */
