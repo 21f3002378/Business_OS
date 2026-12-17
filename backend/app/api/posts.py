@@ -12,7 +12,7 @@ from app.api.schemas import ErrorOut
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services import posts, team_plan
+from app.services import posts, team_plan, wishes
 
 bp = Blueprint("posts", __name__)
 TAGS = ["Team"]
@@ -42,8 +42,14 @@ class PracticeOut(BaseModel):
     task_id: uuid.UUID
 
 
+class WishOut(BaseModel):
+    text: str
+    on: str
+
+
 class PostsOut(BaseModel):
     posts: list[PostOut]
+    wishes: list[WishOut] = Field(default=[], description="What nobody could do yet, newest first")
 
 
 class AiIn(BaseModel):
@@ -93,7 +99,10 @@ def _actor() -> Actor:
 @spec.validate(resp=Response(HTTP_200=PostsOut, HTTP_404=ErrorOut), tags=TAGS)
 def list_posts(company_id):
     """Every post this business can have, and who holds it."""
-    return PostsOut(posts=[_out(post) for post in posts.catalogue(g.company_id)])
+    return PostsOut(
+        posts=[_out(post) for post in posts.catalogue(g.company_id)],
+        wishes=[WishOut(**each) for each in wishes.recent(g.company_id)],
+    )
 
 
 @bp.post(f"{PATH}/<string:key>/ai")

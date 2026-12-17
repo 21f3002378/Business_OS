@@ -17,7 +17,9 @@ that help with exactly that goal, from the list "posts_that_can_be_added".
 
 posts: the keys of at most six posts from the list. Only keys from the list. None when nothing fits.
 other_jobs: job titles that the owner named themselves and that are not in the list, as they wrote
-them. Usually empty. Never invent a job and never write the name of a person."""
+them. Usually empty. Never invent a job and never write the name of a person.
+cannot: work the owner asks an employee to do that no post in the list could do, in the owner's own
+words, copied from the text. Empty when every wish has a post."""
 
 
 def facts(company_id: uuid.UUID) -> dict[str, str]:
@@ -33,6 +35,7 @@ def schema(keys: list[str]) -> dict[str, Any]:
         "properties": {
             "posts": {"type": "array", "items": item},
             "other_jobs": {"type": "array", "items": {"type": "string"}},
+            "cannot": {"type": "array", "items": {"type": "string"}},
         },
-        "required": ["posts", "other_jobs"],
+        "required": ["posts", "other_jobs", "cannot"],
     }

@@ -166,7 +166,7 @@ Every task: tests first where something is broken, one commit, the board marked 
    proposal form asks for the department before "Create my company".
 5. Tests: "Receptionist": Sales; "Video editor" and "Editing department" in a studio: Studio; "Helper": a choice is needed; `apply` without: 422.
 
-### S30-07 Wishes nobody can do yet, on one list (P1, 3 h)
+### S30-07 Wishes nobody can do yet, on one list (P1, 3 h) — done 2026-12-17
 
 1. `backend/app/workforce/hiring.py:328-337`: when `cannot` is not empty, one audit row `hiring.not_possible`, details `{"wishes": [...]}`, each at
    most 80 characters, names hidden (`Names`), in the same transaction as the task's result.

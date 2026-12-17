@@ -20,6 +20,7 @@ import {
   unblockOwner,
   putOwnerLimit,
   getSettings,
+  getWishes,
   putSetting,
   verifyCode,
 } from '@/api/admin.js'
@@ -41,6 +42,7 @@ const settings = ref(null)
 const log = ref([])
 const problems = ref(null)
 const companies = ref([])
+const wishes = ref([])
 
 /** One post on or off for the whole app: the setting holds the keys that are off. */
 function switchPost(setting, key, off) {
@@ -112,6 +114,13 @@ async function showPart(key) {
   if (key === 'companies') {
     try {
       companies.value = (await getCompanies()).companies
+    } catch (e) {
+      error.value = e.message
+    }
+  }
+  if (key === 'wishes') {
+    try {
+      wishes.value = (await getWishes()).wishes
     } catch (e) {
       error.value = e.message
     }
@@ -298,7 +307,7 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
         aria-label="Control room"
       >
         <button
-          v-for="[key, label] in [['everything', 'Everything'], ['owners', 'Owners'], ['companies', 'Companies'], ['models', 'Models'], ['problems', 'Problems'], ['settings', 'Settings'], ['log', 'Log']]"
+          v-for="[key, label] in [['everything', 'Everything'], ['owners', 'Owners'], ['companies', 'Companies'], ['models', 'Models'], ['wishes', 'Wishes'], ['problems', 'Problems'], ['settings', 'Settings'], ['log', 'Log']]"
           :key="key"
           type="button"
           :aria-pressed="part === key"
@@ -702,6 +711,25 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
             :key="kind"
           >
             {{ kind }}: {{ price }}
+          </li>
+        </ul>
+      </section>
+
+      <section v-if="part === 'wishes'">
+        <p class="muted">
+          What owners asked for that nobody can do yet. No company names.
+        </p>
+        <p v-if="!wishes.length">
+          Nothing yet.
+        </p>
+        <ul class="log">
+          <li
+            v-for="wish in wishes"
+            :key="wish.text"
+          >
+            <strong>{{ wish.text }}</strong>:
+            {{ wish.companies }} {{ wish.companies === 1 ? 'company' : 'companies' }}
+            ({{ wish.samples }} of them samples), last on {{ wish.last }}
           </li>
         </ul>
       </section>

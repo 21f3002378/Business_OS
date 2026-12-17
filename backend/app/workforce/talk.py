@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass
 from decimal import Decimal
 from typing import Any
 
+from app.abilities.values import stands_in
 from app.core import guide
 from app.core.employee_spec import TaskType
 from app.core.fact_check import FactBook, proper_names, spoken_date
@@ -44,6 +45,7 @@ from app.services import (
     talk,
     team_plan,
 )
+from app.services import wishes as wishes_service
 from app.services.companies import get_company, today_in
 from app.services.tasks import now_utc
 from app.workforce import talk_people, talk_plain, talk_team, talk_writing
@@ -425,6 +427,7 @@ def _plan_team(ask: _Ask, facts: dict[str, Any]) -> dict[str, Any]:
     )
     if read is None:
         return _help(ask)
+    _note_wishes(ask, read.get("cannot"))
     card = team_plan.card_of(
         ask.company.id, read.get("posts"), _shown(ask, read.get("other_jobs") or [])
     )
@@ -432,6 +435,17 @@ def _plan_team(ask: _Ask, facts: dict[str, Any]) -> dict[str, Any]:
     if card is None:
         return _done(ask, say("team_none", ask.language), sources=[catalog_page])
     return _done(ask, say("team_card", ask.language), sources=[catalog_page], team_card=card)
+
+
+def _note_wishes(ask: _Ask, said: Any) -> None:
+    """What nobody can do yet goes on the list of wishes (S30-07), when the owner really wrote it:
+    code checks that the words stand in the text."""
+    wanted = [each for each in (said or []) if isinstance(each, str) and each.strip()]
+    stands = [each for each in wanted if stands_in(each, ask.question)]
+    if stands:
+        wishes_service.note(
+            ask.company.id, stands[:5], actor=Actor(kind="member", id=str(ask.head.id))
+        )
 
 
 def _shown(ask: _Ask, value: Any) -> Any:

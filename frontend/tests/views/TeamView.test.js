@@ -103,6 +103,17 @@ describe('the team page', () => {
     expect(untested.findAll('button').find((b) => b.text().includes('as an AI employee')).element.disabled).toBe(true)
   })
 
+  it('lists what the owner asked for and nobody can do yet', async () => {
+    listPosts.mockResolvedValue({
+      posts: [CEO],
+      wishes: [{ text: 'video editing', on: '2026-12-17' }],
+    })
+    await show()
+
+    expect(wrapper.text()).toContain('nobody can do them yet: video editing (17 Dec)')
+    expect(wrapper.text()).toContain('Every such wish is noted.')
+  })
+
   it('shows the result of a practice run again when the page is opened again', async () => {
     listPosts.mockResolvedValue({ posts: [CEO, post()] })
     tryPost.mockResolvedValue({ task_id: 't1' })
