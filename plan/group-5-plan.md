@@ -2,7 +2,9 @@
 
 **For:** Mohit, and the chat that writes the boards. **Written:** 2026-12-17, with Opus 5.5 at max effort, from
 [your try as a video editing company](reports/mohit-try-video-editing-2026-12-17.md), the [role atlas](research/company-roles-agent-plugin-atlas.md),
-[vision.md](vision.md) and a check of the code on `main`. **State:** proposed, waiting for your answers. The boards are written after them.
+[vision.md](vision.md) and a check of the code on `main`. **State: agreed** by Mohit on 2026-12-17 ("yes to all", D161 to D173), with the
+abilities he asked about (D174) and one change from planning (D175). The boards of sprints 30 to 33 and the
+[build prompt](prompt-group-5-build.md) are written; those of 34 to 36 follow at stop A.
 
 ## In short
 
@@ -89,17 +91,31 @@ your money**:
 7. **In the catalog:** what it does, what it never does, credits a month, the exam score with its date, "Try it first".
 8. **"This was wrong" from you becomes a new exam case,** so the same mistake is caught next time.
 
-Sprint 30 builds the shared parts: one exam format for every post, one command (`flask check-post`) and the score on the catalog card. The recipe
-is written down in `plan/post-recipe.md`, and every later post follows it.
+The recipe is written down in [post-recipe.md](post-recipe.md), and every later post follows it.
+
+### Many agents from a few abilities (D174)
+
+You asked how the app gets many different agents, not only these eight. One agent written by hand takes a sprint; that does not scale. So an agent is
+**not** a program of its own:
+
+- About ten **abilities** are built once as code and tested once: fill a form from a message, sort and pass on, answer from records and files, write
+  from facts, plan steps from a list, check against a checklist, chase what is late (sprints 30 to 33), then sum up numbers, propose a change and look at
+  pictures (34).
+- An **agent** is its job file plus a few abilities plus its **settings as data** (its form, its sorts, its step list, its checklist, its texts) plus
+  20 exam cases. A design studio's Receptionist is the video studio's Receptionist with another order form: no new code.
+- New agents come from us (the catalog), later from HR (35) and from you (36). Those made by HR or by you start on probation: every result waits for
+  you, and they never move up by themselves (D82). No AI writes code for an agent (D122), and none gets an ability that does not exist (D59).
+
+Sprint 30 builds the core: the abilities, forms, the exam format, `flask check-post` and the score on the catalog card, with the first ability.
 
 ## The new posts
 
 | Post | Department, boss | Its kinds of work | Never | Sprint |
 | --- | --- | --- | --- | --- |
-| **Reception** | Sales, under Kabir | Reads a client's message, fills the order form of the service, writes the missing details as questions, makes the order and passes it to Kabir for the quote | Gives a price, a date or a promise | 31 |
-| **Studio lead** | Studio (the work department of a service), leads it | When a quote is accepted: checks that the client sent everything, writes the editor's brief, splits the order into steps (from a list) and gives them to people; every morning says what is late and why | Adds a wish the client did not make; gives out the first plan before your yes | 32 |
-| **Delivery** | Delivery, under the CEO | Writes the delivery message with the link; records "OK" or "changes"; counts rounds of changes against the quote; on OK the last bill starts | Sends anything itself (D103); gives free extra rounds | 33 |
-| **Support** | Customer Support, under the CEO | Reads a client's question after delivery, finds the order, sorts it (question, change wish, complaint, refund wish, new order), answers from the order and your files, passes the rest on | Promises money, a refund or a date. Complaints and refunds go to you | 33 |
+| **Reception** (Meera) | Sales, under Kabir | Reads a client's message, fills the order form of the service, writes the missing details as questions, makes the order and passes it to Kabir for the quote | Gives a price, a date or a promise | 31 |
+| **Studio lead** (Dev) | Studio (the work department of a service), leads it | When a quote is accepted: writes the editor's brief, plans the steps (from a list; code sets dates and people) for your yes, checks each hand-in against the brief; every morning says what is late | Adds a wish the client did not make; gives out the first plan before your yes | 32 |
+| **Delivery manager** (Sana) | Studio, under the Studio lead (D175; before: Delivery, under the CEO) | Writes the delivery message with the link; sorts the client's answer; counts rounds of changes against the quote; your press writes the OK down, and the last bill starts | Sends anything itself (D103); gives free extra rounds | 33 |
+| **Support** (Kavya) | Customer Support, under the CEO | Reads a client's message after delivery, sorts it (question, change wish, complaint, refund wish, new order), answers questions from the order and your files, passes the rest on | Promises money, a refund or a date. Complaints and refunds go to you | 33 |
 | **File preparer** (video) | Studio, under the Studio lead | Reads length and format of each video (code), looks at pictures from it and writes a log, marks the best moments for the brief, writes captions, a title and a description | Says what is in a video without a picture that shows it | 34 |
 | **Analyst: price check** | Leadership (Tara, there) | Each month, for each service: orders, average price, rounds of changes, days, what an hour of work earned (code); a price proposal as a card you approve | Changes a price itself | 34 |
 | **Researcher** | Leadership, under the CEO | "Which posts does a business like mine need?", answered from our research library (about 20 kinds of business); later with web search, if you allow it | Names a post that is neither in the library nor in the catalog | 35 |
@@ -113,7 +129,7 @@ business, **"digital work to order"** (video, photos, design, writing, translati
 
 | Sprint | Name | Checkpoint | Need |
 | --- | --- | --- | --- |
-| 30 | **Aditi knows your company, and the post recipe** | A new video company made without a sample: Aditi answers "what does my company do?" and "who works here?" right; no production question; a person post always has a department; `flask check-post` runs the exam of an existing post | Must |
+| 30 | **Aditi knows your company, and the post recipe** | A new video company made without a sample: Aditi answers "what does my company do?" and "who works here?" right; no production question; a person post always has a department; the first ability (fill a form from a message) passes its exam with `flask check-post` | Must |
 | 31 | **Reception** | Ten client messages (some in Hinglish, one trying a trick) become orders with the right details and the right questions, never a price; the order board shows them | Must |
 | 32 | **Studio lead, and the editor's page** | An accepted quote becomes steps with dates; the editor logs in on a phone, sees only the Studio's work, reads the brief and hands in a link with the checklist ticked | Must |
 | 33 | **Delivery and Support** | The client's "OK" starts the last bill; "changes" starts round 2, and a round beyond the quote asks you first; five questions after delivery get the right answer or go to you | Must |
@@ -159,9 +175,9 @@ the same chain of enquiry, work, delivery and support. Sprints 34 to 36 come bef
 | Aditi plans any goal you give her (C2 in general) | First the posts she can give work to | Group 6 |
 | An AI for marketing posts, a bookkeeper from photos of bills, contracts | Waves 2 and 3 of the atlas | One by one after this group, with the same recipe |
 
-## Questions, with my recommendation
+## Questions: answered "yes to all" on 2026-12-17
 
-"Yes to all" is a possible answer.
+Kept as they were asked.
 
 | # | Question | My recommendation |
 | --- | --- | --- |
@@ -179,9 +195,9 @@ the same chain of enquiry, work, delivery and support. Sprints 34 to 36 come bef
 | 12 | **Who writes and builds:** I write the boards of 30 to 33 and the build prompt now, in this chat; the boards of 34 to 36 and the three drafts at stop A, when we know more. Building in a new chat with Sonnet 5.5 at medium effort? | **Yes** |
 | 13 | **The demo:** 30 to 33 before the demo of 6 to 8 January, 34 to 36 before it only if there is time. The owners see an Aditi who knows their company and the service chain; your video company is your own part of the demo? | **Yes** |
 
-## Decisions to write after your answers
+## Decisions
 
-The chat that writes the boards puts them into [decisions.md](decisions.md), changed where you answered differently.
+Written into [decisions.md](decisions.md) on 2026-12-17, with D174 (agents from abilities) and D175 (the Delivery manager in the Studio).
 
 | # | Decision |
 | --- | --- |

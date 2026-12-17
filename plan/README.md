@@ -28,8 +28,10 @@ changed (edit the plan in the same commit as the code).
   may read (stop 2). **Built on 2026-12-16** on local branches, not pushed; `self-feedback-1` is merged into the local `main`, not pushed.
 - **Stop 2 review (2026-12-17):** not ready to merge. One repair sprint first, [sprint 29](sprints/sprint-29.md) ([what is true in the review](proposals/outside-review-2.md),
   [build prompt](prompt-sprint-29-build.md)); then the push and the merge, the demo with the owners, and the next group. Sprint 29 and the repairs of review 3 are in `main`.
-- **Group 5 (sprints 30 to 36) is proposed** on 2026-12-17 from Mohit's own try as a video editing company ([plan](group-5-plan.md)): Aditi knows the company, a recipe
-  for building each AI post with an exam, then Reception, Studio lead, Delivery, Support, a file preparer for video, the Researcher and HR, and the catalog panel. **Waiting for Mohit's answers.**
+- **Group 5 (sprints 30 to 36) is agreed** on 2026-12-17 ("yes to all", D161 to D175) from Mohit's own try as a video editing company ([plan](group-5-plan.md)):
+  Aditi knows the company; agents are made from a few tested abilities plus settings as data and a 20-case exam ([post recipe](post-recipe.md)); then
+  Reception, Studio lead, Delivery manager, Support (sprints 30 to 33, then stop A), a file preparer for video, the Researcher and HR, and the catalog panel.
+  **Next: build sprints 30 to 33** with Sonnet 5.5 in a new chat, with [the build prompt](prompt-group-5-build.md).
 - **The AI behind it:** Claude Haiku 5.5 on Mohit's machine (D55, D56), Google Gemini's small model as the free choice for samples (D24, D34).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
   [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),
