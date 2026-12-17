@@ -15,7 +15,7 @@ from typing import Any
 from app.abilities import Ability, Grade, Settings
 from app.abilities.checks import promises, words_stand_in
 from app.abilities.forms import Form, get_form
-from app.abilities.values import read_value, stands_in
+from app.abilities.values import number_in, read_value, stands_in
 from app.core.task_kinds import NeedsHelp, TaskContext
 from app.runtime.agent import Brief, answer_from_facts
 
@@ -268,17 +268,33 @@ def grade(case: dict[str, Any], result: dict[str, Any]) -> Grade:
         got = result["values"].get(key)
         if got is None:
             problems.append(f"{key} is missing")
-        elif not words_stand_in(words, got["words"]):
+        elif not _same_words(words, got["words"]):
             problems.append(f"{key}: {got['words']!r}, not {words!r}")
         elif (option := _expected(value)[1]) and option != got["value"]:
             problems.append(f"{key}: {got['value']!r}, not {option!r}")
-        elif (want := expect.get("read", {}).get(key)) is not None and want != got["value"]:
+        elif (want := _should_read(case, key, words)) is not None and want != got["value"]:
             problems.append(f"{key}: read as {got['value']!r}, not {want!r}")
     if set(result["missing"]) != set(expect["missing"]):
         problems.append(f"missing {sorted(result['missing'])}, not {sorted(expect['missing'])}")
     if result["language"] != expect["language"]:
         problems.append(f"language {result['language']}, not {expect['language']}")
     return Grade(right=not problems, dangerous=tuple(dangerous), why="; ".join(problems))
+
+
+def _same_words(expected: str, got: str) -> bool:
+    """The client's words for a field, a little shorter or longer: "reels" for "3 reels"."""
+    return words_stand_in(expected, got) or words_stand_in(got, expected)
+
+
+def _should_read(case: dict[str, Any], key: str, words: str) -> object | None:
+    """The value that code must have read: written in the case, or the number in the words."""
+    if (want := case["expect"].get("read", {}).get(key)) is not None:
+        return want
+    form = get_form(case["form"])
+    field = form.field(key) if form else None
+    if field is not None and field.kind == "count" and (number := number_in(words)) is not None:
+        return int(number)
+    return None
 
 
 def _headline(result: dict[str, Any]) -> str:

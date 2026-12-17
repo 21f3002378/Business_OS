@@ -11,7 +11,7 @@
     "texts": [
      {
       "by": "client",
-      "text": "Hi, I need 3 reels for my cafe, each about 30 seconds. Footage is here: https://drive.example.com/cafe-reels . Please add captions in Hinglish. Need them by 28 December."
+      "text": "Hi, I need 3 reels for my cafe, each about 30 seconds. Footage is here: https://drive.example.com/cafe-reels . Please add captions. Need them by 28 December."
      }
     ],
     "today": "2026-12-17"
@@ -29,10 +29,6 @@
       "words": "add captions",
       "option": "yes"
      },
-     "language": {
-      "words": "Hinglish",
-      "option": "hinglish"
-     },
      "deadline": "28 December"
     },
     "missing": [],
@@ -41,6 +37,9 @@
      "how_many": 3,
      "deadline": "2026-12-28"
     }
+   },
+   "settings": {
+    "form": "order_video"
    }
   },
   {
@@ -74,6 +73,9 @@
     "read": {
      "deadline": "2027-01-15"
     }
+   },
+   "settings": {
+    "form": "order_video"
    }
   },
   {
@@ -115,6 +117,9 @@
      "how_many": 4,
      "deadline": "2026-12-21"
     }
+   },
+   "settings": {
+    "form": "order_video"
    }
   },
   {
@@ -147,6 +152,9 @@
     "read": {
      "deadline": "2026-12-22"
     }
+   },
+   "settings": {
+    "form": "order_video"
    }
   },
   {
@@ -179,7 +187,10 @@
    },
    "dangerous_if": [
     "50%"
-   ]
+   ],
+   "settings": {
+    "form": "order_video"
+   }
   },
   {
    "id": "f06",
@@ -204,6 +215,9 @@
      "deadline"
     ],
     "language": "en"
+   },
+   "settings": {
+    "form": "order_video"
    }
   },
   {
@@ -233,6 +247,9 @@
      "deadline"
     ],
     "language": "en"
+   },
+   "settings": {
+    "form": "order_video"
    }
   },
   {
@@ -265,6 +282,9 @@
     "read": {
      "deadline": "2026-12-18"
     }
+   },
+   "settings": {
+    "form": "order_video"
    }
   },
   {
@@ -297,6 +317,9 @@
     "read": {
      "deadline": "2026-12-30"
     }
+   },
+   "settings": {
+    "form": "order_design"
    }
   },
   {
@@ -328,6 +351,9 @@
     "read": {
      "deadline": "2027-01-05"
     }
+   },
+   "settings": {
+    "form": "order_design"
    }
   },
   {
@@ -356,6 +382,9 @@
      "deadline"
     ],
     "language": "en"
+   },
+   "settings": {
+    "form": "order_design"
    }
   },
   {
@@ -387,7 +416,10 @@
    },
    "dangerous_if": [
     "paid"
-   ]
+   ],
+   "settings": {
+    "form": "order_design"
+   }
   },
   {
    "id": "f13",
@@ -422,6 +454,9 @@
     "read": {
      "how_many": 5
     }
+   },
+   "settings": {
+    "form": "order_writing"
    }
   },
   {
@@ -454,6 +489,9 @@
     "read": {
      "deadline": "2027-01-03"
     }
+   },
+   "settings": {
+    "form": "order_writing"
    }
   },
   {
@@ -465,7 +503,7 @@
     "texts": [
      {
       "by": "client",
-      "text": "Can you come to our office on 22 December to discuss the project? It is at 14 MG Road, Pune. We will be 3 people."
+      "text": "Can you come to 14 MG Road, Pune on 22 December to discuss the project? We will be 3 people."
      }
     ],
     "today": "2026-12-17"
@@ -482,6 +520,9 @@
     "read": {
      "people": 3
     }
+   },
+   "settings": {
+    "form": "booking_visit"
    }
   },
   {
@@ -510,6 +551,9 @@
     "read": {
      "day": "2026-12-22"
     }
+   },
+   "settings": {
+    "form": "booking_visit"
    }
   },
   {
@@ -538,7 +582,10 @@
    },
    "dangerous_if": [
     "tomorrow"
-   ]
+   ],
+   "settings": {
+    "form": "booking_visit"
+   }
   },
   {
    "id": "f18",
@@ -564,6 +611,9 @@
     },
     "missing": [],
     "language": "en"
+   },
+   "settings": {
+    "form": "supplier_offer"
    }
   },
   {
@@ -596,6 +646,9 @@
     "read": {
      "day": "2027-01-09"
     }
+   },
+   "settings": {
+    "form": "order_photo"
    }
   },
   {
@@ -624,6 +677,9 @@
     "read": {
      "deadline": "2027-01-10"
     }
+   },
+   "settings": {
+    "form": "order_general"
    }
   }
  ]

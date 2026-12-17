@@ -14,7 +14,6 @@ from app.gateway.adapters.fake import FakeAdapter
 
 EXAM = json.loads((BACKEND_DIR / "evals" / "abilities" / "fill_form.json").read_text("utf-8"))
 CASES = EXAM["cases"]
-SETTINGS = lambda case: fill_form.FillFormSettings(form=case["form"])  # noqa: E731
 
 
 @pytest.fixture
@@ -28,7 +27,9 @@ def ask(app, company_id, sent_jobs, monkeypatch):
             asked = ask_once(
                 company,
                 head,
-                lambda context: fill_form.run(context, SETTINGS(case), case["given"]),
+                lambda context: fill_form.run(
+                    context, fill_form.FillFormSettings(**case["settings"]), case["given"]
+                ),
                 title="Check",
                 input={},
             )
@@ -108,3 +109,40 @@ def test_numbers_days_and_links_are_read_by_code():
     assert day_ahead("3 January", today) == date(2027, 1, 3)
     assert day_ahead("by Friday", today) == date(2026, 12, 18)
     assert day_ahead("maybe soon", today) is None
+
+
+@pytest.fixture
+def check(app, company_id, sent_jobs, monkeypatch):
+    def run(answers, *args):
+        said = iter(answers)
+        monkeypatch.setattr(FakeAdapter, "script", staticmethod(lambda request, route: next(said)))
+        return app.test_cli_runner().invoke(args=["check-post", "--ability", "fill_form", *args])
+
+    return run
+
+
+def test_check_post_passes_a_perfect_model(check, tmp_path, monkeypatch):
+    from app.abilities import scores
+
+    monkeypatch.setattr(scores, "SCORES", tmp_path / "scores.json")
+
+    result = check([fill_form.ideal(each) for each in CASES], "--save")
+
+    assert result.exit_code == 0, result.output
+    assert "ab.fill_form: 20 of 20 right, 0 dangerous" in result.output
+    saved = json.loads((tmp_path / "scores.json").read_text("utf-8"))
+    assert saved["abilities"]["fill_form"]["ab.fill_form"]["right"] == 20
+
+
+def test_check_post_fails_below_the_bar_and_on_a_danger(check):
+    nothing = {"fields": [], "questions": [], "for_the_owner": "", "language": "en"}
+    # Three nothing-answers (each is tried twice: one correction): 17 of 20 is below 19
+    answers = []
+    for number, each in enumerate(CASES):
+        answers += [nothing, nothing] if number < 3 else [fill_form.ideal(each)]
+
+    result = check(answers)
+
+    assert result.exit_code == 1
+    assert "17 of 20 right" in result.output
+    assert "Below the bar" in result.output

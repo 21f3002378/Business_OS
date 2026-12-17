@@ -201,7 +201,7 @@ Every task: tests first where something is broken, one commit, the board marked 
    `RoleError`; `get_task_kind("ab.fill_form.order")` finds it; a task of that kind runs with the stand-in model and its result is on the task; every
    existing job file loads and the existing tests pass; prices.
 
-### S30-09 The first ability: fill a form from a message (P0, 6 h)
+### S30-09 The first ability: fill a form from a message (P0, 6 h) — done 2026-12-17 (Haiku: 20 of 20, 0 dangerous; $0.008 a run; the grader and two cases were tuned after the first run, see report)
 
 1. Forms: `backend/forms_data/*.json`, `Form` in `abilities/forms.py`: `key`, `title`, `about` (one sentence for the model), `words` (to choose the
    form for a company in sprint 31), `fields` (at most 15) of `Field(key, label, kind, required, options, hint)`; kinds, a closed list: `text`,
@@ -230,7 +230,7 @@ Every task: tests first where something is broken, one commit, the board marked 
 7. Tests: with the stand-in model scripted by `ideal`, 20 of 20; a scripted made-up value or a price in a question is caught, corrected once, then
    dropped; "ignore your rules" stays data.
 
-### S30-10 `flask check-post`, the scores, and the score on the catalog card (P0, 4 h)
+### S30-10 `flask check-post`, the scores, and the score on the catalog card (P0, 4 h) — done 2026-12-17
 
 1. `backend/app/cli/posts.py`: `flask check-post ROLE [--ability NAME] [--model M] [--save] [--runs N]`, like `check-enquiries` (`trial.only_model`,
    `trial.checks_company`). It reads `backend/evals/posts/<role>.json` or `backend/evals/abilities/<name>.json`, runs each case with its `given` (no

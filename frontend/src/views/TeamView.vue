@@ -266,6 +266,13 @@ const person = (post) =>
           </ul>
         </details>
         <p
+          v-if="post.tested?.length"
+          class="muted tested"
+        >
+          Tested: {{ post.tested.join('; ') }}.
+          {{ post.offered_as_ai === false ? 'For a person until its exam is passed.' : '' }}
+        </p>
+        <p
           v-if="!post.person_only && !post.holder"
           class="muted price"
         >
@@ -307,7 +314,7 @@ const person = (post) =>
             v-if="!post.person_only"
             :label="`Add ${post.name} as an AI employee`"
             size="small"
-            :disabled="Boolean(busy)"
+            :disabled="Boolean(busy) || post.offered_as_ai === false"
             @click="addAi(post)"
           />
           <Button

@@ -1,0 +1,14 @@
+{
+ "posts": {},
+ "abilities": {
+  "fill_form": {
+   "ab.fill_form": {
+    "right": 20,
+    "tried": 20,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-17"
+   }
+  }
+ }
+}

@@ -34,6 +34,8 @@ class PostOut(BaseModel):
     may_use: list[str] = Field(default=[], description="What it may use, in words")
     works: list[str] = Field(default=[], description="When it works, in words")
     credits_a_month: int = Field(default=0, description="For what runs by itself")
+    tested: list[str] = Field(default=[], description="The exam of each work, in words")
+    offered_as_ai: bool = Field(default=True, description="False until the exams are passed")
 
 
 class PracticeOut(BaseModel):
@@ -76,6 +78,8 @@ def _out(post: posts.Post) -> PostOut:
         may_use=list(post.may_use),
         works=list(post.works),
         credits_a_month=post.credits_a_month,
+        tested=list(post.tested),
+        offered_as_ai=post.offered_as_ai,
     )
 
 

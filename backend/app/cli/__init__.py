@@ -16,6 +16,7 @@ from app.cli.demo import demo_fresh_command
 from app.cli.enquiries import check_enquiries_command
 from app.cli.hiring import check_hiring_command
 from app.cli.load_test import load_test_companies_command
+from app.cli.posts import check_post_command
 from app.cli.restock import check_restock_command
 from app.cli.scenarios import load_scenario_command, reconcile_command
 from app.cli.splits import check_splits_command
@@ -94,6 +95,7 @@ def register_cli(app: Flask) -> None:
     app.cli.add_command(check_builder_command)
     app.cli.add_command(check_team_command)
     app.cli.add_command(check_enquiries_command)
+    app.cli.add_command(check_post_command)
     app.cli.add_command(check_talk_command)
     app.cli.add_command(check_all_command)
     app.cli.add_command(check_splits_command)

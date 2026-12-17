@@ -42,7 +42,7 @@ def card_of(company_id: uuid.UUID, keys: Any, titles: Any) -> dict[str, Any] | N
                     "key": post.key,
                     "title": post.title,
                     "name": post.name,
-                    "kind": "person" if post.person_only else "ai",
+                    "kind": "person" if post.person_only or not post.offered_as_ai else "ai",
                     "person_only": post.person_only,
                     "does": post.does,
                     "credits_a_month": post.credits_a_month,
