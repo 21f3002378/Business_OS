@@ -104,6 +104,8 @@ class MemberBlock(_Strict):
     does: Sentence | None = None
     # The owner may ask this employee for work too (D43, D114)
     owner_contact: bool = False
+    # Heads their department: the others of it report to this post, not to the CEO (S29-06)
+    leads: bool = False
     # Never part of a proposed company: the owner adds it from the catalog
     catalog_only: bool = False
 

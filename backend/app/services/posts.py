@@ -270,7 +270,6 @@ def add_ai_post(company_id: uuid.UUID, key: str, *, name: str | None, actor: Act
         for department in needs:
             _ensure_department(company, department)
         name = _free_name(company_id, name or block.name)
-        head = _head(company_id)
         spec = get_job(job.role, job.also)
         origin = origin_for(company, actor)
         member = Member(
@@ -281,7 +280,7 @@ def add_ai_post(company_id: uuid.UUID, key: str, *, name: str | None, actor: Act
             display_name=name,
             title=block.title,
             department_id=_department_id(company_id, block.department),
-            reports_to_id=head.id,
+            reports_to_id=_boss_for(company_id, block).id,
             status="probation",
             owner_contact=block.owner_contact,
             sort_order=_next_order(company_id),
@@ -293,6 +292,7 @@ def add_ai_post(company_id: uuid.UUID, key: str, *, name: str | None, actor: Act
         install_spec(
             company, member, spec, actor=actor, data_origin=origin, probation_report=report
         )
+        _take_over(company_id, member, block, actor)
         _note(company_id, "post.added", member, actor, {"post": key})
         refresh_playbooks(company_id, actor=actor)
     announce(company_id, "post.added")
@@ -348,11 +348,12 @@ def mark_person(company_id: uuid.UUID, key: str, *, name: str, actor: Actor) -> 
             name=name or block.title,
             title=block.title,
             department_id=_department_id(company_id, block.department),
-            reports_to_id=_head(company_id).id,
+            reports_to_id=_boss_for(company_id, block).id,
             skills=[],
             actor=actor,
             role_key=key,
         )
+        _take_over(company_id, member, block, actor)
         _note(company_id, "post.person", member, actor, {"post": key})
         refresh_playbooks(company_id, actor=actor)
     announce(company_id, "post.added")
@@ -401,6 +402,52 @@ def _head(company_id: uuid.UUID) -> Member:
     if head is None:
         raise AppError("The company has no head.", code="no_head", status=409)
     return head
+
+
+def _boss_for(company_id: uuid.UUID, block: MemberBlock) -> Member:
+    """The holder of the post that leads this department, if there is one at work; else the
+    head of the company. A post that leads reports to the head itself."""
+    head = _head(company_id)
+    if block.leads:
+        return head
+    lead_keys = [
+        each.key
+        for each in building_blocks().members
+        if each.leads and each.department == block.department and each.key != block.key
+    ]
+    lead = db.session.scalars(
+        scoped(Member, company_id)
+        .where(Member.role_key.in_(lead_keys), Member.status != "retired")
+        .order_by(Member.sort_order)
+    ).first()
+    return lead or head
+
+
+def _take_over(company_id: uuid.UUID, lead: Member, block: MemberBlock, actor: Actor) -> None:
+    """A head came after the others: those of its department who report to the CEO now report
+    to it, each change in the log."""
+    if not block.leads or lead.department_id is None:
+        return
+    head = _head(company_id)
+    if lead.id == head.id:
+        return
+    for member in db.session.scalars(
+        scoped(Member, company_id).where(
+            Member.department_id == lead.department_id,
+            Member.reports_to_id == head.id,
+            Member.id != lead.id,
+            Member.status != "retired",
+        )
+    ):
+        member.reports_to_id = lead.id
+        audit(
+            company_id,
+            "member.boss_changed",
+            actor=actor,
+            target_type="member",
+            target_id=member.id,
+            details={"from": str(head.id), "to": str(lead.id)},
+        )
 
 
 def _next_order(company_id: uuid.UUID) -> int:

@@ -137,7 +137,7 @@ Every bug: write the test first, see it fail, then fix. Each task ends with its 
    at least 44×44 px; a "Close" button at the bottom of the drawer calls the same close.
 3. Tests: Vitest for `TaskDrawer` (X and "Close" both emit `close`); the browser check covers the three addresses and the link from the Aditi window.
 
-### S29-06 People stand under the head of their department (P1, 3 h)
+### S29-06 People stand under the head of their department (P1, 3 h) — done 2026-12-17
 
 1. `backend/builder_data/company.json`: `"leads": true` for `sales_manager`, `inventory_manager`, `procurement_manager`, `finance_manager`, `product_manager`,
    `marketing_lead`. `backend/app/services/building_blocks.py` `MemberBlock`: `leads: bool = False`.

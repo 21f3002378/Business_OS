@@ -385,7 +385,6 @@ def test_the_restock_of_a_described_company_ends_in_one_request(
     assert requests[0].amount_minor > 0
 
 
-
 def test_filling_a_described_sample_also_writes_its_chat_lines(aditi, sent_jobs):
     """S29-02: the rooms of a described sample were empty after "Fill it with made-up records"."""
     from app.models.chat import ChatMessage
@@ -395,6 +394,4 @@ def test_filling_a_described_sample_also_writes_its_chat_lines(aditi, sent_jobs)
     execute_task(task.id)
     db.session.expire_all()
 
-    assert db.session.scalars(
-        select(ChatMessage).where(ChatMessage.company_id == company.id)
-    ).all()
+    assert db.session.scalars(select(ChatMessage).where(ChatMessage.company_id == company.id)).all()
