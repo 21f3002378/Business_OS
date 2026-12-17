@@ -352,6 +352,7 @@ After the repairs the reviewer gave **3.7 of 5** (from 2.8), no P0 left. Also re
 ### Mohit's own try as a video editing company (2026-12-17)
 
 Full note: [reports/mohit-try-video-editing-2026-12-17.md](reports/mohit-try-video-editing-2026-12-17.md). Role research: [research/company-roles-agent-plugin-atlas.md](research/company-roles-agent-plugin-atlas.md) (made by the reviewer). The next group is planned from these two, with [vision.md](vision.md).
+**Proposed on 2026-12-17 as group 5, sprints 30 to 36:** [group-5-plan.md](group-5-plan.md) (waiting for Mohit's answers).
 
 | Wish | From | Where |
 | --- | --- | --- |
