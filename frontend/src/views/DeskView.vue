@@ -9,6 +9,7 @@ import LoadError from '@/components/LoadError.vue'
 import MemberKindTag from '@/components/MemberKindTag.vue'
 import TaskLine from '@/components/TaskLine.vue'
 import { useOpenTask } from '@/composables/useOpenTask.js'
+import PeopleOpenWork from '@/components/people/PeopleOpenWork.vue'
 import { formatMoment, plural } from '@/lib/format.js'
 import { memberStatusLabel } from '@/lib/labels.js'
 import { useOrgStore } from '@/stores/org.js'
@@ -178,6 +179,12 @@ function talkTo() {
         v-if="part === 'work'"
         data-part="work"
       >
+        <PeopleOpenWork
+          v-if="desk.kind === 'human'"
+          :key="desk.member_id"
+          :company-id="session.currentCompanyId"
+          :member-id="desk.member_id"
+        />
         <form
           class="search"
           @submit.prevent="find"

@@ -12,6 +12,7 @@ import FirstStepsCard from '@/components/home/FirstStepsCard.vue'
 import InsightsPanel from '@/components/home/InsightsPanel.vue'
 import WritePanel from '@/components/home/WritePanel.vue'
 import ListReminders from '@/components/ListReminders.vue'
+import PeopleOpenWork from '@/components/people/PeopleOpenWork.vue'
 import KeyNumbersPanel from '@/components/KeyNumbersPanel.vue'
 import TaskLine from '@/components/TaskLine.vue'
 import TaskPanel from '@/components/TaskPanel.vue'
@@ -189,6 +190,11 @@ const news = computed(() => {
       :company-id="session.currentCompanyId"
     />
     <ListReminders />
+    <PeopleOpenWork
+      v-if="session.isOwner"
+      :key="`people-${session.currentCompanyId}`"
+      :company-id="session.currentCompanyId"
+    />
     <div class="home-parts">
       <section
         v-if="runsOut"

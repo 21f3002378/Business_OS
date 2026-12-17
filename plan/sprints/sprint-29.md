@@ -158,7 +158,7 @@ Every bug: write the test first, see it fail, then fix. Each task ends with its 
 4. `backend/app/services/chat.py:445-449`: the staff line becomes "Only the owner can ask {name} here. Tell the owner what you need."
 5. Tests: a staff login gets `may_open_desk` true only for its own desk and those below; another desk → 403; the line in the room.
 
-### S29-08 People's work from Home and the desk (P1, 4 h)
+### S29-08 People's work from Home and the desk (P1, 4 h) — done 2026-12-17
 
 1. Show `frontend/src/components/people/WorkCard.vue` (the buttons Start, Hand in, Accept, Send back, Take back; check they are all there) also on Home in
    "Team today" (`frontend/src/views/HomeView.vue`) for each person with open work, on the desk of a person (`frontend/src/views/DeskView.vue`, tab Work), and in
