@@ -1,0 +1,39 @@
+{
+  "key": "supplier_offer",
+  "title": "Offer of a supplier",
+  "about": "A supplier tells what they offer and on what terms.",
+  "words": "supplier offer rate quotation vendor terms",
+  "fields": [
+    {
+      "key": "what",
+      "label": "What is offered",
+      "kind": "long_text",
+      "required": true
+    },
+    {
+      "key": "how_many",
+      "label": "How many or how much at a time",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "key": "rate",
+      "label": "The rate the supplier said",
+      "kind": "text",
+      "required": true,
+      "hint": "Only what the supplier said, copied."
+    },
+    {
+      "key": "delivery",
+      "label": "When it can be delivered",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "key": "terms",
+      "label": "Payment or other terms",
+      "kind": "long_text",
+      "required": false
+    }
+  ]
+}

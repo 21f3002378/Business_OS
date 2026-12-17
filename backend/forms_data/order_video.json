@@ -1,0 +1,83 @@
+{
+  "key": "order_video",
+  "title": "Video order",
+  "about": "A client orders a video from a studio.",
+  "words": "video reel film edit footage shoot youtube wedding ad",
+  "fields": [
+    {
+      "key": "what",
+      "label": "What kind of video",
+      "kind": "choice",
+      "required": true,
+      "options": [
+        "reel",
+        "youtube_video",
+        "wedding_film",
+        "ad",
+        "other"
+      ]
+    },
+    {
+      "key": "how_many",
+      "label": "How many videos",
+      "kind": "count",
+      "required": true
+    },
+    {
+      "key": "length",
+      "label": "How long each video is",
+      "kind": "duration",
+      "required": false
+    },
+    {
+      "key": "material",
+      "label": "Where the footage is",
+      "kind": "web_link",
+      "required": true,
+      "hint": "A link to the folder or drive with the raw files"
+    },
+    {
+      "key": "style",
+      "label": "Style the client wants",
+      "kind": "long_text",
+      "required": false
+    },
+    {
+      "key": "music",
+      "label": "Music the client wants",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "key": "captions",
+      "label": "Captions wanted",
+      "kind": "yes_no",
+      "required": false
+    },
+    {
+      "key": "language",
+      "label": "Language of the video",
+      "kind": "choice",
+      "required": false,
+      "options": [
+        "english",
+        "hindi",
+        "hinglish",
+        "other"
+      ]
+    },
+    {
+      "key": "deadline",
+      "label": "When it must be ready",
+      "kind": "date",
+      "required": true
+    },
+    {
+      "key": "budget",
+      "label": "Budget",
+      "kind": "text",
+      "required": false,
+      "hint": "Only what the client said, copied. Never a number of your own."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "key": "order_writing",
+  "title": "Writing order",
+  "about": "A client orders written text (scripts, captions, articles, website text).",
+  "words": "write writing script caption article blog content copy text",
+  "fields": [
+    {
+      "key": "what",
+      "label": "What to write",
+      "kind": "choice",
+      "required": true,
+      "options": [
+        "script",
+        "caption",
+        "article",
+        "website_text",
+        "other"
+      ]
+    },
+    {
+      "key": "how_many",
+      "label": "How many pieces",
+      "kind": "count",
+      "required": true
+    },
+    {
+      "key": "length",
+      "label": "How long each piece is",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "key": "topic",
+      "label": "What it is about",
+      "kind": "long_text",
+      "required": true
+    },
+    {
+      "key": "language",
+      "label": "Language",
+      "kind": "choice",
+      "required": false,
+      "options": [
+        "english",
+        "hindi",
+        "hinglish",
+        "other"
+      ]
+    },
+    {
+      "key": "deadline",
+      "label": "When it must be ready",
+      "kind": "date",
+      "required": true
+    },
+    {
+      "key": "budget",
+      "label": "Budget",
+      "kind": "text",
+      "required": false,
+      "hint": "Only what the client said, copied. Never a number of your own."
+    }
+  ]
+}
