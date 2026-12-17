@@ -130,7 +130,7 @@ Every task: tests first where something is broken, one commit, the board marked 
 6. Tests: the building blocks load; a by-hand studio company gets Leadership, Sales, Studio, Customer Support and Finance, no Production; Kabir and
    Rohan with client work; the client work pack is on.
 
-### S30-05 Aditi knows the company (P0, 5 h)
+### S30-05 Aditi knows the company (P0, 5 h) — done 2026-12-17 (Haiku: 8 of 8 in the second run; the first run, 4 of 8, led to counts of shown lists being allowed)
 
 1. New `backend/app/services/profile.py`, `profile_of(company_id) -> dict`, read only: `name`; `what_it_does` (the plan's description, at most 1,200
    characters; left out when there is no plan); `kinds_of_business` (labels of `settings["business"]["lines"]`); `departments` (names); `team`

@@ -50,6 +50,7 @@ KINDS: list[Kind] = [
     Kind("how to do something", check_talk_command, ("--section", "how_to")),
     Kind("add people", check_talk_command, ("--section", "add_people")),
     Kind("must not become a card", check_talk_command, ("--section", "no_card")),
+    Kind("about the company", check_talk_command, ("--section", "company")),
 ]
 
 

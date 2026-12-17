@@ -52,6 +52,7 @@
     "people_too_many": "I read only the first {count} jobs. Ask again for the others.",
     "people_none": "I could not find a job to add in that. Say it like \"add a tester and a code reviewer\".",
     "no_ai_plain": "{name} may not read your company yet, so she only understands the ready questions, adding people and \"how do I\" questions. Press Allow the AI to let her help with everything.",
+    "about_company": "Here is what I know about your company:\n{text}",
     "allow_ai_label": "Allow the AI",
     "runs_out_none": "Nothing runs out soon.",
     "runs_out_total": "These run out first:",
@@ -120,6 +121,7 @@
     "people_too_many": "मैंने सिर्फ़ पहले {count} काम पढ़े हैं। बाकी के लिए दोबारा कहिए।",
     "people_none": "इसमें मुझे जोड़ने लायक कोई काम नहीं मिला। ऐसे कहिए: \"एक टेस्टर और एक कोड रिव्यूअर जोड़ दीजिए\"।",
     "no_ai_plain": "{name} अभी आपकी कंपनी को नहीं पढ़ सकती, इसलिए वह सिर्फ़ तैयार सवाल, लोग जोड़ना और \"कैसे करें\" वाले सवाल समझती है। सब कुछ में मदद के लिए \"AI को इजाज़त दें\" दबाइए।",
+    "about_company": "आपकी कंपनी के बारे में मैं यह जानती हूँ:\n{text}",
     "allow_ai_label": "AI को इजाज़त दें",
     "runs_out_none": "जल्दी कुछ ख़त्म नहीं हो रहा।",
     "runs_out_total": "ये सबसे पहले ख़त्म होंगे:",
@@ -181,6 +183,7 @@
     "people_too_many": "Maine sirf pehle {count} kaam padhe hain. Baaki ke liye dobara kahiye.",
     "people_none": "Isme mujhe jodne layak koi kaam nahi mila. Aise kahiye: \"ek tester aur ek code reviewer jod dijiye\".",
     "no_ai_plain": "{name} abhi aapki company ko nahi padh sakti, isliye woh sirf ready sawaal, log jodna aur \"kaise karein\" wale sawaal samajhti hai. Sab kuch mein madad ke liye \"AI ko ijazat dein\" dabaiye.",
+    "about_company": "Aapki company ke baare mein main yeh jaanti hoon:\n{text}",
     "allow_ai_label": "AI ko ijazat dein",
     "questions": {
       "what_next": "Ab mujhe kya karna chahiye?",

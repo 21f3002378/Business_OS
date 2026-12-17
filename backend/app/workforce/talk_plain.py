@@ -28,7 +28,7 @@ _EDGES = ".!?\"'“”()।:"
 
 @dataclass(frozen=True)
 class Plain:
-    """What was understood: ``kind`` is ``ready``, ``how_to`` or ``people``."""
+    """What was understood: ``kind`` is ``ready``, ``how_to``, ``people`` or ``company``."""
 
     kind: str
     key: str = ""
@@ -63,7 +63,13 @@ def understand(text: str, company_id: uuid.UUID, ready_keys: tuple[str, ...]) ->
     how = _how_to(found)
     if how:
         return Plain("how_to", how)
-    return _people(text, found, company_id)
+    people = _people(text, found, company_id)
+    if people is not None:
+        return people
+    # "What does my company do?", "who works here?": answered from the company's profile
+    return (
+        Plain("company") if any(_has(group, set(found)) for group in _words()["company"]) else None
+    )
 
 
 def _has(group: list[str], seen: set[str]) -> bool:

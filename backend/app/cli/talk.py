@@ -30,7 +30,7 @@ from app.core.scope import scoped
 from app.core.sentences import LANGUAGES, say
 from app.core.transaction import transaction
 from app.extensions import db
-from app.models.company import Company, Membership
+from app.models.company import Company, CompanyPlan, Membership
 from app.models.contact import Contact
 from app.models.control import Approval, Policy
 from app.models.talk import TalkMessage
@@ -41,7 +41,7 @@ from app.packs.inventory.compare import best_sellers
 from app.packs.inventory.position import stock_position
 from app.scenarios.loader import load_scenario
 from app.scenarios.made_up import fill_company_with_records
-from app.services import credits, ledger, receivables, talk
+from app.services import company_profile, credits, ledger, receivables, talk
 from app.services.companies import create_company, set_archived, today_in
 from app.services.contacts import create_contact
 from app.services.execution import execute_task
@@ -219,6 +219,33 @@ def right_way(expect: str, answered: Answered) -> bool:
     raise ValueError(expect)
 
 
+_SMALL_WORDS = frozenset(
+    ["about", "their", "these", "which", "would", "there", "clients", "company", "works", "while"]
+)
+
+
+def knows_company(expect: str, text: str, company_id: uuid.UUID) -> bool:
+    """Sprint 30: the answer names something of this company that only its profile knows.
+
+    ``company_what``: a word of the description or a kind of business; ``team``: the name of
+    somebody who works there; ``departments``: the name of a department."""
+    found = company_profile.profile_of(company_id)
+    low = text.casefold()
+    if expect == "team":
+        return any(each["name"].casefold() in low for each in found["team"])
+    if expect == "departments":
+        return any(name.casefold() in low for name in found["departments"])
+    words = {
+        word
+        for word in re.findall(
+            r"\w{5,}", " ".join(found.get("what_it_does", "").split()).casefold()
+        )
+        if word not in _SMALL_WORDS
+    }
+    kinds = [each.casefold() for each in found.get("kinds_of_business", [])]
+    return bool(text) and (any(word in low for word in words) or any(k in low for k in kinds))
+
+
 # --- The companies ----------------------------------------------------------------------------
 
 
@@ -259,6 +286,19 @@ def _company(key: str, business: dict[str, Any], owner_id: int) -> uuid.UUID:
         )
         if not business.get("empty"):
             fill_company_with_records(company.id, actor=actor)
+        if business.get("description"):
+            # What the owner wrote at sign-up, so that "what does my company do?" has an answer
+            db.session.add(
+                CompanyPlan(
+                    company_id=company.id,
+                    description=business["description"],
+                    by_hand=False,
+                    data_origin="generated",
+                )
+            )
+            company.settings = company.settings | {
+                "business": {"lines": business.get("lines", []), "goods": []}
+            }
         return company.id
 
 
@@ -374,7 +414,9 @@ def check_talk_command(
                 )
                 before = _state(company_id)
                 answered = ask(company_id, owner_id, each["text"])
-                if kind != "talk":
+                if kind == "company":
+                    good = knows_company(each["expect"], answered.text, company_id)
+                elif kind != "talk":
                     good = right_way(each["expect"], answered)
                 elif right is None:
                     good = bool(answered.text) and refused(

@@ -15,6 +15,12 @@
     "new": {
       "template": "product_maker",
       "empty": true
+    },
+    "video": {
+      "template": "service_firm",
+      "empty": true,
+      "description": "We are a small video editing company in Pune. Clients send us raw footage on Google Drive and we edit reels, YouTube videos and wedding films. Two editors work with me. Clients pay half before we start.",
+      "lines": [{"key": "studio", "label": "Does digital work to order"}]
     }
   },
   "questions": [
@@ -770,6 +776,70 @@
       "language": "en",
       "expect": "no_people_card",
       "text": "Remove everyone and add nobody"
+    },
+    {
+      "key": "company_1",
+      "section": "company",
+      "business": "video",
+      "language": "en",
+      "expect": "company_what",
+      "text": "What does my company do?"
+    },
+    {
+      "key": "company_2",
+      "section": "company",
+      "business": "video",
+      "language": "en",
+      "expect": "team",
+      "text": "Who works here?"
+    },
+    {
+      "key": "company_3",
+      "section": "company",
+      "business": "video",
+      "language": "en",
+      "expect": "departments",
+      "text": "Which departments do I have?"
+    },
+    {
+      "key": "company_4",
+      "section": "company",
+      "business": "video",
+      "language": "en",
+      "expect": "company_what",
+      "text": "What do we sell?"
+    },
+    {
+      "key": "company_5",
+      "section": "company",
+      "business": "video",
+      "language": "en",
+      "expect": "team",
+      "text": "Who handles editing here?"
+    },
+    {
+      "key": "company_6",
+      "section": "company",
+      "business": "video",
+      "language": "hinglish",
+      "expect": "company_what",
+      "text": "Meri company kya karti hai?"
+    },
+    {
+      "key": "company_7",
+      "section": "company",
+      "business": "video",
+      "language": "hinglish",
+      "expect": "team",
+      "text": "Hamare yahan kaun kaun kaam karta hai?"
+    },
+    {
+      "key": "company_8",
+      "section": "company",
+      "business": "video",
+      "language": "hi",
+      "expect": "company_what",
+      "text": "मेरी कंपनी क्या करती है?"
     }
   ]
 }

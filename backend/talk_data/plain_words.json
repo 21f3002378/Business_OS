@@ -9,6 +9,7 @@
     "open_quotes": [["open", "quotes"], ["quotes", "waiting"], ["quotes", "open"], ["quotation", "pending"], ["quote", "pending"]],
     "money_this_month": [["money", "this", "month"], ["this", "month", "money"], ["is", "mahine", "paisa"], ["इस", "महीने", "पैसा"], ["income", "this", "month"]]
   },
+  "company": [["company", "do"], ["company", "does"], ["about", "my", "company"], ["about", "our", "company"], ["who", "works"], ["who", "work", "here"], ["which", "departments"], ["my", "departments"], ["my", "team"], ["our", "team"], ["meri", "company", "kya"], ["hamari", "company", "kya"], ["company", "kya", "karti"], ["kaun", "kaam"], ["kaun", "kaun"], ["मेरी", "कंपनी"], ["हमारी", "कंपनी"], ["कंपनी", "क्या"], ["कौन", "काम"]],
   "how_to": {
     "raise_limit": [["limit"], ["सीमा"], ["limit", "badhao"]],
     "ask_more_credits": [["credits"], ["credit"], ["क्रेडिट"]],
