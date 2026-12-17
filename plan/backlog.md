@@ -304,3 +304,21 @@ See [proposals/outside-review-1.md](proposals/outside-review-1.md): 7 bugs (tick
 | Files Aditi may read (knowledge base) | Outside review | 28, if Mohit says yes |
 | A coding agent that writes and runs apps | Outside review, M | After the competition, a one-day trial outside the app (D122, D135) |
 | Streaming the text of a model; plans and subscriptions; e-mail checks for new logins | Outside review | Not planned (cost; D105; needs a mail service with the server) |
+
+## From the stop 2 review (2026-12-17)
+
+See [proposals/outside-review-2.md](proposals/outside-review-2.md): the review agent's test of group 4 found 5 showstoppers and more bugs, and asked for a multi-agent
+architecture. The bugs go into [sprint 29](sprints/sprint-29.md); the architecture wishes wait for the next group, after the owners' demo. **Proposed, waiting for Mohit's answers.**
+
+| Wish | From | Where |
+| --- | --- | --- |
+| Silent 500 in the chat; empty ready-made sample; card numbers not refused; covered buttons on small screens; the X of the task window | Stop 2 review | 29 (S29-01 to S29-05) |
+| People under the head of their department; staff desk links; people's work on Home; login twice; "Throw away"; Hindi money words; days late; small words | Stop 2 review | 29 (S29-06 to S29-13) |
+| The budget shown working with credits on | Stop 2 review | 29 (S29-10), in the test database |
+| Aditi plans work from a goal, gives it down the chart, checks and sums up | Stop 2 review, M (14 December) | Next group, first (C2) |
+| An AI post made from parts (title, department, kinds of work from the list, credit cap) | Stop 2 review | Next group (C1; changes D141 in one point) |
+| Agents chat with each other | Stop 2 review, M | Only as real hand-offs through C2 (C3) |
+| Aditi answers in Hindi | Stop 2 review | Next group |
+| Gmail, WhatsApp, Slack, GitHub, Stripe or Razorpay, Notion | Stop 2 review | After going online, one at a time, each message approved (C6) |
+| Technology builds apps that run; BYOK; subscription plans | Stop 2 review | Not before the competition (D122, D105) |
+| One orchestrator with tool calls and limits; tool rights in code | Stop 2 review | Already there (`app/runtime/agent.py`, `app/runtime/gate.py`, `app/gateway/limits.py`) |

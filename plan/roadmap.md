@@ -53,7 +53,7 @@ Each step is one group of sprints: planned together, built one after the other, 
 | [21](sprints/sprint-21.md) | Thu 25 Feb | **Ready to show** | A fresh start in two minutes, the demo played twice, everything tested, pushed and in `main` | Must |
 | | until Sun 28 Feb | Free days | | |
 
-**Group 4 (planned and built on 2026-12-16, [plan](group-4-plan.md); waiting at [stop 2](reports/stop-2-review.md) for Mohit's review, not pushed).** Sprints 9 to 21 were built by 16 December, far before their dates, so group 4 uses the time before the demo
+**Group 4 (planned and built on 2026-12-16, [plan](group-4-plan.md); reviewed at [stop 2](reports/stop-2-review.md) on 2026-12-17: repairs first in sprint 29, not pushed).** Sprints 9 to 21 were built by 16 December, far before their dates, so group 4 uses the time before the demo
 with the owners and before the server.
 
 | Sprint | Ready by, at the latest | Name | Checkpoint | Need |
@@ -66,7 +66,8 @@ with the owners and before the server.
 | [26](sprints/sprint-26.md) | Tue 19 Jan | **A desk for each employee** | Rohan's desk from saved records only; staff see only their own and those below, without amounts | Should |
 | [27](sprints/sprint-27.md) | Mon 25 Jan | **Tools you ask for** (Mohit's yes) | A list proposed by the AI, checked by code, practised and approved; no AI code runs | Could |
 | [28](sprints/sprint-28.md) | Sun 31 Jan | **What the company knows** (Mohit's yes) | Aditi answers from an allowed file with its name; a file not allowed never reaches a model | Could |
-| | after 28 | **Stop 2** | Mohit tries it; push and merge after his yes | |
+| | after 28 | **Stop 2** | The review agent's test (2026-12-17): 5 showstoppers, not ready to merge ([triage](proposals/outside-review-2.md)) | |
+| [29](sprints/sprint-29.md) | Mon 21 Dec | **Repairs from the stop 2 review** | The 15 steps of stop 2 end right at four screen sizes; no covered button; no 500; then the push and the merge (D149) | Must |
 
 Sprints 9 to 15 are built. Sprints 16 and 17 are built on local branches (D130). Sprints 18 to 21 are **planned in detail**, checked again against the code of `sprint-17`
 on 2026-12-16; they take back what sprints 16 and 17 left out. The dates are the latest days;

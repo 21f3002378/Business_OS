@@ -25,7 +25,9 @@ changed (edit the plan in the same commit as the code).
 - **Group 4 (sprints 22 to 28) is planned** on 2026-12-16 from an outside review and the agent's own test ([plan](group-4-plan.md), boards
   [22](sprints/sprint-22.md) to [28](sprints/sprint-28.md), [build prompt](prompt-group-4-build.md)): the seven bugs first, then the Use page and budgets, Hindi on every
   page , then the catalog and the CEO's team card, a desk for each employee, and with Mohit's yes tools you ask for and files Aditi
-  may read (stop 2). **Waiting for Mohit's answers.** The branch `self-feedback-1` (registration, repeating bills screen, demo data) is pushed, CI green, not merged yet.
+  may read (stop 2). **Built on 2026-12-16** on local branches, not pushed; `self-feedback-1` is merged into the local `main`, not pushed.
+- **Stop 2 review (2026-12-17):** not ready to merge. One repair sprint first, [sprint 29](sprints/sprint-29.md) ([what is true in the review](proposals/outside-review-2.md),
+  [build prompt](prompt-sprint-29-build.md)); then the push and the merge, the demo with the owners, and the next group. **Waiting for Mohit's answers.**
 - **The AI behind it:** Claude Haiku 5.5 on Mohit's machine (D55, D56), Google Gemini's small model as the free choice for samples (D24, D34).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
   [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),
