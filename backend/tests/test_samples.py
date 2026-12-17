@@ -83,3 +83,18 @@ def test_the_look_at_work_also_tells_aditi_who_pays_late(app, owner_client):
         assert seen.facts["morning_list"] == ["No work of the team is late today."]
         assert seen.facts["late_payments"]
         assert all(each["days_late"] > 0 for each in seen.facts["late_payments"])
+
+
+def test_an_answer_that_says_nothing_is_late_is_sent_back_when_payments_are_late():
+    """Review 3: the model copied "Nothing is late today." from its older answer."""
+    from app.core.looks import Seen
+    from app.workforce.talk import _nothing_late_but_late
+
+    late = {"job_work": Seen({"late_payments": [{"who": "Client C", "days_late": 14}]})}
+    calm = {"job_work": Seen({"morning_list": ["No work of the team is late today."]})}
+    said = {"lines": ["Client C said yes.", "Nothing is late today."]}
+    fine = {"lines": ["No work of the team is late today.", "Client C pays 14 days late."]}
+
+    assert _nothing_late_but_late(said, late)
+    assert not _nothing_late_but_late(fine, late)
+    assert not _nothing_late_but_late(said, calm)
