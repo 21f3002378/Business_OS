@@ -128,12 +128,19 @@ def work(company: Company, _: Period | None, names: Names) -> Seen:
     # late" while a client owes money for weeks (review 3)
     late = receivables.late_payments(company)
     customers = (*late.to_remind, *late.reminded)
-    if customers:
+    shown = sorted(customers, key=lambda each: -each.days_late)[:MOST_ROWS]
+    if shown:
         facts["late_payments"] = [
-            {"who": names.of(each.name), "days_late": each.days_late}
-            for each in sorted(customers, key=lambda each: -each.days_late)[:MOST_ROWS]
+            {"who": names.of(each.name), "days_late": each.days_late} for each in shown
         ]
-    return Seen(facts, sources=(CLIENTS, MONEY) if customers else (CLIENTS,))
+
+    def teach(book: FactBook) -> None:
+        # "Client C is 14 days late" must pass the check of the numbers
+        book.counts.add(len(shown))
+        for each in shown:
+            book.about(names.of(each.name)).days.add(each.days_late)
+
+    return Seen(facts, teach, (CLIENTS, MONEY) if shown else (CLIENTS,))
 
 
 URGENT = (

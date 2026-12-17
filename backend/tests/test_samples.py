@@ -84,6 +84,14 @@ def test_the_look_at_work_also_tells_aditi_who_pays_late(app, owner_client):
         assert seen.facts["late_payments"]
         assert all(each["days_late"] > 0 for each in seen.facts["late_payments"])
 
+        # The days are taught to the check, so a right answer is not sent back
+        from app.core.fact_check import FactBook
+
+        book = FactBook()
+        seen.teach(book)
+        first = seen.facts["late_payments"][0]
+        assert first["days_late"] in book.about(first["who"]).days
+
 
 def test_an_answer_that_says_nothing_is_late_is_sent_back_when_payments_are_late():
     """Review 3: the model copied "Nothing is late today." from its older answer."""
