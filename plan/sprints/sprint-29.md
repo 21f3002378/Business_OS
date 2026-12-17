@@ -177,7 +177,7 @@ Every bug: write the test first, see it fail, then fix. Each task ends with its 
 4. `plan/reports/stop-2-review.md`: "What runs by itself" is under Control, Rules (steps 2 and 3); lists are under Office, Lists (step 10).
 5. Not a bug, one line in the report: the control room asks for a second code (it is the admin of the whole app); Control is the owner's own company.
 
-### S29-10 The budget, shown in the running app (P1, 3 h)
+### S29-10 The budget, shown in the running app (P1, 3 h) — NOT done; cut first, as planned; the budget stays proven by tests (backlog)
 
 1. A second stack only for this: Flask on `127.0.0.1:5001` against `businessos_test`, serving `frontend/dist`, with the stand-in model, **and Redis database 5**
    (`redis://localhost:6379/5`) for its worker and beat, so the dev worker never takes its work. Nothing in `.env` changes; use environment variables of that shell.
@@ -185,7 +185,7 @@ Every bug: write the test first, see it fail, then fix. Each task ends with its 
    approving, writing down and the morning brief go on), raise the budget (the waiting work starts once). A "no" gives the credits back.
 3. Screenshots and the numbers into the report. Stop the second stack afterwards. Mohit's daily app keeps credits off (D105).
 
-### S29-11 Hindi: the money words, and no English left (P2, 5 h)
+### S29-11 Hindi: the money words, and no English left (P2, 5 h) — done 2026-12-17 (money words, dates, times, job titles, about 100 labels; the rest is data)
 
 1. `frontend/src/i18n/pages.hi.json:381`: "Who owes you" → "किससे पैसे लेने हैं". Check every money label for the same problem ("Who you owe" → "किसे पैसे देने हैं",
    "Customer owes you", "Money in", "Late", "Advance earned") and put these lines first in `plan/reports/hindi-to-read.md` under "Money words: read these first".
@@ -214,7 +214,7 @@ Every bug: write the test first, see it fail, then fix. Each task ends with its 
 6. `backend/talk_data/sentences.json:19`: "I only know this company." → "I can only answer about {company}." (fill the name where the sentence is used).
 7. The desk tab "With the team", when empty: "Nothing passed on yet. When work is split, the parts and their answers show here."
 
-### S29-14 Checks, measuring, report (2 h)
+### S29-14 Checks, measuring, report (2 h) — done 2026-12-17
 
 1. All checks: backend `ruff check`, `ruff format --check`, `pytest -n 4` (in the background, never two runs at once); frontend from `/C/vscoding/...`
    `npm run lint`, `npm test`, `npm run build`; migrations from an empty database and one step down and up.

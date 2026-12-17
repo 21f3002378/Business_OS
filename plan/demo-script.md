@@ -123,6 +123,16 @@ Not part of the timed demo. Each takes about a minute; try them once before show
 - **A file:** Control, Files. Add a return rule, switch on "The AI may read this", ask Aditi. "She answers from your own paper and names it."
 - **The cost:** Control, Use. "This is what the AI did for you this month."
 
+## At the end: three money questions (D160)
+
+Ask each owner, in their own words, and write the answers down on the owner's card (Owner 1, 2, 3; no names in the repo):
+
+1. What would you pay for this each month, if it did what you saw today?
+2. What would you stop paying for, or doing yourself, because of it?
+3. Which three jobs matter most to you, so that we make those good first?
+
+Do not suggest a price. Only listen and write.
+
 ## If something goes wrong
 
 | What | Do |

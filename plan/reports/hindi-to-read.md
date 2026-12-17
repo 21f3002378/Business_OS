@@ -4,6 +4,21 @@ Read down the right column (about 30 minutes). Mark what sounds wrong or too dif
 
 Words that stay as they are: BusinessOS, AI, CEO, GST, CSV, Excel, Claude, iPhone (names), and everything a person or a company wrote.
 
+## Money words: read these first (`frontend/src/i18n/pages.hi.json`, 2026-12-17)
+
+| English | Hindi |
+| --- | --- |
+| Who owes you | किससे पैसे लेने हैं |
+| Nobody owes you money right now. | अभी किसी पर आपका पैसा बाकी नहीं है। |
+| Money in · {} | पैसा आया · {} |
+| Customer owes you · {} | ग्राहक पर बाकी · {} |
+| Advance earned · {} | पेशगी, अब कमाई · {} |
+| Late | देर से |
+| Wages | वेतन |
+| Rent | किराया |
+| Unpaid invoices | बिना चुकाए बिल |
+| {} to collect | {} वसूलने हैं |
+
 ## Daily words (`frontend/src/i18n/hi.json`)
 
 | English | Hindi |
