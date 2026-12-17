@@ -166,7 +166,7 @@ Every bug: write the test first, see it fail, then fix. Each task ends with its 
 2. No new server rule: who may press what stays in `backend/app/services/people_work.py`. Reuse the existing API calls.
 3. Tests: Vitest for Home and the desk with a handed-in task (the owner sees Accept and Send back) and for a staff login (only Start and Hand in on its own work).
 
-### S29-09 Login, drafts, addresses, the review list (P1, 2 h)
+### S29-09 Login, drafts, addresses, the review list (P1, 2 h) — done 2026-12-17 (login and Throw away not reproduced; redirect and list fixed)
 
 1. Login: in the browser check count requests to `/api/v1/auth/login` for one press with a wrong password. Expected one. Find the second (a retry in the API
    client after a CSRF answer, or two handlers) and fix it; Vitest asserts one call. The 400 the review saw for `agent-check@example.com` was a wrong password: that

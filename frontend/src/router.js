@@ -167,6 +167,8 @@ export const routes = [
     path: '/employees',
     redirect: (to) => ({ name: 'office', query: { ...to.query, view: 'list' } }),
   },
+  // Lists are under Office; the review list once said Control (S29-09)
+  { path: '/control/lists', redirect: (to) => ({ name: 'lists', query: to.query }) },
   { path: '/decisions', redirect: (to) => ({ name: 'decisions', query: to.query }) },
   { path: '/rules', redirect: (to) => ({ name: 'rules', query: to.query }) },
   {

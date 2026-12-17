@@ -57,6 +57,8 @@ describe('route guards', () => {
   it('leads the old addresses to the new pages', async () => {
     authApi.getMe.mockResolvedValue(ME)
 
+    expect((await visit('/control/lists')).name).toBe('lists')
+
     const company = await visit('/company?member=ravi')
     expect(company.name).toBe('office')
     expect(company.query).toEqual({ member: 'ravi' })

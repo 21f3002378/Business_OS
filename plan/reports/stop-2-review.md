@@ -15,15 +15,15 @@ Steps marked **AI** call the real model (a few calls, inside your limits of $0.5
 | # | Do this | You should see | Sprint |
 | --- | --- | --- | --- |
 | 1 | Open Home, then the sample software firm | Numbers that fit, a full team, chat lines from the last week | 22 |
-| 2 | Control, Use | What the AI did today and this month, by employee; a box for a monthly budget | 23 |
-| 3 | Control, Use: switch one thing under "What runs by itself" off and on again | It stays as you left it | 23 |
+| 2 | Control, Use (credits stay off, so it counts AI calls) | What the AI did today and this month, by employee; a box for a monthly budget | 23 |
+| 3 | Control, **Rules**: switch one thing under "What runs by itself" off and on again | It stays as you left it | 23 |
 | 4 | Switch the language to Hindi, open Office, Money, Control | The pages are in Hindi. Read a few for words that sound wrong | 24 |
 | 5 | Control, Team | A catalog of posts: what each does, what it may use, credits a month. Person-only posts are marked | 25 |
 | 6 | **AI** "Try it first" on a post, then add it | It works once and saves nothing; after adding it is on probation | 25 |
 | 7 | **AI** Ask Aditi: "I want to sell online. Whom do I need?" | A card with posts to tick. Nothing is added before you press | 25 |
 | 8 | Office, list view, "Open the desk" under a name | Its work, what it got from its boss, what it passed on, its job | 26 |
 | 9 | Control, Team: add the **Tool maker** | A new department Technology with one employee | 27 |
-| 10 | **AI** Control, Lists: "A list of my vendors with phone and the date of the next visit, remind me two days before" | A card on Home with the fields and three made-up lines. No list exists yet | 27 |
+| 10 | **AI** Office, **Lists** (the page `/lists`): "A list of my vendors with phone and the date of the next visit, remind me two days before" | A card on Home with the fields and three made-up lines. No list exists yet | 27 |
 | 11 | Press "Make this list", add a line with a visit in two days | The line is on Home under "From your lists" | 27 |
 | 12 | **AI** Ask for a list with a field for card numbers | It is refused | 27 |
 | 13 | Control, Files: add a small text or PDF with a return rule, leave the switch off | It is there, the switch is off | 28 |
