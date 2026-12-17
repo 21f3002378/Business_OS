@@ -25,6 +25,7 @@ from app.models.base import CompanyScoped
 SKIP = {
     "invitations": "links to join: only a scrambled form of each link is kept, and it is of no use",
     "credit_entries": "the book of credits belongs to the owner's wallet, not to one company",
+    "company_file_pieces": "text taken out of the files; the files themselves are in the zip",
 }
 # Private to one login: only the rows of the owner who asks
 PRIVATE = {"talk_messages", "talk_notes"}
@@ -48,7 +49,8 @@ def exported_tables() -> list[Table]:
 
 
 def _cell(value: Any) -> str:
-    if value is None:
+    # The bytes of a file are written as the file itself, not into a table
+    if value is None or isinstance(value, (bytes, memoryview)):
         return ""
     if isinstance(value, (dict, list)):
         return json.dumps(value, ensure_ascii=False)
@@ -83,7 +85,11 @@ def build(company_id: uuid.UUID, owner_id: int) -> bytes:
             query = select(table).where(table.c.company_id == company_id)
             if table.name in PRIVATE:
                 query = query.where(table.c.user_id == owner_id)
-            archive.writestr(f"{table.name}.csv", _csv(table, db.session.execute(query).all()))
+            rows = db.session.execute(query).all()
+            archive.writestr(f"{table.name}.csv", _csv(table, rows))
+            if table.name == "company_files":
+                for row in rows:
+                    archive.writestr(f"files/{row.id}/{row.name}", bytes(row.content))
         archive.writestr("README.txt", README)
     return buffer.getvalue()
 

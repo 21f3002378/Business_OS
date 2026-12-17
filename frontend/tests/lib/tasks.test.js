@@ -97,3 +97,20 @@ describe('moments and small costs', () => {
     expect(formatMicros(9600)).toBe('$0.0096')
   })
 })
+
+describe('the work of a person', () => {
+  const of = (status, lastNote = null) => ({ status, last_note: lastNote })
+  const note = (text, step = 'hand_in') => ({ step, text })
+
+  it.each([
+    [of('given'), 'Ravi has this and has not started.'],
+    [of('started'), 'Ravi is working on it.'],
+    [of('handed_in'), 'Ravi handed it in. It waits for an Accept.'],
+    [of('handed_in', note('Packed 10 kg')), 'Ravi handed it in: “Packed 10 kg”. It waits for an Accept.'],
+    [of('sent_back', note('Bigger', 'send_back')), 'Sent back to Ravi: “Bigger”.'],
+    [of('sent_back'), 'Sent back to Ravi.'],
+    [of('done', note('Packed 10 kg')), 'Ravi finished this: “Packed 10 kg”.'],
+  ])('%j', (task, sentence) => {
+    expect(taskSentence(task, 'Ravi')).toBe(sentence)
+  })
+})

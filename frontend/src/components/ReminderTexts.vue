@@ -3,7 +3,7 @@ import Button from 'primevue/button'
 import { ref } from 'vue'
 
 import WhatsAppButton from '@/components/WhatsAppButton.vue'
-import { formatDay, formatDays, formatMoney } from '@/lib/format.js'
+import { daysLateNow, formatDay, formatDays, formatMoney } from '@/lib/format.js'
 
 /**
  * @typedef {object} Reminder
@@ -53,7 +53,8 @@ async function copy({ contact_id: id, text }) {
         <span class="nowrap amount">{{ formatMoney(reminder.late_minor, currency) }}</span>
       </h4>
       <small class="muted">
-        Not paid since {{ formatDay(reminder.since) }}: {{ formatDays(reminder.days_late) }} later than
+        Not paid since {{ formatDay(reminder.since) }}:
+        {{ formatDays(daysLateNow(reminder.since, reminder.agreed_days)) }} later than
         agreed.
       </small>
       <blockquote>{{ reminder.text }}</blockquote>

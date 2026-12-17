@@ -8,8 +8,12 @@ company never breaks because a post is not there.
 
 from __future__ import annotations
 
+import json
 import uuid
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from functools import cache
+from pathlib import Path
 from typing import Any
 
 from flask import current_app
@@ -26,13 +30,16 @@ from app.extensions import db
 from app.models.company import Company, CompanyPack
 from app.models.org import AT_WORK, Department, Member
 from app.models.work import Playbook, Trigger
-from app.services import employees, people
+from app.services import app_settings, credits, employees, people, tasks
 from app.services.building_blocks import MemberBlock, building_blocks
-from app.services.companies import get_company, origin_for
+from app.services.companies import get_company, origin_for, today_in
 from app.services.playbooks import members_by_role, missing_roles
 from app.services.specs import get_job, get_role, install_spec
+from app.services.triggers import next_due
 
 LONGEST_NAME = 120
+_TOOL_WORDS = Path(__file__).resolve().parents[2] / "talk_data" / "tool_words.json"
+PRACTICE = "org.post_practice"
 
 
 @dataclass(frozen=True)
@@ -51,6 +58,11 @@ class Post:
     holder_name: str | None = None
     # Only a person can hold it (S18-03)
     person_only: bool = False
+    # What an AI employee in this post may use, and when it works, in words
+    may_use: tuple[str, ...] = ()
+    works: tuple[str, ...] = ()
+    # Credits for what runs by itself in a month. Work that is asked for is not guessed
+    credits_a_month: int = 0
 
 
 def _lines_of(company: Company) -> set[str]:
@@ -99,8 +111,12 @@ def catalogue(company_id: uuid.UUID) -> list[Post]:
     playbooks = _playbooks_of(company_id)
     head = building_blocks().head.key
     found = []
+    off = set(app_settings.get("posts_off").split(",")) - {head}
     for block in _blocks_for(_lines_of(company)):
         held = _holder(company_id, block.key)
+        # Switched off for the whole app: not offered, but whoever holds it stays
+        if held is None and block.key in off:
+            continue
         found.append(
             Post(
                 key=block.key,
@@ -114,9 +130,46 @@ def catalogue(company_id: uuid.UUID) -> list[Post]:
                 member_id=held.id if held else None,
                 holder_name=held.display_name if held else None,
                 person_only=block.person_only,
+                **_card(company, block, playbooks),
             )
         )
     return found
+
+
+def _card(company: Company, block: MemberBlock, playbooks: list[str]) -> dict[str, Any]:
+    """What the catalog says about an AI post, read from the job it would get."""
+    if block.person_only:
+        return {}
+    job, _ = _job_for(company, block)
+    spec = get_job(job.role, job.also)
+    words = _tool_words()
+    works = [each.label for each in (*spec.schedules, *spec.event_subscriptions)]
+    works += [f"In “{title}”" for title in processes_needing(block.key, playbooks)]
+    a_month = sum(
+        _runs_a_month(each.cron) * credits.price_for(each.task_type, "normal")
+        for each in spec.schedules
+    )
+    return {
+        "may_use": tuple(dict.fromkeys(words.get(key, key) for key in spec.tools)),
+        "works": tuple(dict.fromkeys(works)) or ("When you ask",),
+        "credits_a_month": a_month,
+    }
+
+
+@cache
+def _tool_words() -> dict[str, str]:
+    return json.loads(_TOOL_WORDS.read_text(encoding="utf-8"))
+
+
+@cache
+def _runs_a_month(cron: str) -> int:
+    """How often a schedule comes in 30 days."""
+    moment = datetime(2026, 1, 1, tzinfo=UTC)
+    end = moment + timedelta(days=30)
+    runs = 0
+    while (moment := next_due(cron, "UTC", moment)) < end:
+        runs += 1
+    return runs
 
 
 def _does(block: MemberBlock) -> str:
@@ -180,7 +233,7 @@ def refresh_playbooks(company_id: uuid.UUID, *, actor: Actor) -> None:
             lead = members.get(doc.lead.role)
             mine = Trigger.target["playbook"].astext == row.key
             for rule in db.session.scalars(scoped(Trigger, company_id).where(mine)):
-                rule.enabled = ready
+                rule.enabled = ready and not rule.target.get("off_by_owner")
                 if lead:
                     rule.target = rule.target | {"member_id": str(lead.id)}
             if row.enabled != ready:
@@ -197,7 +250,8 @@ def refresh_playbooks(company_id: uuid.UUID, *, actor: Actor) -> None:
 
 
 def add_ai_post(company_id: uuid.UUID, key: str, *, name: str | None, actor: Actor) -> Member:
-    """An AI employee takes the post, at work at once: it is a ready job of the app (D131)."""
+    """An AI employee takes the post. It works at once, on probation: it asks before every
+    change until the owner ends the probation (D48, sprint 25)."""
     with transaction():
         company = _locked(company_id)
         post = get_post(company_id, key)
@@ -216,7 +270,6 @@ def add_ai_post(company_id: uuid.UUID, key: str, *, name: str | None, actor: Act
         for department in needs:
             _ensure_department(company, department)
         name = _free_name(company_id, name or block.name)
-        head = _head(company_id)
         spec = get_job(job.role, job.also)
         origin = origin_for(company, actor)
         member = Member(
@@ -227,19 +280,54 @@ def add_ai_post(company_id: uuid.UUID, key: str, *, name: str | None, actor: Act
             display_name=name,
             title=block.title,
             department_id=_department_id(company_id, block.department),
-            reports_to_id=head.id,
-            status="active",
+            reports_to_id=_boss_for(company_id, block).id,
+            status="probation",
             owner_contact=block.owner_contact,
             sort_order=_next_order(company_id),
             data_origin=origin,
         )
         db.session.add(member)
         db.session.flush()
-        install_spec(company, member, spec, actor=actor, data_origin=origin)
+        report = {"started_on": today_in(company).isoformat(), "practice": []}
+        install_spec(
+            company, member, spec, actor=actor, data_origin=origin, probation_report=report
+        )
+        _take_over(company_id, member, block, actor)
         _note(company_id, "post.added", member, actor, {"post": key})
         refresh_playbooks(company_id, actor=actor)
     announce(company_id, "post.added")
     return member
+
+
+def practice(company_id: uuid.UUID, key: str, *, actor: Actor) -> uuid.UUID:
+    """ "Try it first": the CEO does the post's work once on the records and saves nothing.
+    The id of the piece of work in which it happens."""
+    with transaction():
+        _locked(company_id)
+        post = get_post(company_id, key)
+        block = next(each for each in building_blocks().members if each.key == key)
+        if block.person_only:
+            raise AppError(
+                f"{post.title} is for a person: an AI employee cannot take it.",
+                code="post_person_only",
+                status=422,
+            )
+        task, _ = tasks.create_task(
+            company_id,
+            type=PRACTICE,
+            title=f"Try {_a(post.title)} {post.title}",
+            member=_head(company_id),
+            actor=actor,
+            input={"post": key},
+        )
+    return task.id
+
+
+def job_of(company_id: uuid.UUID, key: str):
+    """The job an AI employee in this post would get, without changing anything."""
+    block = next(each for each in building_blocks().members if each.key == key)
+    job, _ = _job_for(get_company(company_id), block)
+    return get_job(job.role, job.also)
 
 
 def mark_person(company_id: uuid.UUID, key: str, *, name: str, actor: Actor) -> Member:
@@ -260,11 +348,12 @@ def mark_person(company_id: uuid.UUID, key: str, *, name: str, actor: Actor) -> 
             name=name or block.title,
             title=block.title,
             department_id=_department_id(company_id, block.department),
-            reports_to_id=_head(company_id).id,
+            reports_to_id=_boss_for(company_id, block).id,
             skills=[],
             actor=actor,
             role_key=key,
         )
+        _take_over(company_id, member, block, actor)
         _note(company_id, "post.person", member, actor, {"post": key})
         refresh_playbooks(company_id, actor=actor)
     announce(company_id, "post.added")
@@ -313,6 +402,57 @@ def _head(company_id: uuid.UUID) -> Member:
     if head is None:
         raise AppError("The company has no head.", code="no_head", status=409)
     return head
+
+
+def _a(title: str) -> str:
+    """ "a" or "an" before a title: "an Analyst", "a Tester"."""
+    return "an" if title[:1].lower() in "aeiou" else "a"
+
+
+def _boss_for(company_id: uuid.UUID, block: MemberBlock) -> Member:
+    """The holder of the post that leads this department, if there is one at work; else the
+    head of the company. A post that leads reports to the head itself."""
+    head = _head(company_id)
+    if block.leads:
+        return head
+    lead_keys = [
+        each.key
+        for each in building_blocks().members
+        if each.leads and each.department == block.department and each.key != block.key
+    ]
+    lead = db.session.scalars(
+        scoped(Member, company_id)
+        .where(Member.role_key.in_(lead_keys), Member.status != "retired")
+        .order_by(Member.sort_order)
+    ).first()
+    return lead or head
+
+
+def _take_over(company_id: uuid.UUID, lead: Member, block: MemberBlock, actor: Actor) -> None:
+    """A head came after the others: those of its department who report to the CEO now report
+    to it, each change in the log."""
+    if not block.leads or lead.department_id is None:
+        return
+    head = _head(company_id)
+    if lead.id == head.id:
+        return
+    for member in db.session.scalars(
+        scoped(Member, company_id).where(
+            Member.department_id == lead.department_id,
+            Member.reports_to_id == head.id,
+            Member.id != lead.id,
+            Member.status != "retired",
+        )
+    ):
+        member.reports_to_id = lead.id
+        audit(
+            company_id,
+            "member.boss_changed",
+            actor=actor,
+            target_type="member",
+            target_id=member.id,
+            details={"from": str(head.id), "to": str(lead.id)},
+        )
 
 
 def _next_order(company_id: uuid.UUID) -> int:

@@ -337,10 +337,16 @@ describe('reminders to send', () => {
     copied.mockReset()
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText: copied } })
   })
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
 
   it('copies exactly the text on screen and says that the owner sends it', async () => {
     copied.mockResolvedValue()
+    // The days late are counted today (S29-12): the day the fixture was made
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 13, 12))
     show(makeReminders())
     expect(text()).toContain('Not paid since 23 Nov 2026: 5 days later than agreed.')
     expect(text()).toContain('you copy the texts and send them yourself')

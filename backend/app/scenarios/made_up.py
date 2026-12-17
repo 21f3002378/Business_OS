@@ -192,6 +192,8 @@ class Projects(Strict):
 
     line: Key
     price_list: list[WorkSlot] = Field(min_length=1)
+    # What the lines of the price list are called in one line of business: {line: {key: name}}
+    names_by_line: dict[str, dict[str, str]] = Field(default_factory=dict)
     # {work} becomes the lines of the price list
     enquiry: Text
     jobs: list[PastJob] = Field(min_length=1)
@@ -297,14 +299,15 @@ def fill_company_with_records(
             simulator.run()
             db.session.flush()
             filled.checks += compare_with_book(simulator)
-        no_bills = {way.line if way else None, data.projects.line if with_jobs else None}
+        # The clients who get bills are the clients of the jobs: one list
+        no_bills = {way.line if way else None, *(job_lines if with_jobs else ())}
         _Bills(company_id, data, about, filled, actor, with_costs=way is None).write(
             [line for line in lines if line not in no_bills]
         )
         if with_jobs:
             # In a company with stock, the goods are in the storeroom already
             named = [] if way else about.get("goods", [])
-            write_jobs(company_id, data, named, until=end, actor=actor)
+            write_jobs(company_id, data, named, lines=lines, until=end, actor=actor)
 
         mark_as_old_news(company_id)
         made = {"version": data.version, "days": data.days, "until": end.isoformat()}
@@ -567,14 +570,27 @@ class _Bills:
 
 
 def write_jobs(
-    company_id: uuid.UUID, data: MadeUp, named: list[str], *, until: date, actor: Actor
+    company_id: uuid.UUID,
+    data: MadeUp,
+    named: list[str],
+    *,
+    lines: list[str],
+    until: date,
+    actor: Actor,
 ) -> None:
     """A price list, and clients at every point between the enquiry and the last payment."""
+    by_line = data.projects.names_by_line
+    # Only while the owner named nothing: their own words come first
+    words = {} if named else next((by_line[line] for line in lines if line in by_line), {})
+    slots = [
+        slot.model_copy(update={"name": words.get(slot.key, slot.name)})
+        for slot in data.projects.price_list
+    ]
     items = {
         slot.key: add_price_item(
             company_id, name=name, unit=slot.unit, price_minor=slot.price_minor, actor=actor
         )
-        for slot, name in _price_list(data.projects.price_list, named)
+        for slot, name in _price_list(slots, named)
     }
     plan: list[tuple[date, int, Any]] = []
     for job in data.projects.jobs:
@@ -767,6 +783,10 @@ def run_fill(context: TaskContext) -> dict[str, Any]:
             context.company_id, actor=Actor(kind="member", id=str(context.member_id))
         )
         if filled:
+            from app.services import chat
+
+            # The history of a sample never passes the dispatcher, so its chat is written here
+            chat.lines_from_saved_events(context.company_id)
             start_first_day(context.company_id)
     return {
         "headline": "This company has made-up records now, and everybody starts to work.",

@@ -15,7 +15,7 @@ from app.extensions import db
 from app.models.company import Company, Membership
 from app.scenarios.base import ScenarioError
 from app.scenarios.loader import load_scenario
-from app.scenarios.made_up import fill_company_with_records
+from app.services import chat, samples
 from app.services.companies import create_company, set_archived
 from app.services.templates import get_template
 from app.services.users import create_user, get_user_by_email
@@ -58,14 +58,10 @@ def make_demo(owner_id: int, *, actor: Actor, first: str) -> list[Company]:
             is_sample=True,
             actor=actor,
         )
-        company.settings = company.settings | {
-            "business": {"lines": [line], "goods": [], "materials": []}
-        }
-        db.session.commit()
-        filled = fill_company_with_records(company.id, actor=actor)
-        if filled is not None and filled.problems:
-            raise AppError("; ".join(filled.problems), code="demo_not_in_order")
+        samples.fill_ready_sample(company, actor=actor, line=line)
         made.append(company)
+    for company in made:
+        chat.lines_from_saved_events(company.id)
     return made
 
 

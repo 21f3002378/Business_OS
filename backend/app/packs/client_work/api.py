@@ -28,6 +28,7 @@ from app.packs.client_work.schemas import (
     EnquiryIn,
     EnquiryListOut,
     EnquiryOut,
+    FollowUpDays,
     JobPartOut,
     PersonOut,
     PieceOut,
@@ -49,7 +50,7 @@ from app.packs.client_work.schemas import (
     StuckOut,
 )
 from app.runtime.data_rule import ai_may_read
-from app.services import tasks
+from app.services import playbooks, tasks
 from app.services.companies import get_company, today_in
 from app.services.contacts import get_contact
 
@@ -109,6 +110,32 @@ def change_price_item(company_id, item_id):
     changes = body.model_dump(exclude_none=True)
     item = prices.change_price_item(g.company_id, item_id, **changes, actor=_actor())
     return PriceItemOut.model_validate(item)
+
+
+# --- When to ask after a quote ------------------------------------------------------------
+
+
+@bp.get(f"{BASE}/follow-up-days")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(resp=Response(HTTP_200=FollowUpDays, **_ERRORS), tags=TAGS)
+def follow_up_days(company_id):
+    """After how many days without an answer the owner is asked to write to the client."""
+    return FollowUpDays(days=following_up.days_of(g.company_id))
+
+
+@bp.put(f"{BASE}/follow-up-days")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(json=FollowUpDays, resp=Response(HTTP_200=FollowUpDays, **_ERRORS), tags=TAGS)
+def set_follow_up_days(company_id):
+    body: FollowUpDays = request.context.json
+    playbooks.set_setting(
+        g.company_id, following_up.PLAYBOOK, following_up.SETTING, body.days, actor=_actor()
+    )
+    return FollowUpDays(days=following_up.days_of(g.company_id))
 
 
 # --- Enquiries ----------------------------------------------------------------------------

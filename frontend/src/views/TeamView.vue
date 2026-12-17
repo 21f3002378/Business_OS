@@ -1,12 +1,21 @@
+<script>
+/** What the practice runs found, by company: it stays while this tab is open (S29-13). */
+const REMEMBERED_TRIES = new Map()
+</script>
+
 <script setup>
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
-import { ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
-import { addAiPost, listPosts, markPerson, removePost } from '@/api/posts.js'
+import { addAiPost, listPosts, markPerson, removePost, tryPost } from '@/api/posts.js'
+import { getTask } from '@/api/tasks.js'
 import LoadError from '@/components/LoadError.vue'
+import { memberStatusLabel } from '@/lib/labels.js'
+import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
+import { useTalkStore } from '@/stores/talk.js'
 
 /** The team as posts: every post is held by an AI employee, by a person, or by nobody (D124). */
 
@@ -21,10 +30,91 @@ const asking = ref('')
 const personName = ref('')
 const taking = ref('')
 
+const talk = useTalkStore()
+const org = useOrgStore()
+/** "On probation" for an AI employee who is still on it: the same words as in the office. */
+const stateOf = (post) => {
+  if (post.holder !== 'ai') return ''
+  const member = (org.graph?.members ?? []).find((each) => each.role_key === post.key)
+  return member?.status === 'probation' ? memberStatusLabel('probation') : ''
+}
+const goal = ref('')
+/** The goal goes to the CEO as a sentence. Nothing is added by it. */
+function askForTeam() {
+  const words = goal.value.trim()
+  if (!words) return
+  talk.outbox = words
+  talk.open = true
+  goal.value = ''
+}
+
+const search = ref('')
+const FILTERS = [
+  { key: 'all', label: 'All', fits: () => true },
+  { key: 'ai', label: 'AI', fits: (post) => !post.person_only },
+  { key: 'people', label: 'People', fits: (post) => post.person_only || post.holder === 'human' },
+  { key: 'open', label: 'Not added yet', fits: (post) => !post.holder },
+]
+const filter = ref('all')
+const shown = computed(() => {
+  const word = search.value.trim().toLowerCase()
+  const fits = FILTERS.find((each) => each.key === filter.value).fits
+  return (posts.value ?? []).filter(
+    (post) => fits(post) && (!word || `${post.title} ${post.does}`.toLowerCase().includes(word)),
+  )
+})
+
+/** What the practice run of a post found, by post key. A run still going on is not kept. */
+const tried = ref(
+  Object.fromEntries(
+    Object.entries(REMEMBERED_TRIES.get(session.currentCompanyId) ?? {}).filter(
+      ([, each]) => !each.running,
+    ),
+  ),
+)
+watch(
+  tried,
+  (now) => {
+    if (session.currentCompanyId) REMEMBERED_TRIES.set(session.currentCompanyId, now)
+  },
+  { deep: true },
+)
+let gone = false
+onBeforeUnmount(() => {
+  gone = true
+})
+const WAIT_MS = 2000
+const MOST_LOOKS = 45
+
+async function tryFirst(post) {
+  const companyId = session.currentCompanyId
+  tried.value = { ...tried.value, [post.key]: { running: true, says: '' } }
+  const say = (says) => {
+    const at = new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
+    tried.value = { ...tried.value, [post.key]: { running: false, says, at } }
+  }
+  try {
+    const { task_id: taskId } = await tryPost(companyId, post.key)
+    for (let look = 0; look < MOST_LOOKS && !gone; look++) {
+      const task = await getTask(companyId, taskId)
+      if (task.status === 'done') return say(task.result?.headline ?? '')
+      if (['failed', 'needs_help', 'cancelled'].includes(task.status)) {
+        return say(task.status_reason || 'The try did not work. Please try again.')
+      }
+      await new Promise((resolve) => setTimeout(resolve, WAIT_MS))
+    }
+    say('This takes longer than usual. You find the answer on Home.')
+  } catch (e) {
+    say(e.message)
+  }
+}
+
 async function load() {
   try {
     posts.value = (await listPosts(session.currentCompanyId)).posts
     error.value = ''
+    // For the words "On probation"; the page does not wait for it
+    org.load(session.currentCompanyId).catch(() => {})
   } catch (e) {
     error.value = e.message
   }
@@ -59,7 +149,7 @@ const person = (post) =>
 </script>
 
 <template>
-  <section class="page page-narrow">
+  <section class="page">
     <header>
       <h1>Team</h1>
       <p class="muted">
@@ -67,6 +157,59 @@ const person = (post) =>
         it, or take away.
       </p>
     </header>
+    <form
+      class="panel goal"
+      @submit.prevent="askForTeam"
+    >
+      <label for="team-goal">What do you want to build?</label>
+      <div class="line">
+        <InputText
+          id="team-goal"
+          v-model="goal"
+          maxlength="500"
+          placeholder="For example: I want to sell online"
+        />
+        <Button
+          type="submit"
+          label="Ask for a team"
+          :disabled="!goal.trim()"
+        />
+      </div>
+      <p class="muted">
+        Or choose below. Nobody is added before you say so.
+      </p>
+    </form>
+    <div
+      v-if="posts"
+      class="find"
+    >
+      <InputText
+        v-model="search"
+        aria-label="Search the posts"
+        placeholder="Search the posts"
+      />
+      <div
+        class="filters"
+        role="group"
+        aria-label="Which posts"
+      >
+        <Button
+          v-for="each in FILTERS"
+          :key="each.key"
+          :label="each.label"
+          size="small"
+          :severity="filter === each.key ? 'primary' : 'secondary'"
+          :aria-pressed="filter === each.key"
+          @click="filter = each.key"
+        />
+      </div>
+    </div>
+    <p
+      v-if="posts && !shown.length"
+      class="muted"
+    >
+      No post fits.
+    </p>
     <LoadError
       v-if="error"
       :message="error"
@@ -85,7 +228,7 @@ const person = (post) =>
       class="plain posts"
     >
       <li
-        v-for="post in posts"
+        v-for="post in shown"
         :key="post.key"
         class="panel post"
         :data-post="post.key"
@@ -99,11 +242,51 @@ const person = (post) =>
             {{ post.holder === 'ai' ? 'AI employee' : 'A person' }}: {{ post.holder_name }}
           </span>
           <span
+            v-if="stateOf(post)"
+            class="probation"
+          >{{ stateOf(post) }}</span>
+          <span
             v-else
             class="muted"
           >Nobody yet</span>
         </div>
         <p>{{ post.does }}</p>
+        <details
+          v-if="post.may_use?.length || post.works?.length"
+          class="more"
+        >
+          <summary>What it may use, and when it works</summary>
+          <ul>
+            <li
+              v-for="line in [...(post.works ?? []), ...(post.may_use ?? [])]"
+              :key="line"
+            >
+              {{ line }}
+            </li>
+          </ul>
+        </details>
+        <p
+          v-if="!post.person_only && !post.holder"
+          class="muted price"
+        >
+          <template v-if="post.credits_a_month">
+            About {{ post.credits_a_month }} credits a month, plus what you ask for.
+          </template>
+          <template v-else>
+            Costs only what you ask for.
+          </template>
+        </p>
+        <p
+          v-if="tried[post.key]"
+          class="tried"
+          role="status"
+        >
+          {{
+            tried[post.key].running
+              ? 'Trying it on your records. Nothing is saved...'
+              : `${tried[post.key].says}${tried[post.key].at ? ` (tried at ${tried[post.key].at})` : ''}`
+          }}
+        </p>
         <p
           v-if="!post.holder && post.stops_without.length"
           class="muted"
@@ -126,6 +309,14 @@ const person = (post) =>
             size="small"
             :disabled="Boolean(busy)"
             @click="addAi(post)"
+          />
+          <Button
+            v-if="!post.person_only"
+            label="Try it first"
+            size="small"
+            severity="secondary"
+            :disabled="Boolean(busy) || tried[post.key]?.running"
+            @click="tryFirst(post)"
           />
           <Button
             :label="post.person_only ? 'Add the person' : 'A person does this'"
@@ -195,9 +386,76 @@ const person = (post) =>
 </template>
 
 <style scoped>
+.probation {
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background: var(--p-primary-50);
+  color: var(--p-primary-700);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
 .posts {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
   gap: 1rem;
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.post {
+  padding: 0.875rem 1rem;
+}
+.head h2 {
+  font-size: 1.0625rem;
+}
+.post p {
+  margin: 0.375rem 0;
+}
+.goal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+.goal label {
+  font-weight: 600;
+}
+.goal p {
+  margin: 0;
+}
+.line {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.line > input {
+  flex: 1;
+  min-width: 12rem;
+}
+.find {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.filters {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+.more summary {
+  cursor: pointer;
+  color: var(--p-text-muted-color);
+}
+.more ul {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+.price,
+.tried {
+  margin: 0.25rem 0 0.5rem;
 }
 .head {
   display: flex;

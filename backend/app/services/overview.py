@@ -41,6 +41,10 @@ class KeyNumberResult:
     note: str | None
 
 
+RESTOCK = "inv.restock"
+STOCK_DAYS = "stock_days_left"
+
+
 def key_numbers(company: Company, *, with_money: bool) -> list[KeyNumberResult]:
     """In the template's order. Numbers of a pack the company does not use are left out.
 
@@ -139,3 +143,36 @@ register_key_numbers(
     KeyNumber("unpaid_invoices", "Unpaid invoices", "count", unpaid_invoices, "finance"),
     KeyNumber("open_tasks", "Open tasks", "count", open_tasks, "leadership"),
 )
+
+
+@dataclass(frozen=True)
+class RunsOut:
+    """A material that is gone today while nobody is restocking it, and whom to ask."""
+
+    material: str
+    member_id: uuid.UUID
+    type: str
+
+
+def runs_out(company: Company) -> RunsOut | None:
+    """For Home, which must not say "nothing needs you" beside "0 days of stock left"."""
+    from app.services import asking, talk
+
+    number = get_key_number(STOCK_DAYS)
+    owners = {n.key: key for key, pack in registered_packs().items() for n in pack.key_numbers}
+    if number is None or owners.get(STOCK_DAYS) not in enabled_packs(company.id):
+        return None
+    found = number.calculate(company)
+    if found.value != 0 or not found.subject:
+        return None
+    on_it = db.session.scalar(
+        scoped(Task, company.id)
+        .where(Task.type == RESTOCK, Task.status.not_in(("done", "failed", "cancelled")))
+        .limit(1)
+    )
+    if on_it is not None:
+        return None
+    for contact in talk.contacts(company.id):
+        if any(each.work.key == RESTOCK for each in asking.requests_to(contact)):
+            return RunsOut(found.subject, contact.id, RESTOCK)
+    return None

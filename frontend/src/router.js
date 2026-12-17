@@ -63,6 +63,24 @@ export const routes = [
         meta: { needsCompany: true, fills: true },
       },
       {
+        path: 'office/employee/:memberId',
+        name: 'desk',
+        component: () => import('@/views/DeskView.vue'),
+        meta: { needsCompany: true, under: 'office' },
+      },
+      {
+        path: 'lists',
+        name: 'lists',
+        component: () => import('@/views/ListsView.vue'),
+        meta: { needsCompany: true, under: 'office' },
+      },
+      {
+        path: 'lists/:listId',
+        name: 'list',
+        component: () => import('@/views/ListView.vue'),
+        meta: { needsCompany: true, under: 'office' },
+      },
+      {
         path: 'first-steps',
         name: 'first-steps',
         component: () => import('@/views/FirstStepsView.vue'),
@@ -118,6 +136,8 @@ export const routes = [
             name: 'this-company',
             component: () => import('@/views/ThisCompanyView.vue'),
           },
+          { path: 'use', name: 'use', component: () => import('@/views/UseView.vue') },
+          { path: 'files', name: 'files', component: () => import('@/views/FilesView.vue') },
         ],
       },
       {
@@ -142,10 +162,13 @@ export const routes = [
   },
   // Pages that have another name since sprint 9
   { path: '/company', redirect: (to) => ({ name: 'office', query: to.query }) },
+  { path: '/admin', redirect: { name: 'control-room' } },
   {
     path: '/employees',
     redirect: (to) => ({ name: 'office', query: { ...to.query, view: 'list' } }),
   },
+  // Lists are under Office; the review list once said Control (S29-09)
+  { path: '/control/lists', redirect: (to) => ({ name: 'lists', query: to.query }) },
   { path: '/decisions', redirect: (to) => ({ name: 'decisions', query: to.query }) },
   { path: '/rules', redirect: (to) => ({ name: 'rules', query: to.query }) },
   {

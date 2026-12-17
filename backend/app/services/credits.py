@@ -145,6 +145,8 @@ def hold(
     Only work at the top costs; what colleagues do for it is included."""
     if parent_id is not None or not is_on():
         return True
+    from app.services import budgets
+
     price = price_for(kind_of_work, level)
     owner = owner_of(company_id)
     if price <= 0 or owner is None:
@@ -152,13 +154,18 @@ def hold(
     wallet = _lock(owner)
     if _spent_on(task_id) < 0:
         return True  # tried again: it was paid already
-    if balance(wallet.id) < price:
+    reason = None
+    if not budgets.allows(company_id, price):
+        reason = budgets.USED_UP
+    elif balance(wallet.id) < price:
+        reason = NOT_ENOUGH
+    if reason:
         db.session.execute(
             Task.__table__.update()
             .where(Task.id == task_id)
             .values(
                 status=WAITING,
-                status_reason=NOT_ENOUGH,
+                status_reason=reason,
                 lease_until=None,
                 attempts=Task.attempts - 1,
             )
@@ -174,6 +181,7 @@ def hold(
             note=kind_of_work,
         )
     )
+    budgets.booked(company_id)
     return True
 
 
@@ -275,8 +283,11 @@ def wake_waiting(user_id: int) -> int:
     """Work that waits for credits becomes ready again, the oldest first, as far as the
     credits pay for it (work without a price always). The rest keeps waiting."""
     from app.core.transaction import transaction
+    from app.services import budgets
 
     woken = []
+    # What the budget of each company still allows, counted down as work is woken
+    planned: dict[uuid.UUID, int] = {}
     with transaction():
         wallet = _lock(user_id)
         left = balance(wallet.id) if is_on() else None
@@ -297,6 +308,11 @@ def wake_waiting(user_id: int) -> int:
             price = price_of(task.type) if task.parent_id is None else 0
             if left is not None and price > left:
                 continue
+            if left is not None and price > 0:
+                already = planned.get(task.company_id, 0)
+                if not budgets.allows(task.company_id, already + price):
+                    continue
+                planned[task.company_id] = already + price
             if left is not None:
                 left -= price
             task.status = "ready"

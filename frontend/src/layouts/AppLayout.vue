@@ -12,7 +12,7 @@ import { useOpenTask } from '@/composables/useOpenTask.js'
 import { useStream } from '@/composables/useStream.js'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
-import { useTalkStore } from '@/stores/talk.js'
+import { coversThePage, useTalkStore } from '@/stores/talk.js'
 
 /** Loaded when it is first opened, so that a page does not wait for it. */
 const TalkWindow = defineAsyncComponent(() => import('@/components/talk/TalkWindow.vue'))
@@ -44,6 +44,15 @@ watch(
     if (!session.mayOpen(route.meta)) router.replace({ name: 'home' })
     // A task belongs to the company that was on screen
     else if (openTaskId.value) closeTask()
+  },
+)
+
+// Another page, on a screen where the window lies over it: the window closes (a task or a
+// member opening in the same page changes only the query and keeps it)
+watch(
+  () => route.path,
+  () => {
+    if (talk.open && coversThePage()) talk.open = false
   },
 )
 
@@ -125,6 +134,13 @@ main {
   flex: 1;
   flex-direction: column;
   min-height: 0;
+}
+
+/* Room below, so that the last button of a page can be scrolled above the round Ask button */
+@media (min-width: 48rem) {
+  .app:not(.app-fills) main {
+    padding-bottom: 5rem;
+  }
 }
 
 .app-fills {

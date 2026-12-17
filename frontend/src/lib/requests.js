@@ -15,6 +15,16 @@
  * @returns {RequestWords}
  */
 export function requestWords(card) {
+  if (card.list_proposal) {
+    return {
+      approve: card.list_proposal.is_change ? 'Change the list' : 'Make this list',
+      reject: 'No',
+      rejectIt: 'Reject it',
+      nothing: 'The list stays as it was.',
+      example: 'add the city',
+      after: 'If you approve, the list is under Lists and you fill in the lines yourself.',
+    }
+  }
   if (card.work) {
     return {
       approve: `Hire ${card.name}`,

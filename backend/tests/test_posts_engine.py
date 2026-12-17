@@ -83,3 +83,51 @@ def test_a_kind_of_work_without_anybody_names_the_post(company_id):
 
     assert "Inventory Manager" in caught.value.message
     assert "Control, Team" in caught.value.message
+
+
+def _boss_of(company_id, key):
+    from app.core.scope import scoped
+    from app.models.org import Member
+
+    member = db.session.scalars(
+        scoped(Member, company_id).where(Member.role_key == key, Member.status != "retired")
+    ).one()
+    return db.session.get(Member, member.reports_to_id)
+
+
+def test_a_new_post_reports_to_the_head_of_its_department(company_id):
+    """S29-06: marketing_lead leads Marketing; the social writer reports to the lead."""
+    posts.mark_person(company_id, "marketing_lead", name="Meera", actor=USER)
+    posts.mark_person(company_id, "social_writer", name="Sam", actor=USER)
+
+    assert _boss_of(company_id, "social_writer").role_key == "marketing_lead"
+    assert _boss_of(company_id, "marketing_lead").role_key == "ceo"
+
+
+def test_a_head_added_later_takes_over_the_people_of_its_department(company_id):
+    from app.models.history import AuditEntry
+
+    posts.mark_person(company_id, "social_writer", name="Sam", actor=USER)
+    assert _boss_of(company_id, "social_writer").role_key == "ceo"
+
+    posts.mark_person(company_id, "marketing_lead", name="Meera", actor=USER)
+
+    assert _boss_of(company_id, "social_writer").role_key == "marketing_lead"
+    changed = db.session.scalars(
+        select(AuditEntry).where(AuditEntry.action == "member.boss_changed")
+    ).all()
+    assert len(changed) == 1
+
+
+def test_a_post_with_no_head_in_its_department_reports_to_the_ceo(company_id):
+    posts.mark_person(company_id, "support_person", name="Sia", actor=USER)
+
+    assert _boss_of(company_id, "support_person").role_key == "ceo"
+
+
+def test_a_removed_head_is_skipped(company_id):
+    posts.mark_person(company_id, "marketing_lead", name="Meera", actor=USER)
+    posts.remove_post(company_id, "marketing_lead", actor=USER)
+    posts.mark_person(company_id, "social_writer", name="Sam", actor=USER)
+
+    assert _boss_of(company_id, "social_writer").role_key == "ceo"

@@ -253,3 +253,63 @@ def test_taking_the_login_away_ends_an_open_password_link(app, firm):
     post(client, f"/companies/{firm}/people/{meera['id']}/remove-login")
     gone = app.test_client().post(f"{BASE}/invitations/look", json={"token": token})
     assert gone.status_code == 403
+
+
+# --- A new person stands under a boss (sprint 22, bug 6) ---------------------------------------
+
+
+def members_of(company_id):
+    return db.session.scalars(select(Member).where(Member.company_id == company_id)).all()
+
+
+def test_a_person_without_a_boss_gets_the_head_as_boss(app, firm):
+    client = owner_client(app)
+    made = add(client, firm, department_id=None)
+    with app.app_context():
+        member = db.session.get(Member, made["id"])
+        head = next(
+            each
+            for each in members_of(firm)
+            if each.kind == "ai" and each.owner_contact and each.reports_to_id is None
+        )
+        assert member.reports_to_id == head.id
+
+
+def test_a_person_without_a_boss_gets_the_top_of_their_department(app, firm):
+    client = owner_client(app)
+    with app.app_context():
+        members = members_of(firm)
+        inside = {each.id: each for each in members if each.department_id}
+        top = min(
+            (
+                each
+                for each in inside.values()
+                if each.reports_to_id not in inside
+                or inside[each.reports_to_id].department_id != each.department_id
+            ),
+            key=lambda each: each.sort_order,
+        )
+        department = str(top.department_id)
+        top_of_it = min(
+            (
+                each
+                for each in inside.values()
+                if str(each.department_id) == department
+                and (
+                    each.reports_to_id not in inside
+                    or str(inside[each.reports_to_id].department_id) != department
+                )
+            ),
+            key=lambda each: each.sort_order,
+        ).id
+    made = add(client, firm, department_id=department)
+    with app.app_context():
+        assert db.session.get(Member, made["id"]).reports_to_id == top_of_it
+
+
+def test_a_boss_that_was_chosen_stays(app, firm):
+    client = owner_client(app)
+    boss = add(client, firm, name="Boss")["id"]
+    made = add(client, firm, name="Below", reports_to_id=boss)
+    with app.app_context():
+        assert str(db.session.get(Member, made["id"]).reports_to_id) == boss

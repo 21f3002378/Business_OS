@@ -7,6 +7,7 @@ import Textarea from 'primevue/textarea'
 import { computed, nextTick, ref, watch } from 'vue'
 
 import { getMessages, giveWork, listRooms, markRead, sendMessage } from '@/api/chat.js'
+import { useOpenTask } from '@/composables/useOpenTask.js'
 import { merged, statusWords, threadsOf } from '@/lib/chat.js'
 import { useSessionStore } from '@/stores/session.js'
 import { useStreamStore } from '@/stores/live.js'
@@ -15,14 +16,17 @@ import { useStreamStore } from '@/stores/live.js'
 
 const session = useSessionStore()
 const stream = useStreamStore()
+const { openTask } = useOpenTask()
 
 const rooms = ref([])
 const roomId = ref(null)
 const messages = ref([])
 const people = ref([])
+const answering = ref([])
 const error = ref('')
 const text = ref('')
 const sending = ref(false)
+const sendError = ref('')
 const givingId = ref(null)
 const title = ref('')
 /** On a phone the list of rooms and the room take turns. */
@@ -55,6 +59,7 @@ async function loadRoom({ fresh = false } = {}) {
     )
     messages.value = fresh ? page.messages : merged(messages.value, page.messages)
     people.value = page.people
+    answering.value = page.answering ?? []
     error.value = ''
     await nextTick()
     if (log.value) log.value.scrollTop = log.value.scrollHeight
@@ -94,11 +99,13 @@ async function send() {
   if (!words || sending.value) return
   sending.value = true
   try {
+    sendError.value = ''
     await sendMessage(session.currentCompanyId, roomId.value, words)
     text.value = ''
     await loadRoom()
   } catch (e) {
-    error.value = e.message
+    // Next to the box, where the eyes are; the words stay in it
+    sendError.value = e.message
   } finally {
     sending.value = false
   }
@@ -164,6 +171,14 @@ async function give(body) {
           <p class="muted">
             The owner can read this room.
           </p>
+          <p
+            v-if="answering.length"
+            class="muted"
+          >
+            Who answers here:
+            {{ answering.map((each) => `@${each.name} (${each.title})`).join(', ') }}. The others get
+            work with the buttons.
+          </p>
         </header>
 
         <ol
@@ -176,17 +191,30 @@ async function give(body) {
             :class="['line', line.message.kind, { mine: line.message.mine }]"
           >
             <span class="who">{{ line.message.by_name ?? (line.message.mine ? 'You' : '') }}</span>
-            <span class="words">{{ line.message.text }}</span>
+            <span
+              class="words"
+              :data-own-words="line.message.mine || null"
+            >{{ line.message.text }}</span>
             <Tag
               v-if="line.message.kind === 'work' && line.message.status"
               :value="statusWords(line.message.status)"
             />
-            <router-link
-              v-if="line.message.kind === 'card'"
-              :to="{ name: 'home' }"
-            >
-              Look at it
-            </router-link>
+            <template v-if="line.message.kind === 'card'">
+              <button
+                v-if="line.message.task_id"
+                type="button"
+                class="look"
+                @click="openTask(line.message.task_id)"
+              >
+                Look at it
+              </button>
+              <router-link
+                v-else
+                :to="{ name: 'home' }"
+              >
+                Look at it
+              </router-link>
+            </template>
             <ol
               v-if="line.replies.length"
               class="thread"
@@ -273,6 +301,14 @@ async function give(body) {
             label="Send"
             :disabled="!text.trim() || sending"
           />
+          <Message
+            v-if="sendError"
+            class="send-error"
+            severity="error"
+            role="alert"
+          >
+            {{ sendError }} Your words are still here. Press Send to try again.
+          </Message>
         </form>
       </div>
       <p
@@ -286,6 +322,16 @@ async function give(body) {
 </template>
 
 <style scoped>
+.look {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--p-primary-color);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .chat-layout {
   display: grid;
   grid-template-columns: 14rem 1fr;

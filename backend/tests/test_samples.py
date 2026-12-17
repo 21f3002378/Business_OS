@@ -1,0 +1,67 @@
+"""S29-02: a ready-made sample company is full, like the samples of ``demo-fresh``."""
+
+from __future__ import annotations
+
+import pytest
+from sqlalchemy import func, select
+
+from app.extensions import db
+from app.models.chat import ChatMessage
+from app.models.contact import Contact
+from app.models.ledger import LedgerEntry
+from app.models.org import Member
+from conftest import csrf_headers
+
+
+def make(owner_client, template: str, *, sample: bool) -> str:
+    response = owner_client.post(
+        "/api/v1/companies",
+        json={"name": "Trial Works", "template_key": template, "is_sample": sample},
+        headers=csrf_headers(owner_client),
+    )
+    assert response.status_code == 201
+    return response.get_json()["id"]
+
+
+@pytest.mark.parametrize(
+    "template", ["software_firm", "service_firm", "product_maker", "generic_business"]
+)
+def test_a_ready_made_sample_has_records_money_and_chat_lines(app, owner_client, template):
+    company = make(owner_client, template, sample=True)
+    with app.app_context():
+        count = lambda model: db.session.scalar(  # noqa: E731
+            select(func.count()).select_from(model).where(model.company_id == company)
+        )
+        assert count(Contact) > 0
+        assert count(LedgerEntry) > 0
+        assert count(ChatMessage) > 0
+
+
+def test_the_software_sample_has_its_software_team(app, owner_client):
+    company = make(owner_client, "software_firm", sample=True)
+    with app.app_context():
+        keys = set(db.session.scalars(select(Member.role_key).where(Member.company_id == company)))
+        assert {"product_manager", "frontend_developer", "tester"} <= keys
+
+
+def test_a_real_company_from_a_template_stays_empty(app, owner_client):
+    company = make(owner_client, "software_firm", sample=False)
+    with app.app_context():
+        assert not db.session.scalar(
+            select(func.count()).select_from(Contact).where(Contact.company_id == company)
+        )
+
+
+def test_a_software_sample_has_lines_in_a_department_room_too(app, owner_client):
+    from app.models.chat import ChatRoom
+
+    company = make(owner_client, "software_firm", sample=True)
+    with app.app_context():
+        kinds = set(
+            db.session.scalars(
+                select(ChatRoom.kind)
+                .join(ChatMessage, ChatMessage.room_id == ChatRoom.id)
+                .where(ChatMessage.company_id == company)
+            )
+        )
+        assert "department" in kinds

@@ -26,7 +26,7 @@ const short = (text) => (text.length > LONGEST ? `${text.slice(0, LONGEST).trim(
         :key="draft.company_id"
       >
         <RouterLink :to="{ name: 'plan', params: { companyId: draft.company_id } }">
-          {{ short(draft.description) }}
+          {{ draft.description ? short(draft.description) : 'You tick the boxes' }}
         </RouterLink>
         <small class="muted">
           {{ draft.is_sample ? 'Sample company' : 'Real company' }}, started

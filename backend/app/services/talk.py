@@ -22,9 +22,11 @@ from app.core.packs import enabled_packs
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.extensions import db
+from app.models.history import AuditEntry
 from app.models.org import AT_WORK, Member
 from app.models.talk import TalkMessage, TalkNote
 from app.models.work import Run, RunStep, Task
+from app.models.written import WrittenDown
 from app.services import asking, posts, tasks
 from app.services.companies import get_company, origin_for
 
@@ -448,6 +450,73 @@ def forget(company_id: uuid.UUID, user_id: int, *, actor: Actor) -> int:
         audit(company_id, "talk.deleted", actor=actor, details={"messages": gone})
         announce(company_id, "talk.deleted")
     return gone
+
+
+# --- What became of the cards ---------------------------------------------------------------
+
+
+def card_states(
+    company_id: uuid.UUID, messages: list[TalkMessage]
+) -> tuple[dict[str, list[WrittenDown]], dict[str, list[Member]]]:
+    """For the cards of these messages: what was saved from each and who was added, by the
+    number (group id) of the card."""
+    writes, adds = set(), set()
+    for message in messages:
+        details = message.details or {}
+        if (details.get("card") or {}).get("group_id"):
+            writes.add(details["card"]["group_id"])
+        for kind in ("people_card", "team_card"):
+            if (details.get(kind) or {}).get("group_id"):
+                adds.add(details[kind]["group_id"])
+    saved: dict[str, list[WrittenDown]] = {}
+    if writes:
+        rows = db.session.scalars(
+            scoped(WrittenDown, company_id)
+            .where(WrittenDown.group_id.in_([uuid.UUID(each) for each in writes]))
+            .order_by(WrittenDown.position)
+        )
+        for row in rows:
+            saved.setdefault(str(row.group_id), []).append(row)
+    added: dict[str, list[Member]] = {}
+    if adds:
+        entries = list(
+            db.session.scalars(
+                scoped(AuditEntry, company_id).where(
+                    AuditEntry.action.in_(("people.added_many", "team.planned")),
+                    AuditEntry.details["group_id"].as_string().in_(adds),
+                )
+            )
+        )
+        ids = {uuid.UUID(each) for entry in entries for each in entry.details["member_ids"]}
+        members = {
+            each.id: each
+            for each in db.session.scalars(scoped(Member, company_id).where(Member.id.in_(ids)))
+        }
+        for entry in entries:
+            found = [members.get(uuid.UUID(each)) for each in entry.details["member_ids"]]
+            added[entry.details["group_id"]] = [each for each in found if each is not None]
+    return saved, added
+
+
+def drop_card(
+    company_id: uuid.UUID, user_id: int, message_id: uuid.UUID, *, actor: Actor
+) -> TalkMessage:
+    """Remember that the owner said "Not right", so the card does not come back."""
+    with transaction():
+        message = db.session.scalar(
+            scoped(TalkMessage, company_id).where(
+                TalkMessage.id == message_id, TalkMessage.user_id == user_id
+            )
+        )
+        details = (message.details or {}) if message is not None else {}
+        if message is None or not (
+            details.get("card") or details.get("people_card") or details.get("team_card")
+        ):
+            raise NotFoundError("We could not find that message.", code="message_not_found")
+        message.details = {**details, "card_dropped": True}
+        audit(company_id, "talk.card_dropped", actor=actor, target_type="talk_message")
+        announce(company_id, "talk.card_dropped")
+    return message
 
 
 # --- What the owner keeps for the head to remember ------------------------------------------

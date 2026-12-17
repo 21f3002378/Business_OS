@@ -49,7 +49,21 @@ export function isMoving({ status }) {
  */
 export function taskSentence(task, who, teller = who, nameOf = () => 'A colleague') {
   const reason = task.status_reason ? ` ${task.status_reason}` : ''
+  // What the person wrote when they handed the work in, or what was to be done better
+  const note = task.last_note?.text
   switch (task.status) {
+    case 'given':
+      return `${who} has this and has not started.`
+    case 'started':
+      return `${who} is working on it.`
+    case 'handed_in':
+      return note && task.last_note.step === 'hand_in'
+        ? `${who} handed it in: “${note}”. It waits for an Accept.`
+        : `${who} handed it in. It waits for an Accept.`
+    case 'sent_back':
+      return note && task.last_note.step === 'send_back'
+        ? `Sent back to ${who}: “${note}”.`
+        : `Sent back to ${who}.`
     case 'pending':
       return `${who} starts when the colleague before is done.`
     case 'ready':
@@ -75,6 +89,7 @@ export function taskSentence(task, who, teller = who, nameOf = () => 'A colleagu
         ? `${who} could not finish this.${reason}`
         : `${teller} says: ${who} could not finish this.${reason}`
     case 'done':
+      if (task.last_note?.step === 'hand_in') return `${who} finished this: “${note}”.`
       return task.headline ?? `${who} finished this.`
     case 'cancelled':
       return `This was cancelled.${reason}`

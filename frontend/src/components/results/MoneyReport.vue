@@ -5,7 +5,7 @@ import { computed } from 'vue'
 import { formatDay, formatMoney } from '@/lib/format.js'
 
 const props = defineProps({
-  /** The result of a "fin.money_report" task. The amounts are calculated by the software. */
+  /** The result of a "fin.money_report" or "an.weekly_numbers" task. The amounts are calculated by the software. */
   result: { type: Object, required: true },
 })
 
@@ -124,6 +124,21 @@ const now = computed(() =>
         </dl>
       </section>
     </template>
+
+    <section v-if="result.key_numbers?.length">
+      <h3>Key numbers</h3>
+      <dl>
+        <div
+          v-for="number in result.key_numbers"
+          :key="number.label"
+        >
+          <dt>{{ number.label }}</dt>
+          <dd class="amount">
+            {{ number.value }}
+          </dd>
+        </div>
+      </dl>
+    </section>
 
     <small class="muted">
       Calculated from your records, {{ formatDay(result.since) }} to {{ formatDay(result.day) }}.

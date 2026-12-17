@@ -134,6 +134,8 @@ class DescribeIn(BaseModel):
 
 
 class StartDraftIn(DescribeIn):
+    # Empty when the owner ticks boxes; the service asks for two sentences otherwise
+    text: str = Field(default="", max_length=3000)
     is_sample: bool = True
     by_hand: bool = Field(default=False, description="Tick everything; no AI reads the text")
 
@@ -274,6 +276,9 @@ class OrgMemberOut(BaseModel):
     reports_to_id: uuid.UUID | None
     status: str
     owner_contact: bool = Field(description="Somebody the owner asks (decision D43)")
+    may_open_desk: bool = Field(
+        default=True, description="Whether this login may open the desk (S29-07)"
+    )
 
 
 class OrgEdgeOut(BaseModel):
@@ -321,6 +326,7 @@ class OrgGraphOut(BaseModel):
     former: list[FormerMemberOut] = Field(description="Who was let go; their work stays")
     edges: list[OrgEdgeOut]
     lines: list[str] = Field(description="What the business does, if it was described")
+    office_goods: str = Field(description="What is drawn on the counters of the office")
     limits: list[OrgLimitOut] = Field(description="What no AI employee may ever do here")
     processes: list[ProcessPlanOut]
 
@@ -455,9 +461,27 @@ class BriefOut(BaseModel):
     written_at: datetime
 
 
+class RunsOutOut(BaseModel):
+    material: str
+    member_id: uuid.UUID = Field(description="The contact to ask for a restock")
+    type: str
+
+
+class BudgetLineOut(BaseModel):
+    monthly_credits: int
+    spent: int
+
+
 class OverviewOut(BaseModel):
+    budget: BudgetLineOut | None = Field(
+        None,
+        description="Only when credits are on and most of the month's budget is used. Owner only",
+    )
     currency: str
     key_numbers: list[KeyNumberOut]
+    runs_out: RunsOutOut | None = Field(
+        None, description="A material that is gone today and not being restocked. Owner only"
+    )
     brief: BriefOut | None = Field(description="Today's, once it is written. Null for staff")
     next_brief_at: datetime | None = Field(description="Null when nobody writes one here")
 
@@ -573,6 +597,10 @@ class TalkMessageOut(BaseModel):
     people_card: dict | None = Field(
         None, description="People to add that were read from a sentence; nobody is added yet"
     )
+    team_card: dict | None = Field(
+        None, description="Posts proposed for a goal; nobody is added yet"
+    )
+    card_dropped: bool = Field(False, description="The owner said the card was not right")
 
 
 class TalkHeadOut(BaseModel):
@@ -981,6 +1009,7 @@ class ProfileOut(BaseModel):
 class TaskListIn(PageIn):
     view: Literal["today", "needs_you"] | None = None
     member_id: uuid.UUID | None = None
+    q: str | None = Field(None, max_length=100, description="Only work with this in its title")
 
 
 class ConversationListIn(PageIn):
@@ -1060,6 +1089,9 @@ class TaskOut(BaseModel):
     updated_at: datetime
     next_attempt_at: datetime | None = Field(description="When a waiting task goes on")
     held_up: HeldUpOut | None = Field(description="The colleague this task waits for, if stuck")
+    last_note: dict | None = Field(
+        None, description="Work of a person: the newest words about it, for who may read them"
+    )
 
 
 class TaskListOut(BaseModel):

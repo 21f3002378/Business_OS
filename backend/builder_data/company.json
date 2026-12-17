@@ -46,7 +46,7 @@
       "label": "Builds software for clients",
       "with_what": "Builds software",
       "question": "You build software for clients",
-      "departments": ["service", "sales"]
+      "departments": ["technology", "sales"]
     }
   ],
   "departments": [
@@ -112,6 +112,7 @@
       "reason": "This is the work your customers pay for.",
       "without": "Nobody is responsible for the work your customers pay for."
     },
+    {"key": "technology", "name": "Technology", "for_model": "Builds and tests the software", "question": "Do developers build software for your clients?", "reason": "Your developers build what clients pay for.", "template_only": true, "without": "Nobody is responsible for building the software."},
     {
       "key": "scheduling",
       "name": "Scheduling",
@@ -170,7 +171,7 @@
       "also": [{"role": "quote_lead", "lines": ["projects", "software"], "needs": ["sales"]}]
     },
     {
-      "key": "sales_manager",
+      "key": "sales_manager", "leads": true,
       "name": "Kabir",
       "title": "Sales Manager",
       "department": "sales",
@@ -178,21 +179,21 @@
       "jobs": [{"role": "sales_manager", "needs": ["sales"]}]
     },
     {
-      "key": "inventory_manager",
+      "key": "inventory_manager", "leads": true,
       "name": "Isha",
       "title": "Inventory Manager",
       "department": "inventory",
       "jobs": [{"role": "inventory_manager", "needs": ["inventory"]}]
     },
     {
-      "key": "procurement_manager",
+      "key": "procurement_manager", "leads": true,
       "name": "Neha",
       "title": "Procurement Manager",
       "department": "procurement",
       "jobs": [{"role": "procurement_manager", "needs": ["inventory", "procurement"]}]
     },
     {
-      "key": "finance_manager",
+      "key": "finance_manager", "leads": true,
       "name": "Rohan",
       "title": "Finance Manager",
       "department": "finance",
@@ -203,10 +204,10 @@
       "also": [{"role": "client_finance", "lines": ["projects", "software"], "needs": ["sales"]}]
     },
     {
-      "key": "product_manager",
+      "key": "product_manager", "leads": true,
       "name": "Priya",
       "title": "Product Manager",
-      "department": "service",
+      "department": "technology",
       "lines": ["software"],
       "owner_contact": true,
       "jobs": [{"role": "product_manager"}]
@@ -215,7 +216,7 @@
       "key": "scrum_master",
       "name": "Arjun",
       "title": "Scrum Master",
-      "department": "service",
+      "department": "technology",
       "lines": ["software"],
       "jobs": [{"role": "scrum_master"}]
     },
@@ -223,7 +224,7 @@
       "key": "frontend_developer",
       "name": "Frontend developer",
       "title": "Frontend Developer",
-      "department": "service",
+      "department": "technology",
       "lines": ["software"],
       "person_only": true,
       "does": "Builds what the client sees and clicks: pages, screens and forms."
@@ -232,7 +233,7 @@
       "key": "backend_developer",
       "name": "Backend developer",
       "title": "Backend Developer",
-      "department": "service",
+      "department": "technology",
       "lines": ["software"],
       "person_only": true,
       "does": "Builds what runs behind the screens: data, logins and rules."
@@ -241,7 +242,7 @@
       "key": "tester",
       "name": "Tester",
       "title": "Tester",
-      "department": "service",
+      "department": "technology",
       "lines": ["software"],
       "person_only": true,
       "does": "Tries every piece before the client sees it and says what is wrong."
@@ -250,11 +251,19 @@
       "key": "code_reviewer",
       "name": "Code reviewer",
       "title": "Code Reviewer",
-      "department": "service",
+      "department": "technology",
       "lines": ["software"],
       "person_only": true,
       "does": "Reads the work of the developers and says what to change before it goes out."
-    }
+    },
+    {"key": "analyst", "name": "Tara", "title": "Analyst", "department": "leadership", "catalog_only": true, "jobs": [{"role": "analyst"}]},
+    {"key": "tool_maker", "name": "Farah", "title": "Tool maker", "department": "technology", "catalog_only": true, "jobs": [{"role": "tool_maker"}]},
+    {"key": "marketing_lead", "leads": true, "name": "Marketing lead", "title": "Marketing lead", "department": "marketing", "person_only": true, "does": "Decides how the business is made known, and what is posted."},
+    {"key": "social_writer", "name": "Social media writer", "title": "Social media writer", "department": "marketing", "person_only": true, "does": "Takes the photos and writes the posts."},
+    {"key": "support_person", "name": "Support person", "title": "Support person", "department": "customer_support", "person_only": true, "does": "Answers customers who ask or complain after they bought."},
+    {"key": "delivery_person", "name": "Delivery person", "title": "Delivery person", "department": "delivery", "person_only": true, "does": "Packs orders and brings or sends them to the customer."},
+    {"key": "hr_person", "name": "HR person", "title": "HR person", "department": "people", "person_only": true, "does": "Looks after attendance, leave and new people."},
+    {"key": "accountant", "name": "Accountant", "title": "Accountant", "department": "compliance", "person_only": true, "does": "Keeps the papers for tax and the licences in order."}
   ],
   "builder_role": "company_builder",
   "only_in_samples": {"key": "org.fill_records", "title": "Made-up records", "tier": "fast"},

@@ -77,3 +77,22 @@ describe('countNodes', () => {
     expect(countNodes(buildOrgTree(ORG_GRAPH))).toBe(3)
   })
 })
+
+describe('a person without a boss', () => {
+  const ceo = { ...member('ceo', 'Aditi', 'CEO', 'ai', 'lead', null), owner_contact: true }
+  const lead = member('lead1', 'Isha', 'Sales', 'ai', 'sales', 'ceo')
+
+  it('is drawn under the top member of their department', () => {
+    const asha = member('p1', 'Asha', 'Seller', 'human', 'sales', null)
+    const roots = buildOrgTree(graphOf([ceo, lead, asha]))
+    expect(names(roots)).toEqual(['Aditi'])
+    expect(names(roots[0].children[0].children)).toEqual(['Asha'])
+  })
+
+  it('is drawn under the head when the department has nobody else', () => {
+    const asha = member('p1', 'Asha', 'Seller', 'human', 'hr', null)
+    const roots = buildOrgTree(graphOf([ceo, asha]))
+    expect(names(roots)).toEqual(['Aditi'])
+    expect(names(roots[0].children)).toEqual(['Asha'])
+  })
+})

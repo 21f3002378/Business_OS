@@ -351,6 +351,7 @@ const chartNow = computed(
       <OfficeScene
         v-else-if="view === 'rooms'"
         ref="scene"
+        :goods="org.graph?.office_goods"
         :plan="plan"
         :looks="looks"
         :company-name="session.currentMembership.company_name"

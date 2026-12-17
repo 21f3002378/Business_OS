@@ -120,3 +120,33 @@ def test_the_office_counts_work_of_people(app, team):
     live = owner.get(f"{BASE}/companies/{company}/org/live").get_json()
     mine = next(p for p in live["people"] if p["member_id"] == dev["id"])
     assert (mine["to_do"], mine["handed_in"]) == (1, 1)
+
+
+# --- The sentence of the work (sprint 22, bug 6) -----------------------------------------------
+
+
+def test_the_task_tells_the_note_of_the_person(app, team):
+    company, owner, people = team
+    meera, dev = people["Meera"], people["Dev"]
+    task = work_of(meera["client"], company, dev["id"], "Roast").get_json()["id"]
+    url = f"/companies/{company}/person-work/{task}"
+    post(dev["client"], f"{url}/start")
+    post(dev["client"], f"{url}/hand_in", {"note": "Roasted and packed 10 kg batch"})
+
+    def note_for(client):
+        found = client.get(f"{BASE}/companies/{company}/tasks/{task}")
+        assert found.status_code == 200, found.get_json()
+        return found.get_json()["last_note"]
+
+    handed = {"step": "hand_in", "text": "Roasted and packed 10 kg batch"}
+    assert note_for(owner) == handed
+    assert note_for(meera["client"]) == handed
+    assert note_for(dev["client"]) == handed
+
+    made = post(owner, f"/companies/{company}/people", {"name": "Asha", "title": "Packer"})
+    link = post(owner, f"/companies/{company}/people/{made.get_json()['id']}/invite").get_json()
+    asha = app.test_client()
+    body = {"token": link["path"].split("#", 1)[1], "email": "asha@example.com"}
+    asha.post(f"{BASE}/invitations/accept", json=body | {"password": PASSWORD})
+    login(asha, "asha@example.com")
+    assert note_for(asha) is None

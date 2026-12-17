@@ -59,3 +59,21 @@ describe('days', () => {
     expect(formatCount(12345)).toBe('12,345')
   })
 })
+
+describe('daysLateNow and plural (S29-12, S29-13)', () => {
+  it('counts the days late from today, not from the day a text was written', async () => {
+    const { daysLateNow } = await import('@/lib/format.js')
+    const now = new Date(2026, 11, 17, 23, 30)
+    // sold 3 Dec, 14 days agreed: 14 days after the sale is 17 Dec, so it is not late yet
+    expect(daysLateNow('2026-12-03', 14, now)).toBe(0)
+    expect(daysLateNow('2026-12-02', 14, now)).toBe(1)
+    expect(daysLateNow('2026-11-02', 15, now)).toBe(30)
+  })
+
+  it('puts the noun in the right number', async () => {
+    const { plural } = await import('@/lib/format.js')
+    expect(plural(1, 'AI call')).toBe('1 AI call')
+    expect(plural(2, 'AI call')).toBe('2 AI calls')
+    expect(plural(0, 'credit')).toBe('0 credits')
+  })
+})

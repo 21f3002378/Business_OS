@@ -130,3 +130,70 @@ def test_a_day_that_cannot_be_read_is_a_problem_and_a_future_day_too(shop, model
 def test_a_firm_without_stock_is_told_it_does_not_keep_that(studio, model, owner_id):
     answer = model.tell(studio.company_id, owner_id, "sold 3 candles for 300")
     assert "does not keep that" in answer.text
+
+
+# --- A saved card stays saved (sprint 22, bug 5) -----------------------------------------------
+
+
+def talk_of(app, company_id) -> dict:
+    from talking import Browser
+
+    return Browser(app).get(f"/api/v1/companies/{company_id}/talk").get_json()
+
+
+def test_a_saved_card_stays_saved_when_the_talk_is_read_again(app, shop, model, owner_id):
+    from talking import Browser
+
+    answer = model.tell(shop.company_id, owner_id, "Paid 2,000 for rent yesterday")
+    card = answer.details["card"]
+    assert talk_of(app, shop.company_id)["messages"][-1]["card"]["saved"] == []
+
+    thing_ = card["things"][0]
+    body = {
+        "group_id": card["group_id"],
+        "sentence": card["words"],
+        "things": [{"kind": thing_["kind"], "data": thing_["data"], "seen": thing_["sentence"]}],
+    }
+    url = f"/api/v1/companies/{shop.company_id}/written-down"
+    first = Browser(app).post(url, body)
+    assert first.status_code in (200, 201), first.get_json()
+
+    saved = talk_of(app, shop.company_id)["messages"][-1]["card"]["saved"]
+    assert [(each["card"], each["undone"]) for each in saved] == [
+        (first.get_json()["items"][0]["card"], False)
+    ]
+
+    second = Browser(app).post(url, body)
+    assert second.status_code == 200
+    assert db.session.query(WrittenDown).count() == 1
+
+    undo = Browser(app).post(f"{url}/{saved[0]['id']}/undo", {"because": "typed twice"})
+    assert undo.status_code == 200, undo.get_json()
+    saved = talk_of(app, shop.company_id)["messages"][-1]["card"]["saved"]
+    assert [(each["undone"], each["undone_because"]) for each in saved] == [(True, "typed twice")]
+
+
+def test_not_right_is_kept_and_only_for_the_owners_own_message(app, shop, model, owner_id):
+    from talking import Browser
+
+    from conftest import make_user
+
+    answer = model.tell(shop.company_id, owner_id, "Paid 2,000 for rent yesterday")
+    url = f"/api/v1/companies/{shop.company_id}/talk/messages/{answer.id}/drop-card"
+    assert talk_of(app, shop.company_id)["messages"][-1]["card_dropped"] is False
+
+    make_user(app, email="stranger@example.com")
+    assert Browser(app, "stranger@example.com").post(url, {}).status_code == 404
+
+    dropped = Browser(app).post(url, {})
+    assert dropped.status_code == 200, dropped.get_json()
+    assert dropped.get_json()["card_dropped"] is True
+    assert talk_of(app, shop.company_id)["messages"][-1]["card_dropped"] is True
+    assert db.session.query(WrittenDown).count() == 0
+
+
+def test_not_right_on_a_message_that_is_not_there(app, shop):
+    from talking import Browser
+
+    url = f"/api/v1/companies/{shop.company_id}/talk/messages/{uuid.uuid4()}/drop-card"
+    assert Browser(app).post(url, {}).status_code == 404

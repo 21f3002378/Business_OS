@@ -1,0 +1,8 @@
+{
+  "inv.stock_below_threshold": "a material reaches its reorder level",
+  "cw.enquiry_added": "a new enquiry comes in",
+  "cw.quote_accepted": "a client says yes to a quote",
+  "cw.part_done": "a part of a job is finished",
+  "cw.invoice_saved": "an invoice is written",
+  "": "something happens that it watches"
+}

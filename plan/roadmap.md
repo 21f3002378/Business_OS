@@ -32,7 +32,8 @@ Each step is one group of sprints: planned together, built one after the other, 
 | **1. It feels like a company** | 9 to 13 | The next demo: office, talking to Aditi, writing things down, real people, control room and credits | **After 13,** then the demo |
 | **2. Ready for strangers** | 14 and 15 | Measured and safe; the code for going online (the server itself waits, D118) | **After 15** |
 | **3. It grows with the business** | 16 to 21 | Only the CEO is a must, the team you choose, never a wall, the job card, stronger AI, a software team, the chat, Hindi, payments in parts, ready to show. Built by the agent alone, commits on the laptop, pushed and merged at the end (D130) | **After 21** |
-| **4. Online, with the owners, the competition** | the next group | The server, the demo with the owners, four weeks of real use and the repairs it shows, the clean measurement, the video, the pitch, rehearsals. Needs Mohit's hands, money and the owners (D118, D129) | When Mohit says |
+| **4. Nothing looks wrong; you see the cost; your team from a catalog** | 22 to 28 | The bugs of the outside review, the Use page and budgets, Hindi on every page (22 to 24); the catalog and the CEO's team card, a desk for each employee, and with Mohit's yes tools you ask for and files Aditi may read (25 to 28, then stop 2). **Proposed on 2026-12-16, waiting for Mohit's answers** ([plan](group-4-plan.md)) | **After 24** and **after 28** |
+| **5. Online, with the owners, the competition** | the group after | The server, four weeks of real use and the repairs it shows, the clean measurement, the video, the pitch, rehearsals. Needs Mohit's hands, money and the owners (D118, D129). The demo with the owners runs between 24 and 25 (6 to 8 January) | When Mohit says |
 
 | Sprint | Ready by, at the latest | Name | Checkpoint | Need |
 | --- | --- | --- | --- | --- |
@@ -51,6 +52,22 @@ Each step is one group of sprints: planned together, built one after the other, 
 | [20](sprints/sprint-20.md) | Fri 19 Feb | **Hindi screens, and payments in parts** | The daily pages in Hindi; a client pays in parts with a yes after each, another one every month | Could |
 | [21](sprints/sprint-21.md) | Thu 25 Feb | **Ready to show** | A fresh start in two minutes, the demo played twice, everything tested, pushed and in `main` | Must |
 | | until Sun 28 Feb | Free days | | |
+
+**Group 4 (planned and built on 2026-12-16, [plan](group-4-plan.md); reviewed at [stop 2](reports/stop-2-review.md) on 2026-12-17: repairs first in sprint 29, not pushed).** Sprints 9 to 21 were built by 16 December, far before their dates, so group 4 uses the time before the demo
+with the owners and before the server.
+
+| Sprint | Ready by, at the latest | Name | Checkpoint | Need |
+| --- | --- | --- | --- | --- |
+| [22](sprints/sprint-22.md) | Sat 19 Dec | **Nothing looks wrong** | The seven steps of the outside review end right in the browser; the samples look like their business | Must |
+| [23](sprints/sprint-23.md) | Wed 23 Dec | **What the AI costs, and what runs by itself** | Use by day, month, department and employee equal to the records; a budget stops paid work only; a switched-off chain starts nothing | Must |
+| [24](sprints/sprint-24.md) | Tue 29 Dec | **Hindi on every page** | No English word of the words file on any owner or staff page in Hindi; nothing breaks on a phone | Should |
+| | 6 to 8 Jan | **Demo** with Owner 1, Owner 2 and a newcomer | At least 4 of 5 on average | Must |
+| [25](sprints/sprint-25.md) | Wed 13 Jan | **Your team from a catalog; the CEO plans a team** | A goal in a sentence gives a team card; nothing exists before the press; Technology for software firms | Should |
+| [26](sprints/sprint-26.md) | Tue 19 Jan | **A desk for each employee** | Rohan's desk from saved records only; staff see only their own and those below, without amounts | Should |
+| [27](sprints/sprint-27.md) | Mon 25 Jan | **Tools you ask for** (Mohit's yes) | A list proposed by the AI, checked by code, practised and approved; no AI code runs | Could |
+| [28](sprints/sprint-28.md) | Sun 31 Jan | **What the company knows** (Mohit's yes) | Aditi answers from an allowed file with its name; a file not allowed never reaches a model | Could |
+| | after 28 | **Stop 2** | The review agent's test (2026-12-17): 5 showstoppers, not ready to merge ([triage](proposals/outside-review-2.md)) | |
+| [29](sprints/sprint-29.md) | Mon 21 Dec | **Repairs from the stop 2 review** | The 15 steps of stop 2 end right at four screen sizes; no covered button; no 500; then the push and the merge (D149) | Must |
 
 Sprints 9 to 15 are built. Sprints 16 and 17 are built on local branches (D130). Sprints 18 to 21 are **planned in detail**, checked again against the code of `sprint-17`
 on 2026-12-16; they take back what sprints 16 and 17 left out. The dates are the latest days;
@@ -86,6 +103,7 @@ room for that. If we are faster, the owners get more days. That is worth more th
 | One week after going online | The agent and Mohit | Did each owner write something down on four days? | No new features. Find out why first |
 | End of sprint 19 | The agent, by the calendar | Is there still time before 25 February? | Sprint 20 is left out |
 | After sprint 21 | Mohit | Can I show this without fear? (the try list, 60 minutes) | Repairs come first |
+| After sprint 28 (stop 2) | Mohit | Do the catalog, the team card and the desks help? (60 minutes) | Repairs first; nothing is pushed or merged before his yes |
 
 **Somebody who wants to start a business and has never seen the app** comes after sprint 13 and not before (D96): a person can see it for the first time
 only once, and the start for somebody without a business is built in sprint 12.

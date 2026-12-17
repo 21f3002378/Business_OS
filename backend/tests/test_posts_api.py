@@ -75,3 +75,69 @@ def test_a_developer_post_refuses_an_ai_employee(app, ctx, owner_id):
         company_id, "tester", name="Dev", actor=Actor(kind="user", id=str(owner_id))
     )
     assert person.kind == "human"
+
+
+def test_a_card_says_what_the_post_may_use_and_when_it_works(app, client, owner_id):
+    company_id = make_company(app, owner_id)
+    login(client)
+
+    _, body = call(client, company_id, "GET")
+    cards = {post["key"]: post for post in body["posts"]}
+    finance = cards["finance_manager"]
+    assert finance["may_use"] and finance["works"]
+    assert "fin_" not in " ".join(finance["may_use"])
+
+
+def test_every_tool_of_a_job_has_words():
+    import glob
+    import json
+
+    from app.services.posts import _tool_words
+
+    used = set()
+    for path in glob.glob("roles_data/*.json"):
+        with open(path, encoding="utf-8") as file:
+            used |= set(json.load(file).get("tools", []))
+    assert used - set(_tool_words()) == set()
+
+
+def test_an_added_ai_employee_starts_on_probation(app, ctx, owner_id):
+    from app.core.history import Actor
+    from app.services import posts
+
+    company_id = make_company(app, owner_id)
+    actor = Actor(kind="user", id=str(owner_id))
+    posts.remove_post(company_id, "finance_manager", actor=actor)
+    member = posts.add_ai_post(company_id, "finance_manager", name="Meera", actor=actor)
+    assert member.status == "probation"
+
+
+def test_trying_a_post_first_adds_nobody_and_asks_nothing(app, ctx, owner_id, sent_jobs):
+    from app.models.control import Approval
+    from app.models.org import Member
+    from app.services import posts
+    from app.services.execution import execute_task
+    from app.services.tasks import get_task
+
+    company_id = make_company(app, owner_id)
+    from app.core.history import Actor
+
+    actor = Actor(kind="user", id=str(owner_id))
+    posts.remove_post(company_id, "finance_manager", actor=actor)
+    before = len(db.session.scalars(select(Member.id)).all())
+
+    task_id = posts.practice(company_id, "finance_manager", actor=actor)
+    db.session.commit()
+    assert execute_task(task_id) == "done"
+
+    db.session.expire_all()
+    assert get_task(company_id, task_id).result["practice"]
+    assert len(db.session.scalars(select(Member.id)).all()) == before
+    assert db.session.scalars(select(Approval.id)).all() == []
+
+
+def test_a_persons_post_cannot_be_tried(app, client, owner_id):
+    company_id = make_company(app, owner_id, name="Code", template_key="software_firm")
+    login(client)
+    status, body = call(client, company_id, "POST", "/tester/practice", {})
+    assert status == 422 and body["error"]["code"] == "post_person_only"

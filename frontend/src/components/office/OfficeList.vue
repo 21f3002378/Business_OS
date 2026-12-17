@@ -1,4 +1,6 @@
 <script setup>
+import { RouterLink } from 'vue-router'
+
 import StateSign from '@/components/office/StateSign.vue'
 import { portrait } from '@/lib/figures.js'
 
@@ -62,6 +64,13 @@ const emit = defineEmits(['select', 'room'])
               <span>{{ desk.words }}</span>
             </span>
           </button>
+          <RouterLink
+            v-if="desk.member.may_open_desk !== false"
+            class="link-button to-desk"
+            :to="`/office/employee/${desk.member.id}`"
+          >
+            Open the desk
+          </RouterLink>
         </li>
         <li
           v-if="!room.desks.length"
@@ -117,6 +126,12 @@ ul {
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.to-desk {
+  display: inline-block;
+  padding: 0 0.875rem 0.625rem 4.125rem;
+  font-size: 0.8125rem;
 }
 
 .row:hover {

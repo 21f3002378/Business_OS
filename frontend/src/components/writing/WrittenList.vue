@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 
 import { listWritten, undoWritten } from '@/api/writing.js'
 import { useStreamStore } from '@/stores/live.js'
+import { useOverviewStore } from '@/stores/overview.js'
 
 /** What was written down lately, newest first, with the undone ones struck through. */
 
@@ -12,6 +13,7 @@ const props = defineProps({
 })
 
 const stream = useStreamStore()
+const overview = useOverviewStore()
 const items = ref([])
 const error = ref('')
 
@@ -43,6 +45,7 @@ async function undo(item) {
   try {
     await undoWritten(props.companyId, item.id, because.value.trim())
     undoing.value = null
+    overview.load(props.companyId)
     await load()
   } catch (e) {
     error.value = e.message

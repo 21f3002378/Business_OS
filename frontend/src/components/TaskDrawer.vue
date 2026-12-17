@@ -83,10 +83,19 @@ async function act(name, request) {
   acting.value = null
 }
 
+// The X and Escape hide the drawer at once. The address follows, and a slow or cancelled
+// navigation must not leave the drawer lying over the page
+const hiding = ref(false)
+watch(
+  () => props.taskId,
+  () => (hiding.value = false),
+)
 const visible = computed({
-  get: () => props.taskId !== null,
+  get: () => props.taskId !== null && !hiding.value,
   set: (isOpen) => {
-    if (!isOpen) emit('close')
+    if (isOpen) return
+    hiding.value = true
+    emit('close')
   },
 })
 </script>
@@ -96,6 +105,8 @@ const visible = computed({
     v-model:visible="visible"
     position="right"
     :header="task?.title ?? 'Task'"
+    :close-button-props="{ 'aria-label': 'Close this task' }"
+    class="task-window"
     :style="{ width: 'min(40rem, 100vw)' }"
   >
     <LoadError
@@ -268,5 +279,22 @@ const visible = computed({
   gap: 0.75rem;
   padding-top: 1rem;
   border-top: 1px solid var(--p-content-border-color);
+}
+</style>
+
+<style>
+/* The window sits outside the page, so its parts are styled here, not in the scoped block */
+.task-window .p-drawer-header {
+  align-items: flex-start;
+}
+.task-window .p-drawer-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* A long title never pushes the X away, and the X is easy to hit */
+.task-window .p-drawer-close-button {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
 }
 </style>

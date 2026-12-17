@@ -2,9 +2,13 @@ import { flushPromises, mount } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { createPinia, setActivePinia } from 'pinia'
+
+import { getOverview } from '@/api/overview.js'
 import { lookAtWritten, saveWritten, undoWritten } from '@/api/writing.js'
 import UnderstoodCard from '@/components/writing/UnderstoodCard.vue'
 
+vi.mock('@/api/overview.js', () => ({ getOverview: vi.fn() }))
 vi.mock('@/api/writing.js', () => ({
   lookAtWritten: vi.fn(),
   saveWritten: vi.fn(),
@@ -30,7 +34,11 @@ const mountCard = (props) =>
   })
 const button = (wrapper, label) => wrapper.findAll('button').find((b) => b.text() === label)
 
-beforeEach(() => vi.resetAllMocks())
+beforeEach(() => {
+  vi.resetAllMocks()
+  setActivePinia(createPinia())
+  getOverview.mockResolvedValue({ currency: 'INR', key_numbers: [] })
+})
 
 describe('UnderstoodCard', () => {
   it('says it first and saves only what was seen, with the number of the tap', async () => {
@@ -58,6 +66,32 @@ describe('UnderstoodCard', () => {
       ],
     })
     expect(wrapper.text()).toContain('Saved.')
+  })
+
+  it('shows a card that was saved before as saved, with Undo and without Save', () => {
+    const saved = [{ id: 'w1', card: 'You spent ₹2,000 on rent yesterday.', undone: false }]
+    const wrapper = mountCard({ card: { ...card(), saved } })
+    expect(wrapper.text()).toContain('Saved.')
+    expect(button(wrapper, 'Undo')).toBeDefined()
+    expect(button(wrapper, 'Save')).toBeUndefined()
+  })
+
+  it('loads the key numbers again after a save and after an undo', async () => {
+    const item = { id: 'w1', card: 'You spent ₹2,000 on rent yesterday.', undone: false }
+    saveWritten.mockResolvedValue({ items: [item], new: true })
+    undoWritten.mockResolvedValue({ ...item, undone: true })
+    const wrapper = mountCard()
+
+    await button(wrapper, 'Save').trigger('click')
+    await flushPromises()
+    expect(getOverview).toHaveBeenCalledTimes(1)
+
+    await button(wrapper, 'Undo').trigger('click')
+    await wrapper.find('input').setValue('typed twice')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(undoWritten).toHaveBeenCalled()
+    expect(getOverview).toHaveBeenCalledTimes(2)
   })
 
   it('cannot be saved while a problem or a question is open', () => {

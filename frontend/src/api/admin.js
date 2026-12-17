@@ -46,3 +46,6 @@ export const blockOwner = (/** @type {number} */ userId) =>
   api.post(`/admin/owners/${userId}/block`, {})
 export const unblockOwner = (/** @type {number} */ userId) =>
   api.post(`/admin/owners/${userId}/unblock`, {})
+/** Calls, tokens and cost of one company, by employee and department. */
+export const getCompanyUse = (/** @type {string} */ companyId) =>
+  api.get(`/admin/use/${encodeURIComponent(companyId)}`)

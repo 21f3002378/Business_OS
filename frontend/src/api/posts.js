@@ -50,3 +50,21 @@ export const markPerson = (companyId, key, name) =>
  */
 export const removePost = (companyId, key) =>
   api.post(`${base(companyId)}/${encodeURIComponent(key)}/remove`, {})
+
+/**
+ * "Try it first": a practice run of the post's work, which saves nothing.
+ * @param {string} companyId
+ * @param {string} key
+ * @returns {Promise<{ task_id: string }>}
+ */
+export const tryPost = (companyId, key) =>
+  api.post(`${base(companyId)}/${encodeURIComponent(key)}/practice`, {})
+
+/**
+ * "Add these": the ticked rows of a team card. The same `group_id` counts once.
+ * @param {string} companyId
+ * @param {{ group_id: string, rows: object[] }} body
+ * @returns {Promise<{ added: { id: string, name: string }[] }>}
+ */
+export const addTeam = (companyId, body) =>
+  api.post(`/companies/${encodeURIComponent(companyId)}/team-plan`, body)

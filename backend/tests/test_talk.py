@@ -390,3 +390,36 @@ def test_the_database_refuses_a_look_that_writes(company_id):
         look.run(get_company(company_id), None, None)
 
     assert db.session.scalars(select(Contact).where(Contact.name == "X")).first() is None
+
+
+def test_only_a_file_the_owner_allowed_is_in_what_the_model_reads(money, model, user_id):
+    from app.core.history import Actor
+    from app.services import files
+
+    actor = Actor(kind="user", id=str(user_id))
+    company = money.company_id
+    rule = files.add(
+        company,
+        "Return rule.txt",
+        b"Return rule: goods come back within 7 days.",
+        department_key=None,
+        actor=actor,
+    )
+    files.add(
+        company,
+        "Private.txt",
+        b"Return rule of my family: the landlord owes a favour.",
+        department_key=None,
+        actor=actor,
+    )
+    files.change(company, rule.id, actor=actor, ai_may_read=True)
+    model.looks = [{"look": "files", "period": "none"}]
+    model.answers = [["From your file: goods come back within 7 days."]]
+
+    ask(company, "What is our return rule?", user_id=user_id)
+    model.work()
+
+    assert "within 7 days" in model.read()
+    assert "landlord" not in model.read() and "Private" not in model.read()
+    last = said(company, user_id)[-1]
+    assert last.details["sources"] == [{"label": "Return rule.txt", "to": "/control/files"}]

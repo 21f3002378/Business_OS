@@ -25,8 +25,10 @@ from app.api.schemas import (
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
+from app.extensions import db
+from app.models.org import Member
 from app.models.work import Run, RunStep, Task
-from app.services import approvals, asking, job_feedback, task_history
+from app.services import approvals, asking, job_feedback, people_work, task_history
 from app.services import tasks as tasks_service
 from app.services.asking import contacts
 from app.services.delegation import dismiss, held_up_by, parts_of
@@ -69,9 +71,23 @@ def task_out(task: Task) -> TaskOut:
     return TaskOut(**_all_fields([task])[0])
 
 
+def _last_note(task: Task) -> dict[str, str] | None:
+    """What a person wrote about their work: for the owner, the person and those above."""
+    note = people_work.last_note(task)
+    if note is None or g.company_role == "owner":
+        return note
+    person = db.session.get(Member, task.assignee_id) if task.assignee_id else None
+    if person is None:
+        return None
+    mine = person.user_id == current_user.id
+    above = people_work.is_above(g.company_id, current_user.id, person)
+    return note if mine or above else None
+
+
 def _fields(task: Task) -> dict[str, Any]:
     hidden = is_hidden(task)
     return {
+        "last_note": None if hidden else _last_note(task),
         "id": task.id,
         "type": task.type,
         "title": task.title,
@@ -126,6 +142,7 @@ def list_tasks(company_id):
         g.company_id,
         view=query.view,
         member_id=query.member_id,
+        title_has=query.q,
         cursor=query.cursor,
         limit=query.limit,
     )

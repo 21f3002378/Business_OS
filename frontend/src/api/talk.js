@@ -93,6 +93,14 @@ export function tellHead(companyId, messageId) {
   return api.post(`${base(companyId)}/tell-head`, { message_id: messageId })
 }
 
+/**
+ * The owner says the card of this message is not right.
+ * @param {string} companyId @param {string} messageId
+ */
+export function dropCard(companyId, messageId) {
+  return api.post(`${base(companyId)}/messages/${encodeURIComponent(messageId)}/drop-card`, {})
+}
+
 /** @param {string} companyId */
 export function forgetTalk(companyId) {
   return api.delete(base(companyId))

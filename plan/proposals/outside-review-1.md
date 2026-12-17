@@ -2,6 +2,10 @@
 
 Another agent tested the app at the front end (two logins, all pages) and wrote bugs and a roadmap. The full text is kept by Mohit; this page is the agent's triage. **Nothing here is built yet (Mohit's wish: only write it down, start in the next chat).** Decisions D133 to D135 are proposed below.
 
+**2026-12-16: the full plan is [group-4-plan.md](../group-4-plan.md)** (sprints 22 to 28, every point checked again in the code, D133 to D147 proposed). Where it differs from
+this page, the plan counts: bug 3 must be played in the browser first; bug 5 is only the look (a second save is already refused); the Tech department gets a safe first
+step, "tools you ask for" (sprint 27).
+
 ## A. Bugs: what I found when I looked at the code
 
 | # | Report | First look | Proposed fix | Size |

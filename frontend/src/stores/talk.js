@@ -8,9 +8,13 @@ import { remoteRecord } from '@/lib/remote.js'
 
 const OPEN = 'businessos.talk.open'
 
+/** Below 80rem the window lies over the page, so a page that opens afresh starts without it. */
+const COVERS_THE_PAGE = '(max-width: 79.99rem)'
+export const coversThePage = () => Boolean(window.matchMedia?.(COVERS_THE_PAGE).matches)
+
 function wasOpen() {
   try {
-    return sessionStorage.getItem(OPEN) === 'yes'
+    return sessionStorage.getItem(OPEN) === 'yes' && !coversThePage()
   } catch {
     return false // storage can be blocked by the browser
   }

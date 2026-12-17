@@ -30,6 +30,10 @@ class Browser:
         with self.app.app_context():
             return self.client.post(path, json=body, headers=csrf_headers(self.client))
 
+    def put(self, path: str, body: dict):
+        with self.app.app_context():
+            return self.client.put(path, json=body, headers=csrf_headers(self.client))
+
     def delete(self, path: str):
         with self.app.app_context():
             return self.client.delete(path, headers=csrf_headers(self.client))
@@ -44,6 +48,7 @@ class Model:
         self.language = "en"
         self.topic = "none"
         self.people: list[dict] = []
+        self.posts: list[str] = []
         self.looks = [{"look": "money", "period": "none"}]
         # One list of lines for each answer; the last one stays
         self.answers: list[list[str]] = [["Your cash is ₹900."]]
@@ -61,6 +66,8 @@ class Model:
                 "topic": self.topic,
                 "looks": self.looks,
             }
+        if "other_jobs" in fields:
+            return {"posts": self.posts, "other_jobs": []}
         if "people" in fields:
             return {"people": self.people}
         if "lines" in fields:

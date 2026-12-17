@@ -6,6 +6,7 @@ import { computed, ref, watch } from 'vue'
 import { lookAtWritten, saveWritten, undoWritten } from '@/api/writing.js'
 import { t } from '@/lib/i18n.js'
 import { thingsToSave } from '@/lib/writing.js'
+import { useOverviewStore } from '@/stores/overview.js'
 
 /**
  * What was understood, in words, before anything is saved. The owner answers what code cannot
@@ -18,12 +19,16 @@ const props = defineProps({
   card: { type: Object, required: true },
 })
 const emit = defineEmits(['saved', 'undone', 'discard'])
+// Cash and stock change with a save or an undo; also when the live line is down
+const overview = useOverviewStore()
 
 const things = ref(props.card.things)
 /** What was answered, by the place of the thing. */
 const answers = ref({})
-const state = ref('looking') // looking | saving | saved
-const saved = ref([])
+/** A card that was saved before comes back with what was saved. */
+const wasSaved = (card) => (card.saved?.length ? card.saved : null)
+const state = ref(wasSaved(props.card) ? 'saved' : 'looking') // looking | saving | saved
+const saved = ref(wasSaved(props.card) ?? [])
 const error = ref('')
 const looking = ref(false)
 
@@ -32,8 +37,8 @@ watch(
   (card) => {
     things.value = card.things
     answers.value = {}
-    state.value = 'looking'
-    saved.value = []
+    state.value = wasSaved(card) ? 'saved' : 'looking'
+    saved.value = wasSaved(card) ?? []
     error.value = ''
   },
 )
@@ -74,6 +79,7 @@ async function save() {
     })
     saved.value = result.items
     state.value = 'saved'
+    overview.load(props.companyId)
     emit('saved', result.items)
   } catch (e) {
     error.value = e.message
@@ -98,6 +104,7 @@ async function undo(item) {
     const done = await undoWritten(props.companyId, item.id, because.value.trim())
     saved.value = saved.value.map((each) => (each.id === done.id ? done : each))
     undoing.value = null
+    overview.load(props.companyId)
     emit('undone', done)
   } catch (e) {
     error.value = e.message

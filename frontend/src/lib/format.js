@@ -96,3 +96,28 @@ export function formatDays(days) {
 export function formatCount(count) {
   return new Intl.NumberFormat(LOCALE).format(count)
 }
+
+/**
+ * How many days after the agreed day a sale is still not paid, counted today and not on the
+ * day a text was written, so that every card of the app says the same (S29-12).
+ * @param {string} since the day of the sale, "2026-12-03"
+ * @param {number} agreedDays
+ * @param {Date} [now]
+ * @returns {number}
+ */
+export function daysLateNow(since, agreedDays, now = new Date()) {
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  const sold = Date.parse(`${since}T00:00:00Z`)
+  return Math.max(0, Math.round((today - sold) / 86_400_000) - agreedDays)
+}
+
+/**
+ * "1 AI call", "2 AI calls": the noun follows the number.
+ * @param {number} count
+ * @param {string} one
+ * @param {string} [many]
+ * @returns {string}
+ */
+export function plural(count, one, many = `${one}s`) {
+  return `${new Intl.NumberFormat(LOCALE).format(count)} ${count === 1 ? one : many}`
+}

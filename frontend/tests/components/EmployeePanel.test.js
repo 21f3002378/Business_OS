@@ -97,6 +97,24 @@ const text = () => document.querySelector('.profile').textContent.replace(/\s+/g
 const button = (label) =>
   [...document.querySelectorAll('.profile button')].find((b) => b.textContent.trim() === label)
 
+describe('the link to the desk', () => {
+  it('is there for a desk that opens', async () => {
+    await open()
+
+    expect(text()).toContain('Open the desk')
+  })
+
+  it('is left out where a staff login may not open the desk (S29-07)', async () => {
+    getOrgGraph.mockResolvedValue({
+      ...ORG_GRAPH,
+      members: ORG_GRAPH.members.map((m) => ({ ...m, may_open_desk: false })),
+    })
+    await open()
+
+    expect(text()).not.toContain('Open the desk')
+  })
+})
+
 describe('an employee with a job', () => {
   it('says what they do, may use and when they work', async () => {
     await open()

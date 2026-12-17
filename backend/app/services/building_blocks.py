@@ -67,6 +67,9 @@ class DepartmentBlock(_Strict):
     ask: Ask | None = None
     # What is missing when the owner leaves it out
     without: Sentence | None = None
+    # Comes only with a line of business that brings it: never in the model's list (D58) and
+    # never asked about
+    template_only: bool = False
 
 
 class Job(_Strict):
@@ -101,6 +104,10 @@ class MemberBlock(_Strict):
     does: Sentence | None = None
     # The owner may ask this employee for work too (D43, D114)
     owner_contact: bool = False
+    # Heads their department: the others of it report to this post, not to the CEO (S29-06)
+    leads: bool = False
+    # Never part of a proposed company: the owner adds it from the catalog
+    catalog_only: bool = False
 
     @model_validator(mode="after")
     def check_kind(self) -> Self:

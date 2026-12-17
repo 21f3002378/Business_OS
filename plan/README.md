@@ -22,6 +22,12 @@ changed (edit the plan in the same commit as the code).
 - **Group 3 (sprints 16 to 21) is built** on the branches `sprint-16` to `sprint-21` ([review](reports/group-3-review.md)): your team and the job card (16), stronger AI and skills (17),
   a software team (18), the company chat (19), Hindi screens and payments in parts (20), ready to show with `flask demo-fresh`, the control room with all companies and the models (21).
   Pushed and merged into `main` at the end (D130). The server, the real owners, payments that need a key, the video and the pitch are left for the next group (D132, [prompt](prompt-group-4.md)).
+- **Group 4 (sprints 22 to 28) is planned** on 2026-12-16 from an outside review and the agent's own test ([plan](group-4-plan.md), boards
+  [22](sprints/sprint-22.md) to [28](sprints/sprint-28.md), [build prompt](prompt-group-4-build.md)): the seven bugs first, then the Use page and budgets, Hindi on every
+  page , then the catalog and the CEO's team card, a desk for each employee, and with Mohit's yes tools you ask for and files Aditi
+  may read (stop 2). **Built on 2026-12-16** on local branches, not pushed; `self-feedback-1` is merged into the local `main`, not pushed.
+- **Stop 2 review (2026-12-17):** not ready to merge. One repair sprint first, [sprint 29](sprints/sprint-29.md) ([what is true in the review](proposals/outside-review-2.md),
+  [build prompt](prompt-sprint-29-build.md)); then the push and the merge, the demo with the owners, and the next group. **Waiting for Mohit's answers.**
 - **The AI behind it:** Claude Haiku 5.5 on Mohit's machine (D55, D56), Google Gemini's small model as the free choice for samples (D24, D34).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
   [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),
@@ -33,6 +39,7 @@ changed (edit the plan in the same commit as the code).
 
 | File | What it holds |
 | --- | --- |
+| [vision.md](vision.md) | What Mohit wants from the app, in his own points, with where each stands. Read it first when a group is planned. |
 | [design-v3.md](design-v3.md) | The approved product and technical design. Sections 1, 4, 6, 8 and 9 matter most for coding. |
 | [decisions.md](decisions.md) | Every decision so far, with its reason. Add new ones; never silently change old ones. |
 | [roadmap.md](roadmap.md) | All sprints until the competition: goals, checkpoints, dates, what goes first if time gets short. |

@@ -13,6 +13,7 @@ import {
   blockOwner,
   getOwners,
   getCompanies,
+  getCompanyUse,
   getModels,
   makeOwner,
   ownerPasswordLink,
@@ -40,6 +41,29 @@ const settings = ref(null)
 const log = ref([])
 const problems = ref(null)
 const companies = ref([])
+
+/** One post on or off for the whole app: the setting holds the keys that are off. */
+function switchPost(setting, key, off) {
+  const others = setting.value.split(',').filter((each) => each && each !== key)
+  const value = (off ? [...others, key] : others).join(',')
+  setting.value = value
+  change(setting, value)
+}
+/** The use of the company whose row is open, by employee and department. */
+const companyUse = ref(null)
+
+async function showUse(company) {
+  if (companyUse.value?.id === company.id) {
+    companyUse.value = null
+    return
+  }
+  error.value = ''
+  try {
+    companyUse.value = { id: company.id, ...(await getCompanyUse(company.id)) }
+  } catch (e) {
+    error.value = e.message
+  }
+}
 const models = ref(null)
 const logFilter = ref('')
 /** The owner who has a page of his own, with the companies. */
@@ -370,9 +394,44 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
               <td>{{ company.owner }}</td>
               <td>{{ company.sample ? 'sample' : 'real' }}{{ company.archived ? ', put away' : '' }}</td>
               <td>{{ company.created }}</td>
+              <td>
+                <button
+                  type="button"
+                  :aria-expanded="companyUse?.id === company.id"
+                  @click="showUse(company)"
+                >
+                  {{ companyUse?.id === company.id ? 'Close' : 'Use' }}
+                </button>
+              </td>
             </tr>
           </tbody>
         </table>
+        <div v-if="companyUse">
+          <table
+            v-for="[caption, rows, field] in [['By employee', companyUse.by_employee, 'name'], ['By department', companyUse.by_department, 'department']]"
+            :key="caption"
+          >
+            <caption>
+              {{ caption }}, the last {{ companyUse.days }} days
+            </caption>
+            <tbody>
+              <tr
+                v-for="row in rows"
+                :key="row[field] ?? 'none'"
+              >
+                <th scope="row">
+                  {{ row[field] ?? 'No department' }}
+                </th>
+                <td>{{ row.calls }} AI {{ row.calls === 1 ? 'call' : 'calls' }}</td>
+                <td>{{ row.tokens }} tokens</td>
+                <td>{{ dollars(row.cost_micros) }}</td>
+              </tr>
+              <tr v-if="!rows.length">
+                <td>No AI calls in this time.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section v-if="part === 'models' && models">
@@ -598,8 +657,25 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
           class="setting"
         >
           <label :for="`s-${setting.key}`">{{ setting.label }}</label>
+          <fieldset
+            v-if="setting.key === 'posts_off'"
+            :id="`s-${setting.key}`"
+          >
+            <label
+              v-for="post in settings.posts ?? []"
+              :key="post.key"
+              class="post-off"
+            >
+              <input
+                type="checkbox"
+                :checked="setting.value.split(',').includes(post.key)"
+                @change="switchPost(setting, post.key, $event.target.checked)"
+              >
+              {{ post.title }}
+            </label>
+          </fieldset>
           <input
-            v-if="typeof setting.default === 'boolean'"
+            v-else-if="typeof setting.default === 'boolean'"
             :id="`s-${setting.key}`"
             type="checkbox"
             :checked="setting.value"

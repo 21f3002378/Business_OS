@@ -46,6 +46,10 @@ class Look:
     run: Callable[[Company, Period | None, Names], Seen]
     pack: str | None = None
     periods: bool = False
+    # For a look that searches with the owner's words; used in place of ``run``
+    search: Callable[[Company, str, Names], Seen] | None = None
+    # Offered only when this says so, for example only when there is something to search
+    there: Callable[[Company], bool] | None = None
 
 
 _looks: dict[str, Look] = {}

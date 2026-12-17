@@ -72,6 +72,8 @@ ROUTES = [
         {"contact_id": str(SOME_ID), "title": "X", "amount_minor": 1, "day_of_month": 1},
     ),
     ("post", f"/client-work/repeating-bills/{SOME_ID}/pause", None),
+    ("get", "/client-work/follow-up-days", None),
+    ("put", "/client-work/follow-up-days", {"days": 5}),
     ("get", "/client-work/price-list", None),
     ("post", "/client-work/price-list", {"name": "X", "unit": "each", "price_minor": 1}),
     ("patch", f"/client-work/price-list/{SOME_ID}", {"price_minor": 1}),

@@ -56,5 +56,15 @@
   "day.leave": "On leave",
   "change.title": "Before and after",
   "change.cash": "Cash",
-  "change.from_to": "{before} → {after}"
+  "change.from_to": "{before} → {after}",
+  "examples.label": "Or start from an example",
+  "examples.pickle.button": "A pickle maker",
+  "examples.pickle.text": "We make pickles at home and sell them in two shops. My sister packs the jars. I never know when the oil and the jars run out.",
+  "examples.software.button": "A software firm",
+  "examples.software.text": "We build websites and small apps for local businesses. There are four of us. I lose time writing quotes and reminding clients to pay.",
+  "examples.tailor.button": "A tailoring shop",
+  "examples.tailor.text": "We stitch blouses and school uniforms. Two tailors work with me. Customers order on WhatsApp and I forget who has paid and who has not.",
+  "home.budget_near": "You used {spent} of {budget} budget credits this month",
+  "home.runs_out": "{material} runs out today.",
+  "home.ask_restock": "Ask for a restock now"
 }

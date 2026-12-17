@@ -431,3 +431,24 @@ describe('marking finished work', () => {
     expect(text()).not.toContain('Was this good work?')
   })
 })
+
+it('the X closes the drawer at once, also when the address is slow to change', async () => {
+  await open(detail())
+  document.querySelector('.p-drawer-close-button').click()
+  await flushPromises()
+
+  expect(wrapper.emitted('close')).toHaveLength(1)
+  // The task id has not changed yet: the drawer must not wait for that
+  expect(wrapper.findComponent({ name: 'Drawer' }).props('visible')).toBe(false)
+
+  await wrapper.setProps({ taskId: 't2' })
+  expect(wrapper.findComponent({ name: 'Drawer' }).props('visible')).toBe(true)
+})
+
+it('its X has a name of its own, so that it is not mixed up with the Close of another window', async () => {
+  await open(detail())
+
+  const names = [...document.querySelectorAll('button[aria-label]')].map((b) => b.ariaLabel)
+  expect(names).toContain('Close this task')
+  expect(names).not.toContain('Close')
+})

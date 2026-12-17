@@ -277,3 +277,21 @@ def test_the_whole_story(app, browser, aditi, sent_jobs, text, says, yes, asks_f
     assert decided == ["approved"] * len(requests)
     with app.app_context():
         assert [c.name for c in check_records(uuid.UUID(company_id)) if not c.ok] == []
+
+
+def test_tick_boxes_without_a_text(app, browser, aditi):
+    body = {"text": "", "is_sample": True, "by_hand": True}
+    response = browser.send("post", "/company-drafts", body)
+    assert response.status_code == 201, response.get_json()
+    plan = response.get_json()
+    assert (plan["state"], plan["by_hand"], plan["description"]) == ("questions", True, "")
+    assert any(q["key"].startswith("limit:") for q in plan["questions"])
+    assert aditi.asked == []
+
+    again = browser.send("post", "/company-drafts", body)
+    assert again.status_code == 200
+    assert again.get_json()["company_id"] == plan["company_id"]
+
+    short = browser.send("post", "/company-drafts", {"text": "short", "by_hand": False})
+    assert short.status_code == 422
+    assert short.get_json()["error"]["code"] == "too_short"

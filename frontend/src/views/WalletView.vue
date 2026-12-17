@@ -3,8 +3,9 @@ import Button from 'primevue/button'
 import Message from 'primevue/message'
 import { computed, ref, watch } from 'vue'
 
+import { getLoginUse } from '@/api/use.js'
 import { getEntries } from '@/api/wallet.js'
-import { formatMoment } from '@/lib/format.js'
+import { formatMoment, plural } from '@/lib/format.js'
 import { useCreditsStore } from '@/stores/credits.js'
 import { useSessionStore } from '@/stores/session.js'
 
@@ -13,6 +14,11 @@ import { useSessionStore } from '@/stores/session.js'
 const session = useSessionStore()
 const credits = useCreditsStore()
 const book = ref(null)
+const month = ref(null)
+getLoginUse().then(
+  (found) => (month.value = found),
+  () => {},
+)
 const note = ref('')
 const error = ref('')
 const busy = ref(false)
@@ -76,6 +82,12 @@ const kinds = computed(() => Object.entries(credits.state?.prices ?? {}))
         class="today"
       >
         Today: {{ credits.state.calls_today }} of {{ credits.state.calls_allowed }} AI calls
+      </p>
+      <p
+        v-if="month"
+        class="month"
+      >
+        This month, all your companies: {{ month.credits }} credits ({{ plural(month.calls, 'AI call') }})
       </p>
       <p
         v-if="credits.state.low"

@@ -83,7 +83,7 @@ def start_draft(
 ) -> tuple[Company, bool]:
     """The owner describes a business. The same text again, while it is open, gives the draft
     that is already there. Returns whether it is new."""
-    description = _long_enough(description)
+    description = description.strip() if by_hand else _long_enough(description)
     with transaction():
         # Two quick clicks: the second one waits here and finds the draft of the first
         db.session.scalar(select(User.id).where(User.id == user_id).with_for_update())

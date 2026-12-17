@@ -1,0 +1,14 @@
+{
+  "software_firm": {
+    "ai": [
+      "product_manager",
+      "scrum_master"
+    ],
+    "people": {
+      "frontend_developer": "Sana Sheikh",
+      "backend_developer": "Vikram Rao",
+      "tester": "Neel Das",
+      "code_reviewer": "Anita Paul"
+    }
+  }
+}

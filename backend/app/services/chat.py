@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 import uuid
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import func, select
@@ -38,6 +39,7 @@ from app.models.chat import (
     ChatRead,
     ChatRoom,
 )
+from app.models.history import Event
 from app.models.org import Department, Member
 from app.models.talk import TalkMessage
 from app.models.work import Task
@@ -287,6 +289,7 @@ def post_line(
     dedupe_key: str | None = None,
     thread_id: uuid.UUID | None = None,
     details: dict[str, Any] | None = None,
+    at: datetime | None = None,
 ) -> ChatMessage | None:
     """One line. A line from the same record twice is one line (None the second time)."""
     if dedupe_key is not None:
@@ -322,10 +325,64 @@ def post_line(
         details=details or {},
         data_origin="system" if by_user_id is None else "entered",
     )
+    if at is not None:
+        message.created_at = at
     db.session.add(message)
     db.session.flush()
     announce(company_id, "chat.message")
     return message
+
+
+def _is_named(member: Member, text: str) -> bool:
+    """Whether the text calls this member with "@Name" or "@First"."""
+    names = [member.display_name, *member.display_name.split()[:1]]
+    return any(name and re.search(rf"(?<!\w)@{re.escape(name)}\b", text, re.I) for name in names)
+
+
+def answering(company_id: uuid.UUID) -> list[Member]:
+    """Who answers a question in a room: the CEO first, then a product manager."""
+    from app.services import talk
+
+    head = talk.head_of(company_id)
+    found = [
+        each
+        for each in talk.contacts(company_id)
+        if each.role_key in ANSWERING_ROLES and each.id != (head.id if head else None)
+    ]
+    return [head, *found] if head else found
+
+
+def _silent_employee(company_id: uuid.UUID, text: str) -> Member | None:
+    """An AI employee who is called by name but does not answer in rooms."""
+    speaking = {each.id for each in answering(company_id)}
+    members = db.session.scalars(
+        scoped(Member, company_id)
+        .where(Member.kind == "ai", Member.status != "retired")
+        .order_by(Member.sort_order, Member.display_name)
+    )
+    return next(
+        (each for each in members if each.id not in speaking and _is_named(each, text)), None
+    )
+
+
+def _say_who_answers(
+    company_id: uuid.UUID, user_id: int, room: ChatRoom, message: ChatMessage, member: Member
+) -> None:
+    """A fixed line of the app, without a speaker and without a model (D137)."""
+    from app.services import talk
+
+    name = member.display_name
+    head = talk.head_of(company_id)
+    if not _is_owner(company_id, user_id):
+        words = f"{name} does not answer here. Please tell the owner."
+    elif head is not None:
+        words = (
+            f"{name} answers through {head.display_name}. Write @{head.display_name} and your "
+            f"question, or give {name} work with the buttons below."
+        )
+    else:
+        words = f"{name} does not answer here. Give {name} work with the buttons below."
+    post_line(company_id, room, words, thread_id=message.id, dedupe_key=f"mention:{message.id}")
 
 
 def _mentioned(company_id: uuid.UUID, text: str) -> Member | None:
@@ -359,8 +416,12 @@ def write(
         room = get_room(company_id, user_id, room_id)
         message = post_line(company_id, room, text, by_user_id=user_id)
         contact = _mentioned(company_id, text)
-        if contact is not None:
-            _answer_mention(company_id, user_id, room, message, contact, text, actor=actor)
+        if contact is None and (silent := _silent_employee(company_id, text)) is not None:
+            _say_who_answers(company_id, user_id, room, message, silent)
+    if contact is not None:
+        # After the commit: the talk may refuse ("still answering"), and a refusal inside this
+        # transaction would have marked it broken and thrown the owner's own line away (S29-01)
+        _answer_mention(company_id, user_id, room, message, contact, text, actor=actor)
     return message
 
 
@@ -372,20 +433,18 @@ def _answer_mention(
     name = contact.display_name
 
     def say(words: str) -> None:
-        post_line(
-            company_id,
-            room,
-            words,
-            by_member_id=contact.id,
-            thread_id=message.id,
-            dedupe_key=f"mention:{message.id}",
-        )
+        with transaction():
+            post_line(
+                company_id,
+                room,
+                words,
+                by_member_id=contact.id,
+                thread_id=message.id,
+                dedupe_key=f"mention:{message.id}",
+            )
 
     if not _is_owner(company_id, user_id):
-        say(
-            f"Only the owner can ask {name} here. Please give work with the buttons, or "
-            "tell the owner."
-        )
+        say(f"Only the owner can ask {name} here. Tell the owner what you need.")
         return
     try:
         asked, _ = talk.say(
@@ -399,7 +458,9 @@ def _answer_mention(
     except AppError as problem:
         say(str(problem))
         return
-    message.details = {"talk_message_id": str(asked.id), "contact_id": str(contact.id)}
+    with transaction():
+        kept = db.session.get(ChatMessage, message.id)
+        kept.details = {"talk_message_id": str(asked.id), "contact_id": str(contact.id)}
 
 
 def post_talk_answer(company_id: uuid.UUID, answer: Any) -> None:
@@ -456,9 +517,18 @@ def people_in(company_id: uuid.UUID, user_id: int, room: ChatRoom) -> list[Who]:
         found.where(Member.status != "retired").order_by(Member.sort_order, Member.display_name)
     ).all()
     out: list[Who] = []
+    nearest = asking.contacts(company_id) if owner else {}
+    by_contact: dict[uuid.UUID, list] = {}
     for member in rows:
         if member.kind == "ai":
-            requests = asking.requests_to(member) if owner else []
+            requests = []
+            if owner and member.owner_contact:
+                requests = asking.requests_to(member)
+            elif owner and (contact := nearest.get(member.id)) is not None:
+                # What the contact may be asked for and this employee does itself
+                if contact.id not in by_contact:
+                    by_contact[contact.id] = asking.requests_to(contact)
+                requests = [r for r in by_contact[contact.id] if r.done_by.id == member.id]
             out.append(Who(member, requests, False))
         else:
             out.append(
@@ -498,7 +568,7 @@ def give_work(
                 raise ForbiddenError("Only the owner asks an AI employee for work.")
             if not type:
                 raise ValidationFailedError("Choose the work.")
-            task, is_new = asking.ask(company_id, member.id, type, actor=actor)
+            task, is_new = asking.ask_member(company_id, member.id, type, actor=actor)
         else:
             if not title:
                 raise ValidationFailedError("Say what the work is.")
@@ -543,6 +613,106 @@ LINES = {
     "work.send_back": "Sent back to {name}: {title}",
     "work.take_back": "{name} took back: {title}",
 }
+
+
+# What the history of a sample company says in its chat. No names and no amounts
+SAMPLE_LINES = {
+    "inv.purchase_order_placed": "An order to a supplier went out.",
+    "inv.purchase_order_received": "Materials arrived and were counted in.",
+    "inv.payout_received": "A shop platform paid out.",
+    "cw.enquiry_added": "A new enquiry came in.",
+    "cw.quote_saved": "A quote is ready.",
+    "cw.quote_accepted": "A client said yes to a quote.",
+    "cw.part_done": "A part of a job is finished.",
+    "cw.invoice_saved": "An invoice was written.",
+    "ledger.entry_recorded": "Money was written down.",
+}
+MOST_SAMPLE_LINES = 40
+# Many and alike: only when nothing else says what happened
+MONEY = "ledger.entry_recorded"
+# The department room that also gets the line, when the company has that department
+SAMPLE_DEPARTMENT = {
+    "inv.purchase_order_placed": "procurement",
+    "inv.purchase_order_received": "inventory",
+    "inv.payout_received": "finance",
+    "cw.enquiry_added": "sales",
+    "cw.quote_saved": "sales",
+    "cw.quote_accepted": "sales",
+    "cw.invoice_saved": "finance",
+}
+
+
+def _sample_room(company_id: uuid.UUID, event_type: str) -> ChatRoom:
+    key = SAMPLE_DEPARTMENT.get(event_type)
+    department = (
+        db.session.scalar(scoped(Department, company_id).where(Department.key == key))
+        if key
+        else None
+    )
+    return department_room(company_id, department.id) if department else company_room(company_id)
+
+
+def lines_from_saved_events(company_id: uuid.UUID, days: int = 7) -> int:
+    """The chat lines of a sample company from what is saved of its last days, each with the
+    time of its event. The history of a sample never passes the dispatcher (D23), so without
+    this its chat is empty. Running it again adds nothing. Returns how many lines are new."""
+    if not get_company(company_id).is_sample:
+        return 0
+    added = 0
+    with transaction():
+        since = datetime.now(UTC) - timedelta(days=days)
+        events = db.session.scalars(
+            scoped(Event, company_id)
+            .where(
+                Event.occurred_at >= since,
+                Event.type.in_([*LINES, *(each for each in SAMPLE_LINES if each != MONEY)]),
+            )
+            .order_by(Event.occurred_at.desc(), Event.seq.desc())
+            .limit(MOST_SAMPLE_LINES)
+        ).all()
+        for event in reversed(events):
+            with db.session.begin_nested():
+                if event.type in SAMPLE_LINES:
+                    line = post_line(
+                        company_id,
+                        _sample_room(company_id, event.type),
+                        SAMPLE_LINES[event.type],
+                        owner_only=True,
+                        dedupe_key=f"sample:{event.id}",
+                        details={"event": event.type},
+                        at=event.occurred_at,
+                    )
+                    added += line is not None
+                else:
+                    from_event(event)
+        if not added:
+            added += _money_lines(company_id, since)
+    return added
+
+
+def _money_lines(company_id: uuid.UUID, since: datetime) -> int:
+    """A business without stock or jobs has only its money: a few lines say so, so that its
+    chat is not empty. Only when nothing else was written."""
+    events = db.session.scalars(
+        scoped(Event, company_id)
+        .where(Event.occurred_at >= since, Event.type == MONEY)
+        .order_by(Event.occurred_at.desc(), Event.seq.desc())
+        .limit(5)
+    ).all()
+    added = 0
+    for event in reversed(events):
+        with db.session.begin_nested():
+            line = post_line(
+                company_id,
+                _sample_room(company_id, "cw.invoice_saved"),
+                SAMPLE_LINES[MONEY],
+                owner_only=True,
+                dedupe_key=f"sample:{event.id}",
+                details={"event": event.type},
+                at=event.occurred_at,
+            )
+            added += line is not None
+    return added
 
 
 def from_event(event) -> None:

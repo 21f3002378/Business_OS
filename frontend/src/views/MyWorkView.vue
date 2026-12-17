@@ -1,4 +1,6 @@
 <script setup>
+import { RouterLink } from 'vue-router'
+import ListReminders from '@/components/ListReminders.vue'
 import Message from 'primevue/message'
 import { computed, ref, watch } from 'vue'
 
@@ -47,6 +49,15 @@ const finished = computed(() =>
       {{ error }}
     </Message>
     <AttendanceToday :company-id="session.currentCompanyId" />
+    <ListReminders />
+    <p>
+      <RouterLink
+        to="/lists"
+        class="link-button"
+      >
+        Lists
+      </RouterLink>
+    </p>
     <section v-if="data?.to_check.length">
       <h2>{{ t('work.to_check') }}</h2>
       <ul class="plain">

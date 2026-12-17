@@ -79,6 +79,33 @@ def ask(
     return tasks.ask_for_work(company_id, request.done_by.id, type, actor=actor)
 
 
+def ask_member(
+    company_id: uuid.UUID, member_id: uuid.UUID, type: str, *, actor: Actor
+) -> tuple[Task, bool]:
+    """Give an employee below the top one of its own kinds of work. It goes through that
+    employee's contact, as if the contact had been asked (D43): nothing new can be asked."""
+    member = db.session.scalar(scoped(Member, company_id).where(Member.id == member_id))
+    if member is None:
+        raise NotFoundError("We could not find that employee.", code="member_not_found")
+    if member.owner_contact:
+        return ask(company_id, member.id, type, actor=actor)
+    contact = contacts(company_id).get(member.id)
+    mine = [
+        each
+        for each in (requests_to(contact) if contact is not None else [])
+        if each.done_by.id == member.id and each.work.key == type
+    ]
+    if member.kind != "ai" or not mine:
+        raise AppError(
+            f"{member.display_name} cannot do this kind of work now.",
+            code="cannot_run",
+            status=409,
+        )
+    if playbook_led_by(contact, type):
+        return ask(company_id, contact.id, type, actor=actor)
+    return tasks.ask_for_work(company_id, member.id, type, actor=actor)
+
+
 def requests_to(contact: Member) -> list[Request]:
     """What the owner can ask this contact for: the contact's own work first, then the work
     of everyone below who has no nearer contact."""

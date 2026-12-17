@@ -190,6 +190,8 @@ class ScenarioSpec(Strict):
     seed_line: Text
     company_name: Name
     description: Text
+    # What is drawn on the counters of the office of this sample (D138)
+    office_goods: str | None = None
     team: list[Person] = Field(min_length=1)
     opening_cash_minor: Amount
     orders_per_day: float = Field(gt=0)

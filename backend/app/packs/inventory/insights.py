@@ -91,8 +91,8 @@ def stock_status(
 # --- Key numbers --------------------------------------------------------------------------
 
 
-def stock_days_left(company: Company) -> KeyNumberValue:
-    """Days until the first material runs out."""
+def first_to_run_out(company: Company) -> tuple[int, str] | None:
+    """The material that lasts the shortest time, as (days, name). None: nothing is known."""
     query = scoped(Item, company.id).where(Item.status == "active", Item.kind == "material")
     items = list(db.session.scalars(query))
     status = stock_status(company.id, items, on=today_in(company))
@@ -101,10 +101,16 @@ def stock_days_left(company: Company) -> KeyNumberValue:
         for item in items
         if status[item.id].days_left is not None
     ]
-    if not known:
+    return min(known) if known else None
+
+
+def stock_days_left(company: Company) -> KeyNumberValue:
+    """Days until the first material runs out."""
+    found = first_to_run_out(company)
+    if found is None:
         return KeyNumberValue(None)
-    days, name = min(known)
-    return KeyNumberValue(days, f"{name} runs out first")
+    days, name = found
+    return KeyNumberValue(days, f"{name} runs out first", subject=name)
 
 
 def orders_this_week(company: Company) -> KeyNumberValue:

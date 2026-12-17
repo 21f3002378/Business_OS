@@ -17,7 +17,7 @@ import { makeApproval, makeHire, makeTask, ME, ORG_GRAPH } from '../helpers.js'
 vi.mock('@/api/approvals.js', () => ({ decide: vi.fn(), listWaitingApprovals: vi.fn(), listTold: vi.fn(), markSeen: vi.fn() }))
 vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn(), createCompany: vi.fn() }))
 vi.mock('@/api/overview.js', () => ({ getOverview: vi.fn(), getInsights: vi.fn() }))
-vi.mock('@/api/tasks.js', () => ({ listTasks: vi.fn(), getTask: vi.fn() }))
+vi.mock('@/api/tasks.js', () => ({ listTasks: vi.fn(), getTask: vi.fn(), askForWork: vi.fn() }))
 
 let wrapper
 /** What the server says now, per list. */
@@ -78,6 +78,30 @@ describe('Home', () => {
     expect(panel('Needs you').text()).toContain(
       'Aditi says: Isha could not finish this. The AI service is busy.',
     )
+  })
+
+  it('never says that nothing needs the owner while a material is gone today', async () => {
+    const { askForWork } = await import('@/api/tasks.js')
+    getOverview.mockResolvedValue({
+      currency: 'INR',
+      key_numbers: [],
+      runs_out: { material: 'Glass jars', member_id: 'ceo', type: 'inv.restock' },
+    })
+    await mountView()
+
+    expect(wrapper.text()).toContain('Glass jars runs out today.')
+    expect(wrapper.text()).not.toContain('Nothing needs you right now.')
+
+    getOverview.mockResolvedValue({ currency: 'INR', key_numbers: [] })
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Ask for a restock now')
+      .trigger('click')
+    await flushPromises()
+
+    expect(askForWork).toHaveBeenCalledTimes(1)
+    expect(askForWork).toHaveBeenCalledWith('c-sample', { memberId: 'ceo', type: 'inv.restock' })
+    expect(wrapper.text()).not.toContain('runs out today')
   })
 
   it('lets the owner answer a request without opening anything', async () => {

@@ -1,11 +1,15 @@
 """One employee: what it does, may use and when it works, and how long it stays."""
 
 import uuid
+from dataclasses import asdict
+from datetime import datetime
 
 from flask import Blueprint, g, request
 from flask_security import auth_required, current_user
+from pydantic import BaseModel
 from spectree import Response
 
+from app.api.hiding import is_hidden
 from app.api.schemas import (
     ErrorOut,
     EvidenceOut,
@@ -24,9 +28,12 @@ from app.api.schemas import (
     WorkTimeOut,
 )
 from app.api.spec import spec
+from app.core.errors import ForbiddenError, NotFoundError
 from app.core.history import Actor
-from app.core.scope import company_access
-from app.services import job_card, model_level
+from app.core.scope import company_access, scoped
+from app.extensions import db
+from app.models.org import Department, Member
+from app.services import desk, job_card, model_level, use
 from app.services.asking import contacts, requests_to
 from app.services.companies import get_company
 from app.services.employees import evidence, performance, possible_steps, take_step
@@ -45,6 +52,79 @@ TAGS = ["Organization"]
 def member_profile(company_id, member_id):
     """The employee's job description, in the words the owner reads."""
     return _out(g.company_id, member_id)
+
+
+class DeskLineOut(BaseModel):
+    at: datetime
+    kind: str
+    who: str
+    text: str
+    task_id: uuid.UUID
+
+
+class DeskUseOut(BaseModel):
+    calls: int
+    tokens: int
+    credits: int
+    credits_on: bool
+
+
+class DeskOut(BaseModel):
+    member_id: uuid.UUID
+    name: str
+    title: str
+    kind: str
+    status: str
+    owner_contact: bool
+    department: str | None
+    boss: str | None
+    up: list[DeskLineOut]
+    down: list[DeskLineOut]
+    # This month. Owner only
+    use: DeskUseOut | None
+
+
+@bp.get(f"{PATH}/desk")
+@auth_required()
+@company_access(role="staff")
+@spec.validate(resp=Response(HTTP_200=DeskOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut), tags=TAGS)
+def member_desk(company_id, member_id):
+    """One employee's desk. Staff get their own and those below them, without amounts."""
+    member = db.session.scalar(scoped(Member, g.company_id).where(Member.id == member_id))
+    if member is None:
+        raise NotFoundError("We could not find that employee.", code="member_not_found")
+    if not desk.may_open(g.company_id, current_user.id, g.company_role, member):
+        raise ForbiddenError("This desk is not yours to open.", code="desk_not_yours")
+    owner = g.company_role == "owner"
+    department = member.department_id and db.session.get(Department, member.department_id)
+    boss = member.reports_to_id and db.session.get(Member, member.reports_to_id)
+    spent = None
+    if owner:
+        found = use.company_use(g.company_id)
+        row = next((r for r in found["by_member"] if r["member_id"] == member.id), {})
+        spent = DeskUseOut(
+            calls=row.get("calls", 0),
+            tokens=row.get("tokens", 0),
+            credits=row.get("credits", 0),
+            credits_on=found["credits_on"],
+        )
+
+    def lines(found: list[desk.Line]) -> list[DeskLineOut]:
+        return [DeskLineOut(**asdict(line)) for line in found]
+
+    return DeskOut(
+        member_id=member.id,
+        name=member.display_name,
+        title=member.title,
+        kind=member.kind,
+        status=member.status,
+        owner_contact=member.owner_contact or member.reports_to_id is None,
+        department=department.name if department else None,
+        boss=boss.display_name if boss else None,
+        up=lines(desk.up(g.company_id, member, hidden=is_hidden, with_requests=owner)),
+        down=lines(desk.down(g.company_id, member, hidden=is_hidden)),
+        use=spent,
+    )
 
 
 @bp.post(f"{PATH}/step")

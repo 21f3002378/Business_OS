@@ -27,9 +27,10 @@ const rows = ref(
   props.card.rows.map((row) => ({ ...row, skills: row.skills.join(', ') })),
 )
 const departmentId = ref(props.card.department_id ?? '')
-const state = ref('looking') // looking | saving | saved
+const already = props.card.added?.length ? props.card.added : null
+const state = ref(already ? 'saved' : 'looking') // looking | saving | saved
 const error = ref('')
-const added = ref([])
+const added = ref(already ?? [])
 
 const ready = computed(() => rows.value.length > 0 && rows.value.every((row) => row.title.trim()))
 const label = computed(() => `Add ${rows.value.length} ${rows.value.length === 1 ? 'person' : 'people'}`)

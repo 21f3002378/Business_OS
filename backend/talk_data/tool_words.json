@@ -1,0 +1,15 @@
+{
+  "cw_send_invoice": "Prepare an invoice, and give it its number after your yes",
+  "cw_send_quote": "Prepare a quote, and write it down after your yes",
+  "fin_cash_check": "Check how much money is left",
+  "fin_late_payments": "See who has not paid in time",
+  "fin_money_summary": "Add up the money that came in and went out",
+  "fin_note_reminders": "Note that customers were reminded to pay",
+  "inv_items_to_reorder": "See what is running low",
+  "inv_order_supplies": "Prepare an order for materials, for your yes",
+  "inv_recent_use": "See how much was used lately",
+  "inv_restock_options": "Compare what sellers ask",
+  "inv_what_can_be_made": "Work out what can still be made",
+  "org_hire": "Propose a new employee, for your yes",
+  "org_save_list": "Propose a list, for your yes"
+}

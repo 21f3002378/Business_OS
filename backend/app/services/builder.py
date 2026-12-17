@@ -154,7 +154,11 @@ def all_questions() -> list[Question]:
     blocks = building_blocks()
     return [
         *(Question(key_of(LINE, line.key), LINE, line.question) for line in blocks.lines),
-        *(_ask_department(block) for block in blocks.departments if block.presence != "always"),
+        *(
+            _ask_department(block)
+            for block in blocks.departments
+            if block.presence != "always" and not block.template_only
+        ),
         *(_ask_limit(limit) for limit in blocks.limits),
     ]
 
@@ -226,11 +230,13 @@ def propose(reading: Reading, answers: Answers, text: str) -> Proposal:
         departments=[
             _proposed_department(blocks, block, reading, lines, included)
             for block in blocks.departments
+            if block.key in included or not block.template_only
         ],
         members=[
             found
             for member in blocks.members
-            if (found := _proposed_member(member, {line.key for line in lines}, playbooks))
+            if not member.catalog_only
+            and (found := _proposed_member(member, {line.key for line in lines}, playbooks))
         ],
         people=[
             person
@@ -419,7 +425,8 @@ def build_template(proposal: Proposal, chosen: Chosen) -> CompanyTemplate:
             *(
                 {"key": block.key, "name": names[block.key]}
                 for block in blocks.departments
-                if block.key in kept
+                # A department that the proposal does not hold cannot be kept
+                if block.key in kept and block.key in names
             ),
         ],
         members=members,
@@ -459,7 +466,8 @@ def _members(
     blocks: BuildingBlocks, kept: set[str], lines: set[str], chosen: Chosen
 ) -> list[TemplateMember]:
     jobs: dict[str, Job | None] = {
-        member.key: first_fitting(member.jobs_in(lines), kept) for member in blocks.members
+        member.key: None if member.catalog_only else first_fitting(member.jobs_in(lines), kept)
+        for member in blocks.members
     }
     unknown = sorted(set(chosen.names) - set(jobs))
     if unknown:

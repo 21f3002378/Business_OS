@@ -8,6 +8,7 @@ reads a text, a customer, a stock count or an amount of a business.
 
 from __future__ import annotations
 
+import uuid
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
@@ -18,7 +19,7 @@ from app.models.auth import User
 from app.models.company import Company, Membership
 from app.models.credits import CreditEntry, CreditRequest, Wallet
 from app.models.invitation import Invitation
-from app.models.org import Member
+from app.models.org import Department, Member
 from app.models.work import Run, RunStep, Task
 from app.services import credits, owner_limits, owner_logins
 from app.services.tasks import now_utc
@@ -286,6 +287,35 @@ def owner(user_id: int) -> dict | None:
         else []
     )
     return row
+
+
+def company_use(company_id: uuid.UUID, days: int = 30) -> dict:
+    """What one company's employees asked of the AI: names of employees, counts and cost."""
+    since = now_utc() - timedelta(days=days)
+    columns, base = _calls(since)
+    query = (
+        select(Member.display_name, Department.name, *columns)
+        .join(Run, Run.id == RunStep.run_id)
+        .join(Member, Member.id == Run.member_id)
+        .outerjoin(Department, Department.id == Member.department_id)
+        .where(*base, RunStep.company_id == company_id)
+        .group_by(Member.id, Member.display_name, Department.name)
+    )
+    people, departments = [], {}
+    for name, department, calls, tokens, cost in db.session.execute(query):
+        row = {"calls": int(calls), "tokens": int(tokens), "cost_micros": int(cost)}
+        people.append({"name": name, "department": department, **row})
+        total = departments.setdefault(
+            department, {"department": department, "calls": 0, "tokens": 0, "cost_micros": 0}
+        )
+        for key, value in row.items():
+            total[key] += value
+    people.sort(key=lambda row: (-row["calls"], row["name"]))
+    return {
+        "days": days,
+        "by_employee": people,
+        "by_department": sorted(departments.values(), key=lambda row: -row["calls"]),
+    }
 
 
 def companies() -> list[dict]:
