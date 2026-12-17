@@ -56,7 +56,7 @@ None. All 13 answered with "yes to all" ([group-5-plan.md](../group-5-plan.md));
 | Field kinds of the owner's lists (sprint 27) stay as they are; forms get their own closed list | `backend/app/services/list_check.py` (`KINDS`) | S30-09 |
 | "This was wrong" already exists: the CEO proposes a better job card | `backend/app/services/job_feedback.py`; `frontend/src/components/JobFeedback.vue` | Sprint 31 |
 
-## Tasks
+## Tasks (all done on 2026-12-17, see the report)
 
 Every task: tests first where something is broken, one commit, the board marked in the same commit. New texts on screens get their Hindi line in
 `frontend/src/i18n/pages.hi.json` (D148).
@@ -247,7 +247,7 @@ Every task: tests first where something is broken, one commit, the board marked 
    an exam with at least 20 cases for each such work; every case names an existing form and work. No real model is called.
 6. Tests: the score file is read; a post with a failing score is offered for a person; the card shows the score.
 
-### S30-11 Checks, measuring, report (2 h)
+### S30-11 Checks, measuring, report (2 h) — done 2026-12-17
 
 1. All checks: backend `ruff check`, `ruff format --check`, `pytest -n 4` (in the background, never two runs at once); frontend from `/C/vscoding/...`
    `npm run lint`, `npm test`, `npm run build`; migrations from an empty database and one step down and up.
