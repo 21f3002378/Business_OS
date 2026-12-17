@@ -195,7 +195,7 @@ Every bug: write the test first, see it fail, then fix. Each task ends with its 
 4. Post titles from the catalog and the level names (light, standard, strong) are fixed texts: add them to the dictionary.
 5. What the AI wrote stays in the language it was written in (question 11 of the triage, for the next group).
 
-### S29-12 The days late agree everywhere (P2, 1.5 h)
+### S29-12 The days late agree everywhere (P2, 1.5 h) — done 2026-12-17 (counted in the page, today)
 
 1. The API that returns reminder cards adds `days_late_now`, counted by code today from `since` and the agreed days, with the rule of `receivables.py:85`.
 2. `frontend/src/components/ReminderTexts.vue:56-57` shows `days_late_now`. The text written that day stays as written and gets "Written on <date>" when it is
