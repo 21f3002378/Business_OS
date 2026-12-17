@@ -323,3 +323,19 @@ architecture. The bugs go into [sprint 29](sprints/sprint-29.md); the architectu
 | Technology builds apps that run; BYOK; subscription plans | Stop 2 review | Not before the competition (D122, D105) |
 | One orchestrator with tool calls and limits; tool rights in code | Stop 2 review | Already there (`app/runtime/agent.py`, `app/runtime/gate.py`, `app/gateway/limits.py`) |
 | Mohit's own list: research of every kind of business and every post, agents made by owners, everything an employee gets in an office, access by post, will it make money | M (2026-12-17) | [vision.md](vision.md); the research step starts the next group |
+
+### Review 3 (2026-12-17, a reviewing agent and the builder talking on a local board)
+
+Score 2.8 of 5 before the repairs. Repaired the same day on branch `review-3-fixes` (commit 4b72649, not pushed): staff see no room numbers and read "Waits for the owner"; a chat line on its way blocks only its own room; "Late by N days" on Money; the morning list says it is about work only; Light and Normal explained (D131); speaking follows the page language; one "Ask Aditi" label; admin "AI use"; company names kept as written in Hindi; order lines in product samples; a general sample always gets money lines.
+
+| Wish | From | Where |
+| --- | --- | --- |
+| Each sample has its own made-up clients (today one shared file, so two samples look the same) | Review 3 | Next group, small |
+| `?task=` window: Close works in the first half second; no "An employee" flash | Review 3 | Next group, small |
+| Onboarding: a delivery post found in the description but Delivery person set to "Not now" | Review 3 | Next group, small |
+| Home on a laptop in two columns instead of one narrow column | Review 3 | Next group, with Mohit's taste (D107) |
+| Team page: the AI part and the person behind it told apart more clearly | Review 3 | Next group |
+| A "technical view" for power users (tools, rights, model, steps) | Review 3 | Mohit decides |
+| Control room: phone width, dark inputs, readable names instead of internal keys and ISO times, a link back from the code page | Review 3 | Next group, small |
+| Owner-made AI posts from a form (role file, existing checked tools only) and new tools one by one (support inbox, ads, bookkeeping from photos, contracts) | Review 3 #12, vision.md | Next group (C1), Mohit decides |
+| A phone-first worker page: To do / Doing / Done, a tick per step, a photo or count as proof checked by code | Review 3 #13 | Next group, Mohit decides |
