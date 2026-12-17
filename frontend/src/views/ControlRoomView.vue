@@ -380,7 +380,7 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
       <section v-if="part === 'companies'">
         <table>
           <caption>
-            All companies (names and kinds only)
+            All companies (names and kinds only; "AI use" shows counts of AI calls, never records or chats)
           </caption>
           <tbody>
             <tr
@@ -400,7 +400,7 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
                   :aria-expanded="companyUse?.id === company.id"
                   @click="showUse(company)"
                 >
-                  {{ companyUse?.id === company.id ? 'Close' : 'Use' }}
+                  {{ companyUse?.id === company.id ? 'Close' : 'AI use' }}
                 </button>
               </td>
             </tr>

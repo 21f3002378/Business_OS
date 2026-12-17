@@ -6,6 +6,7 @@ const DRAWINGS = {
   with_colleagues: 'M4 2h8M4 14h8M5 2c0 4 6 4 6 6s-6 2-6 6M11 2c0 4-6 4-6 6s6 2 6 6',
   waits_for_you: 'M8 3v6M8 12.500v.500',
   needs_help: 'M8 3v6M8 12.500v.500',
+  waits_for_owner: 'M8 4v4l3 2M8 1.500a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13z',
   waiting: 'M8 4v4l3 2M8 1.500a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13z',
   comes_next: 'M5 3l6 5-6 5',
 }

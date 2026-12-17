@@ -25,7 +25,9 @@ def plan(studio, who, *items):
 
 
 def test_nothing_is_late_when_there_is_nothing(studio):
-    assert morning_list.lines_of(studio.company_id, studio.day) == ["Nothing is late today."]
+    assert morning_list.lines_of(studio.company_id, studio.day) == [
+        "No work of the team is late today."
+    ]
 
 
 def test_a_late_piece_and_the_one_that_waits_for_it_are_named(studio):
@@ -49,7 +51,9 @@ def test_work_that_is_done_is_not_late(studio):
     db.session.commit()
     studio.days_later(4)
 
-    assert morning_list.lines_of(studio.company_id, studio.day) == ["Nothing is late today."]
+    assert morning_list.lines_of(studio.company_id, studio.day) == [
+        "No work of the team is late today."
+    ]
 
 
 def test_somebody_on_leave_is_named(studio):

@@ -23,7 +23,8 @@ from app.services import attendance
 from app.services.companies import get_company, today_in
 
 MORNING_LIST = "sm.morning_list"
-NOTHING_LATE = "Nothing is late today."
+# Only the work of the team: late invoices are on Money (review 3: it read as "nothing at all")
+NOTHING_LATE = "No work of the team is late today."
 AWAY = {"absent": "is absent", "leave": "is on leave"}
 
 

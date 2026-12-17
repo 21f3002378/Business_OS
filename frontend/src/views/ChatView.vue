@@ -25,7 +25,9 @@ const people = ref([])
 const answering = ref([])
 const error = ref('')
 const text = ref('')
-const sending = ref(false)
+/** The room whose line is on its way: only that room waits (review 3) */
+const sendingIn = ref(null)
+const sending = computed(() => sendingIn.value !== null && sendingIn.value === roomId.value)
 const sendError = ref('')
 const givingId = ref(null)
 const title = ref('')
@@ -97,17 +99,19 @@ function open(id) {
 async function send() {
   const words = text.value.trim()
   if (!words || sending.value) return
-  sending.value = true
+  const here = roomId.value
+  sendingIn.value = here
   try {
     sendError.value = ''
-    await sendMessage(session.currentCompanyId, roomId.value, words)
-    text.value = ''
-    await loadRoom()
+    await sendMessage(session.currentCompanyId, here, words)
+    // The owner may have gone to another room and begun a new line there
+    if (roomId.value === here && text.value.trim() === words) text.value = ''
+    if (roomId.value === here) await loadRoom()
   } catch (e) {
     // Next to the box, where the eyes are; the words stay in it
-    sendError.value = e.message
+    if (roomId.value === here) sendError.value = e.message
   } finally {
-    sending.value = false
+    if (sendingIn.value === here) sendingIn.value = null
   }
 }
 
@@ -147,7 +151,8 @@ async function give(body) {
           :class="{ here: each.id === roomId }"
           @click="open(each.id)"
         >
-          <span>{{ each.title }}</span>
+          <!-- The company's own room carries its name: kept as written (review 3) -->
+          <span :data-own-words="each.kind === 'company' ? '' : null">{{ each.title }}</span>
           <Tag
             v-if="each.unread"
             :value="String(each.unread)"
@@ -167,7 +172,9 @@ async function give(body) {
             text
             @click="inRoom = false"
           />
-          <h1>{{ room.title }}</h1>
+          <h1 :data-own-words="room.kind === 'company' ? '' : null">
+            {{ room.title }}
+          </h1>
           <p class="muted">
             The owner can read this room.
           </p>

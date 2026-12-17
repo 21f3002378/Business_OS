@@ -35,6 +35,8 @@ def test_a_ready_made_sample_has_records_money_and_chat_lines(app, owner_client,
         assert count(Contact) > 0
         assert count(LedgerEntry) > 0
         assert count(ChatMessage) > 0
+        # Not one lonely line: a product maker talks about its orders too (review 3)
+        assert count(ChatMessage) >= 5
 
 
 def test_the_software_sample_has_its_software_team(app, owner_client):
@@ -65,3 +67,42 @@ def test_a_software_sample_has_lines_in_a_department_room_too(app, owner_client)
             )
         )
         assert "department" in kinds
+
+
+def test_the_look_at_work_also_tells_aditi_who_pays_late(app, owner_client):
+    """Review 3: 'what is open?' got "Nothing is late today" while a client was 14 days late."""
+    from app.core.names import Names
+    from app.packs.client_work import looks
+    from app.services.companies import get_company
+
+    company_id = make(owner_client, "service_firm", sample=True)
+    with app.app_context():
+        company = get_company(company_id)
+        seen = looks.work(company, None, Names(company.id))
+
+        assert seen.facts["morning_list"] == ["No work of the team is late today."]
+        assert seen.facts["late_payments"]
+        assert all(each["days_late"] > 0 for each in seen.facts["late_payments"])
+
+        # The days are taught to the check, so a right answer is not sent back
+        from app.core.fact_check import FactBook
+
+        book = FactBook()
+        seen.teach(book)
+        first = seen.facts["late_payments"][0]
+        assert first["days_late"] in book.about(first["who"]).days
+
+
+def test_an_answer_that_says_nothing_is_late_is_sent_back_when_payments_are_late():
+    """Review 3: the model copied "Nothing is late today." from its older answer."""
+    from app.core.looks import Seen
+    from app.workforce.talk import _nothing_late_but_late
+
+    late = {"job_work": Seen({"late_payments": [{"who": "Client C", "days_late": 14}]})}
+    calm = {"job_work": Seen({"morning_list": ["No work of the team is late today."]})}
+    said = {"lines": ["Client C said yes.", "Nothing is late today."]}
+    fine = {"lines": ["No work of the team is late today.", "Client C pays 14 days late."]}
+
+    assert _nothing_late_but_late(said, late)
+    assert not _nothing_late_but_late(fine, late)
+    assert not _nothing_late_but_late(said, calm)

@@ -620,6 +620,9 @@ SAMPLE_LINES = {
     "inv.purchase_order_placed": "An order to a supplier went out.",
     "inv.purchase_order_received": "Materials arrived and were counted in.",
     "inv.payout_received": "A shop platform paid out.",
+    # A business that makes products sells and sends orders more than anything else (review 3)
+    "inv.sales_order_created": "A customer ordered.",
+    "inv.sales_order_delivered": "An order went out to the customer.",
     "cw.enquiry_added": "A new enquiry came in.",
     "cw.quote_saved": "A quote is ready.",
     "cw.quote_accepted": "A client said yes to a quote.",
@@ -635,6 +638,8 @@ SAMPLE_DEPARTMENT = {
     "inv.purchase_order_placed": "procurement",
     "inv.purchase_order_received": "inventory",
     "inv.payout_received": "finance",
+    "inv.sales_order_created": "sales",
+    "inv.sales_order_delivered": "delivery",
     "cw.enquiry_added": "sales",
     "cw.quote_saved": "sales",
     "cw.quote_accepted": "sales",
@@ -686,16 +691,17 @@ def lines_from_saved_events(company_id: uuid.UUID, days: int = 7) -> int:
                 else:
                     from_event(event)
         if not added:
-            added += _money_lines(company_id, since)
+            added += _money_lines(company_id)
     return added
 
 
-def _money_lines(company_id: uuid.UUID, since: datetime) -> int:
+def _money_lines(company_id: uuid.UUID) -> int:
     """A business without stock or jobs has only its money: a few lines say so, so that its
-    chat is not empty. Only when nothing else was written."""
+    chat is not empty. Only when nothing else was written. The last five, also when they are
+    older than the days asked for: on some days a sample has no money of the last week."""
     events = db.session.scalars(
         scoped(Event, company_id)
-        .where(Event.occurred_at >= since, Event.type == MONEY)
+        .where(Event.type == MONEY)
         .order_by(Event.occurred_at.desc(), Event.seq.desc())
         .limit(5)
     ).all()

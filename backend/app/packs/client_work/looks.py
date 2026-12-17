@@ -15,10 +15,11 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
 from app.packs.client_work import compare, enquiries, morning_list
-from app.services import posts
+from app.services import posts, receivables
 from app.services.companies import today_in
 
 CLIENTS = Source("Clients", "/clients")
+MONEY = Source("Money", "/money")
 MOST_ROWS = 10
 _STAGES = {
     "new": "no quote yet",
@@ -122,7 +123,24 @@ def late_work(company: Company) -> Nudge | None:
 def work(company: Company, _: Period | None, names: Names) -> Seen:
     """The morning list of the scrum master, for a question about the pieces of work."""
     lines = morning_list.lines_of(company.id, today_in(company))
-    return Seen({"morning_list": [names.hide(line) for line in lines]}, sources=(CLIENTS,))
+    facts: dict[str, Any] = {"morning_list": [names.hide(line) for line in lines]}
+    # The list is about work only: with late bills beside it the answer cannot say "nothing is
+    # late" while a client owes money for weeks (review 3)
+    late = receivables.late_payments(company)
+    customers = (*late.to_remind, *late.reminded)
+    shown = sorted(customers, key=lambda each: -each.days_late)[:MOST_ROWS]
+    if shown:
+        facts["late_payments"] = [
+            {"who": names.of(each.name), "days_late": each.days_late} for each in shown
+        ]
+
+    def teach(book: FactBook) -> None:
+        # "Client C is 14 days late" must pass the check of the numbers
+        book.counts.add(len(shown))
+        for each in shown:
+            book.about(names.of(each.name)).days.add(each.days_late)
+
+    return Seen(facts, teach, (CLIENTS, MONEY) if shown else (CLIENTS,))
 
 
 URGENT = (

@@ -103,7 +103,7 @@ onBeforeUnmount(() => {
           :aria-pressed="membership.company_id === session.currentCompanyId"
           @click="choose(membership.company_id)"
         >
-          {{ membership.company_name }}
+          <span data-own-words>{{ membership.company_name }}</span>
           <small v-if="membership.is_sample">Sample</small>
         </button>
       </li>

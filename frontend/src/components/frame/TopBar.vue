@@ -40,7 +40,10 @@ const name = computed(() => session.currentMembership?.company_name ?? 'Business
       @click="emit('account')"
     >
       <BrandMark :size="32" />
-      <span class="top-company-name">{{ name }}</span>
+      <span
+        class="top-company-name"
+        data-own-words
+      >{{ name }}</span>
       <span
         class="caret"
         aria-hidden="true"

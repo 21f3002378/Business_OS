@@ -158,7 +158,9 @@ const news = computed(() => {
   >
     <header class="page-header">
       <div>
-        <h1>{{ session.currentMembership.company_name }}</h1>
+        <h1 data-own-words>
+          {{ session.currentMembership.company_name }}
+        </h1>
         <p class="muted">
           {{ t('home.sub') }}
         </p>

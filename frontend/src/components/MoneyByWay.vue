@@ -41,17 +41,17 @@ watch(
     v-if="found?.ways.length"
     class="section"
   >
-    <h2>Money this month, by way</h2>
+    <h2>How money came in this month</h2>
     <ul class="panel ways">
       <li
         v-for="way in found.ways"
         :key="way.paid_by ?? 'not-said'"
       >
-        <span>{{ way.paid_by ? (WORDS[way.paid_by] ?? way.paid_by) : 'Not said' }}</span>
+        <span>{{ way.paid_by ? (WORDS[way.paid_by] ?? way.paid_by) : 'Way not written down' }}</span>
         <span class="amount">{{ formatMoney(way.amount_minor, found.currency) }}</span>
       </li>
       <li class="total">
-        <span>Together</span>
+        <span>Total</span>
         <span class="amount">{{ formatMoney(found.total_minor, found.currency) }}</span>
       </li>
     </ul>

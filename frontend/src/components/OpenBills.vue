@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue'
 
 import LoadError from '@/components/LoadError.vue'
 import MoneyCameIn from '@/components/MoneyCameIn.vue'
-import { formatDay, formatMoney } from '@/lib/format.js'
+import { daysLateNow, formatDay, formatMoney, plural } from '@/lib/format.js'
 import { useOpenBillsStore } from '@/stores/ledger.js'
 
 /** What customers still have to pay, bill by bill. Without "Money came in" the app would keep
@@ -23,6 +23,11 @@ const bills = computed(() => {
   const all = open.data?.bills ?? []
   return showAll.value ? all : all.slice(0, FIRST)
 })
+/** "Late by 14 days", counted from today as on Home (review 3) */
+function lateWords(bill) {
+  const days = daysLateNow(bill.pay_by, 0)
+  return days ? `Late by ${plural(days, 'day')}` : 'Late'
+}
 /** The last payment that was saved, said aloud. */
 const saved = ref('')
 
@@ -82,7 +87,7 @@ function paid(bill, entry) {
         </span>
         <Tag
           v-if="bill.is_late"
-          value="Late"
+          :value="lateWords(bill)"
           severity="warn"
         />
         <span class="amount">

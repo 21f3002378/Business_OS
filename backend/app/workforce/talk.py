@@ -445,7 +445,11 @@ def _write(ask: _Ask, facts: dict[str, Any], *, look_again: bool) -> dict[str, A
             offers="\n".join(f"  - {key}: {offer.label}" for key, offer in offers.items())
         ),
         output_schema=_answer_schema(list(offers), list(_looks_now(ask))),
-        check=lambda answer: _mistakes(book, answer) + _invented_names(answer, known),
+        check=lambda answer: (
+            _mistakes(book, answer)
+            + _invented_names(answer, known)
+            + _nothing_late_but_late(answer, ask.seen)
+        ),
         corrections=max(0, min(1, left - 1)),
     )
     preamble = PREAMBLE.format(language=_LANGUAGE_NAMES[ask.language])
@@ -552,6 +556,24 @@ def _in_words(facts: Any) -> Any:
     if isinstance(facts, list | tuple):
         return [_in_words(value) for value in facts]
     return facts
+
+
+_NOTHING_LATE = re.compile(r"\b(nothing|nobody|no one|none)\b[^.]*\blate\b", re.IGNORECASE)
+
+
+def _nothing_late_but_late(answer: dict[str, Any], seen: dict[str, Any]) -> list[str]:
+    """ "Nothing is late" while a look found late payments: the model copied an older answer of
+    the talk instead of the facts (review 3)."""
+    late = any(each.facts.get("late_payments") for each in seen.values())
+    if not late:
+        return []
+    lines = [str(line) for line in answer.get("lines") or []]
+    if any(_NOTHING_LATE.search(line) for line in lines):
+        return [
+            "lines: the facts list late payments; do not say that nothing is late. Name who pays "
+            "late and how many days, as the facts say."
+        ]
+    return []
 
 
 def _invented_names(answer: dict[str, Any], known: str) -> list[str]:

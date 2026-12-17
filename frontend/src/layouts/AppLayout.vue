@@ -28,6 +28,16 @@ const org = useOrgStore()
 const headName = computed(() =>
   org.graph?.company_id === session.currentCompanyId ? org.head?.display_name : null,
 )
+// The button says the head's name on every page, not "your CEO" where no page loaded the team
+// (review 3)
+watch(
+  () => session.currentCompanyId,
+  (companyId) => {
+    if (companyId) org.load(companyId)
+  },
+  { immediate: true },
+)
+
 /** Only the owner talks to the head of the company (decision D43). */
 const mayTalk = computed(
   () => session.isOwner && Boolean(session.currentCompanyId) && !route.meta.otherCompany,
