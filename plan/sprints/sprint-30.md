@@ -105,7 +105,7 @@ Every task: tests first where something is broken, one commit, the board marked 
 4. Tests: by hand with `studio` ticked: no question about production, inventory, procurement or delivery; with `makes`: inventory, procurement and
    delivery are asked. Vitest for the hiding.
 
-### S30-04 Production only for goods; the new kind "digital work to order" (P0, 5 h with measuring)
+### S30-04 Production only for goods; the new kind "digital work to order" (P0, 5 h with measuring) — done 2026-12-17 (Haiku: 10 of 10 new, 38 of 38 in all, $0.037)
 
 1. `backend/builder_data/company.json`:
    - production: `for_model` "Makes or processes physical goods that are sold, such as food, clothes, furniture or soap. Not work on files for a

@@ -31,7 +31,7 @@ from app.models.company import Company, CompanyPack
 from app.models.org import AT_WORK, Department, Member
 from app.models.work import Playbook, Trigger
 from app.services import app_settings, credits, employees, people, tasks
-from app.services.building_blocks import MemberBlock, building_blocks
+from app.services.building_blocks import MemberBlock, building_blocks, department_name
 from app.services.companies import get_company, origin_for, today_in
 from app.services.playbooks import members_by_role, missing_roles
 from app.services.specs import get_job, get_role, install_spec
@@ -518,12 +518,14 @@ def _ensure_department(company: Company, key: str) -> None:
     if _department_id(company.id, key):
         return
     block = next(each for each in building_blocks().departments if each.key == key)
+    # "Studio" in a studio, "Projects" for projects: the name is fixed by code (D60, D167)
+    name = department_name(block, sorted(_lines_of(company)))
     db.session.add(
         Department(
             id=uuid.uuid4(),
             company_id=company.id,
             key=key,
-            name=block.name,
+            name=name,
             sort_order=db.session.scalar(
                 select(func.coalesce(func.max(Department.sort_order), 0) + 1).where(
                     Department.company_id == company.id

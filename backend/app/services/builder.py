@@ -24,6 +24,7 @@ from app.services.building_blocks import (
     Limit,
     MemberBlock,
     building_blocks,
+    department_name,
     fits,
 )
 from app.services.playbook_files import playbooks_of
@@ -311,14 +312,6 @@ def speaks_of(limit: Limit, text: str) -> bool:
 def _proposed_line(blocks: BuildingBlocks, line: ReadLine) -> ProposedLine:
     block = blocks.line(line.key)
     return ProposedLine(line.key, f"{block.with_what}: {line.what}" if line.what else block.label)
-
-
-def department_name(block: DepartmentBlock, lines: list[str]) -> str:
-    """ "Classes and Projects", or the usual name."""
-    names = list(dict.fromkeys(block.names[line] for line in lines if line in block.names))
-    if not names:
-        return block.name
-    return " and ".join([", ".join(names[:-1]), names[-1]]) if len(names) > 1 else names[0]
 
 
 def _proposed_department(

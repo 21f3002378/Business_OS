@@ -291,7 +291,7 @@ def test_an_answer_to_something_that_was_not_asked_is_refused(aditi):
 def test_by_hand_the_ticks_give_a_whole_proposal_without_a_call(aditi, sent_jobs):
     seen = aditi.read(by_hand=True)
     assert seen.state == "questions"
-    assert len(seen.questions) == 6 + 8 + 3
+    assert len(seen.questions) == 7 + 8 + 3
 
     with pytest.raises(ValidationFailedError, match="at least one thing"):
         aditi.answer(seen, "department:marketing")

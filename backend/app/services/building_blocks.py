@@ -299,3 +299,11 @@ _cached = lru_cache(maxsize=4)(load_building_blocks)
 
 def building_blocks() -> BuildingBlocks:
     return _cached(current_app.config["BUILDER_DATA_DIR"])
+
+
+def department_name(block: DepartmentBlock, lines: list[str]) -> str:
+    """ "Classes and Projects", or the usual name."""
+    names = list(dict.fromkeys(block.names[line] for line in lines if line in block.names))
+    if not names:
+        return block.name
+    return " and ".join([", ".join(names[:-1]), names[-1]]) if len(names) > 1 else names[0]
