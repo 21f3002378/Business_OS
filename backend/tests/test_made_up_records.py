@@ -281,7 +281,7 @@ def test_without_the_sales_department_projects_are_plain_bills(aditi):
 
 def test_only_an_empty_sample_can_be_filled(app, aditi):
     real = aditi.read(is_sample=False)
-    ticks = ("line:classes", "department:service", "department:scheduling")
+    ticks = ("line:classes", "department:scheduling")
     real = aditi.create(aditi.answer(real, *ticks))
     with pytest.raises(AppError, match="only go into a sample company"):
         fill_company_with_records(real.id, actor=SYSTEM)

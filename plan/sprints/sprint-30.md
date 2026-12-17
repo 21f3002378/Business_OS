@@ -178,7 +178,7 @@ Every task: tests first where something is broken, one commit, the board marked 
    companies, the last day, how many are samples. No company names. New route `GET /admin/wishes`.
 5. Tests: the row is written; two companies count once each; the route is for the admin only; names are hidden.
 
-### S30-08 The ability core (P0, 8 h)
+### S30-08 The ability core (P0, 8 h) — done 2026-12-17 (abilities package, receivers registry, settings checked on load, ability prices; forms and exams come with S30-09 and S30-10)
 
 1. New package `backend/app/abilities/` with `__init__.py` (`Ability`, `register_abilities`, `ability_of`), `forms.py`, `receivers.py`,
    `checks.py` (shared code checks: the words stand in the texts, money and promise words) and `exams.py` (the exam format and the grading). No

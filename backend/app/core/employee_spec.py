@@ -7,7 +7,7 @@ misspelt limit or tool is found when the file is loaded, not while an employee w
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, Literal, Self
 
 from cronsim import CronSim, CronSimError
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
@@ -36,6 +36,8 @@ class TaskType(_Strict):
     title: Sentence
     button: Sentence | None = None
     tier: Tier
+    # Work made of an ability (key "ab.<ability>.<use>") brings its settings as data (D174)
+    settings: dict[str, Any] | None = None
 
 
 class Schedule(_Strict):
