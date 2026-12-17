@@ -315,7 +315,7 @@ def practice(company_id: uuid.UUID, key: str, *, actor: Actor) -> uuid.UUID:
         task, _ = tasks.create_task(
             company_id,
             type=PRACTICE,
-            title=f"Try a {post.title}",
+            title=f"Try {_a(post.title)} {post.title}",
             member=_head(company_id),
             actor=actor,
             input={"post": key},
@@ -402,6 +402,11 @@ def _head(company_id: uuid.UUID) -> Member:
     if head is None:
         raise AppError("The company has no head.", code="no_head", status=409)
     return head
+
+
+def _a(title: str) -> str:
+    """ "a" or "an" before a title: "an Analyst", "a Tester"."""
+    return "an" if title[:1].lower() in "aeiou" else "a"
 
 
 def _boss_for(company_id: uuid.UUID, block: MemberBlock) -> Member:

@@ -1,3 +1,8 @@
+<script>
+/** What the practice runs found, by company: it stays while this tab is open (S29-13). */
+const REMEMBERED_TRIES = new Map()
+</script>
+
 <script setup>
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
@@ -7,6 +12,8 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { addAiPost, listPosts, markPerson, removePost, tryPost } from '@/api/posts.js'
 import { getTask } from '@/api/tasks.js'
 import LoadError from '@/components/LoadError.vue'
+import { memberStatusLabel } from '@/lib/labels.js'
+import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
 import { useTalkStore } from '@/stores/talk.js'
 
@@ -24,6 +31,13 @@ const personName = ref('')
 const taking = ref('')
 
 const talk = useTalkStore()
+const org = useOrgStore()
+/** "On probation" for an AI employee who is still on it: the same words as in the office. */
+const stateOf = (post) => {
+  if (post.holder !== 'ai') return ''
+  const member = (org.graph?.members ?? []).find((each) => each.role_key === post.key)
+  return member?.status === 'probation' ? memberStatusLabel('probation') : ''
+}
 const goal = ref('')
 /** The goal goes to the CEO as a sentence. Nothing is added by it. */
 function askForTeam() {
@@ -50,8 +64,21 @@ const shown = computed(() => {
   )
 })
 
-/** What the practice run of a post found, by post key. */
-const tried = ref({})
+/** What the practice run of a post found, by post key. A run still going on is not kept. */
+const tried = ref(
+  Object.fromEntries(
+    Object.entries(REMEMBERED_TRIES.get(session.currentCompanyId) ?? {}).filter(
+      ([, each]) => !each.running,
+    ),
+  ),
+)
+watch(
+  tried,
+  (now) => {
+    if (session.currentCompanyId) REMEMBERED_TRIES.set(session.currentCompanyId, now)
+  },
+  { deep: true },
+)
 let gone = false
 onBeforeUnmount(() => {
   gone = true
@@ -63,7 +90,8 @@ async function tryFirst(post) {
   const companyId = session.currentCompanyId
   tried.value = { ...tried.value, [post.key]: { running: true, says: '' } }
   const say = (says) => {
-    tried.value = { ...tried.value, [post.key]: { running: false, says } }
+    const at = new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
+    tried.value = { ...tried.value, [post.key]: { running: false, says, at } }
   }
   try {
     const { task_id: taskId } = await tryPost(companyId, post.key)
@@ -85,6 +113,8 @@ async function load() {
   try {
     posts.value = (await listPosts(session.currentCompanyId)).posts
     error.value = ''
+    // For the words "On probation"; the page does not wait for it
+    org.load(session.currentCompanyId).catch(() => {})
   } catch (e) {
     error.value = e.message
   }
@@ -212,6 +242,10 @@ const person = (post) =>
             {{ post.holder === 'ai' ? 'AI employee' : 'A person' }}: {{ post.holder_name }}
           </span>
           <span
+            v-if="stateOf(post)"
+            class="probation"
+          >{{ stateOf(post) }}</span>
+          <span
             v-else
             class="muted"
           >Nobody yet</span>
@@ -247,7 +281,11 @@ const person = (post) =>
           class="tried"
           role="status"
         >
-          {{ tried[post.key].running ? 'Trying it on your records. Nothing is saved...' : tried[post.key].says }}
+          {{
+            tried[post.key].running
+              ? 'Trying it on your records. Nothing is saved...'
+              : `${tried[post.key].says}${tried[post.key].at ? ` (tried at ${tried[post.key].at})` : ''}`
+          }}
         </p>
         <p
           v-if="!post.holder && post.stops_without.length"
@@ -348,6 +386,14 @@ const person = (post) =>
 </template>
 
 <style scoped>
+.probation {
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background: var(--p-primary-50);
+  color: var(--p-primary-700);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
 .posts {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));

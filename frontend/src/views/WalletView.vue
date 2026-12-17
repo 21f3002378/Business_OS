@@ -5,7 +5,7 @@ import { computed, ref, watch } from 'vue'
 
 import { getLoginUse } from '@/api/use.js'
 import { getEntries } from '@/api/wallet.js'
-import { formatMoment } from '@/lib/format.js'
+import { formatMoment, plural } from '@/lib/format.js'
 import { useCreditsStore } from '@/stores/credits.js'
 import { useSessionStore } from '@/stores/session.js'
 
@@ -87,7 +87,7 @@ const kinds = computed(() => Object.entries(credits.state?.prices ?? {}))
         v-if="month"
         class="month"
       >
-        This month, all your companies: {{ month.credits }} credits ({{ month.calls }} AI calls)
+        This month, all your companies: {{ month.credits }} credits ({{ plural(month.calls, 'AI call') }})
       </p>
       <p
         v-if="credits.state.low"

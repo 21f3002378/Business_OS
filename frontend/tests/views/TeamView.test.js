@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { addAiPost, listPosts, removePost, tryPost } from '@/api/posts.js'
 import { getTask } from '@/api/tasks.js'
+import { useOrgStore } from '@/stores/org.js'
 import { useTalkStore } from '@/stores/talk.js'
 import { useSessionStore } from '@/stores/session.js'
 import TeamView from '@/views/TeamView.vue'
@@ -62,6 +63,37 @@ async function show() {
 const button = (label) => wrapper.findAll('button').find((b) => b.text().includes(label))
 
 describe('the team page', () => {
+  it('marks an AI employee who is still on probation, like the office does', async () => {
+    const companyId = useSessionStore().currentCompanyId
+    useOrgStore().graph = {
+      company_id: companyId,
+      members: [{ id: 'm1', role_key: 'finance_manager', status: 'probation' }],
+    }
+    listPosts.mockResolvedValue({
+      posts: [CEO, post({ holder: 'ai', holder_name: 'Rohan', member_id: 'm1' })],
+    })
+    await show()
+
+    expect(wrapper.find('[data-post="finance_manager"]').text()).toContain('On probation')
+    expect(wrapper.find('[data-post="ceo"]').text()).not.toContain('On probation')
+  })
+
+  it('shows the result of a practice run again when the page is opened again', async () => {
+    listPosts.mockResolvedValue({ posts: [CEO, post()] })
+    tryPost.mockResolvedValue({ task_id: 't1' })
+    getTask.mockResolvedValue({ status: 'done', result: { headline: 'It would send 3 bills.' } })
+    await show()
+    await button('Try it first').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('It would send 3 bills.')
+    wrapper.unmount()
+
+    await show()
+
+    expect(wrapper.text()).toContain('It would send 3 bills.')
+    expect(wrapper.text()).toContain('tried at')
+  })
+
   it('has no button for the CEO and says what waits for an empty post', async () => {
     listPosts.mockResolvedValue({ posts: [CEO, post()] })
     await show()

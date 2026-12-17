@@ -422,7 +422,7 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
                 <th scope="row">
                   {{ row[field] ?? 'No department' }}
                 </th>
-                <td>{{ row.calls }} AI calls</td>
+                <td>{{ row.calls }} AI {{ row.calls === 1 ? 'call' : 'calls' }}</td>
                 <td>{{ row.tokens }} tokens</td>
                 <td>{{ dollars(row.cost_micros) }}</td>
               </tr>

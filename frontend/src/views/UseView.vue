@@ -5,7 +5,7 @@ import { computed, ref, watch } from 'vue'
 
 import { getUse, putBudget } from '@/api/use.js'
 import LoadError from '@/components/LoadError.vue'
-import { formatDay } from '@/lib/format.js'
+import { formatDay, plural } from '@/lib/format.js'
 import { useSessionStore } from '@/stores/session.js'
 
 /** What the AI did for this company: one large number, the last 30 days, and the budget. */
@@ -46,7 +46,10 @@ watch(
 /** Credits while they are on, otherwise the calls to the AI. */
 const measure = computed(() => (use.value?.credits_on ? 'credits' : 'calls'))
 const unit = computed(() => (measure.value === 'credits' ? 'credits' : 'AI calls'))
-const amount = (row) => `${row[measure.value].toLocaleString('en-IN')} ${unit.value}`
+/** "1 AI call", "2 AI calls", "1 credit", "5 credits" */
+const named = (count) =>
+  measure.value === 'credits' ? plural(count, 'credit') : plural(count, 'AI call')
+const amount = (row) => named(row[measure.value])
 
 const bars = computed(() => {
   const days = use.value?.by_day ?? []
@@ -123,7 +126,7 @@ async function save() {
         </p>
         <p class="muted">
           Today {{ amount(use.today) }}. At this pace about
-          {{ use.forecast.toLocaleString('en-IN') }} {{ unit }} by the end of the month.
+          {{ named(use.forecast) }} by the end of the month.
         </p>
         <p
           v-if="!use.credits_on"

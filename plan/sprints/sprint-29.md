@@ -202,7 +202,7 @@ Every bug: write the test first, see it fail, then fix. Each task ends with its 
    older than today.
 3. Test: a card prepared yesterday shows the same number of days as "Who is late" today.
 
-### S29-13 Small words (P2, 3 h)
+### S29-13 Small words (P2, 3 h) — done 2026-12-17
 
 1. Counts: a helper in `frontend/src/lib/` for "1 AI call" / "2 AI calls" (also credits, days, lines); use it wherever a number stands before a noun
    (`grep -rn "AI calls"`, `UseView.vue:48`, `ControlRoomView.vue:425`).

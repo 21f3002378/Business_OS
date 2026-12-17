@@ -76,7 +76,7 @@ def _schema() -> dict[str, Any]:
 
 
 _SAMPLES: dict[str, tuple[Any, Any, Any]] = {
-    "text": ("First example", "Second example", "Third example"),
+    "text": ("Example 1", "Example 2", "Example 3"),
     "long_text": ("A few words", "Some more words", "A short note"),
     "number": (3, 12, 7),
     "money": (25000, 120000, 8000),
@@ -88,18 +88,32 @@ _SAMPLES: dict[str, tuple[Any, Any, Any]] = {
 }
 
 
+# Text examples that fit a label: the first word that the label holds
+_BY_LABEL: tuple[tuple[str, tuple[str, str, str]], ...] = (
+    ("email", ("asha@example.com", "ravi@example.com", "meena@example.com")),
+    ("e-mail", ("asha@example.com", "ravi@example.com", "meena@example.com")),
+    ("city", ("Pune", "Jaipur", "Surat")),
+    ("name", ("Asha Traders", "Ravi Stores", "Meena Supplies")),
+    ("gst", ("27AAAAA0000A1Z5", "08BBBBB1111B1Z6", "24CCCCC2222C1Z7")),
+    ("address", ("Shop 4, Main Road", "12, Market Lane", "7, Station Road")),
+)
+
+
+def _example(field: dict[str, Any], number: int) -> Any:
+    if field["kind"] == "choice":
+        return field["options"][number % len(field["options"])]
+    if field["kind"] == "text":
+        plain = field["label"].casefold()
+        for word, examples in _BY_LABEL:
+            if word in plain:
+                return examples[number]
+        return f"{field['label']} {number + 1}"
+    return _SAMPLES[field["kind"]][number]
+
+
 def practice_rows(definition: dict[str, Any]) -> list[list[Any]]:
     """Three made-up lines, so the owner sees what the list will look like. Nothing is saved."""
-    rows = []
-    for number in range(3):
-        row = []
-        for field in definition["fields"]:
-            if field["kind"] == "choice":
-                row.append(field["options"][number % len(field["options"])])
-            else:
-                row.append(_SAMPLES[field["kind"]][number])
-        rows.append(row)
-    return rows
+    return [[_example(field, number) for field in definition["fields"]] for number in range(3)]
 
 
 def _posts(company_id: uuid.UUID) -> dict[str, str]:

@@ -77,7 +77,7 @@ describe('the desk of an employee', () => {
   it('says so when nothing was passed on', async () => {
     await show()
     await tab('With the team').trigger('click')
-    expect(wrapper.text()).toContain('Nothing was passed on to anybody yet.')
+    expect(wrapper.text()).toContain('Nothing passed on yet.')
   })
 
   it('shows the job', async () => {

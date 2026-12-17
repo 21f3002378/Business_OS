@@ -16,7 +16,7 @@
     "failed": "Something went wrong and I could not answer. Please ask again.",
     "approve": "I cannot take a yes or a no here. The request waits under Needs you, and you decide it there.",
     "change_rule": "I cannot change rules here. You can change them under Rules.",
-    "other_company": "I only know this company.",
+    "other_company": "I can only answer about this company, not another one.",
     "write_down": "I could not read that as something to write down. Say it like \"Paid ₹2,000 for rent yesterday\", or use the form \"Write it down\" on the Home page.",
     "requests": "{count} waiting for your yes. The first one: {what}",
     "stuck": "{count} stuck and waiting for your help. The first one: {what}",

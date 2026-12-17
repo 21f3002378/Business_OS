@@ -113,7 +113,7 @@ describe('lists', () => {
     const proposal = {
       purpose: 'Who we buy from.',
       fields: [{ label: 'Vendor', kind: 'text' }],
-      rows: [['First example'], ['Second example'], ['Third example']],
+      rows: [['Example 1'], ['Example 2'], ['Example 3']],
       reminder: { field: 'Next visit', days_before: 2 },
       see: [],
       change: [],

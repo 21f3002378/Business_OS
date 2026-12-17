@@ -9,7 +9,7 @@ import LoadError from '@/components/LoadError.vue'
 import MemberKindTag from '@/components/MemberKindTag.vue'
 import TaskLine from '@/components/TaskLine.vue'
 import { useOpenTask } from '@/composables/useOpenTask.js'
-import { formatMoment } from '@/lib/format.js'
+import { formatMoment, plural } from '@/lib/format.js'
 import { memberStatusLabel } from '@/lib/labels.js'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
@@ -141,7 +141,7 @@ function talkTo() {
           v-if="desk.use"
           class="muted"
         >
-          {{ desk.use.credits_on ? `This month: ${desk.use.credits} credits` : `This month: ${desk.use.calls} AI calls` }}
+          {{ desk.use.credits_on ? `This month: ${desk.use.credits} credits` : `This month: ${plural(desk.use.calls, 'AI call')}` }}
         </p>
         <Button
           v-if="session.isOwner && desk.kind === 'ai' && desk.owner_contact"
@@ -243,7 +243,11 @@ function talkTo() {
           v-if="!desk[part].length"
           class="muted"
         >
-          {{ part === 'up' ? 'Nothing was given or reported yet.' : 'Nothing was passed on to anybody yet.' }}
+          {{
+            part === 'up'
+              ? 'Nothing was given or reported yet.'
+              : 'Nothing passed on yet. When work is split, the parts and their answers show here.'
+          }}
         </p>
         <ul class="lines">
           <li
@@ -315,7 +319,7 @@ function talkTo() {
         data-part="trace"
       >
         <p v-if="desk.use">
-          This month: {{ desk.use.calls }} AI calls, {{ desk.use.tokens.toLocaleString('en-IN') }} tokens.
+          This month: {{ plural(desk.use.calls, 'AI call') }}, {{ desk.use.tokens.toLocaleString('en-IN') }} tokens.
         </p>
         <p class="muted">
           Open a piece of work to see each step, the model, the time and the cost.

@@ -314,3 +314,23 @@ def test_a_postal_pin_code_is_allowed_in_a_request(app, shop):
     )
     assert response.status_code == 201
     assert len(db.session.scalars(select(Task).where(Task.type == "tech.design_list")).all()) == 1
+
+
+def test_example_lines_follow_the_label_of_the_field():
+    """S29-13: an "Email" column said "First example"."""
+    from app.workforce.tool_maker import practice_rows
+
+    rows = practice_rows(
+        {
+            "fields": [
+                {"label": "Email", "kind": "text"},
+                {"label": "Vendor name", "kind": "text"},
+                {"label": "Delivery notes", "kind": "text"},
+            ]
+        }
+    )
+
+    assert rows[0][0] == "asha@example.com"
+    assert rows[0][1] == "Asha Traders" and rows[1][1] == "Ravi Stores"
+    assert rows[0][2] == "Delivery notes 1" and rows[2][2] == "Delivery notes 3"
+    assert all("First example" not in str(each) for row in rows for each in row)
