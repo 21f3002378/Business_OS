@@ -72,7 +72,7 @@ the Hindi scan finds no English text on the listed pages; all checks green.
 
 Every bug: write the test first, see it fail, then fix. Each task ends with its tests green and one commit.
 
-### S29-01 The chat never fails on a quick second question (P0, 3 h)
+### S29-01 The chat never fails on a quick second question (P0, 3 h) — done 2026-12-17
 
 1. `backend/app/services/chat.py`, `write`: the first `with transaction():` saves only the owner's line and, if nobody answers there, the fixed line
    (`_say_who_answers`). It ends (commits) **before** `_answer_mention` runs. Then `_answer_mention` runs outside it.

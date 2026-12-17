@@ -95,6 +95,18 @@ describe('the chat page', () => {
     expect(getMessages).toHaveBeenCalledTimes(2)
   })
 
+  it('shows a failed send next to the box and keeps the words', async () => {
+    sendMessage.mockRejectedValue(new Error('Something went wrong on our side.'))
+    await show()
+
+    await wrapper.get('textarea').setValue('Hello all')
+    await wrapper.get('form.composer').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.get('form.composer .send-error').text()).toContain('Something went wrong')
+    expect(wrapper.get('textarea').element.value).toBe('Hello all')
+  })
+
   it('gives a person work with a title, and an AI employee one of its kinds of work', async () => {
     giveWork.mockResolvedValue(message({ kind: 'work' }))
     await show()

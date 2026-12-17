@@ -430,3 +430,25 @@ def test_department_room_says_who_answers(studio):
     answering = chat.answering(studio.company_id)
     assert answering[0].id == head.id
     assert all(each.id == head.id or each.role_key in chat.ANSWERING_ROLES for each in answering)
+
+
+def test_a_second_question_while_the_first_is_answered_is_kept_and_gets_its_line(studio):
+    """S29-01: the refusal of the talk must not throw away the owner's line (it was a 500)."""
+    from app.services import talk
+
+    head = talk.head_of(studio.company_id)
+    room = chat.company_room(studio.company_id)
+    first = chat.write(
+        studio.company_id, owner_id(studio), room.id, f"@{head.display_name} cash?", actor=USER
+    )
+    second = chat.write(
+        studio.company_id, owner_id(studio), room.id, f"@{head.display_name} stock?", actor=USER
+    )
+
+    assert db.session.get(ChatMessage, first.id) is not None
+    assert db.session.get(ChatMessage, second.id) is not None
+    replies = db.session.scalars(
+        select(ChatMessage).where(ChatMessage.thread_id == second.id)
+    ).all()
+    assert [each.text for each in replies] == ["The last question is still being answered."]
+    assert len(db.session.scalars(select(Task).where(Task.type == talk.TALK)).all()) == 1

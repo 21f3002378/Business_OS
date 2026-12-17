@@ -416,10 +416,12 @@ def write(
         room = get_room(company_id, user_id, room_id)
         message = post_line(company_id, room, text, by_user_id=user_id)
         contact = _mentioned(company_id, text)
-        if contact is not None:
-            _answer_mention(company_id, user_id, room, message, contact, text, actor=actor)
-        elif (silent := _silent_employee(company_id, text)) is not None:
+        if contact is None and (silent := _silent_employee(company_id, text)) is not None:
             _say_who_answers(company_id, user_id, room, message, silent)
+    if contact is not None:
+        # After the commit: the talk may refuse ("still answering"), and a refusal inside this
+        # transaction would have marked it broken and thrown the owner's own line away (S29-01)
+        _answer_mention(company_id, user_id, room, message, contact, text, actor=actor)
     return message
 
 
@@ -431,14 +433,15 @@ def _answer_mention(
     name = contact.display_name
 
     def say(words: str) -> None:
-        post_line(
-            company_id,
-            room,
-            words,
-            by_member_id=contact.id,
-            thread_id=message.id,
-            dedupe_key=f"mention:{message.id}",
-        )
+        with transaction():
+            post_line(
+                company_id,
+                room,
+                words,
+                by_member_id=contact.id,
+                thread_id=message.id,
+                dedupe_key=f"mention:{message.id}",
+            )
 
     if not _is_owner(company_id, user_id):
         say(
@@ -458,7 +461,9 @@ def _answer_mention(
     except AppError as problem:
         say(str(problem))
         return
-    message.details = {"talk_message_id": str(asked.id), "contact_id": str(contact.id)}
+    with transaction():
+        kept = db.session.get(ChatMessage, message.id)
+        kept.details = {"talk_message_id": str(asked.id), "contact_id": str(contact.id)}
 
 
 def post_talk_answer(company_id: uuid.UUID, answer: Any) -> None:

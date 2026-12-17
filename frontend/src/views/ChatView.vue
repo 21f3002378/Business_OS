@@ -26,6 +26,7 @@ const answering = ref([])
 const error = ref('')
 const text = ref('')
 const sending = ref(false)
+const sendError = ref('')
 const givingId = ref(null)
 const title = ref('')
 /** On a phone the list of rooms and the room take turns. */
@@ -98,11 +99,13 @@ async function send() {
   if (!words || sending.value) return
   sending.value = true
   try {
+    sendError.value = ''
     await sendMessage(session.currentCompanyId, roomId.value, words)
     text.value = ''
     await loadRoom()
   } catch (e) {
-    error.value = e.message
+    // Next to the box, where the eyes are; the words stay in it
+    sendError.value = e.message
   } finally {
     sending.value = false
   }
@@ -298,6 +301,14 @@ async function give(body) {
             label="Send"
             :disabled="!text.trim() || sending"
           />
+          <Message
+            v-if="sendError"
+            class="send-error"
+            severity="error"
+            role="alert"
+          >
+            {{ sendError }} Your words are still here. Press Send to try again.
+          </Message>
         </form>
       </div>
       <p
