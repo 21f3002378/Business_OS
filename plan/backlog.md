@@ -352,7 +352,7 @@ After the repairs the reviewer gave **3.7 of 5** (from 2.8), no P0 left. Also re
 ### Mohit's own try as a video editing company (2026-12-17)
 
 Full note: [reports/mohit-try-video-editing-2026-12-17.md](reports/mohit-try-video-editing-2026-12-17.md). Role research: [research/company-roles-agent-plugin-atlas.md](research/company-roles-agent-plugin-atlas.md) (made by the reviewer). The next group is planned from these two, with [vision.md](vision.md).
-**Agreed on 2026-12-17 as group 5, sprints 30 to 36** (D161 to D175): [group-5-plan.md](group-5-plan.md); boards of 30 to 33 written, 34 to 36 at stop A. Sprint 30 built (see [report](reports/sprint-30-report.md)); left over: the Hindi "jobs_firm" talk question stays wrong with Haiku (also before sprint 30).
+**Agreed on 2026-12-17 as group 5, sprints 30 to 36** (D161 to D175): [group-5-plan.md](group-5-plan.md); boards of 30 to 33 written, 34 to 36 at stop A. Sprint 30 built (see [report](reports/sprint-30-report.md)); sprint 31 built, left over: public order page (S31-08), control room "Wrong results" list, Order form page (the API is there), and the Receptionist's exam below the bar ([report](reports/sprint-31-report.md)); left over: the Hindi "jobs_firm" talk question stays wrong with Haiku (also before sprint 30).
 
 | Wish | From | Where |
 | --- | --- | --- |

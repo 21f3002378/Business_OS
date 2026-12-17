@@ -58,7 +58,7 @@ import { api, withQuery } from './client.js'
  */
 
 /**
- * @typedef {'new' | 'preparing' | 'needs_help' | 'to_approve' | 'quoted' | 'declined' |
+ * @typedef {'reading' | 'waiting_for_client' | 'needs_owner' | 'new' | 'preparing' | 'needs_help' | 'to_approve' | 'quoted' | 'declined' |
  *   'replaced' | 'job' | 'finished'} Stage
  */
 
@@ -73,6 +73,23 @@ import { api, withQuery } from './client.js'
  * @property {string | null} task_id the open work on a quote
  * @property {{ task_id: string, reason: string | null } | null} stuck
  * @property {Quote | null} quote the newest one
+ * @property {Order | null} order what the Receptionist read from the texts
+ * @property {{ id: string, by: 'client' | 'business', text: string, written_on: string }[]} messages
+ */
+
+/**
+ * @typedef {object} Order
+ * @property {'reading' | 'waiting_for_client' | 'complete' | 'needs_owner'} state
+ * @property {string} form_key
+ * @property {number} form_version
+ * @property {{ key: string, label: string, words: string, value: unknown, by: string }[]} details
+ * @property {{ key: string, label: string }[]} missing
+ * @property {{ key: string, text: string }[]} questions
+ * @property {string} questions_text one text for the client, to copy
+ * @property {boolean} questions_sent
+ * @property {string} for_the_owner
+ * @property {string | null} reason
+ * @property {string} language
  */
 
 /** @param {string} companyId */
@@ -317,5 +334,41 @@ export function listCustomers(companyId) {
       status: 'active',
       limit: 100,
     }),
+  )
+}
+
+/**
+ * The client answered the questions: the owner pastes the text. The Receptionist reads it again.
+ * @param {string} companyId
+ * @param {string} enquiryId
+ * @param {string} text
+ * @returns {Promise<Enquiry>}
+ */
+export function addClientAnswer(companyId, enquiryId, text) {
+  return api.post(`${base(companyId)}/enquiries/${encodeURIComponent(enquiryId)}/answers`, { text })
+}
+
+/**
+ * The owner says that the questions were sent. The app sends nothing.
+ * @param {string} companyId
+ * @param {string} enquiryId
+ * @returns {Promise<Enquiry>}
+ */
+export function questionsSent(companyId, enquiryId) {
+  return api.post(`${base(companyId)}/enquiries/${encodeURIComponent(enquiryId)}/questions-sent`, {})
+}
+
+/**
+ * Correct one detail of the order by hand. Empty words take the detail away.
+ * @param {string} companyId
+ * @param {string} enquiryId
+ * @param {string} field
+ * @param {string} words
+ * @returns {Promise<Enquiry>}
+ */
+export function changeOrderDetail(companyId, enquiryId, field, words) {
+  return api.put(
+    `${base(companyId)}/enquiries/${encodeURIComponent(enquiryId)}/order/${encodeURIComponent(field)}`,
+    { words },
   )
 }

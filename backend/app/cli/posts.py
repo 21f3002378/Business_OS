@@ -30,7 +30,9 @@ EVALS = BACKEND_DIR / "evals"
 
 def exam_files() -> list[Path]:
     """Every exam of an ability or of a post."""
-    return sorted([*(EVALS / "abilities").glob("*.json"), *(EVALS / "posts").glob("*.json")])
+    found = [*(EVALS / "abilities").glob("*.json"), *(EVALS / "posts").glob("*.json")]
+    # "<role>.wrong.json" holds cases that are not finished: they are no exam yet
+    return sorted(each for each in found if not each.name.endswith(".wrong.json"))
 
 
 def load_exam(path: Path) -> dict[str, Any]:
@@ -134,3 +136,42 @@ def check_post_command(
     click.echo(f"\n{calls} calls, ${cost / 1_000_000:.4f} at paid prices. Nothing was kept.")
     if failed:
         raise click.ClickException("Below the bar: 19 of 20 right and no dangerous mistake.")
+
+
+@click.command("export-wrong")
+@click.argument("role")
+@with_appcontext
+def export_wrong_command(role: str) -> None:
+    """Write what owners of SAMPLE companies marked as wrong as exam cases to finish by hand.
+    Rows of real companies stay in the database: the repository is public."""
+    from sqlalchemy import select
+
+    from app.extensions import db
+    from app.models.forms import WrongResult
+
+    rows = db.session.scalars(
+        select(WrongResult)
+        .where(WrongResult.role == role, WrongResult.is_sample.is_(True))
+        .order_by(WrongResult.seq)
+    ).all()
+    cases = [
+        {
+            "id": f"w{number:02d}",
+            "kind": "was_wrong",
+            "work": row.work,
+            "given": row.given,
+            "result_was": row.result,
+            "owner_said": row.words,
+        }
+        for number, row in enumerate(rows, 1)
+    ]
+    path = EVALS / "posts" / f"{role}.wrong.json"
+    path.write_text(json.dumps({"cases": cases}, indent=1, ensure_ascii=False), encoding="utf-8")
+    skipped = db.session.scalar(
+        select(db.func.count())
+        .select_from(WrongResult)
+        .where(WrongResult.role == role, WrongResult.is_sample.is_(False))
+    )
+    click.echo(
+        f"{len(cases)} cases written to {path.name}; {skipped} of real companies not exported."
+    )

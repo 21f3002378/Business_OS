@@ -30,6 +30,8 @@ Somebody wrote the texts in "texts". Fill in the form in "form" with what they s
   - key: the key of the field.
   - words: the writer's own words for it, copied letter by letter from one text, with the number
     or the day if there is one.
+    The words must answer that very field: what kind of business somebody has is not its name,
+    and what a thing is for is not who it is for.
   - option: for a field with options, the one option that fits; for yes_no, "yes" or "no". Else "".
 - questions: for each required field that is still missing, one short, polite question to the
   client, in the language the client writes in. A question never names a price, an amount, a

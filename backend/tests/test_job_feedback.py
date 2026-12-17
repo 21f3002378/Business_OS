@@ -164,3 +164,71 @@ def test_staff_cannot_press_it(app, money):
     staff = Browser(app, "staff@example.com")
     url = f"/api/v1/companies/{money.company_id}/tasks/{money.company_id}/wrong"
     assert staff.post(url, {"words": "no"}).status_code == 403
+
+
+def test_wrong_ability_work_is_kept_as_a_case_with_names_hidden(money):
+    from app.models.forms import WrongResult
+    from app.services.contacts import create_contact
+
+    create_contact(money.company_id, kind="customer", name="Asha Verma", actor=USER)
+    who = stock_manager(money.company_id)
+    task, _ = tasks.create_task(
+        money.company_id,
+        type="ab.fill_form.order",
+        title="Order",
+        member=who,
+        actor=USER,
+        input={"given": {"texts": [{"by": "client", "text": "I am Asha Verma, call 9876543210"}]}},
+    )
+    task.status, task.result = "done", {"values": {"what": {"words": "Asha Verma wants a reel"}}}
+    db.session.commit()
+
+    job_feedback.propose(money.company_id, task.id, "It mixed up Asha Verma", actor=USER)
+
+    kept = db.session.scalars(select(WrongResult)).one()
+    shown = str(kept.given) + str(kept.result) + kept.words
+    assert "Asha" not in shown and "9876543210" not in shown
+    assert kept.work == "ab.fill_form.order" and kept.role == "inventory_manager"
+    assert kept.is_sample is True  # the company of the tests is a sample one
+
+
+def test_other_work_keeps_no_case(money):
+    from app.models.forms import WrongResult
+
+    job_feedback.propose(
+        money.company_id,
+        finished_work(money.company_id, stock_manager(money.company_id)).id,
+        "Too vague",
+        actor=USER,
+    )
+    assert db.session.scalars(select(WrongResult)).all() == []
+
+
+def test_the_export_takes_sample_companies_only(app, money, tmp_path, monkeypatch):
+    import json
+
+    from app.cli import posts as cli_posts
+    from app.models.forms import WrongResult
+
+    monkeypatch.setattr(cli_posts, "EVALS", tmp_path)
+    (tmp_path / "posts").mkdir()
+    for sample in (True, False):
+        task = finished_work(money.company_id, stock_manager(money.company_id))
+        db.session.add(
+            WrongResult(
+                company_id=money.company_id,
+                task_id=task.id,
+                role="inventory_manager",
+                work="ab.x",
+                given={},
+                result={},
+                words="wrong",
+                is_sample=sample,
+                data_origin="entered",
+            )
+        )
+    db.session.commit()
+
+    out = app.test_cli_runner().invoke(cli_posts.export_wrong_command, ["inventory_manager"])
+    cases = json.loads((tmp_path / "posts" / "inventory_manager.wrong.json").read_text("utf-8"))
+    assert len(cases["cases"]) == 1 and "1 of real companies not exported" in out.output

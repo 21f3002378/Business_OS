@@ -31,7 +31,7 @@ changed (edit the plan in the same commit as the code).
 - **Group 5 (sprints 30 to 36) is agreed** on 2026-12-17 ("yes to all", D161 to D175) from Mohit's own try as a video editing company ([plan](group-5-plan.md)):
   Aditi knows the company; agents are made from a few tested abilities plus settings as data and a 20-case exam ([post recipe](post-recipe.md)); then
   Reception, Studio lead, Delivery manager, Support (sprints 30 to 33, then stop A), a file preparer for video, the Researcher and HR, and the catalog panel.
-  **Sprint 30 is built** (17 Dec, branch `sprint-30`, [report](reports/sprint-30-report.md)); sprints 31 to 33 follow with Sonnet 5.5 ([build prompt](prompt-group-5-build.md)).
+  **Sprints 30 and 31 are built** (17 Dec, branches `sprint-30`, `sprint-31`, [report 30](reports/sprint-30-report.md), [report 31](reports/sprint-31-report.md): the Receptionist is below the bar, kept for a person); sprints 32 and 33 follow with Sonnet 5.5 ([build prompt](prompt-group-5-build.md)).
 - **The AI behind it:** Claude Haiku 5.5 on Mohit's machine (D55, D56), Google Gemini's small model as the free choice for samples (D24, D34).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
   [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),

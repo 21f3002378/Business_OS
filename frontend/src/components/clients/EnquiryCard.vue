@@ -14,6 +14,7 @@ import {
 } from '@/api/clientWork.js'
 import ChooseLines from '@/components/clients/ChooseLines.vue'
 import JobBoard from '@/components/clients/JobBoard.vue'
+import OrderPanel from '@/components/clients/OrderPanel.vue'
 import QuoteSheet from '@/components/clients/QuoteSheet.vue'
 import CopyText from '@/components/CopyText.vue'
 import MoneyCameIn from '@/components/MoneyCameIn.vue'
@@ -41,6 +42,10 @@ const emit = defineEmits(['changed', 'open'])
 const quote = computed(() => props.enquiry.quote)
 const stage = computed(() => props.enquiry.stage)
 const tag = computed(() => stageOf(props.enquiry))
+const orderOpen = computed(() =>
+  ['reading', 'waiting_for_client', 'needs_owner'].includes(stage.value),
+)
+const showOrder = ref(false)
 const isJob = computed(() => ['job', 'finished'].includes(stage.value))
 /** A quote can be prepared: there is none, or the last one does not count any more. */
 const wantsQuote = computed(
@@ -141,6 +146,15 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
       />
     </header>
 
+    <OrderPanel
+      v-if="enquiry.order && (orderOpen || showOrder)"
+      :company-id="companyId"
+      :enquiry-id="enquiry.id"
+      :client="enquiry.client"
+      :order="enquiry.order"
+      :messages="enquiry.messages"
+      @changed="emit('changed')"
+    />
     <p v-if="stage === 'preparing'">
       Your employees prepare a quote now. It comes to you for approval.
     </p>
@@ -367,6 +381,15 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
         @click="emit('open', enquiry.task_id)"
       >
         Who does what
+      </button>
+      <button
+        v-if="enquiry.order && !orderOpen"
+        type="button"
+        class="link-button"
+        :aria-expanded="showOrder"
+        @click="showOrder = !showOrder"
+      >
+        {{ showOrder ? 'Hide the order' : 'Show the order' }}
       </button>
       <button
         type="button"

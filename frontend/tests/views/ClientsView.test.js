@@ -185,7 +185,7 @@ describe('the price list', () => {
 describe('a new enquiry', () => {
   it('is saved once, also after two clicks', async () => {
     await show()
-    await click('New enquiry')
+    await click('New order')
     await wrapper.find('form').trigger('submit')
     expect(api.addEnquiry).not.toHaveBeenCalled()
 

@@ -1,5 +1,15 @@
 {
- "posts": {},
+ "posts": {
+  "receptionist": {
+   "ab.fill_form.order": {
+    "right": 20,
+    "tried": 22,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-17"
+   }
+  }
+ },
  "abilities": {
   "fill_form": {
    "ab.fill_form": {

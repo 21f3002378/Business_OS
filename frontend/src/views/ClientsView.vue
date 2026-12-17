@@ -73,7 +73,7 @@ async function writePrices() {
       </div>
       <Button
         v-if="!writing"
-        label="New enquiry"
+        label="New order"
         @click="writing = true"
       />
     </header>
@@ -123,7 +123,7 @@ async function writePrices() {
       v-else-if="!enquiries.data.enquiries.length && !writing"
       class="muted"
     >
-      There is no enquiry yet. When somebody writes to you, press "New enquiry" and paste the text.
+      There is no enquiry yet. When somebody writes to you, press "New order" and paste the text.
     </p>
     <template v-if="enquiries.data">
       <EnquiryCard

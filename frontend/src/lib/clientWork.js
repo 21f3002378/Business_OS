@@ -10,6 +10,9 @@ export const PART_LABELS = {
 }
 
 const STAGES = {
+  reading: { label: 'Being read', severity: 'info' },
+  waiting_for_client: { label: 'Waiting for the client', severity: 'secondary' },
+  needs_owner: { label: 'For you to look at', severity: 'warn' },
   new: { label: 'New', severity: 'info' },
   preparing: { label: 'Quote in work', severity: 'info' },
   needs_help: { label: 'Needs help', severity: 'warn' },
@@ -38,7 +41,7 @@ export function stageOf({ stage, quote }) {
  */
 export function lookAgainIn(enquiries) {
   const some = enquiries ?? []
-  if (some.some(({ stage }) => stage === 'preparing')) return 3_000
+  if (some.some(({ stage }) => ['preparing', 'reading'].includes(stage))) return 3_000
   const invoices = some.some(({ quote }) => quote?.parts.some((part) => part.invoice_asked))
   return invoices || some.some(({ stage }) => stage === 'to_approve') ? 10_000 : null
 }

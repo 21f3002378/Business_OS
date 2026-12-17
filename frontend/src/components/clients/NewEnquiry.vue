@@ -65,7 +65,7 @@ async function save() {
     class="panel enquiry"
     @submit.prevent="save"
   >
-    <h2>New enquiry</h2>
+    <h2>New order</h2>
     <div class="who">
       <div class="field">
         <label :for="nameId">Client</label>

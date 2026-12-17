@@ -76,7 +76,7 @@ settings as data and passes a 20-case exam before it is offered as AI ([post rec
 | Sprint | Ready by, at the latest | Name | Checkpoint | Need |
 | --- | --- | --- | --- | --- |
 | [30](sprints/sprint-30.md) | Sat 19 Dec | **Aditi knows your company, and the post recipe** (built 17 Dec, [report](reports/sprint-30-report.md)) | A real video company made without a sample: the AI question first, no production question, Aditi knows the company; the first ability passes its exam | Must |
-| [31](sprints/sprint-31.md) | Mon 21 Dec | **Reception** | Ten client messages become orders with the right questions, never a price; a complete order starts Kabir's quote; at least 19 of 20 with Haiku | Must |
+| [31](sprints/sprint-31.md) | Mon 21 Dec | **Reception** (built 17 Dec, [report](reports/sprint-31-report.md): Receptionist 20 of 22 with Haiku, below the bar) | Ten client messages become orders with the right questions, never a price; a complete order starts Kabir's quote; at least 19 of 20 with Haiku | Must |
 | [32](sprints/sprint-32.md) | Wed 23 Dec | **Studio lead, and the editor's page** | An accepted quote gives a brief and steps with dates; the editor sees only the Studio's work on a phone and hands in a link; the hand-in is checked | Must |
 | [33](sprints/sprint-33.md) | Sat 26 Dec | **Delivery and Support** | The client's OK, written down with one press, starts the last bill; rounds of changes counted; complaints and refunds go to the owner | Must |
 | | after 33 | **Stop A** | Mohit makes his video company again and follows one order from the message to the bill (at most 30 minutes) | |

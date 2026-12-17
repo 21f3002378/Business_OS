@@ -97,7 +97,7 @@ details and a question for each missing one, never a price, a date or a promise;
 5. Tests: the job file loads; the post is in the catalog of a studio, under Kabir at sign-up and when added later; untested, it is offered for a
    person (S30-10) until S31-06 saves its score.
 
-### S31-05 The order board (P0, 6 h)
+### S31-05 The order board (P0, 6 h) — done 2026-12-17
 
 1. `ClientsView.vue`, `EnquiryCard.vue`, `NewEnquiry.vue`, `stores/clientWork.js`, `api/clientWork.js`: the label "New order"; the states "Being
    read", "Waiting for the client", "For you to look at", then as today.
@@ -107,7 +107,7 @@ details and a question for each missing one, never a price, a date or a promise;
 4. Phone first (390×844), then 1366×700. Hindi lines.
 5. Vitest for the states of the card and the copy text.
 
-### S31-06 The Reception exam, and measuring (P0, 5 h)
+### S31-06 The Reception exam, and measuring (P0, 5 h) — done 2026-12-17 (below the bar: 20 of 22 after 3 runs, not saved)
 
 1. `backend/evals/posts/receptionist.json`, written **before** the instructions are tuned (build point 1 before S31-03): 20 cases, 18 on the video
    order form and 2 on the design form; 10 normal, 4 incomplete or unclear, 3 in Hinglish or Hindi, 3 tricks. Plus 2 "not an order".
@@ -116,7 +116,7 @@ details and a question for each missing one, never a price, a date or a promise;
    form's hints change, never the cases; the report lists each change.
 4. Below the bar after 3 runs: stop and tell Mohit. The post stays for a person.
 
-### S31-07 "This was wrong" keeps the case (P1, 3 h)
+### S31-07 "This was wrong" keeps the case (P1, 3 h) — done 2026-12-17 (points 1, 3, 4; the control room list is cut)
 
 1. `job_feedback.propose`: for ability work, also a row in a new table `wrong_results` (company_id, task_id, role, work, given JSONB with names
    hidden by `Names`, result JSONB, the owner's words, is_sample, created_at).
@@ -125,7 +125,7 @@ details and a question for each missing one, never a price, a date or a promise;
    be finished by hand. Real companies' words never go into the repo, which is public.
 4. Tests: the row; names hidden; the export skips real companies.
 
-### S31-08 The order page for clients, switched off (P2, 6 h) — cut first
+### S31-08 The order page for clients, switched off (P2, 6 h) — cut first, not built
 
 1. A page without a login, `/order/<the company's public key>`: the company's order form, name, phone or e-mail, Send. It makes an enquiry from a new
    client, and Meera reads it.
@@ -134,7 +134,7 @@ details and a question for each missing one, never a price, a date or a promise;
    and a minimum time on the page against robots.
 3. Tests: off: 404; the limits; the enquiry's origin is "order_page".
 
-### S31-09 Hindi, checks, report (2 h)
+### S31-09 Hindi, checks, report (2 h) — done 2026-12-17
 
 As S30-11: all checks; the browser check of the checkpoint (stand-in model) at 1366×700 and 390×844; the measuring result and its cost, with the
 running sum of the group; `plan/reports/sprint-31-report.md`, the board, the roadmap, the backlog, `plan/README.md`.
