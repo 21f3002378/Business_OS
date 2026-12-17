@@ -339,3 +339,12 @@ Score 2.8 of 5 before the repairs. Repaired the same day on branch `review-3-fix
 | Control room: phone width, dark inputs, readable names instead of internal keys and ISO times, a link back from the code page | Review 3 | Next group, small |
 | Owner-made AI posts from a form (role file, existing checked tools only) and new tools one by one (support inbox, ads, bookkeeping from photos, contracts) | Review 3 #12, vision.md | Next group (C1), Mohit decides |
 | A phone-first worker page: To do / Doing / Done, a tick per step, a photo or count as proof checked by code | Review 3 #13 | Next group, Mohit decides |
+
+After the repairs the reviewer gave **3.7 of 5** (from 2.8), no P0 left. Also repaired: Aditi now names late payments when asked what is open (the look gives them, code checks the answer). Still open, besides the table above:
+
+| Wish | From | Where |
+| --- | --- | --- |
+| Office drawing: labels lie over each other at 1280x800; the open Aditi window covers the Control link; two "Ask Aditi" buttons on the office list; "Ask your CEO" flashes before the name loads | Review 3 | Next group (the drawing after D128 is talked about with Mohit) |
+| Switching company on Chat asks once for the old room (a 404 in the background) | Review 3 | Next group, small |
+| Sample chat lines: all alike, no sender; Sales room has no "Give work to" | Review 3 | Next group, small |
+| "1 calls" in the control room; blue links on login and register; show-password on the second password of the join page; Desk "0 AI calls, 0 tokens" at the top | Review 3 | Next group, small |
