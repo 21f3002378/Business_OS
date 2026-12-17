@@ -41,7 +41,7 @@ const face = computed(() => portrait(props.look))
       <button
         type="button"
         class="close"
-        aria-label="Close"
+        aria-label="Close this card"
         @click="emit('close')"
       >
         ×

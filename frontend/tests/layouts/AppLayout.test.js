@@ -190,3 +190,70 @@ describe('the account menu', () => {
     expect(dialog().exists()).toBe(false)
   })
 })
+
+describe('the window with the CEO across pages (S29-04)', () => {
+  const narrow = (isNarrow) =>
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+      matches: isNarrow && query.includes('max-width: 79.99rem'),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+    }))
+  afterEach(() => vi.restoreAllMocks())
+
+  it('closes when another page opens on a screen where it would cover the page', async () => {
+    narrow(true)
+    const { router } = await mountLayout('/home')
+    const talk = useTalkStore()
+    talk.open = true
+
+    await router.push('/office')
+    await flushPromises()
+
+    expect(talk.open).toBe(false)
+  })
+
+  it('stays open when only the query changes, for example a task opens', async () => {
+    narrow(true)
+    const { router } = await mountLayout('/home')
+    const talk = useTalkStore()
+    talk.open = true
+
+    await router.push('/home?task=t1')
+    await flushPromises()
+
+    expect(talk.open).toBe(true)
+  })
+
+  it('stays open on a wide screen, where the page moves aside', async () => {
+    narrow(false)
+    const { router } = await mountLayout('/home')
+    const talk = useTalkStore()
+    talk.open = true
+
+    await router.push('/office')
+    await flushPromises()
+
+    expect(talk.open).toBe(true)
+  })
+})
+
+describe('the window with the CEO when a page is opened afresh', () => {
+  it('is not opened again on a small screen, even if it was open before', async () => {
+    sessionStorage.setItem('businessos.talk.open', 'yes')
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+      matches: query.includes('max-width: 79.99rem'),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+    }))
+    setActivePinia(createPinia())
+
+    expect(useTalkStore().open).toBe(false)
+    vi.restoreAllMocks()
+  })
+})

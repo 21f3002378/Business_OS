@@ -115,7 +115,7 @@ Every bug: write the test first, see it fail, then fix. Each task ends with its 
    one audit row without the words; "vendors with phone, PIN code and next visit" → 201; "ग्राहकों के कार्ड नंबर" → 422. Update `backend/tests/test_rules.py` only if
    it lists audit actions.
 
-### S29-04 Nothing lies over a button, on any screen (P0, 5 h)
+### S29-04 Nothing lies over a button, on any screen (P0, 5 h) — done 2026-12-17 (scan: only the open Aditi window covered pages)
 
 1. **The scan first.** In the browser check, for each page of the owner and of a staff login, at 1366×700, 1280×800 with `deviceScaleFactor: 2`, 640×400 and
    390×844, also with the Aditi window open: every visible `button`, `a[href]`, `input`, `textarea` inside `main`, an open drawer or the Aditi window is scrolled
@@ -128,7 +128,7 @@ Every bug: write the test first, see it fail, then fix. Each task ends with its 
    `bottom: var(--bottom-bar)` on phones.
 6. Tests: Vitest for `AppLayout`: a path change below 80rem closes the window; a query change keeps it; at 80rem and more it stays. The scan ends with zero misses.
 
-### S29-05 The X of the task window always closes it (P0, 3 h)
+### S29-05 The X of the task window always closes it (P0, 3 h) — done 2026-12-17 (X works at 4 sizes; two buttons were both named Close)
 
 1. Reproduce first: open `/?task=<id>`, `/chat?task=<id>`, `/office/employee/<id>?task=<id>`, and a task from a link inside the Aditi window, at the four sizes.
    Click the X with the mouse at the centre of its box (`page.mouse.click`), and log `elementFromPoint` there. Expected: the drawer is gone and `task` is out of

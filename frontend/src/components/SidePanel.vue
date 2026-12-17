@@ -36,7 +36,7 @@ watch(() => props.title, focus)
       <button
         type="button"
         class="close"
-        aria-label="Close"
+        :aria-label="`Close ${title}`"
         @click="emit('close')"
       >
         ×

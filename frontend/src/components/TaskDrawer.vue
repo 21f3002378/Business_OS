@@ -105,6 +105,8 @@ const visible = computed({
     v-model:visible="visible"
     position="right"
     :header="task?.title ?? 'Task'"
+    :close-button-props="{ 'aria-label': 'Close this task' }"
+    class="task-window"
     :style="{ width: 'min(40rem, 100vw)' }"
   >
     <LoadError
@@ -277,5 +279,22 @@ const visible = computed({
   gap: 0.75rem;
   padding-top: 1rem;
   border-top: 1px solid var(--p-content-border-color);
+}
+</style>
+
+<style>
+/* The window sits outside the page, so its parts are styled here, not in the scoped block */
+.task-window .p-drawer-header {
+  align-items: flex-start;
+}
+.task-window .p-drawer-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* A long title never pushes the X away, and the X is easy to hit */
+.task-window .p-drawer-close-button {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
 }
 </style>
