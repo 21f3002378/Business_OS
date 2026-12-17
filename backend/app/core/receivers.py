@@ -18,10 +18,13 @@ from app.core.task_kinds import TaskContext
 @dataclass(frozen=True)
 class Receiver:
     key: str
-    # What the ability reads: {"texts": [...], ...}
-    gather: Callable[[TaskContext, Any], dict[str, Any]]
+    # What the ability reads: {"texts": [...], ...}. None: there is nothing new to read
+    gather: Callable[[TaskContext, Any], dict[str, Any] | None]
     # What is shown on the task card besides the result
     keep: Callable[[TaskContext, Any, dict[str, Any]], dict[str, Any]]
+    # The work could not be done and the owner has to look (the reason, in words): the record
+    # says so too, so that nobody waits for a reading that will not come
+    stopped: Callable[[TaskContext, Any, str], None] | None = None
 
 
 _receivers: dict[str, Receiver] = {}

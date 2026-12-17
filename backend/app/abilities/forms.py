@@ -48,6 +48,8 @@ class Form(BaseModel):
     key: Key
     title: Sentence
     about: Sentence
+    # Counts up when a company changes its own copy (S31-01)
+    version: int = 1
     # Words that tell which form a company needs (S31)
     words: str
     fields: tuple[FormField, ...] = Field(min_length=1, max_length=MOST_FIELDS)

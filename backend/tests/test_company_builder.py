@@ -492,7 +492,7 @@ def test_a_business_with_projects_gets_quotes_and_somebody_for_them(aditi):
     people = team(company.id)
 
     assert company.template_key == "service_firm"
-    assert set(people) == {"ceo", "sales_manager", "finance_manager"}
+    assert set(people) == {"ceo", "sales_manager", "receptionist", "finance_manager"}
     assert people["sales_manager"].display_name == "Kabir"
     assert [
         each.key

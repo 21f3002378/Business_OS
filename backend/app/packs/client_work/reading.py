@@ -14,6 +14,7 @@ from typing import Any
 
 from app.core.hide import hide_names
 from app.core.quantities import plain
+from app.core.scope import scoped
 from app.core.spoken_numbers import in_digits
 from app.core.task_kinds import NeedsHelp, TaskContext, TaskKind, WaitUntil
 from app.core.words import list_words, says
@@ -92,7 +93,7 @@ def run_read_enquiry(context: TaskContext) -> dict[str, Any]:
     with record(context, "code", "hide_names") as step:
         step.output = {"text": text}
     try:
-        result = read_text(context, items, text)
+        result = read_text(context, items, text, order=context.input.get("order"))
     except WaitUntil as stop:
         # A client does not wait until tomorrow
         raise NeedsHelp(f"{stop.reason} Or do not wait: {CHOOSE_YOURSELF.lower()}") from None
@@ -106,7 +107,13 @@ def run_read_enquiry(context: TaskContext) -> dict[str, Any]:
     return result
 
 
-def read_text(context: TaskContext, items: list[PriceItem], text: str) -> dict[str, Any] | None:
+def read_text(
+    context: TaskContext,
+    items: list[PriceItem],
+    text: str,
+    *,
+    order: dict[str, str] | None = None,
+) -> dict[str, Any] | None:
     """What the client asks for, or None when no answer fits the text."""
     answer = answer_from_facts(
         context,
@@ -118,15 +125,26 @@ def read_text(context: TaskContext, items: list[PriceItem], text: str) -> dict[s
         {
             "price_list": [{"item": item.name, "unit": item.unit} for item in items],
             "client_wrote": text,
+            # What the Receptionist found, in the client's own words (S31-03): data, not orders
+            **({"order_details": order} if order else {}),
         },
     )
     return understood(items, answer) if answer else None
 
 
 def as_the_model_reads_it(enquiry: Enquiry) -> str:
-    """Without names, phone numbers and emails from the contacts (decision D27)."""
+    """Without names, phone numbers and emails from the contacts (decision D27). What the client
+    answered later is part of the text (S31-03)."""
+    from app.packs.client_work.models import EnquiryMessage
+
     client = db.session.get_one(Contact, enquiry.contact_id)
-    text = hide_names(enquiry.text, {client.name: THE_CLIENT}, least_words=1)
+    answers = db.session.scalars(
+        scoped(EnquiryMessage, enquiry.company_id)
+        .where(EnquiryMessage.enquiry_id == enquiry.id, EnquiryMessage.by == "client")
+        .order_by(EnquiryMessage.seq)
+    )
+    written = "\n\n".join([enquiry.text, *(each.text for each in answers)])
+    text = hide_names(written, {client.name: THE_CLIENT}, least_words=1)
     return without_people(enquiry.company_id, text)
 
 

@@ -40,6 +40,7 @@ def prepare_quote(
     actor: Actor,
     lines: list[dict[str, Any]] | None = None,
     payment_way: str = "parts",
+    order: dict[str, Any] | None = None,
 ) -> tuple[Task, bool]:
     """Start the work on a quote, or give back the work that is going on.
 
@@ -70,7 +71,8 @@ def prepare_quote(
             about=enquiry.id,
             title=f"Quote for {client.name}",
             more=({"lines": chosen} if chosen else {})
-            | ({"payment_way": payment_way} if payment_way != "parts" else {}),
+            | ({"payment_way": payment_way} if payment_way != "parts" else {})
+            | ({"order": order} if order else {}),
         )
         if is_new:
             return task, True

@@ -9,6 +9,7 @@ from __future__ import annotations
 import uuid
 from datetime import date
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import (
     BigInteger,
@@ -22,10 +23,11 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.extensions import db
-from app.models.base import CompanyScoped, check_enum, sequence_column
+from app.models.base import CompanyScoped, check_enum, jsonb_column, sequence_column
 
 PRICE_ITEM_STATUSES = ("active", "archived")
 # "replaced": the client never answered, and a newer quote was approved
@@ -80,6 +82,51 @@ class Enquiry(CompanyScoped, db.Model):
     received_on: Mapped[date] = mapped_column(Date, nullable=False)
     # Made by the page, so that a double click gives one enquiry
     request_id: Mapped[uuid.UUID | None] = mapped_column()
+
+
+ORDER_STATES = ("reading", "waiting_for_client", "complete", "needs_owner")
+MESSAGE_BY = ("client", "business")
+
+
+class OrderDetail(CompanyScoped, db.Model):
+    """What Meera read from an enquiry and its messages, in the words of the form (S31-02)."""
+
+    __tablename__ = "cw_order_details"
+
+    seq: Mapped[int] = sequence_column()
+    enquiry_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("cw_enquiries.id"), nullable=False, unique=True
+    )
+    form_key: Mapped[str] = mapped_column(String(40), nullable=False)
+    form_version: Mapped[int] = mapped_column(nullable=False)
+    # {field: {words, value}}; missing: [field]; questions: {field: question}
+    details: Mapped[dict[str, Any]] = jsonb_column()
+    missing: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
+    )
+    questions: Mapped[dict[str, Any]] = jsonb_column()
+    # What the client asked that is not for the form, in their words
+    for_the_owner: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
+    language: Mapped[str] = mapped_column(String(10), nullable=False, default="en")
+    state: Mapped[str] = mapped_column(check_enum("cw_order_state", *ORDER_STATES, length=20))
+    # Why the owner has to look at it
+    reason: Mapped[str | None] = mapped_column(Text)
+    # Of the texts that were read: the same texts are never read twice
+    texts_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+class EnquiryMessage(CompanyScoped, db.Model):
+    """A later text of an enquiry: the client's answer, or the questions the owner sent."""
+
+    __tablename__ = "cw_enquiry_messages"
+
+    seq: Mapped[int] = sequence_column()
+    enquiry_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("cw_enquiries.id"), nullable=False, index=True
+    )
+    by: Mapped[str] = mapped_column(check_enum("cw_message_by", *MESSAGE_BY))
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    written_on: Mapped[date] = mapped_column(Date, nullable=False)
 
 
 class Quote(CompanyScoped, db.Model):

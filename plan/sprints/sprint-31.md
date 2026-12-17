@@ -37,7 +37,7 @@ details and a question for each missing one, never a price, a date or a promise;
 
 ## Tasks
 
-### S31-01 The company's order form (P0, 4 h)
+### S31-01 The company's order form (P0, 4 h) — done 2026-12-17
 
 1. Migration (additive): table `forms`, company scoped: `key`, `title`, `version`, `fields` (JSONB), `based_on` (the file key), `data_origin`.
    `abilities/forms.form_of(company_id, key)`: the company's newest version, else None.
@@ -51,7 +51,7 @@ details and a question for each missing one, never a price, a date or a promise;
 5. Frontend: Control, This company, **Order form**, with a preview of how Meera asks for each missing detail. Phone first.
 6. Tests: the copy at the first holder; a change gives version 2; the limits; a secret label is refused; staff get 403; another company 404.
 
-### S31-02 The order on an enquiry, and the client's answers (P0, 5 h)
+### S31-02 The order on an enquiry, and the client's answers (P0, 5 h) — done 2026-12-17
 
 1. Migration (additive): `cw_order_details` (enquiry_id unique, form_key, form_version, values JSONB, missing JSONB, questions JSONB,
    for_the_owner JSONB, language, `state` in ("reading", "waiting_for_client", "complete", "needs_owner"), task_id, texts_hash, updated_at,
@@ -66,7 +66,7 @@ details and a question for each missing one, never a price, a date or a promise;
    complete order goes on as today.
 6. Tests for each service and route; staff without Sales see no orders.
 
-### S31-03 The receiver: from the client's words to a complete order (P0, 5 h)
+### S31-03 The receiver: from the client's words to a complete order (P0, 5 h) — done 2026-12-17
 
 1. `backend/app/packs/client_work/order_receiver.py`, registered by the pack as `cw.enquiry_order`.
    - `gather`: the enquiry's text and its messages in order as `texts` (`by`, `text`, `on`), and the company's form `order`.
@@ -84,7 +84,7 @@ details and a question for each missing one, never a price, a date or a promise;
 4. Tests: complete: a quote task exists with the order; incomplete: the card; a second answer completes it; a trick: "needs_owner", nothing about a
    price; two quick answers: one reading at a time; no price list: "needs_owner".
 
-### S31-04 The Receptionist post (P0, 4 h)
+### S31-04 The Receptionist post (P0, 4 h) — done 2026-12-17 (sign-up puts AI posts under their department lead)
 
 1. `backend/roles_data/receptionist.json` as in the recipe: work `ab.fill_form.order`, settings `{"form": "order", "to": "cw.enquiry_order",
    "language": "client", "may_be_other": true}`; event subscriptions on `cw.enquiry_added` and `cw.client_answered`.

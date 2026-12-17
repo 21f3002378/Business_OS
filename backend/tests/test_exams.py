@@ -47,6 +47,7 @@ def _result_of(ability, case):
         case["given"]["texts"],
         date.fromisoformat(case["given"]["today"]),
         ability.ideal(case),
+        may_be_other=bool(case["settings"].get("may_be_other")),
     )[0]
 
 

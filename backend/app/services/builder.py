@@ -483,6 +483,7 @@ def _members(
         if holders[member.key] != "none"
         and (jobs[member.key] or (member.person_only and member.applies(lines)))
     ]
+    team = _under_their_lead(blocks, team, head)
     jobs_without_name = Counter(
         _name(person.job) for person in chosen.people if not _name(person.name)
     )
@@ -515,6 +516,27 @@ def _members(
         )
     _check_names(team)
     return team
+
+
+def _under_their_lead(
+    blocks: BuildingBlocks, team: list[TemplateMember], head: str
+) -> list[TemplateMember]:
+    """A post stands under the lead of its department, when that lead is in the team (S31-04).
+    Only AI posts that the catalog gives a department; people of the template are not moved."""
+    leads = {
+        block.department: block.key
+        for block in blocks.members
+        if block.leads and block.key != head and any(each.key == block.key for each in team)
+    }
+    return [
+        each.model_copy(update={"reports_to": leads[each.department]})
+        if each.kind == "ai"
+        and each.reports_to == head
+        and each.department in leads
+        and leads[each.department] != each.key
+        else each
+        for each in team
+    ]
 
 
 def _holders(blocks: BuildingBlocks, chosen: Chosen, there: set[str]) -> dict[str, str]:

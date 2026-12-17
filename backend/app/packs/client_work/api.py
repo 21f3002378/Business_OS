@@ -1,6 +1,7 @@
 """API of the client work pack. All of it is for the owner: every answer tells prices (D29)."""
 
 import uuid
+from typing import Any
 
 from flask import Blueprint, g, request
 from flask_security import auth_required, current_user
@@ -8,7 +9,7 @@ from spectree import Response
 
 from app.api.schemas import ErrorOut, PageIn
 from app.api.spec import spec
-from app.core.errors import ValidationFailedError
+from app.core.errors import NotFoundError, ValidationFailedError
 from app.core.history import Actor
 from app.core.packs import pack_required
 from app.core.quantities import line_total_minor, plain
@@ -16,7 +17,7 @@ from app.core.scope import company_access
 from app.models.company import Company
 from app.models.contact import Contact
 from app.packs.client_work import enquiries as enquiries_service
-from app.packs.client_work import following_up, jobs, pieces, prices, repeating
+from app.packs.client_work import following_up, jobs, orders, pieces, prices, repeating
 from app.packs.client_work.enquiries import NewClient, Progress, progress_of
 from app.packs.client_work.invoices import invoice_text
 from app.packs.client_work.leading import prepare_quote
@@ -24,12 +25,16 @@ from app.packs.client_work.models import Enquiry, JobPart, Quote, QuoteLine
 from app.packs.client_work.quotes import PACK, get_quote, lines_of, too_old
 from app.packs.client_work.schemas import (
     AnswerIn,
+    ClientAnswerIn,
     ClientYesIn,
     EnquiryIn,
     EnquiryListOut,
     EnquiryOut,
     FollowUpDays,
     JobPartOut,
+    MessageOut,
+    OrderChangeIn,
+    OrderOut,
     PersonOut,
     PieceOut,
     PieceOwnerIn,
@@ -50,7 +55,7 @@ from app.packs.client_work.schemas import (
     StuckOut,
 )
 from app.runtime.data_rule import ai_may_read
-from app.services import playbooks, tasks
+from app.services import forms, playbooks, tasks
 from app.services.companies import get_company, today_in
 from app.services.contacts import get_contact
 
@@ -211,6 +216,53 @@ def prepare(company_id, enquiry_id):
     return _one(enquiry), 201 if is_new else 200
 
 
+# --- The order that Meera read, and the client's answers (S31-02) --------------------------
+
+
+@bp.post(f"{BASE}/enquiries/<uuid:enquiry_id>/answers")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(json=ClientAnswerIn, resp=Response(HTTP_201=EnquiryOut, **_ERRORS), tags=TAGS)
+def add_client_answer(company_id, enquiry_id):
+    """What the client answered, pasted by the owner. The Receptionist reads it again."""
+    body: ClientAnswerIn = request.context.json
+    orders.add_client_answer(g.company_id, enquiry_id, body.text, actor=_actor())
+    return _one(enquiries_service.get_enquiry(g.company_id, enquiry_id)), 201
+
+
+@bp.post(f"{BASE}/enquiries/<uuid:enquiry_id>/questions-sent")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(resp=Response(HTTP_200=EnquiryOut, **_ERRORS), tags=TAGS)
+def questions_sent(company_id, enquiry_id):
+    """The owner says that the questions were sent to the client. The app sends nothing."""
+    orders.mark_questions_sent(g.company_id, enquiry_id, actor=_actor())
+    return _one(enquiries_service.get_enquiry(g.company_id, enquiry_id))
+
+
+@bp.put(f"{BASE}/enquiries/<uuid:enquiry_id>/order/<string:field>")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(json=OrderChangeIn, resp=Response(HTTP_200=EnquiryOut, **_ERRORS), tags=TAGS)
+def change_order(company_id, enquiry_id, field):
+    """The owner corrects one detail by hand. It counts at once."""
+    body: OrderChangeIn = request.context.json
+    order = orders.order_of(g.company_id, enquiry_id)
+    form = forms.form_for(g.company_id, order.form_key) if order else None
+    if order is None or form is None:
+        raise NotFoundError("There is no order for this enquiry yet.", code="no_order")
+    orders.change_value(
+        g.company_id, enquiry_id, field, body.words, form=form, option=body.option, actor=_actor()
+    )
+    from app.packs.client_work.order_receiver import finish_if_complete
+
+    finish_if_complete(g.company_id, enquiry_id, actor=_actor())
+    return _one(enquiries_service.get_enquiry(g.company_id, enquiry_id))
+
+
 # --- The client's answer, and the job -----------------------------------------------------
 
 
@@ -287,6 +339,8 @@ def _shown(company: Company, enquiries: list[Enquiry]) -> list[EnquiryOut]:
         company=company,
         clients={e.contact_id: get_contact(company.id, e.contact_id) for e in enquiries},
         lines=lines_of(company.id, quote_ids),
+        orders=orders.orders_of(company.id, [each.id for each in enquiries]),
+        messages={each.id: orders.messages_of(company.id, each.id) for each in enquiries},
         bills=jobs.bills_for(company.id, part_ids),
         asked={
             part_id
@@ -308,7 +362,10 @@ class _Page:
         lines: dict[uuid.UUID, list[QuoteLine]],
         bills: dict[uuid.UUID, dict],
         asked: set[uuid.UUID],
+        orders: dict[uuid.UUID, Any],
+        messages: dict[uuid.UUID, list[Any]],
     ) -> None:
+        self.orders, self.messages = orders, messages
         self.company, self.clients, self.lines = company, clients, lines
         self.bills, self.asked = bills, asked
 
@@ -325,6 +382,36 @@ class _Page:
             task_id=progress.task.id if progress.task else None,
             stuck=StuckOut(task_id=stuck.id, reason=stuck.status_reason) if stuck else None,
             quote=self._quote(progress.quote, progress.parts) if progress.quote else None,
+            order=self._order(enquiry.id),
+            messages=[
+                MessageOut(id=each.id, by=each.by, text=each.text, written_on=each.written_on)
+                for each in self.messages.get(enquiry.id, [])
+            ],
+        )
+
+    def _order(self, enquiry_id: uuid.UUID) -> OrderOut | None:
+        order = self.orders.get(enquiry_id)
+        if order is None:
+            return None
+        form = forms.form_for(self.company.id, order.form_key)
+        label = {each.key: each.label for each in form.fields} if form else {}
+        sent = {each.text for each in self.messages.get(enquiry_id, []) if each.by == "business"}
+        text = orders.questions_text(order)
+        return OrderOut(
+            state=order.state,
+            form_key=order.form_key,
+            form_version=order.form_version,
+            details=[
+                {"key": key, "label": label.get(key, key)} | each
+                for key, each in order.details.items()
+            ],
+            missing=[{"key": key, "label": label.get(key, key)} for key in order.missing],
+            questions=[{"key": key, "text": q} for key, q in order.questions.items()],
+            questions_text=text,
+            questions_sent=bool(text) and text in sent,
+            for_the_owner=order.for_the_owner,
+            reason=order.reason,
+            language=order.language,
         )
 
     def _quote(self, quote: Quote, parts: tuple[JobPart, ...]) -> QuoteOut:

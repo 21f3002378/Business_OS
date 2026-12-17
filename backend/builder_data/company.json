@@ -187,6 +187,19 @@
       "jobs": [{"role": "sales_manager", "needs": ["sales"]}]
     },
     {
+      "key": "receptionist",
+      "name": "Meera",
+      "title": "Receptionist",
+      "department": "sales",
+      "lines": ["projects", "software", "studio"],
+      "jobs": [
+        {
+          "role": "receptionist",
+          "needs": ["sales"]
+        }
+      ]
+    },
+    {
       "key": "inventory_manager", "leads": true,
       "name": "Isha",
       "title": "Inventory Manager",

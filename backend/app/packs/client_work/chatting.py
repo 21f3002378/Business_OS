@@ -24,3 +24,41 @@ def room_of(company_id: uuid.UUID, quote_id: uuid.UUID) -> ChatRoom:
 def open_job_room(event: Event) -> None:
     """The client said yes: the job gets a room."""
     room_of(event.company_id, uuid.UUID(str(event.payload["id"])))
+
+
+# --- What the Receptionist did, in words the owner reads (S31-04) -------------------------
+
+
+def order_line(event: Event) -> None:
+    """One line in the chat from a saved event of an order, said by the Receptionist. It names
+    the client and counts details; it never holds a price, a date or what the client wrote."""
+    from app.packs.client_work.enquiries import get_enquiry
+    from app.packs.client_work.models import OrderDetail
+    from app.services import posts
+
+    company_id, enquiry_id = event.company_id, uuid.UUID(str(event.payload["id"]))
+    enquiry = get_enquiry(company_id, enquiry_id)
+    client = db.session.get(Contact, enquiry.contact_id)
+    name = client.name if client else "the client"
+    order = db.session.scalar(
+        scoped(OrderDetail, company_id).where(OrderDetail.enquiry_id == enquiry_id)
+    )
+    holder = posts.holder_of(company_id, "receptionist")
+    if holder is None:
+        return
+    if event.type == "cw.order_read" and order is not None:
+        text = f"{holder.display_name} read the order of {name}: {len(order.details)} details"
+        text += f", {len(order.missing)} missing." if order.missing else ", nothing missing."
+    elif event.type == "cw.questions_sent":
+        text = f"The questions for {name} were sent."
+    else:
+        text = f"{name} answered a question."
+    chat.post_line(
+        company_id,
+        chat.room_for_key(company_id, None, holder),
+        text,
+        by_member_id=holder.id if event.type == "cw.order_read" else None,
+        owner_only=True,
+        dedupe_key=f"{event.type}:{event.id}",
+        details={"event": event.type},
+    )

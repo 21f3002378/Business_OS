@@ -112,10 +112,18 @@ def _runner(ability: Ability) -> Callable[[TaskContext], dict[str, Any]]:
         receiver = get_receiver(settings.to) if settings.to else None
         if settings.to and receiver is None:
             raise NeedsHelp("Where the result goes is not set up here yet.")
-        if not ai_may_read(context.company_id, work.tier):
-            raise NeedsHelp(f"The AI may not read this company yet. {ALLOW_HINT}")
-        given = receiver.gather(context, settings) if receiver else dict(context.input)
-        result = ability.run(context, settings, given)
+        stop = receiver.stopped if receiver else None
+        try:
+            if not ai_may_read(context.company_id, work.tier):
+                raise NeedsHelp(f"The AI may not read this company yet. {ALLOW_HINT}")
+            given = receiver.gather(context, settings) if receiver else dict(context.input)
+            if given is None:
+                return {"headline": "There was nothing new to read."}
+            result = ability.run(context, settings, given)
+        except NeedsHelp as stopped:
+            if stop is not None:
+                stop(context, settings, str(stopped))
+            raise
         kept = receiver.keep(context, settings, result) if receiver else {}
         return {"headline": ability.headline(result), **result, **kept}
 
