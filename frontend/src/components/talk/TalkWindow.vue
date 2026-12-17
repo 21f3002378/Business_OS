@@ -9,6 +9,7 @@ import { askForWork } from '@/api/tasks.js'
 import { askReady, forgetTalk, say, tellHead } from '@/api/talk.js'
 import LoadError from '@/components/LoadError.vue'
 import SidePanel from '@/components/SidePanel.vue'
+import AllowCard from '@/components/talk/AllowCard.vue'
 import TalkInput from '@/components/talk/TalkInput.vue'
 import TalkMessage from '@/components/talk/TalkMessage.vue'
 import TalkNotes from '@/components/talk/TalkNotes.vue'
@@ -274,6 +275,10 @@ async function forget() {
               v-if="talk.error"
               :message="talk.error.message"
               @retry="load"
+            />
+            <AllowCard
+              v-if="companyId"
+              :company-id="companyId"
             />
             <p
               v-if="talk.data && !talk.messages.length"

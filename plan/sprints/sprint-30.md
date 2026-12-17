@@ -61,7 +61,7 @@ None. All 13 answered with "yes to all" ([group-5-plan.md](../group-5-plan.md));
 Every task: tests first where something is broken, one commit, the board marked in the same commit. New texts on screens get their Hindi line in
 `frontend/src/i18n/pages.hi.json` (D148).
 
-### S30-01 Play the sign-up again, and find the lost people (P0, 2 h)
+### S30-01 Play the sign-up again, and find the lost people (P0, 2 h) — done 2026-12-17 (the backend loses nobody: Ravi, Simran and "Editing department" are made, with department None, so S30-06 fixes it)
 
 1. In the test database, as a new owner made by the test (never Mohit's companies), through the API as the frontend calls it: a real company with the
    text "We are a small video editing company in Pune. Clients send us raw footage on Google Drive and we edit reels, YouTube videos and wedding films.
@@ -73,7 +73,7 @@ Every task: tests first where something is broken, one commit, the board marked 
 4. Write the cause into the report and fix it with a test that failed first. If nobody is lost on either path, write the steps down and go on:
    S30-06 gives every person a department.
 
-### S30-02 The AI question comes first (P0, 4 h)
+### S30-02 The AI question comes first (P0, 4 h) — done 2026-12-17 (also: `fill_company` wiped the agreement; fixed)
 
 1. `StartDraftIn` (`backend/app/api/schemas.py:136`) gets `ai_reads: bool | None = None` and `terms_version: int | None = None`.
 2. `agreement.py`: move the part of `agree` that writes `company.settings[AI_AGREEMENT]` and the audit row into `record(company, terms, actor)`;

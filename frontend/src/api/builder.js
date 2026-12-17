@@ -73,11 +73,25 @@ const base = (companyId) => `/companies/${encodeURIComponent(companyId)}`
 
 /**
  * The same text again gives the draft that is open already.
- * @param {{ text: string, isSample: boolean, byHand?: boolean }} input
+ * @param {{ text: string, isSample: boolean, byHand?: boolean, aiReads?: boolean | null, termsVersion?: number | null }} input
  * @returns {Promise<Plan>}
  */
-export function startDraft({ text, isSample, byHand = false }) {
-  return api.post('/company-drafts', { text, is_sample: isSample, by_hand: byHand })
+export function startDraft({ text, isSample, byHand = false, aiReads = null, termsVersion = null }) {
+  return api.post('/company-drafts', {
+    text,
+    is_sample: isSample,
+    by_hand: byHand,
+    ai_reads: aiReads,
+    terms_version: termsVersion,
+  })
+}
+
+/**
+ * The text behind the first question of a real company, or null when no service asks for it.
+ * @returns {Promise<Terms | null>}
+ */
+export function getFirstQuestion() {
+  return api.get('/company-drafts/terms').then((terms) => terms || null)
 }
 
 /**

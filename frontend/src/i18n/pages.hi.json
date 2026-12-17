@@ -1121,5 +1121,12 @@
  "reasoning": "गहरी सोच",
  "an employee": "एक कर्मचारी",
  "Late by {} days": "{} दिन देर से",
- "Late by 1 day": "1 दिन देर से"
+ "Late by 1 day": "1 दिन देर से",
+ "Aditi may not read your company yet": "आदिति अभी आपकी कंपनी नहीं पढ़ सकती",
+ "Until you allow it, she answers only simple questions. If you allow it, parts of your records are sent to {}, the AI of {}. The names, phone numbers and email addresses of your customers are taken out first.": "जब तक आप इजाज़त नहीं देते, वह सिर्फ़ आसान सवालों के जवाब देती है। इजाज़त देने पर आपके रिकॉर्ड के कुछ हिस्से {} को भेजे जाते हैं, जो {} का AI है। ग्राहकों के नाम, फ़ोन नंबर और ईमेल पते पहले हटा दिए जाते हैं।",
+ "Allow": "इजाज़त दें",
+ "What does this mean?": "इसका क्या मतलब है?",
+ "Please answer this question first.": "कृपया पहले इस सवाल का जवाब दें।",
+ "No AI reads it. You tick boxes instead, and Aditi answers only simple questions.": "कोई AI इसे नहीं पढ़ता। आप इसके बदले बॉक्स चुनते हैं, और आदिति सिर्फ़ आसान सवालों के जवाब देती है।",
+ "The AI may read this company. You can change this under Control, This company.": "AI इस कंपनी को पढ़ सकता है। आप इसे कंट्रोल, यह कंपनी में बदल सकते हैं।"
 }

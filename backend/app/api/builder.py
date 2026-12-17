@@ -79,8 +79,21 @@ def start_draft():
         is_sample=body.is_sample,
         by_hand=body.by_hand,
         actor=Actor.for_user(current_user),
+        ai_reads=body.ai_reads,
+        terms_version=body.terms_version,
     )
     return _plan_out(company.id), 201 if is_new else 200
+
+
+@bp.get("/company-drafts/terms")
+@auth_required()
+@spec.validate(resp=Response(HTTP_200=TermsOut, HTTP_204=None, HTTP_401=ErrorOut), tags=TAGS)
+def first_question():
+    """The text behind the first question of a real company. 204: no service asks for it."""
+    terms = terms_to_agree_with()
+    if terms is None:
+        return "", 204
+    return TermsOut.model_validate(terms).model_dump()
 
 
 @bp.get(PLAN)

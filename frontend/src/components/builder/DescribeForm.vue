@@ -3,8 +3,10 @@ import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import Message from 'primevue/message'
 import Textarea from 'primevue/textarea'
-import { ref, useId, watch } from 'vue'
+import { onMounted, ref, useId, watch } from 'vue'
 
+import { getFirstQuestion } from '@/api/builder.js'
+import AiQuestion from '@/components/builder/AiQuestion.vue'
 import SpeakButton from '@/components/SpeakButton.vue'
 import { t } from '@/lib/i18n.js'
 
@@ -29,6 +31,17 @@ const written = ref(props.text)
 const isSample = ref(props.sample)
 watch(written, (now) => emit('typed', now))
 const tooShort = ref(false)
+// The first question of a real company (S30-02): may the AI read what is written?
+const terms = ref(/** @type {import('@/api/builder.js').Terms | null} */ (null))
+const aiReads = ref(/** @type {boolean | null} */ (null))
+const unanswered = ref(false)
+onMounted(async () => {
+  try {
+    terms.value = (await getFirstQuestion()) ?? null
+  } catch {
+    terms.value = null
+  }
+})
 
 const SHORTEST = 20
 const EXAMPLES = ['pickle', 'software', 'tailor']
@@ -43,10 +56,22 @@ function useExample(key) {
 function send(byHand) {
   // A double click arrives before the button is drawn as busy
   if (props.sending) return
+  const asked = props.askForSample && !isSample.value && terms.value !== null
+  unanswered.value = asked && aiReads.value === null
+  if (unanswered.value) return
+  const yes = asked && aiReads.value === true
+  // Without the yes nothing is read by the AI: the owner ticks boxes
+  const tick = byHand || (asked && !yes)
   // Ticking boxes needs no text; only reading the text does
-  tooShort.value = !byHand && written.value.trim().length < SHORTEST
+  tooShort.value = !tick && written.value.trim().length < SHORTEST
   if (tooShort.value) return
-  emit('send', { text: written.value.trim(), isSample: isSample.value, byHand })
+  emit('send', {
+    text: written.value.trim(),
+    isSample: isSample.value,
+    byHand: tick,
+    aiReads: asked ? aiReads.value : null,
+    termsVersion: asked ? terms.value.version : null,
+  })
 }
 </script>
 
@@ -54,7 +79,7 @@ function send(byHand) {
   <form
     class="form"
     novalidate
-    @submit.prevent="send(askForSample && !isSample)"
+    @submit.prevent="send(askForSample && !isSample && terms === null)"
   >
     <div class="field">
       <label :for="textId">What does your business do?</label>
@@ -126,6 +151,25 @@ function send(byHand) {
         </span>
       </label>
     </div>
+
+    <template v-if="askForSample && !isSample && terms">
+      <AiQuestion
+        v-model="aiReads"
+        :terms="terms"
+      />
+      <Message
+        v-if="unanswered"
+        severity="error"
+      >
+        Please answer this question first.
+      </Message>
+      <p
+        v-if="aiReads === false"
+        class="muted"
+      >
+        No AI reads it. You tick boxes instead, and Aditi answers only simple questions.
+      </p>
+    </template>
 
     <Message
       v-if="error"

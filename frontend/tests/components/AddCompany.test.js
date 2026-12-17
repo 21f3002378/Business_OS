@@ -11,7 +11,12 @@ import { useSessionStore } from '@/stores/session.js'
 
 import { makePlan } from '../plans.js'
 
-vi.mock('@/api/builder.js', () => ({ startDraft: vi.fn(), throwAway: vi.fn(), getPlan: vi.fn() }))
+vi.mock('@/api/builder.js', () => ({
+  startDraft: vi.fn(),
+  throwAway: vi.fn(),
+  getPlan: vi.fn(),
+  getFirstQuestion: vi.fn().mockResolvedValue(null),
+}))
 vi.mock('@/api/companies.js', () => ({
   listTemplates: vi.fn(async () => []),
   createCompany: vi.fn(),
@@ -53,7 +58,13 @@ describe('adding a company', () => {
     await flushPromises()
 
     expect(startDraft).toHaveBeenCalledTimes(1)
-    expect(startDraft).toHaveBeenCalledWith({ text: TEXT, isSample: true, byHand: false })
+    expect(startDraft).toHaveBeenCalledWith({
+      text: TEXT,
+      isSample: true,
+      byHand: false,
+      aiReads: null,
+      termsVersion: null,
+    })
     expect(router.currentRoute.value.params.companyId).toBe('c-draft')
     expect(useSessionStore().drafts).toHaveLength(1)
   })
@@ -68,7 +79,13 @@ describe('adding a company', () => {
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
-    expect(startDraft).toHaveBeenCalledWith({ text: TEXT, isSample: false, byHand: true })
+    expect(startDraft).toHaveBeenCalledWith({
+      text: TEXT,
+      isSample: false,
+      byHand: true,
+      aiReads: null,
+      termsVersion: null,
+    })
   })
 
   it('asks for more than a word, and loses nothing when it cannot be sent', async () => {

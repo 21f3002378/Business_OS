@@ -19,7 +19,7 @@ const { value: text, forget } = useRemembered('description', () => '')
 const sending = ref(false)
 const error = ref('')
 
-/** @param {{ text: string, isSample: boolean, byHand: boolean }} input */
+/** @param {{ text: string, isSample: boolean, byHand: boolean, aiReads?: boolean | null, termsVersion?: number | null }} input */
 async function describe(input) {
   sending.value = true
   error.value = ''

@@ -138,6 +138,10 @@ class StartDraftIn(DescribeIn):
     text: str = Field(default="", max_length=3000)
     is_sample: bool = True
     by_hand: bool = Field(default=False, description="Tick everything; no AI reads the text")
+    ai_reads: bool | None = Field(
+        default=None, description="A real company: may the AI read it? Asked first (D68)"
+    )
+    terms_version: int | None = Field(default=None, description="The version of the text read")
 
 
 class AnswersIn(BaseModel):
