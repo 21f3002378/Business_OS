@@ -10,10 +10,11 @@ from spectree import Response
 
 from app.api.schemas import ErrorOut
 from app.api.spec import spec
-from app.core.errors import PostMissingError
-from app.core.history import Actor
+from app.core.errors import AppError, PostMissingError
+from app.core.history import Actor, audit
 from app.core.scope import company_access
-from app.services import lists, posts, tasks
+from app.core.transaction import transaction
+from app.services import list_check, lists, posts, tasks
 from app.workforce.tool_maker import DESIGN_LIST
 
 bp = Blueprint("lists", __name__)
@@ -132,12 +133,23 @@ def reminders(company_id):
 @company_access(role="owner")
 @spec.validate(
     json=AskIn,
-    resp=Response(HTTP_201=AskOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut, HTTP_409=ErrorOut),
+    resp=Response(
+        HTTP_201=AskOut,
+        HTTP_403=ErrorOut,
+        HTTP_404=ErrorOut,
+        HTTP_409=ErrorOut,
+        HTTP_422=ErrorOut,
+    ),
     tags=TAGS,
 )
 def ask(company_id):
     """Ask the Tool maker for a new list, or for a change of one. It comes back as a request."""
     body: AskIn = request.context.json
+    if list_check.is_secret(body.words):
+        # Before any task or model call. The words are not kept: they may hold a real number
+        with transaction():
+            audit(g.company_id, "list.refused", actor=_actor(), target_type="list")
+        raise AppError(list_check.SECRET_REFUSAL, code="secret_refused", status=422)
     member = posts.holder_of(g.company_id, POST)
     if member is None or member.kind != "ai":
         raise PostMissingError(

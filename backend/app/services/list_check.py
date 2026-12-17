@@ -48,8 +48,17 @@ def _never() -> tuple[re.Pattern[str], ...]:
     return tuple(re.compile(rf"(?<![a-z]){re.escape(word)}(?![a-z])") for word in words)
 
 
+# A postal PIN code is no secret: it must not be taken for a PIN
+_POSTAL = re.compile(r"(?<![a-z])pin ?codes?(?![a-z])")
+SECRET_REFUSAL = (
+    "This list cannot be made. Card numbers, CVV codes, passwords, PINs, OTPs, bank account "
+    "numbers and Aadhaar numbers are never kept in BusinessOS. Ask again without them."
+)
+
+
 def is_secret(words: str) -> bool:
     plain = " ".join(re.sub(r"[_\-./]", " ", words.casefold()).split())
+    plain = _POSTAL.sub(" ", plain)
     return any(each.search(plain) for each in _never())
 
 

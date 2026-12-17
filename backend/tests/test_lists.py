@@ -263,3 +263,54 @@ def test_staff_see_a_list_only_with_their_post_and_never_an_amount(app, shop):
     assert "123456" not in str(body)
     refused = client.post(f"{base}/{shared_id}/rows", {"data": {}})
     assert refused.status_code == 403
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "customers with credit card numbers and CVV",
+        "staff bank account numbers and passwords",
+        "a list of clients with their Aadhaar number",
+        "my UPI PIN and OTP for each shop",
+        "ग्राहकों के कार्ड नंबर",
+    ],
+)
+def test_a_request_that_names_a_secret_is_refused_before_any_task_or_model(
+    app, shop, words, monkeypatch
+):
+    from sqlalchemy import select
+
+    from app.models.history import AuditEntry
+    from app.models.work import Task
+
+    company, actor, _ = shop
+    posts.add_ai_post(company, "tool_maker", name=None, actor=actor)
+    db.session.commit()
+    calls = []
+    monkeypatch.setattr(
+        FakeAdapter, "script", staticmethod(lambda request, route: calls.append(1) or {})
+    )
+    response = Browser(app).post(f"/api/v1/companies/{company}/lists/ask", {"words": words})
+    assert response.status_code == 422
+    assert response.get_json()["error"]["code"] == "secret_refused"
+    assert db.session.scalars(select(Task).where(Task.type == "tech.design_list")).all() == []
+    assert calls == []
+    rows = db.session.scalars(select(AuditEntry).where(AuditEntry.action == "list.refused")).all()
+    assert len(rows) == 1
+    assert words not in str(rows[0].__dict__)
+
+
+def test_a_postal_pin_code_is_allowed_in_a_request(app, shop):
+    from sqlalchemy import select
+
+    from app.models.work import Task
+
+    company, actor, _ = shop
+    posts.add_ai_post(company, "tool_maker", name=None, actor=actor)
+    db.session.commit()
+    response = Browser(app).post(
+        f"/api/v1/companies/{company}/lists/ask",
+        {"words": "vendors with phone, PIN code and the next visit"},
+    )
+    assert response.status_code == 201
+    assert len(db.session.scalars(select(Task).where(Task.type == "tech.design_list")).all()) == 1

@@ -112,6 +112,9 @@ def _posts(company_id: uuid.UUID) -> dict[str, str]:
 def run_design_list(context: TaskContext) -> dict[str, Any]:
     if not may_ask(context):
         raise NeedsHelp("The AI may not read this company, so it cannot propose a list.")
+    if list_check.is_secret(str(context.input["words"])):
+        # Also for work that was asked before the route checked the words
+        raise NeedsHelp(list_check.SECRET_REFUSAL)
     company_id = context.company_id
     posts = _posts(company_id)
     facts: dict[str, Any] = {

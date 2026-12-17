@@ -100,7 +100,7 @@ Every bug: write the test first, see it fail, then fix. Each task ends with its 
 5. Tests: a ready-made `software_firm` sample through the API has contacts, money entries, the demo team and chat lines in at least two department rooms; a real
    company from a template has no records; `run_fill` leaves chat lines; `demo-fresh` still passes its test.
 
-### S29-03 Secrets are refused before any AI call (P0, 2.5 h)
+### S29-03 Secrets are refused before any AI call (P0, 2.5 h) — done 2026-12-17
 
 1. `backend/talk_data/never_fields.json`: add "bank account", "account number", "account no", "a/c no", "acct no", "mpin", "cvv2", "card details", and Hindi
    "पासवर्ड", "ओटीपी", "कार्ड नंबर", "सीवीवी", "आधार नंबर", "खाता नंबर", "खाता संख्या".
