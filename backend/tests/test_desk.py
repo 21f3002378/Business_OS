@@ -14,7 +14,7 @@ from app.models.auth import User
 from app.models.control import Approval
 from app.models.org import Member
 from app.models.work import Task
-from conftest import make_company, make_staff, make_user
+from conftest import OWNER_EMAIL, make_company, make_staff, make_user
 
 
 @pytest.fixture
@@ -139,9 +139,26 @@ def test_staff_open_their_own_desk_and_those_below_and_no_other(app, firm):
 
     assert desk(app, company, lead, "lead@example.com").status_code == 200
     assert desk(app, company, helper, "lead@example.com").status_code == 200
-    assert desk(app, company, lead, "helper@example.com").status_code == 404
-    assert desk(app, company, finance, "helper@example.com").status_code == 404
-    assert desk(app, company, ceo, "lead@example.com").status_code == 404
+    # A desk of this company that is not theirs: not allowed (it was "not found" before S29-07)
+    assert desk(app, company, lead, "helper@example.com").status_code == 403
+    assert desk(app, company, finance, "helper@example.com").status_code == 403
+    refused = desk(app, company, ceo, "lead@example.com")
+    assert refused.status_code == 403
+    assert refused.get_json()["error"]["code"] == "desk_not_yours"
+
+
+def test_the_office_says_which_desks_a_login_may_open(app, firm):
+    company, ceo, finance = firm
+    lead = person(company, app, "lead@example.com", ceo)
+    helper = person(company, app, "helper@example.com", lead)
+
+    def may(email):
+        graph = Browser(app, email).get(f"/api/v1/companies/{company}/org/graph").get_json()
+        return {m["id"] for m in graph["members"] if m["may_open_desk"]}
+
+    assert may("lead@example.com") == {str(lead.id), str(helper.id)}
+    assert may("helper@example.com") == {str(helper.id)}
+    assert str(finance.id) in may(OWNER_EMAIL) and str(ceo.id) in may(OWNER_EMAIL)
 
 
 def test_staff_get_no_use_and_no_requests(app, firm):

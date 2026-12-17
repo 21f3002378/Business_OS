@@ -65,6 +65,7 @@ const emit = defineEmits(['select', 'room'])
             </span>
           </button>
           <RouterLink
+            v-if="desk.member.may_open_desk !== false"
             class="link-button to-desk"
             :to="`/office/employee/${desk.member.id}`"
           >

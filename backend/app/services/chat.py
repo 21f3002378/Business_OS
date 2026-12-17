@@ -444,10 +444,7 @@ def _answer_mention(
             )
 
     if not _is_owner(company_id, user_id):
-        say(
-            f"Only the owner can ask {name} here. Please give work with the buttons, or "
-            "tell the owner."
-        )
+        say(f"Only the owner can ask {name} here. Tell the owner what you need.")
         return
     try:
         asked, _ = talk.say(

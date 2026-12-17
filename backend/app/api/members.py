@@ -28,7 +28,7 @@ from app.api.schemas import (
     WorkTimeOut,
 )
 from app.api.spec import spec
-from app.core.errors import NotFoundError
+from app.core.errors import ForbiddenError, NotFoundError
 from app.core.history import Actor
 from app.core.scope import company_access, scoped
 from app.extensions import db
@@ -87,12 +87,14 @@ class DeskOut(BaseModel):
 @bp.get(f"{PATH}/desk")
 @auth_required()
 @company_access(role="staff")
-@spec.validate(resp=Response(HTTP_200=DeskOut, HTTP_404=ErrorOut), tags=TAGS)
+@spec.validate(resp=Response(HTTP_200=DeskOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut), tags=TAGS)
 def member_desk(company_id, member_id):
     """One employee's desk. Staff get their own and those below them, without amounts."""
     member = db.session.scalar(scoped(Member, g.company_id).where(Member.id == member_id))
-    if member is None or not desk.may_open(g.company_id, current_user.id, g.company_role, member):
+    if member is None:
         raise NotFoundError("We could not find that employee.", code="member_not_found")
+    if not desk.may_open(g.company_id, current_user.id, g.company_role, member):
+        raise ForbiddenError("This desk is not yours to open.", code="desk_not_yours")
     owner = g.company_role == "owner"
     department = member.department_id and db.session.get(Department, member.department_id)
     boss = member.reports_to_id and db.session.get(Member, member.reports_to_id)

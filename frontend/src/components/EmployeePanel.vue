@@ -134,6 +134,7 @@ watch(
       <span class="muted">{{ memberStatusLabel(member.status) }}</span>
     </p>
     <RouterLink
+      v-if="member.may_open_desk !== false"
       :to="`/office/employee/${member.id}`"
       class="link-button"
     >

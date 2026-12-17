@@ -276,6 +276,9 @@ class OrgMemberOut(BaseModel):
     reports_to_id: uuid.UUID | None
     status: str
     owner_contact: bool = Field(description="Somebody the owner asks (decision D43)")
+    may_open_desk: bool = Field(
+        default=True, description="Whether this login may open the desk (S29-07)"
+    )
 
 
 class OrgEdgeOut(BaseModel):

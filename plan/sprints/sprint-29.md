@@ -149,7 +149,7 @@ Every bug: write the test first, see it fail, then fix. Each task ends with its 
 5. Tests: product manager then frontend developer → the developer reports to the product manager; developer first, then product manager → the developer moves,
    with an audit row; support person with no lead in Customer Support → the CEO; a retired lead is skipped. The chart (`frontend/src/lib/orgTree.js`) needs no change.
 
-### S29-07 Staff see only what they can use (P1, 2 h)
+### S29-07 Staff see only what they can use (P1, 2 h) — done 2026-12-17
 
 1. `backend/app/api/org.py` (the graph the office uses): each member gets `may_open_desk`, from `desk.may_open` for this login (the owner: always true).
 2. `frontend/src/components/office/OfficeList.vue:71`, `frontend/src/components/EmployeePanel.vue:140`: "Open the desk" only when `may_open_desk`.
