@@ -54,6 +54,25 @@ describe('the words of the pages', () => {
     )
   })
 
+  it('writes dates and times in Hindi, also inside a sentence (S29-11)', () => {
+    expect(inHindi('10 Dec 2026')).toBe('10 दिसंबर 2026')
+    expect(inHindi('18 Dec')).toBe('18 दिसंबर')
+    expect(inHindi('at 9:10 am')).toBe('सुबह 9:10 बजे')
+    expect(inHindi('at 11:36 pm')).toBe('रात 11:36 बजे')
+    expect(inHindi('at 1:05 pm')).toBe('दोपहर 1:05 बजे')
+    expect(inHindi('Payment: Invoice 3 on 7 Nov 2026')).toBe('Payment: Invoice 3 on 7 नवंबर 2026')
+  })
+
+  it('does not read "who owes you" the wrong way round (S29-11)', () => {
+    expect(inHindi('Who owes you')).toBe('किससे पैसे लेने हैं')
+    expect(inHindi('Who owes you')).not.toContain('देने')
+  })
+
+  it('translates a label with a name after it', () => {
+    expect(inHindi('Money in · Nair Dental Care')).toBe('पैसा आया · Nair Dental Care')
+    expect(inHindi('Customer owes you · Sunrise Travels')).toBe('ग्राहक पर बाकी · Sunrise Travels')
+  })
+
   it('leaves what it does not know', () => {
     expect(inHindi('Lavender candle, the large one')).toBeNull()
     expect(inHindi('1,200')).toBeNull()

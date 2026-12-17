@@ -36,6 +36,73 @@ for (const [english, hindi] of Object.entries(words)) {
 // The pattern that says most comes first
 patterns.sort((a, b) => b.letters - a.letters)
 
+const MONTHS = {
+  Jan: 'जनवरी',
+  Feb: 'फ़रवरी',
+  Mar: 'मार्च',
+  Apr: 'अप्रैल',
+  May: 'मई',
+  Jun: 'जून',
+  Jul: 'जुलाई',
+  Aug: 'अगस्त',
+  Sep: 'सितंबर',
+  Oct: 'अक्तूबर',
+  Nov: 'नवंबर',
+  Dec: 'दिसंबर',
+}
+const DATE = new RegExp(`\\b(\\d{1,2}) (${Object.keys(MONTHS).join('|')})\\b`, 'g')
+const TIME = /\b(?:at )?(\d{1,2}):(\d{2}) ?(am|pm)\b/gi
+
+/** "सुबह", "दोपहर", "शाम" or "रात" for a time on the 12-hour clock. */
+function partOfDay(hour, pm) {
+  const h24 = (hour % 12) + (pm ? 12 : 0)
+  if (h24 < 4) return 'रात'
+  if (h24 < 12) return 'सुबह'
+  if (h24 < 16) return 'दोपहर'
+  if (h24 < 19) return 'शाम'
+  return 'रात'
+}
+
+// A job title in brackets after a name: "Rohan (Finance Manager)"
+const TITLE_IN_BRACKETS = /\(([A-Z][A-Za-z ]+)\)/g
+
+/** Dates and times that a page writes in English: "10 Dec 2026", "at 9:10 am". */
+function datesAndTimes(text) {
+  return text
+    .replace(TITLE_IN_BRACKETS, (whole, title) => {
+      const hindi = exact.get(title)
+      return hindi ? `(${hindi})` : whole
+    })
+    .replace(DATE, (_, day, month) => `${day} ${MONTHS[month]}`)
+    .replace(
+      TIME,
+      (_, hour, minute, ampm) =>
+        `${partOfDay(Number(hour), ampm.toLowerCase() === 'pm')} ${hour}:${minute} बजे`,
+    )
+}
+
+const HINDI_MONTHS = Object.values(MONTHS).join('|')
+const RANGE = new RegExp(`(${HINDI_MONTHS})( \\d{4})? to (\\d)`, 'g')
+
+/** What the file says for a text, without the spaces around it. null: it says nothing. */
+function lookup(plain, depth) {
+  let found = exact.get(plain) ?? null
+  if (found !== null) return found
+  for (const { find, hindi, letters } of patterns) {
+    const match = find.exec(plain)
+    if (!match) continue
+    // A short pattern such as "{} more" is for a number or a name, not for a whole sentence
+    if (letters < 10 && match.slice(1).some((part) => part.length > 40)) continue
+    const parts = match
+      .slice(1)
+      .map((part) => (depth > 0 ? inHindi(part, depth - 1) : null) ?? part)
+    let next = 0
+    found = hindi.replace(/\{(\d?)\}/g, (_, number) => parts[number ? number - 1 : next++] ?? '')
+    break
+  }
+  return found
+}
+
 /**
  * @param {string} text
  * @param {number} [depth] how often a part that changes may be looked up itself
@@ -44,25 +111,13 @@ patterns.sort((a, b) => b.letters - a.letters)
 export function inHindi(text, depth = 1) {
   const plain = text.replace(/\s+/g, ' ').trim()
   if (!plain || !/[A-Za-z]/.test(plain)) return null
-  let found = exact.get(plain) ?? null
-  if (found === null) {
-    for (const { find, hindi, letters } of patterns) {
-      const match = find.exec(plain)
-      if (!match) continue
-      // A short pattern such as "{} more" is for a number or a name, not for a whole sentence
-      if (letters < 10 && match.slice(1).some((part) => part.length > 40)) continue
-      const parts = match
-        .slice(1)
-        .map((part) => (depth > 0 ? inHindi(part, depth - 1) : null) ?? part)
-      let next = 0
-      found = hindi.replace(/\{(\d?)\}/g, (_, number) => parts[number ? number - 1 : next++] ?? '')
-      break
-    }
-  }
-  if (found === null) return null
+  const found = lookup(plain, depth)
+  // Dates and times are written in Hindi also where the file knows the rest, or none of it
+  const written = datesAndTimes(found ?? plain).replace(RANGE, '$1$2 से $3')
+  if (found === null && written === plain) return null
   const before = text.match(/^\s*/)[0]
   const after = text.match(/\s*$/)[0]
-  return `${before}${found}${after}`
+  return `${before}${written}${after}`
 }
 
 /** What was shown in English, for each text node and attribute that was changed. */
