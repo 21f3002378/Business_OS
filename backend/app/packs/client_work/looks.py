@@ -15,10 +15,11 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
 from app.packs.client_work import compare, enquiries, morning_list
-from app.services import posts
+from app.services import posts, receivables
 from app.services.companies import today_in
 
 CLIENTS = Source("Clients", "/clients")
+MONEY = Source("Money", "/money")
 MOST_ROWS = 10
 _STAGES = {
     "new": "no quote yet",
@@ -122,7 +123,17 @@ def late_work(company: Company) -> Nudge | None:
 def work(company: Company, _: Period | None, names: Names) -> Seen:
     """The morning list of the scrum master, for a question about the pieces of work."""
     lines = morning_list.lines_of(company.id, today_in(company))
-    return Seen({"morning_list": [names.hide(line) for line in lines]}, sources=(CLIENTS,))
+    facts: dict[str, Any] = {"morning_list": [names.hide(line) for line in lines]}
+    # The list is about work only: with late bills beside it the answer cannot say "nothing is
+    # late" while a client owes money for weeks (review 3)
+    late = receivables.late_payments(company)
+    customers = (*late.to_remind, *late.reminded)
+    if customers:
+        facts["late_payments"] = [
+            {"who": names.of(each.name), "days_late": each.days_late}
+            for each in sorted(customers, key=lambda each: -each.days_late)[:MOST_ROWS]
+        ]
+    return Seen(facts, sources=(CLIENTS, MONEY) if customers else (CLIENTS,))
 
 
 URGENT = (

@@ -67,3 +67,19 @@ def test_a_software_sample_has_lines_in_a_department_room_too(app, owner_client)
             )
         )
         assert "department" in kinds
+
+
+def test_the_look_at_work_also_tells_aditi_who_pays_late(app, owner_client):
+    """Review 3: 'what is open?' got "Nothing is late today" while a client was 14 days late."""
+    from app.core.names import Names
+    from app.packs.client_work import looks
+    from app.services.companies import get_company
+
+    company_id = make(owner_client, "service_firm", sample=True)
+    with app.app_context():
+        company = get_company(company_id)
+        seen = looks.work(company, None, Names(company.id))
+
+        assert seen.facts["morning_list"] == ["No work of the team is late today."]
+        assert seen.facts["late_payments"]
+        assert all(each["days_late"] > 0 for each in seen.facts["late_payments"])
