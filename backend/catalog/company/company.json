@@ -339,7 +339,8 @@
     {"workflow": "restock", "needs": ["inventory", "procurement"]},
     {"workflow": "quote", "needs": ["sales"], "lines": ["projects", "software", "studio"], "pack": "client_work"},
     {"workflow": "media_prepare", "needs": ["service"], "lines": ["studio"], "pack": "video"},
-    {"workflow": "video_talking_head", "needs": ["service"], "lines": ["studio"], "pack": "video"}
+    {"workflow": "video_talking_head", "needs": ["service"], "lines": ["studio"], "pack": "video"},
+    {"workflow": "video_round", "needs": ["service"], "lines": ["studio"], "pack": "video"}
   ],
   "limits": [
     {

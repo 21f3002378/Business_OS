@@ -14,9 +14,8 @@ from spectree import Response
 from app.api.schemas import ErrorOut
 from app.api.spec import spec
 from app.core.errors import AppError
-from app.core.history import Actor, audit, emit_event
+from app.core.history import Actor
 from app.core.scope import company_access
-from app.core.transaction import transaction
 from app.engine.packs import pack_required
 from app.engine.tools.media import edit_list, timeline
 from app.packs.video import cutting
@@ -26,7 +25,6 @@ bp = Blueprint("video_cut", __name__)
 BASE = "/companies/<uuid:company_id>/video/orders/<uuid:enquiry_id>/cut"
 TAGS = ["Video"]
 KEY = "video"
-MAKE_FINAL = "video.final_pressed"
 _ERRORS = {"HTTP_403": ErrorOut, "HTTP_404": ErrorOut, "HTTP_409": ErrorOut, "HTTP_422": ErrorOut}
 # What a person can take from a cut, by the state it has reached
 DOWNLOADS = (
@@ -171,20 +169,7 @@ def change(company_id, enquiry_id):
 @spec.validate(resp=Response(HTTP_200=PanelOut, **_ERRORS), tags=TAGS)
 def make_final(company_id, enquiry_id):
     """The owner presses "Make the final file": the full-size render may begin."""
-    cut = cutting.latest_cut(g.company_id, enquiry_id)
-    if cut is None or cut.state != "checked":
-        raise AppError("The cut is not checked yet.", code="not_checked", status=409)
-    with transaction():
-        cut.plan = {**cut.plan, "final_pressed": True}
-        audit(
-            g.company_id,
-            MAKE_FINAL,
-            actor=_actor(),
-            target_type="enquiry",
-            target_id=enquiry_id,
-            details={"cut_id": str(cut.id)},
-        )
-        emit_event(g.company_id, MAKE_FINAL, {"enquiry_id": str(enquiry_id), "cut_id": str(cut.id)})
+    cutting.press_final(g.company_id, enquiry_id, actor=_actor())
     return _panel(g.company_id, enquiry_id)
 
 

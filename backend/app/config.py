@@ -144,6 +144,10 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         "MEDIA_MAX_COMPANY_GB": env_int("MEDIA_MAX_COMPANY_GB", 20),
         "MEDIA_KEEP_DAYS": env_int("MEDIA_KEEP_DAYS", 7),
         "MEDIA_MAX_DAYS_OPEN": env_int("MEDIA_MAX_DAYS_OPEN", 60),
+        # The public link for the client's review is built but off until the app is online (D191)
+        "VIDEO_REVIEW_LINK_ON": env_int("VIDEO_REVIEW_LINK_ON", 0) == 1,
+        "VIDEO_REVIEW_LINK_DAYS": env_int("VIDEO_REVIEW_LINK_DAYS", 14),
+        "VIDEO_REVIEW_PER_HOUR": env_int("VIDEO_REVIEW_PER_HOUR", 120),
         "FFMPEG_PATH": env("FFMPEG_PATH"),
         "WHISPER_MODEL": env("WHISPER_MODEL", "auto"),
         "WHISPER_PYTHON": env("WHISPER_PYTHON"),

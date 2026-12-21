@@ -16,7 +16,7 @@ from typing import Any
 from sqlalchemy import select
 
 from app.core.errors import AppError
-from app.core.history import Actor, audit
+from app.core.history import Actor, audit, emit_event
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.engine.tools.jobs import Job, JobFailed
@@ -133,6 +133,9 @@ def render_cut(
                 target_id=row.id,
                 details={"quality": quality, "file_id": str(made.id)},
             )
+            if quality == "final":
+                # The job is ready: the Delivery manager writes the message (S40-06)
+                emit_event(company_id, "video.final_ready", {"enquiry_id": str(row.enquiry_id)})
     finally:
         shutil.rmtree(work, ignore_errors=True)
     srt = render.write_srt(made, edit.get("captions") or [])

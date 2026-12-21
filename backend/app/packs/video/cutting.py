@@ -28,6 +28,7 @@ PLAN_APPROVED = "video.plan_approved"
 PLAN_CHANGED = "video.plan_changed"
 CUT_BUILT = "video.cut_built"
 TITLES_READY = "video.titles_ready"
+FINAL_PRESSED = "video.final_pressed"
 LONGEST_CHANGE = 600
 LONG_PAUSE_MARK = 1.0
 # The brief's words that the editor reads to choose parts
@@ -131,6 +132,12 @@ def given_for(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> dict[str, Any] | 
         if (value := material.value(key)) not in (None, "", [])
     }
     said, ids = rules_from_doubts(company_id, enquiry_id)
+    from app.packs.video import reviewing
+
+    asked = reviewing.rules_for_next_round(company_id, enquiry_id)
+    ids["must_cut"] = [*ids["must_cut"], *asked.get("must_cut", [])]
+    ids["must_keep"] = [*ids["must_keep"], *asked.get("must_keep", [])]
+    said += [f"The client asked for this change: {each}" for each in asked.get("sentences", [])]
     last = latest_cut(company_id, enquiry_id)
     change = (last.plan or {}).get("change") if last else None
     if change:
@@ -150,6 +157,11 @@ def keep_choice(
     """Write the chosen parts as a new round of the cut. The plan comes next."""
     last = latest_cut(company_id, enquiry_id)
     given = given_for(company_id, enquiry_id) or {}
+    from app.packs.video import reviewing
+
+    headings = reviewing.rules_for_next_round(company_id, enquiry_id).get("headings", {})
+    chosen = {key: result[key] for key in ("keep", "cut", "sections", "seconds")}
+    chosen = reviewing.apply_headings(chosen, headings)
     with transaction():
         cut = VideoCut(
             company_id=company_id,
@@ -157,7 +169,7 @@ def keep_choice(
             round=(last.round + 1) if last else 1,
             version=1,
             state="planned",
-            choice={key: result[key] for key in ("keep", "cut", "sections", "seconds")},
+            choice=chosen,
             plan={"target_seconds": given.get("target_seconds")},
             data_origin="entered",
         )
@@ -267,6 +279,35 @@ def _brief_value(details: dict[str, Any], key: str) -> Any:
     return (details.get(key) or {}).get("value")
 
 
+def press_final(
+    company_id: uuid.UUID,
+    enquiry_id: uuid.UUID,
+    *,
+    actor: Actor,
+    allow_states: tuple[str, ...] = ("checked",),
+) -> VideoCut:
+    """The press that lets the full-size render begin. Twice counts once."""
+    cut = latest_cut(company_id, enquiry_id)
+    if cut is None or cut.state not in allow_states:
+        raise AppError("The cut is not checked yet.", code="not_checked", status=409)
+    if (cut.plan or {}).get("final_pressed"):
+        return cut
+    with transaction():
+        cut.plan = {**cut.plan, "final_pressed": True}
+        audit(
+            company_id,
+            FINAL_PRESSED,
+            actor=actor,
+            target_type="enquiry",
+            target_id=enquiry_id,
+            details={"cut_id": str(cut.id)},
+        )
+        emit_event(
+            company_id, FINAL_PRESSED, {"enquiry_id": str(enquiry_id), "cut_id": str(cut.id)}
+        )
+    return cut
+
+
 def build_edit_list(company_id: uuid.UUID, enquiry_id: uuid.UUID, *, actor: Actor) -> VideoCut:
     """Code turns the approved choice into times. No model, no ffmpeg."""
     from app.packs.client_work.orders import order_of
@@ -297,6 +338,9 @@ def build_edit_list(company_id: uuid.UUID, enquiry_id: uuid.UUID, *, actor: Acto
         zoom="some" if _brief_value(details, "zoom_on_cuts") in ("some", True) else "none",
         music={"file_id": str(music.id)} if music else None,
     )
+    from app.packs.video import reviewing
+
+    reviewing.apply_corrections(company_id, enquiry_id, built)
     with transaction():
         cut.edit_list = built
         cut.state = "cut"

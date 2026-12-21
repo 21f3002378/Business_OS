@@ -102,3 +102,58 @@ class VideoCut(CompanyScoped, db.Model):
     titles: Mapped[dict[str, Any]] = jsonb_column()
     preview_file_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media_files.id"))
     final_file_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media_files.id"))
+
+
+REVIEW_STATES = ("open", "sent", "answered", "approved")
+NOTE_KINDS = ("cut_this", "keep_more", "words_wrong", "sound", "picture", "heading", "other")
+NOTE_BY = ("client", "owner")
+NOTE_SOURCES = ("page", "pasted")
+# new: just written; given: round 2 was given with it; removed: taken back (nothing is deleted)
+NOTE_STATES = ("new", "given", "removed")
+
+
+class VideoReview(CompanyScoped, db.Model):
+    """The client's look at one cut: a round of review, with its link."""
+
+    __tablename__ = "video_reviews"
+    __table_args__ = (Index("ix_video_reviews_order", "company_id", "enquiry_id", "round"),)
+
+    seq: Mapped[int] = sequence_column()
+    enquiry_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("cw_enquiries.id"), nullable=False)
+    cut_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("video_cuts.id"), nullable=False)
+    round: Mapped[int] = mapped_column(nullable=False, default=1)
+    state: Mapped[str] = mapped_column(
+        check_enum("video_review_state", *REVIEW_STATES), nullable=False, default="open"
+    )
+    # Only the hash of the link's token is kept; the token itself is shown once (D191)
+    token_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
+    link_expires_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    opened_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    answered_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Sections the client marked "Looks good": [section number, ...]
+    good_sections: Mapped[list[int]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
+    )
+
+
+class VideoReviewNote(CompanyScoped, db.Model):
+    """One change the client (or the owner, for the client) wants, at one second of a section."""
+
+    __tablename__ = "video_review_notes"
+    __table_args__ = (Index("ix_video_review_notes_review", "company_id", "review_id"),)
+
+    seq: Mapped[int] = sequence_column()
+    review_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("video_reviews.id"), nullable=False)
+    section: Mapped[int] = mapped_column(nullable=False)
+    # Seconds in the made video
+    at_second: Mapped[float | None] = mapped_column()
+    kind: Mapped[str] = mapped_column(check_enum("video_note_kind", *NOTE_KINDS))
+    text: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    heading_new: Mapped[str | None] = mapped_column(String(120))
+    by: Mapped[str] = mapped_column(check_enum("video_note_by", *NOTE_BY), default="client")
+    source: Mapped[str] = mapped_column(
+        check_enum("video_note_source", *NOTE_SOURCES), default="page"
+    )
+    state: Mapped[str] = mapped_column(
+        check_enum("video_note_state", *NOTE_STATES), nullable=False, default="new"
+    )

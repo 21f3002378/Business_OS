@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office panel, draft B (sample)</title>
+<style>
+:root {
+  --bg: #f8fafc; --card: #fff; --line: #e2e8f0; --text: #334155; --strong: #0f172a; --muted: #64748b;
+  --primary: #047857; --primary-soft: #d1fae5; --primary-ink: #065f46; --frame: #083d2d; --focus: #37b98c;
+  --person-soft: #fbe6d2; --person-ink: #8a4b1c; --radius: 16px;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 17px; line-height: 1.5; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 1.15rem; font-weight: 650; color: var(--strong); }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.draft-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; padding: .7rem 1.25rem; background: var(--frame); color: #fff; }
+.draft-label b { font-size: 1rem; }
+.draft-label span { font-size: .88rem; opacity: .85; }
+.muted { color: var(--muted); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: 0 1.2rem; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--strong); font-weight: 600; }
+.btn.main { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.quiet { border-color: transparent; background: transparent; color: var(--muted); }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+/* Catalog */
+.search { width: 100%; min-height: 46px; padding: 0 1rem; border: 1px solid var(--line); border-radius: 12px; font: inherit; color: var(--strong); background: var(--bg); }
+.cat-group { margin: 1.1rem 0 .4rem; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.cat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.item { display: flex; align-items: center; gap: .75rem; padding: .7rem .85rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); cursor: grab; user-select: none; }
+.item:hover { border-color: #b7e4cf; }
+.item[aria-pressed='true'] { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+.item .ico { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--primary-soft); color: var(--primary-ink); font-weight: 750; font-size: .9rem; }
+.item .ico.team { background: #e0e7ff; color: #3730a3; }
+.item b { display: block; color: var(--strong); font-weight: 600; }
+.item small { display: block; color: var(--muted); font-size: .85rem; }
+.empty { padding: 1rem 0; color: var(--muted); }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--primary-soft); color: var(--primary-ink); font-size: .78rem; font-weight: 750; }
+.badge.person { background: var(--person-soft); color: var(--person-ink); }
+/* Rooms */
+.rooms { display: grid; gap: 1rem; }
+.room { position: relative; display: flex; flex-direction: column; gap: .35rem; min-height: 132px; padding: 1.1rem 1.2rem; border: 2px solid var(--line); border-radius: var(--radius); background: linear-gradient(180deg, #fff, #f3f7f5); cursor: pointer; }
+.room h3 { font-size: 1.2rem; color: var(--strong); }
+.room p { font-size: .9rem; color: var(--muted); }
+.room .desks { display: flex; gap: .4rem; margin-top: auto; }
+.room .desks i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--frame); color: #fff; font-style: normal; font-size: .8rem; font-weight: 700; }
+body.picking .room, body.dragging .room { border-style: dashed; border-color: #8fd3b6; }
+.room.over { border-style: solid !important; border-color: var(--primary) !important; background: #ecfdf5; }
+.hint { padding: .7rem 1rem; border-radius: 12px; background: #ecfdf5; color: var(--primary-ink); font-weight: 550; }
+.hint[hidden] { display: none; }
+/* Chart */
+.chart-wrap { position: relative; display: flex; flex-direction: column; min-height: 0; }
+.chart-bar { display: flex; align-items: center; gap: .5rem; }
+.chart-bar .zoom-val { min-width: 3.5rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); }
+.chart-bar .btn { min-width: 44px; padding: 0 .8rem; }
+.chart-view { position: relative; flex: 1; min-height: 260px; overflow: hidden; border-radius: 12px; background: radial-gradient(#dbe5df 1px, transparent 1px) 0 0 / 22px 22px, var(--bg); cursor: grab; touch-action: none; }
+.chart-view:active { cursor: grabbing; }
+.chart-view svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chart-view .node rect { fill: #fff; stroke: var(--line); stroke-width: 1.5; }
+.chart-view .node.top rect { fill: var(--frame); stroke: var(--frame); }
+.chart-view .node.top text { fill: #fff; }
+.chart-view .nm { font-size: 17px; font-weight: 700; fill: var(--strong); }
+.chart-view .rl { font-size: 14px; fill: var(--muted); }
+.chart-view .link { fill: none; stroke: #9fb7ab; stroke-width: 2; }
+/* Card */
+dialog.card { width: min(30rem, calc(100vw - 2rem)); padding: 0; border: 0; border-radius: 20px; box-shadow: 0 24px 60px #0f2a2033; color: var(--text); }
+dialog.card::backdrop { background: #0f2a2040; }
+.card-in { display: grid; gap: 1.1rem; padding: 1.6rem; }
+.card-kind { font-size: .85rem; color: var(--muted); font-weight: 600; }
+.card-name { font-size: 1.75rem; font-weight: 700; color: var(--strong); line-height: 1.2; }
+.card-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.card-nums div { padding: .9rem 1rem; border-radius: 14px; background: var(--bg); }
+.card-nums b { display: block; font-size: 2.1rem; font-weight: 700; color: var(--strong); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.card-nums small { color: var(--muted); font-size: .85rem; }
+.card-actions { display: flex; gap: .6rem; align-items: center; }
+.card-actions .main { flex: 1; min-height: 52px; font-size: 1.05rem; }
+.done { padding: .7rem 1rem; border-radius: 12px; background: #ecfdf5; color: var(--primary-ink); font-weight: 600; }
+.done:empty { display: none; }
+@media (max-width: 600px) {
+  :root { font-size: 16px; }
+  dialog.card { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 20px 20px 0 0; }
+  .card-name { font-size: 1.5rem; }
+  .card-nums b { font-size: 1.8rem; }
+  .chart-bar { flex-wrap: wrap; }
+  .chart-bar h2 { flex: 1 1 100% !important; order: -1; }
+}
+/* Draft B layout: catalog in a drawer behind one button, the chart as a tab next to the office */
+main.b { display: flex; flex-direction: column; gap: 1.25rem; max-width: 80rem; margin: 0 auto; padding: 1.5rem; transition: padding-left .2s; }
+body.drawer-open main.b { padding-left: calc(380px + 1.5rem); }
+.top { display: flex; align-items: center; gap: 1rem 1.5rem; flex-wrap: wrap; }
+.top .title { flex: 1; }
+h1 { font-size: 1.6rem; color: var(--strong); }
+.tabs { display: inline-flex; padding: 4px; border-radius: 14px; background: #e9efec; }
+.tabs [role='tab'] { min-height: 40px; padding: 0 1.2rem; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-weight: 600; }
+.tabs [role='tab'][aria-selected='true'] { background: #fff; color: var(--strong); box-shadow: 0 1px 4px #0f2a2022; }
+.stats { display: flex; gap: 2rem; }
+.stats b { display: block; font-size: 2rem; font-weight: 700; color: var(--strong); line-height: 1.1; }
+.stats small { color: var(--muted); }
+.rooms { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.room { min-height: 160px; }
+.chart-panel { padding: 1.25rem; }
+.chart-panel .chart-view { height: calc(100vh - 230px); min-height: 320px; margin-top: .9rem; flex: none; }
+.drawer { position: fixed; z-index: 5; top: 0; bottom: 0; left: 0; width: 380px; padding: 1.25rem; overflow: auto; border-radius: 0 20px 20px 0; box-shadow: 8px 0 30px #0f2a2018; }
+.drawer[hidden] { display: none; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; }
+.drawer > p { margin: .3rem 0 1rem; font-size: .9rem; }
+@media (max-width: 600px) {
+  main.b, body.drawer-open main.b { padding: 1rem; gap: 1rem; }
+  .top .main { width: 100%; }
+  .tabs { width: 100%; } .tabs [role='tab'] { flex: 1; }
+  .rooms { grid-template-columns: 1fr 1fr; gap: .7rem; }
+  .room { min-height: 120px; padding: .9rem; }
+  .stats { gap: 1.25rem; }
+  .chart-panel { padding: 1rem; }
+  .chart-panel .chart-view { height: 62vh; }
+  .drawer { top: auto; width: 100%; height: 75vh; border-radius: 20px 20px 0 0; box-shadow: 0 -8px 30px #0f2a2026; }
+}
+</style>
+</head>
+<body>
+<header class="draft-label"><b>Draft B: panel in a drawer, chart as a tab</b><span>Good: the office keeps the whole screen and stays calm; the chart has a room of its own. Cost: one more press to open the catalog, and the office and the chart are never seen together.</span></header>
+<main class="b">
+  <div class="top">
+    <div class="title"><h1>Your office</h1></div>
+    <div class="tabs" role="tablist" aria-label="View">
+      <button role="tab" id="tab-office" aria-selected="true" aria-controls="view-office">Office</button>
+      <button role="tab" id="tab-chart" aria-selected="false" aria-controls="view-chart" tabindex="-1">Chart</button>
+    </div>
+    <button class="btn main" id="open-cat" aria-expanded="false" aria-controls="drawer">Open catalog</button>
+  </div>
+  <p class="hint" id="hint" role="status" hidden></p>
+  <section id="view-office" role="tabpanel" aria-labelledby="tab-office">
+    <div class="stats" style="margin-bottom:1.25rem"><div><b>5</b><small>rooms</small></div><div><b>11</b><small>people</small></div><div><b>1,315</b><small>credits a month</small></div></div>
+    <div class="rooms" id="rooms"></div>
+  </section>
+  <section id="view-chart" role="tabpanel" aria-labelledby="tab-chart" hidden>
+    <div class="panel chart-panel"><div id="chart" class="chart-wrap"></div></div>
+  </section>
+</main>
+<aside id="drawer" class="drawer panel" aria-label="Catalog" hidden>
+  <div class="drawer-head"><h2>Catalog</h2><button class="btn quiet" id="close-cat">Close</button></div>
+  <p class="muted">Drag a team or a post onto a room. Or press it, then press a room.</p>
+  <div id="catalog"></div>
+</aside>
+<script>
+// Draft B: the drawer, the two tabs, and on a phone the drawer steps aside after a pick.
+function setDrawer(open) {
+  document.getElementById('drawer').hidden = !open; document.body.classList.toggle('drawer-open', open); setDrawerLabel(open);
+  if (open) document.getElementById('search').focus(); else document.getElementById('open-cat').focus();
+}
+function showTab(name) {
+  ['office', 'chart'].forEach((n) => {
+    const t = document.getElementById('tab-' + n), on = n === name;
+    t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+    document.getElementById('view-' + n).hidden = !on;
+  });
+  if (name === 'chart') requestAnimationFrame(() => window.chartReset());
+}
+window.hooks = {
+  onPick() {
+    showTab('office');
+    if (matchMedia('(max-width: 600px)').matches) { document.getElementById('drawer').hidden = true; document.body.classList.remove('drawer-open'); setDrawerLabel(false); }
+  },
+  ready() {
+    document.getElementById('open-cat').onclick = () => setDrawer(document.getElementById('drawer').hidden);
+    document.getElementById('close-cat').onclick = () => setDrawer(false);
+    document.getElementById('tab-office').onclick = () => showTab('office');
+    document.getElementById('tab-chart').onclick = () => showTab('chart');
+    document.querySelector('.tabs').addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const next = document.getElementById('tab-office').tabIndex === 0 ? 'chart' : 'office';
+      showTab(next); document.getElementById('tab-' + next).focus();
+    });
+    document.getElementById('drawer').addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.body.classList.contains('picking')) setDrawer(false);
+    });
+  }
+};
+function setDrawerLabel(open) { const b = document.getElementById('open-cat'); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Close catalog' : 'Open catalog'; }
+</script>
+<script>
+// Sample data only: nothing here is real and nothing is saved.
+const ROOMS = [
+  { id: 'front', name: 'Front desk', does: 'New messages and enquiries', desks: ['Ki', 'Zo'] },
+  { id: 'studio', name: 'Studio', does: 'Videos are planned and cut', desks: ['Is', 'Ri', 'Ka'] },
+  { id: 'money', name: 'Money', does: 'Bills, payments and books', desks: ['Me', 'Ni'] },
+  { id: 'delivery', name: 'Delivery', does: 'Finished work goes out', desks: ['Sa', 'De', 'Ta'] },
+  { id: 'control', name: 'Control', does: 'Where the CEO decides', desks: ['Ad'] }
+];
+const CATALOG = [
+  { id: 't-video', kind: 'team', name: 'Video team', posts: 3, ai: true, score: 18, credits: 540, does: 'Turns a raw talking-head file into a finished, checked video.' },
+  { id: 't-support', kind: 'team', name: 'Support team', posts: 2, ai: true, score: 17, credits: 260, does: 'Answers client questions within a day and passes hard ones to you.' },
+  { id: 't-books', kind: 'team', name: 'Books team', posts: 2, ai: true, score: 19, credits: 200, does: 'Keeps bills, payments and the monthly books in order.' },
+  { id: 'p-editor', kind: 'post', name: 'Video editor', ai: true, score: 19, credits: 180, does: 'Cuts the raw footage into a clean first version from the brief.' },
+  { id: 'p-script', kind: 'post', name: 'Script writer', ai: true, score: 18, credits: 90, does: 'Turns a client brief into a short script with a strong opening.' },
+  { id: 'p-thumb', kind: 'post', name: 'Thumbnail designer', ai: true, score: 16, credits: 70, does: 'Suggests three thumbnail ideas for every video.' },
+  { id: 'p-delivery', kind: 'post', name: 'Delivery manager', ai: false, score: 20, credits: 0, does: 'Sends the final file and checks that the client has it.' },
+  { id: 'p-dev', kind: 'post', name: 'Developer', ai: false, score: 17, credits: 0, does: 'Builds and repairs small parts of a client website.' },
+  { id: 'p-book', kind: 'post', name: 'Bookkeeper', ai: true, score: 19, credits: 60, does: 'Writes every payment into the books and flags any gap.' },
+  { id: 'p-recep', kind: 'post', name: 'Receptionist', ai: true, score: 18, credits: 80, does: 'Greets each new enquiry and asks the first questions.' },
+  { id: 'p-tester', kind: 'post', name: 'Tester', ai: true, score: 17, credits: 75, does: 'Checks every change before a client sees it.' }
+];
+const ORG = { name: 'Aditi', role: 'CEO', kids: [
+  { name: 'Ishaan', role: 'Video editor, Studio', kids: [{ name: 'Riya', role: 'Script writer' }, { name: 'Kabir', role: 'Thumbnails' }] },
+  { name: 'Sana', role: 'Delivery manager', kids: [{ name: 'Dev', role: 'Developer' }, { name: 'Tara', role: 'Tester' }] },
+  { name: 'Meera', role: 'Head of Money', kids: [{ name: 'Nila', role: 'Bookkeeper' }] },
+  { name: 'Kiran', role: 'Front desk lead', kids: [{ name: 'Zoya', role: 'Receptionist' }] }
+] };
+
+const hooks = window.hooks || {};
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const phone = matchMedia('(max-width: 600px)');
+let picked = null;
+
+/* Catalog: search, drag, or pick with a tap or Enter */
+function renderCatalog() {
+  const host = $('#catalog');
+  host.innerHTML = `<input class="search" id="search" type="search" placeholder="Search teams and posts" aria-label="Search teams and posts"><div id="cat-lists"></div>`;
+  $('#search').addEventListener('input', fillCatalog);
+  fillCatalog();
+}
+function fillCatalog() {
+  const q = $('#search').value.trim().toLowerCase();
+  const hits = CATALOG.filter((c) => (c.name + ' ' + c.does).toLowerCase().includes(q));
+  const group = (kind, title) => {
+    const list = hits.filter((c) => c.kind === kind);
+    if (!list.length) return '';
+    return `<h3 class="cat-group">${title}</h3><ul class="cat-list">${list.map((c) => `<li><div class="item" role="button" tabindex="0" draggable="${!phone.matches}" data-id="${c.id}" aria-pressed="${picked === c.id}">
+      <span class="ico ${c.kind}">${c.kind === 'team' ? c.posts : esc(c.name.slice(0, 2))}</span>
+      <span><b>${esc(c.name)}</b><small>${c.kind === 'team' ? c.posts + ' posts' : c.ai ? 'AI post' : 'A person'}</small></span></div></li>`).join('')}</ul>`;
+  };
+  $('#cat-lists').innerHTML = group('team', 'Teams') + group('post', 'Posts') || `<p class="empty">Nothing matches "${esc(q)}".</p>`;
+}
+function pick(id, byKey) {
+  picked = picked === id ? null : id;
+  document.querySelectorAll('.item').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.id === picked)));
+  document.body.classList.toggle('picking', !!picked);
+  const item = CATALOG.find((c) => c.id === picked);
+  say(item ? `Now choose a room for ${item.name}. ${phone.matches ? 'Tap it again' : 'Press Esc'} to stop.` : '');
+  if (item && hooks.onPick) hooks.onPick();
+  if (item && byKey) $('.room').focus();
+}
+function say(text) { const h = $('#hint'); h.textContent = text; h.hidden = !text; }
+document.addEventListener('click', (e) => { const it = e.target.closest('.item'); if (it) pick(it.dataset.id, false); });
+document.addEventListener('keydown', (e) => {
+  const it = e.target.closest && e.target.closest('.item');
+  if (it && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(it.dataset.id, true); }
+  const rm = e.target.closest && e.target.closest('.room');
+  if (rm && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); roomPress(rm.dataset.room); }
+  if (e.key === 'Escape' && picked && !$('#card').open) pick(picked);
+});
+document.addEventListener('dragstart', (e) => {
+  const it = e.target.closest('.item'); if (!it) return;
+  e.dataTransfer.setData('text/plain', it.dataset.id); e.dataTransfer.effectAllowed = 'copy';
+  document.body.classList.add('dragging');
+});
+document.addEventListener('dragend', () => document.body.classList.remove('dragging'));
+phone.addEventListener('change', fillCatalog);
+
+/* Rooms: drop places, or press after a pick */
+function renderRooms() {
+  $('#rooms').innerHTML = ROOMS.map((r) => `<div class="room" role="button" tabindex="0" data-room="${r.id}" aria-label="${r.name} room">
+    <h3>${r.name}</h3><p>${r.does}</p><div class="desks" aria-hidden="true">${r.desks.map((d) => `<i>${d}</i>`).join('')}</div></div>`).join('');
+  document.querySelectorAll('.room').forEach((el) => {
+    el.addEventListener('dragover', (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; el.classList.add('over'); });
+    el.addEventListener('dragleave', () => el.classList.remove('over'));
+    el.addEventListener('drop', (e) => { e.preventDefault(); el.classList.remove('over'); document.body.classList.remove('dragging'); openCard(e.dataTransfer.getData('text/plain'), el.dataset.room); });
+    el.addEventListener('click', () => roomPress(el.dataset.room));
+  });
+}
+function roomPress(roomId) {
+  if (picked) openCard(picked, roomId);
+  else say(phone.matches ? 'Tap a team or a post first, then tap this room.' : 'Drag a team or a post here, or pick one first.');
+}
+
+/* The card: what it does, AI or person, score, credits, and one Add press */
+function buildCard() {
+  const d = document.createElement('dialog');
+  d.className = 'card'; d.id = 'card'; d.setAttribute('aria-labelledby', 'card-name');
+  d.innerHTML = `<div class="card-in"><div><p class="card-kind" id="card-kind"></p><h2 class="card-name" id="card-name"></h2></div>
+    <p id="card-does"></p><p><span class="badge" id="card-badge"></span> <span class="muted" id="card-room"></span></p>
+    <div class="card-nums"><div><b id="card-score"></b><small>exam score</small></div><div><b id="card-credits"></b><small>credits a month</small></div></div>
+    <p class="done" id="card-done" role="status"></p>
+    <div class="card-actions"><button class="btn main" id="card-add">Add</button><button class="btn quiet" id="card-close">Close</button></div></div>`;
+  document.body.append(d);
+  $('#card-close').addEventListener('click', () => d.close());
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  d.addEventListener('close', () => { if (picked) pick(picked); });
+  $('#card-add').addEventListener('click', () => { $('#card-done').textContent = `Added to ${d.dataset.room} (sample)`; });
+}
+function openCard(itemId, roomId) {
+  const c = CATALOG.find((x) => x.id === itemId), r = ROOMS.find((x) => x.id === roomId);
+  if (!c || !r) return;
+  const d = $('#card'); d.dataset.room = r.name;
+  $('#card-kind').textContent = c.kind === 'team' ? `Team of ${c.posts} posts` : 'Post';
+  $('#card-name').textContent = c.name;
+  $('#card-does').textContent = c.does;
+  $('#card-badge').textContent = c.ai ? 'AI' : 'Person';
+  $('#card-badge').className = 'badge' + (c.ai ? '' : ' person');
+  $('#card-room').textContent = `for the ${r.name} room`;
+  $('#card-score').textContent = `${c.score} of 20`;
+  $('#card-credits').textContent = c.credits;
+  $('#card-done').textContent = '';
+  say('');
+  d.showModal(); $('#card-add').focus();
+}
+
+/* The chart of who leads whom: zoom with + and -, pan by dragging, arrows or scrolling */
+const NW = 190, NH = 68, GX = 48, GY = 56, GK = 16, IN = 24;
+const cam = { s: 1, x: 0, y: 0 };
+let treeW = 0, treeH = 0;
+// The CEO on top, the heads in one row, each head's posts stacked under the head
+function place() {
+  ORG.kids.forEach((h, i) => {
+    h.x = i * (NW + GX); h.y = NH + GY;
+    (h.kids || []).forEach((k, j) => { k.x = h.x + IN; k.y = h.y + (NH + GK) * (j + 1); treeH = Math.max(treeH, k.y + NH); });
+  });
+  ORG.x = (ORG.kids[0].x + ORG.kids[ORG.kids.length - 1].x) / 2; ORG.y = 0;
+  treeW = ORG.kids.length * (NW + GX) - GX + IN;
+}
+function renderChart() {
+  const host = $('#chart'); if (!host) return;
+  place();
+  let links = '', nodes = '';
+  (function walk(n, depth) {
+    nodes += `<g class="node${depth ? '' : ' top'}" transform="translate(${n.x},${n.y})"><rect width="${NW}" height="${NH}" rx="12"/>
+      <text class="nm" x="16" y="29">${esc(n.name)}</text><text class="rl" x="16" y="51">${esc(n.role)}</text></g>`;
+    (n.kids || []).forEach((k) => {
+      links += depth === 0
+        ? `<path class="link" d="M${n.x + NW / 2},${n.y + NH} V${n.y + NH + GY / 2} H${k.x + NW / 2} V${k.y}"/>`
+        : `<path class="link" d="M${n.x + 12},${n.y + NH} V${k.y + NH / 2} H${k.x}"/>`;
+      walk(k, depth + 1);
+    });
+  })(ORG, 0);
+  host.innerHTML = `<div class="chart-bar"><h2 style="flex:1">Who leads whom</h2>
+    <button class="btn" id="z-out" aria-label="Zoom out">&minus;</button><span class="zoom-val" id="z-val" aria-live="polite"></span>
+    <button class="btn" id="z-in" aria-label="Zoom in">+</button><button class="btn" id="z-reset">Reset</button></div>
+    <div class="chart-view" id="chart-view" tabindex="0" aria-label="Chart of who leads whom. Arrow keys move it, plus and minus zoom."><svg aria-hidden="true"><g id="cam">${links}${nodes}</g></svg></div>`;
+  const view = $('#chart-view');
+  $('#z-in').onclick = () => zoom(1.2); $('#z-out').onclick = () => zoom(1 / 1.2); $('#z-reset').onclick = chartReset;
+  let drag = null;
+  view.addEventListener('pointerdown', (e) => { drag = { x: e.clientX - cam.x, y: e.clientY - cam.y }; view.setPointerCapture(e.pointerId); });
+  view.addEventListener('pointermove', (e) => { if (drag) { cam.x = e.clientX - drag.x; cam.y = e.clientY - drag.y; apply(); } });
+  view.addEventListener('pointerup', () => { drag = null; });
+  view.addEventListener('wheel', (e) => { e.preventDefault(); if (e.ctrlKey) zoom(e.deltaY < 0 ? 1.1 : 1 / 1.1); else { cam.x -= e.deltaX; cam.y -= e.deltaY; apply(); } }, { passive: false });
+  view.addEventListener('keydown', (e) => {
+    const k = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key];
+    if (k) { e.preventDefault(); cam.x += k[0]; cam.y += k[1]; apply(); }
+    if (e.key === '+' || e.key === '=') zoom(1.2);
+    if (e.key === '-') zoom(1 / 1.2);
+    if (e.key === '0') chartReset();
+  });
+  new ResizeObserver(() => { if (!cam.touched) chartReset(); }).observe(view);
+}
+function apply() { const g = $('#cam'); if (g) g.setAttribute('transform', `translate(${cam.x},${cam.y}) scale(${cam.s})`); const v = $('#z-val'); if (v) v.textContent = Math.round(cam.s * 100) + '%'; }
+function zoom(f) {
+  const v = $('#chart-view'), cx = v.clientWidth / 2, cy = v.clientHeight / 2, s = Math.min(2.5, Math.max(0.3, cam.s * f));
+  cam.x = cx - (cx - cam.x) * (s / cam.s); cam.y = cy - (cy - cam.y) * (s / cam.s); cam.s = s; cam.touched = true; apply();
+}
+function chartReset() {
+  const v = $('#chart-view'); if (!v || !v.clientWidth) return;
+  // Fit the whole tree; where that would make the names too small (a phone), keep them readable and centre the CEO
+  cam.s = Math.min(1, (v.clientWidth - 32) / treeW, (v.clientHeight - 32) / treeH);
+  if (cam.s < 0.8) { cam.s = 0.8; cam.x = v.clientWidth / 2 - (ORG.x + NW / 2) * cam.s; } else cam.x = (v.clientWidth - treeW * cam.s) / 2;
+  cam.y = 16; cam.touched = false; apply();
+}
+window.chartReset = chartReset;
+
+renderCatalog(); renderRooms(); buildCard(); renderChart();
+if (hooks.ready) hooks.ready();
+</script>
+</body>
+</html>
