@@ -25,6 +25,13 @@ from app.core.looks import Look, Urgent, register_looks, register_urgent
 from app.core.task_kinds import TaskKind, register_task_kinds
 from app.core.work_views import register_work_ticks, register_work_views
 from app.core.writing import WriteKind, register_write_kinds
+from app.engine.tools.jobs import (
+    Fact,
+    Job,
+    register_facts,
+    register_pack_jobs,
+    register_subject_maker,
+)
 from app.engine.tools.receivers import Receiver, register_receivers
 from app.engine.tools.registry import Action, Tool, register_actions, register_tools
 from app.extensions import db
@@ -64,6 +71,11 @@ class Pack:
     # (sprint 20). It runs every minute, so it must be cheap and safe to run again: it looks
     # for what is due, and does nothing when nothing is
     daily: tuple[Callable[[uuid.UUID, date], object], ...] = ()
+    # What a workflow may ask of the pack (S36-05): machine jobs, readers of facts for conditions,
+    # and makers of subjects for child runs, each by its key
+    jobs: tuple[Job, ...] = ()
+    fact_readers: Mapping[str, Callable[..., dict[str, Fact]]] = field(default_factory=dict)
+    subject_makers: Mapping[str, Callable[..., dict[str, str]]] = field(default_factory=dict)
 
 
 _packs: dict[str, Pack] = {}
@@ -91,6 +103,11 @@ def register_pack(pack: Pack) -> None:
     register_looks(*pack.looks)
     register_urgent(*pack.urgent)
     register_write_kinds(*pack.write_kinds)
+    register_pack_jobs(pack.key, pack.jobs)
+    for key, reader in pack.fact_readers.items():
+        register_facts(key, reader)
+    for key, maker in pack.subject_makers.items():
+        register_subject_maker(key, maker)
 
 
 def registered_packs() -> dict[str, Pack]:
