@@ -2,7 +2,7 @@
 
 Everything is clicked twice: there is one enquiry, one quote, one invoice and one payment. It
 needs ``browser.py`` before it:
-cat .github/browser.py .github/check_quote.py |
+cat scripts/checks/browser.py scripts/checks/check_quote.py |
     docker exec --interactive --env PASSWORD web python - EMAIL http://localhost:8000
 """
 

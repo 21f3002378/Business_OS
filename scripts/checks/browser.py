@@ -1,5 +1,5 @@
 """CI: what the checks through the production server share. A check is sent to the container
-after this file: cat .github/browser.py .github/check_builder.py | docker exec ... python -
+after this file: cat scripts/checks/browser.py scripts/checks/check_builder.py | docker exec ... python -
 """
 
 import json

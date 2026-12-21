@@ -1,7 +1,7 @@
 """CI: hiring through a real worker. Approving twice hires one employee, who then starts work.
 
 Runs inside the production image, next to its worker, with the stand-in model:
-docker exec --interactive web python - COMPANY_ID < .github/check_hiring.py
+docker exec --interactive web python - COMPANY_ID < scripts/checks/check_hiring.py
 """
 
 import sys

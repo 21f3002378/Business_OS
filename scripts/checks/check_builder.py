@@ -2,7 +2,7 @@
 
 Creating it twice makes one company, and the open stream hears that its team works. It needs
 ``browser.py`` before it:
-cat .github/browser.py .github/check_builder.py |
+cat scripts/checks/browser.py scripts/checks/check_builder.py |
     docker exec --interactive --env PASSWORD web python - EMAIL http://localhost:8000
 """
 

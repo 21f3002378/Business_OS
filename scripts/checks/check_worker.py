@@ -1,7 +1,7 @@
 """CI: a real worker runs a real task, and a job delivered many times runs once.
 
 Runs inside the production image, next to its worker, with the stand-in model:
-docker exec --interactive web python - COMPANY_ID < .github/check_worker.py
+docker exec --interactive web python - COMPANY_ID < scripts/checks/check_worker.py
 """
 
 import sys

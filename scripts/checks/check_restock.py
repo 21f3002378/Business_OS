@@ -1,7 +1,7 @@
 """CI: the hero flow through a real worker. One request comes; approving it twice orders once.
 
 Runs inside the production image, next to its worker, with the stand-in model:
-docker exec --interactive web python - COMPANY_ID < .github/check_restock.py
+docker exec --interactive web python - COMPANY_ID < scripts/checks/check_restock.py
 """
 
 import sys

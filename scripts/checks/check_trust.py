@@ -2,7 +2,7 @@
 
 As a browser does it, next to a real worker. The company needs supplies and nothing is ordered
 yet. It needs ``browser.py`` before it:
-cat .github/browser.py .github/check_trust.py |
+cat scripts/checks/browser.py scripts/checks/check_trust.py |
     docker exec --interactive --env PASSWORD web python - EMAIL http://localhost:8000 COMPANY_ID
 """
 
