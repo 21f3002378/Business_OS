@@ -29,10 +29,10 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
 from app.models.ledger import LedgerEntry
-from app.services import ledger
 from app.services.company.companies import get_company, today_in
-from app.services.contacts import create_contact
-from app.services.receivables import WHO_PAYS
+from app.services.records import ledger
+from app.services.records.contacts import create_contact
+from app.services.records.receivables import WHO_PAYS
 
 MOST_LINES = 500
 LONGEST_TEXT = 300_000

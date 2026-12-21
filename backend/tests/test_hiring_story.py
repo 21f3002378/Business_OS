@@ -11,7 +11,7 @@ from office import Office, reading
 from till import TODAY, Till
 
 from app.extensions import db
-from app.services import receivables
+from app.services.records import receivables
 from conftest import csrf_headers, login, make_company, make_staff, make_user
 from desk import at_once
 

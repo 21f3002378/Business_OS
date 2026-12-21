@@ -15,8 +15,8 @@ from sqlalchemy import func, select
 from app.extensions import db
 from app.models.company import Company
 from app.models.ledger import CUSTOMER_ADVANCE, LedgerEntry
-from app.services import ledger
 from app.services.company.companies import today_in
+from app.services.records import ledger
 
 # Money that is not the business's earnings
 OWNER_FUNDS = "owner_funds"

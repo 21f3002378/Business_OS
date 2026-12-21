@@ -169,7 +169,7 @@ def test_staff_cannot_press_it(app, money):
 
 def test_wrong_ability_work_is_kept_as_a_case_with_names_hidden(money):
     from app.models.forms import WrongResult
-    from app.services.contacts import create_contact
+    from app.services.records.contacts import create_contact
 
     create_contact(money.company_id, kind="customer", name="Asha Verma", actor=USER)
     who = stock_manager(money.company_id)

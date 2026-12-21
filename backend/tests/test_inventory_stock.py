@@ -23,7 +23,7 @@ from app.packs.inventory.items import (
 from app.packs.inventory.models import StockMovement
 from app.packs.inventory.stock import adjust_stock, list_movements, make_product, stock_levels
 from app.packs.inventory.units import to_item_unit
-from app.services.contacts import set_contact_status
+from app.services.records.contacts import set_contact_status
 from conftest import make_company
 from shop import DAY, USER
 

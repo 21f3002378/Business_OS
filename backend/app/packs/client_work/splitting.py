@@ -27,7 +27,7 @@ from app.packs.client_work.pieces import (
 )
 from app.packs.client_work.quotes import get_quote, lines_of
 from app.services.company import posts
-from app.services.contacts import without_people
+from app.services.records.contacts import without_people
 from app.services.work import tasks
 
 SPLIT_JOB = "pm.split_job"

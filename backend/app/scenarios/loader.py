@@ -22,9 +22,9 @@ from app.packs.inventory.reconcile import check_records
 from app.packs.inventory.stock import ZERO, stock_levels
 from app.scenarios.simulator import Simulator, Summary
 from app.scenarios.spec import load_spec
-from app.services import ledger
 from app.services.company.companies import create_company, get_company, today_in
 from app.services.company.templates import get_template
+from app.services.records import ledger
 
 DEFAULT_DAYS = 180
 MAX_DAYS = 730

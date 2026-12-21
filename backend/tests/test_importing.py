@@ -13,11 +13,11 @@ from app.extensions import db
 from app.models.contact import Contact
 from app.models.history import AuditEntry
 from app.models.ledger import LedgerEntry
-from app.services import ledger
 from app.services.company.companies import get_company
-from app.services.contacts import create_contact, set_contact_status
-from app.services.importing import look_at, read_amount, read_date, save
-from app.services.receivables import late_payments, money_came_in, open_bills
+from app.services.records import ledger
+from app.services.records.contacts import create_contact, set_contact_status
+from app.services.records.importing import look_at, read_amount, read_date, save
+from app.services.records.receivables import late_payments, money_came_in, open_bills
 from conftest import make_company, make_user
 
 ME = Actor(kind="user", id="1")

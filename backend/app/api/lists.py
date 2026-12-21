@@ -14,8 +14,8 @@ from app.core.errors import AppError, PostMissingError
 from app.core.history import Actor, audit
 from app.core.scope import company_access
 from app.core.transaction import transaction
-from app.services import list_check, lists
 from app.services.company import posts
+from app.services.records import list_check, lists
 from app.services.work import tasks
 from app.workforce.tool_maker import DESIGN_LIST
 

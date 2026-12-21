@@ -19,7 +19,7 @@ from app.packs.client_work.models import JobPiece
 from app.packs.client_work.quotes import get_quote
 from app.packs.client_work.studio_receivers import brief_of
 from app.services.company import people_work
-from app.services.forms import form_for
+from app.services.records.forms import form_for
 
 CHECKLIST = "video_hand_in"
 HIDDEN = ("budget",)

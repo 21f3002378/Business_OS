@@ -8,7 +8,7 @@ from talking import Browser
 from app.core.errors import AppError
 from app.extensions import db
 from app.models.forms import CompanyForm
-from app.services import forms
+from app.services.records import forms
 
 
 def _base(studio: Studio) -> str:

@@ -13,8 +13,8 @@ from app.models.history import AuditEntry
 from app.packs.client_work.enquiries import NewClient, add_enquiry, progress_of
 from app.packs.client_work.prices import add_price_item, change_price_item, price_list
 from app.packs.client_work.quotes import lines_of
-from app.services import ledger
-from app.services.contacts import create_contact
+from app.services.records import ledger
+from app.services.records.contacts import create_contact
 from desk import at_once
 
 

@@ -10,7 +10,7 @@ from spectree import Response
 from app.api.schemas import ContactListIn, ContactListOut, ContactOut, ErrorOut
 from app.api.spec import spec
 from app.core.scope import company_access
-from app.services.contacts import get_contact, list_contacts
+from app.services.records.contacts import get_contact, list_contacts
 
 bp = Blueprint("contacts", __name__)
 

@@ -19,9 +19,9 @@ from app.packs.inventory.purchasing import (
     receive_purchase_order,
 )
 from app.packs.inventory.stock import stock_levels
-from app.services import ledger
-from app.services.contacts import set_contact_status
-from app.services.ledger import Totals
+from app.services.records import ledger
+from app.services.records.contacts import set_contact_status
+from app.services.records.ledger import Totals
 from shop import DAY, USER
 
 WHEN = {"on": DAY, "actor": USER}

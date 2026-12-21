@@ -42,10 +42,10 @@ from app.packs.inventory.compare import best_sellers
 from app.packs.inventory.position import stock_position
 from app.scenarios.loader import load_scenario
 from app.scenarios.made_up import fill_company_with_records
-from app.services import ledger, receivables
 from app.services.company import company_profile
 from app.services.company.companies import create_company, set_archived, today_in
-from app.services.contacts import create_contact
+from app.services.records import ledger, receivables
+from app.services.records.contacts import create_contact
 from app.services.talk import talk
 from app.services.talk.period_report import period_report
 from app.services.work import credits

@@ -12,7 +12,7 @@ from app.engine.gateway.adapters.fake import FakeAdapter
 from app.extensions import db
 from app.scenarios.simulator import Simulator
 from app.scenarios.spec import load_spec
-from app.services import ledger
+from app.services.records import ledger
 from app.workforce import money_report as module
 from app.workforce.money_report import (
     MONEY_REPORT,

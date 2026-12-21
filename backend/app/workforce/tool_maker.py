@@ -21,8 +21,8 @@ from app.engine.tools.registry import Action, Impact
 from app.extensions import db
 from app.models.lists import CustomList
 from app.models.org import Member
-from app.services import list_check, lists
-from app.services.contacts import without_people
+from app.services.records import list_check, lists
+from app.services.records.contacts import without_people
 
 DESIGN_LIST = "tech.design_list"
 SAVE_LIST = "org_save_list"

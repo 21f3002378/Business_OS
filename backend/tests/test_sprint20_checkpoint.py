@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from studio import USER
 
 from app.packs.client_work import following_up, repeating
-from app.services.contacts import create_contact
+from app.services.records.contacts import create_contact
 from conftest import csrf_headers, login
 
 

@@ -60,9 +60,9 @@ from app.scenarios.spec import (
     UnitName,
     check_spec,
 )
-from app.services import ledger
 from app.services.company.companies import get_company, today_in
-from app.services.contacts import create_contact
+from app.services.records import ledger
+from app.services.records.contacts import create_contact
 from app.services.work import tasks
 
 FILL_RECORDS = "org.fill_records"

@@ -30,9 +30,9 @@ from app.packs.inventory.schemas import (
     SalesOrderListOut,
     SalesOrderOut,
 )
-from app.services import ledger
 from app.services.company.companies import get_company, today_in
-from app.services.contacts import contact_names
+from app.services.records import ledger
+from app.services.records.contacts import contact_names
 
 bp = Blueprint("inventory", __name__)
 BASE = "/companies/<uuid:company_id>/inventory"

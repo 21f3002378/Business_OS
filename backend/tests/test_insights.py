@@ -9,8 +9,8 @@ from app.packs.client_work.compare import open_jobs, quotes_won
 from app.packs.inventory.compare import best_sellers, product_earns, sales_by_channel, slow_goods
 from app.packs.inventory.orders import Line
 from app.packs.inventory.sales import create_sales_order, take_advance
-from app.services import ledger
 from app.services.company.companies import get_company, today_in
+from app.services.records import ledger
 from app.services.talk.insights import insights_of, money_in_out
 from app.services.talk.period_report import period_report
 from conftest import login, make_company, make_staff, make_user

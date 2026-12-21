@@ -28,7 +28,7 @@ from app.packs.inventory.procurement import ALIAS
 from app.packs.inventory.restock import ORDER_SUPPLIES
 from app.packs.inventory.units import UNITS
 from app.services.company.companies import get_company
-from app.services.finance import CashCheck
+from app.services.records.finance import CashCheck
 from app.workforce.finance import add_cash, free_minor, hides_missing_money
 
 RESTOCK = "inv.restock"

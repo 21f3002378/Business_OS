@@ -13,7 +13,7 @@ from app.extensions import db
 from app.packs.inventory import position as position_module
 from app.packs.inventory import restock as restock_module
 from app.packs.inventory.change import find_mistakes, new_quantities
-from app.services import finance as finance_module
+from app.services.records import finance as finance_module
 from app.services.work.approvals import decide
 
 USER = Actor(kind="user", id="1")

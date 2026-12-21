@@ -11,9 +11,9 @@ from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.history import Actor
 from app.extensions import db
 from app.models import Event, LedgerEntry
-from app.services import ledger
-from app.services.contacts import create_contact
-from app.services.ledger import Source, Totals
+from app.services.records import ledger
+from app.services.records.contacts import create_contact
+from app.services.records.ledger import Source, Totals
 from conftest import make_company
 
 USER = Actor(kind="user", id="1")

@@ -24,7 +24,7 @@ from app.packs.client_work.enquiries import NewClient, add_enquiry
 from app.packs.client_work.leading import prepare_quote
 from app.packs.client_work.models import Enquiry, JobPart, Quote
 from app.packs.client_work.prices import add_price_item
-from app.services import ledger
+from app.services.records import ledger
 from app.services.work.approvals import decide
 
 USER = Actor(kind="user", id="1")

@@ -16,7 +16,7 @@ from app.packs.inventory.insights import usage_per_day
 from app.packs.inventory.models import PurchaseOrder, SalesOrder, StockMovement
 from app.packs.inventory.reconcile import check_records
 from app.packs.inventory.stock import stock_levels
-from app.services import ledger
+from app.services.records import ledger
 from app.services.talk import writing
 from app.services.talk.writing import Thing
 from conftest import csrf_headers, login, make_company, make_staff, make_user
@@ -516,7 +516,7 @@ def test_the_same_new_name_twice_and_odd_values_are_a_card_problem_not_a_crash(s
 
 
 def test_only_the_owner_reads_one_contact_with_the_phone(app, shop, owner_id):
-    from app.services.contacts import update_contact
+    from app.services.records.contacts import update_contact
 
     update_contact(shop.company_id, shop.customer, actor=USER, changes={"phone": "98765 43210"})
     db.session.commit()

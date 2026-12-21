@@ -19,8 +19,8 @@ from app.models.work import Task
 from app.packs.inventory.models import PurchaseOrder
 from app.packs.inventory.orders import Line
 from app.packs.inventory.sales import create_sales_order, deliver_sales_order
-from app.services import ledger
-from app.services.contacts import create_contact
+from app.services.records import ledger
+from app.services.records.contacts import create_contact
 
 USER = Actor(kind="user", id="1")
 

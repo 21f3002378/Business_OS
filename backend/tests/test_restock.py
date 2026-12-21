@@ -33,7 +33,7 @@ from app.packs.inventory.restock import (
 )
 from app.scenarios.simulator import Simulator
 from app.scenarios.spec import load_spec
-from app.services.contacts import create_contact, set_contact_status
+from app.services.records.contacts import create_contact, set_contact_status
 from app.services.work.tasks import create_task
 
 USER = Actor(kind="user", id="1")

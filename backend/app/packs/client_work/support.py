@@ -21,7 +21,7 @@ from app.packs.client_work import deliveries, orders
 from app.packs.client_work.history import note
 from app.packs.client_work.models import Delivery, Enquiry, OrderDetail, Quote, SupportItem
 from app.services.company.companies import get_company, origin_for, today_in
-from app.services.contacts import get_contact
+from app.services.records.contacts import get_contact
 
 ITEM = "cw_support_item"
 WROTE, SORTED = "cw.client_wrote", "cw.support_sorted"

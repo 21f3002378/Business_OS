@@ -19,8 +19,8 @@ from app.engine.tools.registry import Action, Impact, ItemQuantity, register_act
 from app.extensions import db
 from app.models.control import Approval
 from app.models.ledger import LedgerEntry
-from app.services import ledger
-from app.services.contacts import create_contact
+from app.services.records import ledger
+from app.services.records.contacts import create_contact
 from app.services.work.approvals import decide
 from app.services.work.policies import set_rule
 

@@ -17,8 +17,8 @@ from app.packs.client_work.history import note
 from app.packs.client_work.models import Quote
 from app.packs.client_work.pieces import pieces_of, work_status
 from app.packs.client_work.quotes import lines_of
-from app.services import files
-from app.services.contacts import without_people
+from app.services.records import files
+from app.services.records.contacts import without_people
 
 SORT, ANSWER = "cw.support_sort", "cw.support_answer"
 # What the answer is written for, and what it is not

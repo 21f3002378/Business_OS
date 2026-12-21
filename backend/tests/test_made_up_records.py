@@ -31,9 +31,9 @@ from app.scenarios.made_up import (
     fill_company_with_records,
     made_up_data,
 )
-from app.services import ledger
 from app.services.company.building_blocks import building_blocks
-from app.services.receivables import late_payments
+from app.services.records import ledger
+from app.services.records.receivables import late_payments
 from app.services.work.approvals import decide
 from conftest import make_company, make_user
 
@@ -131,7 +131,11 @@ def test_a_company_without_stock_gets_customers_and_money(aditi):
 def test_somebody_is_late_and_something_runs_low_on_any_day(aditi, monkeypatch, days_later):
     """Whichever weekday and day of the month it is when the button is pressed."""
     day = date(2026, 12, 13) + timedelta(days=days_later)
-    for module in ("app.services.receivables", "app.packs.inventory.position", made_up.__name__):
+    for module in (
+        "app.services.records.receivables",
+        "app.packs.inventory.position",
+        made_up.__name__,
+    ):
         monkeypatch.setattr(f"{module}.today_in", lambda company: day)
     for company in (
         pottery(aditi),

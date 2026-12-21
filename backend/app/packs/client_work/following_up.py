@@ -23,7 +23,7 @@ from app.models.work import Playbook
 from app.packs.client_work.history import note
 from app.packs.client_work.models import Quote
 from app.packs.client_work.quotes import QUOTE
-from app.services.contacts import get_contact
+from app.services.records.contacts import get_contact
 
 DEFAULT_DAYS = 7
 SETTING = "follow_up_after_days"

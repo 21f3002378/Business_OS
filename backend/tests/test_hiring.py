@@ -18,10 +18,10 @@ from app.models.history import AuditEntry
 from app.models.org import Member
 from app.models.work import RunStep, Task, Trigger
 from app.models.workforce import EmployeeSpec
-from app.services import receivables
 from app.services.company.hiring import ask_to_hire, who_hires
 from app.services.company.job_offers import WorkTime, hiring_data
-from app.services.contacts import create_contact
+from app.services.records import receivables
+from app.services.records.contacts import create_contact
 from app.services.work.approvals import close_unanswered
 from app.services.work.policies import set_rule
 from app.services.work.tasks import now_utc, spec_doc

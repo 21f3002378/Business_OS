@@ -135,7 +135,7 @@ def test_an_order_read_with_the_company_form_gets_the_steps_of_its_file(lead):
     """A real order keeps the key of the company's own copy ("order"); the steps are those of
     the file the copy was made from (S34-03)."""
     from app.models.company import Company
-    from app.services import forms
+    from app.services.records import forms
 
     company = db.session.get_one(Company, lead.studio.company_id)
     forms.ensure_order_form(company, actor=USER, data_origin="entered", file_key="order_video")

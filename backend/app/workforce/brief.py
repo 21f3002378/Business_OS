@@ -20,7 +20,7 @@ from app.engine.steps import record
 from app.extensions import db
 from app.services.company import first_steps
 from app.services.company.companies import get_company
-from app.services.contacts import without_people
+from app.services.records.contacts import without_people
 from app.services.talk.briefs import (
     MORNING_BRIEF,
     MOST_LINES,

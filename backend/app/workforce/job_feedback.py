@@ -15,7 +15,7 @@ from app.engine.catalog.employee_spec import TaskType
 from app.extensions import db
 from app.models.org import Member
 from app.services.company.specs import get_job
-from app.services.contacts import without_people
+from app.services.records.contacts import without_people
 from app.services.work import job_card, job_feedback, task_history
 
 INSTRUCTIONS = """\

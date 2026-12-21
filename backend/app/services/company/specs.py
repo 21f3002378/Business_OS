@@ -171,7 +171,7 @@ def install_spec(
         if not keep_triggers:
             install_triggers(company, member.id, spec, data_origin=data_origin)
             # A job that reads into the company's own form brings the first copy of it
-            from app.services import forms
+            from app.services.records import forms
 
             forms.ensure_for_spec(company, spec, data_origin=data_origin)
         details = {"member_id": member.id, "role": spec.role, "version": row.version}

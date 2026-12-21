@@ -21,7 +21,7 @@ from app.models.contact import Contact
 from app.models.org import Member
 from app.models.work import RunStep, Task
 from app.services.company.companies import get_company
-from app.services.contacts import create_contact
+from app.services.records.contacts import create_contact
 from app.services.talk import talk
 from app.services.talk.overview import key_numbers
 from app.services.work import task_history
@@ -395,7 +395,7 @@ def test_the_database_refuses_a_look_that_writes(company_id):
 
 def test_only_a_file_the_owner_allowed_is_in_what_the_model_reads(money, model, user_id):
     from app.core.history import Actor
-    from app.services import files
+    from app.services.records import files
 
     actor = Actor(kind="user", id=str(user_id))
     company = money.company_id

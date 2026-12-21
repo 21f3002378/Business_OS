@@ -15,9 +15,9 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
 from app.packs.client_work import compare, enquiries, morning_list
-from app.services import receivables
 from app.services.company import posts
 from app.services.company.companies import today_in
+from app.services.records import receivables
 
 CLIENTS = Source("Clients", "/clients")
 MONEY = Source("Money", "/money")

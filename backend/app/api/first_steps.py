@@ -13,7 +13,7 @@ from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
 from app.services.company import first_steps
-from app.services.contacts import create_contact
+from app.services.records.contacts import create_contact
 
 bp = Blueprint("first_steps", __name__)
 TAGS = ["First steps"]

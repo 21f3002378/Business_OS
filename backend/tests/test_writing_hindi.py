@@ -11,7 +11,7 @@ from app.core.writing_local import changes_for, words_for
 from app.extensions import db
 from app.models.company import Company
 from app.packs.inventory.stock import stock_levels
-from app.services import ledger
+from app.services.records import ledger
 from app.services.talk import writing
 from app.services.talk.writing import Thing
 from shop import USER

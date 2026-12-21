@@ -13,7 +13,7 @@ from sqlalchemy import select
 
 from app.extensions import db
 from app.models.org import Member
-from app.services.contacts import update_contact
+from app.services.records.contacts import update_contact
 from conftest import login, make_company, make_staff, make_user
 from shop import USER, build_shop
 

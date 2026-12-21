@@ -13,7 +13,7 @@ from app.api.spec import spec
 from app.core.errors import NotFoundError
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services import forms
+from app.services.records import forms
 
 bp = Blueprint("forms", __name__)
 TAGS = ["Order form"]

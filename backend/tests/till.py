@@ -14,10 +14,10 @@ from app.models.contact import Contact
 from app.models.org import Member
 from app.models.work import Task
 from app.models.workforce import EmployeeSpec
-from app.services import ledger
 from app.services.company.job_offers import hiring_data
 from app.services.company.specs import install_spec
-from app.services.contacts import create_contact
+from app.services.records import ledger
+from app.services.records.contacts import create_contact
 from app.services.work.tasks import create_task
 
 USER = Actor(kind="user", id="1")

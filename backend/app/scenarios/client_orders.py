@@ -41,10 +41,10 @@ from app.packs.client_work.enquiries import add_enquiry
 from app.packs.client_work.models import Delivery, Enquiry, Quote
 from app.packs.client_work.prices import add_price_item
 from app.scenarios.loader import mark_as_old_news
-from app.services import forms
 from app.services.company import people, people_work, posts
 from app.services.company.companies import BEING_MADE, create_company
-from app.services.contacts import create_contact
+from app.services.records import forms
+from app.services.records.contacts import create_contact
 from app.services.talk import chat
 from app.services.work.approvals import decide
 

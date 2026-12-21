@@ -22,8 +22,8 @@ from app.api.schemas import (
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services import finance
 from app.services.company.companies import get_company
+from app.services.records import finance
 from app.services.work import approvals, policies
 
 bp = Blueprint("control", __name__)

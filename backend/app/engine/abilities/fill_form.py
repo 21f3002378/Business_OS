@@ -248,7 +248,7 @@ def fill(
 
 
 def run(context: TaskContext, settings: FillFormSettings, given: dict[str, Any]) -> dict[str, Any]:
-    from app.services.forms import form_for
+    from app.services.records.forms import form_for
 
     form = form_for(context.company_id, settings.form)
     if form is None:

@@ -17,8 +17,8 @@ from app.models.work import Run
 from app.packs.inventory import position as position_module
 from app.packs.inventory import restock as restock_module
 from app.packs.inventory.position import on_order
-from app.services import finance as finance_module
-from app.services import ledger
+from app.services.records import finance as finance_module
+from app.services.records import ledger
 from conftest import csrf_headers, login, make_company, make_staff
 from desk import at_once
 

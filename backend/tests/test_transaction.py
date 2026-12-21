@@ -7,7 +7,7 @@ from app.core.history import Actor
 from app.core.transaction import transaction
 from app.extensions import db
 from app.models import AuditEntry, Contact, Event
-from app.services.contacts import create_contact
+from app.services.records.contacts import create_contact
 
 ACTOR = Actor.system()
 

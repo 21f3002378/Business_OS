@@ -22,7 +22,7 @@ from app.packs.client_work.enquiries import QUOTE_WORK, get_enquiry
 from app.packs.client_work.figures import check_quantity
 from app.packs.client_work.prices import price_list
 from app.packs.client_work.quotes import SEND_QUOTE, current_quote
-from app.services.contacts import get_contact, without_people
+from app.services.records.contacts import get_contact, without_people
 from app.services.work import tasks
 
 PLAYBOOK = "quote"

@@ -20,7 +20,7 @@ from app.engine.abilities.forms import MOST_FIELDS, Form, FormField, all_forms, 
 from app.extensions import db
 from app.models.company import Company, CompanyPlan
 from app.models.forms import CompanyForm
-from app.services.list_check import is_secret
+from app.services.records.list_check import is_secret
 
 # The keys a company has its own copy under; a file of the same key is the fallback
 ORDER = "order"

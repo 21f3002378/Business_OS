@@ -38,11 +38,11 @@ from app.packs.client_work.jobs import (
 )
 from app.packs.client_work.models import JobPart, Quote
 from app.packs.client_work.quotes import PACK, get_quote, lines_of, next_number
-from app.services import ledger
 from app.services.company.companies import get_company, today_in
-from app.services.contacts import get_contact
-from app.services.ledger import Source
-from app.services.receivables import agreed_days
+from app.services.records import ledger
+from app.services.records.contacts import get_contact
+from app.services.records.ledger import Source
+from app.services.records.receivables import agreed_days
 
 SEND_INVOICE = "cw_send_invoice"
 REPEATING = "cw_repeating_bill"

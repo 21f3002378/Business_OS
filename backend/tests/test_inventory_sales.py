@@ -19,8 +19,8 @@ from app.packs.inventory.sales import (
     take_advance,
 )
 from app.packs.inventory.stock import stock_levels
-from app.services import ledger
-from app.services.ledger import Totals
+from app.services.records import ledger
+from app.services.records.ledger import Totals
 from conftest import make_company
 from shop import DAY, USER
 

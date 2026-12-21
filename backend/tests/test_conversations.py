@@ -19,7 +19,7 @@ from app.models.org import Member
 from app.models.work import Task
 from app.packs.inventory import position as position_module
 from app.packs.inventory import restock as restock_module
-from app.services import finance as finance_module
+from app.services.records import finance as finance_module
 from app.services.talk import conversations
 from app.services.work import approvals
 from app.services.work.tasks import now_utc

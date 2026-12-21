@@ -8,7 +8,7 @@ from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.history import Actor
 from app.extensions import db
 from app.models import AuditEntry, Company, Contact, Event
-from app.services.contacts import (
+from app.services.records.contacts import (
     create_contact,
     get_contact,
     get_contact_for_order,

@@ -21,7 +21,7 @@ def test_a_wish_is_written_short_and_once(company_id):
 
 
 def test_names_of_contacts_are_hidden(company_id):
-    from app.services.contacts import create_contact
+    from app.services.records.contacts import create_contact
 
     create_contact(company_id, kind="customer", name="Meera Kapoor", actor=SYSTEM)
     wishes.note(company_id, ["call Meera Kapoor every day", "mail me at a@b.com"], actor=SYSTEM)

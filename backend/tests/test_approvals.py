@@ -14,7 +14,7 @@ from app.extensions import db
 from app.models.control import Approval
 from app.models.history import AuditEntry, Event
 from app.models.work import Task
-from app.services import ledger
+from app.services.records import ledger
 from app.services.work.approvals import close_unanswered, decide
 from app.services.work.tasks import claim_task, now_utc
 from crew import KIND, reload
@@ -91,7 +91,7 @@ def test_above_the_money_limit_the_owner_is_asked(desk):
 
 def test_money_kept_in_hand_is_asked_whatever_the_rule_allows(desk):
     """Many small orders cannot get around it: each one is checked against what is left."""
-    from app.services.finance import set_keep_in_hand
+    from app.services.records.finance import set_keep_in_hand
 
     set_keep_in_hand(desk.company_id, 30_000, actor=USER)
     desk.rule("allow")

@@ -29,7 +29,7 @@ from app.packs.inventory.stock import stock_levels
 from app.scenarios.loader import Loaded, compare_with_book, load_scenario, simulate_into
 from app.scenarios.simulator import Simulator
 from app.scenarios.spec import load_spec
-from app.services import ledger
+from app.services.records import ledger
 from conftest import PASSWORD, make_company
 
 UNTIL = date(2025, 12, 13)
@@ -306,9 +306,9 @@ def test_every_kind_of_tampering_is_found_and_named(ctx, owner_id):
 @pytest.mark.parametrize("days_ago", [0, 1, 2, 4, 8, 15])
 def test_somebody_is_late_with_paying_on_any_day(app, ctx, owner_id, days_ago, monkeypatch):
     """S5-18: whoever loads the sample finds work for the payment reminders."""
-    from app.services import receivables
     from app.services.company.companies import today_in
-    from app.services.receivables import late_payments
+    from app.services.records import receivables
+    from app.services.records.receivables import late_payments
 
     company = db.session.get_one(Company, make_company(app, owner_id))
     day = today_in(company) - timedelta(days=days_ago)

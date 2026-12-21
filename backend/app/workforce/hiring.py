@@ -50,7 +50,7 @@ from app.services.company.hiring import (
     who_does_it_already,
 )
 from app.services.company.job_offers import JobOffer, WorkTime, hiring_data
-from app.services.contacts import without_people
+from app.services.records.contacts import without_people
 from app.services.talk import wishes as wishes_service
 
 logger = logging.getLogger(__name__)

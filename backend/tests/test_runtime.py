@@ -414,7 +414,7 @@ def test_prompts_and_tools_name_no_company_and_no_contact(app, crew, shop, monke
     from app.packs.inventory.orders import Line
     from app.packs.inventory.purchasing import place_purchase_order
     from app.services.company.companies import today_in
-    from app.services.contacts import create_contact
+    from app.services.records.contacts import create_contact
 
     company = db.session.get_one(Company, crew.company_id)
     company.name = "Zephyr Private Works"

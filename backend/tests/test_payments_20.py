@@ -15,8 +15,8 @@ from app.models.work import Task
 from app.packs.client_work import following_up, repeating
 from app.packs.client_work.jobs import INVOICE_WORK
 from app.packs.client_work.models import RepeatingBill
-from app.services import ledger, receivables
-from app.services.contacts import create_contact
+from app.services.records import ledger, receivables
+from app.services.records.contacts import create_contact
 
 
 def client(studio):

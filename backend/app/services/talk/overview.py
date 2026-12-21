@@ -27,8 +27,8 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.org import Department
 from app.models.work import Task
-from app.services import ledger
 from app.services.company.templates import get_template
+from app.services.records import ledger
 from app.services.work.tasks import FINISHED
 
 

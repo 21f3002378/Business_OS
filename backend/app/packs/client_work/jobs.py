@@ -21,10 +21,10 @@ from app.packs.client_work.figures import END, PART_LABELS, START
 from app.packs.client_work.history import note
 from app.packs.client_work.models import JobPart, Quote
 from app.packs.client_work.quotes import QUOTE, expired_text, get_quote, too_old
-from app.services import ledger
 from app.services.company.companies import get_company, today_in
-from app.services.contacts import get_contact
-from app.services.ledger import Source
+from app.services.records import ledger
+from app.services.records.contacts import get_contact
+from app.services.records.ledger import Source
 from app.services.work import tasks
 
 INVOICE_WORK = "cw.invoice"

@@ -11,8 +11,8 @@ from till import TODAY, USER, Till
 from app.core.errors import AppError, ValidationFailedError
 from app.engine.gateway.adapters.fake import FakeAdapter
 from app.extensions import db
-from app.services import ledger
-from app.services.receivables import late_payments, money_came_in, open_bills
+from app.services.records import ledger
+from app.services.records.receivables import late_payments, money_came_in, open_bills
 from app.workforce.reminders import PAYMENT_REMINDERS, find_mistakes, plain_text
 from conftest import csrf_headers, login, make_company, make_staff, make_user
 

@@ -20,7 +20,7 @@ from app.core.words import one_spelling
 from app.extensions import db
 from app.models.company import Company
 from app.models.history import AuditEntry
-from app.services.contacts import without_people
+from app.services.records.contacts import without_people
 
 ACTION = "hiring.not_possible"
 LONGEST = 80

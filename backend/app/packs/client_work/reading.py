@@ -27,7 +27,7 @@ from app.packs.client_work.enquiries import get_enquiry
 from app.packs.client_work.figures import MOST_OF_ONE
 from app.packs.client_work.models import Enquiry, PriceItem
 from app.packs.client_work.prices import price_list
-from app.services.contacts import without_people
+from app.services.records.contacts import without_people
 
 READ_ENQUIRY = "cw.read_enquiry"
 THE_CLIENT = "the client"

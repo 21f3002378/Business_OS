@@ -18,7 +18,7 @@ from app.extensions import db
 from app.packs.inventory.models import ITEM_KINDS, Item, RecipeLine, SupplierPrice
 from app.packs.inventory.units import Quantity, check_unit, to_item_unit
 from app.services.company.companies import get_company, moment_on, origin_for
-from app.services.contacts import get_contact_for_order
+from app.services.records.contacts import get_contact_for_order
 
 
 @dataclass(frozen=True)

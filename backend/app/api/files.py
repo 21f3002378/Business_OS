@@ -17,7 +17,7 @@ from app.api.spec import spec
 from app.core.errors import ValidationFailedError
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services import files
+from app.services.records import files
 
 bp = Blueprint("files", __name__)
 TAGS = ["Files"]

@@ -21,7 +21,7 @@ from app.packs.client_work.models import Delivery
 from app.packs.client_work.pieces import pieces_of
 from app.packs.client_work.quotes import get_quote, lines_of
 from app.services.company.companies import get_company, origin_for, today_in
-from app.services.contacts import without_people
+from app.services.records.contacts import without_people
 
 TEXT, ANSWER, NUDGE = "cw.delivery_text", "cw.delivery_answer", "cw.delivery_nudge"
 

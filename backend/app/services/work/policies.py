@@ -62,7 +62,7 @@ def judge(member: Member, action: Action, impact: Impact) -> Verdict:
 def _breaks_keep(company, action: Action, impact: Impact) -> str | None:
     """Whatever the rule allows, an order that leaves less than the owner keeps in hand is
     asked (S11-08)."""
-    from app.services.finance import cash_after
+    from app.services.records.finance import cash_after
 
     if not impact.amount_minor:
         return None
