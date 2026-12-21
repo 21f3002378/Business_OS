@@ -10,3 +10,5 @@
 5. Before finishing a task: backend `ruff check . && ruff format --check . && pytest -n 4`;
    frontend `npm run lint && npm test && npm run build`.
 6. Update the task's status on the sprint board in the same commit.
+7. Read `docs/structure.md` before adding a file: it says where a new post, ability, tool,
+   workflow, form, pack, page or test goes.

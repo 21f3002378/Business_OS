@@ -8,7 +8,7 @@ An AI post (an "agent") is **not** a program of its own. It is a **job file** (`
 gives each one its **settings as data**, plus **20 exam cases** for each kind of work. The abilities are built once as code, with tests, and measured
 once. So a new post is mostly data: a design studio's reception is the video studio's reception with another order form. A post needs new Python only
 when it works on a kind of record that no receiver knows yet. Every post runs on the one engine there is (`runtime/agent.py`, `runtime/gate.py`,
-`services/execution.py`): it loads the job, gives the post only its own tools, asks the model, and code checks every answer.
+`engine/execution.py`): it loads the job, gives the post only its own tools, asks the model, and code checks every answer.
 
 ## The rules that never change
 
@@ -33,7 +33,7 @@ when it works on a kind of record that no receiver knows yet. Every post runs on
 | Propose a change | `ab.propose` | numbers worked out by code; the changes allowed (a closed list) | one change and the reason | the change is in the list; code works out the new value | 34 |
 | Look at pictures | `ab.see` | pictures; a form for what to note | what each picture shows, in the form | the form; times from code | 34 |
 
-Code lives in `backend/app/abilities/` (one module for each ability, plus `registry.py`, `forms.py`, `receivers.py`, `exams.py`). The abilities are
+Code lives in `backend/app/engine/abilities/` (one module for each ability, plus `registry.py`, `forms.py`, `receivers.py`, `exams.py`). The abilities are
 industry-free: no industry words in them (the rule of `AGENTS.md` and the build prompts).
 
 ## A post, as data
@@ -72,14 +72,14 @@ object. The engine finds the code by the first two parts of the key (`ab.fill_fo
 }
 ```
 
-- **`settings`** is checked by the ability's own settings model when the file is loaded (`services/specs.check_names`). An unknown key or a missing
+- **`settings`** is checked by the ability's own settings model when the file is loaded (`services/company/specs.check_names`). An unknown key or a missing
   form is refused then, not while the post works.
 - **The data the settings point to** lives in files, one folder for each kind: `backend/catalog/forms/` (order forms and other forms),
   `backend/catalog/steps/` (step lists), `backend/catalog/checklists/` (checklists), `backend/catalog/texts/` (text plans). Sorts are short and stay inside
   the settings. A company gets its own copy of a form when the post is added (table `forms`, sprint 31), so the owner can change it and old records
   keep the version they were made with.
 - **Form fields** have one of these kinds, a closed list: `text`, `long_text`, `number`, `count`, `date`, `duration`, `yes_no`, `choice`, `web_link`.
-  At most 15 fields; a choice has at most 12 options. The kinds of `services/list_check.KINDS` for the owner's lists stay as they are.
+  At most 15 fields; a choice has at most 12 options. The kinds of `services/records/list_check.KINDS` for the owner's lists stay as they are.
 
 ## Where a result goes: receivers, and what comes next
 

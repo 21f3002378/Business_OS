@@ -330,6 +330,12 @@ If you have Docker Desktop, `docker compose up -d` starts PostgreSQL 16 and Redi
 both databases created, replacing steps 1 and 2. If your installed PostgreSQL already uses
 port 5432, set `POSTGRES_PORT=5433` in `.env` and use port 5433 in both database URLs.
 
+## Where things are
+
+Every folder in one line, the words we use, and where to put a new post, ability, tool,
+workflow, form, pack, page or test: see [docs/structure.md](docs/structure.md). Everything that
+can be added as data (posts, workflows, forms, texts) is in `backend/catalog/`.
+
 ## Checks before every commit
 
 ```powershell

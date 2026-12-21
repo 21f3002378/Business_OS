@@ -7,7 +7,7 @@ reject changes that do not.
 
 - **Routes** (`backend/app/api/`) parse input with Pydantic via `@spec.validate`, call a
   service, and shape the response. No business rules in routes.
-- **Services** (`backend/app/services/`) hold the rules. A service writes the business
+- **Services** (`backend/app/services/<area>/`, five areas) hold the rules. A service writes the business
   change, its audit entry (`core.history.audit`) and its event (`core.history.emit_event`)
   in **one transaction**, then commits.
 - Packs, workers and CLI commands call services. Nothing writes core tables directly.
@@ -74,3 +74,5 @@ reject changes that do not.
 
 - Small commits, present tense: `Add company isolation decorator`.
 - Update the sprint board in the same commit when a task changes status.
+
+- Read `docs/structure.md` before adding a file. Catalog folders are asked for by name (`catalog_dir("agents")`), never by a path written by hand.
