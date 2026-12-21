@@ -204,7 +204,7 @@ Write a new version of `catalog/forms/order_video.json` with the questions of th
 3. Until sprint 39, `catalog/workflows/video_talking_head.json` is a first version: `media_prepare` → doubts → wait for the answers.
 4. Tests: each kind goes to its workflow or to a person; the facts are right.
 
-### S38-09 Checks and report (P0, 2 h)
+### S38-09 Checks and report (P0, 2 h) — done 2026-12-22
 
 - The checks as in S34-12.
 - The browser check: the sample studio, a talking-head message, the form, the files, the doubts message, the answer, the defaults.
