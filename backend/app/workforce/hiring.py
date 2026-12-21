@@ -220,7 +220,7 @@ def _practise(context: TaskContext, job: EmployeeSpecDoc, work: TaskType) -> dic
         type=work.key,
         spec=job,
         input={"because": "a practice run before the first day"},
-        playbook_run_id=None,
+        workflow_run_id=None,
         checkpoint={},
         parts={},
     )

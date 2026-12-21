@@ -28,7 +28,7 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.history import AuditEntry
 from app.models.org import Department, Member
-from app.models.work import Playbook, RunStep, Task, Trigger
+from app.models.work import RunStep, Task, Trigger, Workflow
 from app.models.workforce import EmployeeSpec
 from app.services.company.builder import Reading, propose
 from app.services.company.building_blocks import building_blocks
@@ -455,7 +455,7 @@ def test_without_procurement_there_is_no_restock(aditi):
     kept = included(seen.proposal) - {"procurement"}
     company = aditi.create(seen, departments=sorted(kept))
 
-    assert count(Playbook, company.id) == 0
+    assert count(Workflow, company.id) == 0
     assert set(team(company.id)) >= {"ceo", "inventory_manager", "finance_manager"}
     assert "procurement_manager" not in team(company.id)
     assert spec_doc(team(company.id)["ceo"]).task_type("inv.restock") is None
@@ -502,7 +502,7 @@ def test_a_business_with_projects_gets_quotes_and_somebody_for_them(aditi):
     assert people["sales_manager"].display_name == "Kabir"
     assert [
         each.key
-        for each in db.session.scalars(select(Playbook).where(Playbook.company_id == company.id))
+        for each in db.session.scalars(select(Workflow).where(Workflow.company_id == company.id))
     ] == ["quote"]
     assert set(enabled_packs(company.id)) == {"client_work"}
     # What they do with quotes comes on top of their usual work
@@ -581,7 +581,7 @@ def test_creating_at_the_same_moment_gives_one_company(app, aditi):
     assert ended == [False] * 3
     # Aditi, Isha, Neha, Rohan and the helper
     assert len(team(company_id)) == 5
-    assert count(Playbook, company_id) == 1
+    assert count(Workflow, company_id) == 1
 
 
 def test_nothing_is_created_before_the_questions_are_answered(aditi):
@@ -696,7 +696,7 @@ def test_with_stock_the_restock_is_ready(aditi):
     ai = [member.display_name for member in people.values() if member.kind == "ai"]
     assert ai == ["Aditi", "Isha", "Neha", "Rohan"]
     assert spec_doc(people["finance_manager"]).task_type("fin.funds_check")
-    assert count(Playbook, company.id) == 1
+    assert count(Workflow, company.id) == 1
 
 
 def test_looking_at_the_plan_asks_no_model(aditi):

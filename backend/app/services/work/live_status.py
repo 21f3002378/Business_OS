@@ -18,7 +18,7 @@ from app.core.task_kinds import private_kinds
 from app.engine.delegation import parts_of
 from app.extensions import db
 from app.models.org import Member
-from app.models.work import Playbook, PlaybookRun, Task
+from app.models.work import Task, Workflow, WorkflowRun
 from app.services.accounts.profile import WorkTime, works_when
 from app.services.company.companies import get_company
 from app.services.talk.overview import RoomNumber, room_numbers
@@ -277,10 +277,10 @@ def _processes(company_id: uuid.UUID, tasks: list[Task]) -> list[Process]:
 def _names(company_id: uuid.UUID, tasks: list[Task]) -> dict[uuid.UUID, str]:
     titles = dict(
         db.session.execute(
-            select(PlaybookRun.id, Playbook.definition["title"].astext)
-            .join(Playbook, Playbook.id == PlaybookRun.playbook_id)
-            .where(PlaybookRun.company_id == company_id)
-            .where(PlaybookRun.id.in_({task.playbook_run_id for task in tasks}))
+            select(WorkflowRun.id, Workflow.definition["title"].astext)
+            .join(Workflow, Workflow.id == WorkflowRun.workflow_id)
+            .where(WorkflowRun.company_id == company_id)
+            .where(WorkflowRun.id.in_({task.workflow_run_id for task in tasks}))
         ).all()
     )
-    return {task.id: titles[task.playbook_run_id] for task in tasks if task.playbook_run_id}
+    return {task.id: titles[task.workflow_run_id] for task in tasks if task.workflow_run_id}

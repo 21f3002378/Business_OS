@@ -88,7 +88,7 @@ def fill_company(
     ``head`` is already there when the company was a draft: it keeps its place and its work.
     """
     # These services need this module themselves
-    from app.engine.catalog.workflow_files import install_playbook, playbooks_of
+    from app.engine.catalog.workflow_files import install_workflow, workflows_of
     from app.services.company.specs import get_job, install_spec
 
     copied_origin = "generated" if company.is_sample else "system"
@@ -185,8 +185,8 @@ def fill_company(
             if head_also_does and row.reports_to_id is None:
                 spec = spec.model_copy(update={"task_types": [*spec.task_types, head_also_does]})
             install_spec(company, row, spec, actor=actor, data_origin=copied_origin)
-        for playbook in playbooks_of(template, need_all=False):
-            install_playbook(company, playbook, actor=actor, data_origin=copied_origin)
+        for workflow in workflows_of(template, need_all=False):
+            install_workflow(company, workflow, actor=actor, data_origin=copied_origin)
 
 
 def get_company(company_id: uuid.UUID) -> Company:

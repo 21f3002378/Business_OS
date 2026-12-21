@@ -17,7 +17,7 @@ from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.engine.catalog.paths import catalog_file
 from app.engine.dispatcher import OFF_BY_OWNER, next_due, now_utc
-from app.engine.workflows import process_plans
+from app.engine.workflows import process_plans, workflow_of
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Trigger
@@ -56,13 +56,13 @@ def list_recipes(company_id: uuid.UUID) -> list[Recipe]:
         if "~" in trigger.key:
             continue  # history of an employee who left
         target = trigger.target
-        playbook = target.get("playbook")
-        plan = plans.get(playbook) if playbook else None
+        workflow = workflow_of(target)
+        plan = plans.get(workflow) if workflow else None
         if plan is not None:
             what = plan.name
             ids = [step.member_id for step in plan.steps]
         else:
-            what = target.get("title") or (playbook or trigger.key).replace("_", " ").capitalize()
+            what = target.get("title") or (workflow or trigger.key).replace("_", " ").capitalize()
             member_id = target.get("member_id")
             ids = [uuid.UUID(member_id)] if member_id else []
         doers = [members[each] for each in ids if each in members]
@@ -76,7 +76,7 @@ def list_recipes(company_id: uuid.UUID) -> list[Recipe]:
                 when=_when(trigger),
                 what=what,
                 who=list(dict.fromkeys(each.display_name for each in doers)),
-                waits_for_a_post=bool(playbook) and plan is None and not off,
+                waits_for_a_post=bool(workflow) and plan is None and not off,
             )
         )
     return found

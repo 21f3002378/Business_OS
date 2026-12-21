@@ -111,7 +111,7 @@ def take_step(company_id: uuid.UUID, member_id: uuid.UUID, step: Step, *, actor:
             _let_go(member, spec, actor)
             from app.services.company import posts
 
-            posts.refresh_playbooks(company_id, actor=actor)
+            posts.refresh_workflows(company_id, actor=actor)
         details = {"member_id": member.id, "name": member.display_name, "status": member.status}
         audit(
             company_id,

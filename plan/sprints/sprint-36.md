@@ -68,7 +68,7 @@ The packs register them, as they register receivers today.
 
 ## Tasks
 
-### S36-01 One word: workflow (P0, 5 h)
+### S36-01 One word: workflow (P0, 5 h) — done 2026-12-21
 
 1. Rename in code:
    - `PlaybookDoc` → `WorkflowDoc`;

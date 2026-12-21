@@ -74,7 +74,7 @@ def _hand_out(claim: Claim, stop: HandOut) -> str:
     try:
         handed_out = delegation.hand_out(claim, stop.parts, stop.checkpoint)
     except Exception:
-        # A mistake in a playbook or in our code: asking again gives the same answer
+        # A mistake in a workflow or in our code: asking again gives the same answer
         logger.exception("task %s could not be handed out", claim.task_id)
         db.session.rollback()
         tasks.escalate(claim, UNEXPECTED)
@@ -115,7 +115,7 @@ def _work(claim: Claim) -> dict[str, Any]:
             attempt=claim.attempt,
             spec=spec,
             deadline=time.monotonic() + seconds,
-            playbook_run_id=claim.playbook_run_id,
+            workflow_run_id=claim.workflow_run_id,
             checkpoint=claim.checkpoint or {},
             parts=delegation.results_for(claim),
         )

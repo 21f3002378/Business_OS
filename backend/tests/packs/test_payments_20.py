@@ -152,15 +152,15 @@ def test_an_answered_quote_gets_no_text(studio):
 
 
 def test_the_setting_of_the_quote_changes_the_days(studio):
-    from app.models.work import Playbook
+    from app.models.work import Workflow
 
     quote = studio.quote()
-    playbook = db.session.scalars(
-        select(Playbook).where(Playbook.company_id == studio.company_id, Playbook.key == "quote")
+    workflow = db.session.scalars(
+        select(Workflow).where(Workflow.company_id == studio.company_id, Workflow.key == "quote")
     ).one()
-    playbook.definition = {
-        **playbook.definition,
-        "settings": {**playbook.definition["settings"], "follow_up_after_days": 2},
+    workflow.definition = {
+        **workflow.definition,
+        "settings": {**workflow.definition["settings"], "follow_up_after_days": 2},
     }
     db.session.commit()
 

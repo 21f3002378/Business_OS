@@ -327,9 +327,9 @@
     {"template": "service_firm", "needs": ["sales"], "lines": ["projects", "studio"]},
     {"template": "generic_business"}
   ],
-  "playbooks": [
-    {"playbook": "restock", "needs": ["inventory", "procurement"]},
-    {"playbook": "quote", "needs": ["sales"], "lines": ["projects", "software", "studio"], "pack": "client_work"}
+  "workflows": [
+    {"workflow": "restock", "needs": ["inventory", "procurement"]},
+    {"workflow": "quote", "needs": ["sales"], "lines": ["projects", "software", "studio"], "pack": "client_work"}
   ],
   "limits": [
     {

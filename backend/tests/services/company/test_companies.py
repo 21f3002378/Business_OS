@@ -67,7 +67,7 @@ def test_creation_is_recorded_with_the_employees_who_can_work(ctx, owner_id):
     assert [e.type for e in events] == [
         "company.created",
         *["employee.spec_installed"] * 4,
-        "playbook.installed",
+        "workflow.installed",
     ]
     assert events[0].payload["company_id"] == str(company.id)
     assert events[0].dispatched_at is None
@@ -77,7 +77,7 @@ def test_creation_is_recorded_with_the_employees_who_can_work(ctx, owner_id):
     assert {e.action for e in entries} == {
         "company.created",
         "employee.spec_installed",
-        "playbook.installed",
+        "workflow.installed",
     }
     entries.sort(key=lambda entry: entry.action)
     assert (entries[0].actor_kind, entries[0].actor_id) == ("user", str(owner_id))

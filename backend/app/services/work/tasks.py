@@ -66,7 +66,7 @@ def create_task(
     priority: int = 0,
     due_at: datetime | None = None,
     parent_id: uuid.UUID | None = None,
-    playbook_run_id: uuid.UUID | None = None,
+    workflow_run_id: uuid.UUID | None = None,
     depends_on: Sequence[uuid.UUID] = (),
 ) -> tuple[Task, bool]:
     """A task for one member of the company, and whether it is new.
@@ -98,7 +98,7 @@ def create_task(
                 priority=priority,
                 due_at=due_at,
                 parent_id=parent_id,
-                playbook_run_id=playbook_run_id,
+                workflow_run_id=workflow_run_id,
                 data_origin=origin_for(company, actor),
                 # Parts are made in one transaction, whose now() would be the same for all
                 created_at=func.clock_timestamp(),
@@ -258,7 +258,7 @@ class Claim:
     input: dict[str, Any]
     spec_version: int | None
     parent_id: uuid.UUID | None
-    playbook_run_id: uuid.UUID | None
+    workflow_run_id: uuid.UUID | None
     checkpoint: dict[str, Any] | None
 
 
@@ -287,7 +287,7 @@ def claim_task(task_id: uuid.UUID, *, now: datetime | None = None) -> Claim | No
                 Task.input,
                 Task.spec_version,
                 Task.parent_id,
-                Task.playbook_run_id,
+                Task.workflow_run_id,
                 Task.checkpoint,
             )
             .execution_options(synchronize_session=False)
@@ -321,7 +321,7 @@ def claim_task(task_id: uuid.UUID, *, now: datetime | None = None) -> Claim | No
             input=row.input,
             spec_version=row.spec_version,
             parent_id=row.parent_id,
-            playbook_run_id=row.playbook_run_id,
+            workflow_run_id=row.workflow_run_id,
             checkpoint=row.checkpoint,
         )
 

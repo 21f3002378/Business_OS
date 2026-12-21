@@ -1,4 +1,4 @@
-"""A playbook: who leads a process, who does which part, and in which order (decision D42).
+"""A workflow: who leads a process, who does which part, and in which order (decision D42).
 
 Like a job description it is configuration. Anything unknown in a file is refused, so a
 mistake is found when the file is loaded, not in the middle of the work.
@@ -39,7 +39,7 @@ class StartsWhen(_Strict):
     once_per: Literal["day"] | None = None
 
 
-class PlaybookDoc(_Strict):
+class WorkflowDoc(_Strict):
     key: Key
     version: int = Field(ge=1)
     title: Sentence

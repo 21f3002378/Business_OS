@@ -87,13 +87,13 @@ def test_the_switch_is_written_in_the_history(crew):
 def test_off_stays_off_when_the_posts_are_read_again(app, ctx, owner_id):
     company = make_company(app, owner_id)
     with transaction():
-        posts.refresh_playbooks(company, actor=Actor.system())
+        posts.refresh_workflows(company, actor=Actor.system())
     rules = [each for each in recipes.list_recipes(company) if each.enabled]
     assert rules, "the sample template has work that runs by itself"
     key = rules[0].key
     recipes.switch(company, key, False, actor=Actor.system())
     with transaction():
-        posts.refresh_playbooks(company, actor=Actor.system())
+        posts.refresh_workflows(company, actor=Actor.system())
     again = {each.key: each.enabled for each in recipes.list_recipes(company)}
     assert again[key] is False
 

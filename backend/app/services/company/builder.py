@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.errors import ValidationFailedError
 from app.core.words import says
-from app.engine.catalog.workflow_files import playbooks_of
+from app.engine.catalog.workflow_files import workflows_of
 from app.engine.packs import registered_packs
 from app.services.company.building_blocks import (
     BuildingBlocks,
@@ -230,7 +230,7 @@ def propose(reading: Reading, answers: Answers, text: str) -> Proposal:
     included = _included(blocks, reading, answers, text)
     limits = _limits(blocks, reading, answers, text, included=included)
     line_keys = {line.key for line in lines}
-    playbooks = [c.playbook for c in blocks.playbooks if fits(c, included, line_keys)]
+    workflows = [c.workflow for c in blocks.workflows if fits(c, included, line_keys)]
     return Proposal(
         company_name=reading.company_name,
         lines=[_proposed_line(blocks, line) for line in lines],
@@ -243,7 +243,7 @@ def propose(reading: Reading, answers: Answers, text: str) -> Proposal:
             found
             for member in blocks.members
             if not member.catalog_only
-            and (found := _proposed_member(member, {line.key for line in lines}, playbooks))
+            and (found := _proposed_member(member, {line.key for line in lines}, workflows))
         ],
         people=[
             person
@@ -337,7 +337,7 @@ def _proposed_department(
 
 
 def _proposed_member(
-    member: MemberBlock, lines: set[str], playbooks: list[str]
+    member: MemberBlock, lines: set[str], workflows: list[str]
 ) -> ProposedMember | None:
     """None: there is nothing to do for this employee in such a business."""
     if member.person_only:
@@ -349,7 +349,7 @@ def _proposed_member(
             title=member.title,
             department=member.department,
             jobs=[ProposedJob(needs=[], work=[member.does or ""])],
-            stops_without=processes_needing(member.key, playbooks),
+            stops_without=processes_needing(member.key, workflows),
             person_only=True,
         )
     jobs = member.jobs_in(lines)
@@ -367,7 +367,7 @@ def _proposed_member(
             )
             for job in jobs
         ],
-        stops_without=processes_needing(member.key, playbooks),
+        stops_without=processes_needing(member.key, workflows),
         must=member.key == building_blocks().head.key,
     )
 
@@ -411,13 +411,13 @@ def build_template(proposal: Proposal, chosen: Chosen) -> CompanyTemplate:
     kept = _kept_departments(blocks, chosen)
     lines = {line.key for line in proposal.lines}
     base = get_template(next(c for c in blocks.templates if fits(c, kept, lines)).template)
-    playbooks = [choice for choice in blocks.playbooks if fits(choice, kept, lines)]
+    workflows = [choice for choice in blocks.workflows if fits(choice, kept, lines)]
     names = {each.key: each.name for each in proposal.departments}
     members = _members(blocks, kept, lines, chosen)
     packs = {block.pack for block in blocks.departments if block.key in kept and block.pack}
-    packs |= {choice.pack for choice in playbooks if choice.pack}
+    packs |= {choice.pack for choice in workflows if choice.pack}
     template = CompanyTemplate(
-        **base.model_dump(exclude={"packs", "departments", "members", "playbooks"}),
+        **base.model_dump(exclude={"packs", "departments", "members", "workflows"}),
         packs=[{"key": key, "version": registered_packs()[key].version} for key in sorted(packs)],
         departments=[
             blocks.leadership,
@@ -429,9 +429,9 @@ def build_template(proposal: Proposal, chosen: Chosen) -> CompanyTemplate:
             ),
         ],
         members=members,
-        playbooks=[choice.playbook for choice in playbooks],
+        workflows=[choice.workflow for choice in workflows],
     )
-    playbooks_of(template, need_all=False)
+    workflows_of(template, need_all=False)
     return template
 
 

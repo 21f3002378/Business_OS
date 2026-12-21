@@ -57,8 +57,8 @@ class Task(CompanyScoped, db.Model):
     created_by_kind: Mapped[str] = mapped_column(check_enum("task_created_by_kind", *ACTOR_KINDS))
     created_by_id: Mapped[str | None] = mapped_column(String(64))
     parent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tasks.id"), index=True)
-    playbook_run_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("playbook_runs.id"), index=True
+    workflow_run_id: Mapped[uuid.UUID | None] = mapped_column(
+        "playbook_run_id", ForeignKey("playbook_runs.id"), index=True
     )
     # The foreign key arrives with the projects table
     project_id: Mapped[uuid.UUID | None] = mapped_column()
@@ -91,6 +91,7 @@ class Task(CompanyScoped, db.Model):
 
 
 TRIGGER_KINDS = ("schedule", "event")
+# The stored value of "start a workflow" is the old word: rows and the check in the database use it
 TRIGGER_ACTIONS = ("create_task", "start_playbook")
 RUN_STATUSES = ("running", "done", "failed", "waiting", "abandoned")
 STEP_KINDS = ("model", "tool", "code")
@@ -108,7 +109,7 @@ class TaskDependency(CompanyScoped, db.Model):
     )
 
 
-class Playbook(CompanyScoped, db.Model):
+class Workflow(CompanyScoped, db.Model):
     """A process of the company: who leads it, who does which part, in which order."""
 
     __tablename__ = "playbooks"
@@ -120,13 +121,13 @@ class Playbook(CompanyScoped, db.Model):
     enabled: Mapped[bool] = mapped_column(nullable=False, default=True, server_default=true())
 
 
-class PlaybookRun(CompanyScoped, db.Model):
+class WorkflowRun(CompanyScoped, db.Model):
     """One time the process ran. How far it is can be read from the leader's task."""
 
     __tablename__ = "playbook_runs"
 
-    playbook_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("playbooks.id"), nullable=False, index=True
+    workflow_id: Mapped[uuid.UUID] = mapped_column(
+        "playbook_id", ForeignKey("playbooks.id"), nullable=False, index=True
     )
     # What started it, in plain words; None when the owner asked
     because: Mapped[str | None] = mapped_column(String(300))
@@ -153,7 +154,7 @@ class Trigger(CompanyScoped, db.Model):
     # Payload values an event must have; empty means every event of the type
     filter: Mapped[dict[str, Any]] = jsonb_column()
     action: Mapped[str] = mapped_column(check_enum("trigger_action", *TRIGGER_ACTIONS))
-    # What to create (task type, title, the member who does it), or which playbook to start
+    # What to create (task type, title, the member who does it), or which workflow to start
     target: Mapped[dict[str, Any]] = jsonb_column()
     enabled: Mapped[bool] = mapped_column(nullable=False, default=True, server_default=true())
 

@@ -50,15 +50,15 @@ def test_the_departments_are_the_ones_the_test_businesses_use(ctx):
         (lambda d: d["departments"][3].update(brings=["nowhere"]), "nowhere"),
         (lambda d: d["limits"][0].update(brings=["nowhere"]), "nowhere"),
         (lambda d: d["limits"][1].update(ask_for_lines=["space"]), "space"),
-        (lambda d: d["playbooks"][0].update(needs=["nowhere"]), "nowhere"),
+        (lambda d: d["workflows"][0].update(needs=["nowhere"]), "nowhere"),
         (lambda d: d["templates"][0].update(template="circus"), "circus"),
         (lambda d: d.update(builder_role="wizard"), "wizard"),
         (lambda d: d["departments"].append(d["departments"][0]), "twice"),
         (lambda d: d["departments"][0].update(colour="red"), "colour"),
         # A job with stock tools for a company without stock
         (lambda d: member(d, "inventory_manager")["jobs"][0].update(needs=[]), "needs the pack"),
-        # Quotes for a company whose playbook does not bring the pack
-        (lambda d: d["playbooks"][1].pop("pack"), "needs the pack"),
+        # Quotes for a company whose workflow does not bring the pack
+        (lambda d: d["workflows"][1].pop("pack"), "needs the pack"),
         (lambda d: member(d, "sales_manager").update(lines=["space"]), "space"),
         (lambda d: member(d, "ceo").update(lines=["makes"]), "leads every company"),
         (lambda d: d["templates"].pop(), "last template"),
@@ -71,7 +71,7 @@ def test_a_wrong_file_is_refused_when_it_is_loaded(ctx, broken, change, says):
 
 @pytest.mark.parametrize("lines", [[], ["projects"], ["makes", "projects"]])
 def test_every_choice_of_departments_gives_a_company_that_works(ctx, lines):
-    """Each AI employee has work, everybody has a manager, and playbooks find their people."""
+    """Each AI employee has work, everybody has a manager, and workflows find their people."""
     proposal = propose(Reading(lines=[{"key": key} for key in lines]), {}, "")
     blocks = building_blocks()
     matter = sorted({key for m in blocks.members for job in m.jobs for key in job.needs})
@@ -84,9 +84,9 @@ def test_every_choice_of_departments_gives_a_company_that_works(ctx, lines):
         assert {m.role is not None for m in template.members if m.kind == "ai"} == {True}
         assert template.head().display_name == "Aditi"
         stock = {"inventory", "procurement"} <= set(kept)
-        assert ("restock" in template.playbooks) == stock
+        assert ("restock" in template.workflows) == stock
         quotes = "projects" in lines and "sales" in kept
-        assert ("quote" in template.playbooks) == quotes
+        assert ("quote" in template.workflows) == quotes
         assert ("sales_manager" in {m.key for m in template.members}) == quotes
         assert {pack.key for pack in template.packs} == (
             {"inventory"} & set(kept) | ({"client_work"} if quotes else set())

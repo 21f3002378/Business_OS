@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 from app.core.errors import AppError
 from app.core.history import Actor
 from app.engine.execution import execute_task
-from app.engine.workflows import start_playbook
+from app.engine.workflows import start_workflow
 from app.extensions import db
 from app.models.contact import Contact
 from app.models.control import Approval
@@ -377,7 +377,7 @@ def test_the_restock_of_a_described_company_ends_in_one_request(
     fill_company_with_records(company.id, actor=SYSTEM, until=day)
     sent_jobs.clear()
 
-    start_playbook(company.id, "restock", actor=aditi.actor, because="a test")
+    start_workflow(company.id, "restock", actor=aditi.actor, because="a test")
     work(sent_jobs)
 
     requests = db.session.scalars(select(Approval).where(Approval.company_id == company.id)).all()

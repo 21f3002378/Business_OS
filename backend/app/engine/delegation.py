@@ -30,7 +30,7 @@ DISMISSED = "Dismissed by the owner."
 
 
 class DelegationError(ValueError):
-    """The parts cannot work: a mistake in a playbook or in our code, not of the model."""
+    """The parts cannot work: a mistake in a workflow or in our code, not of the model."""
 
 
 def hand_out(claim: Claim, parts: list[Part], checkpoint: dict[str, Any]) -> bool:
@@ -66,7 +66,7 @@ def hand_out(claim: Claim, parts: list[Part], checkpoint: dict[str, Any]) -> boo
                 input=part.input | {"part": part.key, "round": number},
                 idempotency_key=f"part:{claim.task_id}:{number}:{part.key}",
                 parent_id=claim.task_id,
-                playbook_run_id=claim.playbook_run_id,
+                workflow_run_id=claim.workflow_run_id,
                 depends_on=[ids[key] for key in part.after],
             )
             ids[part.key] = task.id

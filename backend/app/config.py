@@ -136,7 +136,7 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         "ROLES_DATA_DIR": env("ROLES_DATA_DIR", str(catalog_dir("agents"))),
         "BUILDER_DATA_DIR": env("BUILDER_DATA_DIR", str(catalog_dir("company"))),
         "HIRING_DATA_DIR": env("HIRING_DATA_DIR", str(catalog_dir("hiring"))),
-        "PLAYBOOKS_DATA_DIR": env("PLAYBOOKS_DATA_DIR", str(catalog_dir("workflows"))),
+        "WORKFLOWS_DATA_DIR": env("WORKFLOWS_DATA_DIR", str(catalog_dir("workflows"))),
         "SCENARIOS_DATA_DIR": env("SCENARIOS_DATA_DIR", str(catalog_dir("scenarios"))),
         "CREDITS_DATA_DIR": env("CREDITS_DATA_DIR", str(catalog_dir("credits"))),
         "SKILLS_DATA_DIR": env("SKILLS_DATA_DIR", str(catalog_dir("people_skills"))),

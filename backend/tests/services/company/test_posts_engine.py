@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from app.core.errors import AppError
 from app.engine.workflows import members_by_role
 from app.extensions import db
-from app.models.work import Playbook, Trigger
+from app.models.work import Trigger, Workflow
 from app.services.company import posts
 
 
@@ -42,8 +42,8 @@ def test_a_process_waits_while_its_post_is_empty(company_id):
 
     waiting = db.session.scalar(
         select(func.count())
-        .select_from(Playbook)
-        .where(Playbook.company_id == company_id, Playbook.enabled.is_(False))
+        .select_from(Workflow)
+        .where(Workflow.company_id == company_id, Workflow.enabled.is_(False))
     )
     assert waiting >= 1
 

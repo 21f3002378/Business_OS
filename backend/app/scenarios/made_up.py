@@ -30,7 +30,7 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
 from app.models.org import AT_WORK, Member
-from app.models.work import Playbook
+from app.models.work import Workflow
 from app.packs.client_work import pack as client_work
 from app.packs.client_work.enquiries import add_enquiry
 from app.packs.client_work.figures import Wanted, count_of, work_out
@@ -71,7 +71,7 @@ FILE = "any_business"
 SEED = 7
 SETTING = "made_up_records"
 FIRST_DAY = "First day of work"
-QUOTE_PLAYBOOK = "quote"
+QUOTE_WORKFLOW = "quote"
 
 
 class MaterialSlot(Strict):
@@ -673,7 +673,7 @@ class _PastJob:
         self.enquiry_id = enquiry.id
 
     def _is_quoted(self, on: date) -> None:
-        quotes = scoped(Playbook, self.company_id).where(Playbook.key == QUOTE_PLAYBOOK)
+        quotes = scoped(Workflow, self.company_id).where(Workflow.key == QUOTE_WORKFLOW)
         settings = db.session.scalars(quotes).one().definition["settings"]
         company = get_company(self.company_id)
         figures = work_out(

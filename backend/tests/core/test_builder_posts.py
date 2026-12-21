@@ -7,7 +7,7 @@ from sqlalchemy import select
 from app.core.errors import ValidationFailedError
 from app.extensions import db
 from app.models.org import Member
-from app.models.work import Playbook
+from app.models.work import Workflow
 from conftest import make_user
 
 
@@ -42,7 +42,7 @@ def test_a_company_with_the_ceo_only(aditi):
     ai = [row for row in members(company).values() if row.kind == "ai"]
     assert [row.role_key for row in ai] == ["ceo"]
     enabled = db.session.scalars(
-        select(Playbook).where(Playbook.company_id == company.id, Playbook.enabled.is_(True))
+        select(Workflow).where(Workflow.company_id == company.id, Workflow.enabled.is_(True))
     ).all()
     assert enabled == []
 

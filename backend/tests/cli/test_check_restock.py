@@ -9,7 +9,7 @@ from street import Street
 from app.core.history import Actor
 from app.engine.gateway.adapters.fake import FakeAdapter, fill
 from app.engine.gateway.types import Transient
-from app.engine.workflows import start_playbook
+from app.engine.workflows import start_workflow
 from app.extensions import db
 from app.models.control import Approval
 from app.models.work import Task
@@ -101,7 +101,7 @@ def test_a_model_that_is_away_stops_the_check(check, monkeypatch):
 
 
 def test_a_restock_of_the_owner_is_left_alone(check, street):
-    start_playbook(street.company_id, "restock", actor=Actor(kind="user", id="1"))
+    start_workflow(street.company_id, "restock", actor=Actor(kind="user", id="1"))
 
     result = check()
 

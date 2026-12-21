@@ -148,8 +148,8 @@ class TemplateChoice(_Strict):
     lines: list[Key] = Field(default_factory=list)
 
 
-class PlaybookChoice(_Strict):
-    playbook: Key
+class WorkflowChoice(_Strict):
+    workflow: Key
     needs: list[Key] = Field(default_factory=list)
     lines: list[Key] = Field(default_factory=list)
     # A pack that comes with it, if no department brings it
@@ -183,7 +183,7 @@ class BuildingBlocks(_Strict):
     # Work of the head that a real company never has
     only_in_samples: TaskType
     templates: list[TemplateChoice] = Field(min_length=1)
-    playbooks: list[PlaybookChoice] = Field(default_factory=list)
+    workflows: list[WorkflowChoice] = Field(default_factory=list)
     limits: list[Limit] = Field(min_length=1)
     most_questions: int = Field(ge=1, le=6)
 
@@ -213,7 +213,7 @@ class BuildingBlocks(_Strict):
             known(f"member {member.key}", [member.department, *needs], departments)
             only_in = [*member.lines, *(key for more in member.also for key in more.lines)]
             known(f"lines of {member.key}", only_in, lines)
-        for choice in (*self.templates, *self.playbooks):
+        for choice in (*self.templates, *self.workflows):
             known("needs", choice.needs, departments)
             known("lines", choice.lines, lines)
         if (
@@ -259,8 +259,8 @@ def load_building_blocks(directory: str | Path) -> BuildingBlocks:
         if get_task_kind(blocks.only_in_samples.key) is None:
             raise ValueError(f"there is no work {blocks.only_in_samples.key!r}")
         packs = {block.key: block.pack for block in blocks.departments if block.pack}
-        with_playbooks = {choice.pack for choice in blocks.playbooks if choice.pack}
-        unknown = (set(packs.values()) | with_playbooks) - set(registered_packs())
+        with_workflows = {choice.pack for choice in blocks.workflows if choice.pack}
+        unknown = (set(packs.values()) | with_workflows) - set(registered_packs())
         if unknown:
             raise ValueError(f"there is no pack {sorted(unknown)[0]!r}")
         for member in blocks.members:
@@ -272,7 +272,7 @@ def load_building_blocks(directory: str | Path) -> BuildingBlocks:
                         {packs[key] for key in job.needs if key in packs}
                         | {
                             choice.pack
-                            for choice in blocks.playbooks
+                            for choice in blocks.workflows
                             if choice.pack and fits(choice, there, lines)
                         },
                     )
@@ -281,7 +281,7 @@ def load_building_blocks(directory: str | Path) -> BuildingBlocks:
     return blocks
 
 
-def fits(choice: TemplateChoice | PlaybookChoice, departments: set[str], lines: set[str]) -> bool:
+def fits(choice: TemplateChoice | WorkflowChoice, departments: set[str], lines: set[str]) -> bool:
     """Whether a business with these departments and lines can use this."""
     return set(choice.needs) <= departments and (not choice.lines or bool(lines & {*choice.lines}))
 

@@ -30,7 +30,7 @@ def test_the_owner_sets_after_how_many_days(app, ctx, owner_id):
     db.session.expire_all()
     assert days_of(company) == 12
     entry = db.session.scalar(
-        select(AuditEntry).where(AuditEntry.action == "playbook.setting_changed")
+        select(AuditEntry).where(AuditEntry.action == "workflow.setting_changed")
     )
     assert entry.details["after"] == 12
 

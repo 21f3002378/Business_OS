@@ -113,7 +113,7 @@ class TaskContext:
     spec: EmployeeSpecDoc
     # time.monotonic() value after which nothing new may start
     deadline: float
-    playbook_run_id: uuid.UUID | None = None
+    workflow_run_id: uuid.UUID | None = None
     # What an earlier run of this task left for this one
     checkpoint: dict[str, Any] = field(default_factory=dict)
     # What colleagues found: the task's own parts, and the parts it had to wait for

@@ -23,7 +23,7 @@ from app.packs.client_work.reading import as_the_model_reads_it
 from app.services.company.companies import get_company, today_in
 
 WRITE_QUOTE = "cw.write_quote"
-# The key of the step that read the enquiry, in the playbook
+# The key of the step that read the enquiry, in the workflow
 READING = "read"
 
 

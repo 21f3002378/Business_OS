@@ -20,13 +20,13 @@ from app.models.org import Department, Member
 from app.models.push import PushSubscription
 from app.models.talk import TalkMessage, TalkNote
 from app.models.work import (
-    Playbook,
-    PlaybookRun,
     Run,
     RunStep,
     Task,
     TaskDependency,
     Trigger,
+    Workflow,
+    WorkflowRun,
 )
 from app.models.workforce import EmployeeSpec
 from app.models.written import WrittenDown
@@ -58,8 +58,8 @@ __all__ = [
     "LedgerEntry",
     "Member",
     "Membership",
-    "Playbook",
-    "PlaybookRun",
+    "Workflow",
+    "WorkflowRun",
     "PushSubscription",
     "Policy",
     "Role",

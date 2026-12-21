@@ -25,7 +25,7 @@ from app.engine.catalog.employee_spec import (
     Schedule,
 )
 from app.engine.packs import enabled_packs, registered_packs
-from app.engine.workflows import start_playbook
+from app.engine.workflows import start_workflow, workflow_of
 from app.extensions import db
 from app.models.company import Company
 from app.models.history import Event
@@ -194,7 +194,7 @@ def _react(event: Event) -> int:
 
 
 def _fire(trigger: Trigger, event: Event) -> bool:
-    """Create the trigger's task or start its playbook, once per occasion."""
+    """Create the trigger's task or start its workflow, once per occasion."""
     target = trigger.target
     member = db.session.scalar(
         scoped(Member, trigger.company_id).where(Member.id == uuid.UUID(target["member_id"]))
@@ -211,9 +211,9 @@ def _fire(trigger: Trigger, event: Event) -> bool:
     else:
         occasion = str(event.id)
     if trigger.action == "start_playbook":
-        _, created = start_playbook(
+        _, created = start_workflow(
             trigger.company_id,
-            target["playbook"],
+            workflow_of(target),
             actor=Actor.system(),
             because=target["label"],
             event=event.payload,

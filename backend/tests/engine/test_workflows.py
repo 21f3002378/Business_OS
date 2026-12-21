@@ -1,4 +1,4 @@
-"""S4-13, S4-14: the restock as a playbook, and the CEO's one request."""
+"""S4-13, S4-14: the restock as a workflow, and the CEO's one request."""
 
 import json
 
@@ -9,13 +9,13 @@ from test_stock_report import TODAY
 
 from app.core.history import Actor
 from app.engine.catalog.paths import catalog_dir
-from app.engine.catalog.workflow_files import PlaybookError, load_playbooks, playbooks_of
+from app.engine.catalog.workflow_files import WorkflowError, load_workflows, workflows_of
 from app.engine.delegation import dismiss
 from app.engine.gateway.adapters.fake import FakeAdapter, fill
 from app.engine.tick import run_tick
-from app.engine.workflows import start_playbook
+from app.engine.workflows import start_workflow, workflow_of
 from app.extensions import db
-from app.models.work import Playbook, RunStep, Trigger
+from app.models.work import RunStep, Trigger, Workflow
 from app.packs.inventory import position as position_module
 from app.packs.inventory import restock as restock_module
 from app.packs.inventory.recommendation import exact_action
@@ -58,7 +58,7 @@ def street(company_id, sent_jobs, asked) -> Street:
 # --- The files ----------------------------------------------------------------------------------
 
 
-def playbook_file(tmp_path, change=None):
+def workflow_file(tmp_path, change=None):
     data = json.loads((catalog_dir("workflows") / "restock.json").read_text("utf-8"))
     if change:
         change(data)
@@ -66,10 +66,10 @@ def playbook_file(tmp_path, change=None):
     return tmp_path
 
 
-def test_every_template_has_people_for_its_playbooks(app):
+def test_every_template_has_people_for_its_workflows(app):
     with app.app_context():
         for template in load_templates(app.config["TEMPLATES_DATA_DIR"]).values():
-            assert [doc.key for doc in playbooks_of(template)] == template.playbooks
+            assert [doc.key for doc in workflows_of(template)] == template.workflows
 
 
 @pytest.mark.parametrize(
@@ -86,9 +86,9 @@ def test_every_template_has_people_for_its_playbooks(app):
         (lambda d: d.update(surprise=1), "surprise"),
     ],
 )
-def test_a_broken_playbook_is_refused_when_it_is_loaded(app, tmp_path, change, message):
-    with pytest.raises(PlaybookError, match=message):
-        load_playbooks(playbook_file(tmp_path, change))
+def test_a_broken_workflow_is_refused_when_it_is_loaded(app, tmp_path, change, message):
+    with pytest.raises(WorkflowError, match=message):
+        load_workflows(workflow_file(tmp_path, change))
 
 
 @pytest.mark.parametrize(
@@ -99,24 +99,43 @@ def test_a_broken_playbook_is_refused_when_it_is_loaded(app, tmp_path, change, m
         (lambda d: d["steps"][0].update(role="finance_manager"), "does not do 'inv.stock_report'"),
     ],
 )
-def test_a_playbook_needs_people_who_can_do_it(app, tmp_path, change, message):
+def test_a_workflow_needs_people_who_can_do_it(app, tmp_path, change, message):
     template = load_templates(app.config["TEMPLATES_DATA_DIR"])["product_maker"]
-    folder = str(playbook_file(tmp_path, change))
-    before = app.config["PLAYBOOKS_DATA_DIR"]
-    app.config["PLAYBOOKS_DATA_DIR"] = folder
+    folder = str(workflow_file(tmp_path, change))
+    before = app.config["WORKFLOWS_DATA_DIR"]
+    app.config["WORKFLOWS_DATA_DIR"] = folder
     try:
-        with app.app_context(), pytest.raises(PlaybookError, match=message):
-            playbooks_of(template)
+        with app.app_context(), pytest.raises(WorkflowError, match=message):
+            workflows_of(template)
     finally:
-        app.config["PLAYBOOKS_DATA_DIR"] = before
+        app.config["WORKFLOWS_DATA_DIR"] = before
 
 
 def test_it_is_copied_into_the_company_with_its_rule(street):
-    playbook = db.session.scalars(select(Playbook)).one()
+    workflow = db.session.scalars(select(Workflow)).one()
     rule = db.session.scalars(select(Trigger).where(Trigger.action == "start_playbook")).one()
 
-    assert (playbook.key, playbook.version, playbook.enabled) == ("restock", 1, True)
-    assert (rule.event_type, rule.target["playbook"]) == ("inv.stock_below_threshold", "restock")
+    assert (workflow.key, workflow.version, workflow.enabled) == ("restock", 1, True)
+    assert (rule.event_type, workflow_of(rule.target)) == ("inv.stock_below_threshold", "restock")
+
+
+def test_a_rule_written_before_sprint_36_still_starts_its_workflow(street):
+    """Old rows say "playbook" in the rule's target and "start_playbook" as its action (S36-01)."""
+    rule = db.session.scalars(select(Trigger).where(Trigger.action == "start_playbook")).one()
+    old = {k: v for k, v in rule.target.items() if k != "workflow"} | {"playbook": "restock"}
+    rule.target = old
+    db.session.commit()
+
+    assert workflow_of(rule.target) == "restock"
+    street.large_order()
+    run_tick()
+
+    assert len(street.tasks()["ceo"]) == 1
+
+
+def test_the_key_of_a_rule_is_read_under_both_words():
+    assert workflow_of({"playbook": "quote"}) == "quote"
+    assert workflow_of({"workflow": "quote", "playbook": "other"}) == "quote"
 
 
 # --- Starting -----------------------------------------------------------------------------------
@@ -134,12 +153,12 @@ def test_many_sales_in_a_day_start_one_restock(street):
 
 
 def test_none_starts_while_one_is_open(street):
-    first, is_new = start_playbook(street.company_id, "restock", actor=USER)
+    first, is_new = start_workflow(street.company_id, "restock", actor=USER)
     assert is_new
 
     street.large_order()
     run_tick()
-    again, is_new = start_playbook(street.company_id, "restock", actor=USER)
+    again, is_new = start_workflow(street.company_id, "restock", actor=USER)
 
     assert (again.id, is_new) == (first.id, False)
     assert len(street.tasks()["ceo"]) == 1
@@ -227,7 +246,7 @@ def test_what_the_ceo_writes_cannot_change_the_action(street, monkeypatch, lie):
 
 
 def test_with_nothing_to_buy_there_is_no_request_and_no_question(street, asked):
-    start_playbook(street.company_id, "restock", actor=USER)
+    start_workflow(street.company_id, "restock", actor=USER)
     street.work()
 
     task = street.tasks()["ceo"][0]
@@ -289,7 +308,7 @@ def test_a_price_that_changed_gives_a_new_request_without_a_new_stock_report(str
 def test_dismissing_a_stuck_part_closes_the_restock_and_a_new_one_can_start(street, monkeypatch):
     monkeypatch.setattr(restock_module, "usage_per_day", lambda *a, **k: 1 / 0)
     street.large_order()
-    task, _ = start_playbook(street.company_id, "restock", actor=USER)
+    task, _ = start_workflow(street.company_id, "restock", actor=USER)
     street.work()
     supply = street.tasks()["procurement_manager"][0]
     supply.status = "needs_help"
@@ -298,7 +317,7 @@ def test_dismissing_a_stuck_part_closes_the_restock_and_a_new_one_can_start(stre
     dismiss(street.company_id, supply.id, actor=USER)
 
     assert {t.status for t in street.tasks()["ceo"]} == {"cancelled"}
-    again, is_new = start_playbook(street.company_id, "restock", actor=USER)
+    again, is_new = start_workflow(street.company_id, "restock", actor=USER)
     assert is_new
     assert again.id != task.id
 

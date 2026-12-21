@@ -16,7 +16,7 @@ from functools import cache
 from typing import Any
 
 from flask import current_app
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from app.core.errors import AppError, NotFoundError, PostMissingError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
@@ -24,14 +24,14 @@ from app.core.live import announce
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.engine.catalog.paths import catalog_file
-from app.engine.catalog.workflow_doc import PlaybookDoc
+from app.engine.catalog.workflow_doc import WorkflowDoc
 from app.engine.dispatcher import next_due
 from app.engine.packs import registered_packs
 from app.engine.workflows import members_by_role, missing_roles
 from app.extensions import db
 from app.models.company import Company, CompanyPack
 from app.models.org import AT_WORK, Department, Member
-from app.models.work import Playbook, Trigger
+from app.models.work import Trigger, Workflow
 from app.services.accounts import app_settings
 from app.services.company import employees, people
 from app.services.company.building_blocks import MemberBlock, building_blocks, department_name
@@ -81,21 +81,21 @@ def _blocks_for(lines: set[str]) -> list[MemberBlock]:
     return [block for block in building_blocks().members if not lines or block.applies(lines)]
 
 
-def processes_needing(key: str, playbook_keys: list[str]) -> list[str]:
+def processes_needing(key: str, workflow_keys: list[str]) -> list[str]:
     """Titles of the processes (among these) that cannot run without this post."""
-    from app.engine.catalog.workflow_files import _cached_playbooks
+    from app.engine.catalog.workflow_files import _cached_workflows
 
-    known = _cached_playbooks(current_app.config["PLAYBOOKS_DATA_DIR"])
+    known = _cached_workflows(current_app.config["WORKFLOWS_DATA_DIR"])
     found = []
-    for each in playbook_keys:
+    for each in workflow_keys:
         doc = known.get(each)
         if doc and key in (doc.lead.role, *(step.role for step in doc.steps)):
             found.append(doc.title)
     return found
 
 
-def _playbooks_of(company_id: uuid.UUID) -> list[str]:
-    return list(db.session.scalars(scoped(Playbook, company_id).with_only_columns(Playbook.key)))
+def _workflows_of(company_id: uuid.UUID) -> list[str]:
+    return list(db.session.scalars(scoped(Workflow, company_id).with_only_columns(Workflow.key)))
 
 
 def _holder(company_id: uuid.UUID, key: str) -> Member | None:
@@ -114,7 +114,7 @@ def holder_of(company_id: uuid.UUID, key: str) -> Member | None:
 def catalogue(company_id: uuid.UUID) -> list[Post]:
     """Every post this business can have, and who holds it, the CEO first."""
     company = get_company(company_id)
-    playbooks = _playbooks_of(company_id)
+    workflows = _workflows_of(company_id)
     head = building_blocks().head.key
     found = []
     off = set(app_settings.get("posts_off").split(",")) - {head}
@@ -130,19 +130,19 @@ def catalogue(company_id: uuid.UUID) -> list[Post]:
                 name=block.name,
                 department=block.department,
                 does=_does(block),
-                stops_without=processes_needing(block.key, playbooks),
+                stops_without=processes_needing(block.key, workflows),
                 must=block.key == head,
                 holder=held.kind if held else None,
                 member_id=held.id if held else None,
                 holder_name=held.display_name if held else None,
                 person_only=block.person_only,
-                **_card(company, block, playbooks),
+                **_card(company, block, workflows),
             )
         )
     return found
 
 
-def _card(company: Company, block: MemberBlock, playbooks: list[str]) -> dict[str, Any]:
+def _card(company: Company, block: MemberBlock, workflows: list[str]) -> dict[str, Any]:
     """What the catalog says about an AI post, read from the job it would get."""
     if block.person_only:
         return {}
@@ -150,7 +150,7 @@ def _card(company: Company, block: MemberBlock, playbooks: list[str]) -> dict[st
     spec = get_job(job.role, job.also)
     words = _tool_words()
     works = [each.label for each in (*spec.schedules, *spec.event_subscriptions)]
-    works += [f"In “{title}”" for title in processes_needing(block.key, playbooks)]
+    works += [f"In “{title}”" for title in processes_needing(block.key, workflows)]
     a_month = sum(
         _runs_a_month(each.cron) * credits.price_for(each.task_type, "normal")
         for each in spec.schedules
@@ -236,7 +236,7 @@ def title_of(key: str) -> str:
     return block.title if block else key
 
 
-def missing_error(company_id: uuid.UUID, doc: PlaybookDoc, missing: list[str]) -> PostMissingError:
+def missing_error(company_id: uuid.UUID, doc: WorkflowDoc, missing: list[str]) -> PostMissingError:
     """ "Nobody prepares quotes yet: there is no Sales Manager." in the words of the process."""
     names = " and ".join(title_of(key) for key in missing) or "an employee"
     return PostMissingError(
@@ -245,41 +245,44 @@ def missing_error(company_id: uuid.UUID, doc: PlaybookDoc, missing: list[str]) -
     )
 
 
-def missing_for(company_id: uuid.UUID, playbook_key: str) -> list[str]:
+def missing_for(company_id: uuid.UUID, workflow_key: str) -> list[str]:
     """The posts that a process waits for now: empty when it runs or is not there."""
     row = db.session.scalar(
-        scoped(Playbook, company_id).where(
-            Playbook.key == playbook_key, Playbook.enabled.is_(False)
+        scoped(Workflow, company_id).where(
+            Workflow.key == workflow_key, Workflow.enabled.is_(False)
         )
     )
     if row is None:
         return []
-    return missing_roles(PlaybookDoc.model_validate(row.definition), members_by_role(company_id))
+    return missing_roles(WorkflowDoc.model_validate(row.definition), members_by_role(company_id))
 
 
-def refresh_playbooks(company_id: uuid.UUID, *, actor: Actor) -> None:
+def refresh_workflows(company_id: uuid.UUID, *, actor: Actor) -> None:
     """A process runs only while an AI employee holds each of its posts; its rules follow."""
     with transaction():
         members = members_by_role(company_id)
-        for row in db.session.scalars(scoped(Playbook, company_id).order_by(Playbook.key)):
-            doc = PlaybookDoc.model_validate(row.definition)
+        for row in db.session.scalars(scoped(Workflow, company_id).order_by(Workflow.key)):
+            doc = WorkflowDoc.model_validate(row.definition)
             ready = not missing_roles(doc, members)
             lead = members.get(doc.lead.role)
-            mine = Trigger.target["playbook"].astext == row.key
+            mine = or_(
+                Trigger.target["workflow"].astext == row.key,
+                Trigger.target["playbook"].astext == row.key,  # rules written before sprint 36
+            )
             for rule in db.session.scalars(scoped(Trigger, company_id).where(mine)):
                 rule.enabled = ready and not rule.target.get("off_by_owner")
                 if lead:
                     rule.target = rule.target | {"member_id": str(lead.id)}
             if row.enabled != ready:
                 row.enabled = ready
-                action = "playbook.resumed" if ready else "playbook.paused_no_post"
+                action = "workflow.resumed" if ready else "workflow.paused_no_post"
                 audit(
                     company_id,
                     action,
                     actor=actor,
-                    target_type="playbook",
+                    target_type="workflow",
                     target_id=row.id,
-                    details={"playbook": row.key},
+                    details={"workflow": row.key},
                 )
 
 
@@ -334,7 +337,7 @@ def add_ai_post(company_id: uuid.UUID, key: str, *, name: str | None, actor: Act
         )
         _take_over(company_id, member, block, actor)
         _note(company_id, "post.added", member, actor, {"post": key})
-        refresh_playbooks(company_id, actor=actor)
+        refresh_workflows(company_id, actor=actor)
     announce(company_id, "post.added")
     return member
 
@@ -395,7 +398,7 @@ def mark_person(company_id: uuid.UUID, key: str, *, name: str, actor: Actor) -> 
         )
         _take_over(company_id, member, block, actor)
         _note(company_id, "post.person", member, actor, {"post": key})
-        refresh_playbooks(company_id, actor=actor)
+        refresh_workflows(company_id, actor=actor)
     announce(company_id, "post.added")
     return member
 
@@ -415,7 +418,7 @@ def remove_post(company_id: uuid.UUID, key: str, *, actor: Actor) -> Post:
             people.let_go(company_id, post.member_id, actor=actor)
         member = db.session.get_one(Member, post.member_id)
         _note(company_id, "post.removed", member, actor, {"post": key})
-        refresh_playbooks(company_id, actor=actor)
+        refresh_workflows(company_id, actor=actor)
     announce(company_id, "post.removed")
     return get_post(company_id, key)
 

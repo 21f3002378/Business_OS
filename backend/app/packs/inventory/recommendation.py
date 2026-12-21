@@ -32,7 +32,7 @@ from app.services.records.finance import CashCheck
 from app.workforce.finance import add_cash, free_minor, hides_missing_money
 
 RESTOCK = "inv.restock"
-# Keys of the playbook's steps whose results are read here. "stock" and "money" may be left out
+# Keys of the workflow's steps whose results are read here. "stock" and "money" may be left out
 STOCK, SUPPLY, MONEY = "stock", "supply", "money"
 # A price that went up by this much is worth a warning
 PRICE_JUMP_PERCENT = 10
@@ -90,7 +90,7 @@ def run_restock(context: TaskContext) -> dict[str, Any]:
 def _hand_out(context: TaskContext) -> None:
     """Give the colleagues their parts. In a later round the owner may have said what should
     be different; then the same purchase is planned again with exactly those quantities."""
-    if context.playbook_run_id is None:
+    if context.workflow_run_id is None:
         raise NeedsHelp("This has to be started as a restock, not as a task of its own.")
     state = {"round": context.round, "handed_out": context.round}
     note = context.checkpoint.get("note")

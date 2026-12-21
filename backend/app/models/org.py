@@ -26,7 +26,7 @@ class Department(CompanyScoped, db.Model):
     __tablename__ = "departments"
     __table_args__ = (UniqueConstraint("company_id", "key"),)
 
-    # Stable key from the template (decision D11), so playbooks can refer to it
+    # Stable key from the template (decision D11), so workflows can refer to it
     key: Mapped[str | None] = mapped_column(String(64))
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     parent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("departments.id"), index=True)

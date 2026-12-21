@@ -17,8 +17,8 @@ from app.engine.workflows import (
     ask_again,
     members_by_role,
     missing_roles,
-    playbook_led_by,
-    start_playbook,
+    start_workflow,
+    workflow_led_by,
 )
 from app.extensions import db
 from app.models.org import AT_WORK, Member
@@ -50,16 +50,16 @@ def ask(
             code="ask_the_contact",
             status=409,
         )
-    playbook = playbook_led_by(contact, type)
-    if playbook:
-        task, is_new = start_playbook(company_id, playbook.key, actor=actor)
+    workflow = workflow_led_by(contact, type)
+    if workflow:
+        task, is_new = start_workflow(company_id, workflow.key, actor=actor)
         return (task, True) if is_new else (ask_again(company_id, task, actor=actor), False)
-    waiting = playbook_led_by(contact, type, enabled=None)
+    waiting = workflow_led_by(contact, type, enabled=None)
     if waiting is not None:
-        from app.engine.catalog.workflow_doc import PlaybookDoc
+        from app.engine.catalog.workflow_doc import WorkflowDoc
         from app.services.company import posts
 
-        doc = PlaybookDoc.model_validate(waiting.definition)
+        doc = WorkflowDoc.model_validate(waiting.definition)
         raise posts.missing_error(company_id, doc, missing_roles(doc, members_by_role(company_id)))
     request = next((each for each in requests_to(contact) if each.work.key == type), None)
     if request is None:
@@ -101,7 +101,7 @@ def ask_member(
             code="cannot_run",
             status=409,
         )
-    if playbook_led_by(contact, type):
+    if workflow_led_by(contact, type):
         return ask(company_id, contact.id, type, actor=actor)
     return tasks.ask_for_work(company_id, member.id, type, actor=actor)
 
@@ -131,7 +131,7 @@ def requests_to(contact: Member) -> list[Request]:
 def _waits_for_a_post(member: Member, type: str) -> bool:
     """The kind of work that leads a process which cannot run now: it is not offered as a button
     (the head says which post is missing instead)."""
-    return playbook_led_by(member, type, enabled=False) is not None
+    return workflow_led_by(member, type, enabled=False) is not None
 
 
 def contacts(company_id: uuid.UUID) -> dict[uuid.UUID, Member]:

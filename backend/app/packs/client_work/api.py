@@ -140,7 +140,7 @@ def follow_up_days(company_id):
 def set_follow_up_days(company_id):
     body: FollowUpDays = request.context.json
     workflows.set_setting(
-        g.company_id, following_up.PLAYBOOK, following_up.SETTING, body.days, actor=_actor()
+        g.company_id, following_up.WORKFLOW, following_up.SETTING, body.days, actor=_actor()
     )
     return FollowUpDays(days=following_up.days_of(g.company_id))
 

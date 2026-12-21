@@ -19,14 +19,14 @@ from app.cli.ai import in_ascii, judge_report
 from app.core.history import Actor
 from app.core.money import format_money
 from app.core.scope import scoped
-from app.engine.catalog.workflow_doc import PlaybookDoc
+from app.engine.catalog.workflow_doc import WorkflowDoc
 from app.engine.delegation import dismiss
 from app.engine.execution import execute_task
-from app.engine.workflows import start_playbook
+from app.engine.workflows import start_workflow
 from app.extensions import db
 from app.models.company import Company
 from app.models.control import Approval
-from app.models.work import Playbook, Run, RunStep, Task
+from app.models.work import Run, RunStep, Task, Workflow
 from app.packs.inventory import procurement, recommendation
 from app.packs.inventory.restock import restock_plan
 from app.services.records.finance import cash_after
@@ -65,13 +65,13 @@ def check_restock_command(
     runs: int, company_id: uuid.UUID | None, change: str | None, wait: int
 ) -> None:
     """Let the team prepare restocks and compare each with the calculation."""
-    company, playbook = _find(company_id)
-    cover_days = PlaybookDoc.model_validate(playbook.definition).settings["cover_days"]
+    company, workflow = _find(company_id)
+    cover_days = WorkflowDoc.model_validate(workflow.definition).settings["cover_days"]
     click.echo(f"{company.name} (id {company.id})\n")
     good, total = 0, _Cost()
     for number in range(1, runs + 1):
         started = time.monotonic()
-        task, is_new = start_playbook(company.id, playbook.key, actor=TESTER)
+        task, is_new = start_workflow(company.id, workflow.key, actor=TESTER)
         if not is_new:
             raise click.ClickException("A restock is open in this company. Answer it first.")
         task = _work(company, task, wait)
@@ -102,12 +102,12 @@ def check_restock_command(
         raise click.ClickException("Not every restock is right and written by the model.")
 
 
-def _find(company_id: uuid.UUID | None) -> tuple[Company, Playbook]:
+def _find(company_id: uuid.UUID | None) -> tuple[Company, Workflow]:
     query = (
-        select(Company, Playbook)
-        .join(Playbook, Playbook.company_id == Company.id)
-        .where(Playbook.definition["lead"]["task_type"].astext == recommendation.RESTOCK)
-        .where(Playbook.enabled, Company.is_sample, Company.archived_at.is_(None))
+        select(Company, Workflow)
+        .join(Workflow, Workflow.company_id == Company.id)
+        .where(Workflow.definition["lead"]["task_type"].astext == recommendation.RESTOCK)
+        .where(Workflow.enabled, Company.is_sample, Company.archived_at.is_(None))
         .order_by(Company.created_at.desc())
     )
     if company_id:
@@ -142,7 +142,7 @@ def _work(company: Company, top: Task, wait: int) -> Task:
 
 def _all(company: Company, top: Task) -> list[Task]:
     db.session.rollback()
-    query = scoped(Task, company.id).where(Task.playbook_run_id == top.playbook_run_id)
+    query = scoped(Task, company.id).where(Task.workflow_run_id == top.workflow_run_id)
     return list(
         db.session.scalars(
             query.order_by(Task.created_at).execution_options(populate_existing=True)
@@ -159,7 +159,7 @@ def _cost(company: Company, top: Task, total: _Cost, *, before: _Cost | None = N
     """What this restock took so far; whatever ``before`` did not count goes to the total."""
     cost = _Cost()
     runs = select(Run).join(Task, Task.id == Run.task_id)
-    of_this = (Task.company_id == company.id, Task.playbook_run_id == top.playbook_run_id)
+    of_this = (Task.company_id == company.id, Task.workflow_run_id == top.workflow_run_id)
     for run in db.session.scalars(runs.where(*of_this)):
         cost.micros += run.cost_micros
         cost.tokens_in += run.tokens_in

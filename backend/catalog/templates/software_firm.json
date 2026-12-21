@@ -104,7 +104,7 @@
       "money_in_out"
     ]
   },
-  "playbooks": [
+  "workflows": [
     "quote"
   ],
   "ready_questions": [

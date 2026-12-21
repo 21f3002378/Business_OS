@@ -1,7 +1,7 @@
-"""Running a playbook (decision D42).
+"""Running a workflow (decision D42).
 
-The leader's task is the parent; the colleagues' tasks are its parts. Starting a playbook
-while it is still open gives the open one back. A playbook with ``one_for_each`` can be open
+The leader's task is the parent; the colleagues' tasks are its parts. Starting a workflow
+while it is still open gives the open one back. A workflow with ``one_for_each`` can be open
 several times, but only once for each thing it is about (decision D74).
 """
 
@@ -19,10 +19,10 @@ from app.core.live import announce
 from app.core.scope import scoped
 from app.core.task_kinds import Part, TaskContext
 from app.core.transaction import transaction
-from app.engine.catalog.workflow_doc import PlaybookDoc
+from app.engine.catalog.workflow_doc import WorkflowDoc
 from app.extensions import db
 from app.models.org import Member
-from app.models.work import Playbook, PlaybookRun, Task
+from app.models.work import Task, Workflow, WorkflowRun
 from app.services.work import tasks
 
 
@@ -49,10 +49,10 @@ def process_plans(company_id: uuid.UUID) -> list[ProcessPlan]:
     """Who takes part in each process, in which order. The leader comes last, with the result."""
     members = members_by_role(company_id)
     found = []
-    for playbook in db.session.scalars(
-        scoped(Playbook, company_id).where(Playbook.enabled).order_by(Playbook.key)
+    for workflow in db.session.scalars(
+        scoped(Workflow, company_id).where(Workflow.enabled).order_by(Workflow.key)
     ):
-        doc = PlaybookDoc.model_validate(playbook.definition)
+        doc = WorkflowDoc.model_validate(workflow.definition)
         numbers: dict[str, int] = {}
         left = list(doc.steps)
         while left:
@@ -65,7 +65,7 @@ def process_plans(company_id: uuid.UUID) -> list[ProcessPlan]:
         jobs.append((1 + max(numbers.values(), default=0), doc.lead.role, doc.lead.task_type))
         found.append(
             ProcessPlan(
-                key=playbook.key,
+                key=workflow.key,
                 name=doc.title,
                 starts_when=[start.label for start in doc.starts_when],
                 steps=[
@@ -82,9 +82,9 @@ SETTINGS = {("quote", "follow_up_after_days"): (1, 60)}
 
 
 def set_setting(
-    company_id: uuid.UUID, playbook_key: str, name: str, value: int, *, actor: Actor
+    company_id: uuid.UUID, workflow_key: str, name: str, value: int, *, actor: Actor
 ) -> None:
-    bounds = SETTINGS.get((playbook_key, name))
+    bounds = SETTINGS.get((workflow_key, name))
     if bounds is None:
         raise NotFoundError("We could not find that.", code="setting_not_found")
     lowest, highest = bounds
@@ -92,45 +92,50 @@ def set_setting(
         raise ValidationFailedError(f"Choose a number from {lowest} to {highest}.")
     with transaction():
         row = db.session.scalar(
-            scoped(Playbook, company_id).where(Playbook.key == playbook_key).with_for_update()
+            scoped(Workflow, company_id).where(Workflow.key == workflow_key).with_for_update()
         )
         if row is None:
             raise NotFoundError("We could not find that.", code="setting_not_found")
         settings = dict(row.definition.get("settings") or {})
         before = settings.get(name)
         row.definition = row.definition | {"settings": settings | {name: value}}
-        details = {"setting": f"{playbook_key}.{name}", "before": before, "after": value}
+        details = {"setting": f"{workflow_key}.{name}", "before": before, "after": value}
         audit(
             company_id,
-            "playbook.setting_changed",
+            "workflow.setting_changed",
             actor=actor,
-            target_type="playbook",
+            target_type="workflow",
             target_id=row.id,
             details=details,
         )
-        emit_event(company_id, "playbook.setting_changed", details)
-        announce(company_id, "playbook.setting_changed")
+        emit_event(company_id, "workflow.setting_changed", details)
+        announce(company_id, "workflow.setting_changed")
 
 
-def playbook_led_by(
+def workflow_led_by(
     member: Member, task_type: str, *, enabled: bool | None = True
-) -> Playbook | None:
+) -> Workflow | None:
     """The process that this member leads with this kind of work, if there is one. With
     ``enabled=None`` also one that waits for a post."""
-    query = scoped(Playbook, member.company_id)
+    query = scoped(Workflow, member.company_id)
     if enabled is not None:
-        query = query.where(Playbook.enabled == enabled)
+        query = query.where(Workflow.enabled == enabled)
     return next(
         (
-            playbook
-            for playbook in db.session.scalars(query)
-            if playbook.definition["lead"] == {"role": member.role_key, "task_type": task_type}
+            workflow
+            for workflow in db.session.scalars(query)
+            if workflow.definition["lead"] == {"role": member.role_key, "task_type": task_type}
         ),
         None,
     )
 
 
-def start_playbook(
+def workflow_of(target: dict) -> str | None:
+    """The key of the workflow a rule starts. Rules written before sprint 36 say "playbook"."""
+    return target.get("workflow") or target.get("playbook")
+
+
+def start_workflow(
     company_id: uuid.UUID,
     key: str,
     *,
@@ -146,14 +151,14 @@ def start_playbook(
     each ``about``. ``more`` is what the parts need to know besides."""
     with transaction():
         # Two starts at the same moment: the second one waits here and finds the first
-        playbook = db.session.scalar(
-            scoped(Playbook, company_id).where(Playbook.key == key).with_for_update()
+        workflow = db.session.scalar(
+            scoped(Workflow, company_id).where(Workflow.key == key).with_for_update()
         )
-        if playbook is None:
-            raise NotFoundError("We could not find that process.", code="playbook_not_found")
-        doc = PlaybookDoc.model_validate(playbook.definition)
+        if workflow is None:
+            raise NotFoundError("We could not find that workflow.", code="workflow_not_found")
+        doc = WorkflowDoc.model_validate(workflow.definition)
         missing = missing_roles(doc, members_by_role(company_id))
-        if missing or not playbook.enabled:
+        if missing or not workflow.enabled:
             from app.services.company import posts
 
             raise posts.missing_error(company_id, doc, missing)
@@ -164,16 +169,16 @@ def start_playbook(
                 status=409,
             )
         subject = {doc.one_for_each: str(about)} if doc.one_for_each else {}
-        found = _open_task(playbook, subject)
+        found = _open_task(workflow, subject)
         if found is None and idempotency_key:
             same = Task.idempotency_key == idempotency_key
             found = db.session.scalar(scoped(Task, company_id).where(same))
         if found:
             return found, False
-        run = PlaybookRun(
+        run = WorkflowRun(
             id=uuid.uuid4(),
             company_id=company_id,
-            playbook_id=playbook.id,
+            workflow_id=workflow.id,
             because=because,
             data_origin="system",
         )
@@ -188,7 +193,7 @@ def start_playbook(
             actor=actor,
             input=subject | {name: value for name, value in known.items() if value},
             idempotency_key=idempotency_key,
-            playbook_run_id=run.id,
+            workflow_run_id=run.id,
         )
 
 
@@ -197,7 +202,7 @@ def ask_again(company_id: uuid.UUID, task: Task, *, actor: Actor) -> Task:
     with transaction():
         stuck = db.session.scalars(
             scoped(Task, company_id)
-            .where(Task.playbook_run_id == task.playbook_run_id, Task.status == "needs_help")
+            .where(Task.workflow_run_id == task.workflow_run_id, Task.status == "needs_help")
             .order_by(Task.created_at)
         ).all()
         for each in stuck:
@@ -206,16 +211,16 @@ def ask_again(company_id: uuid.UUID, task: Task, *, actor: Actor) -> Task:
 
 
 def next_parts(context: TaskContext) -> list[Part]:
-    """What the leader hands out in this round, in the company's own playbook."""
+    """What the leader hands out in this round, in the company's own workflow."""
     definition = db.session.scalars(
-        select(Playbook.definition)
-        .join(PlaybookRun, PlaybookRun.playbook_id == Playbook.id)
+        select(Workflow.definition)
+        .join(WorkflowRun, WorkflowRun.workflow_id == Workflow.id)
         .where(
-            PlaybookRun.company_id == context.company_id,
-            PlaybookRun.id == context.playbook_run_id,
+            WorkflowRun.company_id == context.company_id,
+            WorkflowRun.id == context.workflow_run_id,
         )
     ).one()
-    doc = PlaybookDoc.model_validate(definition)
+    doc = WorkflowDoc.model_validate(definition)
     members = members_by_role(context.company_id)
     missing = missing_roles(doc, members)
     if missing:
@@ -254,12 +259,12 @@ def what_colleagues_say(context: TaskContext) -> list[dict[str, Any]]:
     ]
 
 
-def _open_task(playbook: Playbook, subject: dict[str, str]) -> Task | None:
+def _open_task(workflow: Workflow, subject: dict[str, str]) -> Task | None:
     return db.session.scalar(
-        scoped(Task, playbook.company_id)
-        .join(PlaybookRun, PlaybookRun.id == Task.playbook_run_id)
+        scoped(Task, workflow.company_id)
+        .join(WorkflowRun, WorkflowRun.id == Task.workflow_run_id)
         .where(
-            PlaybookRun.playbook_id == playbook.id,
+            WorkflowRun.workflow_id == workflow.id,
             Task.parent_id.is_(None),
             Task.status.not_in(tasks.FINISHED),
             Task.input.contains(subject),
@@ -278,7 +283,7 @@ def members_by_role(company_id: uuid.UUID) -> dict[str, Member]:
     }
 
 
-def missing_roles(doc: PlaybookDoc, members: dict[str, Member]) -> list[str]:
+def missing_roles(doc: WorkflowDoc, members: dict[str, Member]) -> list[str]:
     """The posts of this process that no AI employee holds."""
     roles = [doc.lead.role, *(step.role for step in doc.steps)]
     return list(dict.fromkeys(role for role in roles if role not in members))
