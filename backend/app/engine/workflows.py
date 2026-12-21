@@ -23,7 +23,7 @@ from app.engine.catalog.workflow_doc import PlaybookDoc
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Playbook, PlaybookRun, Task
-from app.services import tasks
+from app.services.work import tasks
 
 
 @dataclass(frozen=True)

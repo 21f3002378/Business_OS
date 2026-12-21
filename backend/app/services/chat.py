@@ -499,7 +499,7 @@ def post_talk_answer(company_id: uuid.UUID, answer: Any) -> None:
 
 
 def people_in(company_id: uuid.UUID, user_id: int, room: ChatRoom) -> list[Who]:
-    from app.services import asking
+    from app.services.work import asking
 
     owner = _is_owner(company_id, user_id)
     if room.kind == "department":
@@ -552,7 +552,7 @@ def give_work(
 ) -> ChatMessage:
     """Give work in a room. An AI employee gets one of its kinds of work (a button, owner only);
     a person gets a title, if the giver is above them. The line opens a thread."""
-    from app.services import asking
+    from app.services.work import asking
 
     with transaction():
         room = get_room(company_id, user_id, room_id)

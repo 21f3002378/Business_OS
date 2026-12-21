@@ -32,7 +32,7 @@ from app.models.history import Event
 from app.models.org import AT_WORK, Member
 from app.models.work import Trigger
 from app.services.company.companies import being_made, get_company
-from app.services.tasks import create_task, now_utc
+from app.services.work.tasks import create_task, now_utc
 
 logger = logging.getLogger(__name__)
 

@@ -20,9 +20,9 @@ from app.models.contact import Contact
 from app.models.work import Task
 from app.packs.client_work.history import note
 from app.packs.client_work.models import Enquiry, JobPart, OrderDetail, Quote
-from app.services import tasks
 from app.services.company.companies import get_company, origin_for, today_in
 from app.services.contacts import create_contact, get_contact_for_order
+from app.services.work import tasks
 
 ENQUIRY = "cw_enquiry"
 QUOTE_WORK = "cw.quote"

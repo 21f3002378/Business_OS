@@ -15,7 +15,7 @@ from app.extensions import db
 from app.models.org import Member
 from app.models.work import Task
 from app.packs.inventory.report import STOCK_REPORT
-from app.services.tasks import ask_for_work, create_task
+from app.services.work.tasks import ask_for_work, create_task
 from conftest import csrf_headers, login, make_company, make_staff
 from crew import KIND, runs_of
 from shop import build_shop

@@ -189,7 +189,7 @@ def step(company_id, task_id, step):
 )
 def put_ticks(company_id, task_id):
     """The person ticks the points of their own list for a piece of a job. Saved at once."""
-    from app.services import tasks
+    from app.services.work import tasks
 
     if not set_work_ticks(g.company_id, task_id, request.context.json.ticks, current_user.id):
         raise NotFoundError("This work has no list to tick.", code="no_list")

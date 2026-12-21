@@ -14,8 +14,8 @@ from app.engine.tools.registry import Action, get_action, get_tool
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Trigger
-from app.services.policies import asks_first
-from app.services.tasks import current_spec
+from app.services.work.policies import asks_first
+from app.services.work.tasks import current_spec
 
 
 @dataclass(frozen=True)

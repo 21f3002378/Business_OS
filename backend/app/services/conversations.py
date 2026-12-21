@@ -22,8 +22,8 @@ from app.extensions import db
 from app.models.control import Approval
 from app.models.org import Member
 from app.models.work import Task, TaskDependency
-from app.services.task_history import finished_time
-from app.services.tasks import get_task, visible_task
+from app.services.work.task_history import finished_time
+from app.services.work.tasks import get_task, visible_task
 
 YOU_ASKED = "You asked for this."
 BY_ITSELF = "It started by itself."

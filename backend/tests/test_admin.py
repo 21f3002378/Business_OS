@@ -13,9 +13,9 @@ from app.extensions import db
 from app.models.admin import AdminLog
 from app.models.auth import User
 from app.models.work import Run, RunStep, Task
-from app.services import credits
 from app.services.accounts import admin_access
 from app.services.contacts import update_contact
+from app.services.work import credits
 from conftest import PASSWORD, csrf_headers, login, make_company, make_staff, make_user
 from crew import KIND
 from shop import USER, build_shop
@@ -291,7 +291,7 @@ def test_an_admin_gives_an_owner_a_limit_and_more_for_a_while(app, room):
     from datetime import timedelta
 
     from app.models.credits import Wallet
-    from app.services import owner_limits
+    from app.services.work import owner_limits
 
     admin, _ = open_room(app, room)
     until = (owner_limits.today() + timedelta(days=10)).isoformat()
@@ -318,7 +318,7 @@ def test_an_admin_gives_an_owner_a_limit_and_more_for_a_while(app, room):
 def test_leaving_the_bonus_out_takes_it_away_and_the_default_comes_back(app, room):
     from datetime import timedelta
 
-    from app.services import owner_limits
+    from app.services.work import owner_limits
 
     admin, _ = open_room(app, room)
     until = (owner_limits.today() + timedelta(days=3)).isoformat()
@@ -373,7 +373,7 @@ def test_the_bonus_counts_until_its_last_day_and_not_after(app, room):
     from datetime import date
 
     from app.models.credits import Wallet
-    from app.services import owner_limits
+    from app.services.work import owner_limits
 
     with app.app_context():
         wallet = credits.wallet_of(room["owner"])

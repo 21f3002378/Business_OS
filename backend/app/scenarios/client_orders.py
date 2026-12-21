@@ -42,10 +42,10 @@ from app.packs.client_work.models import Delivery, Enquiry, Quote
 from app.packs.client_work.prices import add_price_item
 from app.scenarios.loader import mark_as_old_news
 from app.services import chat, forms
-from app.services.approvals import decide
 from app.services.company import people, people_work, posts
 from app.services.company.companies import BEING_MADE, create_company
 from app.services.contacts import create_contact
+from app.services.work.approvals import decide
 
 FOLDER = catalog_dir("scenarios") / "made_up" / "orders"
 # The points an order can reach, in their order

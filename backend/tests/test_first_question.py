@@ -11,8 +11,8 @@ from app.core.errors import AppError
 from app.engine.catalog.paths import catalog_dir
 from app.extensions import db
 from app.models.history import AuditEntry
-from app.services import drafts
 from app.services.accounts.agreement import agreement_of
+from app.services.work import drafts
 from conftest import make_user
 
 TEXT = "We are a small video editing company. We edit reels for clients and send files."

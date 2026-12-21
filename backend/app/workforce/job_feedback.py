@@ -14,9 +14,9 @@ from app.engine.agent import Brief, answer_from_facts, may_ask
 from app.engine.catalog.employee_spec import TaskType
 from app.extensions import db
 from app.models.org import Member
-from app.services import job_card, job_feedback, task_history
 from app.services.company.specs import get_job
 from app.services.contacts import without_people
+from app.services.work import job_card, job_feedback, task_history
 
 INSTRUCTIONS = """\
 The owner says that finished work of an employee was wrong. Propose at most 3 changes to the

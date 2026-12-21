@@ -56,9 +56,10 @@ from app.packs.client_work.schemas import (
     SplitStartedOut,
     StuckOut,
 )
-from app.services import forms, tasks
+from app.services import forms
 from app.services.company.companies import get_company, today_in
 from app.services.contacts import get_contact
+from app.services.work import tasks
 
 bp = Blueprint("client_work", __name__)
 BASE = "/companies/<uuid:company_id>/client-work"

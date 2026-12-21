@@ -27,7 +27,7 @@ from app.packs.inventory.stock import adjust_stock, make_product
 from app.scenarios.simulator import Simulator
 from app.scenarios.spec import load_spec
 from app.services.company.companies import today_in
-from app.services.tasks import create_task
+from app.services.work.tasks import create_task
 
 USER = Actor(kind="user", id="1")
 TODAY = date(2026, 12, 13)

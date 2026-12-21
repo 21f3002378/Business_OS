@@ -31,7 +31,7 @@ from app.core.scope import company_access
 from app.extensions import db
 from app.models.auth import User
 from app.models.company import Company, Membership
-from app.services.live_status import LastWork, MemberNow, Process, live_status, people_now
+from app.services.work.live_status import LastWork, MemberNow, Process, live_status, people_now
 
 bp = Blueprint("live", __name__)
 TAGS = ["Live"]

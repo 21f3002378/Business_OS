@@ -294,7 +294,7 @@ def claim_task(task_id: uuid.UUID, *, now: datetime | None = None) -> Claim | No
         ).one_or_none()
         if row is None:
             return None
-        from app.services import credits
+        from app.services.work import credits
 
         level = db.session.scalar(select(Member.model_level).where(Member.id == row.assignee_id))
         if not credits.hold(task_id, row.company_id, row.type, row.parent_id, level):

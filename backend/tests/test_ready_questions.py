@@ -5,7 +5,7 @@ from office import USER
 from app.core.money import format_money
 from app.extensions import db
 from app.models.company import Company
-from app.services.ready_answers import QUESTIONS, answer, questions_of
+from app.services.work.ready_answers import QUESTIONS, answer, questions_of
 
 
 def company_of(company_id) -> Company:
@@ -52,7 +52,7 @@ def test_open_quotes_match_the_records(studio):
 
 def test_what_next_says_which_post_is_missing_for_waiting_enquiries(studio):
     from app.services.company import posts
-    from app.services.ready_answers import what_next
+    from app.services.work.ready_answers import what_next
 
     studio.enquiry()
     company = company_of(studio.company_id)

@@ -7,7 +7,7 @@ from sqlalchemy import select
 
 from app.extensions import db
 from app.models.work import Task
-from app.services.tasks import claim_task
+from app.services.work.tasks import claim_task
 from conftest import PASSWORD, csrf_headers, login, make_company, make_user
 
 BASE = "/api/v1"

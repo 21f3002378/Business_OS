@@ -8,7 +8,7 @@ from test_people import add, owner_client, post
 from app.extensions import db
 from app.models.company import Membership
 from app.models.credits import Wallet
-from app.services import credits
+from app.services.work import credits
 from conftest import csrf_headers, login, make_company, make_user
 
 BASE = "/api/v1"

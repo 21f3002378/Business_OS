@@ -22,8 +22,8 @@ from app.models.work import Playbook, PlaybookRun, Task
 from app.services.accounts.profile import WorkTime, works_when
 from app.services.company.companies import get_company
 from app.services.overview import RoomNumber, room_numbers
-from app.services.task_history import finished_time
-from app.services.tasks import now_utc
+from app.services.work.task_history import finished_time
+from app.services.work.tasks import now_utc
 
 # An open task and what it means for who does it. The first one that applies is shown
 STATES = {

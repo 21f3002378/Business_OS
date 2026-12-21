@@ -12,7 +12,7 @@ from sqlalchemy import func, select, text
 from app.core.redis import get_redis
 from app.extensions import db
 from app.models.work import Task
-from app.services.tasks import now_utc
+from app.services.work.tasks import now_utc
 
 TICK_KEY = "bos:tick"
 # The tick comes every minute; older than this is red

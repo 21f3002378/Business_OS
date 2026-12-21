@@ -9,8 +9,8 @@ from test_agreement import TERMS
 
 from app.engine.catalog.paths import catalog_dir
 from app.models.history import AuditEntry
-from app.services import drafts
 from app.services.accounts.agreement import agreement_of
+from app.services.work import drafts
 from conftest import make_user
 
 

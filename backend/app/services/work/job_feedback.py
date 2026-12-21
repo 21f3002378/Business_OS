@@ -26,8 +26,9 @@ from app.extensions import db
 from app.models.forms import WrongResult
 from app.models.org import Member
 from app.models.work import Task
-from app.services import job_card, talk, tasks
+from app.services import talk
 from app.services.company.specs import get_job
+from app.services.work import job_card, tasks
 
 JOB_FEEDBACK = "org.job_feedback"
 LONGEST_WORDS = 500

@@ -11,8 +11,8 @@ from app.engine.execution import execute_task
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Task, Trigger
-from app.services.live_status import OPEN, live_status
-from app.services.tasks import now_utc
+from app.services.work.live_status import OPEN, live_status
+from app.services.work.tasks import now_utc
 from conftest import OWNER_EMAIL, login, make_company, make_staff, make_user
 from crew import KIND
 

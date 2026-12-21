@@ -168,7 +168,7 @@ def test_approving_twice_at_the_same_moment_makes_one_quote(app, studio):
 def test_numbers_have_no_gaps_when_several_are_approved_at_once(app, studio):
     import threading
 
-    from app.services.approvals import decide
+    from app.services.work.approvals import decide
 
     studio.reads = [reading({"Logo": (1, "a logo")})]
     for name in ("A", "B", "C", "D"):

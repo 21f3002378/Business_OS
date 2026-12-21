@@ -36,11 +36,12 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.org import Member
 from app.models.talk import TalkMessage
-from app.services import credits, ready_answers, talk
+from app.services import talk
 from app.services import wishes as wishes_service
 from app.services.company import company_profile, first_steps, people, team_plan
 from app.services.company.companies import get_company, today_in
-from app.services.tasks import now_utc
+from app.services.work import credits, ready_answers
+from app.services.work.tasks import now_utc
 from app.workforce import talk_people, talk_plain, talk_team, talk_writing
 
 logger = logging.getLogger(__name__)

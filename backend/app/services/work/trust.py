@@ -21,8 +21,8 @@ from app.models.control import Approval
 from app.models.org import Member
 from app.models.work import Task
 from app.services.accounts.profile import get_member
-from app.services.policies import actions_with_rules, rules_for, set_rule
-from app.services.tasks import current_spec
+from app.services.work.policies import actions_with_rules, rules_for, set_rule
+from app.services.work.tasks import current_spec
 
 # From the least freedom to the most
 LEVELS = ("ask", "report", "allow")

@@ -25,7 +25,7 @@ from app.packs.client_work.leading import prepare_quote
 from app.packs.client_work.models import Enquiry, JobPart, Quote
 from app.packs.client_work.prices import add_price_item
 from app.services import ledger
-from app.services.approvals import decide
+from app.services.work.approvals import decide
 
 USER = Actor(kind="user", id="1")
 TODAY = date(2026, 12, 14)

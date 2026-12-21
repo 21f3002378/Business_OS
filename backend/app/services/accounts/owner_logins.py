@@ -29,7 +29,7 @@ from app.models.org import Member
 from app.services.accounts import admin_log, invitations
 from app.services.accounts.users import get_user_by_email
 from app.services.company import employees
-from app.services.tasks import now_utc
+from app.services.work.tasks import now_utc
 
 LIFETIME = timedelta(hours=48)
 BLOCKED = "login.blocked"

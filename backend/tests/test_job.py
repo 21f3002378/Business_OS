@@ -170,7 +170,7 @@ def test_an_invoice_for_the_start_approved_after_the_end_is_a_sale(studio):
     first = studio.request()
     studio.done(quote, "end")
     studio.work()
-    from app.services.approvals import decide
+    from app.services.work.approvals import decide
 
     decide(studio.company_id, first.id, "approve", actor=USER)
     studio.decide()

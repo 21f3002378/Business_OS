@@ -24,8 +24,8 @@ from app.engine import delegation
 from app.engine.catalog.employee_spec import EmployeeSpecDoc
 from app.extensions import db
 from app.models.workforce import EmployeeSpec
-from app.services import approvals, tasks
-from app.services.tasks import Claim
+from app.services.work import approvals, tasks
+from app.services.work.tasks import Claim
 
 logger = logging.getLogger(__name__)
 

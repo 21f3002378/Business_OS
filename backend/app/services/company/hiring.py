@@ -27,10 +27,10 @@ from app.models.company import Company
 from app.models.org import AT_WORK, Department, Member
 from app.models.work import Task
 from app.models.workforce import EmployeeSpec
-from app.services import tasks
 from app.services.company.companies import get_company, origin_for, today_in
 from app.services.company.job_offers import JobOffer, WorkTime, hiring_data, offers_for
 from app.services.company.specs import install_spec, with_limits
+from app.services.work import tasks
 
 HIRE = "org.hire"
 CRON_DAYS = {

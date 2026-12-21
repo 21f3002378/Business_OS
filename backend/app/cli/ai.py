@@ -26,7 +26,7 @@ from app.models.org import Member
 from app.models.work import Run, RunStep, Task
 from app.packs.inventory.position import stock_position
 from app.packs.inventory.report import STOCK_REPORT, find_mistakes
-from app.services.tasks import create_task
+from app.services.work.tasks import create_task
 
 TIERS = ("fast", "standard", "reasoning")
 QUESTION = ModelRequest(

@@ -24,7 +24,7 @@ from app.extensions import db
 from app.models.org import AT_WORK, Member
 from app.models.work import Task
 from app.models.workforce import EmployeeSpec
-from app.services import tasks
+from app.services.work import tasks
 
 
 @dataclass(frozen=True)

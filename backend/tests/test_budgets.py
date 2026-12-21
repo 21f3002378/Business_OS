@@ -14,7 +14,7 @@ from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.credits import CreditEntry
 from app.models.history import Event
-from app.services import budgets, credits
+from app.services.work import budgets, credits
 from conftest import make_company, make_staff, make_user
 from crew import reload
 

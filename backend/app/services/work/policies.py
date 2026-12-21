@@ -181,7 +181,7 @@ def set_rule(
     limit_day_minor: int | None = None,
 ) -> Policy:
     """Make or replace a rule. Requests that wait for the owner are looked at again."""
-    from app.services.approvals import check_waiting_requests
+    from app.services.work.approvals import check_waiting_requests
 
     action = get_action(tool_key)
     if action is None:

@@ -19,8 +19,8 @@ from app.models.ledger import LedgerEntry
 from app.models.org import Member
 from app.models.work import Task
 from app.packs.inventory.models import PurchaseOrder
-from app.services.approvals import decide
-from app.services.asking import ask
+from app.services.work.approvals import decide
+from app.services.work.asking import ask
 from wsgi import app
 
 OWNER = Actor(kind="user", id="ci")

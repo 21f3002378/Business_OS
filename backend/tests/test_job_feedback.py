@@ -12,7 +12,7 @@ from app.engine.gateway.adapters.fake import FakeAdapter, fill
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Task
-from app.services import job_card, job_feedback, tasks
+from app.services.work import job_card, job_feedback, tasks
 from shop import USER
 
 

@@ -26,7 +26,7 @@ from app.models.org import Member
 from app.models.work import Task
 from app.services.company.companies import get_company, origin_for
 from app.services.company.people import OPEN_FOR_PEOPLE, get_person
-from app.services.tasks import now_utc
+from app.services.work.tasks import now_utc
 
 TYPE = "person.work"
 LONGEST_TITLE = 200

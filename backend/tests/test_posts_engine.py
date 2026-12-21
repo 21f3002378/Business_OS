@@ -71,7 +71,7 @@ def test_the_talk_offers_to_add_the_post_instead_of_a_quote(studio):
 def test_a_kind_of_work_without_anybody_names_the_post(company_id):
     from app.core.errors import PostMissingError
     from app.models.org import Member
-    from app.services.asking import ask
+    from app.services.work.asking import ask
 
     posts.remove_post(company_id, "inventory_manager", actor=USER)
     head = db.session.scalar(

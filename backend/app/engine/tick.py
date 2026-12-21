@@ -15,7 +15,7 @@ from datetime import datetime
 from typing import Any
 
 from app.engine import dispatcher, running
-from app.services import approvals, credits, tasks
+from app.services.work import approvals, credits, tasks
 
 logger = logging.getLogger(__name__)
 

@@ -14,7 +14,7 @@ from app.core.history import Actor
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Run, RunStep, Task
-from app.services.tasks import ask_for_work
+from app.services.work.tasks import ask_for_work
 from wsgi import app, celery_app
 
 COPIES = 5

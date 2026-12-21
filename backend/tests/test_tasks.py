@@ -19,7 +19,7 @@ from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.history import AuditEntry, Event
 from app.models.work import Run, Task
-from app.services import tasks
+from app.services.work import tasks
 from app.worker.tasks import execute
 from crew import KIND, reload, runs_of
 

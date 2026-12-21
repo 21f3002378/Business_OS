@@ -50,7 +50,7 @@ def limit_of(company: Company) -> int | None:
 
 def spent_this_month(company: Company) -> int:
     """Credits booked minus given back, since the 1st on the company's clock."""
-    from app.services.use import SPENT, midnight
+    from app.services.work.use import SPENT, midnight
 
     since = midnight(company, today_in(company).replace(day=1))
     return -db.session.scalar(
@@ -98,7 +98,7 @@ def booked(company_id: uuid.UUID) -> None:
 def set_budget(company_id: uuid.UUID, monthly_credits: int | None, *, actor: Actor) -> Budget:
     if monthly_credits is not None and not 0 <= monthly_credits <= MOST:
         raise ValidationFailedError(f"A budget is a number of credits from 0 to {MOST:,}.")
-    from app.services import credits
+    from app.services.work import credits
 
     with transaction():
         company = db.session.scalars(

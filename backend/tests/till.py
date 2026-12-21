@@ -18,7 +18,7 @@ from app.services import ledger
 from app.services.company.job_offers import hiring_data
 from app.services.company.specs import install_spec
 from app.services.contacts import create_contact
-from app.services.tasks import create_task
+from app.services.work.tasks import create_task
 
 USER = Actor(kind="user", id="1")
 TODAY = date(2026, 12, 13)

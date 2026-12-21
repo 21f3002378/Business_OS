@@ -178,7 +178,7 @@ def _check_owner(company_id: uuid.UUID, now: datetime) -> None:
     limit of this owner: their own number or the setting for all, plus "more for a while"."""
     from app.models.company import Membership
     from app.models.credits import Wallet
-    from app.services import owner_limits
+    from app.services.work import owner_limits
 
     owner = db.session.scalar(
         select(Membership.user_id)

@@ -27,9 +27,9 @@ from app.models.org import AT_WORK, Member
 from app.models.talk import TalkMessage, TalkNote
 from app.models.work import Run, RunStep, Task
 from app.models.written import WrittenDown
-from app.services import asking, tasks
 from app.services.company import posts
 from app.services.company.companies import get_company, origin_for
+from app.services.work import asking, tasks
 
 TALK = "org.talk"
 MOST_TEXT = 1000

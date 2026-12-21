@@ -9,7 +9,7 @@ from studio import CAFE_READING, CAFE_WRITES, PRICES, Studio
 from app.engine.execution import execute_task
 from app.extensions import db
 from app.models.company import Company
-from app.services.tasks import FINISHED
+from app.services.work.tasks import FINISHED
 from conftest import csrf_headers, login, make_company, make_staff, make_user
 
 

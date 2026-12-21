@@ -14,8 +14,8 @@ from app.models.credits import CreditEntry
 from app.models.history import AuditEntry
 from app.models.org import Department
 from app.packs.client_work.following_up import days_of
-from app.services import budgets, credits
 from app.services.accounts import app_settings, control_room
+from app.services.work import budgets, credits
 from conftest import make_company, make_staff
 
 

@@ -16,11 +16,11 @@ from app.models.org import Member
 from app.models.work import Run, RunStep, Task, Trigger
 from app.models.workforce import EmployeeSpec
 from app.services import receivables
-from app.services.asking import requests_to
 from app.services.company.employees import evidence, mark_work, possible_steps, take_step
 from app.services.company.org import get_org_graph
-from app.services.policies import set_rule
-from app.services.tasks import ask_for_work, now_utc
+from app.services.work.asking import requests_to
+from app.services.work.policies import set_rule
+from app.services.work.tasks import ask_for_work, now_utc
 from app.workforce.reminders import PAYMENT_REMINDERS
 
 
@@ -157,7 +157,7 @@ def test_who_is_let_go_leaves_the_team_but_not_the_history(office, priya):
 
 
 def office_decide(office, request):
-    from app.services.approvals import decide
+    from app.services.work.approvals import decide
 
     return decide(office.company_id, request.id, "approve", actor=USER)
 

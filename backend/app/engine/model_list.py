@@ -8,7 +8,7 @@ from flask import current_app
 
 from app.engine.gateway.routes import load_routes
 from app.services.accounts.control_room import by_model
-from app.services.tasks import now_utc
+from app.services.work.tasks import now_utc
 
 
 def models(days: int = 30) -> dict:

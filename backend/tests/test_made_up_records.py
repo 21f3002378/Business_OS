@@ -32,9 +32,9 @@ from app.scenarios.made_up import (
     made_up_data,
 )
 from app.services import ledger
-from app.services.approvals import decide
 from app.services.company.building_blocks import building_blocks
 from app.services.receivables import late_payments
+from app.services.work.approvals import decide
 from conftest import make_company, make_user
 
 SYSTEM = Actor.system()

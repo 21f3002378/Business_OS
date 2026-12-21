@@ -31,7 +31,7 @@ from app.models.work import RunStep, Task
 from app.services.company.companies import create_company, set_archived
 from app.services.company.hiring import HIRE, who_hires
 from app.services.company.templates import get_template
-from app.services.tasks import claim_task, conclude, create_task
+from app.services.work.tasks import claim_task, conclude, create_task
 
 # Between two tries while the service is busy
 PAUSE_SECONDS = 20

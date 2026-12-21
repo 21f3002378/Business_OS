@@ -15,13 +15,13 @@ from app.models.control import Approval, Policy
 from app.models.history import AuditEntry
 from app.models.org import Member
 from app.models.work import Run, RunStep, Task
-from app.services.approvals import done_and_told, mark_seen
 from app.services.briefs import look_at_morning
 from app.services.company.companies import get_company
 from app.services.company.employees import mark_work, performance
-from app.services.policies import set_rule
-from app.services.tasks import now_utc
-from app.services.trust import change_trust, trust_in
+from app.services.work.approvals import done_and_told, mark_seen
+from app.services.work.policies import set_rule
+from app.services.work.tasks import now_utc
+from app.services.work.trust import change_trust, trust_in
 from app.workforce.brief import describe_morning, find_mistakes, plain_words
 from conftest import csrf_headers, login, make_company, make_staff, make_user
 from crew import Crew

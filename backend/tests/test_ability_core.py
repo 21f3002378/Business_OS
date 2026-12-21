@@ -14,7 +14,7 @@ from app.engine.abilities import (
 )
 from app.engine.abilities.checks import promises, words_stand_in
 from app.engine.catalog.employee_spec import TaskType
-from app.services import credits
+from app.services.work import credits
 
 
 class _Plain(Settings):

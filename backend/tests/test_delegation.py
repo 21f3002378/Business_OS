@@ -17,8 +17,8 @@ from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.history import AuditEntry, Event
 from app.models.work import Run, Task, TaskDependency
-from app.services import tasks
-from app.services.tasks import try_again
+from app.services.work import tasks
+from app.services.work.tasks import try_again
 from crew import KIND, reload, runs_of
 
 USER = Actor(kind="user", id="1")

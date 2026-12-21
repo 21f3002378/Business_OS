@@ -21,7 +21,7 @@ from app.core.transaction import transaction
 from app.extensions import db
 from app.models.auth import User
 from app.models.errors import ErrorNote
-from app.services.tasks import now_utc
+from app.services.work.tasks import now_utc
 
 logger = logging.getLogger(__name__)
 MOST_A_DAY = 10

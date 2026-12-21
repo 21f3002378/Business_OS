@@ -17,10 +17,10 @@ from app.models.company import Company
 from app.models.control import Approval
 from app.models.org import AT_WORK, Member
 from app.models.work import Task, Trigger
-from app.services import task_history
-from app.services.approvals import done_and_told
 from app.services.company.companies import today_in
 from app.services.overview import KeyNumberResult, key_numbers
+from app.services.work import task_history
+from app.services.work.approvals import done_and_told
 
 MORNING_BRIEF = "org.morning_brief"
 # More lines than this nobody reads in the morning; the number of all is always told

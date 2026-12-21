@@ -15,8 +15,8 @@ from app.models.control import Approval
 from app.models.history import AuditEntry, Event
 from app.models.work import Task
 from app.services import ledger
-from app.services.approvals import close_unanswered, decide
-from app.services.tasks import claim_task, now_utc
+from app.services.work.approvals import close_unanswered, decide
+from app.services.work.tasks import claim_task, now_utc
 from crew import KIND, reload
 from desk import BOXES, BUY, USER, Desk, at_once
 

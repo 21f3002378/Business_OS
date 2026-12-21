@@ -14,7 +14,7 @@ from app.models.company import Company
 from app.models.history import AuditEntry, Event
 from app.models.work import Task, Trigger
 from app.services.company.companies import set_archived
-from app.services.tasks import STALE_READY, now_utc
+from app.services.work.tasks import STALE_READY, now_utc
 from conftest import OWNER_EMAIL, csrf_headers, login, make_company, make_staff, make_user
 from crew import KIND, reload, runs_of
 

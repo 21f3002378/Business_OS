@@ -20,10 +20,10 @@ from app.packs.inventory import position as position_module
 from app.packs.inventory import restock as restock_module
 from app.packs.inventory.recommendation import exact_action
 from app.services import finance as finance_module
-from app.services.approvals import decide
-from app.services.asking import ask
 from app.services.company.org import get_org_graph
 from app.services.company.templates import load_templates
+from app.services.work.approvals import decide
+from app.services.work.asking import ask
 from conftest import make_company
 
 USER = Actor(kind="user", id="1")

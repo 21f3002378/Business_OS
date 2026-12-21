@@ -18,7 +18,7 @@ from app.extensions import db
 from app.models.control import Approval
 from app.models.work import Run, RunStep, Task
 from app.services.company.companies import get_company, today_in
-from app.services.tasks import visible_task
+from app.services.work.tasks import visible_task
 
 # Nobody has to do anything; these go on by themselves
 MOVING = ("pending", "ready", "running", "waiting_children", "retry_scheduled")

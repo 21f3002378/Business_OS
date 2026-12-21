@@ -17,9 +17,9 @@ from app.models.company import Company
 from app.models.control import Approval
 from app.models.work import RunStep, Task, Trigger
 from app.services import receivables
-from app.services.asking import ask
 from app.services.briefs import MORNING_BRIEF, look_at_morning, todays_brief
 from app.services.company.employees import mark_work, take_step
+from app.services.work.asking import ask
 from app.workforce.brief import describe_morning, find_mistakes, plain_words
 from conftest import make_company
 

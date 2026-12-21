@@ -18,9 +18,9 @@ from app.models.history import AuditEntry
 from app.scenarios.simulator import Simulator
 from app.scenarios.spec import load_spec
 from app.services import receivables
-from app.services.approvals import decide
 from app.services.contacts import create_contact, set_contact_status
 from app.services.receivables import late_payments
+from app.services.work.approvals import decide
 from app.workforce.reminders import PAYMENT_REMINDERS, find_mistakes, hide_customers, in_this_go
 from desk import at_once
 

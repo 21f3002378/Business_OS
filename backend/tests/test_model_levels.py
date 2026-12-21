@@ -12,7 +12,7 @@ from app.engine.gateway.routes import RoutesFile, levels_offered, load_routes, r
 from app.engine.gateway.types import ModelRequest, UserText
 from app.extensions import db
 from app.models.org import Member
-from app.services import credits
+from app.services.work import credits
 
 FAST = ModelRequest(tier="fast", system="You help.", messages=(UserText("Hello?"),))
 

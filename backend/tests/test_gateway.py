@@ -34,7 +34,7 @@ from app.engine.gateway.types import (
 from app.extensions import db
 from app.models.company import Company
 from app.models.work import RunStep
-from app.services import tasks
+from app.services.work import tasks
 from crew import make_spec
 
 ASK = ModelRequest(tier="standard", system="You help.", messages=(UserText("Hello?"),))
@@ -564,7 +564,7 @@ def test_more_calls_for_a_while_let_an_owner_go_on_until_the_end_date(app, conte
 
     from app.models.company import Membership
     from app.models.credits import Wallet
-    from app.services import owner_limits
+    from app.services.work import owner_limits
 
     owner = db.session.scalar(
         select(Membership.user_id).where(

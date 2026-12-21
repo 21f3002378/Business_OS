@@ -32,12 +32,12 @@ from app.extensions import db
 from app.models.company import Company, CompanyPack
 from app.models.org import AT_WORK, Department, Member
 from app.models.work import Playbook, Trigger
-from app.services import credits, tasks
 from app.services.accounts import app_settings
 from app.services.company import employees, people
 from app.services.company.building_blocks import MemberBlock, building_blocks, department_name
 from app.services.company.companies import get_company, origin_for, today_in
 from app.services.company.specs import get_job, get_role, install_spec
+from app.services.work import credits, tasks
 
 LONGEST_NAME = 120
 _TOOL_WORDS = catalog_file("talk", "tool_words.json")

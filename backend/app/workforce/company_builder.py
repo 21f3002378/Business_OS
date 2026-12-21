@@ -18,7 +18,7 @@ from app.engine.agent import Brief, answer_from_facts
 from app.engine.steps import record
 from app.services.company.builder import MOST_PEOPLE, Reading, ReadLine, ReadPerson, Said
 from app.services.company.building_blocks import BuildingBlocks, building_blocks
-from app.services.drafts import PLAN_COMPANY, get_plan
+from app.services.work.drafts import PLAN_COMPANY, get_plan
 
 YES, NO, NONE = "yes", "no", "none"
 MOST_LINES = 5

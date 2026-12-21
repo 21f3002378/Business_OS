@@ -118,7 +118,7 @@ def test_trying_a_post_first_adds_nobody_and_asks_nothing(app, ctx, owner_id, se
     from app.models.control import Approval
     from app.models.org import Member
     from app.services.company import posts
-    from app.services.tasks import get_task
+    from app.services.work.tasks import get_task
 
     company_id = make_company(app, owner_id)
     from app.core.history import Actor

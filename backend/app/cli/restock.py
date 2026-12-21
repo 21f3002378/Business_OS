@@ -29,9 +29,9 @@ from app.models.control import Approval
 from app.models.work import Playbook, Run, RunStep, Task
 from app.packs.inventory import procurement, recommendation
 from app.packs.inventory.restock import restock_plan
-from app.services.approvals import decide
 from app.services.finance import cash_after
-from app.services.tasks import FINISHED, now_utc, wake_due_retries
+from app.services.work.approvals import decide
+from app.services.work.tasks import FINISHED, now_utc, wake_due_retries
 from app.workforce import finance
 
 TESTER = Actor(kind="user", id="check-restock")

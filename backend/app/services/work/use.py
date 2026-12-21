@@ -24,8 +24,8 @@ from app.models.company import Company, Membership
 from app.models.credits import CreditEntry
 from app.models.org import Department, Member
 from app.models.work import Run, RunStep, Task
-from app.services import credits
 from app.services.company.companies import get_company, today_in
+from app.services.work import credits
 
 SPENT = ("booked", "given_back")
 

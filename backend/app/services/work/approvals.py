@@ -26,11 +26,12 @@ from app.extensions import db
 from app.models.control import Approval
 from app.models.org import Member
 from app.models.work import Task
-from app.services import notices, tasks
+from app.services import notices
 from app.services.company.companies import get_company
 from app.services.finance import cash_after
-from app.services.policies import judge
-from app.services.tasks import Claim, now_utc
+from app.services.work import tasks
+from app.services.work.policies import judge
+from app.services.work.tasks import Claim, now_utc
 
 ANSWER_WITHIN = timedelta(days=7)
 MAX_ROUNDS = 3

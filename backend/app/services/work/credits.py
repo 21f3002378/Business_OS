@@ -30,7 +30,7 @@ from app.models.control import Approval
 from app.models.credits import CreditEntry, CreditPrice, CreditRequest, Wallet
 from app.models.work import Task
 from app.services.accounts import admin_log, app_settings
-from app.services.tasks import _send_all, now_utc
+from app.services.work.tasks import _send_all, now_utc
 
 WAITING = "waiting_credits"
 NOT_ENOUGH = "Waiting for credits. Ask for more, and this work starts by itself."
@@ -150,7 +150,7 @@ def hold(
     Only work at the top costs; what colleagues do for it is included."""
     if parent_id is not None or not is_on():
         return True
-    from app.services import budgets
+    from app.services.work import budgets
 
     price = price_for(kind_of_work, level)
     owner = owner_of(company_id)
@@ -288,7 +288,7 @@ def wake_waiting(user_id: int) -> int:
     """Work that waits for credits becomes ready again, the oldest first, as far as the
     credits pay for it (work without a price always). The rest keeps waiting."""
     from app.core.transaction import transaction
-    from app.services import budgets
+    from app.services.work import budgets
 
     woken = []
     # What the budget of each company still allows, counted down as work is woken

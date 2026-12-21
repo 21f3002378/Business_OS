@@ -21,8 +21,8 @@ from app.extensions import db
 from app.models.control import Approval
 from app.models.org import Member
 from app.models.work import Task, TaskDependency
-from app.services import tasks
-from app.services.tasks import Claim
+from app.services.work import tasks
+from app.services.work.tasks import Claim
 
 # A task, its parts, and their parts. Deeper than this nobody could follow it any more
 MAX_DEPTH = 3

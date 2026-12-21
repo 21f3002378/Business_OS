@@ -25,7 +25,6 @@ from app.models.auth import User
 from app.models.company import Company, CompanyPlan, Membership
 from app.models.org import Member
 from app.models.work import Task
-from app.services import tasks
 from app.services.accounts import agreement
 from app.services.company import first_steps
 from app.services.company.builder import (
@@ -45,6 +44,7 @@ from app.services.company.building_blocks import building_blocks
 from app.services.company.companies import fill_company, new_company, set_archived
 from app.services.company.specs import get_role, install_spec
 from app.services.company.templates import get_template
+from app.services.work import tasks
 
 PLAN_COMPANY = "org.plan_company"
 DRAFT_NAME = "New company"

@@ -29,7 +29,7 @@ from app.models.org import Department
 from app.models.work import Task
 from app.services import ledger
 from app.services.company.templates import get_template
-from app.services.tasks import FINISHED
+from app.services.work.tasks import FINISHED
 
 
 @dataclass(frozen=True)
@@ -156,7 +156,8 @@ class RunsOut:
 
 def runs_out(company: Company) -> RunsOut | None:
     """For Home, which must not say "nothing needs you" beside "0 days of stock left"."""
-    from app.services import asking, talk
+    from app.services import talk
+    from app.services.work import asking
 
     number = get_key_number(STOCK_DAYS)
     owners = {n.key: key for key, pack in registered_packs().items() for n in pack.key_numbers}

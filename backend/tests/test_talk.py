@@ -20,12 +20,13 @@ from app.extensions import db
 from app.models.contact import Contact
 from app.models.org import Member
 from app.models.work import RunStep, Task
-from app.services import talk, task_history
+from app.services import talk
 from app.services.company.companies import get_company
 from app.services.contacts import create_contact
 from app.services.overview import key_numbers
-from app.services.ready_answers import QUESTIONS, answer
-from app.services.tasks import now_utc
+from app.services.work import task_history
+from app.services.work.ready_answers import QUESTIONS, answer
+from app.services.work.tasks import now_utc
 from app.workforce.talk import _invented_names
 from conftest import make_company, make_staff, make_user
 from shop import USER, build_shop

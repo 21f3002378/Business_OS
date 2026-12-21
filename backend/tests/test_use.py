@@ -11,7 +11,7 @@ from app.models.admin import AppSetting
 from app.models.credits import CreditEntry, Wallet
 from app.models.org import Member
 from app.models.work import Run, RunStep, Task
-from app.services import use
+from app.services.work import use
 from conftest import make_company, make_staff, make_user
 
 TODAY = date(2026, 12, 16)

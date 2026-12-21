@@ -30,11 +30,11 @@ from app.models.history import AuditEntry
 from app.models.org import Department, Member
 from app.models.work import Playbook, RunStep, Task, Trigger
 from app.models.workforce import EmployeeSpec
-from app.services import drafts
 from app.services.company.builder import Reading, propose
 from app.services.company.building_blocks import building_blocks
 from app.services.company.companies import list_memberships
-from app.services.tasks import spec_doc
+from app.services.work import drafts
+from app.services.work.tasks import spec_doc
 from app.workforce.company_builder import find_words
 from conftest import make_user
 
