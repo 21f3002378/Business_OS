@@ -42,4 +42,4 @@ step, "tools you ask for" (sprint 27).
 
 ## D. Where this goes next
 
-[`prompt-group-4.md`](../prompt-group-4.md) lists this page as input. The planning chat orders the sprints; the building follows D130 (local commits, one push at the end).
+[`prompt-group-4.md`](../archive/prompt-group-4.md) lists this page as input. The planning chat orders the sprints; the building follows D130 (local commits, one push at the end).

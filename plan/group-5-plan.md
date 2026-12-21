@@ -4,7 +4,7 @@
 [your try as a video editing company](reports/mohit-try-video-editing-2026-12-17.md), the [role atlas](research/company-roles-agent-plugin-atlas.md),
 [vision.md](vision.md) and a check of the code on `main`. **State: agreed** by Mohit on 2026-12-17 ("yes to all", D161 to D173), with the
 abilities he asked about (D174) and one change from planning (D175). The boards of sprints 30 to 33 and the
-[build prompt](prompt-group-5-build.md) are written; those of 34 to 36 follow at stop A.
+[build prompt](archive/prompt-group-5-build.md) are written; those of 34 to 36 follow at stop A.
 
 ## In short
 

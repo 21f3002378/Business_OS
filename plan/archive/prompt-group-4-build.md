@@ -2,7 +2,7 @@
 
 **For:** Mohit. Change the model to **Sonnet 5.5, effort medium** first (D95). Paste the text below into a new chat (cheapest), or write "go" in the planning chat after your
 answers. If a chat stops at a limit, write "continue" in a new chat with the same text: it finds its place from the boards and the reports.
-Written on 2026-12-16 with the [plan of group 4](group-4-plan.md).
+Written on 2026-12-16 with the [plan of group 4](../group-4-plan.md).
 
 ```text
 You build group 4 of BusinessOS as my scrum master. Repo: C:\vscoding\Business_OS\Business_OS. The plan is on the local branch plan-group-4.

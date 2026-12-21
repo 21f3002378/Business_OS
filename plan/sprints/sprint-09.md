@@ -33,7 +33,7 @@ The answers are word for word. For the questions we use one fixed sentence for e
 
 ## What you will see at the end
 
-1. **Three drafts to click**, on the first day. You choose one. Only then something is built. They are in [plan/drafts/office](../drafts/office/README.md).
+1. **Three drafts to click**, on the first day. You choose one. Only then something is built. They are in [plan/drafts/office](../archive/drafts/office/README.md).
 2. **The office:** each department is a room, each employee has a desk, Aditi sits in the middle. From far away you see which rooms work.
    Zoom in, and you see who does what. Zoom in more, and you see one desk.
 3. **A click on an employee:** next to them a small card says what happens now, who asked for it, for whom they wait, what they finished
@@ -263,11 +263,11 @@ Selected in the address: `?member=` (card and panel), `?conversation=<task id>`,
 pixels; old links; the checkpoint by hand with the keyboard only.
 
 **How smoothness is measured:** Edge through playwright, 5 seconds of zooming and moving, the times between two pictures, with 12 and with 40 employees. The script is the one of the
-drafts, `plan/drafts/office/measure.mjs`.
+drafts, `plan/archive/drafts/office/measure.mjs`.
 
 ## The drafts, measured
 
-On this laptop on 2026-12-14, with [measure.mjs](../drafts/office/measure.mjs). All numbers are in the [README of the drafts](../drafts/office/README.md).
+On this laptop on 2026-12-14, with [measure.mjs](../archive/drafts/office/measure.mjs). All numbers are in the [README of the drafts](../archive/drafts/office/README.md).
 
 | | A, tilted | B, real 3D | C, flat |
 | --- | --- | --- | --- |

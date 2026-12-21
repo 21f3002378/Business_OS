@@ -221,7 +221,7 @@ as the login guard. Tests in `backend/tests/test_registration.py` (the 6th from 
 
 ### S22-16 Review and the browser check
 
-1. **The browser check:** `frontend/scripts/browser-check.mjs` (new, not part of `npm test`), written like `plan/drafts/office/measure.mjs`: `playwright-core` comes from a
+1. **The browser check:** `frontend/scripts/browser-check.mjs` (new, not part of `npm test`), written like `plan/archive/drafts/office/measure.mjs`: `playwright-core` comes from a
    folder given as the first argument (installed once in the scratchpad with `npm i playwright-core`, free), Edge from `C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe`.
    The login and its password come from the environment (`CHECK_EMAIL`, `CHECK_PASSWORD`), never from a file. Mode `smoke` only reads; mode `bugs` plays the seven steps of the
    review in a sample company of the check login. Screenshots go to the scratchpad.

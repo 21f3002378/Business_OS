@@ -3,8 +3,8 @@
 **For:** Mohit. Change the model to **Sonnet 5.5, effort medium** first (D172). Open a **new chat** (cheaper: it does not read this long planning chat
 again) and paste the text below. Your answers are already in it; nothing to add. If a chat stops at a limit, paste the same text into a new chat: it
 finds its place from the boards.
-Written on 2026-12-17 with [group-5-plan.md](group-5-plan.md), [post-recipe.md](post-recipe.md) and the boards of sprints
-[30](sprints/sprint-30.md), [31](sprints/sprint-31.md), [32](sprints/sprint-32.md) and [33](sprints/sprint-33.md).
+Written on 2026-12-17 with [group-5-plan.md](../group-5-plan.md), [post-recipe.md](../post-recipe.md) and the boards of sprints
+[30](../sprints/sprint-30.md), [31](../sprints/sprint-31.md), [32](../sprints/sprint-32.md) and [33](../sprints/sprint-33.md).
 
 ```text
 You build sprints 30 to 33 of BusinessOS (group 5: real AI posts, one by one) as my scrum master. Repo: C:\vscoding\Business_OS\Business_OS.

@@ -96,7 +96,7 @@ with the owners and before the server.
 
 **Group 5 (agreed on 2026-12-17, [plan](group-5-plan.md), D161 to D175): real AI posts, one by one.** Each AI post is built from tested abilities with
 settings as data and passes a 20-case exam before it is offered as AI ([post recipe](post-recipe.md)). Built with Sonnet 5.5 from
-[the build prompt](prompt-group-5-build.md); local commits until Mohit's yes at stop A and at stop B (D171).
+[the build prompt](archive/prompt-group-5-build.md); local commits until Mohit's yes at stop A and at stop B (D171).
 
 | Sprint | Ready by, at the latest | Name | Checkpoint | Need |
 | --- | --- | --- | --- | --- |

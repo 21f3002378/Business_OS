@@ -3,7 +3,7 @@
 **For:** Mohit. Change the model to **Sonnet 5.5, effort medium** first (D95, D159). Open a **new chat** (cheapest: it does not read the long planning chat again),
 paste the text below, and add your answers at its end ("yes to all", or the numbers you answered differently). If a chat stops at a limit, paste the same text into
 a new chat: it finds its place from the board.
-Written on 2026-12-17 with the [triage](proposals/outside-review-2.md) and the [board](sprints/sprint-29.md).
+Written on 2026-12-17 with the [triage](../proposals/outside-review-2.md) and the [board](../sprints/sprint-29.md).
 
 ```text
 You build sprint 29 of BusinessOS, the repairs from my stop 2 review, as my scrum master. Repo: C:\vscoding\Business_OS\Business_OS.

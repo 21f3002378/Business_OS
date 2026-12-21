@@ -61,7 +61,7 @@ with agents asking each other as part of it; an AI post made from parts).
 
 ## What comes after the repairs
 
-1. Sprint 29, the repairs ([board](../sprints/sprint-29.md)). Built by Sonnet 5.5 (medium) with [the build prompt](../prompt-sprint-29-build.md).
+1. Sprint 29, the repairs ([board](../sprints/sprint-29.md)). Built by Sonnet 5.5 (medium) with [the build prompt](../archive/prompt-sprint-29-build.md).
 2. All checks green → push `plan-group-4`, `sprint-22` to `sprint-29` → merge `sprint-29` into `main` (question 2).
 3. The demo with Owner 1, Owner 2 and a newcomer, 6 to 8 January (your hands).
 4. The next group, planned in a new chat with Opus 5.5 after the demo. It reads [vision.md](../vision.md) (Mohit's own list) first: the research step, the server

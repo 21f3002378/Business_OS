@@ -1,6 +1,6 @@
 # Prompt for the next chat: plan group 4
 
-**Used on 2026-12-16.** The plan it asked for is [group-4-plan.md](group-4-plan.md); the prompt for building is [prompt-group-4-build.md](prompt-group-4-build.md).
+**Used on 2026-12-16.** The plan it asked for is [group-4-plan.md](../group-4-plan.md); the prompt for building is [prompt-group-4-build.md](prompt-group-4-build.md).
 
 
 **For:** Mohit. Paste the text below into a new chat. Change the model to **Opus 5.5 with max effort** first (planning), and to **Sonnet 5.5 medium** afterwards (building), as agreed in D94.
