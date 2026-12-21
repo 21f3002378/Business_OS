@@ -54,6 +54,15 @@ def _keep_sort(context: TaskContext, settings: Any, result: dict[str, Any]) -> d
         if result["sort"] == "thanks":
             item.state = "done"
         db.session.flush()
+        # For the chat line (S34-05), whatever the sort
+        note(
+            context.company_id,
+            "cw.message_sorted",
+            support.ITEM,
+            item.id,
+            _actor(context),
+            {"sort": item.sorted_as},
+        )
         if result["sort"] in ANSWERED_SORTS:
             note(context.company_id, support.SORTED, support.ITEM, item.id, _actor(context), {})
     return {"sort": result["sort"], "owner": item.for_the_owner}

@@ -187,3 +187,16 @@ def test_the_routes_are_for_the_owner_only(desk, app):
     added = web.post(f"{base}/support", {"contact_id": str(desk.client().id), "text": "Where?"})
     assert added.status_code == 201 and added.json["to"] == "support"
     assert owner_id(desk.studio)
+
+
+def test_a_sorted_message_gives_one_line_in_the_chat(desk):
+    """S34-05: Kavya sorted a client's message; a complaint says it is for the owner."""
+    from test_deliveries import chat_lines
+
+    a_client_with_a_job(desk)
+    desk.writes("Where is my video?")
+    desk.writes("I am not happy with the work", {"sort": "thanks", "words": "happy"})
+    lines = [line.text for line in chat_lines(desk.studio.company_id, "cw.message_sorted")]
+    assert len(lines) == 2
+    assert "sorted a message" in lines[0] and "a question" in lines[0].casefold()
+    assert "a complaint" in lines[1].casefold() and "for you" in lines[1]

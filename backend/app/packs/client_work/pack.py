@@ -9,7 +9,12 @@ from app.packs.client_work import (
     looks,
 )
 from app.packs.client_work.api import bp
-from app.packs.client_work.chatting import open_job_room, order_line
+from app.packs.client_work.chatting import (
+    delivery_line,
+    open_job_room,
+    order_line,
+    support_line,
+)
 from app.packs.client_work.client_check import CLIENT_CHECK_KIND
 from app.packs.client_work.deliveries import work_accepted
 from app.packs.client_work.delivery_receivers import RECEIVERS as DELIVERY_RECEIVERS
@@ -61,6 +66,8 @@ PACK = Pack(
         "cw.order_read": order_line,
         "cw.questions_sent": order_line,
         "cw.client_answered": order_line,
+        "cw.delivery_drafted": delivery_line,
+        "cw.message_sorted": support_line,
         "work.accept": work_accepted,
     },
     task_kinds=(

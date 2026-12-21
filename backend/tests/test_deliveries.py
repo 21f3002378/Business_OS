@@ -350,3 +350,28 @@ def test_the_routes_walk_the_owner_through_the_delivery(manager, app):
     assert changes.json["deliveries"][0]["state"] == "changes"
     again = web.post(f"{base}/deliveries/{delivery_id}/changes", {})
     assert again.status_code == 409
+
+
+def chat_lines(company_id, event: str) -> list:
+    from app.models.chat import ChatMessage
+
+    return [
+        line
+        for line in db.session.scalars(
+            select(ChatMessage)
+            .where(ChatMessage.company_id == company_id)
+            .execution_options(populate_existing=True)
+        )
+        if line.details.get("event") == event
+    ]
+
+
+def test_the_delivery_message_gives_one_line_in_the_chat_without_amounts(manager):
+    """S34-05: Sana wrote the message for the finished work; the owner reads it in the chat."""
+    a_ready_job(manager)
+    lines = chat_lines(manager.studio.company_id, "cw.delivery_drafted")
+    assert len(lines) == 1
+    line = lines[0]
+    assert "wrote the message for the finished work" in line.text
+    assert line.owner_only is True and line.by_member_id is not None
+    assert "₹" not in line.text and not any(ch.isdigit() for ch in line.text.split(":")[0])
