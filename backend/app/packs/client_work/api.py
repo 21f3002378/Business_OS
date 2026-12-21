@@ -377,6 +377,7 @@ class _Page:
             id=enquiry.id,
             contact_id=enquiry.contact_id,
             client=self.clients[enquiry.contact_id].name,
+            internal=enquiry.internal,
             text=enquiry.text,
             received_on=enquiry.received_on,
             created_at=enquiry.created_at,

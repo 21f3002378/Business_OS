@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
 from typing import Any
@@ -93,6 +94,39 @@ def add_enquiry(
         details = {"contact_id": contact.id, "characters": len(text)}
         note(company_id, "cw.enquiry_added", ENQUIRY, enquiry_id, actor, details)
         return get_enquiry(company_id, enquiry_id), True
+
+
+INTERNAL_WORDS = "Work asked for by another team."
+
+
+def make_internal_order(
+    company_id: uuid.UUID, settings: Mapping[str, Any], parent: Mapping[str, str]
+) -> dict[str, str]:
+    """The subject of a child run that one team asks of another: an order whose client is the
+    company itself (S36-06). It has a title and the run that asked for it; it never gets a
+    quote, an invoice or a payment."""
+    actor = Actor.system()
+    with transaction():
+        company = get_company(company_id)
+        name = f"{company.name} (our own teams)"
+        contact = _client_called(company_id, NewClient(name)) or create_contact(
+            company_id, kind="client", name=name, email=None, phone=None, actor=actor
+        )
+        title = str(settings.get("title") or INTERNAL_WORDS)[:LONGEST_TEXT]
+        enquiry = Enquiry(
+            id=uuid.uuid4(),
+            company_id=company_id,
+            contact_id=contact.id,
+            text=title,
+            received_on=today_in(company),
+            internal=True,
+            data_origin=origin_for(company, actor),
+        )
+        db.session.add(enquiry)
+        db.session.flush()
+        details = {"contact_id": contact.id, "internal": True, "asked_by": dict(parent)}
+        note(company_id, "cw.internal_order_made", ENQUIRY, enquiry.id, actor, details)
+    return {"enquiry_id": str(enquiry.id)}
 
 
 def _by_request(company_id: uuid.UUID, request_id: uuid.UUID) -> Enquiry | None:

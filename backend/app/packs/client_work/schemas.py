@@ -165,6 +165,7 @@ class EnquiryOut(BaseModel):
     id: uuid.UUID
     contact_id: uuid.UUID
     client: str
+    internal: bool = Field(default=False, description="One team asked another for it")
     text: str
     received_on: date
     created_at: datetime

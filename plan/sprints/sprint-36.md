@@ -154,7 +154,7 @@ Migrations from an empty database, then one step down and up.
 - The gate: a job runs only for a company that has the job's pack switched on. The company always comes from the task, never from a model (as with tools today).
 - A fake job and a fake facts reader for the tests.
 
-### S36-06 Internal orders (P1, 4 h)
+### S36-06 Internal orders (P1, 4 h) — done 2026-12-21
 
 1. In `client_work`, an order may be **internal**: one team asks another, and the client is the company itself. Additive migration: `internal` (bool, default false), and nullable client fields if needed.
 2. An internal order never gets a quote, an invoice or a payment; those services refuse it with a sentence.
@@ -164,6 +164,8 @@ Migrations from an empty database, then one step down and up.
    - a parent workflow asks a child workflow for work through an internal order;
    - the quote service refuses an internal order;
    - both boards show it.
+
+Built: the quote check refuses it (`internal_order`); an internal order never has a quote, so no invoice or payment can follow. The test that a parent run asks a child through the maker waits for S36-08 (the real workflow); here the maker and the board are tested.
 
 ### S36-07 The office shows a run (P1, 4 h)
 

@@ -142,10 +142,17 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
           <template v-if="quote"> · Quote {{ quote.number }} · {{ money(quote.total_minor) }}</template>
         </small>
       </div>
-      <Tag
-        :value="tag.label"
-        :severity="tag.severity"
-      />
+      <div class="tags">
+        <Tag
+          v-if="enquiry.internal"
+          value="Internal"
+          severity="secondary"
+        />
+        <Tag
+          :value="tag.label"
+          :severity="tag.severity"
+        />
+      </div>
     </header>
 
     <OrderPanel
@@ -458,6 +465,12 @@ header {
 
 h3 {
   overflow-wrap: anywhere;
+}
+
+header .tags {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
 }
 
 header :deep(.p-tag) {

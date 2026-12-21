@@ -98,6 +98,12 @@ def check_quote(company_id: uuid.UUID, wanted: QuoteIn, on: date | None = None) 
     company = get_company(company_id)
     today = on or today_in(company)
     enquiry = get_enquiry(company_id, wanted.enquiry_id)
+    if enquiry.internal:
+        raise AppError(
+            "This work is for one of our own teams, so it has no quote.",
+            code="internal_order",
+            status=409,
+        )
     client = get_contact(company_id, enquiry.contact_id)
     if client.status != "active":
         raise AppError(f"{client.name} is {client.status} by now.", code="changed", status=409)
