@@ -1325,5 +1325,7 @@
  "A talk of two or more people": "दो या ज़्यादा लोगों की बातचीत",
  "A story": "एक कहानी",
  "Only when {} is {}": "केवल जब {} {} हो",
- "Only when {} is given": "केवल जब {} दिया गया हो"
+ "Only when {} is given": "केवल जब {} दिया गया हो",
+ "Never guess. talking_head: one person to the camera. promo: an advertisement. other: anything else, like a wedding film.": "अंदाज़ा नहीं लगाएँ। talking_head: कैमरे से बात करता एक व्यक्ति। promo: विज्ञापन। other: बाकी सब, जैसे शादी की फ़िल्म।",
+ "The written story or script, only if the client gives one. What it is about is not enough.": "लिखी हुई कहानी या स्क्रिप्ट, सिर्फ़ अगर क्लाइंट दे। वह किस बारे में है, यह काफ़ी नहीं।"
 }

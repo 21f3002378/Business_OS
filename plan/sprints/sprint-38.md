@@ -123,7 +123,9 @@ Write a new version of `catalog/forms/order_video.json` with the questions of th
 5. **Story:** `story` or `script`, `narrator` (copy of own voice, standard AI voice, the client records), `rights_ok`, `music_mood`.
 6. Write Hindi lines for every label, hint and option (D148).
 
-### S38-05 The Receptionist learns the kinds (P0, 4 h)
+### S38-05 The Receptionist learns the kinds (P0, 4 h) — done 2026-12-22, NOT at the bar (see below)
+
+**Measured with Claude Haiku 5.5, three runs on the 20 new cases (v01 to v20), cost $0.059:** run 1: 13 of 20, 3 dangerous; run 2: 19 of 20, 1 dangerous; run 3: 17 of 20, 2 dangerous. Between runs only the hint of the kind, the form (the voice is not asked for a story), one line of the instructions and the hint of the script changed; the cases did not. The dangerous marks of runs 2 and 3 are one detail that the model fills by itself: `files_note` (what the files are) or `story_or_script`. The bar is not met (19 of 20 and no dangerous mistake), and no score was saved. No more runs (D199). In the report and the stop C list.
 
 1. Change the Receptionist's `fill_form` settings for the video form:
    - the kind is chosen from the list, and never guessed: "not sure" becomes a question;

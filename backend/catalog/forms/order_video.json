@@ -2,7 +2,7 @@
   "key": "order_video",
   "title": "Video order",
   "about": "A client orders a video from a studio.",
-  "version": 1,
+  "version": 2,
   "words": "video reel film edit footage shoot youtube wedding ad shorts podcast",
   "sections": [
     {
@@ -60,7 +60,7 @@
         "promo",
         "other"
       ],
-      "hint": "We never guess this. It decides what we ask next and who edits it."
+      "hint": "Never guess. talking_head: one person to the camera. promo: an advertisement. other: anything else, like a wedding film."
     },
     {
       "key": "posted_on",
@@ -110,7 +110,17 @@
         "standard_ai_voice",
         "own_recorded_voiceover"
       ],
-      "hint": "A copy of a voice needs the client's recorded yes. Default: their own voice as it is."
+      "hint": "A copy of a voice needs the client's recorded yes. Default: their own voice as it is.",
+      "show_when": {
+        "field": "kind",
+        "in": [
+          "talking_head",
+          "shorts",
+          "podcast",
+          "promo",
+          "other"
+        ]
+      }
     },
     {
       "key": "captions",
@@ -343,7 +353,7 @@
       "key": "story_or_script",
       "label": "The story or the script",
       "kind": "long_text",
-      "hint": "The words of the story, or what it is about.",
+      "hint": "The written story or script, only if the client gives one. What it is about is not enough.",
       "section": "story"
     },
     {
