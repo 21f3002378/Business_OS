@@ -44,7 +44,7 @@ The owner approves the plan before any cut. Code turns choices into times, rende
 
 ## Tasks
 
-### S39-01 The ability "choose parts" (`ab.choose`) (P0, 8 h, Opus helper)
+### S39-01 The ability "choose parts" (`ab.choose`) (P0, 8 h, Opus helper) — done 2026-12-22 (the ability is `ab.pick_parts`: `ab.choose` is the doubts picker of sprint 38; D213)
 
 1. **Generic, not only for video:** choose items from a numbered list, under rules, and group them.
    - Settings: `{list: finder key, rules: text plan key, group_into_sections: bool, keep_order: bool, longest_title, target: fact key or null, must: [kinds]}`.
@@ -72,7 +72,7 @@ The owner approves the plan before any cut. Code turns choices into times, rende
    - **dangerous:** cutting a `must_keep` marked `meaning`, or keeping a phrase marked `private` against the brief.
 4. Tests with fixed lists: each check, the correction round, grading.
 
-### S39-02 Rules for talking-head, in data (P0, 3 h)
+### S39-02 Rules for talking-head, in data (P0, 3 h) — done 2026-12-22
 
 `catalog/video/rules/talking_head.json` (a text plan for `ab.choose`).
 

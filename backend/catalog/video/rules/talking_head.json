@@ -1,0 +1,28 @@
+{
+  "title": "Cutting a talking-head video",
+  "cut": [
+    "A false start that is said again right after it (the speaker stops and begins the sentence again): cut the false start, reason mistake.",
+    "The wrong take of a repeat: when a part is said twice or more, keep the later, complete one and cut the others (reason retake), unless an answer says to keep the other take.",
+    "Talk to the crew or the camera, like asking if it is recording or if it can start: reason mistake.",
+    "Coughs and long 'umm' or 'uh' parts that are marked [filler]: reason filler.",
+    "Off-topic parts: cut them only when the pace in the brief is tight (reason off_topic); with a normal pace cut only the clearly unrelated; with a relaxed pace keep them.",
+    "A part marked [private] goes (reason private), unless the client's answer says to keep it.",
+    "Whatever the brief says must go (reason asked_to_cut).",
+    "When the kept parts are longer than the target, cut the least important parts first (reason too_long)."
+  ],
+  "keep": [
+    "Every point of the talk: never cut a part that makes a point that is said nowhere else.",
+    "Whatever the brief says must stay.",
+    "A joke, when the pace is relaxed.",
+    "When unsure whether a part is a mistake or a point, keep it."
+  ],
+  "pace": {
+    "tight": {"longest_pause_seconds": 0.3},
+    "normal": {"longest_pause_seconds": 0.6},
+    "relaxed": {"longest_pause_seconds": 1.0}
+  },
+  "sections": [
+    "From 2 to 8 sections; each is one topic.",
+    "A title is at most 50 characters, plain words, in the language of the talk (Hinglish stays Hinglish)."
+  ]
+}
