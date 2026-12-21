@@ -41,7 +41,7 @@ def hand_out(claim: Claim, parts: list[Part], checkpoint: dict[str, Any]) -> boo
         raise DelegationError("the work is handed on too many times")
     busy = {(task.assignee_id, task.type) for task in ancestors}
     for part in parts:
-        if (part.member_id, part.type) in busy:
+        if part.member_id and (part.member_id, part.type) in busy:
             raise DelegationError(f"part {part.key!r} gives the work back to who gave it away")
 
     number = checkpoint.get("round", 1)
@@ -54,9 +54,13 @@ def hand_out(claim: Claim, parts: list[Part], checkpoint: dict[str, Any]) -> boo
         actor = Actor(kind="member", id=str(claim.member_id))
         ids: dict[str, uuid.UUID] = {}
         for part in _first_things_first(parts):
-            member = db.session.scalars(
-                scoped(Member, claim.company_id).where(Member.id == part.member_id)
-            ).one()
+            member = (
+                db.session.scalars(
+                    scoped(Member, claim.company_id).where(Member.id == part.member_id)
+                ).one()
+                if part.member_id
+                else None
+            )
             task, _ = tasks.create_task(
                 claim.company_id,
                 type=part.type,
@@ -68,6 +72,8 @@ def hand_out(claim: Claim, parts: list[Part], checkpoint: dict[str, Any]) -> boo
                 parent_id=claim.task_id,
                 workflow_run_id=claim.workflow_run_id,
                 depends_on=[ids[key] for key in part.after],
+                part_kind=part.kind,
+                skip=part.skip,
             )
             ids[part.key] = task.id
             emit_event(
@@ -80,6 +86,8 @@ def hand_out(claim: Claim, parts: list[Part], checkpoint: dict[str, Any]) -> boo
                     "to_member_id": part.member_id,
                 },
             )
+        # Parts that were all skipped, or that need nobody, would otherwise wait for the tick
+        tasks._start_if_free(Task.id == claim.task_id)
     return True
 
 

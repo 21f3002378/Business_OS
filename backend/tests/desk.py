@@ -110,7 +110,11 @@ class Desk:
         return set_rule(self.company_id, tool_key=BUY, rule=rule, actor=USER, **more)
 
     def spent(self) -> list[int]:
-        query = select(LedgerEntry.amount_minor).where(LedgerEntry.kind == "expense")
+        query = (
+            select(LedgerEntry.amount_minor)
+            .where(LedgerEntry.kind == "expense")
+            .order_by(LedgerEntry.created_at, LedgerEntry.id)
+        )
         return list(db.session.scalars(query))
 
     def decide(self, approval, decision, **more):

@@ -38,8 +38,21 @@ def send_task_after_commit(task_id: uuid.UUID, *, interactive: bool = False) -> 
     if kept is not None:
         after_commit(lambda: kept.append(task_id))
         return
-    queue = INTERACTIVE if interactive else BACKGROUND
+    queue = _job_queue(task_id) or (INTERACTIVE if interactive else BACKGROUND)
     after_commit(lambda: _send(task_id, queue))
+
+
+def _job_queue(task_id: uuid.UUID) -> str | None:
+    """A machine job goes to the queue of its own worker, whatever asked for it."""
+    from sqlalchemy import select
+
+    from app.engine.tools.jobs import get_job
+    from app.extensions import db
+    from app.models.work import Task
+
+    kind = db.session.scalar(select(Task.type).where(Task.id == task_id))
+    job = get_job(kind.removeprefix("job.")) if kind and kind.startswith("job.") else None
+    return job.queue if job else None
 
 
 def _send(task_id: uuid.UUID, queue: str) -> None:

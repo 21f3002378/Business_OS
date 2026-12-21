@@ -33,6 +33,8 @@ class TickResult:
     given_back: int = 0
     woken: int = 0
     daily: int = 0
+    reminded: int = 0
+    defaulted: int = 0
 
 
 def run_tick(now: datetime | None = None) -> TickResult:
@@ -52,6 +54,8 @@ def run_tick(now: datetime | None = None) -> TickResult:
         given_back=_part(lambda _now: credits.give_back_ended(), now, 0),
         woken=_part(lambda _now: credits.wake_all_waiting(), now, 0),
         daily=_part(run_daily_of_packs, now, 0),
+        reminded=_part(tasks.remind_waits, now, 0),
+        defaulted=_part(tasks.default_waits, now, 0),
     )
 
 

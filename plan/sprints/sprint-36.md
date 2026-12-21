@@ -105,7 +105,7 @@ The packs register them, as they register receivers today.
    - a `workflow` step does not call its own workflow, directly or through another.
 7. Tests: one valid file of each kind; one invalid file for each check.
 
-### S36-03 The runner (P0, 10 h, Opus helper)
+### S36-03 The runner (P0, 10 h, Opus helper) — done 2026-12-21
 
 `app/engine/workflows.py`:
 1. **`next_parts`** builds parts of every kind. A step whose `when` is false becomes a part already "skipped". `after` treats skipped as done. `only_once` works as today.

@@ -30,8 +30,9 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.history import Event
 from app.models.org import AT_WORK, Member
-from app.models.work import Trigger
+from app.models.work import Task, Trigger
 from app.services.company.companies import being_made, get_company
+from app.services.work import tasks
 from app.services.work.tasks import create_task, now_utc
 
 logger = logging.getLogger(__name__)
@@ -181,6 +182,7 @@ def _react(event: Event) -> int:
 
     if get_company(event.company_id).archived_at is not None:
         return 0
+    _end_waits(event)
     query = scoped(Trigger, event.company_id).where(Trigger.enabled)
     if event.type == SCHEDULE_DUE:
         query = query.where(Trigger.id == uuid.UUID(event.payload["trigger_id"]))
@@ -191,6 +193,36 @@ def _react(event: Event) -> int:
         for trigger in db.session.scalars(query.order_by(Trigger.key)).all()
         if trigger.filter.items() <= event.payload.items()
     )
+
+
+def _end_waits(event: Event) -> None:
+    """A part that waits for this kind of event about the same subject is done (S36-03).
+
+    The subject is a field of the payload and its value: "order_id=7". A wait never ends for an
+    event about something else. Ending a wait is safe to repeat, so a retried event does no harm.
+    """
+    subjects = [
+        f"{name}={value}"
+        for name, value in event.payload.items()
+        if isinstance(value, str | int) and not isinstance(value, bool)
+    ]
+    if not subjects:
+        return
+    waiting = db.session.scalars(
+        select(Task.id).where(
+            Task.company_id == event.company_id,
+            Task.status == "waiting",
+            Task.wait_event == event.type,
+            Task.wait_subject.in_(subjects),
+        )
+    ).all()
+    for task_id in waiting:
+        tasks.end_wait(
+            event.company_id,
+            task_id,
+            {**event.payload, "event_id": str(event.id)},
+            actor=Actor.system(),
+        )
 
 
 def _fire(trigger: Trigger, event: Event) -> bool:

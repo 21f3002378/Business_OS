@@ -32,7 +32,6 @@ def upgrade():
         batch_op.add_column(sa.Column('version', sa.Integer(), server_default='1', nullable=False))
         batch_op.add_column(sa.Column('part_id', sa.Uuid(), nullable=True))
         batch_op.create_index(batch_op.f('ix_playbook_runs_part_id'), ['part_id'], unique=False)
-        batch_op.create_foreign_key('fk_playbook_runs_part_id_tasks', 'tasks', ['part_id'], ['id'])
 
     with op.batch_alter_table('tasks', schema=None) as batch_op:
         batch_op.add_column(sa.Column('part_kind', sa.Enum('work', 'job', 'wait', 'workflow', name='task_part_kind', native_enum=False, create_constraint=True, length=16), server_default='work', nullable=False))
@@ -57,7 +56,6 @@ def downgrade():
         batch_op.drop_column('part_kind')
 
     with op.batch_alter_table('playbook_runs', schema=None) as batch_op:
-        batch_op.drop_constraint('fk_playbook_runs_part_id_tasks', type_='foreignkey')
         batch_op.drop_index(batch_op.f('ix_playbook_runs_part_id'))
         batch_op.drop_column('part_id')
         batch_op.drop_column('version')

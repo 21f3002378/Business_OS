@@ -5,11 +5,13 @@ from __future__ import annotations
 import logging
 import time
 import uuid
+from datetime import datetime, timedelta
 from typing import Any
 
 from flask import current_app
 
 from app.core.errors import AppError
+from app.core.history import Actor
 from app.core.scope import scoped
 from app.core.task_kinds import (
     AskOwner,
@@ -20,8 +22,11 @@ from app.core.task_kinds import (
     WaitUntil,
     get_task_kind,
 )
+from app.core.transaction import transaction
 from app.engine import delegation
 from app.engine.catalog.employee_spec import EmployeeSpecDoc
+from app.engine.tools.jobs import JobFailed, get_job, may_run, subject_maker
+from app.engine.workflows import ask_again, start_workflow
 from app.extensions import db
 from app.models.workforce import EmployeeSpec
 from app.services.work import approvals, tasks
@@ -37,6 +42,8 @@ def execute_task(task_id: uuid.UUID) -> str:
     claim = tasks.claim_task(task_id)
     if claim is None:
         return "skipped"
+    if claim.part_kind != "work":
+        return _machine_part(claim)
     try:
         result = _work(claim)
     except HandOut as stop:
@@ -68,6 +75,88 @@ def execute_task(task_id: uuid.UUID) -> str:
         tasks.fail_for_now(claim, UNEXPECTED)
         return "failed for now"
     return "done" if tasks.finish(claim, result) else "too late"
+
+
+def _machine_part(claim: Claim) -> str:
+    """A part that no member does: a job runs, a wait begins, another workflow starts (S36-03)."""
+    try:
+        if claim.part_kind == "job":
+            return _job(claim)
+        if claim.part_kind == "wait":
+            return _wait(claim)
+        return _call(claim)
+    except (NeedsHelp, AppError) as stop:
+        db.session.rollback()
+        tasks.escalate(claim, getattr(stop, "reason", None) or stop.message)
+        return "needs help"
+    except Exception:
+        logger.exception("task %s failed unexpectedly", claim.task_id)
+        db.session.rollback()
+        tasks.fail_for_now(claim, UNEXPECTED)
+        return "failed for now"
+
+
+def _job(claim: Claim) -> str:
+    job = get_job(claim.type.removeprefix("job."))
+    if job is None or not may_run(job, claim.company_id):
+        raise NeedsHelp("This machine work is not available for this company.")
+    try:
+        result = job.run(claim.company_id, claim.task_id, claim.input.get("settings") or {})
+    except JobFailed as failed:
+        db.session.rollback()
+        tasks.escalate(claim, str(failed))
+        return "needs help"
+    return "done" if tasks.finish(claim, result) else "too late"
+
+
+def _wait(claim: Claim) -> str:
+    wait = claim.input["wait"]
+    now = tasks.now_utc()
+
+    def at(hours: int | None) -> datetime | None:
+        return now + timedelta(hours=hours) if hours else None
+
+    ok = tasks.conclude(
+        claim,
+        "waiting",
+        run_status="waiting",
+        reason=f"Waiting for {wait['event_type']}.",
+        wait_event=wait["event_type"],
+        wait_subject=wait["subject"],
+        remind_on=at(wait.get("remind_after_hours")),
+        default_on=at(wait.get("default_after_hours")),
+    )
+    return "waiting" if ok else "too late"
+
+
+def _call(claim: Claim) -> str:
+    call = claim.input["call"]
+    with transaction():
+        # The part waits first, in the same transaction that starts the child, so the child can
+        # not finish before the part is ready to hear of it
+        if not tasks.conclude(
+            claim, "waiting", run_status="waiting", reason="Waiting for the work."
+        ):
+            return "too late"
+        about = call.get("about")
+        if call["subject"] != "same":
+            maker = subject_maker(call["subject"])
+            if maker is None:
+                raise NeedsHelp("The way to make what the other workflow is about is missing.")
+            made = maker(claim.company_id, call.get("settings") or {}, call.get("parent") or {})
+            about = made.get(call["about_key"])
+        task, created = start_workflow(
+            claim.company_id,
+            call["workflow"],
+            actor=Actor.system(),
+            because="Asked for by another workflow.",
+            about=about,
+            idempotency_key=f"call:{claim.task_id}:{claim.attempt}",
+            part_id=claim.task_id,
+        )
+        if not created:
+            ask_again(claim.company_id, task, actor=Actor.system())
+    return "waiting"
 
 
 def _hand_out(claim: Claim, stop: HandOut) -> str:

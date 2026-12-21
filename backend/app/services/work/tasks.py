@@ -41,7 +41,9 @@ RETRY_DELAYS = (timedelta(minutes=1), timedelta(minutes=5), timedelta(minutes=15
 STALE_READY = timedelta(minutes=2)
 
 # Nothing will happen to these any more
-FINISHED = ("done", "failed", "cancelled")
+FINISHED = ("done", "failed", "cancelled", "skipped")
+# What a part that others wait for must be, for them to go on
+GONE_ON = ("done", "skipped")
 
 REPLACED = "Replaced by a newer one."
 WORKER_LOST = "The work was interrupted several times before it could finish."
@@ -59,7 +61,7 @@ def create_task(
     *,
     type: str,
     title: str,
-    member: Member,
+    member: Member | None,
     actor: Actor,
     input: dict[str, Any] | None = None,
     idempotency_key: str | None = None,
@@ -68,6 +70,8 @@ def create_task(
     parent_id: uuid.UUID | None = None,
     workflow_run_id: uuid.UUID | None = None,
     depends_on: Sequence[uuid.UUID] = (),
+    part_kind: str = "work",
+    skip: bool = False,
 ) -> tuple[Task, bool]:
     """A task for one member of the company, and whether it is new.
 
@@ -77,9 +81,15 @@ def create_task(
     """
     with transaction():
         company = get_company(company_id)
-        spec = current_spec(member)
-        problem = _why_not(member, spec, type)
-        status = "needs_help" if problem else "pending" if depends_on else "ready"
+        # A job, a wait or a call has no member: nobody has to be able to do it
+        spec = current_spec(member) if member else None
+        problem = _why_not(member, spec, type) if member else None
+        waits = bool(depends_on) and bool(
+            db.session.scalar(
+                select(func.count()).where(Task.id.in_(depends_on), Task.status.not_in(GONE_ON))
+            )
+        )
+        status = "skipped" if skip else "needs_help" if problem else "pending" if waits else "ready"
         task_id = db.session.scalar(
             insert(Task)
             .values(
@@ -87,7 +97,8 @@ def create_task(
                 company_id=company_id,
                 type=type,
                 title=title[:200],
-                assignee_id=member.id,
+                assignee_id=member.id if member else None,
+                part_kind=part_kind,
                 created_by_kind=actor.kind,
                 created_by_id=actor.id,
                 status=status,
@@ -116,7 +127,7 @@ def create_task(
             )
             for other in depends_on
         )
-        details = {"type": type, "title": task.title, "member_id": member.id}
+        details = {"type": type, "title": task.title, "member_id": member.id if member else None}
         history(company_id, task.id, "task.created", actor, {"status": task.status, **details})
         if status == "ready":
             send_task_after_commit(task.id, interactive=actor.kind == "user")
@@ -210,9 +221,9 @@ def try_again(company_id: uuid.UUID, task_id: uuid.UUID, *, actor: Actor) -> Tas
     """A person looked at a task that needed help and wants it to run once more."""
     with transaction():
         task = get_task(company_id, task_id)
-        member = db.session.get_one(Member, task.assignee_id)
-        spec = current_spec(member)
-        problem = _why_not(member, spec, task.type)
+        member = db.session.get(Member, task.assignee_id) if task.assignee_id else None
+        spec = current_spec(member) if member else None
+        problem = _why_not(member, spec, task.type) if member else None
         if problem:
             raise AppError(problem, code="cannot_run", status=409)
         waits = db.session.scalar(select(_waits_for_another(task.id)))
@@ -225,7 +236,7 @@ def try_again(company_id: uuid.UUID, task_id: uuid.UUID, *, actor: Actor) -> Tas
                 status_reason=None,
                 next_attempt_at=None,
                 # A fresh start, so it uses the employee's present job description
-                spec_version=spec.version,
+                spec_version=spec.version if spec else None,
             )
             .returning(Task.status)
         )
@@ -252,7 +263,7 @@ class Claim:
     task_id: uuid.UUID
     company_id: uuid.UUID
     run_id: uuid.UUID
-    member_id: uuid.UUID
+    member_id: uuid.UUID | None
     attempt: int
     type: str
     input: dict[str, Any]
@@ -260,6 +271,7 @@ class Claim:
     parent_id: uuid.UUID | None
     workflow_run_id: uuid.UUID | None
     checkpoint: dict[str, Any] | None
+    part_kind: str = "work"
 
 
 def claim_task(task_id: uuid.UUID, *, now: datetime | None = None) -> Claim | None:
@@ -289,6 +301,7 @@ def claim_task(task_id: uuid.UUID, *, now: datetime | None = None) -> Claim | No
                 Task.parent_id,
                 Task.workflow_run_id,
                 Task.checkpoint,
+                Task.part_kind,
             )
             .execution_options(synchronize_session=False)
         ).one_or_none()
@@ -323,6 +336,7 @@ def claim_task(task_id: uuid.UUID, *, now: datetime | None = None) -> Claim | No
             parent_id=row.parent_id,
             workflow_run_id=row.workflow_run_id,
             checkpoint=row.checkpoint,
+            part_kind=row.part_kind,
         )
 
 
@@ -383,10 +397,14 @@ def conclude(
         else:
             close_run(claim.run_id, run_status, reason)
             details = {"status": status, "attempt": claim.attempt, "reason": reason}
-            actor = Actor(kind="member", id=str(claim.member_id))
+            actor = (
+                Actor(kind="member", id=str(claim.member_id)) if claim.member_id else Actor.system()
+            )
             history(claim.company_id, claim.task_id, f"task.{status}", actor, details)
             if status == "done":
                 after_done(claim.company_id, claim.task_id)
+            elif status in ("needs_help", "failed"):
+                _child_run_needs_help(claim.task_id, reason)
     if mine is None:
         logger.warning("task %s: attempt %d came too late", claim.task_id, claim.attempt)
     return mine is not None
@@ -411,6 +429,7 @@ def after_done(company_id: uuid.UUID, task_id: uuid.UUID) -> None:
     sees both done.
     """
     done = db.session.get_one(Task, task_id, populate_existing=True)
+    _child_run_is_done(done)
     followers = select(TaskDependency.task_id).where(TaskDependency.depends_on_id == task_id)
     _start_if_free(Task.id.in_(followers))
     if done.parent_id:
@@ -451,7 +470,7 @@ def _start_if_free(which: Any) -> int:
                 and_(
                     Task.status == "waiting_children",
                     exists().where(part.parent_id == Task.id),
-                    ~exists().where(part.parent_id == Task.id, part.status != "done"),
+                    ~exists().where(part.parent_id == Task.id, part.status.not_in(GONE_ON)),
                 ),
             ),
         )
@@ -470,7 +489,7 @@ def _waits_for_another(task_id: Any) -> Any:
     return exists().where(
         TaskDependency.task_id == task_id,
         TaskDependency.depends_on_id == first.id,
-        first.status != "done",
+        first.status.not_in(GONE_ON),
     )
 
 
@@ -577,3 +596,125 @@ def resend_stale_tasks(now: datetime) -> int:
 def _send_all(rows: Any) -> None:
     for row in rows:
         send_task_after_commit(row.id, interactive=row.created_by_kind == "user")
+
+
+# --- Waits, and runs that do a part of another run (S36-03) -------------------------------
+
+
+def end_wait(
+    company_id: uuid.UUID,
+    task_id: uuid.UUID,
+    result: dict[str, Any],
+    *,
+    actor: Actor,
+    defaulted: bool = False,
+) -> bool:
+    """The thing a part waits for happened (or its time ran out): the part is done.
+
+    The parent is locked first, as everywhere, and the part must still be waiting: two events
+    at the same moment, or an event and the default, end a wait only once.
+    """
+    with transaction():
+        parent_id = db.session.scalar(select(Task.parent_id).where(Task.id == task_id))
+        lock_task(parent_id)
+        ended = db.session.scalar(
+            update(Task)
+            .where(Task.id == task_id, Task.status == "waiting")
+            .values(
+                status="done",
+                result=to_jsonable_python(result),
+                status_reason=None,
+                remind_on=None,
+                default_on=None,
+            )
+            .returning(Task.id)
+            .execution_options(synchronize_session=False)
+        )
+        if ended is None:
+            return False
+        history(company_id, task_id, "task.done", actor, {"status": "done", "defaulted": defaulted})
+        if defaulted:
+            emit_event(company_id, "workflow.defaulted", {"task_id": task_id})
+        after_done(company_id, task_id)
+    return True
+
+
+def remind_waits(now: datetime) -> int:
+    """A wait that has gone on long enough sends its reminder, once."""
+    with transaction():
+        rows = db.session.execute(
+            update(Task)
+            .where(Task.status == "waiting", Task.remind_on <= now)
+            .where(tick_may_touch(Task.company_id))
+            .values(remind_on=None)
+            .returning(Task.id, Task.company_id, Task.wait_event, Task.title)
+            .execution_options(synchronize_session=False)
+        ).all()
+        for row in rows:
+            payload = {"task_id": row.id, "wait_event": row.wait_event, "title": row.title}
+            emit_event(row.company_id, "workflow.reminder", payload)
+    return len(rows)
+
+
+def default_waits(now: datetime) -> int:
+    """A wait whose time ran out ends with its default."""
+    with transaction():
+        due = db.session.execute(
+            select(Task.id, Task.company_id, Task.input)
+            .where(Task.status == "waiting", Task.default_on <= now)
+            .where(tick_may_touch(Task.company_id))
+        ).all()
+    ended = 0
+    for row in due:
+        default = (row.input.get("wait") or {}).get("default") or {}
+        if end_wait(
+            row.company_id,
+            row.id,
+            default | {"defaulted": True},
+            actor=Actor.system(),
+            defaulted=True,
+        ):
+            ended += 1
+    return ended
+
+
+def _run_of_part(task_id: uuid.UUID) -> tuple[uuid.UUID | None, uuid.UUID | None]:
+    """The part of a parent run that this task is the leader of, if it is one."""
+    from app.models.work import WorkflowRun
+
+    row = db.session.execute(
+        select(Task.parent_id, WorkflowRun.part_id)
+        .join(WorkflowRun, WorkflowRun.id == Task.workflow_run_id)
+        .where(Task.id == task_id)
+    ).one_or_none()
+    if row is None or row.parent_id is not None:
+        return None, None
+    return row.part_id, task_id
+
+
+def _child_run_is_done(done: Task) -> None:
+    """A child run's leader is done: the part of the parent run that called it is done."""
+    part_id, _ = _run_of_part(done.id)
+    if part_id:
+        end_wait(done.company_id, part_id, done.result or {}, actor=Actor.system())
+
+
+def _child_run_needs_help(task_id: uuid.UUID, reason: str | None) -> None:
+    """Something in a child run needs help: the part that called the run needs help too."""
+    from app.models.work import WorkflowRun
+
+    part_id = db.session.scalar(
+        select(WorkflowRun.part_id)
+        .join(Task, Task.workflow_run_id == WorkflowRun.id)
+        .where(Task.id == task_id)
+    )
+    if part_id:
+        db.session.execute(
+            update(Task)
+            .where(Task.id == part_id, Task.status == "waiting")
+            .values(
+                status="needs_help",
+                status_reason=f"The work it asked for needs help: {reason}"[:500],
+            )
+            .execution_options(synchronize_session=False)
+        )

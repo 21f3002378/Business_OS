@@ -11,15 +11,22 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
 from app.core.live import announce
 from app.core.scope import scoped
-from app.core.task_kinds import Part, TaskContext
+from app.core.task_kinds import NeedsHelp, Part, TaskContext
 from app.core.transaction import transaction
-from app.engine.catalog.workflow_doc import WorkflowDoc
+from app.engine.catalog.workflow_doc import (
+    JobStep,
+    WaitStep,
+    When,
+    WorkflowDoc,
+    WorkStep,
+)
+from app.engine.tools.jobs import facts_reader
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Task, Workflow, WorkflowRun
@@ -143,9 +150,10 @@ def start_workflow(
     because: str | None = None,
     event: dict[str, Any] | None = None,
     idempotency_key: str | None = None,
-    about: uuid.UUID | None = None,
+    about: uuid.UUID | str | None = None,
     title: str | None = None,
     more: dict[str, Any] | None = None,
+    part_id: uuid.UUID | None = None,
 ) -> tuple[Task, bool]:
     """The leader's task, and whether it is new. Only one may be open at a time, or one for
     each ``about``. ``more`` is what the parts need to know besides."""
@@ -174,12 +182,21 @@ def start_workflow(
             same = Task.idempotency_key == idempotency_key
             found = db.session.scalar(scoped(Task, company_id).where(same))
         if found:
+            if part_id:
+                # A run that is open already does this part too
+                db.session.execute(
+                    update(WorkflowRun)
+                    .where(WorkflowRun.id == found.workflow_run_id, WorkflowRun.part_id.is_(None))
+                    .values(part_id=part_id)
+                )
             return found, False
         run = WorkflowRun(
             id=uuid.uuid4(),
             company_id=company_id,
             workflow_id=workflow.id,
             because=because,
+            version=workflow.version,
+            part_id=part_id,
             data_origin="system",
         )
         db.session.add(run)
@@ -227,19 +244,109 @@ def next_parts(context: TaskContext) -> list[Part]:
         from app.services.company import posts
 
         raise posts.missing_error(context.company_id, doc, missing)
-    steps = [step for step in doc.work_steps if context.round == 1 or not step.only_once]
+    steps = [step for step in doc.steps if context.round == 1 or not step.only_once]
     keys = {step.key for step in steps}
-    return [
-        Part(
-            key=step.key,
-            member_id=members[step.role].id,
-            type=step.task_type,
-            title=_title(members[step.role], step.task_type),
-            input=doc.settings | context.input.get("for_parts", {}),
-            after=tuple(key for key in step.after if key in keys),
+    facts = _facts_of(doc, context)
+    subject = {doc.about: str(context.input[doc.about])} if doc.about else {}
+    common = doc.settings | context.input.get("for_parts", {})
+    parts = []
+    for step in steps:
+        skip = bool(step.when) and not _holds(step.when, facts, step.key)
+        after = tuple(key for key in step.after if key in keys)
+        if isinstance(step, WorkStep):
+            member = members[step.role]
+            title = _title(member, step.task_type)
+            parts.append(Part(step.key, member.id, step.task_type, title, common, after, skip=skip))
+        elif isinstance(step, JobStep):
+            work = common | {"settings": step.settings}
+            parts.append(
+                Part(
+                    step.key,
+                    None,
+                    f"job.{step.job}",
+                    step.job.replace("_", " ").capitalize(),
+                    work,
+                    after,
+                    "job",
+                    skip,
+                )
+            )
+        elif isinstance(step, WaitStep):
+            wait = {
+                "event_type": step.event_type,
+                "subject": f"{doc.about}={subject[doc.about]}",
+                "remind_after_hours": step.remind_after_hours,
+                "default_after_hours": step.default_after_hours,
+                "default": step.default,
+            }
+            title = f"Waiting for {step.event_type}"
+            parts.append(
+                Part(
+                    step.key,
+                    None,
+                    f"wait.{step.key}",
+                    title,
+                    common | {"wait": wait},
+                    after,
+                    "wait",
+                    skip,
+                )
+            )
+        else:
+            call = {
+                "workflow": step.workflow,
+                "subject": step.subject,
+                "about": next(iter(subject.values()), None),
+                "settings": step.settings,
+                "parent": subject,
+                "about_key": _about_key_of(context.company_id, step.workflow),
+            }
+            parts.append(
+                Part(
+                    step.key,
+                    None,
+                    f"workflow.{step.workflow}",
+                    step.workflow.replace("_", " ").capitalize(),
+                    common | {"call": call},
+                    after,
+                    "workflow",
+                    skip,
+                )
+            )
+    return parts
+
+
+def _about_key_of(company_id: uuid.UUID, key: str) -> str | None:
+    definition = db.session.scalar(
+        select(Workflow.definition).where(Workflow.company_id == company_id, Workflow.key == key)
+    )
+    return WorkflowDoc.model_validate(definition).about if definition else None
+
+
+def _facts_of(doc: WorkflowDoc, context: TaskContext) -> dict[str, Any]:
+    if not doc.facts_from or not any(step.when for step in doc.steps):
+        return {}
+    reader = facts_reader(doc.facts_from)
+    if reader is None:
+        raise NeedsHelp("The facts this workflow needs cannot be read yet.")
+    subject = {doc.about: str(context.input[doc.about])} if doc.about else {}
+    return reader(context.company_id, subject)
+
+
+def _holds(when: When, facts: dict[str, Any], step_key: str) -> bool:
+    """Whether the condition of a step is true. A fact that is missing is an error, not a no."""
+    if when.fact not in facts:
+        raise NeedsHelp(
+            f"We could not tell whether to do {step_key!r}: {when.fact!r} is not known."
         )
-        for step in steps
-    ]
+    value = facts[when.fact]
+    if when.equals is not None:
+        return value == when.equals
+    if when.in_ is not None:
+        return value in when.in_
+    if when.above is not None:
+        return isinstance(value, int | float) and value > when.above
+    return (value is not None and value != "" and value is not False) is bool(when.is_set)
 
 
 def what_colleagues_say(context: TaskContext) -> list[dict[str, Any]]:
@@ -255,7 +362,9 @@ def what_colleagues_say(context: TaskContext) -> list[dict[str, Any]]:
             "title": members[part.member_id].title,
             "says": part.result.get("headline"),
         }
+        # A machine, a wait or another workflow has no colleague to name
         for part in context.parts.values()
+        if part.member_id in members
     ]
 
 

@@ -198,5 +198,7 @@ def test_a_sorted_message_gives_one_line_in_the_chat(desk):
     desk.writes("I am not happy with the work", {"sort": "thanks", "words": "happy"})
     lines = [line.text for line in chat_lines(desk.studio.company_id, "cw.message_sorted")]
     assert len(lines) == 2
-    assert "sorted a message" in lines[0] and "a question" in lines[0].casefold()
-    assert "a complaint" in lines[1].casefold() and "for you" in lines[1]
+    # Both lines are made in the same moment, so their order is not told
+    question, complaint = sorted(lines, key=lambda line: "a complaint" in line.casefold())
+    assert "sorted a message" in question and "a question" in question.casefold()
+    assert "a complaint" in complaint.casefold() and "for you" in complaint

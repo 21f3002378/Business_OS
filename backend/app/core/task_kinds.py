@@ -37,11 +37,16 @@ class Part:
     """One piece of work for a colleague. ``after`` names the parts that come first."""
 
     key: str
-    member_id: uuid.UUID
+    # None for a part that no member does: a job, a wait, or another workflow (S36-03)
+    member_id: uuid.UUID | None
     type: str
     title: str
     input: dict[str, Any] = field(default_factory=dict)
     after: tuple[str, ...] = ()
+    # "work", "job", "wait" or "workflow"
+    kind: str = "work"
+    # The condition of the step was not true: the part is made already skipped
+    skip: bool = False
 
 
 class HandOut(TaskStopped):

@@ -159,9 +159,9 @@ class WorkflowRun(CompanyScoped, db.Model):
     # The version of the workflow when the run started
     version: Mapped[int] = mapped_column(nullable=False, default=1, server_default="1")
     # The part of a parent run that this run does (a step of kind "workflow")
-    part_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("tasks.id", use_alter=True, name="fk_playbook_runs_part_id_tasks"), index=True
-    )
+    # (No foreign key: tasks and runs already point at each other, and the data of a company must
+    # stay possible to delete in any order.)
+    part_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
 
 
 class Trigger(CompanyScoped, db.Model):
