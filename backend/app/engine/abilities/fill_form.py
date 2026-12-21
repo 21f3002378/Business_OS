@@ -111,6 +111,7 @@ def facts_of(form: Form, texts: list[dict[str, Any]], today: date) -> dict[str, 
                     "required": each.required,
                     **({"options": list(each.options)} if each.options else {}),
                     **({"hint": each.hint} if each.hint else {}),
+                    **_when_words(each),
                 }
                 for each in form.fields
             ],
@@ -118,6 +119,15 @@ def facts_of(form: Form, texts: list[dict[str, Any]], today: date) -> dict[str, 
         "texts": [{"by": text.get("by", "client"), "text": text["text"]} for text in texts],
         "today": today.isoformat(),
     }
+
+
+def _when_words(field: Any) -> dict[str, Any]:
+    """Tell the model when a field matters, so it does not fill a field that does not fit."""
+    rule = field.show_when
+    if rule is None:
+        return {}
+    test = f"is one of {', '.join(rule.one_of)}" if rule.one_of else "is given"
+    return {"only_if": f"{rule.field} {test}"}
 
 
 def _all_text(texts: list[dict[str, Any]]) -> str:
@@ -167,7 +177,10 @@ def read_answer(
             is_it = "fits"
         elif is_it == "other" and not stands_in(str(answer.get("is_it_words", "")), said):
             problems.append("is_it_words: copy the words that show it from the texts.")
-    missing = [each.key for each in form.fields if each.required and each.key not in values]
+    # A field that does not show for this kind of order keeps no value and is never asked
+    shown = form.shown_keys({key: each["value"] for key, each in values.items()})
+    values = {key: each for key, each in values.items() if key in shown}
+    missing = form.missing_keys({key: each["value"] for key, each in values.items()})
     questions: dict[str, str] = {}
     for key in missing:
         text = asked.get(key, "").strip()
@@ -203,7 +216,7 @@ def read_answer(
 
 
 def _nothing(form: Form) -> dict[str, Any]:
-    missing = [each.key for each in form.fields if each.required]
+    missing = form.missing_keys({})
     return {
         "values": {},
         "missing": missing,

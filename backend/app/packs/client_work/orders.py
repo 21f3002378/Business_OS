@@ -187,9 +187,7 @@ def change_value(
         else:
             details.pop(field, None)
         order.details = details
-        order.missing = [
-            each.key for each in form.fields if each.required and each.key not in details
-        ]
+        order.missing = form.missing_keys({key: each.get("value") for key, each in details.items()})
         order.questions = {key: q for key, q in order.questions.items() if key in order.missing}
         db.session.flush()
         note(

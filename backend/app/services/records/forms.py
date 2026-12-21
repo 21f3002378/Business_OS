@@ -51,6 +51,7 @@ def form_for(company_id: uuid.UUID, key: str) -> Form | None:
         words=based.words if based else "",
         version=row.version,
         fields=tuple(FormField.model_validate(each) for each in row.fields),
+        sections=based.sections if based else (),
     )
 
 
@@ -195,6 +196,7 @@ def as_page(company_id: uuid.UUID, key: str) -> dict[str, Any]:
         "title": form.title,
         "version": form.version,
         "fields": [each.model_dump(mode="json", exclude_none=True) for each in form.fields],
+        "sections": [each.model_dump(mode="json", exclude_none=True) for each in form.sections],
         "files": [
             {"key": file.key, "title": file.title}
             for file in all_forms().values()

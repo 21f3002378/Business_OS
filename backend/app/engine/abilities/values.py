@@ -104,6 +104,14 @@ def read_value(
             if option not in field.options:
                 return None, f"{field.key}: option must be one of {', '.join(field.options)}."
             return option, None
+        case "choices":
+            picked = [each.strip() for each in option.split(",") if each.strip()]
+            if not picked or any(each not in field.options for each in picked):
+                return (
+                    None,
+                    f"{field.key}: options, comma between, from {', '.join(field.options)}.",
+                )
+            return list(dict.fromkeys(picked)), None
         case "yes_no":
             if option not in ("yes", "no"):
                 return None, f"{field.key}: option must be yes or no."
