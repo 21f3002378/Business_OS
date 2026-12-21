@@ -98,7 +98,7 @@ Then:
 
 All checks green; one commit.
 
-### S35-03 The engine folder (P0, 8 h, Opus helper for the order of moves)
+### S35-03 The engine folder (P0, 8 h, Opus helper for the order of moves) — done 2026-12-21 (commits S35-03a to d)
 
 Move each module to `backend/app/engine/`:
 
