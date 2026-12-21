@@ -134,7 +134,7 @@ The packs register them, as they register receivers today.
    - round 2;
    - two events at the same moment end a wait only once (locks, as in `start_playbook`).
 
-### S36-04 Storage (P0, 3 h)
+### S36-04 Storage (P0, 3 h) — done 2026-12-21 (migration 808e6e616105)
 
 Additive migration:
 - `version` (int, not null, default 1) on the runs table;

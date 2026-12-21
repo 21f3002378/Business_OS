@@ -39,7 +39,11 @@ TASK_STATUSES = (
     "sent_back",
     # Work that waits until the owner has credits (sprint 13)
     "waiting_credits",
+    # A part of a workflow that waits for an event about its run, or that a condition skipped
+    "waiting",
+    "skipped",
 )
+PART_KINDS = ("work", "job", "wait", "workflow")
 OWNER_MARKS = ("right", "wrong")
 
 
@@ -49,6 +53,14 @@ class Task(CompanyScoped, db.Model):
         UniqueConstraint("company_id", "idempotency_key"),
         # The tick looks up due retries by status and next_attempt_at
         Index("ix_tasks_status_next_attempt_at", "status", "next_attempt_at"),
+        # The dispatcher looks for the wait that an event ends
+        Index(
+            "ix_tasks_waits",
+            "company_id",
+            "wait_event",
+            "wait_subject",
+            postgresql_where=text("status = 'waiting'"),
+        ),
     )
 
     type: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -88,6 +100,19 @@ class Task(CompanyScoped, db.Model):
     # What the owner thinks of the finished work, and why
     owner_mark: Mapped[str | None] = mapped_column(check_enum("task_owner_mark", *OWNER_MARKS))
     owner_note: Mapped[str | None] = mapped_column(String(500))
+    # What kind of part of a workflow this is. Work is done by a post; the others by no member
+    part_kind: Mapped[str] = mapped_column(
+        check_enum("task_part_kind", *PART_KINDS),
+        nullable=False,
+        default="work",
+        server_default="work",
+    )
+    # A wait ends when an event of this type arrives about this subject ("order_id=7")
+    wait_event: Mapped[str | None] = mapped_column(String(64))
+    wait_subject: Mapped[str | None] = mapped_column(String(200))
+    # When the wait sends its reminder once, and when it ends by itself
+    remind_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    default_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 TRIGGER_KINDS = ("schedule", "event")
@@ -131,6 +156,12 @@ class WorkflowRun(CompanyScoped, db.Model):
     )
     # What started it, in plain words; None when the owner asked
     because: Mapped[str | None] = mapped_column(String(300))
+    # The version of the workflow when the run started
+    version: Mapped[int] = mapped_column(nullable=False, default=1, server_default="1")
+    # The part of a parent run that this run does (a step of kind "workflow")
+    part_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("tasks.id", use_alter=True, name="fk_playbook_runs_part_id_tasks"), index=True
+    )
 
 
 class Trigger(CompanyScoped, db.Model):
