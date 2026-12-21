@@ -38,6 +38,7 @@ changed (edit the plan in the same commit as the code).
   **Sprint 34 is built** (2026-12-21, branch `sprint-34`, [report](reports/sprint-34-report.md), [cleaning](reports/cleanup-audit.md)): the Studio lead and the Receptionist pass the bar now, `demo-fresh --template studio`, the Order form and Wrong results pages, 13 unused functions removed. Nothing is pushed.
   **Sprint 35 is built** (2026-12-21, branch `sprint-35`, [report](reports/sprint-35-report.md), [the map](../docs/structure.md)): `backend/catalog/`, `app/engine/`, services in five areas, tests and frontend components in the same folders as the code; 2619 tests before and after. Nothing is pushed.
   **Sprint 36 is built** (2026-12-21, branch `sprint-36`, [report](reports/sprint-36-report.md), [guide](../docs/workflows.md)): workflows have four kinds of step (post, machine, wait, other workflow), conditions, internal orders and a registry for packs; 2662 backend tests pass. Nothing is pushed.
+  **Sprint 37 is built** (2026-12-21, branch `sprint-37`, [report](reports/sprint-37-report.md), [machines](../docs/media-machines.md)): files go up in parts, a media worker does the machine jobs (probe, proxy, audio, words, pauses, phrases, pictures, shots) and the Machines page shows what each computer can do. Nothing is pushed.
   It runs in this order:
   - first clean out and organise: `backend/catalog/`, `app/engine/` and `docs/structure.md`;
   - then workflows v2;

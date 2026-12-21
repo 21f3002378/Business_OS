@@ -93,6 +93,7 @@ def test_a_filler_is_marked_in_the_language_of_the_file():
     [
         ("call me on 98765 43210 please", "phone"),
         ("my number is +91 98765-43210", "phone"),
+        ("our sample number, 98765 -43210,", "phone"),
         ("it is nine eight seven six five four three two one zero", "phone"),
         ("write to someone@example.com", "email"),
         ("pay to shop@okaxis", "upi"),

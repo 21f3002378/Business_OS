@@ -400,3 +400,5 @@ Later, one by one, after the stop named or when Mohit asks:
 - Sprint 36 left over: a test that a real parent workflow asks a child through `internal_order` and the asking team's board (with the teams, sprint 45); the sample studio holds one client only, `demo-fresh --template studio` needs a day with free AI calls for agent-check.
 - Sprint 37: a card on the owner's screen for the event `media.deletion_soon` (S37-01 sends the event and waits a week).
 - Sprint 37: a small panel for the owner's yes to ElevenLabs next to the AI agreement (the routes and text exist, `GET/PUT/DELETE /media/elevenlabs-consent`); credits for Scribe minutes (the seconds are kept on `media_transcripts`, nothing charges yet because there is no key); the words of faster-whisper `small` were not run on real speech yet (S37-11).
+- Sprint 37: `scenedetect` pulls in `opencv-python`; we keep only the headless build installed, which works. Look again if CI complains.
+- Sprint 37: `av` is pinned to 14 or 15 because `faster-whisper` 1.2.1 fails with `av` 19 (`metadata_errors`). Unpin when faster-whisper fixes it.

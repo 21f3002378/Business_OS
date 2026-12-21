@@ -47,6 +47,9 @@ backend/
   tests/               engine/ services/<area>/ packs/ api/ cli/ core/ workforce/
 frontend/src/          views, layouts, components by area, api, stores (see its README.md)
 scripts/checks/        the CI check scripts
+scripts/samples/       makes made-up sample media (a talking sample) into a scratch folder, never into the repo
+THIRD_PARTY_NOTICES.md packages and ideas we use, with their licences
+docs/media-machines.md how a media machine (a worker on the `media` queue) is started
 docs/structure.md      this map
 plan/                  the plan, the boards, the decisions, the reports
 ```

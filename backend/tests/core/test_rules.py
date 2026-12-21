@@ -32,6 +32,7 @@ MAY_DELETE = {
     "db.session.execute(delete(Company).where(Company.id == company_id))",
     # A file the owner deletes is really gone, with the text taken out of it (sprint 28, D145)
     'api/files.py: @bp.delete(f"{BASE}/<uuid:file_id>")',
+    'api/media.py: @bp.delete(f"{BASE}/elevenlabs-consent")',
     "services/records/files.py: delete(pieces).where(pieces.company_id == company_id, "
     "pieces.file_id == file_id)",
     "services/records/files.py: "

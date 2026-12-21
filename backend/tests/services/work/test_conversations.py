@@ -342,5 +342,7 @@ def test_another_company_sees_nothing(app, client, asked):
 def test_every_step_of_every_process_has_a_fixed_question():
     for file in sorted((catalog_dir("workflows")).glob("*.json")):
         for step in json.loads(file.read_text("utf-8"))["steps"]:
+            if "task_type" not in step:  # a machine job, a wait or another workflow asks no one
+                continue
             kind = get_task_kind(step["task_type"])
             assert kind and kind.asks, f"{file.name}: {step['task_type']}"

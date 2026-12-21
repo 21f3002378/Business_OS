@@ -225,7 +225,7 @@ Tests with tiny files made by ffmpeg in the test (lavfi: `testsrc2`, `sine`, `an
 3. The words are made up and live in the script's data file. **The output goes to the scratchpad, never into the repo.**
 4. The same script makes the 2-person podcast sample in sprint 42, with two voices of Windows speech.
 
-### S37-11 Checks and report (P0, 2 h)
+### S37-11 Checks and report (P0, 2 h) — done 2026-12-21
 
 - The checks as in S34-12.
 - The checkpoint on this laptop, with the media worker started by the chat.
