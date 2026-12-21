@@ -123,3 +123,22 @@ def test_the_samples_have_lines_in_their_chat_from_saved_events(app, owner_id):
             assert line.created_at == event.occurred_at
             assert line.text == chat.SAMPLE_LINES[event.type]
         assert chat.lines_from_saved_events(company.id) == 0
+
+
+def test_the_studio_template_makes_one_studio_twice_and_leaves_a_real_company(app, owner_id):
+    """S34-03: ``demo-fresh --template studio`` puts the old samples away and makes the studio."""
+    with app.app_context():
+        from conftest import OWNER_EMAIL as EMAIL
+
+        real = create_company(
+            owner_id=owner_id,
+            name="Real Co",
+            template_key="generic_business",
+            is_sample=False,
+            actor=Actor.system(),
+        ).id
+        for _ in range(2):
+            made = run(app, EMAIL, "--template", "studio")
+            assert made.exit_code == 0, made.output
+            assert open_samples(owner_id) == ["Frame Forward Studio (sample)"]
+        assert db.session.get(Company, real).archived_at is None

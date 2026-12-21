@@ -1,18 +1,26 @@
-"""``demo-fresh``: three sample companies with records up to today, for showing the app."""
+"""``demo-fresh``: three sample companies with records up to today, for showing the app; or,
+with ``--template``, one sample with orders at every point (S34-03)."""
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
+from typing import Any
 from zoneinfo import ZoneInfo
 
 import click
+from flask import current_app
 from flask.cli import with_appcontext
 from sqlalchemy import select
 
+from app.config import BACKEND_DIR
 from app.core.errors import AppError
 from app.core.history import Actor
 from app.extensions import db
+from app.gateway.adapters.fake import FakeAdapter, fill
 from app.models.company import Company, Membership
+from app.scenarios import client_orders
 from app.scenarios.base import ScenarioError
 from app.scenarios.loader import load_scenario
 from app.services import chat, samples
@@ -27,6 +35,36 @@ MADE_UP = (
     ("Pixel Forge Software (sample)", "software_firm", {"key": "software", "label": "Software"}),
 )
 STUDIO_DAYS = 60
+
+
+FAKE_ROUTES = BACKEND_DIR / "models_data" / "fake_routes.json"
+
+
+@contextmanager
+def stand_in(answer: Callable[..., Any]) -> Iterator[None]:
+    """Every model call is answered by ``answer`` through the stand-in model; nothing reaches
+    a real model. ``None`` from ``answer`` gives the stand-in's own simplest answer."""
+    before_routes = current_app.config["MODEL_ROUTES_FILE"]
+    before_script = FakeAdapter.script
+
+    def script(request, route):
+        said = answer(request, route)
+        if said is not None:
+            return said
+        return fill(request.output_schema) if request.output_schema else ""
+
+    current_app.config["MODEL_ROUTES_FILE"] = FAKE_ROUTES
+    FakeAdapter.script = staticmethod(script)  # type: ignore[assignment]
+    try:
+        yield
+    finally:
+        current_app.config["MODEL_ROUTES_FILE"] = before_routes
+        FakeAdapter.script = before_script  # type: ignore[assignment]
+
+
+def make_orders_sample(owner_id: int, name: str) -> Company:
+    """The sample of this name (``scenarios_data/made_up/orders/``), for this login."""
+    return client_orders.OrdersSample(owner_id, client_orders.read(name), stand_in).make()
 
 
 def put_away_old_samples(owner_id: int, *, actor: Actor) -> int:
@@ -74,8 +112,14 @@ def make_demo(owner_id: int, *, actor: Actor, first: str) -> list[Company]:
     help="Only needed when the login does not exist yet (or set BUSINESSOS_USER_PASSWORD).",
 )
 @click.option("--first", default="candle_studio", show_default=True, help="Scenario of the first.")
+@click.option(
+    "--template",
+    type=click.Choice(client_orders.names()),
+    default=None,
+    help="Only this sample, with an order at every point (no model is asked).",
+)
 @with_appcontext
-def demo_fresh_command(email: str, password: str | None, first: str) -> None:
+def demo_fresh_command(email: str, password: str | None, first: str, template: str | None) -> None:
     """Put the old sample companies of this login away and make new ones up to today."""
     started = datetime.now(UTC)
     user = get_user_by_email(email)
@@ -90,7 +134,10 @@ def demo_fresh_command(email: str, password: str | None, first: str) -> None:
             click.echo(f"Made the login {user.email}.")
         actor = Actor.system()
         away = put_away_old_samples(user.id, actor=actor)
-        companies = make_demo(user.id, actor=actor, first=first)
+        if template:
+            companies = [make_orders_sample(user.id, template)]
+        else:
+            companies = make_demo(user.id, actor=actor, first=first)
     except (AppError, ScenarioError) as error:
         raise click.ClickException(str(error)) from error
     click.echo(f"Put away {away} old sample companies. Made:")

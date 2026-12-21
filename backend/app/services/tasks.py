@@ -29,7 +29,7 @@ from app.extensions import db
 from app.models.org import AT_WORK, Member
 from app.models.work import Run, RunStep, Task, TaskDependency
 from app.models.workforce import EmployeeSpec
-from app.services.companies import get_company, is_open, origin_for
+from app.services.companies import get_company, is_open, origin_for, tick_may_touch
 
 logger = logging.getLogger(__name__)
 
@@ -514,7 +514,7 @@ def wake_due_retries(now: datetime) -> int:
         rows = db.session.execute(
             update(Task)
             .where(Task.status == "retry_scheduled", Task.next_attempt_at <= now)
-            .where(is_open(Task.company_id))
+            .where(tick_may_touch(Task.company_id))
             .values(status="ready", updated_at=now)
             .returning(Task.id, Task.created_by_kind)
             .execution_options(synchronize_session=False)
@@ -550,7 +550,12 @@ def recover_lost_tasks(now: datetime) -> int:
 def resume_waiting_tasks(now: datetime) -> int:
     """The safety net: tasks whose colleagues are done but that nobody started."""
     with transaction():
-        return _start_if_free(Task.status.in_(("pending", "waiting_children")))
+        return _start_if_free(
+            and_(
+                Task.status.in_(("pending", "waiting_children")),
+                tick_may_touch(Task.company_id),
+            )
+        )
 
 
 def resend_stale_tasks(now: datetime) -> int:
@@ -559,7 +564,7 @@ def resend_stale_tasks(now: datetime) -> int:
         rows = db.session.execute(
             update(Task)
             .where(Task.status == "ready", Task.updated_at <= now - STALE_READY)
-            .where(is_open(Task.company_id))
+            .where(tick_may_touch(Task.company_id))
             # Counts as sent now, so the next tick does not send it again
             .values(updated_at=now)
             .returning(Task.id, Task.created_by_kind)

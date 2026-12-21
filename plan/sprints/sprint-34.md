@@ -64,7 +64,7 @@ If he gave none, write "none given" on this task and go on.
    Add the running cost to the report. The group's measuring budget is $1 in all (D199); stop and ask if it would go beyond.
 4. A post still below the bar after 3 runs stays "for a person". Write it down and go on. **This is not a reason to stop.** The prompt's stop rule applies to new posts.
 
-### S34-03 The sample studio (P1, 4 h)
+### S34-03 The sample studio (P1, 4 h) — done 2026-12-21
 
 1. Add `flask demo-fresh --template studio` through `samples.make_sample` (S29-02). It makes a made-up company of the kind "digital work to order" (D167) with:
    - the posts of group 5, as AI where their exam allows it;

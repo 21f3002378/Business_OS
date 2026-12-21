@@ -66,7 +66,9 @@ def run_daily_of_packs(now: datetime) -> int:
 
     packs = registered_packs()
     done = 0
-    for company in db.session.scalars(select(Company).where(Company.archived_at.is_(None))):
+    from app.services.companies import tick_may_touch
+
+    for company in db.session.scalars(select(Company).where(tick_may_touch(Company.id))):
         company_id, today = company.id, today_in(company)
         for key in enabled_packs(company_id):
             for handler in packs[key].daily if key in packs else ():

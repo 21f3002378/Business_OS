@@ -25,7 +25,7 @@ from app.models.company import Company
 from app.models.history import Event
 from app.models.org import AT_WORK, Member
 from app.models.work import Trigger
-from app.services.companies import get_company
+from app.services.companies import being_made, get_company
 from app.services.playbooks import start_playbook
 from app.services.tasks import create_task, now_utc
 
@@ -115,12 +115,16 @@ def emit_due_schedules(now: datetime) -> int:
     return len(due)
 
 
-def dispatch_events(now: datetime, *, limit: int = MAX_EVENTS) -> tuple[int, int]:
+def dispatch_events(
+    now: datetime, *, limit: int = MAX_EVENTS, company_id: uuid.UUID | None = None
+) -> tuple[int, int]:
     """Handle new events in order. Returns how many, and how many tasks they created.
 
     Each event has its own transaction, so one that fails does not hold up the others;
-    it stays in the outbox and is tried again at the next tick.
+    it stays in the outbox and is tried again at the next tick. The tick passes over a
+    sample that is still being made; the command that makes it gives ``company_id``.
     """
+    only = Event.company_id == company_id if company_id else Event.company_id.not_in(being_made())
     handled = created = 0
     failed: list[uuid.UUID] = []
     while handled + len(failed) < limit:
@@ -129,7 +133,7 @@ def dispatch_events(now: datetime, *, limit: int = MAX_EVENTS) -> tuple[int, int
             with transaction():
                 event = db.session.scalar(
                     select(Event)
-                    .where(Event.dispatched_at.is_(None), Event.id.not_in(failed))
+                    .where(Event.dispatched_at.is_(None), Event.id.not_in(failed), only)
                     .order_by(Event.seq)
                     .limit(1)
                     .with_for_update(skip_locked=True)

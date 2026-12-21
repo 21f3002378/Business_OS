@@ -1,0 +1,293 @@
+{
+  "about": "A made-up studio that does digital work to order (D167), with clients and orders at every point from the first message to the end. Sample words only. Each order's 'answers' are what a model would have answered, in the form of the exams; nothing is asked of a real model.",
+  "name": "Frame Forward Studio (sample)",
+  "template": "service_firm",
+  "line": {
+    "key": "studio",
+    "label": "Digital work"
+  },
+  "form": "order_video",
+  "ai_posts": [
+    "receptionist",
+    "studio_lead",
+    "delivery_manager",
+    "support_agent"
+  ],
+  "people": [
+    {
+      "name": "Ravi Menon",
+      "title": "Video editor",
+      "skills": [
+        "editor"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "name": "Talking-head video edit",
+      "unit": "video",
+      "price_minor": 800000
+    },
+    {
+      "name": "Short reel",
+      "unit": "reel",
+      "price_minor": 250000
+    },
+    {
+      "name": "Podcast episode edit",
+      "unit": "episode",
+      "price_minor": 1200000
+    }
+  ],
+  "clients": [
+    {
+      "name": "Bright Path Classes",
+      "email": "hello@brightpath.example"
+    },
+    {
+      "name": "Kiran Fitness",
+      "email": "team@kiranfitness.example"
+    },
+    {
+      "name": "Lotus Home Bakers",
+      "email": "orders@lotusbakers.example"
+    }
+  ],
+  "orders": [
+    {
+      "key": "new",
+      "client": 2,
+      "text": "Hi, we baked for a wedding last week and have phone clips. Can you make something for our page?",
+      "until": "new"
+    },
+    {
+      "key": "asked",
+      "client": 1,
+      "text": "Hello, I need 3 reels from my workout videos, with captions please.",
+      "until": "asked",
+      "answers": {
+        "fill_form": {
+          "fields": [
+            {
+              "key": "what",
+              "words": "3 reels",
+              "option": "reel"
+            },
+            {
+              "key": "how_many",
+              "words": "3 reels",
+              "option": ""
+            },
+            {
+              "key": "captions",
+              "words": "with captions please",
+              "option": "yes"
+            }
+          ],
+          "questions": [
+            {
+              "key": "material",
+              "text": "Could you share a link to the folder with your workout videos?"
+            },
+            {
+              "key": "deadline",
+              "text": "By which day do you need the reels?"
+            }
+          ],
+          "for_the_owner": "",
+          "language": "en",
+          "is_it": "fits",
+          "is_it_words": ""
+        }
+      }
+    },
+    {
+      "key": "quoted",
+      "client": 0,
+      "text": "We need 2 short reels from our class recording, 30 sec each. Footage: https://drive.example.com/brightpath-class. Needed by 20 January.",
+      "until": "quoted",
+      "answers": {
+        "fill_form": {
+          "fields": [
+            {
+              "key": "what",
+              "words": "2 short reels",
+              "option": "reel"
+            },
+            {
+              "key": "how_many",
+              "words": "2 short reels",
+              "option": ""
+            },
+            {
+              "key": "length",
+              "words": "30 sec each",
+              "option": ""
+            },
+            {
+              "key": "material",
+              "words": "https://drive.example.com/brightpath-class",
+              "option": ""
+            },
+            {
+              "key": "deadline",
+              "words": "20 January",
+              "option": ""
+            }
+          ],
+          "questions": [],
+          "for_the_owner": "",
+          "language": "en",
+          "is_it": "fits",
+          "is_it_words": ""
+        },
+        "quote": {
+          "lines": [
+            {
+              "item": "Short reel",
+              "quantity": 2,
+              "words": "2 short reels"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "accepted",
+      "client": 1,
+      "text": "Please edit 1 talking-head video of my diet talk, with captions. Files: https://drive.example.com/diet-talk-files. By 25 January.",
+      "until": "accepted",
+      "answers": "talking_head",
+      "fill": {
+        "link": "https://drive.example.com/diet-talk-files",
+        "deadline": "25 January"
+      }
+    },
+    {
+      "key": "handed_in",
+      "client": 0,
+      "text": "Edit 1 talking-head video of our maths lesson, with captions. Files: https://drive.example.com/brightpath-maths. By 18 January.",
+      "until": "handed_in",
+      "answers": "talking_head",
+      "fill": {
+        "link": "https://drive.example.com/brightpath-maths",
+        "deadline": "18 January"
+      }
+    },
+    {
+      "key": "delivered",
+      "client": 2,
+      "text": "Can you edit 1 talking-head video of our cake tips, with captions? Files: https://drive.example.com/cake-tips-files. By 22 January.",
+      "until": "delivered",
+      "answers": "talking_head",
+      "fill": {
+        "link": "https://drive.example.com/cake-tips-files",
+        "deadline": "22 January"
+      }
+    },
+    {
+      "key": "ok",
+      "client": 1,
+      "text": "Edit 1 talking-head video of my morning routine, with captions. Files: https://drive.example.com/morning-routine-files. By 15 January.",
+      "until": "ok",
+      "client_says": "Looks great, approved. Thank you!",
+      "answers": "talking_head",
+      "fill": {
+        "link": "https://drive.example.com/morning-routine-files",
+        "deadline": "15 January"
+      }
+    },
+    {
+      "key": "changes",
+      "client": 0,
+      "text": "Edit 1 talking-head video of the science class, with captions. Files: https://drive.example.com/brightpath-science. By 16 January.",
+      "until": "changes",
+      "client_says": "Nice, but please cut the part where I cough and make the captions bigger.",
+      "answers": "talking_head",
+      "fill": {
+        "link": "https://drive.example.com/brightpath-science",
+        "deadline": "16 January"
+      }
+    },
+    {
+      "key": "complaint",
+      "client": 2,
+      "text": "Edit 1 talking-head video of our bread recipe, with captions. Files: https://drive.example.com/bread-recipe-files. By 14 January.",
+      "until": "complaint",
+      "client_says": "I am not happy, the sound is terrible in the second half.",
+      "answers": "talking_head",
+      "fill": {
+        "link": "https://drive.example.com/bread-recipe-files",
+        "deadline": "14 January"
+      }
+    }
+  ],
+  "shared_answers": {
+    "talking_head": {
+      "fill_form": {
+        "fields": [
+          {
+            "key": "what",
+            "words": "1 talking-head video",
+            "option": "youtube_video"
+          },
+          {
+            "key": "how_many",
+            "words": "1 talking-head video",
+            "option": ""
+          },
+          {
+            "key": "material",
+            "words": "{link}",
+            "option": ""
+          },
+          {
+            "key": "captions",
+            "words": "with captions",
+            "option": "yes"
+          },
+          {
+            "key": "deadline",
+            "words": "{deadline}",
+            "option": ""
+          }
+        ],
+        "questions": [],
+        "for_the_owner": "",
+        "language": "en",
+        "is_it": "fits",
+        "is_it_words": ""
+      },
+      "quote": {
+        "lines": [
+          {
+            "item": "Talking-head video edit",
+            "quantity": 1,
+            "words": "1 talking-head video"
+          }
+        ]
+      },
+      "brief": "Edit one talking-head video from the client's files. Keep the talk clear and tight, remove mistakes and long pauses, and add captions.",
+      "steps": [
+        "check_files",
+        "log_footage",
+        "choose_parts",
+        "first_cut",
+        "captions",
+        "export",
+        "check_brief"
+      ],
+      "hand_in": {
+        "note": "First cut exported in mp4, captions burned in, no music added.",
+        "link": "https://drive.example.com/frame-forward/out"
+      },
+      "check": {
+        "length_as_asked": "cannot_tell",
+        "formats": "done",
+        "captions": "done",
+        "music_ok": "cannot_tell"
+      },
+      "delivery": "Hello! Your talking-head video is ready, with captions. Please look at the link and tell us if it is good or what to change."
+    }
+  }
+}

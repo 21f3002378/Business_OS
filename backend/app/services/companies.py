@@ -223,9 +223,27 @@ def set_archived(company_id: uuid.UUID, archived: bool, *, actor: Actor) -> Comp
     return company
 
 
+# A sample company that a command is still filling: the tick leaves it alone until it is done
+BEING_MADE = "being_made"
+
+
+def being_made() -> Any:
+    """The ids of the sample companies that are still being made."""
+    return select(Company.id).where(Company.settings.has_key(BEING_MADE))
+
+
 def is_open(company_id: Any) -> Any:
     """A condition for queries over all companies: this one is not archived."""
     return company_id.in_(select(Company.id).where(Company.archived_at.is_(None)))
+
+
+def tick_may_touch(company_id: Any) -> Any:
+    """For the tick: the company is open, and not a sample that is still being made."""
+    return company_id.in_(
+        select(Company.id).where(
+            Company.archived_at.is_(None), ~Company.settings.has_key(BEING_MADE)
+        )
+    )
 
 
 def today_in(company: Company) -> date:
