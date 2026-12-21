@@ -1,6 +1,6 @@
 # Sprint 34: Finish group 5, and clean out what nothing uses
 
-**Status:** planned on 2026-12-21 (Opus 5.5, max). Agreed by Mohit (answers of 2026-12-21; D176 to D201 in [group-6-plan.md](../group-6-plan.md)).
+**Status:** building since 2026-12-21; planned on 2026-12-21 (Opus 5.5, max). Agreed by Mohit (answers of 2026-12-21; D176 to D201 in [group-6-plan.md](../group-6-plan.md)).
 **Need:** must. **Size:** about 35 hours.
 **Branch:** `sprint-34`, from `plan-group-6`. Local commits only; no push and no merge before Mohit's yes at stop C (D200).
 **Goal:**
@@ -40,7 +40,7 @@
 
 ## Tasks
 
-### S34-01 Mohit's findings from his own try (P0, size unknown)
+### S34-01 Mohit's findings from his own try (P0, size unknown) — done 2026-12-21 (none given)
 
 If Mohit pasted findings under the prompt ("MY FINDINGS FROM STOP A"), each one is handled this way:
 1. a test that shows it, seen failing;
