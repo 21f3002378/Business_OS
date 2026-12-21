@@ -7,7 +7,7 @@ import Select from 'primevue/select'
 import { computed, ref, useId } from 'vue'
 
 import AiQuestion from '@/components/builder/AiQuestion.vue'
-import MemberKindTag from '@/components/MemberKindTag.vue'
+import MemberKindTag from '@/components/common/MemberKindTag.vue'
 import { useRemembered } from '@/composables/useRemembered.js'
 import { previewOf, startEdit, toCreate } from '@/lib/proposal.js'
 

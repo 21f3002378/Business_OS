@@ -1,9 +1,9 @@
 <script setup>
 import { computed, watch } from 'vue'
 
-import LoadError from '@/components/LoadError.vue'
-import RuleForm from '@/components/RuleForm.vue'
-import WhatRuns from '@/components/WhatRuns.vue'
+import LoadError from '@/components/common/LoadError.vue'
+import RuleForm from '@/components/control/RuleForm.vue'
+import WhatRuns from '@/components/control/WhatRuns.vue'
 import { ruleLabel } from '@/lib/labels.js'
 import { useRulesStore } from '@/stores/control.js'
 import { useOrgStore } from '@/stores/org.js'

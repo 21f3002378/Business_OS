@@ -3,8 +3,8 @@ import Button from 'primevue/button'
 import Card from 'primevue/card'
 import { computed } from 'vue'
 
-import LoadError from '@/components/LoadError.vue'
-import TaskLine from '@/components/TaskLine.vue'
+import LoadError from '@/components/common/LoadError.vue'
+import TaskLine from '@/components/home/TaskLine.vue'
 
 const props = defineProps({
   title: { type: String, required: true },

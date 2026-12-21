@@ -138,20 +138,20 @@ Move each module to `backend/app/engine/`:
 - One folder per commit, all checks green.
 - A `README.md` in `app/services/` with one line per folder.
 
-### S35-05 core/ keeps only small helpers (P1, 2 h)
+### S35-05 core/ keeps only small helpers (P1, 2 h) — done 2026-12-21
 
 - `auth.py`, `passwords.py`, `login_guard.py`, `register_guard.py` and `common_passwords.txt` move to `app/core/security/`.
 - What stays in `core/` is small and shared: money, words, dates, names, sentences, writing, fact check, pagination, errors, transaction, redis, scope.
 - A module that only one area uses moves to that area.
 - Write `app/core/README.md`.
 
-### S35-06 Tests follow the code (P1, 4 h)
+### S35-06 Tests follow the code (P1, 4 h) — done 2026-12-21 (2619 tests before, 2619 after)
 
 1. Make the folders `tests/engine/`, `tests/services/` (with the five areas), `tests/packs/`, `tests/api/`, `tests/cli/`, `tests/core/` and `tests/workforce/`.
 2. Move each test file next to the code it tests, judged by the main module it imports. File names stay unique. `conftest.py` stays at `tests/`, and a folder gets its own `conftest.py` only when that helps.
 3. Check that `pytest -n 4` finds the same number of tests as before, and write both numbers in the report. Update the CI paths, if any.
 
-### S35-07 Frontend components by area (P1, 4 h)
+### S35-07 Frontend components by area (P1, 4 h) — done 2026-12-21 (843 tests, build ok)
 
 1. Each of the 55 loose components goes into the folder of the area that uses it. Use the existing folders (`builder`, `clients`, `office`, `people`, `talk` and the others) and add new ones where needed: `common/` for components used in three areas or more, `control/`, `money/`, `stock/`, `team/`.
 2. Update the imports. `npm run lint`, `npm test` and `npm run build` are green before each commit.

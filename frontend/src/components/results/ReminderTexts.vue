@@ -2,7 +2,7 @@
 import Button from 'primevue/button'
 import { ref } from 'vue'
 
-import WhatsAppButton from '@/components/WhatsAppButton.vue'
+import WhatsAppButton from '@/components/common/WhatsAppButton.vue'
 import { daysLateNow, formatDay, formatDays, formatMoney } from '@/lib/format.js'
 
 /**

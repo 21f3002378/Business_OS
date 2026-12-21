@@ -4,7 +4,7 @@ import Message from 'primevue/message'
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
-import AppIcon from '@/components/AppIcon.vue'
+import AppIcon from '@/components/frame/AppIcon.vue'
 import ReportProblem from '@/components/frame/ReportProblem.vue'
 import { t } from '@/lib/i18n.js'
 import { forPhone, menuOf } from '@/lib/menu.js'

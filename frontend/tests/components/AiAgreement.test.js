@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getAgreement, setAgreement } from '@/api/agreement.js'
 import { ApiError } from '@/api/client.js'
-import AiAgreement from '@/components/AiAgreement.vue'
+import AiAgreement from '@/components/control/AiAgreement.vue'
 
 vi.mock('@/api/agreement.js', () => ({ getAgreement: vi.fn(), setAgreement: vi.fn() }))
 

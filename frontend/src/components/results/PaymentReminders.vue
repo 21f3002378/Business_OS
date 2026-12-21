@@ -1,5 +1,5 @@
 <script setup>
-import ReminderTexts from '@/components/ReminderTexts.vue'
+import ReminderTexts from '@/components/results/ReminderTexts.vue'
 
 defineProps({
   /** The result of a "fin.payment_reminders" task. */

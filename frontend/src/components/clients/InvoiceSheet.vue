@@ -1,5 +1,5 @@
 <script setup>
-import CopyText from '@/components/CopyText.vue'
+import CopyText from '@/components/common/CopyText.vue'
 import { formatDay, formatMoney } from '@/lib/format.js'
 
 /** One invoice, before or after the owner approved it. */

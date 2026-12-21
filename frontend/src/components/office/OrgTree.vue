@@ -11,7 +11,7 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import OrgTreeNode from '@/components/OrgTreeNode.vue'
+import OrgTreeNode from '@/components/office/OrgTreeNode.vue'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('@/lib/orgTree.js').OrgNode[]>} */

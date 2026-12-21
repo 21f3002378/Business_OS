@@ -2,7 +2,7 @@
 import Button from 'primevue/button'
 import { watch } from 'vue'
 
-import LoadError from '@/components/LoadError.vue'
+import LoadError from '@/components/common/LoadError.vue'
 import { useFollowing } from '@/composables/useFollowing.js'
 import { formatMoment } from '@/lib/format.js'
 import { useConversationListStore } from '@/stores/conversations.js'

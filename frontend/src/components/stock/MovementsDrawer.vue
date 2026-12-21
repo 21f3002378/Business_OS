@@ -3,7 +3,7 @@ import Button from 'primevue/button'
 import Drawer from 'primevue/drawer'
 import { computed, watch } from 'vue'
 
-import LoadError from '@/components/LoadError.vue'
+import LoadError from '@/components/common/LoadError.vue'
 import { formatChange, formatDay, formatQuantity } from '@/lib/format.js'
 import { movementLabel } from '@/lib/labels.js'
 import { useMovementsStore } from '@/stores/inventory.js'

@@ -2,8 +2,8 @@
 import Card from 'primevue/card'
 import { watch } from 'vue'
 
-import LoadError from '@/components/LoadError.vue'
-import StatTile from '@/components/StatTile.vue'
+import LoadError from '@/components/common/LoadError.vue'
+import StatTile from '@/components/common/StatTile.vue'
 import { formatCount, formatDays, formatMoney } from '@/lib/format.js'
 import { useStreamStore } from '@/stores/live.js'
 import { useOverviewStore } from '@/stores/overview.js'

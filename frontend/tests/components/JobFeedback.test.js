@@ -5,15 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { answerProposal, getProposal, thisWasWrong } from '@/api/tasks.js'
-import JobFeedback from '@/components/JobFeedback.vue'
-import JobProposal from '@/components/JobProposal.vue'
+import JobFeedback from '@/components/home/JobFeedback.vue'
+import JobProposal from '@/components/home/JobProposal.vue'
 
 vi.mock('@/api/tasks.js', () => ({
   thisWasWrong: vi.fn(),
   getProposal: vi.fn(),
   answerProposal: vi.fn(),
 }))
-vi.mock('@/components/JobCardEditor.vue', () => ({
+vi.mock('@/components/office/JobCardEditor.vue', () => ({
   default: { props: ['memberId'], template: '<p>Job card editor of {{ memberId }}</p>' },
 }))
 

@@ -4,8 +4,8 @@ import Message from 'primevue/message'
 import { computed, ref } from 'vue'
 
 import { takeStep } from '@/api/members.js'
-import StatTile from '@/components/StatTile.vue'
-import TrustLevels from '@/components/TrustLevels.vue'
+import StatTile from '@/components/common/StatTile.vue'
+import TrustLevels from '@/components/office/TrustLevels.vue'
 import { formatCount, formatDay, formatMicros } from '@/lib/format.js'
 import { useOrgStore } from '@/stores/org.js'
 

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { decide } from '@/api/approvals.js'
 import { ApiError } from '@/api/client.js'
 import { getOrgGraph } from '@/api/companies.js'
-import ApprovalCard from '@/components/ApprovalCard.vue'
+import ApprovalCard from '@/components/home/ApprovalCard.vue'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
 

@@ -6,7 +6,7 @@ import Textarea from 'primevue/textarea'
 import { ref, useId } from 'vue'
 
 import { addEnquiry } from '@/api/clientWork.js'
-import SpeakButton from '@/components/SpeakButton.vue'
+import SpeakButton from '@/components/common/SpeakButton.vue'
 import { newRequestId } from '@/lib/forms.js'
 import { useSessionStore } from '@/stores/session.js'
 

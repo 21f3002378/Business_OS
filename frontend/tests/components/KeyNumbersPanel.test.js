@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError } from '@/api/client.js'
 import { getOverview } from '@/api/overview.js'
-import KeyNumbersPanel from '@/components/KeyNumbersPanel.vue'
+import KeyNumbersPanel from '@/components/home/KeyNumbersPanel.vue'
 import { useStreamStore } from '@/stores/live.js'
 
 vi.mock('@/api/overview.js', () => ({ getOverview: vi.fn() }))

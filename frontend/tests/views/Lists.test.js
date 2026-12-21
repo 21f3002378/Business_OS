@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import * as api from '@/api/lists.js'
-import ListProposal from '@/components/ListProposal.vue'
+import ListProposal from '@/components/home/ListProposal.vue'
 import { fromForm, toCsv } from '@/lib/listValues.js'
 import { requestWords } from '@/lib/requests.js'
 import { useOrgStore } from '@/stores/org.js'

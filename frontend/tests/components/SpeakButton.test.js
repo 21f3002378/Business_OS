@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import SpeakButton from '@/components/SpeakButton.vue'
+import SpeakButton from '@/components/common/SpeakButton.vue'
 import { agreed, joined, language } from '@/lib/speech.js'
 
 /** The browser's recognizer, played by the test. */

@@ -5,7 +5,7 @@ import Textarea from 'primevue/textarea'
 import { ref, useId } from 'vue'
 
 import { thisWasWrong } from '@/api/tasks.js'
-import JobCardEditor from '@/components/JobCardEditor.vue'
+import JobCardEditor from '@/components/office/JobCardEditor.vue'
 import { useOpenTask } from '@/composables/useOpenTask.js'
 
 /**

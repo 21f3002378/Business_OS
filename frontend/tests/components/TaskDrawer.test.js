@@ -7,7 +7,7 @@ import { decide } from '@/api/approvals.js'
 import { ApiError } from '@/api/client.js'
 import { getOrgGraph } from '@/api/companies.js'
 import { dismissTask, getTask, markTask, retryTask } from '@/api/tasks.js'
-import TaskDrawer from '@/components/TaskDrawer.vue'
+import TaskDrawer from '@/components/home/TaskDrawer.vue'
 import { useSessionStore } from '@/stores/session.js'
 
 import { makeApproval, makeTask, ME, MONEY_REPORT, ORG_GRAPH, REPORT, RUN } from '../helpers.js'

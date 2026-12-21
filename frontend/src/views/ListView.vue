@@ -6,7 +6,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import * as listsApi from '@/api/lists.js'
-import LoadError from '@/components/LoadError.vue'
+import LoadError from '@/components/common/LoadError.vue'
 import { fromForm, shownValue, toCsv, toForm } from '@/lib/listValues.js'
 import { useOrgStore } from '@/stores/org.js'
 import { useOverviewStore } from '@/stores/overview.js'

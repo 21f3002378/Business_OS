@@ -3,7 +3,7 @@ import PrimeVue from 'primevue/config'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getJobCard, saveJobCard, undoJobCard } from '@/api/members.js'
-import JobCardEditor from '@/components/JobCardEditor.vue'
+import JobCardEditor from '@/components/office/JobCardEditor.vue'
 
 vi.mock('@/api/members.js', () => ({
   getJobCard: vi.fn(),

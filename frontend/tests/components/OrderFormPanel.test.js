@@ -3,7 +3,7 @@ import PrimeVue from 'primevue/config'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as forms from '@/api/forms.js'
-import OrderFormPanel from '@/components/OrderFormPanel.vue'
+import OrderFormPanel from '@/components/control/OrderFormPanel.vue'
 
 vi.mock('@/api/forms.js')
 

@@ -1,7 +1,7 @@
 <script setup>
 import Message from 'primevue/message'
 
-import PurchaseLines from '@/components/PurchaseLines.vue'
+import PurchaseLines from '@/components/results/PurchaseLines.vue'
 import { formatDay, formatMoney } from '@/lib/format.js'
 
 defineProps({

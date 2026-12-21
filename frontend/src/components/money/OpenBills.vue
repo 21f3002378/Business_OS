@@ -2,8 +2,8 @@
 import Tag from 'primevue/tag'
 import { computed, ref, watch } from 'vue'
 
-import LoadError from '@/components/LoadError.vue'
-import MoneyCameIn from '@/components/MoneyCameIn.vue'
+import LoadError from '@/components/common/LoadError.vue'
+import MoneyCameIn from '@/components/money/MoneyCameIn.vue'
 import { daysLateNow, formatDay, formatMoney, plural } from '@/lib/format.js'
 import { useOpenBillsStore } from '@/stores/ledger.js'
 

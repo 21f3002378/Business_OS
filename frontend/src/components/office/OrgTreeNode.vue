@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 
-import MemberKindTag from '@/components/MemberKindTag.vue'
+import MemberKindTag from '@/components/common/MemberKindTag.vue'
 import { nowSentence } from '@/lib/live.js'
 
 const props = defineProps({
@@ -9,7 +9,7 @@ const props = defineProps({
   node: { type: Object, required: true },
   /**
    * What everybody does now, and who asked whom. Without it only the chart is drawn.
-   * @type {import('vue').PropType<import('@/components/OrgTree.vue').Now | null>}
+   * @type {import('vue').PropType<import('@/components/office/OrgTree.vue').Now | null>}
    */
   live: { type: Object, default: null },
   /**

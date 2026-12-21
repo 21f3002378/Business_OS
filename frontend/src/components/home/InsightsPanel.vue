@@ -2,7 +2,7 @@
 import Card from 'primevue/card'
 import { computed, watch } from 'vue'
 
-import LoadError from '@/components/LoadError.vue'
+import LoadError from '@/components/common/LoadError.vue'
 import { formatCount, formatDays, formatMoney } from '@/lib/format.js'
 import { useInsightsStore } from '@/stores/overview.js'
 

@@ -4,7 +4,7 @@ import Message from 'primevue/message'
 import { computed, ref, watch } from 'vue'
 
 import { getUse, putBudget } from '@/api/use.js'
-import LoadError from '@/components/LoadError.vue'
+import LoadError from '@/components/common/LoadError.vue'
 import { formatDay, plural } from '@/lib/format.js'
 import { useSessionStore } from '@/stores/session.js'
 

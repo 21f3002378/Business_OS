@@ -8,7 +8,7 @@ import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
 import { registerOwner } from '@/api/auth.js'
-import BrandMark from '@/components/BrandMark.vue'
+import BrandMark from '@/components/frame/BrandMark.vue'
 import { useSessionStore } from '@/stores/session.js'
 
 /** An owner makes their own login. It works only while the admin has opened registration. */

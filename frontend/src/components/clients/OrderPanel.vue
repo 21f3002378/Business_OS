@@ -5,7 +5,7 @@ import Textarea from 'primevue/textarea'
 import { computed, ref } from 'vue'
 
 import { addClientAnswer, changeOrderDetail, questionsSent } from '@/api/clientWork.js'
-import CopyText from '@/components/CopyText.vue'
+import CopyText from '@/components/common/CopyText.vue'
 
 /** What the Receptionist read from the client's texts, and what is still open (S31-05). */
 

@@ -1,5 +1,5 @@
 <script setup>
-import SkillPacks from '@/components/SkillPacks.vue'
+import SkillPacks from '@/components/people/SkillPacks.vue'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import { ref, useId, watch } from 'vue'
@@ -12,7 +12,7 @@ import {
   makeLink,
   personAction,
 } from '@/api/people.js'
-import CopyText from '@/components/CopyText.vue'
+import CopyText from '@/components/common/CopyText.vue'
 import WorkCard from '@/components/people/WorkCard.vue'
 
 /** The people of the company: add them, give work, let them in with a link, take the login away. */

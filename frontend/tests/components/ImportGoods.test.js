@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError } from '@/api/client.js'
 import { listImports, lookAtGoods, saveGoods, undoImport } from '@/api/importing.js'
-import ImportGoods from '@/components/ImportGoods.vue'
+import ImportGoods from '@/components/stock/ImportGoods.vue'
 
 vi.mock('@/api/importing.js', () => ({
   lookAtGoods: vi.fn(),
