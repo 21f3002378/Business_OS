@@ -10,7 +10,7 @@ file here, not a change in Python (D9, D174). The folder is read through one hel
 | --- | --- | --- |
 | `agents/` | One job file per post (the AI roles and their settings) | `app/services/specs.py` |
 | `abilities/` | Lists around abilities (words an ability must never say) | `app/engine/abilities/checks.py` |
-| `workflows/` | Step-by-step work (quote, restock) copied into a company | `app/services/playbook_files.py`, `posts.py` |
+| `workflows/` | Step-by-step work (quote, restock) copied into a company | `app/engine/catalog/workflow_files.py`, `posts.py` |
 | `forms/` | Forms a company can use (order, booking) | `app/engine/abilities/forms.py`, `app/services/forms.py` |
 | `texts/` | Message texts a post may start from | `app/engine/abilities/lists.py` |
 | `steps/` | Step lists of a job | `app/engine/abilities/lists.py` |
