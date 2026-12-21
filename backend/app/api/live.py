@@ -28,6 +28,7 @@ from app.api.spec import spec
 from app.core.errors import AppError
 from app.core.live import Stream
 from app.core.scope import company_access
+from app.engine.recipes import event_words
 from app.extensions import db
 from app.models.auth import User
 from app.models.company import Company, Membership
@@ -76,7 +77,14 @@ def _process(process: Process) -> ProcessOut:
         started_at=task.created_at,
         steps=[
             ProcessStepOut(
-                task_id=step.id, title=step.title, member_id=step.assignee_id, status=step.status
+                task_id=step.id,
+                title=step.title,
+                member_id=step.assignee_id,
+                status=step.status,
+                kind=step.part_kind,
+                wait_event=event_words(step.wait_event) if step.wait_event else None,
+                remind_on=step.remind_on,
+                default_on=step.default_on,
             )
             for step in process.steps
         ],

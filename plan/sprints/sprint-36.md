@@ -167,7 +167,7 @@ Migrations from an empty database, then one step down and up.
 
 Built: the quote check refuses it (`internal_order`); an internal order never has a quote, so no invoice or payment can follow. The test that a parent run asks a child through the maker waits for S36-08 (the real workflow); here the maker and the board are tested.
 
-### S36-07 The office shows a run (P1, 4 h)
+### S36-07 The office shows a run (P1, 4 h) — done 2026-12-21
 
 1. Where the office or the task page shows a run, each part shows:
    - its kind: icon of the post, a machine, or an hourglass for "waiting for …", with the event in plain words from data;
@@ -175,6 +175,8 @@ Built: the quote check refuses it (`internal_order`); an internal order never ha
    - for a wait, when it reminds or uses the default.
 2. Plain words for events go into `catalog/talk/event_words.json`, which exists.
 3. Hindi lines; a Vitest test.
+
+Built: the live API gives each part `kind`, `wait_event` (plain words from `event_words.json`, through `event_words()` in `engine/recipes.py`), `remind_on`, `default_on`. The office shows "Machine", "Another team" or "Waiting until …", with the time of the reminder. `waiting` and `skipped` are known states. The browser check is part of S36-09.
 4. The browser check at 1366x700 and 390x844 with the test workflow, made by a test helper command.
 
 ### S36-08 Quote and restock in v2, and the guide (P1, 2 h)

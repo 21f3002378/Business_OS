@@ -36,6 +36,7 @@ STILL = {
     "running": "I am working on it.",
     "waiting_children": "I am waiting for a colleague.",
     "retry_scheduled": "I will try again later.",
+    "waiting": "This waits for something to happen.",
     "needs_help": "I need help with this.",
     "failed": "This did not work.",
 }

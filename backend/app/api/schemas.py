@@ -391,8 +391,12 @@ class HandoverOut(BaseModel):
 class ProcessStepOut(BaseModel):
     task_id: uuid.UUID
     title: str
-    member_id: uuid.UUID | None
+    member_id: uuid.UUID | None = Field(description="Null for a machine part or a wait")
     status: str
+    kind: str = Field(default="work", description="work, job, wait or workflow")
+    wait_event: str | None = Field(default=None, description="What a wait is for, in plain words")
+    remind_on: datetime | None = None
+    default_on: datetime | None = None
 
 
 class ProcessOut(BaseModel):

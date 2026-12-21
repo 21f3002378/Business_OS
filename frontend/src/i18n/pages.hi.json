@@ -1171,5 +1171,11 @@
  "Needed": "ज़रूरी",
  "If the client wants": "अगर क्लाइंट चाहे",
  "No order form yet. It comes with the Receptionist.": "अभी कोई ऑर्डर फ़ॉर्म नहीं है। यह रिसेप्शनिस्ट के साथ आता है।",
- "Internal": "अंदर का काम"
+ "Internal": "अंदर का काम",
+ "Machine": "मशीन",
+ "Another team": "दूसरी टीम",
+ "Waiting for it": "इंतज़ार में",
+ "Not needed": "ज़रूरत नहीं",
+ "Goes on by itself": "अपने आप आगे बढ़ेगा",
+ "Reminds": "याद दिलाएगा"
 }

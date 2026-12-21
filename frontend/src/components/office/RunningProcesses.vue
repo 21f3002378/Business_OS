@@ -2,7 +2,7 @@
 import Tag from 'primevue/tag'
 
 import { formatMoment } from '@/lib/format.js'
-import { taskState } from '@/lib/tasks.js'
+import { partWho, taskState, waitDeadline } from '@/lib/tasks.js'
 import { useOrgStore } from '@/stores/org.js'
 
 /** Work that several employees do together, and how far each one is. */
@@ -21,7 +21,7 @@ const org = useOrgStore()
  * @param {import('@/api/live.js').Process} process
  */
 const stepsOf = (process) => [
-  ...process.steps.map((step) => ({ ...step, who: org.nameOf(step.member_id) })),
+  ...process.steps.map((step) => ({ ...step, who: partWho(step, org.nameOf) })),
   {
     task_id: process.task_id,
     title: process.status === 'waiting_approval' ? 'Your answer' : 'Result',
@@ -68,6 +68,12 @@ const stepsOf = (process) => [
           >
             <span>{{ step.title }}</span>
             <small class="muted">{{ step.who }}</small>
+            <small
+              v-if="waitDeadline(step)"
+              class="muted"
+            >
+              {{ waitDeadline(step).label }} {{ formatMoment(waitDeadline(step).at) }}
+            </small>
             <Tag
               :value="taskState(step).label"
               :severity="taskState(step).severity"

@@ -21,7 +21,7 @@ from app.services.company.companies import get_company, today_in
 from app.services.work.tasks import visible_task
 
 # Nobody has to do anything; these go on by themselves
-MOVING = ("pending", "ready", "running", "waiting_children", "retry_scheduled")
+MOVING = ("pending", "ready", "running", "waiting_children", "waiting", "retry_scheduled")
 NEEDS_YOU = ("needs_help", "waiting_approval", "waiting_credits")
 
 View = Literal["today", "needs_you"]

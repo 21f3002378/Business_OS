@@ -42,7 +42,8 @@ import { api, API_BASE } from './client.js'
  * @property {import('./tasks.js').TaskStatus} status
  * @property {string} started_at
  * @property {{ task_id: string, title: string, member_id: string | null,
- *   status: import('./tasks.js').TaskStatus }[]} steps
+ *   status: import('./tasks.js').TaskStatus, kind: 'work' | 'job' | 'wait' | 'workflow',
+ *   wait_event: string | null, remind_on: string | null, default_on: string | null }[]} steps
  */
 
 /**

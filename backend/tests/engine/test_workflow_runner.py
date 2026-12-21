@@ -348,3 +348,19 @@ def test_round_two_repeats_only_the_steps_that_are_not_only_once(files):
     context.input, context.round = leader.input, 2
 
     assert [part.key for part in next_parts(context)] == ["music", "sub"]
+
+
+def test_the_office_sees_a_wait_with_its_event_in_plain_words(team):
+    from app.api.live import _process
+    from app.services.work.live_status import live_status
+
+    team.parts = [wait_part(remind_after_hours=2)]
+    start(team)
+    run_all(team)
+
+    (process,) = live_status(team.company_id, with_money=False).processes
+    steps = {step.title: step for step in _process(process).steps}
+    assert steps["Wait"].kind == "wait"
+    assert steps["Wait"].member_id is None and steps["Wait"].status == "waiting"
+    assert steps["Wait"].wait_event == "something happens that it watches"
+    assert steps["Wait"].remind_on is not None

@@ -40,11 +40,16 @@ class Recipe:
     waits_for_a_post: bool
 
 
+def event_words(event_type: str | None) -> str:
+    """An event in plain words, from catalog/talk/event_words.json."""
+    words = json.loads(_FILE.read_text(encoding="utf-8"))
+    return words.get(event_type or "", words[""])
+
+
 def _when(trigger: Trigger) -> str:
     if trigger.kind == "schedule":
         return trigger.target.get("label") or "At a fixed time"
-    words = json.loads(_FILE.read_text(encoding="utf-8"))
-    return f"When {words.get(trigger.event_type or '', words[''])}"
+    return f"When {event_words(trigger.event_type)}"
 
 
 def list_recipes(company_id: uuid.UUID) -> list[Recipe]:
