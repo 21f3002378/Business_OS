@@ -63,6 +63,11 @@ def _named(value: str, text: str) -> bool:
 
 def plain(plan: TextPlan, facts: dict[str, Any]) -> str:
     """What code writes from the facts when the model could not."""
+    if plan.plain:
+        try:
+            return plan.plain.format(**{key: str(value) for key, value in facts.items()})
+        except (KeyError, IndexError, ValueError):
+            pass
     return "\n".join(
         f"{key.replace('_', ' ').capitalize()}: {value}" for key, value in facts.items()
     )

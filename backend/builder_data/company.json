@@ -217,6 +217,22 @@
       "does": "Edits the videos, photos or designs, and hands in the result with a link."
     },
     {
+      "key": "delivery_manager",
+      "name": "Sana",
+      "title": "Delivery manager",
+      "department": "service",
+      "lines": ["studio", "projects"],
+      "jobs": [{"role": "delivery_manager", "needs": ["service"]}]
+    },
+    {
+      "key": "support_agent",
+      "name": "Kavya",
+      "title": "Support agent",
+      "department": "customer_support",
+      "lines": ["studio", "projects"],
+      "jobs": [{"role": "support_agent", "needs": ["customer_support"]}]
+    },
+    {
       "key": "inventory_manager", "leads": true,
       "name": "Isha",
       "title": "Inventory Manager",

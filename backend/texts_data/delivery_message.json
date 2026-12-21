@@ -1,0 +1,12 @@
+{
+  "about": "A short message to a client with the finished work: what is ready and which round it is. Friendly and plain, in the first person plural. Ask the client to look at the link and to answer with yes or with what should change. No price, no promise, no date.",
+  "must_contain": [
+    "what",
+    "round_label"
+  ],
+  "leave_out": [
+    "link"
+  ],
+  "longest": 90,
+  "plain": "Hello! Your work is ready: {what} ({round_label}). Please have a look at the link and tell us if it is good or what should change."
+}

@@ -58,6 +58,8 @@ class TextPlan(_Strict):
     leave_out: tuple[Key, ...] = ()
     longest: int = Field(default=160, ge=10, le=600)
     longest_line: int = Field(default=30, ge=5, le=100)
+    # What code writes when the model could not: {fact_key} stands for a fact; empty = a list
+    plain: str = Field(default="", max_length=600)
 
 
 class ChecklistItem(_Strict):

@@ -170,6 +170,8 @@ class Quote(CompanyScoped, db.Model):
     )
     # The day the owner was given a text to ask the client about this quote (S20-07)
     followed_up_on: Mapped[date | None] = mapped_column(Date)
+    # How many rounds of work the quote includes: the first cut is round 1 (S33-02)
+    rounds_included: Mapped[int] = mapped_column(nullable=False, default=2, server_default="2")
 
 
 class QuoteLine(CompanyScoped, db.Model):
@@ -296,3 +298,64 @@ class RepeatingBill(CompanyScoped, db.Model):
     paused: Mapped[bool] = mapped_column(nullable=False, default=False, server_default="false")
     # The last month a bill was made for, "2026-12"
     last_month: Mapped[str | None] = mapped_column(String(7))
+
+
+DELIVERY_STATES = ("drafted", "sent", "ok", "changes", "no_answer")
+SUPPORT_STATES = ("open", "answered", "sent", "done")
+
+
+class Delivery(CompanyScoped, db.Model):
+    """The finished work of one round, on its way to the client (S33-02). The app sends nothing:
+    the owner copies the text and says that it was sent."""
+
+    __tablename__ = "cw_deliveries"
+    __table_args__ = (UniqueConstraint("quote_id", "round"),)
+
+    seq: Mapped[int] = sequence_column()
+    quote_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("cw_quotes.id"), nullable=False, index=True
+    )
+    round: Mapped[int] = mapped_column(nullable=False)
+    link: Mapped[str] = mapped_column(String(500), nullable=False, default="", server_default="")
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    plain: Mapped[bool] = mapped_column(nullable=False, default=False, server_default="false")
+    state: Mapped[str] = mapped_column(
+        check_enum("cw_delivery_state", *DELIVERY_STATES),
+        nullable=False,
+        default="drafted",
+        server_default="drafted",
+    )
+    sent_on: Mapped[date | None] = mapped_column(Date)
+    answered_on: Mapped[date | None] = mapped_column(Date)
+    reminded_on: Mapped[date | None] = mapped_column(Date)
+    client_words: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
+    # What Sana made of the client's words: ok, changes, question, complaint, not_sure
+    sorted_as: Mapped[str | None] = mapped_column(String(20))
+
+
+class SupportItem(CompanyScoped, db.Model):
+    """A message from a client that nobody was waiting for: sorted, and answered for the owner
+    to send, or put before the owner at once (S33-04)."""
+
+    __tablename__ = "cw_support_items"
+
+    seq: Mapped[int] = sequence_column()
+    contact_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("contacts.id"), nullable=False, index=True
+    )
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    written_on: Mapped[date] = mapped_column(Date, nullable=False)
+    sorted_as: Mapped[str | None] = mapped_column(String(20))
+    # A complaint, a refund wish, or something nobody could sort: the owner reads it, the AI
+    # writes no answer
+    for_the_owner: Mapped[bool] = mapped_column(
+        nullable=False, default=False, server_default="false"
+    )
+    answer: Mapped[str | None] = mapped_column(Text)
+    not_known: Mapped[bool] = mapped_column(nullable=False, default=False, server_default="false")
+    state: Mapped[str] = mapped_column(
+        check_enum("cw_support_state", *SUPPORT_STATES),
+        nullable=False,
+        default="open",
+        server_default="open",
+    )

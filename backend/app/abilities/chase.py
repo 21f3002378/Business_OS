@@ -58,10 +58,14 @@ def _what(item: dict[str, Any]) -> str:
 
 
 def plain_line(item: dict[str, Any]) -> str:
+    if item.get("plain_line"):
+        return str(item["plain_line"])
     return f"{item['who']}: {_what(item)} is {item['days_late']} days late."
 
 
 def plain_message(who: str, items: list[dict[str, Any]]) -> str:
+    if items and items[0].get("plain_message"):
+        return str(items[0]["plain_message"])
     return f"Hello {who}, {_what(items[0])} is late. How is it going?"
 
 

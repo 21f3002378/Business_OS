@@ -6,7 +6,16 @@ from app.core.tools import register_actions, register_tools
 
 def load_abilities() -> None:
     """The parts that AI posts are made of (D174). Job files that use them load after this."""
-    from app.abilities import chase, check, fill_form, plan_steps, register_abilities, write
+    from app.abilities import (
+        answer,
+        chase,
+        check,
+        fill_form,
+        plan_steps,
+        register_abilities,
+        sort,
+        write,
+    )
 
     register_abilities(
         fill_form.register_ability,
@@ -14,6 +23,8 @@ def load_abilities() -> None:
         plan_steps.register_ability,
         check.register_ability,
         chase.register_ability,
+        sort.register_ability,
+        answer.register_ability,
     )
 
 
