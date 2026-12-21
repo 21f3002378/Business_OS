@@ -18,7 +18,7 @@ from app.extensions import db
 from app.models.contact import Contact
 from app.models.work import Task
 from app.packs.client_work.history import note
-from app.packs.client_work.models import Enquiry, JobPart, Quote
+from app.packs.client_work.models import Enquiry, JobPart, OrderDetail, Quote
 from app.services import tasks
 from app.services.companies import get_company, origin_for, today_in
 from app.services.contacts import create_contact, get_contact_for_order
@@ -172,12 +172,19 @@ def progress_of(company_id: uuid.UUID, enquiries: list[Enquiry]) -> dict[uuid.UU
         )
     }
     stuck = held_up_by(company_id, [task.id for task in work.values()])
+    reading = {
+        row.enquiry_id: row.state
+        for row in db.session.scalars(
+            scoped(OrderDetail, company_id).where(OrderDetail.enquiry_id.in_(ids))
+        )
+    }
     return {
         each: _progress(
             quotes.get(each),
             tuple(parts.get(quotes[each].id, ())) if each in quotes else (),
             work.get(each),
             stuck,
+            reading.get(each),
         )
         for each in ids
     }
@@ -188,6 +195,7 @@ def _progress(
     parts: tuple[JobPart, ...],
     task: Task | None,
     stuck: dict[uuid.UUID, Any],
+    order_state: str | None = None,
 ) -> Progress:
     if task:
         held_up = task if task.status in ("needs_help", "failed") else stuck.get(task.id)
@@ -196,6 +204,9 @@ def _progress(
         waits = task.status == "waiting_approval"
         return Progress("to_approve" if waits else "preparing", quote, parts, task)
     if quote is None:
+        # Before the quote: what the Receptionist found out (S31-02)
+        if order_state in ("reading", "waiting_for_client", "needs_owner"):
+            return Progress(order_state)
         return Progress("new")
     if quote.status != "accepted":
         return Progress("quoted" if quote.status == "sent" else quote.status, quote, parts)

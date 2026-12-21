@@ -4,6 +4,30 @@ from app.core.task_kinds import register_task_kinds
 from app.core.tools import register_actions, register_tools
 
 
+def load_abilities() -> None:
+    """The parts that AI posts are made of (D174). Job files that use them load after this."""
+    from app.abilities import (
+        answer,
+        chase,
+        check,
+        fill_form,
+        plan_steps,
+        register_abilities,
+        sort,
+        write,
+    )
+
+    register_abilities(
+        fill_form.register_ability,
+        write.register_ability,
+        plan_steps.register_ability,
+        check.register_ability,
+        chase.register_ability,
+        sort.register_ability,
+        answer.register_ability,
+    )
+
+
 def load_workforce() -> None:
     from app.core.looks import register_looks
     from app.workforce import (
@@ -41,3 +65,4 @@ def load_workforce() -> None:
         reminders.NOTE_REMINDERS_ACTION, hiring.HIRE_ACTION, tool_maker.SAVE_LIST_ACTION
     )
     register_looks(*talk_looks.CORE_LOOKS)
+    load_abilities()

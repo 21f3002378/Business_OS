@@ -20,6 +20,7 @@ from app.models.company import Company
 from app.models.history import AuditEntry
 from app.models.org import Member
 from app.services import people, posts
+from app.services.companies import get_company
 
 MOST = 8
 ADDED = "team.planned"
@@ -42,7 +43,7 @@ def card_of(company_id: uuid.UUID, keys: Any, titles: Any) -> dict[str, Any] | N
                     "key": post.key,
                     "title": post.title,
                     "name": post.name,
-                    "kind": "person" if post.person_only else "ai",
+                    "kind": "person" if post.person_only or not post.offered_as_ai else "ai",
                     "person_only": post.person_only,
                     "does": post.does,
                     "credits_a_month": post.credits_a_month,
@@ -54,9 +55,13 @@ def card_of(company_id: uuid.UUID, keys: Any, titles: Any) -> dict[str, Any] | N
     for row in people.look_many(company_id, named):
         if not row["problems"] and row["title"].casefold() not in have:
             have.add(row["title"].casefold())
+            suggested = people.department_for(company_id, row["title"])
             rows.append(
                 {
                     "key": None,
+                    # Where the words of the title put this person; None: the owner chooses
+                    "department": suggested,
+                    "needs_department": suggested is None,
                     "title": row["title"],
                     "name": row["name"],
                     "kind": "person",
@@ -69,6 +74,23 @@ def card_of(company_id: uuid.UUID, keys: Any, titles: Any) -> dict[str, Any] | N
     if not rows:
         return None
     return {"group_id": str(uuid.uuid4()), "rows": rows[:MOST]}
+
+
+def _department_of(company_id: uuid.UUID, row: dict[str, Any]) -> uuid.UUID:
+    """A person always has a department: chosen, or one of the fixed ones that is added now."""
+    if row.get("department_id"):
+        return row["department_id"]
+    if row.get("department_key"):
+        company = get_company(company_id)
+        posts._ensure_department(company, row["department_key"])
+        db.session.flush()
+        found = posts._department_id(company_id, row["department_key"])
+        if found:
+            return found
+    raise ValidationFailedError(
+        f"Choose a department for {row.get('title') or 'this person'}.",
+        fields=[{"field": "department_id", "message": "Choose a department."}],
+    )
 
 
 def apply(
@@ -94,12 +116,13 @@ def apply(
         for row in rows:
             key, name = row.get("key"), (row.get("name") or "").strip()
             if not key:
+                department_id = _department_of(company_id, row)
                 members.append(
                     people.add_person(
                         company_id,
                         name=name or row.get("title") or "",
                         title=row.get("title") or "",
-                        department_id=row.get("department_id"),
+                        department_id=department_id,
                         reports_to_id=None,
                         skills=[],
                         actor=actor,

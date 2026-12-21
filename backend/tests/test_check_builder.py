@@ -15,7 +15,9 @@ def well_read(business: dict) -> dict:
     """What a perfect reader says, with words that stand in every text."""
     words = " ".join(business["description"].split()[:4])
     return said(
-        lines=[("classes" if "service" in business["must_have"] else "makes", "")],
+        lines=[(line, "") for line in business["lines"]]
+        if business.get("lines")
+        else [("classes" if "service" in business["must_have"] else "makes", "")],
         yes=dict.fromkeys(business["must_have"], words),
         no=dict.fromkeys(business["must_not_have"], words),
         limits=dict.fromkeys(business["limits"], words),
@@ -47,14 +49,14 @@ def check(app, aditi, monkeypatch):
 
 def test_a_model_that_reads_everything_well_passes(check):
     businesses = load_businesses()
-    assert len(businesses) == 28
+    assert len(businesses) == 38
 
     result = check("--aside", reads=[well_read(each) for each in businesses])
 
     assert result.exit_code == 0, result.output
-    assert "28 of 28 businesses have every department" in result.output
+    assert "38 of 38 businesses have every department" in result.output
     assert "0 have one that must not be there. 0 miss a limit." in result.output
-    assert "28 calls" in result.output
+    assert "38 calls" in result.output
 
 
 def test_a_wrong_department_is_shown_and_fails(check):
@@ -84,9 +86,9 @@ def test_what_the_text_left_open_is_asked_and_counted(check):
 
 def test_seven_businesses_stay_aside_until_the_measuring(check):
     open_ones = [each for each in load_businesses() if not each.get("aside")]
-    assert len(open_ones) == 21
+    assert len(open_ones) == 31
 
     result = check(reads=[well_read(each) for each in open_ones])
 
     assert result.exit_code == 0, result.output
-    assert "21 of 21 businesses" in result.output
+    assert "31 of 31 businesses" in result.output

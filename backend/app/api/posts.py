@@ -12,7 +12,7 @@ from app.api.schemas import ErrorOut
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services import posts, team_plan
+from app.services import posts, team_plan, wishes
 
 bp = Blueprint("posts", __name__)
 TAGS = ["Team"]
@@ -34,14 +34,22 @@ class PostOut(BaseModel):
     may_use: list[str] = Field(default=[], description="What it may use, in words")
     works: list[str] = Field(default=[], description="When it works, in words")
     credits_a_month: int = Field(default=0, description="For what runs by itself")
+    tested: list[str] = Field(default=[], description="The exam of each work, in words")
+    offered_as_ai: bool = Field(default=True, description="False until the exams are passed")
 
 
 class PracticeOut(BaseModel):
     task_id: uuid.UUID
 
 
+class WishOut(BaseModel):
+    text: str
+    on: str
+
+
 class PostsOut(BaseModel):
     posts: list[PostOut]
+    wishes: list[WishOut] = Field(default=[], description="What nobody could do yet, newest first")
 
 
 class AiIn(BaseModel):
@@ -76,6 +84,8 @@ def _out(post: posts.Post) -> PostOut:
         may_use=list(post.may_use),
         works=list(post.works),
         credits_a_month=post.credits_a_month,
+        tested=list(post.tested),
+        offered_as_ai=post.offered_as_ai,
     )
 
 
@@ -89,7 +99,10 @@ def _actor() -> Actor:
 @spec.validate(resp=Response(HTTP_200=PostsOut, HTTP_404=ErrorOut), tags=TAGS)
 def list_posts(company_id):
     """Every post this business can have, and who holds it."""
-    return PostsOut(posts=[_out(post) for post in posts.catalogue(g.company_id)])
+    return PostsOut(
+        posts=[_out(post) for post in posts.catalogue(g.company_id)],
+        wishes=[WishOut(**each) for each in wishes.recent(g.company_id)],
+    )
 
 
 @bp.post(f"{PATH}/<string:key>/ai")
@@ -157,6 +170,8 @@ class TeamRowIn(BaseModel):
     title: str = Field(default="", max_length=120)
     name: str = Field(default="", max_length=120)
     department_id: uuid.UUID | None = None
+    # A fixed department that the company does not have yet, by its key
+    department_key: str | None = Field(default=None, max_length=40)
 
 
 class TeamPlanIn(BaseModel):

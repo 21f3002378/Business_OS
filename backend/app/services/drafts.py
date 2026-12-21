@@ -79,10 +79,21 @@ class Draft:
 
 
 def start_draft(
-    user_id: int, description: str, *, is_sample: bool, by_hand: bool, actor: Actor
+    user_id: int,
+    description: str,
+    *,
+    is_sample: bool,
+    by_hand: bool,
+    actor: Actor,
+    ai_reads: bool | None = None,
+    terms_version: int | None = None,
 ) -> tuple[Company, bool]:
     """The owner describes a business. The same text again, while it is open, gives the draft
-    that is already there. Returns whether it is new."""
+    that is already there. Returns whether it is new.
+
+    ``ai_reads`` is the owner's answer to the first question of a real company (S30-02): a yes is
+    recorded at once, so the AI may read the description. ``terms_version`` is the text they read.
+    """
     description = description.strip() if by_hand else _long_enough(description)
     with transaction():
         # Two quick clicks: the second one waits here and finds the draft of the first
@@ -124,6 +135,9 @@ def start_draft(
         db.session.flush()
         install_spec(company, head, get_role(blocks.builder_role), actor=actor, data_origin=origin)
         _history(company, "company.draft_started", actor)
+        if ai_reads and not is_sample:
+            _record_yes(company, terms_version, actor)
+            plan.by_hand = by_hand or not _ai_may_read(company)
         if not plan.by_hand:
             _let_read(company, plan, actor)
     return company, True
@@ -157,6 +171,19 @@ def _long_enough(text: str) -> str:
             fields=[{"field": "text", "message": "What do you sell, make or do?"}],
         )
     return text
+
+
+def _record_yes(company: Company, version: int | None, actor: Actor) -> None:
+    terms = terms_to_agree_with()
+    if terms is None:
+        return
+    if version != terms.version:
+        raise AppError(
+            "This text has changed in the meantime. Please read it again.",
+            code="text_changed",
+            status=409,
+        )
+    agreement.record(company, terms, actor)
 
 
 def _ai_may_read(company: Company) -> bool:
@@ -300,7 +327,11 @@ def create_from_draft(company_id: uuid.UUID, chosen: Chosen, *, actor: Actor) ->
         if not company.is_sample:
             # The one question at the start (D127): a yes is kept like the one on This company
             terms = terms_to_agree_with()
-            if chosen.ai_reads and terms is not None:
+            if (
+                chosen.ai_reads
+                and terms is not None
+                and not agreement.agreement_of(company.id).agreed
+            ):
                 agreement.agree(company.id, terms.version, actor=actor)
             first_steps.begin(company)
     return company

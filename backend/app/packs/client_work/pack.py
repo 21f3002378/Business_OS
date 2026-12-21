@@ -2,26 +2,52 @@
 
 from app.core.key_numbers import KeyNumber
 from app.core.packs import Pack
-from app.packs.client_work import compare, insights, looks
+from app.packs.client_work import (
+    api_delivery,  # noqa: F401  (the routes join the blueprint)
+    compare,
+    insights,
+    looks,
+)
 from app.packs.client_work.api import bp
-from app.packs.client_work.chatting import open_job_room
+from app.packs.client_work.chatting import open_job_room, order_line
 from app.packs.client_work.client_check import CLIENT_CHECK_KIND
+from app.packs.client_work.deliveries import work_accepted
+from app.packs.client_work.delivery_receivers import RECEIVERS as DELIVERY_RECEIVERS
 from app.packs.client_work.drafting import WRITE_QUOTE_KIND
 from app.packs.client_work.following_up import ask_after_quotes
 from app.packs.client_work.invoices import INVOICE_KIND, SEND_INVOICE_ACTION
+from app.packs.client_work.job_view import keep_ticks, view_of
 from app.packs.client_work.jobs import notice_late_start_money
 from app.packs.client_work.leading import QUOTE_KIND
 from app.packs.client_work.morning_list import MORNING_LIST_KIND
+from app.packs.client_work.order_receiver import RECEIVER as ORDER_RECEIVER
 from app.packs.client_work.quotes import PACK as KEY
 from app.packs.client_work.quotes import SEND_QUOTE_ACTION
 from app.packs.client_work.reading import READ_ENQUIRY_KIND
 from app.packs.client_work.repeating import make_due as make_repeating_bills
 from app.packs.client_work.splitting import SPLIT_JOB_KIND
+from app.packs.client_work.studio_receivers import RECEIVERS as STUDIO_RECEIVERS
+from app.packs.client_work.support_receivers import RECEIVERS as SUPPORT_RECEIVERS
 
 PACK = Pack(
     key=KEY,
     version=1,
     blueprints=(bp,),
+    event_types=(
+        "cw.enquiry_added",
+        "cw.client_answered",
+        "cw.quote_accepted",
+        "cw.brief_written",
+        "work.hand_in",
+        "work.accept",
+        "cw.job_ready",
+        "cw.delivery_answered",
+        "cw.client_wrote",
+        "cw.support_sorted",
+    ),
+    receivers=(ORDER_RECEIVER, *STUDIO_RECEIVERS, *DELIVERY_RECEIVERS, *SUPPORT_RECEIVERS),
+    work_views=(view_of,),
+    work_ticks=(keep_ticks,),
     key_numbers=(
         KeyNumber(
             "open_enquiries", "Enquiries without a quote", "count", insights.open_enquiries, "sales"
@@ -32,6 +58,10 @@ PACK = Pack(
     event_handlers={
         "ledger.entry_recorded": notice_late_start_money,
         "cw.quote_accepted": open_job_room,
+        "cw.order_read": order_line,
+        "cw.questions_sent": order_line,
+        "cw.client_answered": order_line,
+        "work.accept": work_accepted,
     },
     task_kinds=(
         READ_ENQUIRY_KIND,

@@ -179,6 +179,106 @@
       "limits": [],
       "set": "sprint8",
       "aside": true
+    },
+    {
+      "key": "video_editor_pune",
+      "kind": "projects for clients, digital",
+      "description": "We are a small video editing company in Pune. Clients send us raw footage on Google Drive and we edit reels, YouTube videos and wedding films. Two editors work with me. Clients pay half before we start and the rest when they like the video.",
+      "must_have": ["sales", "service"],
+      "must_not_have": ["production", "inventory", "procurement"],
+      "limits": [],
+      "lines": ["studio"],
+      "set": "sprint30"
+    },
+    {
+      "key": "wedding_photo_edit",
+      "kind": "photo editing for clients",
+      "description": "I edit wedding photos for photographers in my city. They send me hundreds of raw pictures and I colour correct, retouch and send back a gallery link in a week. I work with one assistant. Payment is half in advance.",
+      "must_have": ["sales", "service"],
+      "must_not_have": ["production", "inventory", "procurement"],
+      "limits": [],
+      "lines": ["studio"],
+      "set": "sprint30"
+    },
+    {
+      "key": "logo_designer",
+      "kind": "design for clients",
+      "description": "I run a two person design studio. We design logos, visiting cards and packaging for small shops. Clients tell us what they want on WhatsApp, we send three drafts and then the final files. Often clients keep changing their mind and we lose time.",
+      "must_have": ["sales", "service"],
+      "must_not_have": ["production", "inventory", "procurement"],
+      "limits": [],
+      "lines": ["studio"],
+      "set": "sprint30"
+    },
+    {
+      "key": "content_writer",
+      "kind": "writing for clients",
+      "description": "I write blog posts and website text for companies. Clients give me a topic and some keywords, I write the article and send it as a document. I have two freelance writers who help me. I find it hard to keep track of who owes me money.",
+      "must_have": ["sales", "service"],
+      "must_not_have": ["production", "inventory", "procurement"],
+      "limits": [],
+      "lines": ["studio"],
+      "set": "sprint30"
+    },
+    {
+      "key": "translator_hi_en",
+      "kind": "translation for clients",
+      "description": "We translate documents between Hindi and English: agreements, certificates and websites. Customers email the files, we quote a price per page, translate and send the finished files back. Four translators work from home for us.",
+      "must_have": ["sales", "service"],
+      "must_not_have": ["production", "inventory", "procurement"],
+      "limits": [],
+      "lines": ["studio"],
+      "set": "sprint30"
+    },
+    {
+      "key": "social_media_manager",
+      "kind": "designs posts for clients",
+      "description": "I manage Instagram pages for local restaurants and boutiques. I design the posts, write the captions and schedule them. Three designers work with me. Clients send photos on WhatsApp and I often wait days for them.",
+      "must_have": ["sales", "service"],
+      "must_not_have": ["production", "inventory", "procurement"],
+      "limits": [],
+      "lines": ["studio"],
+      "set": "sprint30"
+    },
+    {
+      "key": "podcast_editor",
+      "kind": "audio editing for clients",
+      "description": "I edit podcasts for creators. They send me the recorded audio, I remove the mistakes, add music and send back the final episode with show notes. Two editors work with me and each client pays a monthly amount.",
+      "must_have": ["sales", "service"],
+      "must_not_have": ["production", "inventory", "procurement"],
+      "limits": [],
+      "lines": ["studio"],
+      "set": "sprint30"
+    },
+    {
+      "key": "thumbnail_hinglish",
+      "kind": "designs in Hinglish",
+      "description": "Hum YouTubers ke liye thumbnails aur banners banate hain. Client WhatsApp pe idea bhejta hai, hum 2 designs bhejte hain aur phir final file dete hain. Mere saath 3 designers kaam karte hain. Payment aksar late aati hai.",
+      "must_have": ["sales", "service"],
+      "must_not_have": ["production", "inventory", "procurement"],
+      "limits": [],
+      "lines": ["studio"],
+      "set": "sprint30"
+    },
+    {
+      "key": "video_editor_hindi",
+      "kind": "video editing in Hindi",
+      "description": "मैं शादी और जन्मदिन के वीडियो एडिट करती हूँ। ग्राहक कच्ची फ़ुटेज गूगल ड्राइव पर भेजते हैं, मैं एडिट करके लिंक भेज देती हूँ। मेरे साथ दो एडिटर काम करते हैं और आधा पैसा पहले लेती हूँ।",
+      "must_have": ["sales", "service"],
+      "must_not_have": ["production", "inventory", "procurement"],
+      "limits": [],
+      "lines": ["studio"],
+      "set": "sprint30"
+    },
+    {
+      "key": "animation_freelancer",
+      "kind": "animation for clients",
+      "description": "I make short explainer animations for start-ups. A client sends a script, I draw the storyboard, animate it and send the video file with two rounds of changes included. I have one illustrator and one voice artist who work with me.",
+      "must_have": ["sales", "service"],
+      "must_not_have": ["production", "inventory", "procurement"],
+      "limits": [],
+      "lines": ["studio"],
+      "set": "sprint30"
     }
   ]
 }

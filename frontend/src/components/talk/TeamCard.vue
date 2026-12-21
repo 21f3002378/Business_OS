@@ -21,11 +21,17 @@ const id = useId()
 const org = useOrgStore()
 const departments = computed(() => org.graph?.departments ?? [])
 
-const rows = ref(props.card.rows.map((row) => ({ ...row, ticked: true, departmentId: '' })))
+// The department that the words of the job point to: an existing one, or a fixed one to add
+const suggestedChoice = (row) => row.department?.id ?? (row.department ? `new:${row.department.key}` : '')
+const rows = ref(
+  props.card.rows.map((row) => ({ ...row, ticked: true, departmentId: suggestedChoice(row) })),
+)
 const added = ref(props.card.added ?? [])
 const saving = ref(false)
 const error = ref('')
 const ticked = computed(() => rows.value.filter((row) => row.ticked))
+// A person always has a department: "Add these" waits until each free row has one
+const needsChoice = computed(() => ticked.value.some((row) => !row.key && !row.departmentId))
 
 async function save() {
   if (saving.value || !ticked.value.length) return
@@ -40,7 +46,8 @@ async function save() {
         title: row.title,
         // An AI employee keeps the name of its post; a person can be renamed later
         name: row.kind === 'ai' ? '' : row.name,
-        department_id: row.key ? null : row.departmentId || null,
+        department_id: row.key || row.departmentId.startsWith('new:') ? null : row.departmentId || null,
+        department_key: row.departmentId.startsWith('new:') ? row.departmentId.slice(4) : null,
       })),
     })
     added.value = result.added
@@ -111,7 +118,7 @@ async function save() {
             </select>
           </div>
           <div
-            v-if="row.ticked && !row.key && departments.length"
+            v-if="row.ticked && !row.key"
             class="kind"
           >
             <label :for="`${id}-department-${at}`">Department</label>
@@ -120,7 +127,13 @@ async function save() {
               v-model="row.departmentId"
             >
               <option value="">
-                None
+                Choose a department
+              </option>
+              <option
+                v-if="row.department && !row.department.id"
+                :value="`new:${row.department.key}`"
+              >
+                {{ row.department.name }} (new)
               </option>
               <option
                 v-for="department in departments"
@@ -143,7 +156,7 @@ async function save() {
         <Button
           type="button"
           label="Add these"
-          :disabled="!ticked.length"
+          :disabled="!ticked.length || needsChoice"
           :loading="saving"
           @click="save"
         />

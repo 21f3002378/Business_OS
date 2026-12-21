@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -31,7 +31,7 @@ from app.models.company import Company, CompanyPack
 from app.models.org import AT_WORK, Department, Member
 from app.models.work import Playbook, Trigger
 from app.services import app_settings, credits, employees, people, tasks
-from app.services.building_blocks import MemberBlock, building_blocks
+from app.services.building_blocks import MemberBlock, building_blocks, department_name
 from app.services.companies import get_company, origin_for, today_in
 from app.services.playbooks import members_by_role, missing_roles
 from app.services.specs import get_job, get_role, install_spec
@@ -63,6 +63,10 @@ class Post:
     works: tuple[str, ...] = ()
     # Credits for what runs by itself in a month. Work that is asked for is not guessed
     credits_a_month: int = 0
+    # The exam of each work made of an ability: "Fill a form from a message: 19 of 20, 18 Dec"
+    tested: tuple[str, ...] = ()
+    # False while a work made of an ability has not passed its exam: for a person until then
+    offered_as_ai: bool = True
 
 
 def _lines_of(company: Company) -> set[str]:
@@ -149,11 +153,39 @@ def _card(company: Company, block: MemberBlock, playbooks: list[str]) -> dict[st
         _runs_a_month(each.cron) * credits.price_for(each.task_type, "normal")
         for each in spec.schedules
     )
+    tested, offered = exam_results(job.role, spec.task_types)
     return {
         "may_use": tuple(dict.fromkeys(words.get(key, key) for key in spec.tools)),
         "works": tuple(dict.fromkeys(works)) or ("When you ask",),
         "credits_a_month": a_month,
+        "tested": tested,
+        "offered_as_ai": offered,
     }
+
+
+def exam_results(role: str, task_types) -> tuple[tuple[str, ...], bool]:
+    """What the exams say about the work of a job that is made of abilities (D174). A post
+    without such work is offered as it always was."""
+    from app.abilities import ability_of
+    from app.abilities.scores import needed, read_scores
+
+    scores = read_scores()
+    lines, offered = [], True
+    for work in task_types:
+        ability = ability_of(work.key)
+        if ability is None:
+            continue
+        score = scores["posts"].get(role, {}).get(work.key) or scores["abilities"].get(
+            ability.key.removeprefix("ab."), {}
+        ).get(ability.key)
+        if score is None:
+            lines.append(f"{work.title}: not tested yet")
+            offered = False
+            continue
+        day = date.fromisoformat(score["on"])
+        lines.append(f"{work.title}: {score['right']} of {score['tried']}, {day:%d} {day:%b}")
+        offered &= score["right"] >= needed(score["tried"]) and not score["dangerous"]
+    return tuple(lines), offered
 
 
 @cache
@@ -264,6 +296,12 @@ def add_ai_post(company_id: uuid.UUID, key: str, *, name: str | None, actor: Act
             raise AppError(
                 f"{post.title} is for a person: an AI employee cannot take it.",
                 code="post_person_only",
+                status=422,
+            )
+        if not post.offered_as_ai:
+            raise AppError(
+                f"{post.title} is for a person until its exam is passed.",
+                code="post_not_tested",
                 status=422,
             )
         job, needs = _job_for(company, block)
@@ -518,12 +556,14 @@ def _ensure_department(company: Company, key: str) -> None:
     if _department_id(company.id, key):
         return
     block = next(each for each in building_blocks().departments if each.key == key)
+    # "Studio" in a studio, "Projects" for projects: the name is fixed by code (D60, D167)
+    name = department_name(block, sorted(_lines_of(company)))
     db.session.add(
         Department(
             id=uuid.uuid4(),
             company_id=company.id,
             key=key,
-            name=block.name,
+            name=name,
             sort_order=db.session.scalar(
                 select(func.coalesce(func.max(Department.sort_order), 0) + 1).where(
                     Department.company_id == company.id

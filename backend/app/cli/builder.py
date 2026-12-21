@@ -52,8 +52,11 @@ def judge(expected: dict[str, Any], reading: Reading, text: str) -> Verdict:
     answers = {question.key: question.key in truth for question in questions}
     proposal = propose(reading, answers, text)
     there = {each.key for each in proposal.departments if each.included}
+    # A case can also say which kinds of business the text must be read as (S30-04)
+    lines = {line.key for line in reading.lines}
+    missing_lines = [f"line:{key}" for key in sorted(set(expected.get("lines", [])) - lines)]
     return Verdict(
-        missing=sorted(must_have - there),
+        missing=sorted(must_have - there) + missing_lines,
         wrong=sorted(set(expected["must_not_have"]) & there),
         missing_limits=sorted(limits - {limit.key for limit in proposal.limits}),
         by_question=sorted(key for key, yes in answers.items() if yes),

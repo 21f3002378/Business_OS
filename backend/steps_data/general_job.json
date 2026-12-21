@@ -1,0 +1,29 @@
+{
+  "title": "A job",
+  "steps": [
+    {
+      "key": "read_brief",
+      "title": "Read the brief",
+      "skill": "",
+      "days": 1,
+      "when": [],
+      "always": true
+    },
+    {
+      "key": "do_the_work",
+      "title": "Do the work",
+      "skill": "",
+      "days": 2,
+      "when": [],
+      "always": true
+    },
+    {
+      "key": "check_brief",
+      "title": "Check against the brief",
+      "skill": "",
+      "days": 1,
+      "when": [],
+      "always": true
+    }
+  ]
+}

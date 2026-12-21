@@ -13,6 +13,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from functools import wraps
+from typing import Any
 
 from flask import Blueprint, g
 from sqlalchemy import select
@@ -21,8 +22,10 @@ from app.core.errors import NotFoundError
 from app.core.insights import Insight, register_insights
 from app.core.key_numbers import KeyNumber, register_key_numbers
 from app.core.looks import Look, Urgent, register_looks, register_urgent
+from app.core.receivers import Receiver, register_receivers
 from app.core.task_kinds import TaskKind, register_task_kinds
 from app.core.tools import Action, Tool, register_actions, register_tools
+from app.core.work_views import register_work_ticks, register_work_views
 from app.core.writing import WriteKind, register_write_kinds
 from app.extensions import db
 from app.models.company import CompanyPack
@@ -42,6 +45,11 @@ class Pack:
     # Code the dispatcher runs for an event, for example to notice that stock runs low
     event_handlers: Mapping[str, Callable[[Event], None]] = field(default_factory=dict)
     task_kinds: tuple[TaskKind, ...] = ()
+    # Where the results of abilities go, for each kind of record of this pack (D174)
+    receivers: tuple[Receiver, ...] = ()
+    # What a pack shows with the work of a person (S32-04)
+    work_ticks: tuple[Callable[[uuid.UUID, uuid.UUID, dict[str, bool], int], bool], ...] = ()
+    work_views: tuple[Callable[[uuid.UUID, uuid.UUID], dict[str, Any] | None], ...] = ()
     tools: tuple[Tool, ...] = ()
     actions: tuple[Action, ...] = ()
     insights: tuple[Insight, ...] = ()
@@ -74,6 +82,9 @@ def register_pack(pack: Pack) -> None:
     _packs[pack.key] = pack
     register_key_numbers(*pack.key_numbers)
     register_task_kinds(*pack.task_kinds)
+    register_receivers(*pack.receivers)
+    register_work_views(*pack.work_views)
+    register_work_ticks(*pack.work_ticks)
     register_tools(*pack.tools)
     register_actions(*pack.actions)
     register_insights(*pack.insights)

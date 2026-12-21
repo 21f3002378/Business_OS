@@ -1,0 +1,39 @@
+{
+  "key": "order_general",
+  "title": "General order",
+  "about": "A client asks for work of a kind the studio has no special form for.",
+  "words": "order work project need",
+  "fields": [
+    {
+      "key": "what",
+      "label": "What the client needs",
+      "kind": "long_text",
+      "required": true
+    },
+    {
+      "key": "how_many",
+      "label": "How many",
+      "kind": "count",
+      "required": false
+    },
+    {
+      "key": "material",
+      "label": "Where the material is",
+      "kind": "web_link",
+      "required": false
+    },
+    {
+      "key": "deadline",
+      "label": "When it must be ready",
+      "kind": "date",
+      "required": true
+    },
+    {
+      "key": "budget",
+      "label": "Budget",
+      "kind": "text",
+      "required": false,
+      "hint": "Only what the client said, copied. Never a number of your own."
+    }
+  ]
+}

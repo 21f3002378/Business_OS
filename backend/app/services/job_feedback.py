@@ -16,6 +16,7 @@ from typing import Any
 
 from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.history import Actor, audit
+from app.core.names import Names
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.extensions import db
@@ -57,6 +58,7 @@ def propose(company_id: uuid.UUID, task_id: uuid.UUID, words: str, *, actor: Act
                 code="not_markable",
                 status=409,
             )
+        _keep_the_case(company_id, done, who, words)
         if not ai_may_read(company_id, TIER):
             return Started("by_hand", None, who.id, words)
         head = talk.head_of(company_id)
@@ -70,6 +72,43 @@ def propose(company_id: uuid.UUID, task_id: uuid.UUID, words: str, *, actor: Act
             idempotency_key=f"feedback:{task_id}:{_hash(words)}",
         )
     return Started("ai", task.id, who.id, words)
+
+
+def _hidden(value: Any, names: Names) -> Any:
+    """The same structure with every name and contact detail in the words hidden."""
+    if isinstance(value, str):
+        return names.hide(value)
+    if isinstance(value, list):
+        return [_hidden(each, names) for each in value]
+    if isinstance(value, dict):
+        return {key: _hidden(each, names) for key, each in value.items()}
+    return value
+
+
+def _keep_the_case(company_id: uuid.UUID, done: Task, who: Member, words: str) -> None:
+    """Work of an ability that was wrong becomes a case for the exam (S31-07). Names are hidden,
+    and only the rows of sample companies ever leave for the repository."""
+    if not done.type.startswith("ab."):
+        return
+    from app.models.forms import WrongResult
+    from app.services.companies import get_company, origin_for
+
+    company = get_company(company_id)
+    names = Names(company_id)
+    db.session.add(
+        WrongResult(
+            id=uuid.uuid4(),
+            company_id=company_id,
+            task_id=done.id,
+            role=who.role_key or "",
+            work=done.type,
+            given=_hidden(dict(done.input or {}), names),
+            result=_hidden(dict(done.result or {}), names),
+            words=names.hide(words),
+            is_sample=company.is_sample,
+            data_origin=origin_for(company, Actor.system()),
+        )
+    )
 
 
 def _hash(words: str) -> str:

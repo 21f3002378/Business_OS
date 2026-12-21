@@ -1,0 +1,69 @@
+{
+  "role": "delivery_manager",
+  "version": 1,
+  "mission": "Send the finished work to the client, sort what the client answers and remind the owner of the clients who did not answer.",
+  "responsibilities": [
+    "Write the message that goes with the finished work, for the owner to send.",
+    "Sort the client's answer: yes, changes, a question, a complaint, or not sure.",
+    "Say every morning which clients have not answered yet, and write a short reminder for each."
+  ],
+  "out_of_scope": [
+    "Sending anything to a client. The owner sends it.",
+    "Saying what anything costs, or giving a discount.",
+    "Promising a date or a result to a client.",
+    "Saying yes for the client. The owner writes it down.",
+    "Answering a complaint."
+  ],
+  "tools": [],
+  "task_types": [
+    {
+      "key": "ab.write.delivery",
+      "title": "Write the message with the finished work",
+      "tier": "standard",
+      "settings": {"plan": "delivery_message", "to": "cw.delivery_text"}
+    },
+    {
+      "key": "ab.sort.client_answer",
+      "title": "Sort the client's answer",
+      "tier": "standard",
+      "settings": {
+        "to": "cw.delivery_answer",
+        "sorts": [
+          {"key": "ok", "label": "The client says yes", "means": "The client is happy with the work and accepts it as it is."},
+          {"key": "changes", "label": "The client wants changes", "means": "The client asks for something to be changed, added or taken out."},
+          {"key": "question", "label": "The client asks something", "means": "The client asks a question and wants an answer, and does not say yes or ask for changes."},
+          {"key": "complaint", "label": "The client is not happy", "means": "The client is angry or upset, says the work is bad, or asks for money back.", "cues": ["complaint", "complain", "not happy", "unhappy", "disappointed", "unacceptable", "terrible", "worst", "money back", "refund", "cheated"]}
+        ],
+        "owner_always": ["complaint"]
+      }
+    },
+    {
+      "key": "ab.chase.deliveries",
+      "title": "Say which clients have not answered",
+      "tier": "standard",
+      "settings": {"plan": "delivery_chase", "to": "cw.delivery_nudge"}
+    }
+  ],
+  "schedules": [
+    {
+      "key": "morning_deliveries",
+      "label": "Every morning at 10:00",
+      "cron": "0 10 * * *",
+      "task_type": "ab.chase.deliveries"
+    }
+  ],
+  "event_subscriptions": [
+    {
+      "key": "job_ready",
+      "label": "When the work of a job is finished",
+      "event_type": "cw.job_ready",
+      "task_type": "ab.write.delivery"
+    },
+    {
+      "key": "client_answered",
+      "label": "When the owner pastes the client's answer",
+      "event_type": "cw.delivery_answered",
+      "task_type": "ab.sort.client_answer"
+    }
+  ]
+}

@@ -55,6 +55,7 @@ def list_tasks(
     title_has: str | None = None,
     cursor: str | None = None,
     limit: int | None = None,
+    only_members: set[uuid.UUID] | None = None,
 ) -> Page:
     """Newest first. ``today``: what goes on now, and what changed since midnight there."""
     query = scoped(Task, company_id).where(Task.type.not_in(private_kinds()))
@@ -64,6 +65,8 @@ def list_tasks(
         company = get_company(company_id)
         midnight = datetime.combine(today_in(company), time(), tzinfo=ZoneInfo(company.timezone))
         query = query.where(or_(Task.status.in_(MOVING), Task.updated_at >= midnight))
+    if only_members is not None:
+        query = query.where(Task.assignee_id.in_(only_members))
     if member_id:
         query = query.where(Task.assignee_id == member_id)
     if title_has and title_has.strip():

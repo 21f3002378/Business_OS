@@ -1,0 +1,14 @@
+{
+  "sales": ["reception", "receptionist", "front desk", "sales", "salesman", "seller", "counter"],
+  "service": ["editor", "editing", "designer", "design", "writer", "translator", "teacher", "trainer", "technician", "photographer", "animator", "studio"],
+  "customer_support": ["support", "customer care", "helpdesk", "help desk", "complaints"],
+  "delivery": ["delivery", "driver", "dispatch", "courier", "packer", "packing"],
+  "finance": ["accountant", "accounts", "cashier", "billing", "bookkeeper"],
+  "marketing": ["marketing", "social media", "content", "ads"],
+  "people": ["hr", "human resources", "recruiter"],
+  "technology": ["developer", "programmer", "tester", "engineer"],
+  "production": ["cook", "chef", "tailor", "carpenter", "maker"],
+  "inventory": ["storekeeper", "store keeper", "stock", "warehouse"],
+  "procurement": ["purchase", "buyer", "procurement"],
+  "scheduling": ["scheduler", "planner", "booking"]
+}

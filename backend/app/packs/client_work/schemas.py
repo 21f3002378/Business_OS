@@ -5,13 +5,14 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.packs.client_work.models import PART_KEYS, PRICE_ITEM_STATUSES, QUOTE_STATUSES
 
 STAGES = (
+    "reading", "waiting_for_client", "needs_owner",
     "new", "preparing", "needs_help", "to_approve", "quoted", "declined", "replaced", "job",
     "finished",
 )  # fmt: skip
@@ -137,6 +138,29 @@ class StuckOut(BaseModel):
     reason: str | None
 
 
+class OrderOut(BaseModel):
+    """What the Receptionist read from the texts (S31-02)."""
+
+    state: str
+    form_key: str
+    form_version: int
+    details: list[dict[str, Any]] = Field(description="key, label, words, value, by")
+    missing: list[dict[str, str]] = Field(description="key, label")
+    questions: list[dict[str, str]] = Field(description="key, text")
+    questions_text: str = Field(description="One text for the client, to copy")
+    questions_sent: bool
+    for_the_owner: str
+    reason: str | None
+    language: str
+
+
+class MessageOut(BaseModel):
+    id: uuid.UUID
+    by: str
+    text: str
+    written_on: date
+
+
 class EnquiryOut(BaseModel):
     id: uuid.UUID
     contact_id: uuid.UUID
@@ -148,6 +172,17 @@ class EnquiryOut(BaseModel):
     task_id: uuid.UUID | None = Field(description="The open work on a quote")
     stuck: StuckOut | None = Field(description="Why nobody can go on without the owner")
     quote: QuoteOut | None = Field(description="The newest one")
+    order: OrderOut | None = Field(default=None, description="What was read from the texts")
+    messages: list[MessageOut] = Field(default=[], description="After the first text")
+
+
+class ClientAnswerIn(_In):
+    text: str = Field(min_length=1, max_length=4000)
+
+
+class OrderChangeIn(_In):
+    words: str = Field(max_length=500, description="Empty: take the detail away")
+    option: str = Field(default="", max_length=40)
 
 
 class EnquiryListOut(BaseModel):

@@ -4,7 +4,7 @@ import Message from 'primevue/message'
 import Tag from 'primevue/tag'
 import { computed, ref, useId } from 'vue'
 
-import { takeStep } from '@/api/people.js'
+import { setTicks, takeStep } from '@/api/people.js'
 import { formatDay } from '@/lib/format.js'
 import { t } from '@/lib/i18n.js'
 import { buttonsFor, WORK_STATES } from '@/lib/peopleWork.js'
@@ -25,13 +25,35 @@ const busy = ref(false)
 const buttons = computed(() => buttonsFor(props.work.may))
 const needsNote = computed(() => buttons.value.some((b) => b.note !== 'none'))
 const lastNote = computed(() => props.work.notes.at(-1))
+/** A piece of a job: the brief, the details and the person's own list (S32-04) */
+const job = computed(() => props.work.job ?? null)
+const link = ref('')
+const canHandIn = computed(() => props.work.may.includes('hand_in'))
+const ticks = ref(Object.fromEntries((props.work.job?.checklist ?? []).map((c) => [c.key, c.ticked])))
+
+async function tick(key, value) {
+  error.value = ''
+  ticks.value = { ...ticks.value, [key]: value }
+  try {
+    await setTicks(props.companyId, props.work.id, ticks.value)
+  } catch (e) {
+    ticks.value = { ...ticks.value, [key]: !value }
+    error.value = e.message
+  }
+}
 
 async function press(step) {
   error.value = ''
   busy.value = true
   try {
-    await takeStep(props.companyId, props.work.id, step, note.value.trim() || undefined)
+    const words = note.value.trim() || undefined
+    if (step === 'hand_in' && link.value.trim()) {
+      await takeStep(props.companyId, props.work.id, step, words, link.value.trim())
+    } else {
+      await takeStep(props.companyId, props.work.id, step, words)
+    }
     note.value = ''
+    link.value = ''
     emit('changed')
   } catch (e) {
     error.value = e.message
@@ -76,6 +98,61 @@ async function press(step) {
     >
       “{{ lastNote.text }}”
     </p>
+    <section
+      v-if="job"
+      class="job"
+    >
+      <h4>{{ t('work.brief') }}</h4>
+      <p class="brief">
+        {{ job.brief }}
+      </p>
+      <dl v-if="job.details.length">
+        <template
+          v-for="detail in job.details"
+          :key="detail.label"
+        >
+          <dt>{{ detail.label }}</dt>
+          <dd>{{ detail.words }}</dd>
+        </template>
+      </dl>
+      <a
+        v-if="job.material && /^https?:/i.test(job.material)"
+        :href="job.material"
+        target="_blank"
+        rel="noopener noreferrer"
+      >{{ t('work.material') }}</a>
+      <ul
+        v-if="job.checklist.length"
+        class="checks"
+      >
+        <li
+          v-for="point in job.checklist"
+          :key="point.key"
+        >
+          <label>
+            <input
+              type="checkbox"
+              :checked="ticks[point.key]"
+              :disabled="!['given', 'started', 'sent_back'].includes(work.status)"
+              @change="tick(point.key, $event.target.checked)"
+            >
+            {{ point.text }}
+          </label>
+        </li>
+      </ul>
+      <template v-if="canHandIn">
+        <label :for="`${id}-link`">{{ t('work.link_label') }}</label>
+        <input
+          :id="`${id}-link`"
+          v-model="link"
+          type="url"
+          inputmode="url"
+          maxlength="500"
+          autocomplete="off"
+          placeholder="https://"
+        >
+      </template>
+    </section>
     <template v-if="buttons.length">
       <label
         v-if="needsNote"
@@ -122,6 +199,40 @@ async function press(step) {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
+}
+.job {
+  display: grid;
+  gap: 0.5rem;
+}
+.job h4,
+.job p,
+.job dl {
+  margin: 0;
+}
+.brief {
+  white-space: pre-line;
+}
+.checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+.checks label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  min-height: 2.5rem;
+}
+.job dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 0.75rem;
+}
+.job dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 .note {
   margin: 0;

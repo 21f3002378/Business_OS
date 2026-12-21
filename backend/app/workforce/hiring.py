@@ -34,6 +34,7 @@ from app.models.org import Department
 from app.runtime.agent import Brief, answer_from_facts
 from app.runtime.data_rule import ai_may_read
 from app.runtime.steps import record
+from app.services import wishes as wishes_service
 from app.services.contacts import without_people
 from app.services.hiring import (
     CRON_DAYS,
@@ -289,6 +290,12 @@ def read_wish(
         outcome = _outcome(offers, wish, answer)
         chosen = isinstance(outcome, Choice)
         step.output = outcome.model_dump(mode="json") if chosen else outcome
+    wishes = outcome.cannot if chosen else outcome["cannot"]
+    if wishes:
+        # What nobody can do yet goes on the list of wishes (S30-07)
+        wishes_service.note(
+            context.company_id, wishes, actor=Actor(kind="member", id=str(context.member_id))
+        )
     if chosen:
         return outcome
     if outcome["outcome"] == "refused":

@@ -22,6 +22,10 @@ import { useTalkStore } from '@/stores/talk.js'
 const session = useSessionStore()
 /** @type {import('vue').Ref<import('@/api/posts.js').Post[] | null>} */
 const posts = ref(null)
+/** What the owner asked for that nobody can do yet (S30-07) */
+const wishes = ref([])
+const dayOf = (iso) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 const error = ref('')
 const problem = ref('')
 const busy = ref('')
@@ -111,7 +115,9 @@ async function tryFirst(post) {
 
 async function load() {
   try {
-    posts.value = (await listPosts(session.currentCompanyId)).posts
+    const listed = await listPosts(session.currentCompanyId)
+    posts.value = listed.posts
+    wishes.value = listed.wishes ?? []
     error.value = ''
     // For the words "On probation"; the page does not wait for it
     org.load(session.currentCompanyId).catch(() => {})
@@ -179,6 +185,17 @@ const person = (post) =>
         Or choose below. Nobody is added before you say so.
       </p>
     </form>
+    <section
+      v-if="wishes.length"
+      class="panel wishes"
+      aria-label="Wishes nobody can do yet"
+    >
+      <p>
+        You asked for these, and nobody can do them yet:
+        {{ wishes.map((each) => `${each.text} (${dayOf(each.on)})`).join(', ') }}.
+        Every such wish is noted.
+      </p>
+    </section>
     <div
       v-if="posts"
       class="find"
@@ -266,6 +283,13 @@ const person = (post) =>
           </ul>
         </details>
         <p
+          v-if="post.tested?.length"
+          class="muted tested"
+        >
+          Tested: {{ post.tested.join('; ') }}.
+          {{ post.offered_as_ai === false ? 'For a person until its exam is passed.' : '' }}
+        </p>
+        <p
           v-if="!post.person_only && !post.holder"
           class="muted price"
         >
@@ -307,7 +331,7 @@ const person = (post) =>
             v-if="!post.person_only"
             :label="`Add ${post.name} as an AI employee`"
             size="small"
-            :disabled="Boolean(busy)"
+            :disabled="Boolean(busy) || post.offered_as_ai === false"
             @click="addAi(post)"
           />
           <Button

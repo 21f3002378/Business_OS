@@ -292,7 +292,9 @@ def test_every_kind_of_work_has_a_price_or_is_free_on_purpose(app, ctx):
 
     kinds |= {key for key in credits.prices() if (get_task_kind(key) or _no).built_in}
     free_on_purpose = {"org.morning_brief", "sm.morning_list"}
-    priced = set(credits.prices())
+    # A price for an ability is for the part itself; the posts that use it come later (D174)
+
+    priced = {key for key in credits.prices() if not key.startswith("ab.")}
 
     assert buttons - priced - free_on_purpose == set(), "a button kind without a price"
     assert priced - kinds == set(), "a price for a kind that no role has"

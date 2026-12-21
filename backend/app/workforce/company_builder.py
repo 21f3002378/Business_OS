@@ -59,7 +59,7 @@ done today.
   person's name, if the text gives it, otherwise an empty text. "department" is where they work,
   "none" if you cannot tell.
 - goods: the things that are sold, at most six, each in one to four words of the text. Empty for
-  classes, visits and projects.
+  classes, visits, projects and digital work to order.
 - materials: what the goods are made from or packed in, only if the text names it.
 - outside: apps, websites or marketplaces that the owner names, such as a shop website.
 - company_name: the name of the business if the text gives it, otherwise an empty text."""

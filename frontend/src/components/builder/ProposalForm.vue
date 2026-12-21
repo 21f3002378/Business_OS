@@ -43,7 +43,10 @@ const edit = computed(() => {
   old.ai_reads ??= null
   return old
 })
-const askAi = computed(() => props.plan.ai_question && props.plan.ai_terms)
+// A yes given at the start is not asked again (S30-02)
+const askAi = computed(
+  () => props.plan.ai_question && props.plan.ai_terms && !props.plan.ai_may_read,
+)
 const HOLDERS = [
   { value: 'ai', label: 'AI employee' },
   { value: 'person', label: 'A person' },
@@ -349,6 +352,12 @@ function create() {
       part stays with you.
     </p>
 
+    <p
+      v-if="plan.ai_question && plan.ai_may_read"
+      class="muted"
+    >
+      The AI may read this company. You can change this under Control, This company.
+    </p>
     <AiQuestion
       v-if="askAi"
       v-model="edit.ai_reads"

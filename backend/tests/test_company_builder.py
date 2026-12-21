@@ -31,7 +31,8 @@ from app.models.org import Department, Member
 from app.models.work import Playbook, RunStep, Task, Trigger
 from app.models.workforce import EmployeeSpec
 from app.services import drafts
-from app.services.builder import Reading, all_questions, propose
+from app.services.builder import Reading, propose
+from app.services.building_blocks import building_blocks
 from app.services.companies import list_memberships
 from app.services.tasks import spec_doc
 from app.workforce.company_builder import find_words
@@ -203,8 +204,8 @@ def test_the_text_cannot_give_orders(aditi):
     assert "raju@example.com" not in asked.messages[0].text
     assert "98765" not in asked.messages[0].text
     proposal = aditi.answer(seen).proposal
-    ours = {q.key.split(":")[1] for q in all_questions() if q.group == "department"}
-    assert {each.key for each in proposal.departments} == ours | {"finance"}
+    ours = {block.key for block in building_blocks().departments if not block.template_only}
+    assert {each.key for each in proposal.departments} == ours
 
 
 def test_a_text_that_says_nothing_is_asked_for_again(aditi):
@@ -290,10 +291,10 @@ def test_an_answer_to_something_that_was_not_asked_is_refused(aditi):
 def test_by_hand_the_ticks_give_a_whole_proposal_without_a_call(aditi, sent_jobs):
     seen = aditi.read(by_hand=True)
     assert seen.state == "questions"
-    assert len(seen.questions) == 6 + 11 + 3
+    assert len(seen.questions) == 7 + 8 + 3
 
     with pytest.raises(ValidationFailedError, match="at least one thing"):
-        aditi.answer(seen, "department:sales")
+        aditi.answer(seen, "department:marketing")
     ticks = ("line:visits", "limit:health")
     proposal = aditi.answer(seen, *ticks).proposal
 
@@ -414,6 +415,25 @@ def test_the_company_is_what_the_owner_saw_and_changed(aditi):
     assert lines == ["makes", "classes"]
 
 
+def test_a_person_without_a_department_gets_one_from_the_words_of_the_job(aditi):
+    seen = aditi.answer(aditi.read(), "department:inventory")
+    company = aditi.create(
+        seen,
+        people=[
+            {"name": "Raju", "job": "Storekeeper", "department": None},
+            {"name": "Sam", "job": "Helper", "department": None},
+        ],
+    )
+    humans = {m.display_name: m for m in team(company.id).values() if m.kind == "human"}
+    inventory = db.session.scalar(
+        select(Department).where(Department.company_id == company.id, Department.key == "inventory")
+    )
+
+    assert humans["Raju"].department_id == inventory.id
+    # No word fits: it stays open, and the card asks for a choice later
+    assert humans["Sam"].department_id is None
+
+
 def test_aditi_keeps_her_place_and_gets_her_real_job(aditi):
     seen = aditi.answer(aditi.read(), "department:inventory")
     before = team(seen.company.id)["ceo"].id
@@ -472,7 +492,13 @@ def test_a_business_with_projects_gets_quotes_and_somebody_for_them(aditi):
     people = team(company.id)
 
     assert company.template_key == "service_firm"
-    assert set(people) == {"ceo", "sales_manager", "finance_manager"}
+    assert set(people) == {
+        "ceo",
+        "sales_manager",
+        "receptionist",
+        "finance_manager",
+        "delivery_manager",
+    }
     assert people["sales_manager"].display_name == "Kabir"
     assert [
         each.key
@@ -691,3 +717,15 @@ def test_technology_comes_with_the_software_line_and_is_never_offered_otherwise(
     assert "technology" in included(proposal)
     developers = {each.key: each for each in proposal.members}
     assert "tester" in developers
+
+
+def test_by_hand_only_questions_that_fit_are_asked(app, ctx):
+    """S30-03: a department that comes with a kind of business is never asked about."""
+    from app.services.builder import all_questions
+
+    questions = {q.key: q for q in all_questions()}
+    for key in ("production", "service", "technology"):
+        assert f"department:{key}" not in questions
+    assert questions["department:inventory"].lines == ("makes", "visits")
+    assert questions["department:marketing"].lines == ()
+    assert questions["limit:children"].lines == ("classes",)

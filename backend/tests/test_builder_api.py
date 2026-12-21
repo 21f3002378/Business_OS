@@ -190,7 +190,7 @@ def test_a_real_company_is_made_by_ticking(app, browser, aditi):
     plan = browser.start(is_sample=False)
     assert (plan["state"], plan["by_hand"], plan["ai_may_read"]) == ("questions", True, False)
 
-    answers = {"line:classes": True, "department:service": False}
+    answers = {"line:classes": True}
     path = f"/companies/{plan['company_id']}/plan/answers"
     plan = browser.send("post", path, {"answers": answers}).get_json()
     service = next(d for d in plan["proposal"]["departments"] if d["key"] == "service")

@@ -174,7 +174,7 @@ def test_ids_of_another_company_are_not_found(app, api, owner_id):
     assert other.get(f"/tasks?member_id={api.member_id}")["tasks"] == []
 
 
-def test_staff_read_but_do_not_ask(app, api):
+def test_staff_read_but_do_not_ask(app, api, staff_sees_all):
     task = api.ask()
     api.work(task)
     make_staff(app, api.company_id)

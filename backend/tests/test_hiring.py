@@ -93,6 +93,22 @@ def test_twenty_sentences(office, number):
     assert len(office.team()) == before
 
 
+def test_what_nobody_can_do_is_written_on_the_list_of_wishes(office, company_id):
+    number = next(
+        i for i, each in enumerate(SENTENCES) if each.get("cannot") and not each.get("work")
+    )
+    said = SENTENCES[number]
+    office.ask(said["wish"], reading(None, cannot=said["cannot"], name=said.get("name", "")))
+
+    rows = db.session.scalars(
+        select(AuditEntry).where(
+            AuditEntry.company_id == company_id, AuditEntry.action == "hiring.not_possible"
+        )
+    ).all()
+    assert [row.details["wishes"] for row in rows] == [said["cannot"]]
+    assert all(len(text) <= 80 for text in rows[0].details["wishes"])
+
+
 def test_there_are_twenty_sentences_with_every_kind_of_refusal(ctx):
     assert len(SENTENCES) == 20
     refused = {each["forbidden"] for each in SENTENCES if "forbidden" in each}

@@ -58,7 +58,7 @@ import { api, withQuery } from './client.js'
  */
 
 /**
- * @typedef {'new' | 'preparing' | 'needs_help' | 'to_approve' | 'quoted' | 'declined' |
+ * @typedef {'reading' | 'waiting_for_client' | 'needs_owner' | 'new' | 'preparing' | 'needs_help' | 'to_approve' | 'quoted' | 'declined' |
  *   'replaced' | 'job' | 'finished'} Stage
  */
 
@@ -73,6 +73,23 @@ import { api, withQuery } from './client.js'
  * @property {string | null} task_id the open work on a quote
  * @property {{ task_id: string, reason: string | null } | null} stuck
  * @property {Quote | null} quote the newest one
+ * @property {Order | null} order what the Receptionist read from the texts
+ * @property {{ id: string, by: 'client' | 'business', text: string, written_on: string }[]} messages
+ */
+
+/**
+ * @typedef {object} Order
+ * @property {'reading' | 'waiting_for_client' | 'complete' | 'needs_owner'} state
+ * @property {string} form_key
+ * @property {number} form_version
+ * @property {{ key: string, label: string, words: string, value: unknown, by: string }[]} details
+ * @property {{ key: string, label: string }[]} missing
+ * @property {{ key: string, text: string }[]} questions
+ * @property {string} questions_text one text for the client, to copy
+ * @property {boolean} questions_sent
+ * @property {string} for_the_owner
+ * @property {string | null} reason
+ * @property {string} language
  */
 
 /** @param {string} companyId */
@@ -318,4 +335,176 @@ export function listCustomers(companyId) {
       limit: 100,
     }),
   )
+}
+
+/**
+ * The client answered the questions: the owner pastes the text. The Receptionist reads it again.
+ * @param {string} companyId
+ * @param {string} enquiryId
+ * @param {string} text
+ * @returns {Promise<Enquiry>}
+ */
+export function addClientAnswer(companyId, enquiryId, text) {
+  return api.post(`${base(companyId)}/enquiries/${encodeURIComponent(enquiryId)}/answers`, { text })
+}
+
+/**
+ * The owner says that the questions were sent. The app sends nothing.
+ * @param {string} companyId
+ * @param {string} enquiryId
+ * @returns {Promise<Enquiry>}
+ */
+export function questionsSent(companyId, enquiryId) {
+  return api.post(`${base(companyId)}/enquiries/${encodeURIComponent(enquiryId)}/questions-sent`, {})
+}
+
+/**
+ * Correct one detail of the order by hand. Empty words take the detail away.
+ * @param {string} companyId
+ * @param {string} enquiryId
+ * @param {string} field
+ * @param {string} words
+ * @returns {Promise<Enquiry>}
+ */
+export function changeOrderDetail(companyId, enquiryId, field, words) {
+  return api.put(
+    `${base(companyId)}/enquiries/${encodeURIComponent(enquiryId)}/order/${encodeURIComponent(field)}`,
+    { words },
+  )
+}
+
+/**
+ * @typedef {object} Delivery
+ * @property {string} id
+ * @property {number} round
+ * @property {string} label "First cut", "Changes, round 1"
+ * @property {string} text the message for the client, to copy
+ * @property {boolean} plain code wrote the text because the AI could not
+ * @property {string} link
+ * @property {'drafted' | 'sent' | 'ok' | 'changes' | 'no_answer'} state
+ * @property {string | null} sent_on
+ * @property {string | null} answered_on
+ * @property {string} client_words
+ * @property {string | null} sorted_as ok, changes, question, complaint, not_sure
+ * @property {string} nudge a reminder text, when the client did not answer
+ * @property {number} waiting_days
+ */
+
+/**
+ * @typedef {object} DeliveryPanel
+ * @property {string | null} quote_id
+ * @property {number} rounds_included
+ * @property {boolean} can_deliver_now
+ * @property {Delivery[]} deliveries
+ */
+
+const delivery = (companyId, id, what) =>
+  `${base(companyId)}/deliveries/${encodeURIComponent(id)}/${what}`
+
+/**
+ * The finished work of a job and the rounds after it.
+ * @param {string} companyId
+ * @param {string} enquiryId
+ * @returns {Promise<DeliveryPanel>}
+ */
+export function getDelivery(companyId, enquiryId) {
+  return api.get(`${base(companyId)}/enquiries/${encodeURIComponent(enquiryId)}/delivery`)
+}
+
+/**
+ * The owner says that the work is finished, so the message is written.
+ * @param {string} companyId
+ * @param {string} quoteId
+ * @returns {Promise<DeliveryPanel>}
+ */
+export function deliverNow(companyId, quoteId) {
+  return api.post(`${base(companyId)}/quotes/${encodeURIComponent(quoteId)}/deliver-now`, {})
+}
+
+/**
+ * The owner sent the message to the client. The app sends nothing.
+ * @param {string} companyId
+ * @param {string} id
+ * @param {{ text?: string, link?: string }} [body]
+ * @returns {Promise<DeliveryPanel>}
+ */
+export function deliverySent(companyId, id, body = {}) {
+  return api.post(delivery(companyId, id, 'sent'), body)
+}
+
+/**
+ * What the client wrote back, pasted by the owner.
+ * @param {string} companyId
+ * @param {string} id
+ * @param {string} text
+ * @returns {Promise<DeliveryPanel>}
+ */
+export function deliveryAnswer(companyId, id, text) {
+  return api.post(delivery(companyId, id, 'answer'), { text })
+}
+
+/**
+ * The client said yes to the finished work; the owner writes it down.
+ * @param {string} companyId
+ * @param {string} id
+ * @returns {Promise<DeliveryPanel>}
+ */
+export function deliveryOk(companyId, id) {
+  return api.post(delivery(companyId, id, 'client-ok'), {})
+}
+
+/**
+ * The client wants changes: the editor gets the work at once. More rounds than the quote has:
+ * the owner says free, or the amount that is added to the last bill.
+ * @param {string} companyId
+ * @param {string} id
+ * @param {{ free?: boolean, extra_minor?: number }} [body]
+ * @returns {Promise<DeliveryPanel>}
+ */
+export function deliveryChanges(companyId, id, body = {}) {
+  return api.post(delivery(companyId, id, 'changes'), body)
+}
+
+/**
+ * @typedef {object} SupportItem
+ * @property {string} id
+ * @property {string} client
+ * @property {string} text
+ * @property {string} written_on
+ * @property {string | null} sorted_as
+ * @property {boolean} for_the_owner the owner reads it; no answer was written
+ * @property {string | null} answer
+ * @property {boolean} not_known
+ * @property {'open' | 'answered' | 'sent' | 'done'} state
+ */
+
+/**
+ * What clients wrote after the sale, newest first.
+ * @param {string} companyId
+ * @returns {Promise<{ items: SupportItem[] }>}
+ */
+export function listSupport(companyId) {
+  return api.get(`${base(companyId)}/support`)
+}
+
+/**
+ * Paste what a client wrote. Code decides who gets it.
+ * @param {string} companyId
+ * @param {string} contactId
+ * @param {string} text
+ * @returns {Promise<{ to: 'delivery' | 'order' | 'support', id: string }>}
+ */
+export function addSupport(companyId, contactId, text) {
+  return api.post(`${base(companyId)}/support`, { contact_id: contactId, text })
+}
+
+/**
+ * The owner sent the answer ("sent"), or dealt with the message ("done").
+ * @param {string} companyId
+ * @param {string} id
+ * @param {'sent' | 'done'} state
+ * @returns {Promise<{ items: SupportItem[] }>}
+ */
+export function markSupport(companyId, id, state) {
+  return api.post(`${base(companyId)}/support/${encodeURIComponent(id)}/mark`, { state })
 }

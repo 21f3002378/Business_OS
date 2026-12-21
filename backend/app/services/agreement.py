@@ -57,13 +57,20 @@ def agree(company_id: uuid.UUID, version: int, *, actor: Actor) -> Agreement:
             )
         if now.agreed:
             return now
-        about = {"provider": now.terms.provider, "version": version}
-        at = datetime.now(UTC).isoformat()
-        company.settings = company.settings | {
-            AI_AGREEMENT: about | {"by": str(actor.id), "at": at}
-        }
-        _note(company, "company.ai_agreement_given", about, actor)
+        record(company, now.terms, actor)
     return agreement_of(company_id)
+
+
+def record(company: Company, terms: Terms, actor: Actor) -> None:
+    """Write the owner's yes into the company's settings, with its audit row and event.
+
+    Only for a real company, inside the caller's transaction. Nothing is raised here that
+    would break an outer transaction.
+    """
+    about = {"provider": terms.provider, "version": terms.version}
+    at = datetime.now(UTC).isoformat()
+    company.settings = company.settings | {AI_AGREEMENT: about | {"by": str(actor.id), "at": at}}
+    _note(company, "company.ai_agreement_given", about, actor)
 
 
 def withdraw(company_id: uuid.UUID, *, actor: Actor) -> Agreement:

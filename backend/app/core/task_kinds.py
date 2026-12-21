@@ -182,5 +182,17 @@ def label_of_step(name: str) -> str | None:
     return next((label for label in labels if label), None)
 
 
+ABILITY_PREFIX = "ab."
+
+
+def ability_key(work_key: str) -> str:
+    """ "ab.fill_form.order" is the work "order" of the ability "ab.fill_form" (D174)."""
+    return ".".join(work_key.split(".")[:2])
+
+
 def get_task_kind(key: str) -> TaskKind | None:
-    return _kinds.get(key)
+    found = _kinds.get(key)
+    if found is None and key.startswith(ABILITY_PREFIX):
+        # Work made of an ability: one kind runs all its uses, each with its own settings
+        found = _kinds.get(ability_key(key))
+    return found

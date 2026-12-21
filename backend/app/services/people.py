@@ -189,6 +189,26 @@ def add_person(
     return member
 
 
+def department_for(company_id: uuid.UUID, title: str) -> dict[str, Any] | None:
+    """The department for a job title: one the company has, or one that may be added with its
+    fixed name (D60, D167). None when the words of the title fit none."""
+    from app.services.building_blocks import building_blocks, department_name
+    from app.services.person_words import department_key_for
+
+    blocks = {block.key: block for block in building_blocks().departments}
+    key = department_key_for(title, blocks)
+    if key is None:
+        return None
+    there = db.session.scalar(
+        scoped(Department, company_id).where(Department.key == key).with_only_columns(Department)
+    )
+    if there is not None:
+        return {"id": str(there.id), "key": key, "name": there.name}
+    company = get_company(company_id)
+    lines = [line["key"] for line in (company.settings.get("business") or {}).get("lines", [])]
+    return {"id": None, "key": key, "name": department_name(blocks[key], sorted(lines))}
+
+
 def _words(text: Any) -> str:
     return " ".join(str(text or "").replace("\x00", "").split())
 

@@ -13,8 +13,10 @@ import logging
 import re
 import uuid
 from dataclasses import asdict, dataclass
+from decimal import Decimal
 from typing import Any
 
+from app.abilities.values import stands_in
 from app.core import guide
 from app.core.employee_spec import TaskType
 from app.core.fact_check import FactBook, proper_names, spoken_date
@@ -34,7 +36,16 @@ from app.models.org import Member
 from app.models.talk import TalkMessage
 from app.runtime.agent import Brief, answer_from_facts, may_ask
 from app.runtime.steps import record
-from app.services import credits, first_steps, people, ready_answers, talk, team_plan
+from app.services import (
+    company_profile,
+    credits,
+    first_steps,
+    people,
+    ready_answers,
+    talk,
+    team_plan,
+)
+from app.services import wishes as wishes_service
 from app.services.companies import get_company, today_in
 from app.services.tasks import now_utc
 from app.workforce import talk_people, talk_plain, talk_team, talk_writing
@@ -106,6 +117,9 @@ topic: only for how_to, the one that fits best; "none" for every other wish, or 
 {topics}
 
 
+Facts in "your_company" say what this company is, does and who works there. A question about the
+company itself is answered from there, with no look at all.
+
 looks: at most four, only what the answer needs. For "month", give the period.
 What you can look up:
 {looks}"""
@@ -116,6 +130,9 @@ You are the head of the team of a small business, and you answer its owner.
 Rules:
 - Answer in {language}.
 - Use only the facts. Never guess, never add a fact, never work anything out yourself.
+- "your_company" is what you know about this company: what it does, its departments and its team.
+  Use it for questions about the company, and never say that you do not know what it does when it
+  tells you.
 - Copy every number exactly as the facts give it, in digits. Write amounts with ₹. Say what an
   amount is right next to it, for example "cash ₹5,000" or "customers owe you ₹2,000". Do not
   repeat numbers that only the owner wrote.
@@ -155,7 +172,8 @@ _OPENERS = frozenset(
         With And But Or So If As Is Are No Yes Not All Both Only Also Please Today Tomorrow
         Yesterday You We It They Then Now Here There Next Last Ask Check See Use Start Aap
         Aapke Aapka Aapki Abhi Aaj Kul Iss Yeh Ye Aur Lekin Par Reorder Order Restock Buy Sell
-        Send Remind Pay Collect Call Make Get Keep Hire Write Prepare Chase Follow Tell Look""",
+        Send Remind Pay Collect Call Make Get Keep Hire Write Prepare Chase Follow Tell Look Hum
+        Hamari Hamare Hamara Mera Meri Mere Main Yahan Wahan Kaun Company""",
     )
 )
 
@@ -214,6 +232,14 @@ def run_talk(context: TaskContext) -> dict[str, Any]:
         return _keep(context, user_id, message_id, say("failed", language), language=language)
 
 
+def _company(ask: _Ask) -> dict[str, Any]:
+    """What the company is and does, from its sign-up and its team (S30-05)."""
+    found = company_profile.profile_of(ask.company.id)
+    if found.get("what_it_does"):
+        found["what_it_does"] = ask.names.hide(found["what_it_does"])
+    return found
+
+
 def _answered(message: TalkMessage) -> bool:
     """A run that was interrupted after its answer was saved runs again: once is enough."""
     later = talk.answer_to(message)
@@ -241,6 +267,7 @@ def _answer(ask: _Ask) -> dict[str, Any]:
             ask.names.hide(note.text) for note in talk.notes(ask.company.id, ask.message.user_id)
         ],
         "the_owner_wrote": ask.question,
+        "your_company": _company(ask),
     }
     stops = first_steps.what_stops(ask.company.id)
     if stops:
@@ -295,6 +322,9 @@ def _without_ai(ask: _Ask) -> dict[str, Any]:
         return _how_to(ask, found.key)
     if found is not None and found.kind == "people":
         return _people_card(ask, list(found.rows), found.department_id)
+    if found is not None and found.kind == "company":
+        text = company_profile.as_text(company_profile.profile_of(ask.company.id))
+        return _done(ask, say("about_company", ask.language, text=ask.names.show(text)))
     return _help(ask, lead=say("no_ai_plain", ask.language, name=ask.head.display_name), allow=True)
 
 
@@ -397,6 +427,7 @@ def _plan_team(ask: _Ask, facts: dict[str, Any]) -> dict[str, Any]:
     )
     if read is None:
         return _help(ask)
+    _note_wishes(ask, read.get("cannot"))
     card = team_plan.card_of(
         ask.company.id, read.get("posts"), _shown(ask, read.get("other_jobs") or [])
     )
@@ -404,6 +435,17 @@ def _plan_team(ask: _Ask, facts: dict[str, Any]) -> dict[str, Any]:
     if card is None:
         return _done(ask, say("team_none", ask.language), sources=[catalog_page])
     return _done(ask, say("team_card", ask.language), sources=[catalog_page], team_card=card)
+
+
+def _note_wishes(ask: _Ask, said: Any) -> None:
+    """What nobody can do yet goes on the list of wishes (S30-07), when the owner really wrote it:
+    code checks that the words stand in the text."""
+    wanted = [each for each in (said or []) if isinstance(each, str) and each.strip()]
+    stands = [each for each in wanted if stands_in(each, ask.question)]
+    if stands:
+        wishes_service.note(
+            ask.company.id, stands[:5], actor=Actor(kind="member", id=str(ask.head.id))
+        )
 
 
 def _shown(ask: _Ask, value: Any) -> Any:
@@ -531,6 +573,12 @@ def _book(ask: _Ask) -> FactBook:
     for seen in ask.seen.values():
         seen.teach(book)
     book.general.dates.add(today_in(ask.company))
+    # The numbers of the owner's own description are true (S30-05)
+    found = company_profile.profile_of(ask.company.id)
+    book.learn(company_profile.as_text(found), year=today_in(ask.company).year)
+    # How many people and departments the lists show: counting a list shown is not a guess
+    most = max(len(found.get("team", [])), len(found.get("departments", [])))
+    book.counts |= {Decimal(number) for number in range(1, most + 1)}
     # Also a name that only the question or an earlier message spoke of
     for alias in ask.names.aliases():
         book.about(alias)

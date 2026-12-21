@@ -88,6 +88,15 @@ ROUTES = [
     ("post", f"/client-work/quotes/{SOME_ID}/answer", {"answer": "accepted"}),
     ("post", f"/client-work/parts/{SOME_ID}/done", {}),
     ("post", f"/client-work/parts/{SOME_ID}/invoice", {}),
+    ("get", f"/client-work/enquiries/{SOME_ID}/delivery", None),
+    ("post", f"/client-work/quotes/{SOME_ID}/deliver-now", {}),
+    ("post", f"/client-work/deliveries/{SOME_ID}/sent", {}),
+    ("post", f"/client-work/deliveries/{SOME_ID}/answer", {"text": "Looks good"}),
+    ("post", f"/client-work/deliveries/{SOME_ID}/client-ok", {}),
+    ("post", f"/client-work/deliveries/{SOME_ID}/changes", {}),
+    ("get", "/client-work/support", None),
+    ("post", "/client-work/support", {"contact_id": str(SOME_ID), "text": "Hello"}),
+    ("post", f"/client-work/support/{SOME_ID}/mark", {"state": "done"}),
 ]
 
 

@@ -14,6 +14,7 @@
     {"line": "resells", "what": "order", "price_minor": 90000, "every_days": 8, "customers": 8},
     {"line": "classes", "what": "monthly fee", "price_minor": 180000, "every_days": 30, "customers": 14},
     {"line": "visits", "what": "visit", "price_minor": 70000, "every_days": 9, "customers": 12},
+    {"line": "studio", "what": "piece of work", "price_minor": 1500000, "every_days": 14, "customers": 6},
     {"line": "projects", "what": "part of a project", "price_minor": 3500000, "every_days": 25, "customers": 3},
     {"line": "software", "what": "part of a build", "price_minor": 6000000, "every_days": 30, "customers": 3}
   ],

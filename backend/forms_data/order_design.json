@@ -1,0 +1,59 @@
+{
+  "key": "order_design",
+  "title": "Design order",
+  "about": "A client orders a design (logo, poster, social media pictures).",
+  "words": "design logo poster banner brochure thumbnail graphic",
+  "fields": [
+    {
+      "key": "what",
+      "label": "What to design",
+      "kind": "choice",
+      "required": true,
+      "options": [
+        "logo",
+        "poster",
+        "social_media_post",
+        "thumbnail",
+        "brochure",
+        "other"
+      ]
+    },
+    {
+      "key": "how_many",
+      "label": "How many pieces",
+      "kind": "count",
+      "required": true
+    },
+    {
+      "key": "brand",
+      "label": "Name of the brand or business",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "key": "style",
+      "label": "Style or colours the client wants",
+      "kind": "long_text",
+      "required": false
+    },
+    {
+      "key": "material",
+      "label": "Where the logo, pictures or old files are",
+      "kind": "web_link",
+      "required": false
+    },
+    {
+      "key": "deadline",
+      "label": "When it must be ready",
+      "kind": "date",
+      "required": true
+    },
+    {
+      "key": "budget",
+      "label": "Budget",
+      "kind": "text",
+      "required": false,
+      "hint": "Only what the client said, copied. Never a number of your own."
+    }
+  ]
+}

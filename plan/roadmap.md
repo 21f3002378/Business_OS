@@ -69,6 +69,22 @@ with the owners and before the server.
 | | after 28 | **Stop 2** | The review agent's test (2026-12-17): 5 showstoppers, not ready to merge ([triage](proposals/outside-review-2.md)) | |
 | [29](sprints/sprint-29.md) | Mon 21 Dec | **Repairs from the stop 2 review** | The 15 steps of stop 2 end right at four screen sizes; no covered button; no 500; then the push and the merge (D149) | Must |
 
+**Group 5 (agreed on 2026-12-17, [plan](group-5-plan.md), D161 to D175): real AI posts, one by one.** Each AI post is built from tested abilities with
+settings as data and passes a 20-case exam before it is offered as AI ([post recipe](post-recipe.md)). Built with Sonnet 5.5 from
+[the build prompt](prompt-group-5-build.md); local commits until Mohit's yes at stop A and at stop B (D171).
+
+| Sprint | Ready by, at the latest | Name | Checkpoint | Need |
+| --- | --- | --- | --- | --- |
+| [30](sprints/sprint-30.md) | Sat 19 Dec | **Aditi knows your company, and the post recipe** (built 17 Dec, [report](reports/sprint-30-report.md)) | A real video company made without a sample: the AI question first, no production question, Aditi knows the company; the first ability passes its exam | Must |
+| [31](sprints/sprint-31.md) | Mon 21 Dec | **Reception** (built 17 Dec, [report](reports/sprint-31-report.md): Receptionist 20 of 22 with Haiku, below the bar) | Ten client messages become orders with the right questions, never a price; a complete order starts Kabir's quote; at least 19 of 20 with Haiku | Must |
+| [32](sprints/sprint-32.md) | Wed 23 Dec | **Studio lead, and the editor's page** (built 21 Dec, [report](reports/sprint-32-report.md): hand-in check 18 of 20, below the bar) | An accepted quote gives a brief and steps with dates; the editor sees only the Studio's work on a phone and hands in a link; the hand-in is checked | Must |
+| [33](sprints/sprint-33.md) | Sat 26 Dec | **Delivery and Support** (built 21 Dec, [report](reports/sprint-33-report.md): Delivery manager 20, 20, 19 of 20; Support agent 20, 19 of 20; both pass) | The client's OK, written down with one press, starts the last bill; rounds of changes counted; complaints and refunds go to the owner | Must |
+| | after 33 | **Stop A** (reached 21 Dec, [what to try](reports/stop-a-try.md)) | Mohit makes his video company again and follows one order from the message to the bill (at most 30 minutes) | |
+| 34 | before the demo if there is time | **The file preparer, and the price check** | Board written at stop A | Should |
+| 35 | | **Researcher and HR**; Aditi in Hindi (D158) | Board written at stop A | Should |
+| 36 | | **The catalog panel, the chart, your own post** | Board and three drafts at stop A | Should |
+| | after 36 | **Stop B**, then the push and the merge after Mohit's yes | | |
+
 Sprints 9 to 15 are built. Sprints 16 and 17 are built on local branches (D130). Sprints 18 to 21 are **planned in detail**, checked again against the code of `sprint-17`
 on 2026-12-16; they take back what sprints 16 and 17 left out. The dates are the latest days;
 the agent builds the group one sprint after the other as soon as Mohit says "go".

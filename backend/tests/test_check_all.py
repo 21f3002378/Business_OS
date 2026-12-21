@@ -64,4 +64,4 @@ def test_the_bars():
 
 def test_every_kind_is_a_real_command_with_the_sections_of_the_talk():
     sections = [k.args[1] for k in check_all.KINDS if k.command.name == "check-talk"]
-    assert sections == ["talk", "lost", "how_to", "add_people", "no_card"]
+    assert sections == ["talk", "lost", "how_to", "add_people", "no_card", "company"]

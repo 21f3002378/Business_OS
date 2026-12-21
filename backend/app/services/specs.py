@@ -57,6 +57,13 @@ def check_names(spec: EmployeeSpecDoc) -> None:
         if get_tool(name) is None and get_action(name) is None
     ]
     unknown += [f"work {t.key!r}" for t in spec.task_types if get_task_kind(t.key) is None]
+    wrong = [
+        f"{t.key}: {problem}"
+        for t in spec.task_types
+        if (problem := _settings_problem(t)) is not None
+    ]
+    if wrong:
+        raise RoleError(f"{spec.role}: wrong settings of {'; '.join(wrong)}")
     unknown += [
         f"event {rule.event_type!r}"
         for rule in spec.event_subscriptions
@@ -64,6 +71,15 @@ def check_names(spec: EmployeeSpecDoc) -> None:
     ]
     if unknown:
         raise RoleError(f"{spec.role}: unknown {', '.join(unknown)}")
+
+
+def _settings_problem(work) -> str | None:
+    """Work made of an ability brings its settings, and they must fit it (D174)."""
+    from app.abilities import check_work, is_ability_work
+
+    if not is_ability_work(work.key):
+        return "only work made of an ability has settings" if work.settings is not None else None
+    return check_work(work)
 
 
 _cached_roles = lru_cache(maxsize=4)(load_roles)
@@ -154,6 +170,10 @@ def install_spec(
         member.current_spec_id = row.id
         if not keep_triggers:
             install_triggers(company, member.id, spec, data_origin=data_origin)
+            # A job that reads into the company's own form brings the first copy of it
+            from app.services import forms
+
+            forms.ensure_for_spec(company, spec, data_origin=data_origin)
         details = {"member_id": member.id, "role": spec.role, "version": row.version}
         audit(
             company.id,

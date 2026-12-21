@@ -103,13 +103,13 @@ def test_a_software_firm_is_made_with_the_people_it_names(aditi):
     company = aditi.create(
         seen,
         posts={"backend_developer": "person", "tester": "person"},
-        post_people={"backend_developer": "Meera"},
+        post_people={"backend_developer": "Nisha"},
     )
 
     assert company.template_key == "software_firm"
     team = members(company)
     assert team["backend_developer"].kind == "human"
-    assert team["backend_developer"].display_name == "Meera"
+    assert team["backend_developer"].display_name == "Nisha"
     assert team["tester"].display_name == "Tester"
     # Nobody was named for the others, so they are not there, and nothing breaks
     assert "frontend_developer" not in team

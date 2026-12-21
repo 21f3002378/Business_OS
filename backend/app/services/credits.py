@@ -23,6 +23,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.errors import AppError, ValidationFailedError
+from app.core.task_kinds import ability_key
 from app.extensions import db
 from app.models.company import Company, Membership
 from app.models.control import Approval
@@ -55,7 +56,11 @@ def price_of(kind_of_work: str, day: date | None = None) -> int:
         .order_by(CreditPrice.valid_from.desc())
         .limit(1)
     )
-    return row if row is not None else int(_file()["prices"].get(kind_of_work, 0))
+    if row is not None:
+        return row
+    prices = _file()["prices"]
+    # Work made of an ability costs what the ability costs, unless it has a price of its own
+    return int(prices.get(kind_of_work, prices.get(ability_key(kind_of_work), 0)))
 
 
 def factor_of(level: str | None) -> int:

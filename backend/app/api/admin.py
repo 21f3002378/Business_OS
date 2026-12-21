@@ -30,6 +30,7 @@ from app.services import (
     owner_logins,
     running,
 )
+from app.services import wishes as wishes_service
 
 bp = Blueprint("admin", __name__)
 PREFIX = "/admin"
@@ -125,6 +126,13 @@ def companies():
 @admin_only
 def company_use(of_company):
     return control_room.company_use(of_company)
+
+
+@bp.get(f"{PREFIX}/wishes")
+@admin_only
+def wishes():
+    """What owners asked for that nobody can do yet (S30-07)."""
+    return {"wishes": wishes_service.across_companies()}
 
 
 @bp.get(f"{PREFIX}/models")

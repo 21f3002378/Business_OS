@@ -1,0 +1,45 @@
+{
+  "title": "A writing job",
+  "steps": [
+    {
+      "key": "read_brief",
+      "title": "Read the brief and the topic",
+      "skill": "writer",
+      "days": 1,
+      "when": [],
+      "always": true
+    },
+    {
+      "key": "outline",
+      "title": "Write an outline",
+      "skill": "writer",
+      "days": 1,
+      "when": [],
+      "always": true
+    },
+    {
+      "key": "first_draft",
+      "title": "Write the first draft",
+      "skill": "writer",
+      "days": 2,
+      "when": [],
+      "always": true
+    },
+    {
+      "key": "edit_text",
+      "title": "Edit and correct",
+      "skill": "writer",
+      "days": 1,
+      "when": [],
+      "always": true
+    },
+    {
+      "key": "check_brief",
+      "title": "Check against the brief",
+      "skill": "writer",
+      "days": 1,
+      "when": [],
+      "always": true
+    }
+  ]
+}

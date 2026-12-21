@@ -41,6 +41,14 @@
       "departments": ["service", "sales"]
     },
     {
+      "key": "studio",
+      "for_model": "Does digital work to order for one client at a time: edits videos or photos, designs logos or posts, writes or translates texts, and sends the result as files",
+      "label": "Does digital work to order",
+      "with_what": "Digital work",
+      "question": "You edit, design, write or translate for clients and send them the files",
+      "departments": ["service", "sales", "customer_support"]
+    },
+    {
       "key": "software",
       "for_model": "Builds software for clients: apps, websites, systems or tools, made by developers over weeks or months",
       "label": "Builds software for clients",
@@ -98,15 +106,15 @@
     {
       "key": "production",
       "name": "Production",
-      "for_model": "Makes or processes the things that are sold",
-      "question": "Do you make or process the things you sell?",
-      "reason": "You make what you sell.",
+      "for_model": "Makes or processes physical goods that are sold, such as food, clothes, furniture or soap. Not work on files for a client: editing videos or photos, designing, writing or translating is a service",
+      "question": "Do you make or process goods that you sell?",
+      "reason": "You make the goods you sell.",
       "without": "Nobody is responsible for making your products."
     },
     {
       "key": "service",
       "name": "Service",
-      "names": {"classes": "Classes", "visits": "Customer Visits", "projects": "Projects"},
+      "names": {"classes": "Classes", "visits": "Customer Visits", "projects": "Projects", "studio": "Studio"},
       "for_model": "Does the work for the customer: classes, repairs, treatments, cleaning, projects",
       "question": "Do you do work for customers, such as classes, repairs, treatments or projects?",
       "reason": "This is the work your customers pay for.",
@@ -168,15 +176,61 @@
         {"role": "ceo", "needs": ["inventory", "procurement"]},
         {"role": "general_manager"}
       ],
-      "also": [{"role": "quote_lead", "lines": ["projects", "software"], "needs": ["sales"]}]
+      "also": [{"role": "quote_lead", "lines": ["projects", "software", "studio"], "needs": ["sales"]}]
     },
     {
       "key": "sales_manager", "leads": true,
       "name": "Kabir",
       "title": "Sales Manager",
       "department": "sales",
-      "lines": ["projects", "software"],
+      "lines": ["projects", "software", "studio"],
       "jobs": [{"role": "sales_manager", "needs": ["sales"]}]
+    },
+    {
+      "key": "receptionist",
+      "name": "Meera",
+      "title": "Receptionist",
+      "department": "sales",
+      "lines": ["projects", "software", "studio"],
+      "jobs": [
+        {
+          "role": "receptionist",
+          "needs": ["sales"]
+        }
+      ]
+    },
+    {
+      "key": "studio_lead", "leads": true,
+      "name": "Dev",
+      "title": "Studio lead",
+      "department": "service",
+      "lines": ["studio"],
+      "jobs": [{"role": "studio_lead", "needs": ["service"]}]
+    },
+    {
+      "key": "editor",
+      "name": "Editor",
+      "title": "Editor",
+      "department": "service",
+      "lines": ["studio"],
+      "person_only": true,
+      "does": "Edits the videos, photos or designs, and hands in the result with a link."
+    },
+    {
+      "key": "delivery_manager",
+      "name": "Sana",
+      "title": "Delivery manager",
+      "department": "service",
+      "lines": ["studio", "projects"],
+      "jobs": [{"role": "delivery_manager", "needs": ["service"]}]
+    },
+    {
+      "key": "support_agent",
+      "name": "Kavya",
+      "title": "Support agent",
+      "department": "customer_support",
+      "lines": ["studio", "projects"],
+      "jobs": [{"role": "support_agent", "needs": ["customer_support"]}]
     },
     {
       "key": "inventory_manager", "leads": true,
@@ -201,7 +255,7 @@
         {"role": "finance_lead_with_stock", "needs": ["inventory", "procurement"]},
         {"role": "finance_lead"}
       ],
-      "also": [{"role": "client_finance", "lines": ["projects", "software"], "needs": ["sales"]}]
+      "also": [{"role": "client_finance", "lines": ["projects", "software", "studio"], "needs": ["sales"]}]
     },
     {
       "key": "product_manager", "leads": true,
@@ -270,12 +324,12 @@
   "templates": [
     {"template": "product_maker", "needs": ["inventory"]},
     {"template": "software_firm", "needs": ["sales"], "lines": ["software"]},
-    {"template": "service_firm", "needs": ["sales"], "lines": ["projects"]},
+    {"template": "service_firm", "needs": ["sales"], "lines": ["projects", "studio"]},
     {"template": "generic_business"}
   ],
   "playbooks": [
     {"playbook": "restock", "needs": ["inventory", "procurement"]},
-    {"playbook": "quote", "needs": ["sales"], "lines": ["projects", "software"], "pack": "client_work"}
+    {"playbook": "quote", "needs": ["sales"], "lines": ["projects", "software", "studio"], "pack": "client_work"}
   ],
   "limits": [
     {

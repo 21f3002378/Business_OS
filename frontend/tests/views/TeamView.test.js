@@ -78,6 +78,42 @@ describe('the team page', () => {
     expect(wrapper.find('[data-post="ceo"]').text()).not.toContain('On probation')
   })
 
+  it('shows the score of an exam, and offers a post that failed it only for a person', async () => {
+    listPosts.mockResolvedValue({
+      posts: [
+        CEO,
+        post({ tested: ['Fill an order: 20 of 20, 18 Dec'], offered_as_ai: true }),
+        post({
+          key: 'reception',
+          title: 'Reception',
+          name: 'Meera',
+          tested: ['Fill an order: not tested yet'],
+          offered_as_ai: false,
+        }),
+      ],
+    })
+    await show()
+
+    const tested = wrapper.find('[data-post="finance_manager"]').text()
+    expect(tested).toContain('Tested: Fill an order: 20 of 20, 18 Dec')
+    expect(tested).not.toContain('For a person until')
+    const untested = wrapper.find('[data-post="reception"]')
+    expect(untested.text()).toContain('Fill an order: not tested yet')
+    expect(untested.text()).toContain('For a person until its exam is passed.')
+    expect(untested.findAll('button').find((b) => b.text().includes('as an AI employee')).element.disabled).toBe(true)
+  })
+
+  it('lists what the owner asked for and nobody can do yet', async () => {
+    listPosts.mockResolvedValue({
+      posts: [CEO],
+      wishes: [{ text: 'video editing', on: '2026-12-17' }],
+    })
+    await show()
+
+    expect(wrapper.text()).toContain('nobody can do them yet: video editing (17 Dec)')
+    expect(wrapper.text()).toContain('Every such wish is noted.')
+  })
+
   it('shows the result of a practice run again when the page is opened again', async () => {
     listPosts.mockResolvedValue({ posts: [CEO, post()] })
     tryPost.mockResolvedValue({ task_id: 't1' })

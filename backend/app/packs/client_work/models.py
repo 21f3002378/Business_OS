@@ -9,6 +9,7 @@ from __future__ import annotations
 import uuid
 from datetime import date
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import (
     BigInteger,
@@ -22,10 +23,11 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.extensions import db
-from app.models.base import CompanyScoped, check_enum, sequence_column
+from app.models.base import CompanyScoped, check_enum, jsonb_column, sequence_column
 
 PRICE_ITEM_STATUSES = ("active", "archived")
 # "replaced": the client never answered, and a newer quote was approved
@@ -82,6 +84,51 @@ class Enquiry(CompanyScoped, db.Model):
     request_id: Mapped[uuid.UUID | None] = mapped_column()
 
 
+ORDER_STATES = ("reading", "waiting_for_client", "complete", "needs_owner")
+MESSAGE_BY = ("client", "business")
+
+
+class OrderDetail(CompanyScoped, db.Model):
+    """What Meera read from an enquiry and its messages, in the words of the form (S31-02)."""
+
+    __tablename__ = "cw_order_details"
+
+    seq: Mapped[int] = sequence_column()
+    enquiry_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("cw_enquiries.id"), nullable=False, unique=True
+    )
+    form_key: Mapped[str] = mapped_column(String(40), nullable=False)
+    form_version: Mapped[int] = mapped_column(nullable=False)
+    # {field: {words, value}}; missing: [field]; questions: {field: question}
+    details: Mapped[dict[str, Any]] = jsonb_column()
+    missing: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
+    )
+    questions: Mapped[dict[str, Any]] = jsonb_column()
+    # What the client asked that is not for the form, in their words
+    for_the_owner: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
+    language: Mapped[str] = mapped_column(String(10), nullable=False, default="en")
+    state: Mapped[str] = mapped_column(check_enum("cw_order_state", *ORDER_STATES, length=20))
+    # Why the owner has to look at it
+    reason: Mapped[str | None] = mapped_column(Text)
+    # Of the texts that were read: the same texts are never read twice
+    texts_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+class EnquiryMessage(CompanyScoped, db.Model):
+    """A later text of an enquiry: the client's answer, or the questions the owner sent."""
+
+    __tablename__ = "cw_enquiry_messages"
+
+    seq: Mapped[int] = sequence_column()
+    enquiry_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("cw_enquiries.id"), nullable=False, index=True
+    )
+    by: Mapped[str] = mapped_column(check_enum("cw_message_by", *MESSAGE_BY))
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    written_on: Mapped[date] = mapped_column(Date, nullable=False)
+
+
 class Quote(CompanyScoped, db.Model):
     """What the owner approved, word for word."""
 
@@ -123,6 +170,8 @@ class Quote(CompanyScoped, db.Model):
     )
     # The day the owner was given a text to ask the client about this quote (S20-07)
     followed_up_on: Mapped[date | None] = mapped_column(Date)
+    # How many rounds of work the quote includes: the first cut is round 1 (S33-02)
+    rounds_included: Mapped[int] = mapped_column(nullable=False, default=2, server_default="2")
 
 
 class QuoteLine(CompanyScoped, db.Model):
@@ -206,6 +255,26 @@ class JobPiece(CompanyScoped, db.Model):
     # "quote_line:2" or "owner_words"
     source: Mapped[str] = mapped_column(String(40), nullable=False)
     created_by: Mapped[str] = mapped_column(String(64), nullable=False)
+    # The editor's own ticks: {key: bool} (S32-04); the check of a hand-in (S32-03)
+    ticks: Mapped[dict[str, Any]] = jsonb_column()
+    check: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+
+
+class JobBrief(CompanyScoped, db.Model):
+    """What the person who does the work reads: written by the Studio lead (S32-03)."""
+
+    __tablename__ = "cw_job_briefs"
+
+    seq: Mapped[int] = sequence_column()
+    quote_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("cw_quotes.id"), nullable=False, unique=True
+    )
+    text: Mapped[str] = mapped_column(nullable=False)
+    # What the client must have, one line each; each is a point of the hand-in check
+    must_haves: Mapped[list[Any]] = mapped_column(JSONB, nullable=False, default=list)
+    # True: code made it from the facts, no model wrote it
+    plain: Mapped[bool] = mapped_column(nullable=False, default=False, server_default="false")
+    version: Mapped[int] = mapped_column(nullable=False, default=1, server_default="1")
 
 
 class RepeatingBill(CompanyScoped, db.Model):
@@ -229,3 +298,64 @@ class RepeatingBill(CompanyScoped, db.Model):
     paused: Mapped[bool] = mapped_column(nullable=False, default=False, server_default="false")
     # The last month a bill was made for, "2026-12"
     last_month: Mapped[str | None] = mapped_column(String(7))
+
+
+DELIVERY_STATES = ("drafted", "sent", "ok", "changes", "no_answer")
+SUPPORT_STATES = ("open", "answered", "sent", "done")
+
+
+class Delivery(CompanyScoped, db.Model):
+    """The finished work of one round, on its way to the client (S33-02). The app sends nothing:
+    the owner copies the text and says that it was sent."""
+
+    __tablename__ = "cw_deliveries"
+    __table_args__ = (UniqueConstraint("quote_id", "round"),)
+
+    seq: Mapped[int] = sequence_column()
+    quote_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("cw_quotes.id"), nullable=False, index=True
+    )
+    round: Mapped[int] = mapped_column(nullable=False)
+    link: Mapped[str] = mapped_column(String(500), nullable=False, default="", server_default="")
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    plain: Mapped[bool] = mapped_column(nullable=False, default=False, server_default="false")
+    state: Mapped[str] = mapped_column(
+        check_enum("cw_delivery_state", *DELIVERY_STATES),
+        nullable=False,
+        default="drafted",
+        server_default="drafted",
+    )
+    sent_on: Mapped[date | None] = mapped_column(Date)
+    answered_on: Mapped[date | None] = mapped_column(Date)
+    reminded_on: Mapped[date | None] = mapped_column(Date)
+    client_words: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
+    # What Sana made of the client's words: ok, changes, question, complaint, not_sure
+    sorted_as: Mapped[str | None] = mapped_column(String(20))
+
+
+class SupportItem(CompanyScoped, db.Model):
+    """A message from a client that nobody was waiting for: sorted, and answered for the owner
+    to send, or put before the owner at once (S33-04)."""
+
+    __tablename__ = "cw_support_items"
+
+    seq: Mapped[int] = sequence_column()
+    contact_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("contacts.id"), nullable=False, index=True
+    )
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    written_on: Mapped[date] = mapped_column(Date, nullable=False)
+    sorted_as: Mapped[str | None] = mapped_column(String(20))
+    # A complaint, a refund wish, or something nobody could sort: the owner reads it, the AI
+    # writes no answer
+    for_the_owner: Mapped[bool] = mapped_column(
+        nullable=False, default=False, server_default="false"
+    )
+    answer: Mapped[str | None] = mapped_column(Text)
+    not_known: Mapped[bool] = mapped_column(nullable=False, default=False, server_default="false")
+    state: Mapped[str] = mapped_column(
+        check_enum("cw_support_state", *SUPPORT_STATES),
+        nullable=False,
+        default="open",
+        server_default="open",
+    )

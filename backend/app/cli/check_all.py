@@ -20,6 +20,7 @@ from app.cli.ai import check_inventory_report_command
 from app.cli.builder import check_builder_command
 from app.cli.enquiries import check_enquiries_command
 from app.cli.hiring import check_hiring_command
+from app.cli.posts import check_post_command, exam_files
 from app.cli.restock import check_restock_command
 from app.cli.splits import check_splits_command
 from app.cli.talk import check_talk_command
@@ -50,7 +51,13 @@ KINDS: list[Kind] = [
     Kind("how to do something", check_talk_command, ("--section", "how_to")),
     Kind("add people", check_talk_command, ("--section", "add_people")),
     Kind("must not become a card", check_talk_command, ("--section", "no_card")),
+    Kind("about the company", check_talk_command, ("--section", "company")),
 ]
+# One row for each exam of an ability or of a post, made from the files (S30-10)
+for _exam in exam_files():
+    _kind = "abilities" if _exam.parent.name == "abilities" else "posts"
+    _args = ("--ability", _exam.stem) if _kind == "abilities" else (_exam.stem,)
+    KINDS.append(Kind(f"{_kind[:-1]}: {_exam.stem.replace('_', ' ')}", check_post_command, _args))
 
 
 @dataclass(frozen=True)

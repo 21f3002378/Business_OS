@@ -11,6 +11,13 @@
     "cw.invoice": 2,
     "org.hire": 5,
     "pm.split_job": 2,
-    "org.job_feedback": 2
+    "org.job_feedback": 2,
+    "ab.fill_form": 1,
+    "ab.write": 1,
+    "ab.plan_steps": 2,
+    "ab.check": 1,
+    "ab.chase": 1,
+    "ab.sort": 1,
+    "ab.answer": 1
   }
 }

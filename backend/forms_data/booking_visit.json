@@ -1,0 +1,38 @@
+{
+  "key": "booking_visit",
+  "title": "Booking of a visit",
+  "about": "A client asks for a visit or an appointment.",
+  "words": "visit appointment booking book meet",
+  "fields": [
+    {
+      "key": "why",
+      "label": "What the visit is for",
+      "kind": "long_text",
+      "required": true
+    },
+    {
+      "key": "day",
+      "label": "Which day",
+      "kind": "date",
+      "required": true
+    },
+    {
+      "key": "time",
+      "label": "Which time",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "key": "place",
+      "label": "Where",
+      "kind": "text",
+      "required": true
+    },
+    {
+      "key": "people",
+      "label": "How many people",
+      "kind": "count",
+      "required": false
+    }
+  ]
+}

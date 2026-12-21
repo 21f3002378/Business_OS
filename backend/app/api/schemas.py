@@ -138,6 +138,10 @@ class StartDraftIn(DescribeIn):
     text: str = Field(default="", max_length=3000)
     is_sample: bool = True
     by_hand: bool = Field(default=False, description="Tick everything; no AI reads the text")
+    ai_reads: bool | None = Field(
+        default=None, description="A real company: may the AI read it? Asked first (D68)"
+    )
+    terms_version: int | None = Field(default=None, description="The version of the text read")
 
 
 class AnswersIn(BaseModel):
@@ -151,6 +155,10 @@ class QuestionOut(BaseModel):
     group: Literal["line", "department", "limit"]
     text: str
     answer: bool | None = Field(description="What the owner said before, if anything")
+    lines: list[str] = Field(
+        default_factory=list,
+        description="Shown only when one of these kinds is ticked; none: always",
+    )
 
 
 class ProposedLineOut(BaseModel):

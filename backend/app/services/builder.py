@@ -24,8 +24,10 @@ from app.services.building_blocks import (
     Limit,
     MemberBlock,
     building_blocks,
+    department_name,
     fits,
 )
+from app.services.person_words import department_key_for
 from app.services.playbook_files import playbooks_of
 from app.services.posts import processes_needing
 from app.services.specs import get_job
@@ -83,6 +85,8 @@ class Question:
     key: str
     group: str
     text: str
+    # The kinds of business this question fits; none: it fits every kind (S30-03)
+    lines: tuple[str, ...] = ()
 
 
 Answers = dict[str, bool]
@@ -150,25 +154,28 @@ def key_of(group: str, name: str) -> str:
 
 
 def all_questions() -> list[Question]:
-    """Everything the owner can tick when no AI reads the text."""
+    """What the owner can tick when no AI reads the text: the kinds of business first, then
+    only what fits them. A department that comes with a kind of business (a service, a
+    workshop) is never asked about: ticking the kind brings it (S30-03)."""
     blocks = building_blocks()
     return [
         *(Question(key_of(LINE, line.key), LINE, line.question) for line in blocks.lines),
         *(
             _ask_department(block)
             for block in blocks.departments
-            if block.presence != "always" and not block.template_only
+            if block.ask and block.presence != "always" and not block.template_only
         ),
         *(_ask_limit(limit) for limit in blocks.limits),
     ]
 
 
 def _ask_department(block: DepartmentBlock) -> Question:
-    return Question(key_of(DEPARTMENT, block.key), DEPARTMENT, block.question)
+    lines = tuple(block.ask.lines) if block.ask else ()
+    return Question(key_of(DEPARTMENT, block.key), DEPARTMENT, block.question, lines)
 
 
 def _ask_limit(limit: Limit) -> Question:
-    return Question(key_of(LIMIT, limit.key), LIMIT, limit.question)
+    return Question(key_of(LIMIT, limit.key), LIMIT, limit.question, tuple(limit.ask_for_lines))
 
 
 def open_questions(reading: Reading, text: str) -> list[Question]:
@@ -306,14 +313,6 @@ def speaks_of(limit: Limit, text: str) -> bool:
 def _proposed_line(blocks: BuildingBlocks, line: ReadLine) -> ProposedLine:
     block = blocks.line(line.key)
     return ProposedLine(line.key, f"{block.with_what}: {line.what}" if line.what else block.label)
-
-
-def department_name(block: DepartmentBlock, lines: list[str]) -> str:
-    """ "Classes and Projects", or the usual name."""
-    names = list(dict.fromkeys(block.names[line] for line in lines if line in block.names))
-    if not names:
-        return block.name
-    return " and ".join([", ".join(names[:-1]), names[-1]]) if len(names) > 1 else names[0]
 
 
 def _proposed_department(
@@ -484,6 +483,7 @@ def _members(
         if holders[member.key] != "none"
         and (jobs[member.key] or (member.person_only and member.applies(lines)))
     ]
+    team = _under_their_lead(blocks, team, head)
     jobs_without_name = Counter(
         _name(person.job) for person in chosen.people if not _name(person.name)
     )
@@ -496,6 +496,8 @@ def _members(
                 fields=[{"field": "people", "message": "Choose another department."}],
             )
         job = name = _name(person.job)
+        # Nobody stands outside the chart: the words of the job choose among the kept ones
+        department = person.department or department_key_for(job, kept)
         if _name(person.name):
             name = _name(person.name)
         elif jobs_without_name[job] > 1:
@@ -508,12 +510,33 @@ def _members(
                 kind="human",
                 display_name=name,
                 title=job,
-                department=person.department,
+                department=department,
                 reports_to=head,
             )
         )
     _check_names(team)
     return team
+
+
+def _under_their_lead(
+    blocks: BuildingBlocks, team: list[TemplateMember], head: str
+) -> list[TemplateMember]:
+    """A post stands under the lead of its department, when that lead is in the team (S31-04).
+    Only AI posts that the catalog gives a department; people of the template are not moved."""
+    leads = {
+        block.department: block.key
+        for block in blocks.members
+        if block.leads and block.key != head and any(each.key == block.key for each in team)
+    }
+    return [
+        each.model_copy(update={"reports_to": leads[each.department]})
+        if each.kind == "ai"
+        and each.reports_to == head
+        and each.department in leads
+        and leads[each.department] != each.key
+        else each
+        for each in team
+    ]
 
 
 def _holders(blocks: BuildingBlocks, chosen: Chosen, there: set[str]) -> dict[str, str]:

@@ -17,7 +17,14 @@ from app.core.packs import enabled_packs
 from app.core.scope import COMPANY_NOT_FOUND
 from app.core.transaction import transaction
 from app.extensions import db
-from app.models.company import SPEECH_AGREEMENT, SPEECH_VERSION, Company, CompanyPack, Membership
+from app.models.company import (
+    AI_AGREEMENT,
+    SPEECH_AGREEMENT,
+    SPEECH_VERSION,
+    Company,
+    CompanyPack,
+    Membership,
+)
 from app.models.org import Department, Member
 from app.services.templates import CompanyTemplate, TemplateMember, get_template
 
@@ -88,15 +95,25 @@ def fill_company(
     with transaction():
         company.template_key = template.key
         company.template_version = template.version
-        company.settings = {
-            "vocabulary": dict(template.vocabulary),
-            "overview": template.overview.model_dump(),
-            "ready_questions": list(template.ready_questions),
-            "fields": {
-                record_type: [field.model_dump() for field in fields]
-                for record_type, fields in template.fields.items()
-            },
-        } | (settings or {})
+        # What the owner already agreed to (S30-02) is not part of the template
+        agreed = {
+            key: value
+            for key, value in (company.settings or {}).items()
+            if key in (AI_AGREEMENT, SPEECH_AGREEMENT)
+        }
+        company.settings = (
+            agreed
+            | {
+                "vocabulary": dict(template.vocabulary),
+                "overview": template.overview.model_dump(),
+                "ready_questions": list(template.ready_questions),
+                "fields": {
+                    record_type: [field.model_dump() for field in fields]
+                    for record_type, fields in template.fields.items()
+                },
+            }
+            | (settings or {})
+        )
         for pack in template.packs:
             db.session.add(
                 CompanyPack(

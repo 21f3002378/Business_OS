@@ -1,0 +1,50 @@
+{
+  "key": "order_photo",
+  "title": "Photo order",
+  "about": "A client orders a photo shoot or photo editing.",
+  "words": "photo photos shoot photography pictures album retouch",
+  "fields": [
+    {
+      "key": "what",
+      "label": "What the client needs",
+      "kind": "choice",
+      "required": true,
+      "options": [
+        "shoot",
+        "editing",
+        "both"
+      ]
+    },
+    {
+      "key": "occasion",
+      "label": "What the photos are for",
+      "kind": "text",
+      "required": true
+    },
+    {
+      "key": "how_many",
+      "label": "How many photos or hours",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "key": "place",
+      "label": "Where",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "key": "day",
+      "label": "Which day",
+      "kind": "date",
+      "required": true
+    },
+    {
+      "key": "budget",
+      "label": "Budget",
+      "kind": "text",
+      "required": false,
+      "hint": "Only what the client said, copied. Never a number of your own."
+    }
+  ]
+}
