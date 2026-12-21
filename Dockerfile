@@ -21,7 +21,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     APP_ENV=production
 
-# The app finds migrations/, templates_data/ and ../frontend/dist next to its own
+# The app finds migrations/, its catalog folders and ../frontend/dist next to its own
 # source, so it is installed in place (editable) and the layout matches the repo.
 WORKDIR /app/backend
 # pg_dump and pg_restore for the copy of the database (flask backup-db)

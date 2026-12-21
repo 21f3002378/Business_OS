@@ -6,9 +6,9 @@ import pytest
 from sqlalchemy import func, select
 from till import Till
 
-from app.config import BACKEND_DIR
 from app.core.errors import AppError
 from app.core.history import Actor
+from app.engine.catalog.paths import catalog_dir
 from app.extensions import db
 from app.gateway.adapters.fake import FakeAdapter, fill
 from app.gateway.routes import load_routes
@@ -39,7 +39,7 @@ def use(app, tmp_path, monkeypatch):
     """The stand-in model as a service that asks the owner first."""
 
     def install(policy="owner_agrees", **changes):
-        routes = json.loads((BACKEND_DIR / "models_data" / "fake_routes.json").read_text("utf-8"))
+        routes = json.loads((catalog_dir("models") / "fake_routes.json").read_text("utf-8"))
         routes["providers"]["fake"]["terms"] = TERMS | changes
         path = tmp_path / f"routes_{len(list(tmp_path.iterdir()))}.json"
         path.write_text(json.dumps(routes), "utf-8")
@@ -157,7 +157,7 @@ def test_a_new_text_asks_again(real, use):
 def test_it_is_only_for_the_service_that_asked(app, real, monkeypatch):
     """A yes to one service opens no door for another one."""
     agree(real, 1, actor=ME)
-    claude = BACKEND_DIR / "models_data" / "claude_routes.json"
+    claude = catalog_dir("models") / "claude_routes.json"
     for name in ("claude_routes.json", "routes.json"):
         monkeypatch.setitem(app.config, "MODEL_ROUTES_FILE", str(claude.with_name(name)))
         assert not ai_may_read(real, "standard")
@@ -191,7 +191,7 @@ def test_hiring_says_what_is_missing(real, asked):
 
 def test_the_text_for_claude_is_complete(app):
     """Gemini's free service may read what it gets, so there is nothing to agree to."""
-    models = BACKEND_DIR / "models_data"
+    models = catalog_dir("models")
     terms = load_routes(models / "claude_routes.json").providers["claude"].terms
     assert (terms.service, terms.company) == ("Claude", "Anthropic")
     assert terms.promises

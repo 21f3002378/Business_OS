@@ -10,14 +10,15 @@ import pytest
 from pydantic import ValidationError
 
 from app.core.errors import ValidationFailedError
+from app.engine.catalog.paths import catalog_dir
 from app.scenarios.archetype import Archetype
 from app.scenarios.base import ScenarioError
 from app.scenarios.spec import ScenarioSpec, check_spec, load_spec, material_cost_minor
 from app.services.templates import get_template
 
 BACKEND = Path(__file__).resolve().parents[1]
-ARCHETYPES = sorted((BACKEND / "scenarios_data" / "archetypes").glob("*.json"))
-SPECS = sorted((BACKEND / "scenarios_data" / "specs").glob("*.json"))
+ARCHETYPES = sorted((catalog_dir("scenarios") / "archetypes").glob("*.json"))
+SPECS = sorted((catalog_dir("scenarios") / "specs").glob("*.json"))
 RESEARCH = BACKEND.parent / "plan" / "research"
 
 

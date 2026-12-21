@@ -9,13 +9,13 @@ from __future__ import annotations
 import json
 import uuid
 from dataclasses import dataclass
-from pathlib import Path
 
 from app.core.errors import NotFoundError
 from app.core.history import Actor, audit, emit_event
 from app.core.live import announce
 from app.core.scope import scoped
 from app.core.transaction import transaction
+from app.engine.catalog.paths import catalog_file
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Trigger
@@ -23,7 +23,7 @@ from app.services.companies import get_company
 from app.services.playbooks import process_plans
 from app.services.triggers import OFF_BY_OWNER, next_due, now_utc
 
-_FILE = Path(__file__).resolve().parents[2] / "talk_data" / "event_words.json"
+_FILE = catalog_file("talk", "event_words.json")
 
 
 @dataclass(frozen=True)

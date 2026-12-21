@@ -53,7 +53,7 @@
 
 ## Tasks
 
-### S35-01 One helper for the catalog (P0, 4 h)
+### S35-01 One helper for the catalog (P0, 4 h) — done 2026-12-21 (the helper finds the folders; no module builds its own path)
 
 1. Add `backend/app/engine/catalog/paths.py`, the first file of the engine folder:
    - `CATALOG_DIR`: from the setting `CATALOG_DIR`, by default `backend/catalog`;

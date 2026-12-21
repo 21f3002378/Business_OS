@@ -7,8 +7,8 @@ from sqlalchemy import select
 from street import Street
 from test_stock_report import TODAY
 
-from app.config import BACKEND_DIR
 from app.core.history import Actor
+from app.engine.catalog.paths import catalog_dir
 from app.extensions import db
 from app.gateway.adapters.fake import FakeAdapter, fill
 from app.models.work import Playbook, RunStep, Trigger
@@ -59,7 +59,7 @@ def street(company_id, sent_jobs, asked) -> Street:
 
 
 def playbook_file(tmp_path, change=None):
-    data = json.loads((BACKEND_DIR / "playbooks_data" / "restock.json").read_text("utf-8"))
+    data = json.loads((catalog_dir("workflows") / "restock.json").read_text("utf-8"))
     if change:
         change(data)
     (tmp_path / "restock.json").write_text(json.dumps(data), "utf-8")

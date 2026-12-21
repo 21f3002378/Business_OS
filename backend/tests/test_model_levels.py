@@ -7,7 +7,7 @@ from sqlalchemy import select
 from test_gateway import context, fake  # noqa: F401  (the fixtures of the gateway tests)
 
 from app import gateway
-from app.config import BACKEND_DIR
+from app.engine.catalog.paths import catalog_dir
 from app.extensions import db
 from app.gateway.routes import RoutesFile, levels_offered, load_routes, routes_for
 from app.gateway.types import ModelRequest, UserText
@@ -44,7 +44,7 @@ def test_each_level_picks_its_model(context, fake, value, model):  # noqa: F811
 
 def test_a_file_without_levels_ignores_a_level(app, ctx, tmp_path, monkeypatch):
     assert levels_offered() == ["light", "normal", "strong"]
-    routes = json.loads((BACKEND_DIR / "models_data" / "fake_routes.json").read_text("utf-8"))
+    routes = json.loads((catalog_dir("models") / "fake_routes.json").read_text("utf-8"))
     routes.pop("levels")
     path = tmp_path / "routes.json"
     path.write_text(json.dumps(routes), "utf-8")
@@ -55,7 +55,7 @@ def test_a_file_without_levels_ignores_a_level(app, ctx, tmp_path, monkeypatch):
 
 
 def test_a_level_must_have_every_tier():
-    routes = json.loads((BACKEND_DIR / "models_data" / "fake_routes.json").read_text("utf-8"))
+    routes = json.loads((catalog_dir("models") / "fake_routes.json").read_text("utf-8"))
     routes["levels"]["strong"].pop("fast")
     with pytest.raises(ValueError, match="fast"):
         RoutesFile.model_validate(routes)
@@ -69,7 +69,7 @@ def test_strong_costs_three_times_and_no_level_costs_the_price(app, ctx):
 
 @pytest.mark.parametrize("name", ["routes", "claude_routes", "fake_routes"])
 def test_every_routes_file_is_whole(name):
-    path = BACKEND_DIR / "models_data" / f"{name}.json"
+    path = catalog_dir("models") / f"{name}.json"
     data = load_routes(path)
     assert all(model.prices for model in data.models.values())
 

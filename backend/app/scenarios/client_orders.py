@@ -1,6 +1,7 @@
 """A sample company that takes orders from clients, with orders at every point (S34-03).
 
-``demo-fresh --template NAME`` makes it from ``scenarios_data/made_up/orders/NAME.json``: the
+``demo-fresh --template NAME`` makes it from ``made_up/orders/NAME.json`` of the ``scenarios``
+catalog: the
 posts, a person, a price list, clients, and one order for each point between the first message
 and the end (new, asked, quoted, accepted, handed in, delivered, OK, changes, complaint).
 
@@ -23,10 +24,10 @@ from typing import Any
 
 from sqlalchemy import select
 
-from app.config import BACKEND_DIR
 from app.core import jobs
 from app.core.errors import AppError
 from app.core.history import Actor
+from app.engine.catalog.paths import catalog_dir
 from app.extensions import db
 from app.models.company import Company
 from app.models.control import Approval
@@ -44,7 +45,7 @@ from app.services.companies import BEING_MADE, create_company
 from app.services.contacts import create_contact
 from app.services.execution import execute_task
 
-FOLDER = BACKEND_DIR / "scenarios_data" / "made_up" / "orders"
+FOLDER = catalog_dir("scenarios") / "made_up" / "orders"
 # The points an order can reach, in their order
 POINTS = ("new", "asked", "quoted", "accepted", "handed_in", "delivered")
 ENDS = ("ok", "changes", "complaint")

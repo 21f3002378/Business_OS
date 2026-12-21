@@ -1,4 +1,4 @@
-"""Forms: what a client or a supplier must tell, written as data (``forms_data/*.json``, D174).
+"""Forms: what a client or a supplier must tell, written as data (the ``forms`` catalog, D174).
 
 The kinds of a field are a closed list. There is no kind for money: a price is never read from
 a message into a form as an amount, and never made up (a "budget" is a text, copied)."""
@@ -7,12 +7,13 @@ from __future__ import annotations
 
 import json
 from functools import lru_cache
-from pathlib import Path
 from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-FORMS = Path(__file__).resolve().parents[2] / "forms_data"
+from app.engine.catalog.paths import catalog_dir
+
+FORMS = catalog_dir("forms")
 MOST_FIELDS = 15
 MOST_OPTIONS = 12
 

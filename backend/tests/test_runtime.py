@@ -13,6 +13,7 @@ from app.config import BACKEND_DIR
 from app.core import tools as tool_registry
 from app.core.errors import NotFoundError
 from app.core.tools import Tool, get_action, get_tool, register_tools
+from app.engine.catalog.paths import catalog_dir
 from app.extensions import db
 from app.gateway.adapters.fake import FakeAdapter, _default
 from app.gateway.types import ModelTurn, ToolResult, UserText
@@ -113,7 +114,7 @@ def trace() -> list[tuple[str, str, str | None]]:
 
 
 def role_file(tmp_path, **changes):
-    data = json.loads((BACKEND_DIR / "roles_data" / "inventory_manager.json").read_text("utf-8"))
+    data = json.loads((catalog_dir("agents") / "inventory_manager.json").read_text("utf-8"))
     (tmp_path / "inventory_manager.json").write_text(json.dumps(data | changes), "utf-8")
     return tmp_path
 

@@ -7,7 +7,7 @@ from plans import Aditi
 from sqlalchemy import select
 from test_agreement import TERMS
 
-from app.config import BACKEND_DIR
+from app.engine.catalog.paths import catalog_dir
 from app.models.history import AuditEntry
 from app.services import drafts
 from app.services.agreement import agreement_of
@@ -16,7 +16,7 @@ from conftest import make_user
 
 @pytest.fixture
 def aditi(app, ctx, tmp_path, monkeypatch) -> Aditi:
-    routes = json.loads((BACKEND_DIR / "models_data" / "fake_routes.json").read_text("utf-8"))
+    routes = json.loads((catalog_dir("models") / "fake_routes.json").read_text("utf-8"))
     routes["providers"]["fake"]["terms"] = TERMS
     path = tmp_path / "routes.json"
     path.write_text(json.dumps(routes), "utf-8")

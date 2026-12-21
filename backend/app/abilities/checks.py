@@ -6,11 +6,11 @@ from __future__ import annotations
 import json
 import re
 from functools import lru_cache
-from pathlib import Path
 
 from app.core.words import LETTER, list_words, says
+from app.engine.catalog.paths import catalog_file
 
-_FILE = Path(__file__).resolve().parents[2] / "abilities_data" / "never_say.json"
+_FILE = catalog_file("abilities", "never_say.json")
 _NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 

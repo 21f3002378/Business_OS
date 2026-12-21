@@ -3,7 +3,6 @@ a complaint and a refund wish are found by cue words whatever the model says, an
 uses no number, price or promise that the records do not hold."""
 
 import json
-from pathlib import Path
 
 import pytest
 
@@ -14,8 +13,9 @@ from app.abilities.answer import read_answer as read_reply
 from app.abilities.sort import NOT_SURE, SortSettings, by_cue, read_answer, run
 from app.abilities.sort import grade as sort_grade
 from app.core.employee_spec import TaskType
+from app.engine.catalog.paths import catalog_dir
 
-ROLES = Path(__file__).parent.parent / "roles_data"
+ROLES = catalog_dir("agents")
 
 
 def _work(role: str, key: str) -> TaskType:

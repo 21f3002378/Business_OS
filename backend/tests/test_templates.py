@@ -4,10 +4,10 @@ import json
 
 import pytest
 
-from app.config import BACKEND_DIR
+from app.engine.catalog.paths import catalog_dir
 from app.services.templates import CompanyTemplate, TemplateError, load_templates
 
-TEMPLATES_DIR = BACKEND_DIR / "templates_data"
+TEMPLATES_DIR = catalog_dir("templates")
 
 
 def product_maker_data() -> dict:

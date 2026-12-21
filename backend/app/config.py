@@ -16,6 +16,8 @@ from typing import Any
 
 from kombu import Exchange, Queue
 
+from app.engine.catalog.paths import catalog_dir
+
 # Each queue gets its own exchange and routing key. Without them Celery binds every
 # declared queue to the default exchange and key, and a job routed to one queue
 # would be delivered to both.
@@ -26,7 +28,7 @@ CELERY_QUEUES = (
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 REPO_DIR = BACKEND_DIR.parent
-MODELS_DATA_DIR = BACKEND_DIR / "models_data"
+MODELS_DATA_DIR = catalog_dir("models")
 
 ENVIRONMENTS = ("development", "testing", "production")
 EXAMPLE_PREFIX = "change-me"
@@ -130,14 +132,14 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         # Redis: Celery broker now, live updates (pub/sub) from sprint 6
         "REDIS_URL": redis_url,
         # Files and folders
-        "TEMPLATES_DATA_DIR": env("TEMPLATES_DATA_DIR", str(BACKEND_DIR / "templates_data")),
-        "ROLES_DATA_DIR": env("ROLES_DATA_DIR", str(BACKEND_DIR / "roles_data")),
-        "BUILDER_DATA_DIR": env("BUILDER_DATA_DIR", str(BACKEND_DIR / "builder_data")),
-        "HIRING_DATA_DIR": env("HIRING_DATA_DIR", str(BACKEND_DIR / "hiring_data")),
-        "PLAYBOOKS_DATA_DIR": env("PLAYBOOKS_DATA_DIR", str(BACKEND_DIR / "playbooks_data")),
-        "SCENARIOS_DATA_DIR": env("SCENARIOS_DATA_DIR", str(BACKEND_DIR / "scenarios_data")),
-        "CREDITS_DATA_DIR": env("CREDITS_DATA_DIR", str(BACKEND_DIR / "credits_data")),
-        "SKILLS_DATA_DIR": env("SKILLS_DATA_DIR", str(BACKEND_DIR / "skills_data")),
+        "TEMPLATES_DATA_DIR": env("TEMPLATES_DATA_DIR", str(catalog_dir("templates"))),
+        "ROLES_DATA_DIR": env("ROLES_DATA_DIR", str(catalog_dir("agents"))),
+        "BUILDER_DATA_DIR": env("BUILDER_DATA_DIR", str(catalog_dir("company"))),
+        "HIRING_DATA_DIR": env("HIRING_DATA_DIR", str(catalog_dir("hiring"))),
+        "PLAYBOOKS_DATA_DIR": env("PLAYBOOKS_DATA_DIR", str(catalog_dir("workflows"))),
+        "SCENARIOS_DATA_DIR": env("SCENARIOS_DATA_DIR", str(catalog_dir("scenarios"))),
+        "CREDITS_DATA_DIR": env("CREDITS_DATA_DIR", str(catalog_dir("credits"))),
+        "SKILLS_DATA_DIR": env("SKILLS_DATA_DIR", str(catalog_dir("people_skills"))),
         "FRONTEND_DIST_DIR": env("FRONTEND_DIST_DIR", str(REPO_DIR / "frontend" / "dist")),
         # The API docs page is for development and sample workspaces only
         "API_DOCS_ENABLED": not is_production,

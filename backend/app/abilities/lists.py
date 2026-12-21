@@ -1,18 +1,18 @@
 """Step lists, text plans and checklists: data that the owner will change one day (D174).
 
-Files in ``steps_data/``, ``texts_data/`` and ``checklists_data/``. A company's own copies come
+Files of the catalogs ``steps``, ``texts`` and ``checklists``. A company's own copies come
 with sprint 36; now only these files. No industry words in this module."""
 
 from __future__ import annotations
 
 import json
 from functools import cache, lru_cache
-from pathlib import Path
 from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-ROOT = Path(__file__).resolve().parents[2]
+from app.engine.catalog.paths import catalog_file
+
 Key = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$", max_length=40)]
 Sentence = Annotated[str, StringConstraints(min_length=1, max_length=200)]
 MOST_STEPS = 15
@@ -78,7 +78,7 @@ class Checklist(_Strict):
 
 
 def _load[T: BaseModel](folder: str, key: str, model: type[T]) -> T | None:
-    path = ROOT / folder / f"{key}.json"
+    path = catalog_file(folder, f"{key}.json")
     if not key or key.startswith("_") or not path.exists():
         return None
     return model.model_validate(json.loads(path.read_text(encoding="utf-8")))
@@ -86,22 +86,22 @@ def _load[T: BaseModel](folder: str, key: str, model: type[T]) -> T | None:
 
 @cache
 def get_steps(key: str) -> StepList | None:
-    return _load("steps_data", key, StepList)
+    return _load("steps", key, StepList)
 
 
 @cache
 def get_plan(key: str) -> TextPlan | None:
-    return _load("texts_data", key, TextPlan)
+    return _load("texts", key, TextPlan)
 
 
 @cache
 def get_checklist(key: str) -> Checklist | None:
-    return _load("checklists_data", key, Checklist)
+    return _load("checklists", key, Checklist)
 
 
 @lru_cache(maxsize=1)
 def _forms_map() -> dict[str, str]:
-    return json.loads((ROOT / "steps_data" / "_forms.json").read_text(encoding="utf-8"))
+    return json.loads(catalog_file("steps", "_forms.json").read_text(encoding="utf-8"))
 
 
 def steps_for_form(form_key: str) -> str | None:

@@ -14,9 +14,9 @@ from flask import current_app
 from flask.cli import with_appcontext
 from sqlalchemy import select
 
-from app.config import BACKEND_DIR
 from app.core.errors import AppError
 from app.core.history import Actor
+from app.engine.catalog.paths import catalog_file
 from app.extensions import db
 from app.gateway.adapters.fake import FakeAdapter, fill
 from app.models.company import Company, Membership
@@ -37,7 +37,7 @@ MADE_UP = (
 STUDIO_DAYS = 60
 
 
-FAKE_ROUTES = BACKEND_DIR / "models_data" / "fake_routes.json"
+FAKE_ROUTES = catalog_file("models", "fake_routes.json")
 
 
 @contextmanager
@@ -63,7 +63,7 @@ def stand_in(answer: Callable[..., Any]) -> Iterator[None]:
 
 
 def make_orders_sample(owner_id: int, name: str) -> Company:
-    """The sample of this name (``scenarios_data/made_up/orders/``), for this login."""
+    """The sample of this name (the ``scenarios`` catalog (``made_up/orders/``)), for this login."""
     return client_orders.OrdersSample(owner_id, client_orders.read(name), stand_in).make()
 
 

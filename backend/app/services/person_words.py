@@ -1,4 +1,6 @@
-"""Which department a job title belongs to, by the words of ``builder_data/person_words.json``.
+"""Which department a job title belongs to, by the words of ``person_words.json``.
+
+The file is in the catalog ``company``.
 
 A person on the team always has a department (S30-06): the owner can change it, but nobody
 is left outside the chart. Code decides; no model is asked."""
@@ -9,11 +11,11 @@ import json
 import re
 from collections.abc import Iterable
 from functools import cache
-from pathlib import Path
 
 from app.core.words import says
+from app.engine.catalog.paths import catalog_file
 
-_FILE = Path(__file__).resolve().parents[2] / "builder_data" / "person_words.json"
+_FILE = catalog_file("company", "person_words.json")
 
 
 @cache

@@ -3,6 +3,7 @@
 import pytest
 from sqlalchemy import select
 
+from app.engine.catalog.paths import catalog_dir
 from app.extensions import db
 from app.models.history import AuditEntry
 from conftest import csrf_headers, login, make_company, make_staff, make_user
@@ -95,7 +96,7 @@ def test_every_tool_of_a_job_has_words():
     from app.services.posts import _tool_words
 
     used = set()
-    for path in glob.glob("roles_data/*.json"):
+    for path in glob.glob(str(catalog_dir("agents") / "*.json")):
         with open(path, encoding="utf-8") as file:
             used |= set(json.load(file).get("tools", []))
     assert used - set(_tool_words()) == set()

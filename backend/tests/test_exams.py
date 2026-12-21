@@ -9,8 +9,8 @@ import pytest
 from app.abilities import ability_of, settings_of
 from app.abilities.scores import needed
 from app.cli.posts import exam_files, load_exam, settings_for
-from app.config import BACKEND_DIR
 from app.core.employee_spec import TaskType
+from app.engine.catalog.paths import catalog_dir
 from app.services.posts import exam_results
 
 
@@ -41,7 +41,7 @@ def _result_of(ability, case):
 
 def test_every_job_file_with_ability_work_has_an_exam_of_twenty_cases():
     wanted = set()
-    for file in (BACKEND_DIR / "roles_data").glob("*.json"):
+    for file in (catalog_dir("agents")).glob("*.json"):
         for work in json.loads(file.read_text("utf-8"))["task_types"]:
             if work["key"].startswith("ab."):
                 wanted.add((file.stem, work["key"]))

@@ -9,9 +9,9 @@ from sqlalchemy import event, select
 from street import Street
 from test_stock_report import TODAY
 
-from app.config import BACKEND_DIR
 from app.core.history import Actor
 from app.core.task_kinds import get_task_kind
+from app.engine.catalog.paths import catalog_dir
 from app.extensions import db
 from app.models.control import Approval, Policy
 from app.models.org import Member
@@ -339,7 +339,7 @@ def test_another_company_sees_nothing(app, client, asked):
 
 
 def test_every_step_of_every_process_has_a_fixed_question():
-    for file in sorted((BACKEND_DIR / "playbooks_data").glob("*.json")):
+    for file in sorted((catalog_dir("workflows")).glob("*.json")):
         for step in json.loads(file.read_text("utf-8"))["steps"]:
             kind = get_task_kind(step["task_type"])
             assert kind and kind.asks, f"{file.name}: {step['task_type']}"

@@ -14,6 +14,7 @@ from sqlalchemy import func, select, update
 from app import gateway
 from app.config import BACKEND_DIR, ConfigError, build_config
 from app.core.task_kinds import NeedsHelp, TaskContext, TryAgainLater, WaitUntil
+from app.engine.catalog.paths import catalog_dir
 from app.extensions import db
 from app.gateway.adapters.fake import FakeAdapter
 from app.gateway.limits import next_quota_day, quota_used_up
@@ -90,7 +91,7 @@ def steps() -> list[RunStep]:
 
 def test_no_model_name_or_address_is_in_the_code():
     names = set()
-    for file in (BACKEND_DIR / "models_data").glob("*routes.json"):
+    for file in (catalog_dir("models")).glob("*routes.json"):
         names |= set(load_routes(file).models)
     names |= {name.removeprefix("gemini-") for name in names}
     pattern = re.compile("|".join(map(re.escape, names)) + r"|googleapis\.com")
@@ -105,7 +106,7 @@ def test_no_model_name_or_address_is_in_the_code():
 
 def test_the_agreed_models_serve_each_tier(app):
     """Decision D34: the small model first while we test."""
-    data = load_routes(BACKEND_DIR / "models_data" / "routes.json")
+    data = load_routes(catalog_dir("models") / "routes.json")
 
     assert {
         tier: [(r.model, r.thinking) for r in routes] for tier, routes in data.tiers.items()
@@ -129,13 +130,13 @@ def test_the_agreed_models_serve_each_tier(app):
 )
 def test_a_price_changes_on_its_day(day, cost):
     """3.8 Flash costs half until the end of 2026."""
-    model = load_routes(BACKEND_DIR / "models_data" / "routes.json").models["gemini-3.8-flash"]
+    model = load_routes(catalog_dir("models") / "routes.json").models["gemini-3.8-flash"]
 
     assert model.price_on(day).cost_micros(Usage(1_000_000, 0, 1_000_000)) == cost
 
 
 def test_cached_input_is_cheaper_and_a_fraction_counts_as_a_whole():
-    model = load_routes(BACKEND_DIR / "models_data" / "routes.json").models["gemini-4-hydrogen"]
+    model = load_routes(catalog_dir("models") / "routes.json").models["gemini-4-hydrogen"]
     price = model.price_on(date(2026, 12, 13))
 
     assert price.tokens_cached == Decimal("0.075")
@@ -153,7 +154,7 @@ def test_cached_input_is_cheaper_and_a_fraction_counts_as_a_whole():
     ],
 )
 def test_a_broken_routes_file_is_refused(broken):
-    good = load_routes(BACKEND_DIR / "models_data" / "fake_routes.json").model_dump(mode="json")
+    good = load_routes(catalog_dir("models") / "fake_routes.json").model_dump(mode="json")
     with pytest.raises(ValidationError):
         RoutesFile.model_validate(good | broken)
 
@@ -480,7 +481,7 @@ def at_home(app, monkeypatch):
     from app.gateway import adapters
 
     monkeypatch.setitem(
-        app.config, "MODEL_ROUTES_FILE", BACKEND_DIR / "models_data" / "lm_studio_routes.json"
+        app.config, "MODEL_ROUTES_FILE", catalog_dir("models") / "lm_studio_routes.json"
     )
     monkeypatch.setitem(adapters._adapters, "lm_studio", FakeAdapter)
 
@@ -494,7 +495,7 @@ def test_local_calls_are_free_and_not_counted(app, context, fake, at_home, monke
     assert gateway.complete(ASK, context).provider == "local_lm_studio"
 
     # Back to the service outside: one call is allowed, and the two at home took nothing of it
-    fake_routes = BACKEND_DIR / "models_data" / "fake_routes.json"
+    fake_routes = catalog_dir("models") / "fake_routes.json"
     monkeypatch.setitem(app.config, "MODEL_ROUTES_FILE", fake_routes)
     for limit in ("LIMIT_DAY_MICROS", "LIMIT_EMPLOYEE_DAY_MICROS"):
         monkeypatch.setitem(app.config, limit, 1_000_000)
@@ -545,9 +546,7 @@ def test_with_lm_studio_closed_the_task_waits(context, fake, at_home):
 )
 def test_only_our_own_computer_is_local(key, url, local, good):
     """Local models see real companies and have no limits, so the file cannot claim it wrongly."""
-    data = load_routes(BACKEND_DIR / "models_data" / "lm_studio_routes.json").model_dump(
-        mode="json"
-    )
+    data = load_routes(catalog_dir("models") / "lm_studio_routes.json").model_dump(mode="json")
     data["providers"] = {key: {"adapter": "lm_studio", "url": url, "local": local}}
     for model in data["models"].values():
         model["provider"] = key

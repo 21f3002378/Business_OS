@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 
 from app.core.history import Actor
 from app.core.task_kinds import NeedsHelp
+from app.engine.catalog.paths import catalog_dir
 from app.extensions import db
 from app.models.company import Membership
 from app.models.credits import CreditEntry, CreditPrice
@@ -279,10 +280,8 @@ def test_every_kind_of_work_has_a_price_or_is_free_on_purpose(app, ctx):
     in ``credits_data/prices.json`` or is free on purpose. No price is for a kind that is gone."""
     import json
 
-    from app.config import BACKEND_DIR
-
     kinds, buttons = set(), set()
-    for file in (BACKEND_DIR / "roles_data").glob("*.json"):
+    for file in (catalog_dir("agents")).glob("*.json"):
         for kind in json.loads(file.read_text("utf-8"))["task_types"]:
             kinds.add(kind["key"])
             if kind.get("button"):

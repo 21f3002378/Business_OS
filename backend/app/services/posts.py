@@ -1,6 +1,6 @@
 """The posts of a company: only the CEO is a must, every other post is a plug-in (D124).
 
-A post is a place in the team that the catalogue of ``builder_data/company.json`` knows (Sales
+A post is a place in the team that ``company.json`` of the ``company`` catalog knows (Sales
 manager, Finance manager, ...). Each one is held by an AI employee, by a person, or by nobody.
 The processes that need a post wait while nobody holds it, and say which post is missing; the
 company never breaks because a post is not there.
@@ -13,7 +13,6 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from functools import cache
-from pathlib import Path
 from typing import Any
 
 from flask import current_app
@@ -26,6 +25,7 @@ from app.core.packs import registered_packs
 from app.core.playbook import PlaybookDoc
 from app.core.scope import scoped
 from app.core.transaction import transaction
+from app.engine.catalog.paths import catalog_file
 from app.extensions import db
 from app.models.company import Company, CompanyPack
 from app.models.org import AT_WORK, Department, Member
@@ -38,7 +38,7 @@ from app.services.specs import get_job, get_role, install_spec
 from app.services.triggers import next_due
 
 LONGEST_NAME = 120
-_TOOL_WORDS = Path(__file__).resolve().parents[2] / "talk_data" / "tool_words.json"
+_TOOL_WORDS = catalog_file("talk", "tool_words.json")
 PRACTICE = "org.post_practice"
 
 

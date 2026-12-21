@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import json
 from functools import lru_cache
-from pathlib import Path
 from typing import Any
 
-_FILE = Path(__file__).resolve().parents[2] / "talk_data" / "guide.json"
+from app.engine.catalog.paths import catalog_file
+
+_FILE = catalog_file("talk", "guide.json")
 NONE = "none"
 
 

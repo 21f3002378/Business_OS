@@ -10,8 +10,9 @@ import json
 import re
 from dataclasses import dataclass
 from functools import cache
-from pathlib import Path
 from typing import Any
+
+from app.engine.catalog.paths import catalog_file
 
 KINDS = (
     "text",
@@ -32,7 +33,7 @@ LONGEST_NAME = 80
 LONGEST_PURPOSE = 200
 DAYS_BEFORE = (0, 1, 2, 3, 7, 14)
 
-_NEVER = Path(__file__).resolve().parents[2] / "talk_data" / "never_fields.json"
+_NEVER = catalog_file("talk", "never_fields.json")
 
 
 @dataclass(frozen=True)

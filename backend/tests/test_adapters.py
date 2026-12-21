@@ -11,7 +11,8 @@ import httpx
 import httpx2
 import pytest
 
-from app.config import BACKEND_DIR, build_config
+from app.config import build_config
+from app.engine.catalog.paths import catalog_dir
 from app.gateway.adapters import get_adapter
 from app.gateway.adapters.claude import ClaudeAdapter
 from app.gateway.adapters.fake import FakeAdapter, fill
@@ -140,7 +141,7 @@ def route(provider: str, model: str | None = None) -> Route:
         "claude": "claude_routes.json",
         "local_lm_studio": "lm_studio_routes.json",
     }
-    data = load_routes(BACKEND_DIR / "models_data" / names.get(provider, "fake_routes.json"))
+    data = load_routes(catalog_dir("models") / names.get(provider, "fake_routes.json"))
     entry = next(r for r in data.tiers["standard"] if model in (None, r.model))
     return Route(
         provider_key=provider,

@@ -7,8 +7,8 @@ from plans import Aditi, execute_task
 from sqlalchemy import select
 from test_agreement import TERMS
 
-from app.config import BACKEND_DIR
 from app.core.errors import AppError
+from app.engine.catalog.paths import catalog_dir
 from app.extensions import db
 from app.models.history import AuditEntry
 from app.services import drafts
@@ -20,7 +20,7 @@ TEXT = "We are a small video editing company. We edit reels for clients and send
 
 @pytest.fixture
 def aditi(app, ctx, tmp_path, monkeypatch) -> Aditi:
-    routes = json.loads((BACKEND_DIR / "models_data" / "fake_routes.json").read_text("utf-8"))
+    routes = json.loads((catalog_dir("models") / "fake_routes.json").read_text("utf-8"))
     routes["providers"]["fake"]["terms"] = TERMS
     path = tmp_path / "routes.json"
     path.write_text(json.dumps(routes), "utf-8")

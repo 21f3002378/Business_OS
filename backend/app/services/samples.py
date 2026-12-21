@@ -7,17 +7,17 @@ company" when the owner ticks "Sample company". A real company is never filled.
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 from app.core.errors import AppError
 from app.core.history import Actor
+from app.engine.catalog.paths import catalog_file
 from app.extensions import db
 from app.models.company import Company
 from app.scenarios.made_up import fill_company_with_records
 from app.services import chat, posts
 
 # The posts a sample has on top of those of its template, by template
-TEAMS = Path(__file__).resolve().parents[2] / "scenarios_data" / "made_up" / "demo_teams.json"
+TEAMS = catalog_file("scenarios", "made_up", "demo_teams.json")
 
 # The line of business a sample is made up for, by template
 LINES: dict[str, dict[str, str]] = {

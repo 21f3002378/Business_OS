@@ -5,10 +5,10 @@ import shutil
 
 import pytest
 
-from app.config import BACKEND_DIR
+from app.engine.catalog.paths import catalog_dir
 from app.services.job_offers import HiringDataError, hiring_data, load_hiring_data, offers_for
 
-FOLDER = BACKEND_DIR / "hiring_data"
+FOLDER = catalog_dir("hiring")
 
 
 def test_the_files_of_the_app_are_valid(ctx):
