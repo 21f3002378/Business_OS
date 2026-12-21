@@ -84,11 +84,11 @@ If he gave none, write "none given" on this task and go on.
 
 When the Delivery manager writes a delivery message or the Support agent sorts a message, one short line appears in the company chat. It works the same way as the other posts' chat lines (sprint 19); there are no amounts (D109). A test for each.
 
-### S34-06 Count first (P0, 1 h)
+### S34-06 Count first (P0, 1 h) — done 2026-12-21
 
 A script in the scratchpad (not committed) counts tracked files and lines by folder and by type. The numbers go into `plan/reports/cleanup-audit.md` as "before".
 
-### S34-07 Unused Python (P0, 8 h)
+### S34-07 Unused Python (P0, 8 h) — done 2026-12-21 (10 functions)
 
 1. Install `vulture` (MIT) and `deptry` (MIT) in the backend venv for this sprint only; they are not added to `pyproject.toml`.
 2. Run `vulture app --min-confidence 80`. Then write a whitelist in the scratchpad for what frameworks call by name:
@@ -111,14 +111,14 @@ A script in the scratchpad (not committed) counts tracked files and lines by fol
 
    If unsure, keep it and put it on the "maybe" list of the report.
 
-### S34-08 Unused frontend (P0, 5 h)
+### S34-08 Unused frontend (P0, 5 h) — done 2026-12-21 (3 functions)
 
 1. `npx knip` (ISC), run without installing it permanently, or a script that lists unused items: components, views, API functions, stores, composables, CSS classes, i18n keys and npm dependencies. Route components count as used.
 2. **The proof:** a search of the name.
 3. Remove in small commits. `npm run lint`, `npm test` and `npm run build` are green before each.
 4. i18n keys that no page uses go from `pages.hi.json` too.
 
-### S34-09 Unused data, dependencies and files (P1, 4 h)
+### S34-09 Unused data, dependencies and files (P1, 4 h) — done 2026-12-21 (6 dependencies declared)
 
 1. **Data:** list every file in the 15 `*_data` folders. Find which loader reads it, by path or by key. A file no loader reads goes. A key no code and no file asks for goes, carefully.
 2. **Python dependencies:** `deptry .` lists packages in `pyproject.toml` that nothing imports. Remove them, and add any that are imported but missing.
@@ -126,11 +126,11 @@ A script in the scratchpad (not committed) counts tracked files and lines by fol
 4. **`.github/*.py`:** keep each script that `ci.yml` runs and remove the others. Sprint 35 moves the kept ones.
 5. **Root and `infra/`:** stray or outdated files go. `infra/deploy.md` and `init-db.sql` stay; they are for going online.
 
-### S34-10 The database, listed only (P1, 2 h)
+### S34-10 The database, listed only (P1, 2 h) — done 2026-12-21
 
 List the tables and columns that no code reads or writes: compare the models against a search of the code. Write them in the report with a recommendation. **Never drop anything** (D179); a later decision, with Mohit, may.
 
-### S34-11 The plan folder (P2, 2 h)
+### S34-11 The plan folder (P2, 2 h) — done 2026-12-21
 
 1. Move finished prompts and drafts to `plan/archive/`:
    - `prompt-group-3.md`, `prompt-group-4.md`, `prompt-group-4-build.md`, `prompt-sprint-29-build.md`, `prompt-group-5-build.md`;
