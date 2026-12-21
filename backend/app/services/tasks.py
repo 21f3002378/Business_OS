@@ -29,7 +29,7 @@ from app.extensions import db
 from app.models.org import AT_WORK, Member
 from app.models.work import Run, RunStep, Task, TaskDependency
 from app.models.workforce import EmployeeSpec
-from app.services.companies import get_company, is_open, origin_for, tick_may_touch
+from app.services.company.companies import get_company, is_open, origin_for, tick_may_touch
 
 logger = logging.getLogger(__name__)
 

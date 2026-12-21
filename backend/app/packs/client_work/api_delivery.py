@@ -21,7 +21,7 @@ from app.packs.client_work.api import _ERRORS, BASE, TAGS, _actor, bp
 from app.packs.client_work.enquiries import get_enquiry
 from app.packs.client_work.models import Delivery, Quote, SupportItem
 from app.packs.client_work.quotes import PACK, get_quote
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 
 
 class _In(BaseModel):

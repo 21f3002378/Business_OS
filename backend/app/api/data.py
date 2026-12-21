@@ -9,8 +9,8 @@ from app.core.errors import ValidationFailedError
 from app.core.history import Actor, audit
 from app.core.scope import company_access
 from app.core.transaction import transaction
-from app.services import companies as companies_service
 from app.services.accounts import data_delete, data_export
+from app.services.company import companies as companies_service
 
 bp = Blueprint("data", __name__)
 

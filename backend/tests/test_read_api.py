@@ -14,8 +14,8 @@ from app.models import CompanyPack, Task
 from app.packs.inventory import purchasing, sales
 from app.packs.inventory.orders import Line
 from app.services import ledger
+from app.services.company.templates import list_templates
 from app.services.contacts import create_contact
-from app.services.templates import list_templates
 from conftest import csrf_headers, login, make_company, make_staff, make_user
 from shop import DAY, USER, Shop, build_shop
 

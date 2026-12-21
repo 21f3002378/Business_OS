@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from spectree import Response
 
 from app.api.spec import spec
-from app.services import skill_packs
+from app.services.company import skill_packs
 
 bp = Blueprint("skill_packs", __name__)
 TAGS = ["People"]

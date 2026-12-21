@@ -19,7 +19,7 @@ from app.models.org import AT_WORK, Member
 from app.models.work import Task, Trigger
 from app.services import task_history
 from app.services.approvals import done_and_told
-from app.services.companies import today_in
+from app.services.company.companies import today_in
 from app.services.overview import KeyNumberResult, key_numbers
 
 MORNING_BRIEF = "org.morning_brief"

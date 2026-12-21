@@ -24,8 +24,8 @@ from app.extensions import db
 from app.models.company import Membership
 from app.models.org import Member
 from app.models.work import Task
-from app.services.companies import get_company, origin_for
-from app.services.people import OPEN_FOR_PEOPLE, get_person
+from app.services.company.companies import get_company, origin_for
+from app.services.company.people import OPEN_FOR_PEOPLE, get_person
 from app.services.tasks import now_utc
 
 TYPE = "person.work"

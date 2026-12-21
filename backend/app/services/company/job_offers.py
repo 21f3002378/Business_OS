@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.engine.catalog.employee_spec import DottedKey, EmployeeSpecDoc, Key, Sentence, TaskType
 from app.engine.packs import registered_packs
 from app.engine.tools.registry import get_action, get_tool
-from app.services.specs import RoleError, check_names
+from app.services.company.specs import RoleError, check_names
 
 Every = Literal["day", "weekday", "week", "month"]
 Weekday = Literal["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]

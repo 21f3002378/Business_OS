@@ -11,7 +11,7 @@ from app.engine.abilities import ability_of, settings_of
 from app.engine.abilities.scores import needed
 from app.engine.catalog.employee_spec import TaskType
 from app.engine.catalog.paths import catalog_dir
-from app.services.posts import exam_results
+from app.services.company.posts import exam_results
 
 
 def test_every_case_names_a_work_with_an_ability_and_asks_nothing_more():

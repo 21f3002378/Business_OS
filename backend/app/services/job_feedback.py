@@ -27,7 +27,7 @@ from app.models.forms import WrongResult
 from app.models.org import Member
 from app.models.work import Task
 from app.services import job_card, talk, tasks
-from app.services.specs import get_job
+from app.services.company.specs import get_job
 
 JOB_FEEDBACK = "org.job_feedback"
 LONGEST_WORDS = 500
@@ -93,7 +93,7 @@ def _keep_the_case(company_id: uuid.UUID, done: Task, who: Member, words: str) -
     and only the rows of sample companies ever leave for the repository."""
     if not done.type.startswith("ab."):
         return
-    from app.services.companies import get_company, origin_for
+    from app.services.company.companies import get_company, origin_for
 
     company = get_company(company_id)
     names = Names(company_id)

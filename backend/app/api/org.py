@@ -19,9 +19,9 @@ from app.core.scope import company_access
 from app.extensions import db
 from app.models.org import Member
 from app.services import desk
-from app.services.companies import get_company
-from app.services.org import get_org_graph
-from app.services.templates import get_template
+from app.services.company.companies import get_company
+from app.services.company.org import get_org_graph
+from app.services.company.templates import get_template
 
 bp = Blueprint("org", __name__)
 

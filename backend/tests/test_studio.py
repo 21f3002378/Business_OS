@@ -13,7 +13,7 @@ from app.extensions import db
 from app.models.org import Department, Member
 from app.packs.client_work import job_view, pieces
 from app.packs.client_work.models import JobBrief, JobPiece, OrderDetail
-from app.services import people, people_work, posts
+from app.services.company import people, people_work, posts
 
 TEXT = (
     "What: promo reel\nHow many: 2 promo reels\n"

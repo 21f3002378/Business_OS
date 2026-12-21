@@ -13,7 +13,7 @@ from app.models.control import APPLIES_TO, APPROVAL_STATUSES, RULES
 from app.models.ledger import LEDGER_KINDS, LEDGER_STATUSES, PAID_BY
 from app.models.org import MEMBER_STATUSES
 from app.models.work import RUN_STATUSES, STEP_KINDS, TASK_STATUSES
-from app.services.builder import Chosen
+from app.services.company.builder import Chosen
 
 
 class FieldErrorOut(BaseModel):

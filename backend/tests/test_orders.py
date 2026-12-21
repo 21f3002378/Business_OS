@@ -16,7 +16,8 @@ from app.models.history import AuditEntry
 from app.models.work import Task
 from app.packs.client_work import orders
 from app.packs.client_work.models import OrderDetail, Quote
-from app.services import forms, posts
+from app.services import forms
+from app.services.company import posts
 
 EXAM = json.loads(
     (
@@ -85,7 +86,7 @@ def a_case_text(case_id: str) -> str:
 
 
 def test_the_job_file_loads_and_its_settings_are_checked(app, ctx):
-    from app.services.specs import RoleError, get_role
+    from app.services.company.specs import RoleError, get_role
 
     spec = get_role("receptionist")
     assert spec.task_type("ab.fill_form.order").settings["to"] == "cw.enquiry_order"

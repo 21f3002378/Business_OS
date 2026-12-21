@@ -16,7 +16,7 @@ from app.models.control import Approval
 from app.models.org import Member
 from app.models.work import Task
 from app.services.approvals import decide
-from app.services.hiring import ask_to_hire
+from app.services.company.hiring import ask_to_hire
 
 USER = Actor(kind="user", id="1")
 SENTENCES = json.loads((BACKEND_DIR / "evals" / "hiring_sentences.json").read_text("utf-8"))[

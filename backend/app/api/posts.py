@@ -12,7 +12,8 @@ from app.api.schemas import ErrorOut
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services import posts, team_plan, wishes
+from app.services import wishes
+from app.services.company import posts, team_plan
 
 bp = Blueprint("posts", __name__)
 TAGS = ["Team"]

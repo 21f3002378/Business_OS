@@ -13,7 +13,7 @@ from app.extensions import db
 from app.models.contact import Contact
 from app.packs.client_work import support
 from app.packs.client_work.models import SupportItem
-from app.services import posts
+from app.services.company import posts
 
 
 class Desk(Manager):

@@ -17,7 +17,7 @@ from app.extensions import db
 from app.models.control import Approval
 from app.models.org import Member
 from app.models.work import Task
-from app.services import people_work
+from app.services.company import people_work
 
 MOST_TASKS = 40
 

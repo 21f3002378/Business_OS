@@ -23,7 +23,7 @@ from app.extensions import db
 from app.packs.client_work.enquiries import LONGEST_TEXT, get_enquiry
 from app.packs.client_work.history import note
 from app.packs.client_work.models import Enquiry, EnquiryMessage, OrderDetail
-from app.services.companies import get_company, origin_for, today_in
+from app.services.company.companies import get_company, origin_for, today_in
 
 ENQUIRY = "cw_enquiry"
 

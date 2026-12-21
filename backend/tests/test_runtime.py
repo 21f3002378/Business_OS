@@ -32,8 +32,8 @@ from app.models.org import Member
 from app.models.work import RunStep, Task, Trigger
 from app.models.workforce import EmployeeSpec
 from app.packs.inventory.tools import TOOLS
-from app.services.specs import RoleError, get_job, load_roles
-from app.services.templates import load_templates
+from app.services.company.specs import RoleError, get_job, load_roles
+from app.services.company.templates import load_templates
 from conftest import make_company
 from crew import make_spec, reload
 
@@ -413,7 +413,7 @@ def test_prompts_and_tools_name_no_company_and_no_contact(app, crew, shop, monke
     from app.core.history import Actor
     from app.packs.inventory.orders import Line
     from app.packs.inventory.purchasing import place_purchase_order
-    from app.services.companies import today_in
+    from app.services.company.companies import today_in
     from app.services.contacts import create_contact
 
     company = db.session.get_one(Company, crew.company_id)

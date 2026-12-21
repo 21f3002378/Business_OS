@@ -19,9 +19,9 @@ from app.core.words import shortened
 from app.extensions import db
 from app.models.attendance import ATTENDANCE_KINDS, AttendanceDay
 from app.models.org import Member
-from app.services import people_work
-from app.services.companies import get_company, origin_for, today_in
-from app.services.people import get_person
+from app.services.company import people_work
+from app.services.company.companies import get_company, origin_for, today_in
+from app.services.company.people import get_person
 
 DAYS_BACK = 7
 LONGEST_NOTE = 200

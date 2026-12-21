@@ -13,7 +13,7 @@ from app.core.history import Actor
 from app.core.scope import company_access
 from app.models.org import Member
 from app.services.accounts import invitations
-from app.services.people import (
+from app.services.company.people import (
     MOST_AT_ONCE,
     add_many,
     add_person,

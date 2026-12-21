@@ -19,7 +19,7 @@ from app.models.company import Company
 from app.scenarios.made_up import check_everything, fill_company_with_records
 from app.services import ledger
 from app.services.accounts.users import create_user, get_user_by_email
-from app.services.companies import create_company
+from app.services.company.companies import create_company
 from app.services.tasks import LEASE
 
 PREFIX = "Load test"

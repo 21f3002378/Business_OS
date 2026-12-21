@@ -33,7 +33,7 @@ from app.scenarios.made_up import (
 )
 from app.services import ledger
 from app.services.approvals import decide
-from app.services.building_blocks import building_blocks
+from app.services.company.building_blocks import building_blocks
 from app.services.receivables import late_payments
 from conftest import make_company, make_user
 

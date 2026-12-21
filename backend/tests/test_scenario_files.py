@@ -14,7 +14,7 @@ from app.engine.catalog.paths import catalog_dir
 from app.scenarios.archetype import Archetype
 from app.scenarios.base import ScenarioError
 from app.scenarios.spec import ScenarioSpec, check_spec, load_spec, material_cost_minor
-from app.services.templates import get_template
+from app.services.company.templates import get_template
 
 BACKEND = Path(__file__).resolve().parents[1]
 ARCHETYPES = sorted((catalog_dir("scenarios") / "archetypes").glob("*.json"))

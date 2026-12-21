@@ -17,7 +17,7 @@ from app.packs.client_work.models import (
     Quote,
 )
 from app.scenarios import client_orders
-from app.services.companies import BEING_MADE
+from app.services.company.companies import BEING_MADE
 
 
 def _by_text(company_id, start):

@@ -23,10 +23,11 @@ from app.models.company import Company, Membership
 from app.scenarios import client_orders
 from app.scenarios.base import ScenarioError
 from app.scenarios.loader import load_scenario
-from app.services import chat, samples
+from app.services import chat
 from app.services.accounts.users import create_user, get_user_by_email
-from app.services.companies import create_company, set_archived
-from app.services.templates import get_template
+from app.services.company import samples
+from app.services.company.companies import create_company, set_archived
+from app.services.company.templates import get_template
 
 # What is made, in this order: (name, template, line of business). The first one has its
 # own scenario; the other two get the made-up records of any business (D59).

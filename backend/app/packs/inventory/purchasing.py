@@ -30,7 +30,7 @@ from app.packs.inventory.orders import Line, check_lines
 from app.packs.inventory.stock import ZERO, move_stock, moved_by_source, undo_movements
 from app.packs.inventory.units import Quantity, to_item_unit
 from app.services import ledger
-from app.services.companies import get_company, moment_on, origin_for
+from app.services.company.companies import get_company, moment_on, origin_for
 from app.services.contacts import get_contact, get_contact_for_order
 from app.services.ledger import Source
 

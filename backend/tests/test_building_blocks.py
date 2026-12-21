@@ -8,8 +8,12 @@ import pytest
 
 from app.config import BACKEND_DIR
 from app.engine.catalog.paths import catalog_dir
-from app.services.builder import Chosen, Reading, build_template, propose
-from app.services.building_blocks import BuildingBlocksError, building_blocks, load_building_blocks
+from app.services.company.builder import Chosen, Reading, build_template, propose
+from app.services.company.building_blocks import (
+    BuildingBlocksError,
+    building_blocks,
+    load_building_blocks,
+)
 
 FILE = catalog_dir("company") / "company.json"
 

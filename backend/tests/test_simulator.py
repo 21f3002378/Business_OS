@@ -307,7 +307,7 @@ def test_every_kind_of_tampering_is_found_and_named(ctx, owner_id):
 def test_somebody_is_late_with_paying_on_any_day(app, ctx, owner_id, days_ago, monkeypatch):
     """S5-18: whoever loads the sample finds work for the payment reminders."""
     from app.services import receivables
-    from app.services.companies import today_in
+    from app.services.company.companies import today_in
     from app.services.receivables import late_payments
 
     company = db.session.get_one(Company, make_company(app, owner_id))

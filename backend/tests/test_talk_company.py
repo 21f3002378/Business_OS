@@ -6,7 +6,7 @@ import pytest
 from talking import ask, said
 
 from app.models.company import Company, CompanyPlan
-from app.services import company_profile
+from app.services.company import company_profile
 from conftest import make_company
 
 TEXT = (

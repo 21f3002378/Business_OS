@@ -15,7 +15,7 @@ from app.models.org import Department, Member
 from app.models.work import Task
 from app.packs.client_work import pieces, splitting
 from app.packs.client_work.models import JobPiece
-from app.services import people, people_work, posts
+from app.services.company import people, people_work, posts
 
 FRIDAY = date(2026, 12, 18)
 

@@ -21,7 +21,7 @@ from app.engine.workflows import process_plans
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Trigger
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 
 _FILE = catalog_file("talk", "event_words.json")
 

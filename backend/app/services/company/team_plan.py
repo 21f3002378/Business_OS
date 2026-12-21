@@ -19,8 +19,8 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.history import AuditEntry
 from app.models.org import Member
-from app.services import people, posts
-from app.services.companies import get_company
+from app.services.company import people, posts
+from app.services.company.companies import get_company
 
 MOST = 8
 ADDED = "team.planned"

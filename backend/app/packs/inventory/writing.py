@@ -62,7 +62,7 @@ from app.packs.inventory.stock import (
 )
 from app.packs.inventory.units import UNITS, to_item_unit
 from app.services import ledger
-from app.services.companies import today_in
+from app.services.company.companies import today_in
 from app.services.contacts import create_contact
 from app.services.ledger import Source
 

@@ -16,7 +16,7 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.ledger import CUSTOMER_ADVANCE, LedgerEntry
 from app.services import ledger
-from app.services.companies import today_in
+from app.services.company.companies import today_in
 
 # Money that is not the business's earnings
 OWNER_FUNDS = "owner_funds"

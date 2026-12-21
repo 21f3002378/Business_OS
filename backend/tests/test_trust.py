@@ -17,8 +17,8 @@ from app.models.org import Member
 from app.models.work import Run, RunStep, Task
 from app.services.approvals import done_and_told, mark_seen
 from app.services.briefs import look_at_morning
-from app.services.companies import get_company
-from app.services.employees import mark_work, performance
+from app.services.company.companies import get_company
+from app.services.company.employees import mark_work, performance
 from app.services.policies import set_rule
 from app.services.tasks import now_utc
 from app.services.trust import change_trust, trust_in

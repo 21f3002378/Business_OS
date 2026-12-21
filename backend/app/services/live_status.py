@@ -20,7 +20,7 @@ from app.extensions import db
 from app.models.org import Member
 from app.models.work import Playbook, PlaybookRun, Task
 from app.services.accounts.profile import WorkTime, works_when
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 from app.services.overview import RoomNumber, room_numbers
 from app.services.task_history import finished_time
 from app.services.tasks import now_utc

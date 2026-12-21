@@ -26,8 +26,8 @@ from app.cli.writing import check_writing_command
 from app.core.errors import AppError
 from app.core.history import Actor
 from app.services.accounts.users import create_user, get_user_by_email
-from app.services.companies import create_company
-from app.services.templates import get_template
+from app.services.company.companies import create_company
+from app.services.company.templates import get_template
 
 
 @click.command("create-user")

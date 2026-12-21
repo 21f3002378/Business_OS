@@ -23,7 +23,7 @@ from app.models.history import AuditEntry
 from app.models.invitation import Invitation
 from app.models.org import Department, Member
 from app.models.work import Task
-from app.services.companies import get_company, origin_for
+from app.services.company.companies import get_company, origin_for
 
 MOST_SKILLS = 8
 # Posts made by one card from a sentence to the CEO (S14-04)
@@ -192,7 +192,7 @@ def add_person(
 def department_for(company_id: uuid.UUID, title: str) -> dict[str, Any] | None:
     """The department for a job title: one the company has, or one that may be added with its
     fixed name (D60, D167). None when the words of the title fit none."""
-    from app.services.building_blocks import building_blocks, department_name
+    from app.services.company.building_blocks import building_blocks, department_name
     from app.services.person_words import department_key_for
 
     blocks = {block.key: block for block in building_blocks().departments}

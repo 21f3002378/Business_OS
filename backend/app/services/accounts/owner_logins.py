@@ -26,9 +26,9 @@ from app.models.auth import User
 from app.models.company import Membership
 from app.models.invitation import Invitation
 from app.models.org import Member
-from app.services import employees
 from app.services.accounts import admin_log, invitations
 from app.services.accounts.users import get_user_by_email
+from app.services.company import employees
 from app.services.tasks import now_utc
 
 LIFETIME = timedelta(hours=48)

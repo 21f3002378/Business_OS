@@ -18,7 +18,7 @@ from app.core.errors import ValidationFailedError
 from app.core.words import says
 from app.engine.catalog.workflow_files import playbooks_of
 from app.engine.packs import registered_packs
-from app.services.building_blocks import (
+from app.services.company.building_blocks import (
     BuildingBlocks,
     DepartmentBlock,
     Job,
@@ -28,10 +28,10 @@ from app.services.building_blocks import (
     department_name,
     fits,
 )
+from app.services.company.posts import processes_needing
+from app.services.company.specs import get_job
+from app.services.company.templates import CompanyTemplate, TemplateMember, get_template
 from app.services.person_words import department_key_for
-from app.services.posts import processes_needing
-from app.services.specs import get_job
-from app.services.templates import CompanyTemplate, TemplateMember, get_template
 
 MOST_PEOPLE = 20
 LINE, DEPARTMENT, LIMIT = "line", "department", "limit"

@@ -17,7 +17,7 @@ from app.scenarios.loader import DEFAULT_DAYS, DEFAULT_SEED, load_scenario
 from app.scenarios.made_up import check_everything
 from app.services import ledger
 from app.services.accounts.users import get_user_by_email
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 
 MAX_PROBLEMS = 10
 

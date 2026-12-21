@@ -19,7 +19,7 @@ from app.packs.inventory.insights import stock_status
 from app.packs.inventory.models import Item, PurchaseOrder, RecipeLine
 from app.packs.inventory.purchasing import outstanding_quantities
 from app.packs.inventory.stock import ZERO, stock_levels
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 
 STOCK_MOVED = "inv.stock_moved"
 STOCK_BELOW_THRESHOLD = "inv.stock_below_threshold"

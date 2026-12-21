@@ -11,8 +11,8 @@ from app.core.errors import ForbiddenError, ValidationFailedError
 from app.core.history import Actor
 from app.extensions import db
 from app.models.history import AuditEntry
-from app.services import attendance, people
-from app.services.companies import get_company, today_in
+from app.services.company import attendance, people
+from app.services.company.companies import get_company, today_in
 from conftest import make_company, make_user
 
 OWNER = Actor(kind="user", id="1")

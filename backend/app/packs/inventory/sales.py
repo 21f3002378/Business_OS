@@ -23,7 +23,7 @@ from app.packs.inventory.models import SalesOrder, SalesOrderLine
 from app.packs.inventory.orders import Line, check_lines
 from app.packs.inventory.stock import move_stock, undo_movements
 from app.services import ledger
-from app.services.companies import get_company, moment_on, origin_for
+from app.services.company.companies import get_company, moment_on, origin_for
 from app.services.contacts import get_contact, get_contact_for_order
 from app.services.ledger import Source
 

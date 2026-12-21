@@ -13,7 +13,7 @@ from pathlib import Path
 from flask import current_app
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.services.people import MOST_SKILLS
+from app.services.company.people import MOST_SKILLS
 
 
 class Pack(BaseModel):

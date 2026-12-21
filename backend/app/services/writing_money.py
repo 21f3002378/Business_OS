@@ -25,7 +25,7 @@ from app.models.company import Company
 from app.models.contact import Contact
 from app.models.ledger import CUSTOMER_ADVANCE, LEDGER_CATEGORIES
 from app.services import ledger
-from app.services.companies import today_in
+from app.services.company.companies import today_in
 from app.services.receivables import money_came_in
 
 SPEND_CATEGORIES = tuple(

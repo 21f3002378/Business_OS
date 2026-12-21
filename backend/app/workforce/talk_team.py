@@ -9,7 +9,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from app.services import team_plan
+from app.services.company import team_plan
 
 READ = """\
 The owner of this business told you a goal, or asked which employees they need. Choose the posts

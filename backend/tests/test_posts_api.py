@@ -57,7 +57,7 @@ def test_another_company_is_not_found(app, client, owner_id):
 def test_a_developer_post_refuses_an_ai_employee(app, ctx, owner_id):
     from app.core.errors import AppError
     from app.core.history import Actor
-    from app.services import posts
+    from app.services.company import posts
 
     company_id = make_company(app, owner_id, name="Code", template_key="software_firm")
 
@@ -93,7 +93,7 @@ def test_every_tool_of_a_job_has_words():
     import glob
     import json
 
-    from app.services.posts import _tool_words
+    from app.services.company.posts import _tool_words
 
     used = set()
     for path in glob.glob(str(catalog_dir("agents") / "*.json")):
@@ -104,7 +104,7 @@ def test_every_tool_of_a_job_has_words():
 
 def test_an_added_ai_employee_starts_on_probation(app, ctx, owner_id):
     from app.core.history import Actor
-    from app.services import posts
+    from app.services.company import posts
 
     company_id = make_company(app, owner_id)
     actor = Actor(kind="user", id=str(owner_id))
@@ -117,7 +117,7 @@ def test_trying_a_post_first_adds_nobody_and_asks_nothing(app, ctx, owner_id, se
     from app.engine.execution import execute_task
     from app.models.control import Approval
     from app.models.org import Member
-    from app.services import posts
+    from app.services.company import posts
     from app.services.tasks import get_task
 
     company_id = make_company(app, owner_id)

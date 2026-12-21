@@ -32,7 +32,7 @@ from app.packs.inventory.models import SupplierPrice
 from app.packs.inventory.orders import Line
 from app.packs.inventory.position import ItemPosition, stock_position
 from app.packs.inventory.purchasing import place_purchase_order
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 from app.services.contacts import get_contact_for_order
 
 ORDER_SUPPLIES = "inv_order_supplies"

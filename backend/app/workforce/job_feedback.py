@@ -15,8 +15,8 @@ from app.engine.catalog.employee_spec import TaskType
 from app.extensions import db
 from app.models.org import Member
 from app.services import job_card, job_feedback, task_history
+from app.services.company.specs import get_job
 from app.services.contacts import without_people
-from app.services.specs import get_job
 
 INSTRUCTIONS = """\
 The owner says that finished work of an employee was wrong. Propose at most 3 changes to the

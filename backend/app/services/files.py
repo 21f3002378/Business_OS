@@ -24,7 +24,7 @@ from app.extensions import db
 from app.models.files import CompanyFile, CompanyFilePiece
 from app.models.org import Department
 from app.models.work import Run, RunStep
-from app.services.companies import get_company, origin_for
+from app.services.company.companies import get_company, origin_for
 
 MOST_BYTES = 2 * 1024 * 1024
 MOST_FILES = 30

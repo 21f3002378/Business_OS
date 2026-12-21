@@ -6,7 +6,7 @@ from app.cli.demo import demo_fresh_command
 from app.core.history import Actor
 from app.extensions import db
 from app.models.company import Company, Membership
-from app.services.companies import create_company
+from app.services.company.companies import create_company
 
 
 def run(app, *args):

@@ -16,7 +16,7 @@ from app.models.company import Company
 from app.models.org import Member
 from app.models.work import Run, Task, Trigger
 from app.models.workforce import EmployeeSpec
-from app.services.specs import install_spec
+from app.services.company.specs import install_spec
 from app.services.tasks import create_task
 
 KIND = "test.work"

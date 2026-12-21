@@ -16,7 +16,7 @@ from app.extensions import db
 from app.models.contact import Contact
 from app.models.lists import CustomList, CustomRow
 from app.models.org import Member
-from app.services.companies import get_company, origin_for, today_in
+from app.services.company.companies import get_company, origin_for, today_in
 
 MOST_ROWS = 5000
 LONGEST = {"text": 200, "long_text": 2000, "phone": 30}

@@ -38,7 +38,7 @@ from app.packs.inventory.models import (
 from app.packs.inventory.stock import move_stock, undo_movements
 from app.packs.inventory.units import UNITS
 from app.services import importing
-from app.services.companies import today_in
+from app.services.company.companies import today_in
 from app.services.contacts import create_contact, set_contact_status
 from app.services.ledger import Source
 

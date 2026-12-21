@@ -15,7 +15,7 @@ from app.extensions import db
 from app.models.company import Company
 from app.packs.inventory.models import Item, PurchaseOrder, SalesOrder, StockMovement
 from app.packs.inventory.stock import ZERO, still_counts, stock_levels
-from app.services.companies import today_in
+from app.services.company.companies import today_in
 
 # Average use is taken over the last four weeks, so every weekday counts equally
 USAGE_WINDOW_DAYS = 28

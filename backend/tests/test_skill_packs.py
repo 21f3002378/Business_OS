@@ -1,7 +1,7 @@
 """S17-05: skill packs for people come from files only."""
 
-from app.services.people import MOST_SKILLS
-from app.services.skill_packs import load_packs, packs_for
+from app.services.company.people import MOST_SKILLS
+from app.services.company.skill_packs import load_packs, packs_for
 from conftest import login
 
 

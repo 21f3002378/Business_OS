@@ -34,7 +34,7 @@ def order_line(event: Event) -> None:
     the client and counts details; it never holds a price, a date or what the client wrote."""
     from app.packs.client_work.enquiries import get_enquiry
     from app.packs.client_work.models import OrderDetail
-    from app.services import posts
+    from app.services.company import posts
 
     company_id, enquiry_id = event.company_id, uuid.UUID(str(event.payload["id"]))
     enquiry = get_enquiry(company_id, enquiry_id)
@@ -87,7 +87,7 @@ def _line(event: Event, holder, text: str) -> None:
 def delivery_line(event: Event) -> None:
     """The message for the finished work is written. No amount, no text of the message."""
     from app.packs.client_work import deliveries
-    from app.services import posts
+    from app.services.company import posts
 
     company_id = event.company_id
     holder = posts.holder_of(company_id, "delivery_manager")
@@ -106,8 +106,8 @@ def delivery_line(event: Event) -> None:
 def support_line(event: Event) -> None:
     """A client's message is sorted. What the client wrote stays on the card."""
     from app.packs.client_work import support
-    from app.services import posts
-    from app.services.specs import get_job
+    from app.services.company import posts
+    from app.services.company.specs import get_job
 
     company_id = event.company_id
     holder = posts.holder_of(company_id, "support_agent")

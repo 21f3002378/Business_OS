@@ -16,7 +16,7 @@ from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
 from app.services import importing
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 
 bp = Blueprint("importing", __name__)
 BASE = "/companies/<uuid:company_id>/import"

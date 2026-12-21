@@ -29,7 +29,7 @@ from app.core.transaction import transaction
 from app.extensions import db
 from app.models.contact import Contact
 from app.models.ledger import CUSTOMER_ADVANCE, LEDGER_CATEGORIES, PAID_BY, LedgerEntry
-from app.services.companies import get_company, moment_on, origin_for
+from app.services.company.companies import get_company, moment_on, origin_for
 
 
 @dataclass(frozen=True)

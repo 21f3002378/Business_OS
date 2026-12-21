@@ -18,7 +18,7 @@ from app.core.transaction import transaction
 from app.engine.data_rule import Terms, has_agreed, terms_to_agree_with
 from app.extensions import db
 from app.models.company import AI_AGREEMENT, SPEECH_AGREEMENT, SPEECH_VERSION, Company
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 
 
 @dataclass(frozen=True)

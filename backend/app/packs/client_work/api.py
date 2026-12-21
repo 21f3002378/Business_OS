@@ -57,7 +57,7 @@ from app.packs.client_work.schemas import (
     StuckOut,
 )
 from app.services import forms, tasks
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 from app.services.contacts import get_contact
 
 bp = Blueprint("client_work", __name__)
@@ -503,7 +503,7 @@ class _Page:
 
 
 def _pieces_out(quote_id: uuid.UUID) -> PiecesOut:
-    from app.services import posts
+    from app.services.company import posts
 
     found = pieces.pieces_of(g.company_id, quote_id)
     today = today_in(get_company(g.company_id))

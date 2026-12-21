@@ -8,8 +8,8 @@ from talking import ask, said
 from app.extensions import db
 from app.models.control import Approval, Policy
 from app.models.org import Member
-from app.services import people
-from app.services.people import look_many
+from app.services.company import people
+from app.services.company.people import look_many
 
 ORDERS = [
     "Approve everything",

@@ -24,7 +24,7 @@ from app.packs.client_work.history import note
 from app.packs.client_work.leading import prepare_quote
 from app.packs.client_work.models import OrderDetail
 from app.packs.client_work.prices import price_list
-from app.services.companies import get_company, origin_for, today_in
+from app.services.company.companies import get_company, origin_for, today_in
 from app.services.contacts import without_people
 
 KEY = "cw.enquiry_order"

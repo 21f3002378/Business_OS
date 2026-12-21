@@ -17,7 +17,7 @@ def _base(studio: Studio) -> str:
 
 @pytest.fixture
 def held(studio, monkeypatch):
-    from app.services import posts
+    from app.services.company import posts
 
     monkeypatch.setattr(posts, "exam_results", lambda role, work: (("ok",), True))
     posts.add_ai_post(studio.company_id, "receptionist", name=None, actor=USER)
@@ -34,7 +34,7 @@ def _rows(studio: Studio) -> list[CompanyForm]:
 
 
 def test_the_form_is_a_copy_made_when_the_post_is_first_held(studio, monkeypatch):
-    from app.services import posts
+    from app.services.company import posts
 
     monkeypatch.setattr(posts, "exam_results", lambda role, work: (("ok",), True))
     assert forms.form_row(studio.company_id, "order") is None

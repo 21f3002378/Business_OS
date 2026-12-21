@@ -20,7 +20,7 @@ from app.packs.inventory.insights import USAGE_WINDOW_DAYS
 from app.packs.inventory.models import StockMovement
 from app.packs.inventory.position import ItemPosition, stock_position
 from app.packs.inventory.stock import still_counts
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 
 PACK = "inventory"
 

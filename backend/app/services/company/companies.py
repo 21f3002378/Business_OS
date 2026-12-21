@@ -26,7 +26,7 @@ from app.models.company import (
     Membership,
 )
 from app.models.org import Department, Member
-from app.services.templates import CompanyTemplate, TemplateMember, get_template
+from app.services.company.templates import CompanyTemplate, TemplateMember, get_template
 
 
 def create_company(
@@ -89,7 +89,7 @@ def fill_company(
     """
     # These services need this module themselves
     from app.engine.catalog.workflow_files import install_playbook, playbooks_of
-    from app.services.specs import get_job, install_spec
+    from app.services.company.specs import get_job, install_spec
 
     copied_origin = "generated" if company.is_sample else "system"
     with transaction():

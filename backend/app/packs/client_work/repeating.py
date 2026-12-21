@@ -20,7 +20,7 @@ from app.extensions import db
 from app.packs.client_work.jobs import INVOICE_WORK, _who_invoices
 from app.packs.client_work.models import RepeatingBill
 from app.services import tasks
-from app.services.companies import get_company, origin_for, today_in
+from app.services.company.companies import get_company, origin_for, today_in
 from app.services.contacts import get_contact
 
 logger = logging.getLogger(__name__)

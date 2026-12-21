@@ -30,10 +30,11 @@ from app.engine.delegation import dismiss, held_up_by, parts_of
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Run, RunStep, Task
-from app.services import approvals, asking, desk, job_feedback, people_work, task_history
+from app.services import approvals, asking, desk, job_feedback, task_history
 from app.services import tasks as tasks_service
 from app.services.asking import contacts
-from app.services.employees import mark_work
+from app.services.company import people_work
+from app.services.company.employees import mark_work
 
 bp = Blueprint("tasks", __name__)
 BASE = "/companies/<uuid:company_id>/tasks"

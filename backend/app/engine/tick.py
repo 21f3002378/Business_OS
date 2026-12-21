@@ -63,11 +63,11 @@ def run_daily_of_packs(now: datetime) -> int:
     from app.engine.packs import enabled_packs, registered_packs
     from app.extensions import db
     from app.models.company import Company
-    from app.services.companies import today_in
+    from app.services.company.companies import today_in
 
     packs = registered_packs()
     done = 0
-    from app.services.companies import tick_may_touch
+    from app.services.company.companies import tick_may_touch
 
     for company in db.session.scalars(select(Company).where(tick_may_touch(Company.id))):
         company_id, today = company.id, today_in(company)

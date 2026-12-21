@@ -5,7 +5,7 @@ from studio import USER
 
 from app.core.key_numbers import KeyNumberValue, get_key_number
 from app.services import asking, overview, talk
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 from conftest import make_company
 
 

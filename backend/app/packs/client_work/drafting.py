@@ -20,7 +20,7 @@ from app.packs.client_work.figures import Figures, Wanted, work_out
 from app.packs.client_work.letter import put_together, write_words
 from app.packs.client_work.prices import price_list
 from app.packs.client_work.reading import as_the_model_reads_it
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 
 WRITE_QUOTE = "cw.write_quote"
 # The key of the step that read the enquiry, in the playbook

@@ -15,7 +15,7 @@ from app.models.auth import User
 from app.models.company import Membership
 from app.models.invitation import Invitation
 from app.models.org import Member
-from app.services import employees
+from app.services.company import employees
 from app.services.tasks import now_utc
 from conftest import OWNER_EMAIL, PASSWORD, csrf_headers, login, make_company, make_user
 

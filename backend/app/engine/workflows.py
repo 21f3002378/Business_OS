@@ -154,7 +154,7 @@ def start_playbook(
         doc = PlaybookDoc.model_validate(playbook.definition)
         missing = missing_roles(doc, members_by_role(company_id))
         if missing or not playbook.enabled:
-            from app.services import posts
+            from app.services.company import posts
 
             raise posts.missing_error(company_id, doc, missing)
         if bool(doc.one_for_each) != bool(about):
@@ -219,7 +219,7 @@ def next_parts(context: TaskContext) -> list[Part]:
     members = members_by_role(context.company_id)
     missing = missing_roles(doc, members)
     if missing:
-        from app.services import posts
+        from app.services.company import posts
 
         raise posts.missing_error(context.company_id, doc, missing)
     steps = [step for step in doc.steps if context.round == 1 or not step.only_once]

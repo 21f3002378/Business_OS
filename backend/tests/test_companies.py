@@ -9,7 +9,7 @@ from app.core.history import Actor
 from app.core.scope import scoped
 from app.extensions import db
 from app.models import AuditEntry, Company, CompanyPack, Department, Event, Member, Membership
-from app.services.companies import create_company
+from app.services.company.companies import create_company
 from conftest import OWNER_EMAIL, csrf_headers, make_company
 
 # --- The service -----------------------------------------------------------------------

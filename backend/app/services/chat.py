@@ -43,8 +43,8 @@ from app.models.history import Event
 from app.models.org import Department, Member
 from app.models.talk import TalkMessage
 from app.models.work import Task
-from app.services import people_work
-from app.services.companies import get_company
+from app.services.company import people_work
+from app.services.company.companies import get_company
 
 COMPANY_KEY = "company"
 MOST_MESSAGES = 200

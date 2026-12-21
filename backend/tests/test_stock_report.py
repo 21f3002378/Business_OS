@@ -26,7 +26,7 @@ from app.packs.inventory.report import STOCK_REPORT, find_mistakes
 from app.packs.inventory.stock import adjust_stock, make_product
 from app.scenarios.simulator import Simulator
 from app.scenarios.spec import load_spec
-from app.services.companies import today_in
+from app.services.company.companies import today_in
 from app.services.tasks import create_task
 
 USER = Actor(kind="user", id="1")

@@ -73,7 +73,7 @@ def test_the_look_at_work_also_tells_aditi_who_pays_late(app, owner_client):
     """Review 3: 'what is open?' got "Nothing is late today" while a client was 14 days late."""
     from app.core.names import Names
     from app.packs.client_work import looks
-    from app.services.companies import get_company
+    from app.services.company.companies import get_company
 
     company_id = make(owner_client, "service_firm", sample=True)
     with app.app_context():

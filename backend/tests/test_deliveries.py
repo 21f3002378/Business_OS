@@ -14,7 +14,7 @@ from app.extensions import db
 from app.models.history import AuditEntry as AuditLog
 from app.packs.client_work import deliveries, jobs, pieces
 from app.packs.client_work.models import Delivery, JobPart
-from app.services import people_work, posts
+from app.services.company import people_work, posts
 
 DELIVERY_TEXT = (
     "Hello! Your work is ready: 1.00 Logo, 7.00 Website page, 3.00 Social media "

@@ -28,10 +28,10 @@ from app.extensions import db
 from app.models.company import Company, Membership
 from app.models.org import Member
 from app.models.work import RunStep, Task
-from app.services.companies import create_company, set_archived
-from app.services.hiring import HIRE, who_hires
+from app.services.company.companies import create_company, set_archived
+from app.services.company.hiring import HIRE, who_hires
+from app.services.company.templates import get_template
 from app.services.tasks import claim_task, conclude, create_task
-from app.services.templates import get_template
 
 # Between two tries while the service is busy
 PAUSE_SECONDS = 20

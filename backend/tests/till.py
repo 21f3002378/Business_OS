@@ -15,9 +15,9 @@ from app.models.org import Member
 from app.models.work import Task
 from app.models.workforce import EmployeeSpec
 from app.services import ledger
+from app.services.company.job_offers import hiring_data
+from app.services.company.specs import install_spec
 from app.services.contacts import create_contact
-from app.services.job_offers import hiring_data
-from app.services.specs import install_spec
 from app.services.tasks import create_task
 
 USER = Actor(kind="user", id="1")

@@ -11,7 +11,7 @@ from typing import Any
 
 from app.core.task_kinds import TaskContext, TaskKind
 from app.engine.steps import record
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 from app.services.overview import key_numbers
 from app.workforce.money_report import run_money_report
 

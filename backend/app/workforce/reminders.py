@@ -27,7 +27,7 @@ from app.engine.steps import record
 from app.engine.tools.registry import Action, Impact, Tool
 from app.extensions import db
 from app.models.contact import Contact
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 from app.services.receivables import (
     REMIND_AGAIN_AFTER_DAYS,
     WHO_PAYS,

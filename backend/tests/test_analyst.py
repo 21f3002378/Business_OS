@@ -8,7 +8,8 @@ from app.core.errors import AppError
 from app.core.history import Actor
 from app.engine.execution import execute_task
 from app.extensions import db
-from app.services import posts, tasks
+from app.services import tasks
+from app.services.company import posts
 from conftest import make_company
 
 

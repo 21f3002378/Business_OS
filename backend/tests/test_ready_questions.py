@@ -51,7 +51,7 @@ def test_open_quotes_match_the_records(studio):
 
 
 def test_what_next_says_which_post_is_missing_for_waiting_enquiries(studio):
-    from app.services import posts
+    from app.services.company import posts
     from app.services.ready_answers import what_next
 
     studio.enquiry()

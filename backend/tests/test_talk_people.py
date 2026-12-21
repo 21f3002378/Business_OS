@@ -11,7 +11,7 @@ from talking import Browser, ask, said
 from app.core.sentences import say as sentence
 from app.extensions import db
 from app.models.org import Department, Member
-from app.services import people
+from app.services.company import people
 from conftest import make_company, make_staff, make_user
 from shop import USER
 

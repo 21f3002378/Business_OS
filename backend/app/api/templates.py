@@ -6,7 +6,7 @@ from spectree import Response
 
 from app.api.schemas import ErrorOut, TemplateListOut, TemplateOut
 from app.api.spec import spec
-from app.services.templates import list_templates
+from app.services.company.templates import list_templates
 
 bp = Blueprint("templates", __name__)
 

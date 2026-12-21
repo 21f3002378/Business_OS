@@ -31,7 +31,7 @@ from app.packs.inventory.schemas import (
     SalesOrderOut,
 )
 from app.services import ledger
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 from app.services.contacts import contact_names
 
 bp = Blueprint("inventory", __name__)

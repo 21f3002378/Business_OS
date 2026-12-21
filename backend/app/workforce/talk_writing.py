@@ -16,7 +16,7 @@ from app.core.reading import build
 from app.core.writing import write_kind
 from app.core.writing_local import changes_for, words_for
 from app.services import writing
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 
 MOST_THINGS = writing.MAX_PER_TAP
 

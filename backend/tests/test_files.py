@@ -19,7 +19,7 @@ from app.models.files import CompanyFile, CompanyFilePiece
 from app.models.history import AuditEntry
 from app.services import files
 from app.services.accounts import data_export
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 from app.workforce import talk_looks
 from conftest import make_company, make_staff, make_user
 

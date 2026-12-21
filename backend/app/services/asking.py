@@ -57,13 +57,13 @@ def ask(
     waiting = playbook_led_by(contact, type, enabled=None)
     if waiting is not None:
         from app.engine.catalog.workflow_doc import PlaybookDoc
-        from app.services import posts
+        from app.services.company import posts
 
         doc = PlaybookDoc.model_validate(waiting.definition)
         raise posts.missing_error(company_id, doc, missing_roles(doc, members_by_role(company_id)))
     request = next((each for each in requests_to(contact) if each.work.key == type), None)
     if request is None:
-        from app.services import posts
+        from app.services.company import posts
 
         empty = posts.who_does(company_id, type)
         if empty is not None:

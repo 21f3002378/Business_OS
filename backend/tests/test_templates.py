@@ -5,7 +5,7 @@ import json
 import pytest
 
 from app.engine.catalog.paths import catalog_dir
-from app.services.templates import CompanyTemplate, TemplateError, load_templates
+from app.services.company.templates import CompanyTemplate, TemplateError, load_templates
 
 TEMPLATES_DIR = catalog_dir("templates")
 

@@ -40,7 +40,7 @@ def test_a_studio_by_hand_has_a_studio_and_no_production(aditi):
 
 
 def test_a_service_added_later_is_called_studio(aditi):
-    from app.services import posts
+    from app.services.company import posts
 
     seen = aditi.read("We edit videos.", by_hand=True, is_sample=False)
     company = aditi.create(aditi.answer(seen, "line:studio"))

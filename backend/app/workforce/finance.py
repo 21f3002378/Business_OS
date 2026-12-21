@@ -19,7 +19,7 @@ from app.core.task_kinds import TaskContext, TaskKind
 from app.engine.agent import Brief, answer_from_facts, look_up
 from app.engine.steps import record
 from app.engine.tools.registry import Tool
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 from app.services.finance import USUAL_DAYS, CashCheck, cash_after
 
 FUNDS_CHECK = "fin.funds_check"

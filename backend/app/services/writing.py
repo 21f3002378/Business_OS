@@ -30,7 +30,7 @@ from app.core.writing import (
 from app.engine.packs import enabled_packs
 from app.extensions import db
 from app.models.written import WrittenDown
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 from app.services.writing_money import MONEY_KINDS
 
 register_write_kinds(*MONEY_KINDS)

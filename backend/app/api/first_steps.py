@@ -12,7 +12,7 @@ from app.api.schemas import ErrorOut
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services import first_steps
+from app.services.company import first_steps
 from app.services.contacts import create_contact
 
 bp = Blueprint("first_steps", __name__)

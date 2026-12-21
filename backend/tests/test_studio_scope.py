@@ -7,8 +7,9 @@ from talking import Browser
 
 from app.extensions import db
 from app.models.org import Department, Member
-from app.services import desk, people, tasks
+from app.services import desk, tasks
 from app.services.accounts.users import get_user_by_email
+from app.services.company import people
 from conftest import make_staff
 
 

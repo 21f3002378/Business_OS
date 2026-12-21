@@ -23,7 +23,7 @@ from app.engine.tools.registry import Tool
 from app.packs.inventory.position import ItemPosition
 from app.packs.inventory.restock import Buy, Offer, RestockPlan, SupplierOrder, restock_plan
 from app.packs.inventory.units import UNITS
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 
 RESTOCK_PLAN = "inv.restock_plan"
 RESTOCK_OPTIONS = "inv_restock_options"

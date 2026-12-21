@@ -21,7 +21,7 @@ from app.models.contact import Contact
 from app.models.org import Member
 from app.models.work import RunStep, Task
 from app.services import talk, task_history
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 from app.services.contacts import create_contact
 from app.services.overview import key_numbers
 from app.services.ready_answers import QUESTIONS, answer

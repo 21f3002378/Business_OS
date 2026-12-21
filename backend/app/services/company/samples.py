@@ -14,7 +14,8 @@ from app.engine.catalog.paths import catalog_file
 from app.extensions import db
 from app.models.company import Company
 from app.scenarios.made_up import fill_company_with_records
-from app.services import chat, posts
+from app.services import chat
+from app.services.company import posts
 
 # The posts a sample has on top of those of its template, by template
 TEAMS = catalog_file("scenarios", "made_up", "demo_teams.json")

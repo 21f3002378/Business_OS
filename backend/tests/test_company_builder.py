@@ -31,9 +31,9 @@ from app.models.org import Department, Member
 from app.models.work import Playbook, RunStep, Task, Trigger
 from app.models.workforce import EmployeeSpec
 from app.services import drafts
-from app.services.builder import Reading, propose
-from app.services.building_blocks import building_blocks
-from app.services.companies import list_memberships
+from app.services.company.builder import Reading, propose
+from app.services.company.building_blocks import building_blocks
+from app.services.company.companies import list_memberships
 from app.services.tasks import spec_doc
 from app.workforce.company_builder import find_words
 from conftest import make_user
@@ -721,7 +721,7 @@ def test_technology_comes_with_the_software_line_and_is_never_offered_otherwise(
 
 def test_by_hand_only_questions_that_fit_are_asked(app, ctx):
     """S30-03: a department that comes with a kind of business is never asked about."""
-    from app.services.builder import all_questions
+    from app.services.company.builder import all_questions
 
     questions = {q.key: q for q in all_questions()}
     for key in ("production", "service", "technology"):

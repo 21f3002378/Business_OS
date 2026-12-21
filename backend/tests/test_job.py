@@ -11,7 +11,7 @@ from app.packs.client_work.enquiries import progress_of
 from app.packs.client_work.invoices import NOT_A_TAX_INVOICE
 from app.packs.client_work.reconcile import check_jobs
 from app.services import ledger
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 from app.services.receivables import late_payments
 
 FIRST, SECOND, LAST = 38_333_00, 38_333_00, 38_334_00

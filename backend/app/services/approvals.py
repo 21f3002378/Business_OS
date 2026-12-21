@@ -27,7 +27,7 @@ from app.models.control import Approval
 from app.models.org import Member
 from app.models.work import Task
 from app.services import notices, tasks
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 from app.services.finance import cash_after
 from app.services.policies import judge
 from app.services.tasks import Claim, now_utc

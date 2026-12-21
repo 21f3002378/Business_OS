@@ -2,8 +2,8 @@
 
 from app.core.history import Actor
 from app.extensions import db
-from app.services import posts, team_plan
 from app.services.accounts import app_settings
+from app.services.company import posts, team_plan
 from conftest import make_company
 
 

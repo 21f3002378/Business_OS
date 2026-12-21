@@ -30,7 +30,7 @@ from app.core.scope import company_access
 from app.core.sentences import ready_questions
 from app.core.transaction import transaction
 from app.services import ready_answers, talk
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 
 bp = Blueprint("talk", __name__)
 BASE = "/companies/<uuid:company_id>/talk"

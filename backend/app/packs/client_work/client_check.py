@@ -14,7 +14,7 @@ from app.extensions import db
 from app.models.contact import Contact
 from app.packs.client_work.enquiries import get_enquiry
 from app.services import ledger
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 from app.services.receivables import agreed_days
 
 CLIENT_CHECK = "cw.client_check"

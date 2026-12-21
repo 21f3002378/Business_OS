@@ -25,7 +25,7 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.written import WrittenDown
 from app.services import ledger
-from app.services.companies import today_in
+from app.services.company.companies import today_in
 
 SENTENCES = BACKEND_DIR / "evals" / "sentences.json"
 ENOUGH = 27

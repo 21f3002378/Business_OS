@@ -61,7 +61,7 @@ from app.scenarios.spec import (
     check_spec,
 )
 from app.services import ledger, tasks
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 from app.services.contacts import create_contact
 
 FILL_RECORDS = "org.fill_records"

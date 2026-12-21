@@ -37,7 +37,7 @@ from app.packs.client_work.models import (
     Quote,
     QuoteLine,
 )
-from app.services.companies import get_company, origin_for, today_in
+from app.services.company.companies import get_company, origin_for, today_in
 from app.services.contacts import get_contact
 
 SEND_QUOTE = "cw_send_quote"

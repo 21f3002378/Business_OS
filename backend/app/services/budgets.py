@@ -19,7 +19,7 @@ from app.core.transaction import after_commit, transaction
 from app.extensions import db
 from app.models.company import Company
 from app.models.credits import CreditEntry
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 
 SETTING = "budget"
 MOST = 1_000_000

@@ -25,7 +25,7 @@ from app.engine.tools.registry import Action, Impact, get_action, registered_act
 from app.extensions import db
 from app.models.control import APPLIES_TO, RULES, Approval, Policy
 from app.models.org import Member
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 
 DEFAULT_RULE = "ask"
 

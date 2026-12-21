@@ -21,7 +21,7 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.ledger import CUSTOMER_ADVANCE, LedgerEntry
 from app.services import ledger
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 
 # "A usual month": what was paid in this many days, without supplies
 USUAL_DAYS = 30

@@ -22,8 +22,8 @@ from app.packs.inventory.recommendation import exact_action
 from app.services import finance as finance_module
 from app.services.approvals import decide
 from app.services.asking import ask
-from app.services.org import get_org_graph
-from app.services.templates import load_templates
+from app.services.company.org import get_org_graph
+from app.services.company.templates import load_templates
 from conftest import make_company
 
 USER = Actor(kind="user", id="1")

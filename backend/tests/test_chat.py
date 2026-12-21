@@ -17,7 +17,8 @@ from app.models.control import Approval
 from app.models.org import Member
 from app.models.work import Task
 from app.packs.client_work import chatting, pieces
-from app.services import chat, people_work
+from app.services import chat
+from app.services.company import people_work
 from conftest import make_staff
 
 

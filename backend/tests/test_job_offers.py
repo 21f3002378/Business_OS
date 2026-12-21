@@ -6,7 +6,12 @@ import shutil
 import pytest
 
 from app.engine.catalog.paths import catalog_dir
-from app.services.job_offers import HiringDataError, hiring_data, load_hiring_data, offers_for
+from app.services.company.job_offers import (
+    HiringDataError,
+    hiring_data,
+    load_hiring_data,
+    offers_for,
+)
 
 FOLDER = catalog_dir("hiring")
 

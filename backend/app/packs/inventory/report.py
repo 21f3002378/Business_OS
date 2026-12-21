@@ -17,7 +17,7 @@ from app.engine.agent import Brief, run_agent
 from app.engine.steps import record
 from app.packs.inventory.position import ItemPosition, StockPosition, stock_position
 from app.packs.inventory.units import UNITS
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 
 STOCK_REPORT = "inv.stock_report"
 

@@ -40,7 +40,7 @@ from app.models.contact import Contact
 from app.models.org import Member
 from app.models.work import Task
 from app.services import approvals, files, finance, ledger, overview, policies, receivables
-from app.services.companies import today_in
+from app.services.company.companies import today_in
 from app.services.contacts import without_people
 from app.services.live_status import live_status
 from app.services.period_report import period_report

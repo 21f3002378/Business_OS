@@ -11,7 +11,8 @@ from app.extensions import db
 from app.models.chat import ChatMessage
 from app.models.work import Task
 from app.packs.client_work import chatting, pieces
-from app.services import chat, people_work
+from app.services import chat
+from app.services.company import people_work
 
 
 def test_the_checkpoint_of_sprint_19(app, studio):

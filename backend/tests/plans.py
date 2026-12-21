@@ -9,7 +9,7 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.work import Task
 from app.services import drafts
-from app.services.builder import Chosen
+from app.services.company.builder import Chosen
 
 POTTERY = (
     "We make clay pots and sell them from our small shop. On weekends we teach pottery classes "

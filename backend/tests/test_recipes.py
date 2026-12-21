@@ -15,7 +15,7 @@ from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.history import AuditEntry
 from app.models.work import Trigger
-from app.services import posts
+from app.services.company import posts
 from conftest import make_company, make_staff, make_user
 
 

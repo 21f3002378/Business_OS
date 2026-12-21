@@ -26,9 +26,10 @@ from app.models.work import Task
 from app.packs.client_work.chatting import room_of
 from app.packs.client_work.models import JobPiece
 from app.packs.client_work.quotes import get_quote
-from app.services import chat, people_work
-from app.services.companies import get_company, origin_for, today_in
-from app.services.people import OPEN_FOR_PEOPLE
+from app.services import chat
+from app.services.company import people_work
+from app.services.company.companies import get_company, origin_for, today_in
+from app.services.company.people import OPEN_FOR_PEOPLE
 
 MOST_PIECES = 15
 LONGEST_TITLE = 120

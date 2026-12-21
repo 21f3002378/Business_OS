@@ -15,9 +15,10 @@ from app.engine.gateway.adapters.fake import FakeAdapter, fill
 from app.extensions import db
 from app.models.control import Approval
 from app.models.lists import CustomList, CustomRow
-from app.services import approvals, list_check, lists, posts, tasks
+from app.services import approvals, list_check, lists, tasks
 from app.services.accounts import data_export
-from app.services.companies import get_company, today_in
+from app.services.company import posts
+from app.services.company.companies import get_company, today_in
 from conftest import make_company, make_staff
 
 

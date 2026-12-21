@@ -11,7 +11,7 @@ from app.api.schemas import DraftOut, ErrorOut, LanguageIn, MembershipOut, MeOut
 from app.api.spec import spec
 from app.core.transaction import transaction
 from app.services.accounts import admin_access, app_settings, owner_logins
-from app.services.companies import list_memberships
+from app.services.company.companies import list_memberships
 from app.services.drafts import list_drafts
 
 bp = Blueprint("account", __name__)

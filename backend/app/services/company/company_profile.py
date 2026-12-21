@@ -15,7 +15,7 @@ from app.core.scope import scoped
 from app.extensions import db
 from app.models.company import CompanyPlan
 from app.models.org import Department, Member
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 
 LONGEST_DESCRIPTION = 1200
 

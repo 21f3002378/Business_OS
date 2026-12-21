@@ -16,7 +16,7 @@ from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.extensions import db
 from app.models.contact import CONTACT_KINDS, CONTACT_STATUSES, Contact
-from app.services.companies import get_company, origin_for
+from app.services.company.companies import get_company, origin_for
 
 _IN_OTHER_WORDS = {"supplier": "a supplier", "partner": "a partner"}
 _TEXT_LIMITS = {"name": 120, "email": 254, "phone": 32, "notes": 5000}

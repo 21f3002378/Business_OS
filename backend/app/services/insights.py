@@ -20,8 +20,8 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.ledger import LedgerEntry
 from app.services import receivables
-from app.services.companies import today_in
-from app.services.templates import get_template
+from app.services.company.companies import today_in
+from app.services.company.templates import get_template
 
 # A month can be compared with the last one only when there is a month of records
 ENOUGH_DAYS = 30

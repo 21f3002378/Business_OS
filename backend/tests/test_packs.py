@@ -8,7 +8,7 @@ from app.config import BACKEND_DIR
 from app.core.key_numbers import get_key_number
 from app.engine.packs import registered_packs
 from app.extensions import db
-from app.services.templates import load_templates
+from app.services.company.templates import load_templates
 from conftest import make_company
 
 APP_DIR = BACKEND_DIR / "app"

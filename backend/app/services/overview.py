@@ -28,8 +28,8 @@ from app.models.company import Company
 from app.models.org import Department
 from app.models.work import Task
 from app.services import ledger
+from app.services.company.templates import get_template
 from app.services.tasks import FINISHED
-from app.services.templates import get_template
 
 
 @dataclass(frozen=True)

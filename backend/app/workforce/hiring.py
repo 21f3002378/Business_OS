@@ -35,8 +35,7 @@ from app.extensions import db
 from app.models.control import Approval
 from app.models.org import Department
 from app.services import wishes as wishes_service
-from app.services.contacts import without_people
-from app.services.hiring import (
+from app.services.company.hiring import (
     CRON_DAYS,
     HIRE,
     Choice,
@@ -51,7 +50,8 @@ from app.services.hiring import (
     plan_hire,
     who_does_it_already,
 )
-from app.services.job_offers import JobOffer, WorkTime, hiring_data
+from app.services.company.job_offers import JobOffer, WorkTime, hiring_data
+from app.services.contacts import without_people
 
 logger = logging.getLogger(__name__)
 

@@ -17,8 +17,8 @@ from app.models.work import Run, RunStep, Task, Trigger
 from app.models.workforce import EmployeeSpec
 from app.services import receivables
 from app.services.asking import requests_to
-from app.services.employees import evidence, mark_work, possible_steps, take_step
-from app.services.org import get_org_graph
+from app.services.company.employees import evidence, mark_work, possible_steps, take_step
+from app.services.company.org import get_org_graph
 from app.services.policies import set_rule
 from app.services.tasks import ask_for_work, now_utc
 from app.workforce.reminders import PAYMENT_REMINDERS

@@ -22,7 +22,7 @@ from app.packs.client_work.history import note
 from app.packs.client_work.models import JobPart, Quote
 from app.packs.client_work.quotes import QUOTE, expired_text, get_quote, too_old
 from app.services import ledger, tasks
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 from app.services.contacts import get_contact
 from app.services.ledger import Source
 
@@ -38,7 +38,7 @@ def _who_invoices(company_id: uuid.UUID):
     member = members_by_role(company_id).get(WHO_INVOICES)
     if member is None:
         from app.core.errors import PostMissingError
-        from app.services.posts import title_of
+        from app.services.company.posts import title_of
 
         raise PostMissingError(
             f"Nobody writes bills yet: there is no {title_of(WHO_INVOICES)}. "

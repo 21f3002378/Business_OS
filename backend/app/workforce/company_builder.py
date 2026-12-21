@@ -16,8 +16,8 @@ from app.core.task_kinds import TaskContext, TaskKind
 from app.core.words import list_words, shortened, speaks_of
 from app.engine.agent import Brief, answer_from_facts
 from app.engine.steps import record
-from app.services.builder import MOST_PEOPLE, Reading, ReadLine, ReadPerson, Said
-from app.services.building_blocks import BuildingBlocks, building_blocks
+from app.services.company.builder import MOST_PEOPLE, Reading, ReadLine, ReadPerson, Said
+from app.services.company.building_blocks import BuildingBlocks, building_blocks
 from app.services.drafts import PLAN_COMPANY, get_plan
 
 YES, NO, NONE = "yes", "no", "none"

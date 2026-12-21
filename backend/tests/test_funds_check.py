@@ -17,9 +17,9 @@ from app.models.org import Member
 from app.models.work import Task
 from app.services import finance as finance_service
 from app.services import ledger
+from app.services.company.specs import get_role, install_spec
 from app.services.contacts import create_contact
 from app.services.finance import cash_after
-from app.services.specs import get_role, install_spec
 from app.services.tasks import create_task
 from app.workforce import finance
 from app.workforce.finance import FUNDS_CHECK, find_mistakes, plain_words

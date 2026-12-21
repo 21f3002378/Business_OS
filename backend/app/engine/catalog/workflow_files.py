@@ -20,8 +20,8 @@ from app.engine.workflows import members_by_role, missing_roles
 from app.extensions import db
 from app.models.company import Company
 from app.models.work import Playbook, Trigger
-from app.services.specs import get_job
-from app.services.templates import CompanyTemplate
+from app.services.company.specs import get_job
+from app.services.company.templates import CompanyTemplate
 
 
 class PlaybookError(ValueError):

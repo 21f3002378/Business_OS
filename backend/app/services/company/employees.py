@@ -25,7 +25,7 @@ from app.models.work import Run, RunStep, Task, Trigger
 from app.models.workforce import EmployeeSpec
 from app.services import tasks
 from app.services.accounts.profile import get_member
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 
 Step = Literal["end_probation", "pause", "go_on", "let_go"]
 PAST: dict[str, str] = {
@@ -109,7 +109,7 @@ def take_step(company_id: uuid.UUID, member_id: uuid.UUID, step: Step, *, actor:
             member.status = "probation" if spec.status == "probation" else "active"
         else:
             _let_go(member, spec, actor)
-            from app.services import posts
+            from app.services.company import posts
 
             posts.refresh_playbooks(company_id, actor=actor)
         details = {"member_id": member.id, "name": member.display_name, "status": member.status}

@@ -7,7 +7,7 @@ from talking import Browser
 
 from app.extensions import db
 from app.models.org import Department, Member
-from app.services import people, team_plan
+from app.services.company import people, team_plan
 from app.services.person_words import department_key_for
 
 

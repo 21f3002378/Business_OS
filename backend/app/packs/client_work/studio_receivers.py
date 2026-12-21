@@ -26,7 +26,7 @@ from app.packs.client_work.morning_list import late_work
 from app.packs.client_work.pieces import Wanted, pieces_of, save_plan
 from app.packs.client_work.quotes import get_quote, lines_of
 from app.services import forms
-from app.services.companies import get_company, origin_for, today_in
+from app.services.company.companies import get_company, origin_for, today_in
 from app.services.contacts import without_people
 
 BRIEF, STEPS, HAND_IN, LATE = (

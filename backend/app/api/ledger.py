@@ -22,7 +22,7 @@ from app.core.history import Actor
 from app.core.scope import company_access
 from app.models.ledger import LedgerEntry
 from app.services import ledger, receivables
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 from app.services.contacts import contact_names
 
 bp = Blueprint("ledger", __name__)

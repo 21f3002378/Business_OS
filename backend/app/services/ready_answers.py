@@ -17,7 +17,7 @@ from app.extensions import db
 from app.models.company import Company
 from app.models.work import Task
 from app.services import approvals, ledger, receivables
-from app.services.companies import today_in
+from app.services.company.companies import today_in
 
 MOST_LINES = 5
 QUESTIONS = (

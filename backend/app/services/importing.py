@@ -30,7 +30,7 @@ from app.models.company import Company
 from app.models.contact import Contact
 from app.models.ledger import LedgerEntry
 from app.services import ledger
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 from app.services.contacts import create_contact
 from app.services.receivables import WHO_PAYS
 
