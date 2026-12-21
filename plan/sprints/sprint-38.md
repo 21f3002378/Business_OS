@@ -195,7 +195,7 @@ Write a new version of `catalog/forms/order_video.json` with the questions of th
    - the answers are written only after the press;
    - the defaults come after the time, and the note follows.
 
-### S38-08 Code picks the workflow (P0, 3 h)
+### S38-08 Code picks the workflow (P0, 3 h) — done 2026-12-22 (tests in tests/packs/test_video_taking.py)
 
 1. When a quote of a video order is accepted, the event carries the order:
    - if the kind has a workflow and the company has it switched on, that workflow starts about the order (`starts_when` with a filter on the kind and `about_from`, sprint 36);
