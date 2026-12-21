@@ -1,0 +1,11 @@
+{
+  "pause_threshold_db": -30,
+  "pause_min_seconds": 0.5,
+  "phrase_split_seconds": 0.5,
+  "pictures_count": 6,
+  "proxy_height": 720,
+  "unsure_below": 0.6,
+  "repeat_ratio": 0.8,
+  "repeat_words": 12,
+  "repeat_look_back": 3
+}

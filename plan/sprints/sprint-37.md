@@ -133,7 +133,7 @@ Built without the helper (it was a small change): the media task has its own nam
    Hindi lines.
 6. Tests: what `can` is derived from the facts; a job waits without a machine and goes when one appears.
 
-### S37-05 Probe and prepare (P0, 6 h)
+### S37-05 Probe and prepare (P0, 6 h) — done 2026-12-21
 
 The jobs, registered with `register_job`, in `app/engine/tools/media/`:
 

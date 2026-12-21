@@ -64,6 +64,11 @@ def path_of(media: MediaFile) -> Path:
     )
 
 
+def derived_dir(media: MediaFile) -> Path:
+    """What is made from a file (a small copy, the sound, pictures) lives beside it."""
+    return path_of(media).parent / "derived" / str(media.id)
+
+
 def folder_of(company_id: uuid.UUID, owner_type: str, owner_id: uuid.UUID) -> Path:
     if not _PART.match(owner_type):
         raise AppError("That kind of owner is not allowed.", code="bad_path", status=400)
@@ -116,6 +121,7 @@ def delete_for(owner_type: str, owner_id: uuid.UUID, actor: Actor, *, company_id
 
 def _delete(media: MediaFile, actor: Actor, why: str) -> None:
     path_of(media).unlink(missing_ok=True)
+    shutil.rmtree(derived_dir(media), ignore_errors=True)
     audit(
         media.company_id,
         "media.file_deleted",

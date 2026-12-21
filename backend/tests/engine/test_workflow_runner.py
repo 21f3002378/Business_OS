@@ -299,7 +299,7 @@ def test_a_workflow_part_starts_a_child_run_and_goes_on_when_it_ends(files):
     child_run = db.session.scalars(select(WorkflowRun).where(WorkflowRun.part_id == sub.id)).one()
     assert child_run.version == 3
     assert reload(leader.id).status == "done"
-    assert files.did == [{"music": True}, {}]
+    assert files.did == [{"order_id": "7", "music": True}, {"order_id": "7"}]
 
 
 def test_a_step_whose_condition_is_not_true_is_skipped(files):
@@ -309,7 +309,7 @@ def test_a_step_whose_condition_is_not_true_is_skipped(files):
 
     assert part_of(leader.id, "music").status == "skipped"
     assert part_of(leader.id, "sub").status == "done"
-    assert files.did == [{}]
+    assert files.did == [{"order_id": "7"}]
 
 
 def test_a_fact_that_does_not_exist_is_an_error_not_a_no(files):
@@ -324,7 +324,7 @@ def test_a_fact_that_does_not_exist_is_an_error_not_a_no(files):
 
 def test_a_child_that_needs_help_makes_its_part_need_help(files, monkeypatch):
     def broken(company_id, task_id, settings):
-        if not settings:
+        if not settings.get("music"):
             raise jobs.JobFailed("The file could not be read.")
         return {}
 

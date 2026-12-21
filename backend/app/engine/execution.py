@@ -101,7 +101,9 @@ def _job(claim: Claim) -> str:
     if job is None or not may_run(job, claim.company_id):
         raise NeedsHelp("This machine work is not available for this company.")
     try:
-        result = job.run(claim.company_id, claim.task_id, claim.input.get("settings") or {})
+        # What the run is about (for example a file) comes with the settings of the step
+        settings = (claim.input.get("about") or {}) | (claim.input.get("settings") or {})
+        result = job.run(claim.company_id, claim.task_id, settings)
     except JobFailed as failed:
         db.session.rollback()
         tasks.escalate(claim, str(failed))

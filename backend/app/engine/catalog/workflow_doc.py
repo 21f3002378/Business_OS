@@ -75,8 +75,8 @@ class WorkStep(_StepBase, Lead):
 
 class JobStep(_StepBase):
     kind: Literal["job"]
-    # The key of a job a pack registered
-    job: Key
+    # The key of a job a pack registered, for example "media.probe"
+    job: DottedKey
     settings: dict[Key, str | int | bool] = Field(default_factory=dict)
 
 

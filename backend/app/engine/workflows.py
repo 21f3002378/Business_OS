@@ -258,13 +258,13 @@ def next_parts(context: TaskContext) -> list[Part]:
             title = _title(member, step.task_type)
             parts.append(Part(step.key, member.id, step.task_type, title, common, after, skip=skip))
         elif isinstance(step, JobStep):
-            work = common | {"settings": step.settings}
+            work = common | {"settings": step.settings, "about": subject}
             parts.append(
                 Part(
                     step.key,
                     None,
                     f"job.{step.job}",
-                    step.job.replace("_", " ").capitalize(),
+                    step.job.replace("_", " ").replace(".", " ").capitalize(),
                     work,
                     after,
                     "job",
