@@ -250,6 +250,6 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
                 "tick-every-minute": {"task": "businessos.tick", "schedule": 60.0},
                 "media-cleanup-daily": {"task": "businessos.media_cleanup", "schedule": 86400.0},
             },
-            "include": ["app.worker.tasks"],
+            "include": ["app.worker.tasks", "app.worker.media_tasks"],
         },
     }

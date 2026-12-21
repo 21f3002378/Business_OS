@@ -12,6 +12,9 @@ from flask import current_app
 from app.core.transaction import after_commit
 
 EXECUTE_TASK = "businessos.execute_task"
+# Machine jobs of the media queue: another task name, so no other worker can run them
+EXECUTE_MEDIA = "businessos.execute_media"
+MEDIA = "media"
 INTERACTIVE = "interactive"
 BACKGROUND = "background"
 
@@ -57,6 +60,5 @@ def _job_queue(task_id: uuid.UUID) -> str | None:
 
 def _send(task_id: uuid.UUID, queue: str) -> None:
     # One try: if Redis is down the change is saved anyway and the reconciler sends it later
-    current_app.extensions["celery"].send_task(
-        EXECUTE_TASK, args=[str(task_id)], queue=queue, retry=False
-    )
+    name = EXECUTE_MEDIA if queue == MEDIA else EXECUTE_TASK
+    current_app.extensions["celery"].send_task(name, args=[str(task_id)], queue=queue, retry=False)

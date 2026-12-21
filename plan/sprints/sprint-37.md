@@ -105,12 +105,14 @@ Built: `media_files` (migration `1204686b8e5d`), `app/engine/tools/media/store.p
    Calm design (D107), Hindi lines, at 1366x700 and 390x844.
 5. Tests: resuming after a missing part, the checksum, the limits, a refused file, range requests.
 
-### S37-03 The media queue and its worker (P0, 4 h, Opus helper)
+### S37-03 The media queue and its worker (P0, 4 h, Opus helper) — done 2026-12-21
 
 1. Add the Celery queue `media` (task routes). `app/worker/media_tasks.py` runs job parts of sprint 36 whose job has `queue="media"`.
 2. The normal worker never takes media jobs. A media worker is started with `celery -A ... worker -Q media -c 1 -n media@%h`.
 3. Write `docs/media-machines.md`: how to start a media worker on another, stronger machine that shares Postgres, Redis and the files. For now the files must be on the same machine or a shared folder; a store in the cloud comes with going online.
 4. On this laptop, the chat starts one media worker for its checks and stops only what it started.
+
+Built without the helper (it was a small change): the media task has its own name (`businessos.execute_media`, four-hour limit) so no other worker can take it; `_send` picks the name by the queue. Starting the worker for the checks is part of S37-11.
 
 ### S37-04 Machines (P0, 5 h)
 

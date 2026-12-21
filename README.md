@@ -193,6 +193,12 @@ waiting for avoids that. It is one more window and about 130 MB of memory:
 celery -A wsgi.celery_app worker -P solo -Q interactive -n talk@%h -l INFO
 ```
 
+Video work has a worker of its own, one job at a time (see [docs/media-machines.md](docs/media-machines.md)):
+
+```powershell
+celery -A wsgi.celery_app worker -P solo -Q media -c 1 -n media@%h -l INFO
+```
+
 #### A business that sells its work
 
 Describe one under **Add company**, for example "We design logos and websites. Somebody writes to
