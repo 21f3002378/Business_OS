@@ -38,6 +38,45 @@
     "model": "claude-haiku-5-5",
     "on": "2026-12-21"
    }
+  },
+  "delivery_manager": {
+   "ab.write.delivery": {
+    "right": 20,
+    "tried": 20,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-21"
+   },
+   "ab.sort.client_answer": {
+    "right": 20,
+    "tried": 20,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-21"
+   },
+   "ab.chase.deliveries": {
+    "right": 19,
+    "tried": 20,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-21"
+   }
+  },
+  "support_agent": {
+   "ab.sort.support": {
+    "right": 20,
+    "tried": 20,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-21"
+   },
+   "ab.answer.support": {
+    "right": 19,
+    "tried": 20,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-21"
+   }
   }
  },
  "abilities": {
