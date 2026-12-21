@@ -30,7 +30,7 @@ from app.models.contact import Contact
 from app.models.org import Member
 from app.models.work import Trigger
 from app.models.written import WrittenDown
-from app.services.agreement import agreement_of
+from app.services.accounts.agreement import agreement_of
 from app.services.briefs import MORNING_BRIEF
 from app.services.companies import get_company
 

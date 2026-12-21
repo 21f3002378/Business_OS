@@ -26,10 +26,10 @@ from app.models.auth import User
 from app.models.company import Company, Membership
 from app.models.invitation import Invitation
 from app.models.org import Member
+from app.services.accounts.users import create_user, get_user_by_email
 from app.services.companies import origin_for
 from app.services.people import get_person
 from app.services.tasks import now_utc
-from app.services.users import create_user, get_user_by_email
 
 LIFETIME = timedelta(days=7)
 BAD_LINK = "This link does not work any more. Ask for a new one."

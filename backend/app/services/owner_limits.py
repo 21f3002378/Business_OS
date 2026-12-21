@@ -18,7 +18,7 @@ from app.extensions import db
 from app.models.company import Membership
 from app.models.credits import Wallet
 from app.models.work import RunStep
-from app.services import app_settings
+from app.services.accounts import app_settings
 
 LEAST_CALLS = 1
 MOST_CALLS = 100_000

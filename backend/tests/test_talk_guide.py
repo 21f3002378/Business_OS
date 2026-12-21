@@ -10,7 +10,7 @@ from talking import ask, said
 from app.core import guide
 from app.core.sentences import LANGUAGES
 from app.core.sentences import say as sentence
-from app.services import app_settings
+from app.services.accounts import app_settings
 
 ROUTER = Path(__file__).resolve().parents[2] / "frontend" / "src" / "router.js"
 

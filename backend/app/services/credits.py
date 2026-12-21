@@ -29,7 +29,7 @@ from app.models.company import Company, Membership
 from app.models.control import Approval
 from app.models.credits import CreditEntry, CreditPrice, CreditRequest, Wallet
 from app.models.work import Task
-from app.services import admin_log, app_settings
+from app.services.accounts import admin_log, app_settings
 from app.services.tasks import _send_all, now_utc
 
 WAITING = "waiting_credits"

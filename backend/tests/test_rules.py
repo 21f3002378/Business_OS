@@ -26,9 +26,10 @@ MAY_DELETE = {
     # A login is access, not a record: taking it away must work at once (sprint 12)
     "services/people.py: delete(Membership).where(",
     # The owner may take away all the data of their company (sprint 15, S15-05)
-    "services/data_delete.py: "
+    "services/accounts/data_delete.py: "
     "db.session.execute(delete(table).where(table.c.company_id == company_id))",
-    "services/data_delete.py: db.session.execute(delete(Company).where(Company.id == company_id))",
+    "services/accounts/data_delete.py: "
+    "db.session.execute(delete(Company).where(Company.id == company_id))",
     # A file the owner deletes is really gone, with the text taken out of it (sprint 28, D145)
     'api/files.py: @bp.delete(f"{BASE}/<uuid:file_id>")',
     "services/files.py: delete(pieces).where(pieces.company_id == company_id, "

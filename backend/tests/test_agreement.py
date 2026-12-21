@@ -18,7 +18,7 @@ from app.models.history import AuditEntry
 from app.models.org import Member
 from app.models.work import RunStep, Task
 from app.services import tasks
-from app.services.agreement import agree, agreement_of, withdraw
+from app.services.accounts.agreement import agree, agreement_of, withdraw
 from app.services.hiring import ask_to_hire
 from app.workforce.money_report import MONEY_REPORT
 from app.workforce.reminders import PAYMENT_REMINDERS

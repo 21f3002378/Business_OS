@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import select
 
 from app.models.history import AuditEntry
-from app.services.agreement import SPEECH_VERSION
+from app.services.accounts.agreement import SPEECH_VERSION
 from conftest import csrf_headers, make_company
 
 

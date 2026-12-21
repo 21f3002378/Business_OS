@@ -26,9 +26,10 @@ from app.models.auth import User
 from app.models.company import Membership
 from app.models.invitation import Invitation
 from app.models.org import Member
-from app.services import admin_log, employees, invitations
+from app.services import employees
+from app.services.accounts import admin_log, invitations
+from app.services.accounts.users import get_user_by_email
 from app.services.tasks import now_utc
-from app.services.users import get_user_by_email
 
 LIFETIME = timedelta(hours=48)
 BLOCKED = "login.blocked"
@@ -97,8 +98,8 @@ def register(email: str, password: str) -> User:
     Same rules for the email and the password as everywhere. The login counts as an owner login
     (a used invitation of its own), so the first page is "Set up your company".
     """
-    from app.services import app_settings
-    from app.services.users import create_user
+    from app.services.accounts import app_settings
+    from app.services.accounts.users import create_user
 
     if not app_settings.get("registration_open"):
         raise NotFoundError()

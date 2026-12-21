@@ -16,7 +16,8 @@ from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.company import Membership
 from app.models.credits import CreditEntry, CreditPrice
-from app.services import app_settings, credits
+from app.services import credits
+from app.services.accounts import app_settings
 from app.services.tasks import create_task, now_utc
 from crew import KIND, reload
 

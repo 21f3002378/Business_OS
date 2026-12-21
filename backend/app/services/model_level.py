@@ -10,7 +10,7 @@ from app.core.history import Actor, audit, emit_event
 from app.core.transaction import transaction
 from app.engine.data_rule import levels_offered
 from app.services import credits
-from app.services.profile import get_member
+from app.services.accounts.profile import get_member
 from app.services.tasks import spec_doc
 
 LABELS = {

@@ -24,8 +24,8 @@ from app.models.org import Member
 from app.models.work import Run, RunStep, Task, Trigger
 from app.models.workforce import EmployeeSpec
 from app.services import tasks
+from app.services.accounts.profile import get_member
 from app.services.companies import get_company, today_in
-from app.services.profile import get_member
 
 Step = Literal["end_probation", "pause", "go_on", "let_go"]
 PAST: dict[str, str] = {

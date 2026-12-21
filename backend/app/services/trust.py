@@ -20,8 +20,8 @@ from app.extensions import db
 from app.models.control import Approval
 from app.models.org import Member
 from app.models.work import Task
+from app.services.accounts.profile import get_member
 from app.services.policies import actions_with_rules, rules_for, set_rule
-from app.services.profile import get_member
 from app.services.tasks import current_spec
 
 # From the least freedom to the most

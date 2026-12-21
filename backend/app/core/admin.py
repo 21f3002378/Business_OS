@@ -23,7 +23,7 @@ def admin_only(view: Callable | None = None, *, code_needed: bool = True) -> Cal
     def decorator(function: Callable) -> Callable:
         @wraps(function)
         def wrapper(*args: Any, **kwargs: Any):
-            from app.services import admin_access
+            from app.services.accounts import admin_access
 
             allowed = admin_access.is_open() if code_needed else admin_access.has_role(_user())
             if not allowed:

@@ -15,7 +15,8 @@ from app.models.admin import AdminLog
 from app.models.company import Company
 from app.models.credits import CreditEntry
 from app.scenarios.made_up import fill_company_with_records
-from app.services import credits, data_delete, data_export
+from app.services import credits
+from app.services.accounts import data_delete, data_export
 from conftest import csrf_headers, login, make_company, make_staff, make_user
 
 BASE = "/api/v1"

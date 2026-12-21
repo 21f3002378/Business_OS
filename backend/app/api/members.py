@@ -34,10 +34,10 @@ from app.core.scope import company_access, scoped
 from app.extensions import db
 from app.models.org import Department, Member
 from app.services import desk, job_card, model_level, use
+from app.services.accounts.profile import Profile, get_profile
 from app.services.asking import contacts, requests_to
 from app.services.companies import get_company
 from app.services.employees import evidence, performance, possible_steps, take_step
-from app.services.profile import Profile, get_profile
 from app.services.trust import change_trust, trust_in
 
 bp = Blueprint("members", __name__)

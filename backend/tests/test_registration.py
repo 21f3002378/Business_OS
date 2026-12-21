@@ -5,7 +5,7 @@ from sqlalchemy import select
 from app.extensions import db
 from app.models.admin import AppSetting
 from app.models.auth import User
-from app.services import owner_logins
+from app.services.accounts import owner_logins
 from conftest import login
 
 

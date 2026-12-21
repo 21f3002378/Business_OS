@@ -17,8 +17,8 @@ from app.core.transaction import transaction
 from app.extensions import db
 from app.models.company import Company
 from app.models.credits import CreditEntry
-from app.services import admin_log
-from app.services.data_export import company_tables
+from app.services.accounts import admin_log
+from app.services.accounts.data_export import company_tables
 
 ACTION = "company.deleted_by_owner"
 

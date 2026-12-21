@@ -7,7 +7,7 @@ from pathlib import Path
 from flask import current_app
 
 from app.engine.gateway.routes import load_routes
-from app.services.control_room import by_model
+from app.services.accounts.control_room import by_model
 from app.services.tasks import now_utc
 
 

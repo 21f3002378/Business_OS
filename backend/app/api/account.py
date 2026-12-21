@@ -10,7 +10,7 @@ from spectree import Response
 from app.api.schemas import DraftOut, ErrorOut, LanguageIn, MembershipOut, MeOut, UserOut
 from app.api.spec import spec
 from app.core.transaction import transaction
-from app.services import admin_access, app_settings, owner_logins
+from app.services.accounts import admin_access, app_settings, owner_logins
 from app.services.companies import list_memberships
 from app.services.drafts import list_drafts
 

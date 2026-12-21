@@ -19,8 +19,8 @@ from app.engine.catalog.employee_spec import EmployeeSpecDoc
 from app.extensions import db
 from app.models.org import Member
 from app.models.workforce import EmployeeSpec
+from app.services.accounts.profile import get_member
 from app.services.companies import get_company
-from app.services.profile import get_member
 from app.services.specs import get_job, install_spec, with_limits
 from app.workforce.talk_plain import tokens, words
 

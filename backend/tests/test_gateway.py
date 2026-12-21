@@ -337,7 +337,7 @@ def test_one_owner_cannot_use_up_the_calls_of_the_day(app, context, fake):
     """The limit for one owner (sprint 13): the setting of the app, or the wallet's own."""
     from app.models.company import Membership
     from app.models.credits import Wallet
-    from app.services import app_settings
+    from app.services.accounts import app_settings
 
     owner = db.session.scalar(
         select(Membership.user_id).where(

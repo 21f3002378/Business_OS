@@ -133,7 +133,7 @@ def register_error_handlers(app: Flask) -> None:
 def _write_down(request_id: str) -> None:
     """One row without any text, so that the control room can show that something broke."""
     # Imported here: the service uses the database, and this file is loaded first
-    from app.services import error_log
+    from app.services.accounts import error_log
 
     rule = request.url_rule.rule if request.url_rule else None
     error_log.note_server_error(rule, 500, request_id)

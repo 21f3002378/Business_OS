@@ -7,7 +7,7 @@ from spectree import Response
 
 from app.api.schemas import ErrorOut
 from app.api.spec import spec
-from app.services import error_log
+from app.services.accounts import error_log
 
 bp = Blueprint("report", __name__)
 

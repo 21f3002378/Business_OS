@@ -4,7 +4,7 @@ import pytest
 
 from app.core import login_guard, passwords
 from app.core.errors import ValidationFailedError
-from app.services.users import create_user
+from app.services.accounts.users import create_user
 from conftest import OWNER_EMAIL, PASSWORD
 
 LOGIN = "/api/v1/auth/login"

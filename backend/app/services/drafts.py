@@ -25,7 +25,8 @@ from app.models.auth import User
 from app.models.company import Company, CompanyPlan, Membership
 from app.models.org import Member
 from app.models.work import Task
-from app.services import agreement, first_steps, tasks
+from app.services import first_steps, tasks
+from app.services.accounts import agreement
 from app.services.builder import (
     Answers,
     Chosen,

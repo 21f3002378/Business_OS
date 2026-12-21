@@ -2,7 +2,7 @@
 
 Only the SHA-256 of the token is saved; the token itself is shown once. Not company scoped,
 because an invitation to own a company has no company yet: read it only through
-``services/invitations.py``.
+``services/accounts/invitations.py``.
 """
 
 from __future__ import annotations

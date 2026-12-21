@@ -4,7 +4,7 @@ from sqlalchemy import select
 
 from app.extensions import db
 from app.models import Company, Membership
-from app.services.users import get_user_by_email
+from app.services.accounts.users import get_user_by_email
 from conftest import PASSWORD
 
 
