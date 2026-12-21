@@ -15,6 +15,8 @@ export const getRequests = () => api.get('/admin/requests')
 export const getSettings = () => api.get('/admin/settings')
 export const getLog = () => api.get('/admin/log')
 export const getErrors = () => api.get('/admin/errors')
+export const getWrongResults = (/** @type {string} */ role = '') =>
+  api.get(`/admin/wrong-results${role ? `?role=${encodeURIComponent(role)}` : ''}`)
 /** One owner with their companies (names and kinds only) and the book of credits. */
 export const getOwner = (/** @type {number} */ userId) => api.get(`/admin/owners/${userId}`)
 

@@ -26,6 +26,7 @@ from app.services import (
     control_room,
     credits,
     error_log,
+    job_feedback,
     owner_limits,
     owner_logins,
     running,
@@ -133,6 +134,17 @@ def company_use(of_company):
 def wishes():
     """What owners asked for that nobody can do yet (S30-07)."""
     return {"wishes": wishes_service.across_companies()}
+
+
+@bp.get(f"{PREFIX}/wrong-results")
+@admin_only
+def wrong_results():
+    """What owners marked as wrong, samples and real (S34-04). Names are hidden as stored."""
+    role = (request.args.get("role") or "").strip()[:80] or None
+    return {
+        "rows": job_feedback.wrong_across_companies(role),
+        "roles": job_feedback.roles_marked_wrong(),
+    }
 
 
 @bp.get(f"{PREFIX}/models")

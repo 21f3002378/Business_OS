@@ -14,12 +14,15 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
+from sqlalchemy import select
+
 from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.history import Actor, audit
 from app.core.names import Names
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.extensions import db
+from app.models.forms import WrongResult
 from app.models.org import Member
 from app.models.work import Task
 from app.runtime.data_rule import ai_may_read
@@ -90,7 +93,6 @@ def _keep_the_case(company_id: uuid.UUID, done: Task, who: Member, words: str) -
     and only the rows of sample companies ever leave for the repository."""
     if not done.type.startswith("ab."):
         return
-    from app.models.forms import WrongResult
     from app.services.companies import get_company, origin_for
 
     company = get_company(company_id)
@@ -243,3 +245,28 @@ def dismiss(company_id: uuid.UUID, task_id: uuid.UUID, *, actor: Actor) -> None:
             target_type="task",
             target_id=task.id,
         )
+
+
+def wrong_across_companies(role: str | None = None, *, most: int = 200) -> list[dict[str, Any]]:
+    """For the control room (S34-04): what owners marked as wrong, newest first, with the post,
+    the kind of work, the day, sample or real, and the owner's words as they were kept (names
+    hidden). No company names."""
+    query = select(WrongResult).order_by(WrongResult.created_at.desc()).limit(most)
+    if role:
+        query = query.where(WrongResult.role == role)
+    return [
+        {
+            "role": row.role,
+            "work": row.work,
+            "on": row.created_at.date().isoformat(),
+            "is_sample": row.is_sample,
+            "words": row.words,
+            "task": str(row.task_id),
+        }
+        for row in db.session.scalars(query)
+    ]
+
+
+def roles_marked_wrong() -> list[str]:
+    """The posts that have a wrong result, for the filter."""
+    return list(db.session.scalars(select(WrongResult.role).distinct().order_by(WrongResult.role)))

@@ -8,6 +8,7 @@ import FollowUpDays from '@/components/FollowUpDays.vue'
 import KeepInHand from '@/components/KeepInHand.vue'
 import MyData from '@/components/MyData.vue'
 import NoticeSwitch from '@/components/NoticeSwitch.vue'
+import OrderFormPanel from '@/components/OrderFormPanel.vue'
 import PeoplePanel from '@/components/people/PeoplePanel.vue'
 import SpeechAgreement from '@/components/SpeechAgreement.vue'
 import { useOrgStore } from '@/stores/org.js'
@@ -53,6 +54,12 @@ watch(
     <FollowUpDays
       v-if="session.isOwner && session.hasPack('client_work')"
       :key="`follow-${session.currentCompanyId}`"
+      :company-id="session.currentCompanyId"
+    />
+
+    <OrderFormPanel
+      v-if="session.isOwner && session.hasPack('client_work')"
+      :key="`form-${session.currentCompanyId}`"
       :company-id="session.currentCompanyId"
     />
 

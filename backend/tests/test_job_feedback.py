@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 from sqlalchemy import select
+from test_admin import room  # noqa: F401  (the fixture is used by name)
 
 from app.core.errors import AppError, ValidationFailedError
 from app.extensions import db
@@ -232,3 +233,44 @@ def test_the_export_takes_sample_companies_only(app, money, tmp_path, monkeypatc
     out = app.test_cli_runner().invoke(cli_posts.export_wrong_command, ["inventory_manager"])
     cases = json.loads((tmp_path / "posts" / "inventory_manager.wrong.json").read_text("utf-8"))
     assert len(cases["cases"]) == 1 and "1 of real companies not exported" in out.output
+
+
+def test_the_control_room_lists_wrong_results_by_post_without_company_names(money):
+    """S34-04: the admin's list, newest first, filtered by post; samples and real."""
+    from app.models.company import Company
+    from app.models.forms import WrongResult
+
+    for role, sample in (("receptionist", True), ("inventory_manager", False)):
+        task = finished_work(money.company_id, stock_manager(money.company_id))
+        db.session.add(
+            WrongResult(
+                company_id=money.company_id,
+                task_id=task.id,
+                role=role,
+                work="ab.fill_form.order",
+                given={},
+                result={},
+                words=f"wrong for {role}",
+                is_sample=sample,
+                data_origin="entered",
+            )
+        )
+    db.session.commit()
+
+    rows = job_feedback.wrong_across_companies()
+    assert [row["role"] for row in rows] == ["inventory_manager", "receptionist"]
+    assert {"role", "work", "on", "is_sample", "words", "task"} == set(rows[0])
+    name = db.session.get(Company, money.company_id).name
+    assert name not in str(rows)
+    only = job_feedback.wrong_across_companies("receptionist")
+    assert [(row["is_sample"], row["words"]) for row in only] == [(True, "wrong for receptionist")]
+    assert job_feedback.roles_marked_wrong() == ["inventory_manager", "receptionist"]
+
+
+def test_only_an_admin_sees_the_wrong_results(app, room):  # noqa: F811
+    from test_admin import BASE, client_of, open_room
+
+    client, _ = open_room(app, room)
+    answer = client.get(f"{BASE}/admin/wrong-results?role=receptionist")
+    assert answer.status_code == 200 and set(answer.get_json()) == {"rows", "roles"}
+    assert client_of(app, "owner@example.com").get(f"{BASE}/admin/wrong-results").status_code == 404

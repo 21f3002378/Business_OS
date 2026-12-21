@@ -74,13 +74,13 @@ If he gave none, write "none given" on this task and go on.
 2. Write a test: the sample is made twice without errors, and each state is there.
 3. Never run it for `owner@example.com`. The check login stays `agent-check@example.com`.
 
-### S34-04 Two pages of the control room (P1, 4 h)
+### S34-04 Two pages of the control room (P1, 4 h) — done 2026-12-21 (the list shows the task number, D203)
 
 1. **Order form** (Control, This company): for each service, the questions of its order form, in order, with the hint and whether each is required. Read only in this sprint; sprint 38 makes forms branch. Use the existing API (S31-01).
 2. **Wrong results** (admin only): post, kind of work, day, sample or real, the owner's words; filter by post; a link to the task. Data from `wrong_results` (S31-07). Names are hidden as stored.
 3. Hindi lines for the new words (D148). A Vitest test for each page.
 
-### S34-05 Chat lines of Sana and Kavya (P2, 2 h)
+### S34-05 Chat lines of Sana and Kavya (P2, 2 h) — done 2026-12-21
 
 When the Delivery manager writes a delivery message or the Support agent sorts a message, one short line appears in the company chat. It works the same way as the other posts' chat lines (sprint 19); there are no amounts (D109). A test for each.
 

@@ -1164,5 +1164,11 @@
  "Link of the work:": "काम का लिंक:",
  "This was not sorted by the AI alone: the words of the client say it is a complaint.": "यह अकेले AI ने नहीं छाँटा: ग्राहक के शब्द बताते हैं कि यह शिकायत है।",
  "What did the client write back?": "ग्राहक ने जवाब में क्या लिखा?",
- "The client pays": "ग्राहक देता है"
+ "The client pays": "ग्राहक देता है",
+ "Order form": "ऑर्डर फ़ॉर्म",
+ "The questions your clients are asked when they order.": "ऑर्डर करते समय आपके क्लाइंट से पूछे जाने वाले सवाल।",
+ "· version {}": "· संस्करण {}",
+ "Needed": "ज़रूरी",
+ "If the client wants": "अगर क्लाइंट चाहे",
+ "No order form yet. It comes with the Receptionist.": "अभी कोई ऑर्डर फ़ॉर्म नहीं है। यह रिसेप्शनिस्ट के साथ आता है।"
 }
