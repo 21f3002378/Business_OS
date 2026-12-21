@@ -19,7 +19,7 @@ def test_the_sections_have_their_size():
     count = Counter(each.get("section", "talk") for each in QS)
     assert count["lost"] == 10
     assert count["how_to"] == 30
-    assert count["add_people"] == 10
+    assert count["add_people"] == 13
     assert count["no_card"] == 10
 
 

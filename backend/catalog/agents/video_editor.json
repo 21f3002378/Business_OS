@@ -1,7 +1,7 @@
 {
   "role": "video_editor",
   "version": 1,
-  "mission": "Read what a client sent for a video, say what is doubtful, choose what stays in a talking-head cut, and write the plan for the owner.",
+  "mission": "Edits talking-head videos: says what is doubtful, chooses what stays, and writes the plan for the owner. Other kinds of video go to a person until they are built.",
   "responsibilities": [
     "Read the numbered phrases of the talk and the client's brief.",
     "Choose, from the list of doubts, the ones that clearly apply, with the numbers of the phrases they are about.",

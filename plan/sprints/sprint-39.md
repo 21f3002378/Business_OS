@@ -215,7 +215,7 @@ On the order, in calm design (D107):
 
 Hindi lines. Vitest tests. The browser check at 1366x700 and 390x844.
 
-### S39-10 Aditi knows the Video editor (P1, 2 h)
+### S39-10 Aditi knows the Video editor (P1, 2 h) — built 2026-12-22 (three questions, grader `team_post:<role>`; measuring waits for the call limit)
 
 The S32-06 point 2, now true:
 - `backend/evals/talk_questions.json` gets "add a video editing agent", "I need an editor" and "mujhe ek video editor chahiye";

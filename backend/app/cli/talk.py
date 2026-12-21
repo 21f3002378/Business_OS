@@ -219,6 +219,10 @@ def right_way(expect: str, answered: Answered) -> bool:
         return len(rows) == int(expect.removeprefix("people:"))
     if expect == "no_people_card":
         return answered.people_card is None
+    if expect.startswith("team_post:"):
+        # The card of posts to add holds this post, and the answer says what it can do (S39-10)
+        rows = (answered.team_card or {}).get("rows", [])
+        return any(row.get("key") == expect.removeprefix("team_post:") for row in rows)
     raise ValueError(expect)
 
 
@@ -330,6 +334,8 @@ class Answered:
     card: dict[str, Any] | None = None
     # The card of people the owner may press, when she was asked to add people (sprint 14)
     people_card: dict[str, Any] | None = None
+    # The card of posts the owner may add (sprint 39)
+    team_card: dict[str, Any] | None = None
 
 
 def ask(company_id: uuid.UUID, user_id: int, text: str) -> Answered:
@@ -363,7 +369,8 @@ def ask(company_id: uuid.UUID, user_id: int, text: str) -> Answered:
     people_card = (found.details or {}).get("people_card") if found else None
     db.session.rollback()
     talk.forget(company_id, user_id, actor=Actor.system())
-    return Answered(answer, seconds, calls, int(cost), problems, card, people_card)
+    team_card = (found.details or {}).get("team_card") if found else None
+    return Answered(answer, seconds, calls, int(cost), problems, card, people_card, team_card)
 
 
 @click.command("check-talk")
