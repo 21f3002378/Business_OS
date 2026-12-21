@@ -18,7 +18,7 @@ from app.core.history import Actor
 from app.core.scope import company_access
 from app.engine.packs import pack_required
 from app.engine.tools.media import edit_list, timeline
-from app.packs.video import cutting
+from app.packs.video import cutting, reviewing
 from app.packs.video.models import VideoCut
 
 bp = Blueprint("video_cut", __name__)
@@ -187,6 +187,12 @@ def _text_file(name: str, text: str, mime: str) -> FlaskResponse:
 @pack_required(KEY)
 def download(company_id, enquiry_id, kind):
     """The subtitles and the timelines of the latest cut. The video comes from the media files."""
+    if kind == "notes":
+        return _text_file(
+            "delivery-notes.txt",
+            reviewing.delivery_notes(g.company_id, enquiry_id),
+            "text/plain",
+        )
     cut = cutting.latest_cut(g.company_id, enquiry_id)
     built: dict[str, Any] = (cut.edit_list or {}) if cut else {}
     if cut is None or not built.get("ranges"):

@@ -33,6 +33,12 @@ export const routes = [
     meta: { needsAdmin: true },
   },
   {
+    path: '/review/:token',
+    name: 'review',
+    component: () => import('@/views/ReviewPage.vue'),
+    meta: { public: true, skipSession: true },
+  },
+  {
     path: '/unavailable',
     name: 'unavailable',
     component: () => import('@/views/UnavailableView.vue'),

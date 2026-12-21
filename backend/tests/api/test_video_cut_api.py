@@ -133,3 +133,11 @@ def test_make_the_final_file_only_after_the_checks(setup):
 def test_a_company_without_the_pack_gets_nothing(owner_client, studio):
     enquiry = studio.enquiry()
     assert owner_client.get(_url(studio, enquiry)).status_code == 404
+
+
+def test_the_delivery_notes_come_from_code(setup):
+    studio, enquiry, client = setup
+    assert client.get(_url(studio, enquiry, "/download/notes")).status_code == 404
+    _cut(studio, enquiry, state="cut")
+    notes = client.get(_url(studio, enquiry, "/download/notes"))
+    assert notes.status_code == 200 and b"DELIVERY NOTES" in notes.data

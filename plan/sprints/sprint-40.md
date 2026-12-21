@@ -52,7 +52,7 @@ The same review also works from comments pasted from WhatsApp, and the page work
 
 ## Tasks
 
-### S40-01 Tables (P0, 2 h)
+### S40-01 Tables (P0, 2 h) — done 2026-12-22
 
 Additive migration, owned by the video pack:
 - `video_reviews`: cut, round, state (open, sent, answered, approved), token hash, link_expires_on, opened_on, answered_on.
@@ -65,7 +65,7 @@ Additive migration, owned by the video pack:
   - state;
   - `data_origin`.
 
-### S40-02 The review page (P0, 8 h)
+### S40-02 The review page (P0, 8 h) — done 2026-12-22
 
 1. One player that streams with range requests (sprint 37). Sections on the side (title, length, state), and "Next section".
 2. **For each section:**
@@ -79,7 +79,7 @@ Additive migration, owned by the video pack:
 5. The client's words are only data. They never write anything down by themselves (D81).
 6. Vitest tests. The browser check at 1366x700 and 390x844.
 
-### S40-03 Who opens it (P0, 3 h)
+### S40-03 Who opens it (P0, 3 h) — done 2026-12-22
 
 1. **Inside the app** for the owner: **Client view** on the order. The owner's notes are marked "by owner".
 2. **A public link** for each review: a long random token, stored hashed, that expires (14 days, a setting). Limits: requests per hour, no uploads, and no data beyond this review.
@@ -129,7 +129,7 @@ The notes join the same list, marked "pasted". Add 20 exam cases (sample words, 
 4. The workflow's last steps: wait `video.review_done` → final render → done.
 5. Tests: no final without the owner's press; `keep_until` is set; the bill follows the OK as before.
 
-### S40-07 Three office-panel drafts (P1, 4 h, Opus helper)
+### S40-07 Three office-panel drafts (P1, 4 h, Opus helper) — done 2026-12-22 (three drafts in plan/drafts)
 
 D170 and D172. Three clickable HTML drafts in `plan/drafts/office-panel-a.html`, `-b.html` and `-c.html`, with no build step. They show the office with:
 - a catalog panel on the left: teams and posts, with search;
