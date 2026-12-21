@@ -23,7 +23,6 @@ from app.core.live import announce
 from app.core.looks import Seen, Source, get_look, looks_for
 from app.core.names import ALL_WORDS, Names
 from app.core.periods import PERIODS, period_named
-from app.core.reading import quick
 from app.core.sentences import LANGUAGES, ready_questions, say
 from app.core.task_kinds import TaskContext, TaskKind, TaskStopped, WaitUntil
 from app.core.transaction import read_only, transaction
@@ -43,6 +42,7 @@ from app.services.talk import wishes as wishes_service
 from app.services.work import credits, ready_answers
 from app.services.work.tasks import now_utc
 from app.workforce import talk_people, talk_plain, talk_team, talk_writing
+from app.workforce.reading import quick
 
 logger = logging.getLogger(__name__)
 

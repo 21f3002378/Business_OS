@@ -16,8 +16,8 @@ from flask_security import Security, SQLAlchemyUserDatastore
 
 from app.core.errors import CSRF_MESSAGE, HTTP_ERRORS, error_body, error_response
 from app.core.live import end_streams_of
-from app.core.login_guard import init_login_guard
-from app.core.register_guard import init_register_guard
+from app.core.security.login_guard import init_login_guard
+from app.core.security.register_guard import init_register_guard
 from app.extensions import db
 from app.models.auth import Role, User
 

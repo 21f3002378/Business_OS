@@ -17,9 +17,9 @@ from flask import current_app
 from flask_security import hash_password
 from sqlalchemy import select, update
 
-from app.core import passwords
 from app.core.errors import AppError, ForbiddenError
 from app.core.history import Actor, audit, emit_event
+from app.core.security import passwords
 from app.core.transaction import transaction
 from app.extensions import db
 from app.models.auth import User

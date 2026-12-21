@@ -12,11 +12,11 @@ import uuid
 from typing import Any
 
 from app.core.errors import ValidationFailedError
-from app.core.reading import build
 from app.core.writing import write_kind
 from app.core.writing_local import changes_for, words_for
 from app.services.company.companies import get_company
 from app.services.talk import writing
+from app.workforce.reading import build
 
 MOST_THINGS = writing.MAX_PER_TAP
 

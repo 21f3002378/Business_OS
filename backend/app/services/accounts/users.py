@@ -6,8 +6,8 @@ from flask import current_app
 from flask_security import hash_password
 from sqlalchemy import func, select
 
-from app.core import passwords
 from app.core.errors import AppError, ValidationFailedError
+from app.core.security import passwords
 from app.extensions import db
 from app.models.auth import User
 

@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 
-from app.core.reading import build, parse_day, parse_money, parse_quantity, quick
+from app.workforce.reading import build, parse_day, parse_money, parse_quantity, quick
 
 TODAY = date(2026, 12, 15)  # a Tuesday
 

@@ -154,7 +154,7 @@ def test_the_route_streams_and_says_when_it_cannot(app, client, owner_id, redis,
 def test_logging_out_ends_the_streams_of_this_user(app, client, owner_id, redis, monkeypatch):
     company_id = make_company(app, owner_id)
     ended = []
-    monkeypatch.setattr("app.core.auth.end_streams_of", ended.append)
+    monkeypatch.setattr("app.core.security.auth.end_streams_of", ended.append)
     login(client)
     assert client.get(f"{API}/companies/{company_id}/stream").status_code == 200
     client.post(f"{API}/auth/logout", headers=csrf_headers(client))

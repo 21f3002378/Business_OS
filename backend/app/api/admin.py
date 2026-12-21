@@ -11,8 +11,8 @@ from flask_security import auth_required, current_user
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import select
 
-from app.core.admin import admin_only
 from app.core.errors import NotFoundError, ValidationFailedError
+from app.core.security.admin import admin_only
 from app.core.transaction import transaction
 from app.engine import model_list, running
 from app.extensions import db
