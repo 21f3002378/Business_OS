@@ -1,6 +1,6 @@
 """What a company can be built from: the parts of a business and its hard limits (D58 to D64).
 
-Configuration in ``builder_data``. The Company Builder only combines these parts, so a weak
+Configuration in ``catalog/company``. The Company Builder only combines these parts, so a weak
 answer of a model can leave a part out, which the owner sees, but never invent one.
 """
 
@@ -24,7 +24,7 @@ from app.services.templates import Name, TemplateDepartment, TemplateError, get_
 
 
 class BuildingBlocksError(ValueError):
-    """The file in ``builder_data`` is broken. Raised when it is loaded; the tests load it."""
+    """The file in ``catalog/company`` is broken. Raised when it is loaded; the tests load it."""
 
 
 class _Strict(BaseModel):

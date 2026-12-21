@@ -65,4 +65,4 @@ def test_no_module_builds_a_path_to_a_catalog_by_itself():
 
 
 def test_the_default_root_is_the_backend_folder():
-    assert Path(catalog_dir("agents")).parent in (BACKEND_DIR, BACKEND_DIR / "catalog")
+    assert Path(catalog_dir("agents")).parent == BACKEND_DIR / "catalog"

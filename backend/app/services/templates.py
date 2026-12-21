@@ -1,4 +1,4 @@
-"""Company templates: JSON files in backend/templates_data (decision D9).
+"""Company templates: JSON files in backend/catalog/templates (decision D9).
 
 A template is configuration, never code. It is validated here and copied into a
 company when the company is created, so later template changes never alter

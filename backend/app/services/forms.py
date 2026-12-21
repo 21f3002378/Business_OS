@@ -1,4 +1,4 @@
-"""A company's own forms (S31-01). A file of ``forms_data`` is copied once for the company, under
+"""A company's own forms (S31-01). A file of ``catalog/forms`` is copied once for the company, under
 a key like "order"; the owner changes the copy, and each change is a new version.
 
 What an ability reads into is always the company's newest version, and an order keeps the

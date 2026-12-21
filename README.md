@@ -290,7 +290,7 @@ it must refuse, about two calls each. It needs the model that can answer, so the
 - **Only sample companies are sent to Gemini** (`GEMINI_DATA_POLICY=sample_only`): on its free
   tier Google may read what it gets. Reports for other companies end in "Needs help".
 - A small model does the work while we test (decision D34); the order is in
-  `backend/models_data/routes.json`. Two better models step in when it is busy. Google's free
+  `backend/catalog/models/routes.json`. Two better models step in when it is busy. Google's free
   tier allows about 20 questions a day to each of those two, and starts counting again at
   midnight in California (13:30 in India in winter, 12:30 in summer).
 - `.env` also holds our own limits on calls and cost (`LIMIT_...`). A task that reaches one
@@ -317,7 +317,7 @@ limit, and nothing leaves the machine, so it may also work for companies that ar
 (decision D47). It is off by default and needs a strong computer: on a laptop with 8 GB of
 memory the small models were too slow and made mistakes.
 
-1. In LM Studio, download the model named in `backend/models_data/lm_studio_routes.json`, or
+1. In LM Studio, download the model named in `backend/catalog/models/lm_studio_routes.json`, or
    write the name of another one there. Load it with room for at least 8,000 tokens, and start
    the server (Developer, Start server).
 2. In `.env`, set `MODEL_ROUTES_FILE=lm_studio_routes.json` and `TASK_MAX_SECONDS=540`, then

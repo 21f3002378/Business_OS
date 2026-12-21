@@ -1,7 +1,7 @@
 """LM Studio: a model on our own computer, over its OpenAI-compatible API (decision D47).
 
 It costs nothing and nothing leaves the computer. The settings file
-``models_data/lm_studio_routes.json`` switches it on (``MODEL_ROUTES_FILE``).
+``catalog/models/lm_studio_routes.json`` switches it on (``MODEL_ROUTES_FILE``).
 """
 
 from __future__ import annotations

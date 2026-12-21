@@ -62,7 +62,7 @@ from app.services.contacts import get_contact
 bp = Blueprint("client_work", __name__)
 BASE = "/companies/<uuid:company_id>/client-work"
 TAGS = ["Client work"]
-# The tier of Kabir's questions, see roles_data/sales_manager.json
+# The tier of Kabir's questions, see catalog/agents/sales_manager.json
 READS_WITH = "standard"
 
 _ERRORS = {

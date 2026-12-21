@@ -1,4 +1,4 @@
-"""Playbook files (``playbooks_data/*.json``), and copying one into a new company.
+"""Playbook files (``catalog/workflows/*.json``), and copying one into a new company.
 
 A company template names the playbooks its people can do.
 """

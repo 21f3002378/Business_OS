@@ -24,7 +24,7 @@ class CompanyForm(CompanyScoped, db.Model):
     key: Mapped[str] = mapped_column(String(40), nullable=False)
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     version: Mapped[int] = mapped_column(nullable=False, default=1, server_default="1")
-    # The list of fields, as in a file of ``forms_data``
+    # The list of fields, as in a file of ``catalog/forms``
     fields: Mapped[list[dict[str, Any]]] = mapped_column(
         JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
     )

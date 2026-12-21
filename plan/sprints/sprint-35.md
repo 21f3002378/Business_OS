@@ -68,7 +68,7 @@
    Search `tests/` for each setting name before choosing.
 3. Commit with all checks green, **before any folder moves.**
 
-### S35-02 The catalog folder (P0, 3 h)
+### S35-02 The catalog folder (P0, 3 h) — done 2026-12-21 (15 folders in `backend/catalog/`, 2617 tests pass)
 
 `git mv` the data folders into `backend/catalog/`, with these new names:
 

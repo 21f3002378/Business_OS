@@ -1,6 +1,7 @@
 """Skill packs for people: a click fills the skills of one kind of job (S17-05, D113).
 
-The packs are files in ``skills_data/``. An AI employee has no pack: its skills are its job.
+The packs are files in ``catalog/people_skills/``. An AI employee has no pack: its skills are
+its job.
 """
 
 from __future__ import annotations

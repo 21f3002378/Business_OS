@@ -1,4 +1,4 @@
-"""Which model answers for a tier, and what it costs. Read from ``models_data/*.json``.
+"""Which model answers for a tier, and what it costs. Read from ``catalog/models/*.json``.
 
 Model names, addresses, thinking levels and prices live in that file only, so a model
 that is retired or gets cheaper is an edit there, followed by ``check-models``.

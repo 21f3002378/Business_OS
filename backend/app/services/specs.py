@@ -1,6 +1,6 @@
 """Job descriptions of AI employees: the role files, and giving one to a member.
 
-A role is configuration (``roles_data/*.json``), never code. It is copied into a company
+A role is configuration (``catalog/agents/*.json``), never code. It is copied into a company
 when the company is created, so a later change of the file never alters an employee that
 already works (design-v3 sections 3 and 5).
 """

@@ -277,7 +277,8 @@ _no = _NoKind()
 
 def test_every_kind_of_work_has_a_price_or_is_free_on_purpose(app, ctx):
     """The owner presses a button, or a role starts work by its own: each kind either has a price
-    in ``credits_data/prices.json`` or is free on purpose. No price is for a kind that is gone."""
+    in ``catalog/credits/prices.json`` or is free on purpose. No price is for a kind that is
+    gone."""
     import json
 
     kinds, buttons = set(), set()

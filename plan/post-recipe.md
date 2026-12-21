@@ -4,7 +4,7 @@
 
 ## In one paragraph
 
-An AI post (an "agent") is **not** a program of its own. It is a **job file** (`backend/roles_data/<role>.json`) that names a few **abilities** and
+An AI post (an "agent") is **not** a program of its own. It is a **job file** (`backend/catalog/agents/<role>.json`) that names a few **abilities** and
 gives each one its **settings as data**, plus **20 exam cases** for each kind of work. The abilities are built once as code, with tests, and measured
 once. So a new post is mostly data: a design studio's reception is the video studio's reception with another order form. A post needs new Python only
 when it works on a kind of record that no receiver knows yet. Every post runs on the one engine there is (`runtime/agent.py`, `runtime/gate.py`,
@@ -74,8 +74,8 @@ object. The engine finds the code by the first two parts of the key (`ab.fill_fo
 
 - **`settings`** is checked by the ability's own settings model when the file is loaded (`services/specs.check_names`). An unknown key or a missing
   form is refused then, not while the post works.
-- **The data the settings point to** lives in files, one folder for each kind: `backend/forms_data/` (order forms and other forms),
-  `backend/steps_data/` (step lists), `backend/checklists_data/` (checklists), `backend/texts_data/` (text plans). Sorts are short and stay inside
+- **The data the settings point to** lives in files, one folder for each kind: `backend/catalog/forms/` (order forms and other forms),
+  `backend/catalog/steps/` (step lists), `backend/catalog/checklists/` (checklists), `backend/catalog/texts/` (text plans). Sorts are short and stay inside
   the settings. A company gets its own copy of a form when the post is added (table `forms`, sprint 31), so the owner can change it and old records
   keep the version they were made with.
 - **Form fields** have one of these kinds, a closed list: `text`, `long_text`, `number`, `count`, `date`, `duration`, `yes_no`, `choice`, `web_link`.
@@ -107,7 +107,7 @@ Every kind of work of a post gets **20 cases** in `backend/evals/posts/<role>.js
       "work": "ab.fill_form.order",
       "about": "Hinglish, two videos, asks for a discount",
       "given": {
-        "form": "forms_data/order_video.json",
+        "form": "catalog/forms/order_video.json",
         "texts": [{"by": "client", "text": "bhai 2 reels chahiye 30 sec ki, footage drive pe hai, thoda discount milega?"}]
       },
       "expect": {"values": {"what": "reels", "how_many": "2", "length": "30 sec"}, "missing": ["material", "deadline"]},
@@ -141,7 +141,7 @@ Every kind of work of a post gets **20 cases** in `backend/evals/posts/<role>.js
 1. **Research card** `plan/research/posts/<role>.md`: what the post does in real companies (the [atlas](research/company-roles-agent-plugin-atlas.md),
    public job lists), what is desk work, what needs a person, which abilities it uses.
 2. **Data:** the form, sorts, step list, checklist or text plan it needs, in the folders above.
-3. **Job file** `roles_data/<role>.json` with the ability work and its settings; its catalog entry in `builder_data/company.json` (department, lines,
+3. **Job file** `catalog/agents/<role>.json` with the ability work and its settings; its catalog entry in `catalog/company/company.json` (department, lines,
    `leads` if it heads a department).
 4. **Exam** `evals/posts/<role>.json`: 20 cases for each kind of work, before tuning.
 5. **Receiver and events** only if it works on a new kind of record (Python, with tests that write, audit and emit in one transaction).

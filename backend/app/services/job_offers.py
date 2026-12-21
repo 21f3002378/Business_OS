@@ -1,6 +1,6 @@
 """What an AI employee can be hired for, and what none may ever do (decisions D45, D49).
 
-Configuration in ``hiring_data``: the factory only combines work that the core and the packs
+Configuration in ``catalog/hiring``: the factory only combines work that the core and the packs
 registered. Everything an employee may see and do is copied from here, never written by a model.
 """
 
@@ -23,7 +23,7 @@ Weekday = Literal["monday", "tuesday", "wednesday", "thursday", "friday", "satur
 
 
 class HiringDataError(ValueError):
-    """A file in ``hiring_data`` is broken. Raised when it is loaded; the tests load them."""
+    """A file in ``catalog/hiring`` is broken. Raised when it is loaded; the tests load them."""
 
 
 class _Strict(BaseModel):
