@@ -407,3 +407,6 @@ Later, one by one, after the stop named or when Mohit asks:
 - Sprint 39: a red check of a cut does not yet go back to Ishaan once and then to Dev as "needs help". Now it only blocks "Make the final file" and shows the red lines. Add it with the client review (sprint 40).
 - Sprint 39: `MEDIA_FONT_DIR` is read from the environment only; add it to `app/config.py` and `.env.example`.
 - Sprint 39: render does not write progress into the task (the jobs have no way to do it yet).
+- Sprint 40: the public link of the review is built and off (`VIDEO_REVIEW_LINK_ON`, D191); the limit of requests is kept in the process, so with several web processes use Redis when the app goes online (sprint 48).
+- Sprint 40: a comment pasted by the owner about a heading becomes the kind "other"; reading the new heading words out of the message needs a second step (`ab.fill_form`) and an exam.
+- Sprint 40: the Delivery manager is offered as an AI post only when every one of its kinds of work has a saved score; the new `ab.sort.review_note` needs its exam (r01-r20) measured with `check-post delivery_manager --save`.
