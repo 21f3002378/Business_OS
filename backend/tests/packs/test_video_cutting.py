@@ -261,3 +261,59 @@ def test_titles_come_from_the_text_and_the_chapters_from_the_sections(studio, mo
     assert [each["title"] for each in chapters] == ["Welcome", "Cooking"] and chapters[0][
         "start"
     ] == 0.0
+
+
+def test_the_choice_starts_the_plan_a_change_starts_a_new_choice_and_the_edit_list_the_titles(
+    studio, monkeypatch, order
+):
+    """The events move the work along: no step waits for a person to start the next one."""
+    from datetime import UTC, datetime
+
+    from app.engine import dispatcher
+    from app.models.work import Task
+
+    _cut(studio, monkeypatch, order)
+    dispatcher.dispatch_events(datetime.now(UTC), company_id=studio.company_id)
+    db.session.expire_all()
+    kinds = [each.type for each in db.session.scalars(select(Task))]
+    assert "ab.write.plan" in kinds
+    text = {"text": "We keep 4 parts. We cut 2. Welcome; Cooking. About 12 s."}
+    _ask(studio, monkeypatch, "ab.write.plan", order, {"text": text})
+    cutting.change_plan(studio.company_id, order.id, "Cut the welcome.", actor=Actor.system())
+    db.session.commit()
+    dispatcher.dispatch_events(datetime.now(UTC), company_id=studio.company_id)
+    db.session.expire_all()
+    cuts = [
+        each.type for each in db.session.scalars(select(Task)) if each.type == "ab.pick_parts.cut"
+    ]
+    assert len(cuts) == 2
+
+
+def test_the_talking_head_workflow_goes_from_the_doubts_to_the_final_file():
+    from app.engine.catalog.paths import catalog_file
+    from app.engine.catalog.workflow_doc import WorkflowDoc
+
+    doc = WorkflowDoc.model_validate_json(
+        catalog_file("workflows", "video_talking_head.json").read_text("utf-8")
+    )
+    assert doc.version == 2
+    order = [each.key for each in doc.steps]
+    assert order == [
+        "prepare",
+        "doubts",
+        "answers",
+        "cut",
+        "plan_ok",
+        "build",
+        "preview",
+        "check",
+        "final_ok",
+        "final",
+    ]
+    by_key = {each.key: each for each in doc.steps}
+    # The owner's presses are the only things that start the cut and the final file
+    assert by_key["plan_ok"].event_type == "video.plan_approved"
+    assert by_key["final_ok"].event_type == "video.final_pressed"
+    assert by_key["preview"].settings == {"quality": "preview"}
+    assert by_key["final"].settings == {"quality": "final"}
+    assert by_key["final"].after == ["final_ok"] and by_key["build"].after == ["plan_ok"]

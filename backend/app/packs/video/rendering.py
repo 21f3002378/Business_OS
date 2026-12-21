@@ -30,6 +30,17 @@ ROLE_MADE = "other"
 
 
 def _cut(company_id: uuid.UUID, settings: Mapping[str, Any]) -> VideoCut:
+    if "cut_id" not in settings and "enquiry_id" in settings:
+        # A workflow says which order it is about: the newest cut of it
+        from app.packs.video.cutting import latest_cut
+
+        try:
+            found = latest_cut(company_id, uuid.UUID(str(settings["enquiry_id"])))
+        except ValueError as error:
+            raise JobFailed("This step was not told which cut to work on.") from error
+        if found is None:
+            raise JobFailed("This order has no cut yet.")
+        return found
     try:
         cut_id = uuid.UUID(str(settings["cut_id"]))
     except (KeyError, ValueError) as error:
@@ -52,6 +63,28 @@ def _on_disk(media: MediaFile) -> Path:
     if not path.exists():
         raise JobFailed(f"The file {media.name} is not on this machine any more.")
     return path
+
+
+def build_cut(
+    company_id: uuid.UUID, task_id: uuid.UUID, settings: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Code turns the approved choice into the edit list. No machine, no model."""
+    from app.core.errors import AppError
+    from app.core.history import Actor
+    from app.packs.video import cutting
+
+    try:
+        enquiry_id = uuid.UUID(str(settings["enquiry_id"]))
+        cut = cutting.build_edit_list(company_id, enquiry_id, actor=Actor.system())
+    except (KeyError, ValueError) as error:
+        raise JobFailed("This step was not told which order to work on.") from error
+    except AppError as error:
+        raise JobFailed(error.message) from error
+    return {
+        "cut_id": str(cut.id),
+        "total": cut.edit_list["total"],
+        "headline": "The edit list is made.",
+    }
 
 
 def render_cut(
@@ -177,6 +210,7 @@ def check_cut(
 
 
 JOBS = (
+    Job("video.build", queue="background", run=build_cut),
     Job("media.render", queue=MEDIA, run=render_cut, needs=("render",)),
     Job("media.check", queue=MEDIA, run=check_cut, needs=("render",)),
 )

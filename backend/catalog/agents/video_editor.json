@@ -85,5 +85,25 @@
         "plan": "video_titles"
       }
     }
+  ],
+  "event_subscriptions": [
+    {
+      "key": "plan_after_cut",
+      "label": "When the parts that stay are chosen",
+      "event_type": "video.cut_chosen",
+      "task_type": "ab.write.plan"
+    },
+    {
+      "key": "choose_again_after_change",
+      "label": "When the owner asks for a change to the plan",
+      "event_type": "video.plan_changed",
+      "task_type": "ab.pick_parts.cut"
+    },
+    {
+      "key": "titles_after_cut",
+      "label": "When the edit list is made",
+      "event_type": "video.cut_built",
+      "task_type": "ab.write.titles"
+    }
   ]
 }

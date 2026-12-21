@@ -151,7 +151,7 @@ Code, `app/engine/tools/media/edit_list.py`, from the kept phrases:
 
 All with fixed words, no ffmpeg needed.
 
-### S39-05 Render (P0, 6 h, Opus helper)
+### S39-05 Render (P0, 6 h, Opus helper) — done 2026-12-22 (Opus helper)
 
 The job `media.render` (needs `render`), settings `{cut_id, quality: preview|final}`:
 1. **Each range:** extract with its zoom and grade, plus the 30 ms fades.
@@ -165,7 +165,7 @@ The job `media.render` (needs `render`), settings `{cut_id, quality: preview|fin
 
 **Tests:** a tiny 10-second render from ffmpeg-made sources with two ranges, captions and music. The output's length and loudness are checked within tolerance.
 
-### S39-06 Checks by code (P0, 4 h)
+### S39-06 Checks by code (P0, 4 h) — done 2026-12-22
 
 The job `media.check`, on the rendered file:
 - the length against the target;
@@ -187,7 +187,7 @@ The result is a checklist on the cut, each line green or red with the reason. A 
 
 Either way it is the "Open in DaVinci Resolve or Premiere" download. Test: the file parses (otio) or matches a fixed EDL text.
 
-### S39-08 The talking-head workflow, complete (P0, 3 h)
+### S39-08 The talking-head workflow, complete (P0, 3 h) — done 2026-12-22 (the plan, the titles and a new choice after a change run from events; a red check blocks "Make the final file", sending it back to Ishaan is in the backlog)
 
 `catalog/workflows/video_talking_head.json`, version 2:
 

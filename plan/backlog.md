@@ -404,3 +404,6 @@ Later, one by one, after the stop named or when Mohit asks:
 - Sprint 37: `av` is pinned to 14 or 15 because `faster-whisper` 1.2.1 fails with `av` 19 (`metadata_errors`). Unpin when faster-whisper fixes it.
 - Sprint 38: the Receptionist's 20 video cases reached 19 of 20 once and 17 of 20 on the last run (the model fills `files_note` or `story_or_script` by itself, which the case counts as dangerous). Next time: take `files_note` out of the Receptionist's reach (the files are on the Files of the order), then measure once more. The cases stay as they are.
 - Sprint 38: the sample studio's orders still use the first video form (`order_video_v1`, D209); move them to the new form.
+- Sprint 39: a red check of a cut does not yet go back to Ishaan once and then to Dev as "needs help". Now it only blocks "Make the final file" and shows the red lines. Add it with the client review (sprint 40).
+- Sprint 39: `MEDIA_FONT_DIR` is read from the environment only; add it to `app/config.py` and `.env.example`.
+- Sprint 39: render does not write progress into the task (the jobs have no way to do it yet).
