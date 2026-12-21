@@ -5,6 +5,7 @@ Owner and staff with a login may use it; the public order page has no uploads (D
 
 import mimetypes
 import uuid
+from dataclasses import asdict
 from datetime import datetime
 from typing import Any
 
@@ -18,7 +19,7 @@ from app.api.spec import spec
 from app.core.errors import AppError
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.engine.tools.media import machines, store, uploads
+from app.engine.tools.media import consent, machines, store, uploads
 from app.models.media import MEDIA_ROLES, MediaFile
 from app.services.work.tasks import now_utc
 
@@ -252,3 +253,44 @@ def machine_list(company_id):
     return MachinesOut(
         machines=found, hint=machines.words()["no_machine"]["none"] if nobody else None
     )
+
+
+class ConsentOut(BaseModel):
+    needed: bool = Field(description="False without the key, and for a sample company")
+    agreed: bool
+    version: int | None
+    line: str | None = Field(description="The line the owner reads; only when the key is set")
+
+
+class ConsentIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: int
+
+
+@bp.get(f"{BASE}/elevenlabs-consent")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=Response(HTTP_200=ConsentOut, **_ERRORS), tags=TAGS)
+def consent_state(company_id):
+    """Whether the sound may go to ElevenLabs. Nothing is shown while there is no key."""
+    return ConsentOut(**asdict(consent.consent_of(g.company_id)))
+
+
+@bp.put(f"{BASE}/elevenlabs-consent")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(json=ConsentIn, resp=Response(HTTP_200=ConsentOut, **_ERRORS), tags=TAGS)
+def consent_give(company_id):
+    """The owner says yes to the text as it is now."""
+    body: ConsentIn = request.context.json
+    return ConsentOut(**asdict(consent.agree(g.company_id, body.version, actor=_actor())))
+
+
+@bp.delete(f"{BASE}/elevenlabs-consent")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=Response(HTTP_200=ConsentOut, **_ERRORS), tags=TAGS)
+def consent_take_back(company_id):
+    """The owner takes the yes back."""
+    return ConsentOut(**asdict(consent.withdraw(g.company_id, actor=_actor())))

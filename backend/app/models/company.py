@@ -18,6 +18,8 @@ AI_AGREEMENT = "ai_agreement"
 # In ``settings``: the owner agreed that speaking and listening may send sound to the browser's
 # maker (S15-08)
 SPEECH_AGREEMENT = "speech_agreement"
+# In ``settings``: the owner agreed that the sound of a video goes to ElevenLabs (S37-06, D187)
+ELEVENLABS_AGREEMENT = "elevenlabs_agreement"
 # Raise it when the text changes: everybody is asked again
 SPEECH_VERSION = 1
 

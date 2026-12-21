@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, DateTime, Index, String
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Index, String
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -54,3 +54,20 @@ class MediaMachine(db.Model):
     info: Mapped[dict[str, Any]] = jsonb_column()
     # What it can do, derived from info by code: "probe", "render", "words:small", ...
     can: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+
+
+class MediaTranscript(CompanyScoped, db.Model):
+    """The words of one file, with their times. One row for each try of each engine."""
+
+    __tablename__ = "media_transcripts"
+
+    file_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("media_files.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    engine: Mapped[str] = mapped_column(String(40), nullable=False)
+    model: Mapped[str] = mapped_column(String(60), nullable=False)
+    language: Mapped[str | None] = mapped_column(String(12))
+    # [{"text", "start", "end", "confidence", "speaker"}]
+    words: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, default=list)
+    # Audio seconds handled: counted for the credits of the company when a service charges
+    seconds: Mapped[float] = mapped_column(nullable=False, default=0)

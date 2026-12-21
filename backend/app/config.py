@@ -148,6 +148,7 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         "WHISPER_MODEL": env("WHISPER_MODEL", "auto"),
         "WHISPER_PYTHON": env("WHISPER_PYTHON"),
         "ELEVENLABS_API_KEY": env("ELEVENLABS_API_KEY"),
+        "ELEVENLABS_STT_MODEL": env("ELEVENLABS_STT_MODEL", "scribe_v2"),
         "VOICE_ENGINE": env_choice("VOICE_ENGINE", ("auto", "local", "elevenlabs", "off")),
         "VOICE_PYTHON": env("VOICE_PYTHON"),
         "WORKFLOWS_DATA_DIR": env("WORKFLOWS_DATA_DIR", str(catalog_dir("workflows"))),

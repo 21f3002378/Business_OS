@@ -154,3 +154,28 @@ def test_the_owner_sees_the_machines_with_the_fix_and_never_the_key(
     assert machine["facts"]["elevenlabs_key"] == "yes"
     assert all(each["fix"] for each in machine["cannot"])
     assert "sk-" not in str(shown)
+
+
+def test_the_consent_line_shows_only_when_the_key_is_set(
+    owner_client, company_id, app, monkeypatch
+):
+    url = f"{base(company_id)}/elevenlabs-consent"
+    assert owner_client.get(url).get_json() == {
+        "needed": False,
+        "agreed": False,
+        "version": None,
+        "line": None,
+    }
+    # A real company with a key must say yes first, and may take it back
+    from app.extensions import db
+    from app.models.company import Company
+
+    monkeypatch.setitem(app.config, "ELEVENLABS_API_KEY", "sk-test")
+    db.session.get(Company, company_id).is_sample = False
+    db.session.commit()
+    shown = owner_client.get(url).get_json()
+    assert shown["needed"] and "ElevenLabs" in shown["line"] and not shown["agreed"]
+    head = csrf_headers(owner_client)
+    given = owner_client.put(url, json={"version": shown["version"]}, headers=head).get_json()
+    assert given["agreed"] is True
+    assert owner_client.delete(url, headers=head).get_json()["agreed"] is False

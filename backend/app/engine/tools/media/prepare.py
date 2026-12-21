@@ -18,7 +18,7 @@ from typing import Any
 
 from app.core.transaction import transaction
 from app.engine.tools.jobs import JobFailed, register_job
-from app.engine.tools.media import ffmpeg, store
+from app.engine.tools.media import ffmpeg, store, transcribe
 from app.engine.tools.media.settings import video_settings
 from app.extensions import db
 from app.models.media import MediaFile
@@ -333,6 +333,7 @@ def register_media_jobs() -> None:
     register_job("media.probe", queue=MEDIA, run=probe, needs=("probe",))
     register_job("media.proxy", queue=MEDIA, run=proxy, needs=("render",))
     register_job("media.audio", queue=MEDIA, run=audio, needs=("render",))
+    register_job("media.words", queue=MEDIA, run=transcribe.words, needs=("words:small",))
     register_job("media.pauses", queue=MEDIA, run=pauses, needs=("render",))
     register_job("media.shots", queue=MEDIA, run=shots, needs=("shots",))
     register_job("media.pictures", queue=MEDIA, run=pictures, needs=("pictures",))

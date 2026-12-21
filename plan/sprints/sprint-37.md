@@ -155,7 +155,7 @@ The jobs, registered with `register_job`, in `app/engine/tools/media/`:
 
 Tests with tiny files made by ffmpeg in the test (lavfi: `testsrc2`, `sine`, `anullsrc` for silence): length, a found pause, a picture of the right size, the variable-frame-rate flag.
 
-### S37-06 Words (P0, 6 h)
+### S37-06 Words (P0, 6 h) — done 2026-12-21
 
 1. The `Transcriber` interface: `transcribe(audio_path, language) -> words`. Each word has text, start, end, confidence and speaker.
    - **Fake**: reads a JSON fixture. Used by the tests.
