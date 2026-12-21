@@ -25,6 +25,7 @@ from app.packs.client_work.models import JobBrief, JobPiece, OrderDetail
 from app.packs.client_work.morning_list import late_work
 from app.packs.client_work.pieces import Wanted, pieces_of, save_plan
 from app.packs.client_work.quotes import get_quote, lines_of
+from app.packs.client_work.takers import taken_by_a_workflow
 from app.services.company.companies import get_company, origin_for, today_in
 from app.services.records import forms
 from app.services.records.contacts import without_people
@@ -75,6 +76,9 @@ def _brief_facts(context: TaskContext, settings: Any) -> dict[str, Any] | None:
     if brief_of(context.company_id, quote_id) is not None:
         return None
     quote = get_quote(context.company_id, quote_id)
+    # A workflow of another pack has taken this order: no brief for a person (S38-08)
+    if taken_by_a_workflow(context.company_id, quote.enquiry_id):
+        return None
     order = orders.order_of(context.company_id, quote.enquiry_id)
     lines = [each.name for each in lines_of(context.company_id, [quote.id])[quote.id]]
     if order is not None and order.details:

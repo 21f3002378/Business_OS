@@ -1,0 +1,59 @@
+{
+  "role": "video_editor",
+  "version": 1,
+  "mission": "Read what a client sent for a video, and say what is doubtful before anything is cut.",
+  "responsibilities": [
+    "Read the numbered phrases of the talk and the client's brief.",
+    "Choose, from the list of doubts, the ones that clearly apply, with the numbers of the phrases they are about.",
+    "Never change the footage, never decide for the client."
+  ],
+  "out_of_scope": [
+    "Saying what anything costs, or promising a date or a result.",
+    "Writing the question to the client. Code writes it from the list.",
+    "Cutting or rendering anything. That is machine work, and the owner accepts the result."
+  ],
+  "tools": [],
+  "task_types": [
+    {
+      "key": "ab.choose.doubts",
+      "title": "Find the doubts",
+      "tier": "standard",
+      "settings": {
+        "to": "video.doubts",
+        "most": 8,
+        "choices": [
+          {
+            "key": "two_takes",
+            "label": "Two takes of a part",
+            "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+          },
+          {
+            "key": "off_topic",
+            "label": "A part off the topic",
+            "means": "A part that is clearly about something else than the rest and the brief."
+          },
+          {
+            "key": "cannot_meet",
+            "label": "A wish the footage cannot meet",
+            "means": "The brief asks for something that cannot be done with what was said or recorded."
+          },
+          {
+            "key": "wrong_fact",
+            "label": "A name or a fact that sounds wrong",
+            "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+          },
+          {
+            "key": "unclear_instruction",
+            "label": "An unclear instruction",
+            "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+          },
+          {
+            "key": "private",
+            "label": "A private detail",
+            "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+          }
+        ]
+      }
+    }
+  ]
+}

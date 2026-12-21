@@ -10,6 +10,7 @@ def load_abilities() -> None:
         answer,
         chase,
         check,
+        choose,
         fill_form,
         plan_steps,
         register_abilities,
@@ -25,6 +26,7 @@ def load_abilities() -> None:
         chase.register_ability,
         sort.register_ability,
         answer.register_ability,
+        choose.register_ability,
     )
 
 

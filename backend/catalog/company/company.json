@@ -217,6 +217,14 @@
       "does": "Edits the videos, photos or designs, and hands in the result with a link."
     },
     {
+      "key": "video_editor",
+      "name": "Ishaan",
+      "title": "Video editor",
+      "department": "service",
+      "lines": ["studio"],
+      "jobs": [{"role": "video_editor", "needs": ["service"]}]
+    },
+    {
       "key": "delivery_manager",
       "name": "Sana",
       "title": "Delivery manager",
@@ -329,7 +337,9 @@
   ],
   "workflows": [
     {"workflow": "restock", "needs": ["inventory", "procurement"]},
-    {"workflow": "quote", "needs": ["sales"], "lines": ["projects", "software", "studio"], "pack": "client_work"}
+    {"workflow": "quote", "needs": ["sales"], "lines": ["projects", "software", "studio"], "pack": "client_work"},
+    {"workflow": "media_prepare", "needs": ["service"], "lines": ["studio"], "pack": "video"},
+    {"workflow": "video_talking_head", "needs": ["service"], "lines": ["studio"], "pack": "video"}
   ],
   "limits": [
     {

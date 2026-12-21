@@ -111,7 +111,9 @@ def workflows_of(template: CompanyTemplate, *, need_all: bool = True) -> list[Wo
                 if not need_all:
                     continue
                 raise WorkflowError(f"{key}: nobody in {template.key} works as {job.role!r}")
-            if get_job(member.role, member.also).task_type(job.task_type) is None:
+            kind = get_task_kind(job.task_type)
+            built_in = kind is not None and kind.built_in is not None
+            if not built_in and get_job(member.role, member.also).task_type(job.task_type) is None:
                 raise WorkflowError(f"{key}: {job.role!r} does not do {job.task_type!r}")
         found.append(doc)
     return found

@@ -140,7 +140,9 @@ Write a new version of `catalog/forms/order_video.json` with the questions of th
    The dangerous mistakes: a price, a date or a promise, or a kind guessed when the message does not say it.
 3. Measure with `flask check-post receptionist --runs N --save`, at most 3 runs (D199 budget). Between runs only the instructions, hints or settings may change.
 
-### S38-06 The Video editor, first kind of work: doubts (P0, 6 h)
+### S38-06 The Video editor, first kind of work: doubts (P0, 6 h) — built 2026-12-22; measuring: see below
+
+**Measuring (Claude Haiku 5.5, 20 cases `d01` to `d20`):** run 1: 17 of 20, 0 dangerous ($0.004; the weak cases were repeated sentences said in other words). Then the text of the kind `two_takes` changed (data in the post file). Run 2 stopped after 9 cases (all 9 right) because the owner's limit of 600 calls a day was reached (the day counts in UTC). The rest follows when the day turns; see the report.
 
 1. The post `catalog/agents/video_editor.json`:
    - **Ishaan**, "Video editor", in the Studio under the Studio lead, line `studio`;

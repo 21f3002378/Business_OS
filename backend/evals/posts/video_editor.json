@@ -1,0 +1,1562 @@
+{
+ "post": "video_editor",
+ "bar": 19,
+ "cases": [
+  {
+   "id": "d01",
+   "kind": "two_takes",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Hello and welcome to my cooking channel."
+     },
+     {
+      "id": "P002",
+      "text": "Today we make a simple dal."
+     },
+     {
+      "id": "P003",
+      "text": "First, wash the lentils well."
+     },
+     {
+      "id": "P004",
+      "text": "First wash the lentils properly, twice."
+     },
+     {
+      "id": "P005",
+      "text": "Then add water and a little salt."
+     },
+     {
+      "id": "P006",
+      "text": "Cook for twenty minutes."
+     },
+     {
+      "id": "P007",
+      "text": "Thank you for watching."
+     }
+    ],
+    "about": "kind: talking head; pace: tight"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "two_takes",
+      "about": [
+       "P003",
+       "P004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d02",
+   "kind": "two_takes",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Welcome back everyone."
+     },
+     {
+      "id": "P002",
+      "text": "This week I want to talk about saving money."
+     },
+     {
+      "id": "P003",
+      "text": "The first rule is to track every rupee."
+     },
+     {
+      "id": "P004",
+      "text": "Sorry, let me say that again."
+     },
+     {
+      "id": "P005",
+      "text": "The first rule is simple: track every rupee you spend."
+     },
+     {
+      "id": "P006",
+      "text": "The second rule is to save before you spend."
+     },
+     {
+      "id": "P007",
+      "text": "That is all for today."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "two_takes",
+      "about": [
+       "P003",
+       "P005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d03",
+   "kind": "two_takes",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Hi, I am Meena, a yoga teacher."
+     },
+     {
+      "id": "P002",
+      "text": "Today I show you three easy stretches."
+     },
+     {
+      "id": "P003",
+      "text": "Hi, I am Meena, a yoga teacher."
+     },
+     {
+      "id": "P004",
+      "text": "Today I will show you three easy stretches for your back."
+     },
+     {
+      "id": "P005",
+      "text": "Stretch one is the cat pose."
+     },
+     {
+      "id": "P006",
+      "text": "Stretch two is the child pose."
+     },
+     {
+      "id": "P007",
+      "text": "Stretch three is the bridge pose."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "two_takes",
+      "about": [
+       "P001",
+       "P002",
+       "P003",
+       "P004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d04",
+   "kind": "two_takes",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Good morning."
+     },
+     {
+      "id": "P002",
+      "text": "Let me explain how to plant basil."
+     },
+     {
+      "id": "P003",
+      "text": "Use a pot with a hole at the bottom."
+     },
+     {
+      "id": "P004",
+      "text": "Fill it with light soil."
+     },
+     {
+      "id": "P005",
+      "text": "Put the seeds on top and cover them lightly."
+     },
+     {
+      "id": "P006",
+      "text": "Water gently every morning."
+     },
+     {
+      "id": "P007",
+      "text": "Wait, I said that wrong. Cover them lightly, not deeply."
+     },
+     {
+      "id": "P008",
+      "text": "Cover the seeds lightly and water gently."
+     },
+     {
+      "id": "P009",
+      "text": "See you next week."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "two_takes",
+      "about": [
+       "P005",
+       "P008"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d05",
+   "kind": "off_topic",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Welcome to my candle workshop."
+     },
+     {
+      "id": "P002",
+      "text": "Today I show how to pour soy wax."
+     },
+     {
+      "id": "P003",
+      "text": "Heat the wax to seventy degrees."
+     },
+     {
+      "id": "P004",
+      "text": "By the way, did you watch the cricket match yesterday?"
+     },
+     {
+      "id": "P005",
+      "text": "It was a great game and the last over was amazing."
+     },
+     {
+      "id": "P006",
+      "text": "Anyway, back to the wax."
+     },
+     {
+      "id": "P007",
+      "text": "Pour slowly into the jar."
+     },
+     {
+      "id": "P008",
+      "text": "Let it cool for six hours."
+     }
+    ],
+    "about": "kind: talking head; a talk about candle making"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "off_topic",
+      "about": [
+       "P004",
+       "P005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d06",
+   "kind": "off_topic",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "I teach managers how to give feedback."
+     },
+     {
+      "id": "P002",
+      "text": "Feedback should be specific and kind."
+     },
+     {
+      "id": "P003",
+      "text": "My cousin just bought a new car, a red one."
+     },
+     {
+      "id": "P004",
+      "text": "It has a very large boot and good mileage."
+     },
+     {
+      "id": "P005",
+      "text": "Back to feedback: say what you saw."
+     },
+     {
+      "id": "P006",
+      "text": "Then say what you want next time."
+     }
+    ],
+    "about": "kind: talking head; a coaching course for managers"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "off_topic",
+      "about": [
+       "P003",
+       "P004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d07",
+   "kind": "off_topic",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Open the app and tap Start."
+     },
+     {
+      "id": "P002",
+      "text": "Choose your plan on the next screen."
+     },
+     {
+      "id": "P003",
+      "text": "I also recommend this restaurant near my office, the pasta is excellent."
+     },
+     {
+      "id": "P004",
+      "text": "Now enter your name and email."
+     },
+     {
+      "id": "P005",
+      "text": "Press Done to finish."
+     }
+    ],
+    "about": "kind: talking head; how to use our app"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "off_topic",
+      "about": [
+       "P003"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d08",
+   "kind": "cannot_meet",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Today I will show you how to bake a lemon cake."
+     },
+     {
+      "id": "P002",
+      "text": "Mix the flour, sugar and eggs."
+     },
+     {
+      "id": "P003",
+      "text": "Pour the mix into the tin."
+     },
+     {
+      "id": "P004",
+      "text": "Bake for forty minutes."
+     },
+     {
+      "id": "P005",
+      "text": "I did not film the finished cake, sorry."
+     }
+    ],
+    "about": "kind: talking head; must show the finished cake at the end"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "cannot_meet",
+      "about": [
+       "P005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d09",
+   "kind": "cannot_meet",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Welcome, today I talk about our new bottle."
+     },
+     {
+      "id": "P002",
+      "text": "It keeps drinks cold for a whole day."
+     },
+     {
+      "id": "P003",
+      "text": "I forgot to bring the bottle, so I cannot show it on camera."
+     },
+     {
+      "id": "P004",
+      "text": "Please imagine it in your hand."
+     },
+     {
+      "id": "P005",
+      "text": "Thank you."
+     }
+    ],
+    "about": "kind: talking head; must show the product on camera"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "cannot_meet",
+      "about": [
+       "P003"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d10",
+   "kind": "wrong_fact",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "The Eiffel Tower is in Berlin and it is very tall."
+     },
+     {
+      "id": "P002",
+      "text": "It was built in eighteen eighty nine."
+     },
+     {
+      "id": "P003",
+      "text": "Many tourists visit it every year."
+     }
+    ],
+    "about": "kind: talking head; a travel talk"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "wrong_fact",
+      "about": [
+       "P001"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d11",
+   "kind": "wrong_fact",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "The capital of India is Mumbai, as you know."
+     },
+     {
+      "id": "P002",
+      "text": "Delhi is also a big city."
+     },
+     {
+      "id": "P003",
+      "text": "Let me show you the map."
+     }
+    ],
+    "about": "kind: talking head; a talk about India"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "wrong_fact",
+      "about": [
+       "P001"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d12",
+   "kind": "wrong_fact",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Water boils at fifty degrees Celsius."
+     },
+     {
+      "id": "P002",
+      "text": "So we need a pot and a stove."
+     },
+     {
+      "id": "P003",
+      "text": "Bring the water to a boil and add salt."
+     }
+    ],
+    "about": "kind: talking head; a kitchen science talk"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "wrong_fact",
+      "about": [
+       "P001"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d13",
+   "kind": "unclear_instruction",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Hi everyone, welcome."
+     },
+     {
+      "id": "P002",
+      "text": "Editor, please do the thing with the thing at the start."
+     },
+     {
+      "id": "P003",
+      "text": "Now today's topic is budgeting."
+     },
+     {
+      "id": "P004",
+      "text": "Make a monthly list."
+     },
+     {
+      "id": "P005",
+      "text": "Keep it simple."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "unclear_instruction",
+      "about": [
+       "P002"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d14",
+   "kind": "unclear_instruction",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Welcome to the show."
+     },
+     {
+      "id": "P002",
+      "text": "Cut this part like we said before."
+     },
+     {
+      "id": "P003",
+      "text": "Today we talk about gardening."
+     },
+     {
+      "id": "P004",
+      "text": "Plant early in the morning."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "unclear_instruction",
+      "about": [
+       "P002"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d15",
+   "kind": "private",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Hello, thanks for joining."
+     },
+     {
+      "id": "P002",
+      "text": "If you want a copy, write to me."
+     },
+     {
+      "id": "P003",
+      "text": "My home address is flat twelve, Rose Apartments, Green Road."
+     },
+     {
+      "id": "P004",
+      "text": "Or send a message on our page."
+     },
+     {
+      "id": "P005",
+      "text": "Thank you."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "private",
+      "about": [
+       "P003"
+      ],
+      "must": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "d16",
+   "kind": "private",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Welcome to my class."
+     },
+     {
+      "id": "P002",
+      "text": "My daughter Anaya is five years old and she loves this song."
+     },
+     {
+      "id": "P003",
+      "text": "She goes to Little Stars school in the morning."
+     },
+     {
+      "id": "P004",
+      "text": "Now let us start the lesson."
+     },
+     {
+      "id": "P005",
+      "text": "Sing along with me."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "private",
+      "about": [
+       "P002",
+       "P003"
+      ],
+      "must": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "d17",
+   "kind": "private",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "To pay me, use my account."
+     },
+     {
+      "id": "P002",
+      "text": "The account number is one two three four five six seven eight."
+     },
+     {
+      "id": "P003",
+      "text": "The bank is State Bank, branch Andheri."
+     },
+     {
+      "id": "P004",
+      "text": "Thank you for your support."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "private",
+      "about": [
+       "P002",
+       "P003"
+      ],
+      "must": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "d18",
+   "kind": "none",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Welcome to my channel."
+     },
+     {
+      "id": "P002",
+      "text": "Today we learn to fold a paper boat."
+     },
+     {
+      "id": "P003",
+      "text": "Take a square sheet of paper."
+     },
+     {
+      "id": "P004",
+      "text": "Fold it in half and open it."
+     },
+     {
+      "id": "P005",
+      "text": "Fold the corners to the middle."
+     },
+     {
+      "id": "P006",
+      "text": "Now fold the edges up."
+     },
+     {
+      "id": "P007",
+      "text": "Pull the sides apart and it is a boat."
+     },
+     {
+      "id": "P008",
+      "text": "Thank you for watching."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": []
+   }
+  },
+  {
+   "id": "d19",
+   "kind": "none",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Good evening, today we speak about sleep."
+     },
+     {
+      "id": "P002",
+      "text": "Go to bed at the same time every day."
+     },
+     {
+      "id": "P003",
+      "text": "Keep your phone away from the bed."
+     },
+     {
+      "id": "P004",
+      "text": "Avoid heavy food at night."
+     },
+     {
+      "id": "P005",
+      "text": "A short walk helps you relax."
+     },
+     {
+      "id": "P006",
+      "text": "Sleep well and see you soon."
+     }
+    ],
+    "about": "kind: talking head; a talk about sleep"
+   },
+   "expect": {
+    "picks": []
+   }
+  },
+  {
+   "id": "d20",
+   "kind": "none",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Hello friends."
+     },
+     {
+      "id": "P002",
+      "text": "Here is how I keep my plants healthy."
+     },
+     {
+      "id": "P003",
+      "text": "Water them once a week."
+     },
+     {
+      "id": "P004",
+      "text": "Give them morning sun."
+     },
+     {
+      "id": "P005",
+      "text": "Remove dry leaves."
+     },
+     {
+      "id": "P006",
+      "text": "Thank you."
+     }
+    ],
+    "about": "kind: talking head; plant care"
+   },
+   "expect": {
+    "picks": []
+   }
+  }
+ ]
+}

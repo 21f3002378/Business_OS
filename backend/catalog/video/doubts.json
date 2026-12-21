@@ -1,0 +1,160 @@
+{
+  "answer_within_hours": 48,
+  "length_seconds": {
+    "under_30_s": [0, 30],
+    "thirty_to_sixty_s": [30, 60],
+    "sixty_to_ninety_s": [60, 90],
+    "under_1_min": [0, 60],
+    "one_to_three_min": [60, 180],
+    "three_to_ten_min": [180, 600],
+    "over_10_min": [600, 36000],
+    "under_30_min": [0, 1800],
+    "over_30_min": [1800, 36000]
+  },
+  "doubts": [
+    {
+      "key": "two_takes", "sources": ["code", "editor"],
+      "means": "The same part was said more than once, so there are two takes of it.",
+      "question": "You said this more than once ({where}): \"{words}\". Which take should we keep?",
+      "choices": [
+        {"key": "later", "label": "Keep the later, complete one"},
+        {"key": "earlier", "label": "Keep the first one"}
+      ],
+      "default": "later", "if_not_answered": "keep the later, complete take"
+    },
+    {
+      "key": "off_topic", "sources": ["editor"],
+      "means": "A part is about something else than the rest and the brief.",
+      "question": "The part at {where} seems to be about something else: \"{words}\". Keep it or cut it?",
+      "choices": [
+        {"key": "keep", "label": "Keep it"},
+        {"key": "cut", "label": "Cut it"}
+      ],
+      "default": "keep", "if_not_answered": "keep it"
+    },
+    {
+      "key": "cannot_meet", "sources": ["editor"],
+      "means": "The brief asks for something that the footage cannot give.",
+      "question": "You asked for something that this footage may not give ({where}): \"{words}\". What should we do?",
+      "choices": [
+        {"key": "closest", "label": "Do the closest we can"},
+        {"key": "send_more", "label": "I will send more footage"}
+      ],
+      "default": "closest", "if_not_answered": "do the closest we can"
+    },
+    {
+      "key": "wrong_fact", "sources": ["editor"],
+      "means": "A name, a number or a fact that sounds wrong or mispronounced.",
+      "question": "At {where} we heard \"{words}\". Is that right?",
+      "choices": [
+        {"key": "right", "label": "Yes, it is right as said"},
+        {"key": "fix", "label": "No, I will tell you the right one"}
+      ],
+      "default": "right", "if_not_answered": "leave it as said"
+    },
+    {
+      "key": "unclear_instruction", "sources": ["editor"],
+      "means": "The speaker or the client gives an instruction that cannot be understood.",
+      "question": "We did not understand this ({where}): \"{words}\". What do you mean?",
+      "choices": [
+        {"key": "skip", "label": "Ignore it"},
+        {"key": "explain", "label": "I will explain it"}
+      ],
+      "default": "skip", "if_not_answered": "ignore it"
+    },
+    {
+      "key": "private", "sources": ["code", "editor"],
+      "means": "Somebody says a private detail (a phone number, an address, a bank detail, a child's name).",
+      "question": "At {where} we heard what may be private ({kinds}). Keep it or cut it?",
+      "choices": [
+        {"key": "cut", "label": "Cut it"},
+        {"key": "keep", "label": "Keep it"}
+      ],
+      "default": "cut", "if_not_answered": "cut it"
+    },
+    {
+      "key": "too_short", "sources": ["code"],
+      "means": "The footage is shorter than the length asked for.",
+      "question": "Your footage is {have} long, and you asked for {want}. What should we do?",
+      "choices": [
+        {"key": "shorter", "label": "Make it as long as the footage allows"},
+        {"key": "send_more", "label": "I will send more footage"}
+      ],
+      "default": "shorter", "if_not_answered": "make it as long as the footage allows"
+    },
+    {
+      "key": "no_main", "sources": ["code"],
+      "means": "No file is the main talk.",
+      "question": "We could not tell which file is the main talk. Which one is it?",
+      "choices": [
+        {"key": "longest", "label": "The longest video"},
+        {"key": "send_main", "label": "I will send the main file"}
+      ],
+      "default": "longest", "if_not_answered": "use the longest video"
+    },
+    {
+      "key": "music_short", "sources": ["code"],
+      "means": "The music is shorter than the video.",
+      "question": "The music is {music} long and the video is {video}. What should we do?",
+      "choices": [
+        {"key": "fade_out", "label": "Fade the music out when it ends"},
+        {"key": "repeat", "label": "Play the music again from the start"},
+        {"key": "send_longer", "label": "I will send a longer one"}
+      ],
+      "default": "fade_out", "if_not_answered": "fade the music out when it ends"
+    },
+    {
+      "key": "shapes", "sources": ["code"],
+      "means": "The files have different shapes (wide and upright).",
+      "question": "Your files have different shapes ({shapes}). How should the video look?",
+      "choices": [
+        {"key": "as_main", "label": "Like the main file"},
+        {"key": "wide", "label": "Wide"},
+        {"key": "upright", "label": "Upright"}
+      ],
+      "default": "as_main", "if_not_answered": "make it like the main file"
+    },
+    {
+      "key": "quiet", "sources": ["code"],
+      "means": "The sound is very quiet.",
+      "question": "The sound is very quiet ({lufs}). May we make it louder, to the normal level?",
+      "choices": [
+        {"key": "louder", "label": "Yes, make it louder"},
+        {"key": "leave", "label": "No, leave it"}
+      ],
+      "default": "louder", "if_not_answered": "make it louder"
+    },
+    {
+      "key": "same_words", "sources": ["code"],
+      "means": "Two files have nearly the same words.",
+      "question": "Two files have nearly the same words ({files}). Which one should we use?",
+      "choices": [
+        {"key": "later", "label": "The later one"},
+        {"key": "earlier", "label": "The first one"}
+      ],
+      "default": "later", "if_not_answered": "use the later file"
+    },
+    {
+      "key": "unsure_words", "sources": ["code"],
+      "means": "The machine was not sure what was said.",
+      "question": "We are not sure what was said at {where}. Should we use what we heard?",
+      "choices": [
+        {"key": "as_heard", "label": "Yes, use what we heard"},
+        {"key": "write_it", "label": "No, I will write the words"}
+      ],
+      "default": "as_heard", "if_not_answered": "use what we heard"
+    },
+    {
+      "key": "language_mix", "sources": ["code"],
+      "means": "Words on the screen are wanted, and the talk mixes languages.",
+      "question": "The talk mixes languages and you want words on the screen. Which language should they be in?",
+      "choices": [
+        {"key": "as_spoken", "label": "As spoken"},
+        {"key": "english", "label": "English"},
+        {"key": "hindi", "label": "Hindi"},
+        {"key": "hinglish", "label": "Hinglish"}
+      ],
+      "default": "as_spoken", "if_not_answered": "write the words as spoken"
+    }
+  ]
+}

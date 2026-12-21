@@ -1,0 +1,69 @@
+"""Tables of the video pack, all prefixed ``video_`` (decision D74)."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import DateTime, ForeignKey, Index, String, Text, false, text
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.extensions import db
+from app.models.base import CompanyScoped, check_enum, jsonb_column, sequence_column
+
+DOUBT_SOURCES = ("code", "editor")
+# found: written down; asked: the owner pressed "I sent it"; answered: the client's answer was used
+DOUBT_STATES = ("found", "asked", "answered")
+MESSAGE_KINDS = ("ask", "note")
+
+
+class VideoDoubt(CompanyScoped, db.Model):
+    """One doubt about a video order: a question for the client, its choices and a default."""
+
+    __tablename__ = "video_doubts"
+    __table_args__ = (Index("ix_video_doubts_order", "company_id", "enquiry_id"),)
+
+    seq: Mapped[int] = sequence_column()
+    enquiry_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("cw_enquiries.id"), nullable=False)
+    key: Mapped[str] = mapped_column(String(40), nullable=False)
+    source: Mapped[str] = mapped_column(check_enum("video_doubt_source", *DOUBT_SOURCES))
+    # The numbered phrases that it is about, like ["P012", "P029"]
+    about: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
+    )
+    question: Mapped[str] = mapped_column(Text, nullable=False)
+    # [{"key", "label"}]
+    choices: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, default=list)
+    default: Mapped[str] = mapped_column(String(40), nullable=False)
+    answer: Mapped[str | None] = mapped_column(String(40))
+    state: Mapped[str] = mapped_column(
+        check_enum("video_doubt_state", *DOUBT_STATES), nullable=False, default="found"
+    )
+    asked_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    answered_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The answer is the default because the client did not answer in time
+    defaulted: Mapped[bool] = mapped_column(nullable=False, default=False, server_default=false())
+    # The owner pressed "Use these answers" after reading the pasted answer
+    answer_checked: Mapped[bool] = mapped_column(
+        nullable=False, default=False, server_default=false()
+    )
+    # What the client's answer was read as, shown to the owner before it is used
+    proposed: Mapped[str | None] = mapped_column(String(40))
+    detail: Mapped[dict[str, Any]] = jsonb_column()
+
+
+class VideoDoubtMessage(CompanyScoped, db.Model):
+    """What Support wrote to the client about the doubts: one question message, later a note."""
+
+    __tablename__ = "video_doubt_messages"
+
+    seq: Mapped[int] = sequence_column()
+    enquiry_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("cw_enquiries.id"), nullable=False)
+    kind: Mapped[str] = mapped_column(check_enum("video_doubt_message_kind", *MESSAGE_KINDS))
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    # The owner pressed "I sent it" at this moment (D103): until then nothing was sent
+    sent_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The client's answer, pasted by the owner
+    answer_text: Mapped[str | None] = mapped_column(Text)

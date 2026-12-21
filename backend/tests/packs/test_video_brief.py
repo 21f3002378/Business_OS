@@ -34,7 +34,7 @@ def _order(studio, details):
 def test_the_pack_is_registered_with_its_events():
     pack = registered_packs()["video"]
     assert "video.doubts_answered" in pack.event_types
-    assert "video.brief" in pack.fact_readers
+    assert "video_brief" in pack.fact_readers
 
 
 def test_every_kind_names_a_workflow_or_a_person():
@@ -65,7 +65,7 @@ def test_a_message_without_a_kind_is_unknown_never_guessed():
 
 def test_the_facts_of_a_brief(studio):
     enquiry = _order(studio, {"kind": "talking_head", "pace": "tight", "shorts_count": 3})
-    facts = facts_reader("video.brief")(studio.company_id, {"enquiry_id": str(enquiry.id)})
+    facts = facts_reader("video_brief")(studio.company_id, {"enquiry_id": str(enquiry.id)})
     assert facts["kind"] == "talking_head"
     assert facts["has_workflow"] is True
     assert facts["pace"] == "tight"
@@ -75,5 +75,5 @@ def test_the_facts_of_a_brief(studio):
 
 def test_a_kind_without_a_workflow_says_so(studio):
     enquiry = _order(studio, {"kind": "promo"})
-    facts = facts_reader("video.brief")(studio.company_id, {"enquiry_id": str(enquiry.id)})
+    facts = facts_reader("video_brief")(studio.company_id, {"enquiry_id": str(enquiry.id)})
     assert facts["kind"] == "promo" and facts["has_workflow"] is False
