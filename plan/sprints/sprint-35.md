@@ -171,7 +171,7 @@ Move each module to `backend/app/engine/`:
 2. `README.md` (root): a short section "Where things are", with a link to the map.
 3. `AGENTS.md` and `plan/conventions.md`: one line each, "read `docs/structure.md` before adding a file". Update the paths named in `plan/conventions.md` and `plan/post-recipe.md`.
 
-### S35-10 Checks and report (P0, 2 h)
+### S35-10 Checks and report (P0, 2 h) — done 2026-12-21
 
 - The checks as in S34-12, the browser check of sprint 33's chain, and no new error row.
 - `plan/reports/sprint-35-report.md` with the number of tests before and after (equal) and the final map of moves.

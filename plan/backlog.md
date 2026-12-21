@@ -390,3 +390,10 @@ Later, one by one, after the stop named or when Mohit asks:
 | A page that opens one task, so the control room's "Wrong results" can link to it | The admin is not a member of the company; the number is shown now (D203) | With the control room's next change |
 | The sample studio with a message that goes through Support (Kavya), not only the Delivery manager | The sample's client words all go to the Delivery manager | If a check needs it |
 | Drop `tasks.project_id` and the 29 Hindi keys of the "maybe" list | Never drop columns without Mohit (D179); the keys are made at run time | A later decision |
+
+## From building sprint 35 (2026-12-21)
+
+| Idea | Why later | When |
+| --- | --- | --- |
+| A call of the stand-in model should not count against the owner's day limit | `demo-fresh --template studio` stopped after many runs on one day: the limit of 300 calls was reached (the board did not ask for it) | When the sample is made again |
+| Move the component tests of `frontend/tests/components/` into the same area folders as the components | The board did not ask for it | With the next frontend change |
