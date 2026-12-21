@@ -173,7 +173,7 @@ Tests with tiny files made by ffmpeg in the test (lavfi: `testsrc2`, `sine`, `an
 3. **The owner's yes (D68, D187).** A real company's audio goes to ElevenLabs only after its owner's yes. The text of that yes gets one line naming ElevenLabs, shown only when the key is set. Words in `catalog/talk/`.
 4. Tests: the fake; the switch off without the key; the yes is needed for ElevenLabs; the choice of model by machine.
 
-### S37-07 The phrase list (P0, 5 h)
+### S37-07 The phrase list (P0, 5 h) — done 2026-12-21
 
 1. `media.phrases` (the idea of video-use's `pack_transcripts.py`, MIT, written by us):
    - phrases split at pauses of 0.5 s or more, or at a change of speaker;

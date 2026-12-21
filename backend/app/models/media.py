@@ -69,5 +69,7 @@ class MediaTranscript(CompanyScoped, db.Model):
     language: Mapped[str | None] = mapped_column(String(12))
     # [{"text", "start", "end", "confidence", "speaker"}]
     words: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, default=list)
+    # The numbered phrases with their marks, made by media.phrases (P001, P002, ...)
+    phrases: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
     # Audio seconds handled: counted for the credits of the company when a service charges
     seconds: Mapped[float] = mapped_column(nullable=False, default=0)
