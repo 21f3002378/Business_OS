@@ -189,7 +189,7 @@ Built: the live API gives each part `kind`, `wait_event` (plain words from `even
    - versions;
    - how a pack registers jobs, facts and subject makers.
 
-### S36-09 Checks and report (P0, 2 h)
+### S36-09 Checks and report (P0, 2 h) — done 2026-12-21
 
 - The checks as in S34-12, and the browser check of sprint 33's chain.
 - `plan/reports/sprint-36-report.md`, with the design choice of who owns a job or wait task.
