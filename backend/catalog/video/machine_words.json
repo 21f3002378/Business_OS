@@ -1,0 +1,44 @@
+{
+  "abilities": {
+    "probe": {
+      "label": "Read video and sound files",
+      "fix": "Install ffmpeg and ffprobe, or set FFMPEG_PATH in .env."
+    },
+    "render": {
+      "label": "Cut and render video",
+      "fix": "Install ffmpeg, or set FFMPEG_PATH in .env."
+    },
+    "words:small": {
+      "label": "Write down the words of a speech (small model)",
+      "fix": "pip install -e .[media] on this machine, or set WHISPER_PYTHON to a Python that has faster-whisper."
+    },
+    "words:large": {
+      "label": "Write down the words of a speech (large model)",
+      "fix": "A machine with an NVIDIA card of 6 GB or more makes this about ten times faster."
+    },
+    "shots": {
+      "label": "Find the shots of a video",
+      "fix": "pip install -e .[media] on this machine."
+    },
+    "pictures": {
+      "label": "Make pictures of a video, to look at",
+      "fix": "Install ffmpeg, or set FFMPEG_PATH in .env."
+    },
+    "reframe": {
+      "label": "Make a wide video narrow (for phones)",
+      "fix": "pip install -e .[media] on this machine."
+    },
+    "voice_copy": {
+      "label": "Make a voice copy",
+      "fix": "Install the voice model and set VOICE_PYTHON, or add an ElevenLabs key to .env."
+    },
+    "speakers": {
+      "label": "Tell who speaks",
+      "fix": "Add an ElevenLabs key to .env, or use a machine that has a speaker engine."
+    }
+  },
+  "no_machine": {
+    "none": "No media machine is running. Start a media worker, see docs/media-machines.md.",
+    "cannot": "No media machine can do this yet: {label}. {fix}"
+  }
+}

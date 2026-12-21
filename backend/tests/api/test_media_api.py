@@ -131,3 +131,26 @@ def test_an_unknown_kind_of_owner_is_refused(owner_client, company_id, folder):
         headers=csrf_headers(owner_client),
     )
     assert answer.status_code == 422
+
+
+def test_the_owner_sees_the_machines_with_the_fix_and_never_the_key(
+    owner_client, company_id, monkeypatch
+):
+    from app.engine.tools.media import machines
+    from app.services.work.tasks import now_utc
+
+    empty = owner_client.get(f"{base(company_id)}/machines").get_json()
+    assert empty["machines"] == [] and "No media machine is running" in empty["hint"]
+
+    info = {"ffmpeg": "ffmpeg 8", "cores": 4, "whisper": True, "elevenlabs_key": True}
+    monkeypatch.setattr(machines, "gather_info", lambda: info)
+    machines.heartbeat(now_utc(), "media@lab")
+
+    shown = owner_client.get(f"{base(company_id)}/machines").get_json()
+    (machine,) = shown["machines"]
+    assert machine["name"] == "media@lab" and machine["seen_lately"] is True
+    assert shown["hint"] is None
+    assert "words:small" in [each["ability"] for each in machine["can"]]
+    assert machine["facts"]["elevenlabs_key"] == "yes"
+    assert all(each["fix"] for each in machine["cannot"])
+    assert "sk-" not in str(shown)

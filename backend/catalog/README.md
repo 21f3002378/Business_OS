@@ -23,5 +23,6 @@ file here, not a change in Python (D9, D174). The folder is read through one hel
 | `scenarios/` | Made-up companies for tests and samples | `app/scenarios/`, `app/services/samples.py` |
 | `models/` | Which model answers for which tier, and its price | `app/config.py`, `app/engine/gateway/routes.py` |
 | `credits/` | Prices of the kinds of work | `app/services/credits.py` |
+| `video/` | Settings and words of the media desk: machines, pauses, private patterns | `app/engine/tools/media/` |
 
 Trade words (candle, reel, footage ...) may be used here and nowhere in the Python code (D194).

@@ -18,8 +18,9 @@ from app.api.spec import spec
 from app.core.errors import AppError
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.engine.tools.media import store, uploads
+from app.engine.tools.media import machines, store, uploads
 from app.models.media import MEDIA_ROLES, MediaFile
+from app.services.work.tasks import now_utc
 
 bp = Blueprint("media", __name__)
 TAGS = ["Media"]
@@ -200,3 +201,54 @@ def content(company_id, file_id):
     answer = send_file(path, mimetype=mime, conditional=True, etag=found.sha256[:32])
     answer.headers["X-Content-Type-Options"] = "nosniff"
     return answer
+
+
+class AbilityOut(BaseModel):
+    ability: str
+    label: str
+    fix: str | None = Field(default=None, description="What to do, for something it cannot do")
+
+
+class MachineOut(BaseModel):
+    name: str
+    last_seen: datetime
+    seen_lately: bool
+    can: list[AbilityOut]
+    cannot: list[AbilityOut]
+    facts: dict[str, Any] = Field(description="Cores, memory, card, disk; never a secret")
+
+
+class MachinesOut(BaseModel):
+    machines: list[MachineOut]
+    hint: str | None = Field(description="What to do when no machine runs")
+
+
+_FACTS = ("ffmpeg", "cores", "ram_gb", "gpu", "free_disk_gb", "whisper", "whisper_models_cached")
+
+
+@bp.get(f"{BASE}/machines")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=Response(HTTP_200=MachinesOut, **_ERRORS), tags=TAGS)
+def machine_list(company_id):
+    """The media machines, what each can and cannot do, and the fix for each "cannot"."""
+    known = machines.words()["abilities"]
+    now = now_utc()
+    found = []
+    for each in machines.machines():
+        facts = {key: each.info.get(key) for key in _FACTS}
+        facts["elevenlabs_key"] = "yes" if each.info.get("elevenlabs_key") else "no"
+        found.append(
+            MachineOut(
+                name=each.name,
+                last_seen=each.last_seen,
+                seen_lately=each.last_seen >= now - machines.SEEN_WITHIN,
+                can=[AbilityOut(ability=a, label=known[a]["label"]) for a in each.can],
+                cannot=[AbilityOut(**row) for row in machines.cannot(each.can)],
+                facts=facts,
+            )
+        )
+    nobody = not any(each.seen_lately for each in found)
+    return MachinesOut(
+        machines=found, hint=machines.words()["no_machine"]["none"] if nobody else None
+    )

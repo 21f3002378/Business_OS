@@ -90,3 +90,16 @@ export async function uploadFile(companyId, file, options) {
   remember(key, null)
   return saved
 }
+
+/**
+ * @typedef {object} Machine
+ * @property {string} name
+ * @property {string} last_seen
+ * @property {boolean} seen_lately
+ * @property {{ ability: string, label: string }[]} can
+ * @property {{ ability: string, label: string, fix: string }[]} cannot
+ * @property {Record<string, any>} facts
+ */
+
+/** @returns {Promise<{ machines: Machine[], hint: string | null }>} */
+export const getMachines = (companyId) => api.get(`${base(companyId)}/machines`)

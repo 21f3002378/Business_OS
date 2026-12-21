@@ -10,6 +10,7 @@ const PARTS = [
   { name: 'use', label: 'Use' },
   { name: 'lists', label: 'Lists' },
   { name: 'files', label: 'Files' },
+  { name: 'machines', label: 'Machines' },
 ]
 </script>
 

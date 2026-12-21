@@ -7,6 +7,7 @@ from datetime import datetime
 from typing import Any
 
 from sqlalchemy import BigInteger, DateTime, Index, String
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.extensions import db
@@ -39,3 +40,17 @@ class MediaFile(CompanyScoped, db.Model):
     )
     # After this moment the file is deleted by the daily clean-up; a pack sets it
     keep_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class MediaMachine(db.Model):
+    """A computer that runs a media worker. Not a company's: every company's jobs may use it."""
+
+    __tablename__ = "media_machines"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    name: Mapped[str] = mapped_column(String(120), nullable=False, unique=True)
+    last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    # What the machine found out about itself (never a secret): ffmpeg, cores, memory, engines
+    info: Mapped[dict[str, Any]] = jsonb_column()
+    # What it can do, derived from info by code: "probe", "render", "words:small", ...
+    can: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)

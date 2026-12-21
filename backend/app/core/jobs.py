@@ -41,12 +41,19 @@ def send_task_after_commit(task_id: uuid.UUID, *, interactive: bool = False) -> 
     if kept is not None:
         after_commit(lambda: kept.append(task_id))
         return
-    queue = _job_queue(task_id) or (INTERACTIVE if interactive else BACKGROUND)
+    job = _job_of(task_id)
+    if job is not None:
+        reason = _why_it_waits(job)
+        if reason:
+            # No machine can do it now: it stays ready, says why, and the tick sends it again
+            after_commit(lambda: _say_why(task_id, reason))
+            return
+    queue = job.queue if job else (INTERACTIVE if interactive else BACKGROUND)
     after_commit(lambda: _send(task_id, queue))
 
 
-def _job_queue(task_id: uuid.UUID) -> str | None:
-    """A machine job goes to the queue of its own worker, whatever asked for it."""
+def _job_of(task_id: uuid.UUID):
+    """The machine job a task is, if it is one: it goes to the queue of its own worker."""
     from sqlalchemy import select
 
     from app.engine.tools.jobs import get_job
@@ -54,8 +61,33 @@ def _job_queue(task_id: uuid.UUID) -> str | None:
     from app.models.work import Task
 
     kind = db.session.scalar(select(Task.type).where(Task.id == task_id))
-    job = get_job(kind.removeprefix("job.")) if kind and kind.startswith("job.") else None
-    return job.queue if job else None
+    return get_job(kind.removeprefix("job.")) if kind and kind.startswith("job.") else None
+
+
+def _why_it_waits(job) -> str | None:
+    """A job that needs a kind of machine waits until a machine seen lately can do it."""
+    if not job.needs:
+        return None
+    from app.engine.tools.media import machines
+    from app.services.work.tasks import now_utc
+
+    return machines.waiting_reason(job.needs, now_utc())
+
+
+def _say_why(task_id: uuid.UUID, reason: str) -> None:
+    from sqlalchemy import update
+
+    from app.core.transaction import transaction
+    from app.extensions import db
+    from app.models.work import Task
+
+    with transaction():
+        db.session.execute(
+            update(Task)
+            .where(Task.id == task_id, Task.status == "ready")
+            .values(status_reason=reason)
+            .execution_options(synchronize_session=False)
+        )
 
 
 def _send(task_id: uuid.UUID, queue: str) -> None:

@@ -80,7 +80,7 @@ For anyone who reads an old board.
 
 | Old | New |
 | --- | --- |
-| `backend/<name>_data/` (15 folders) | `backend/catalog/<name>/`: `roles_data` is `agents`, `playbooks_data` is `workflows`, `builder_data` is `company`, `skills_data` is `people_skills`, the others keep their name without `_data` |
+| `backend/<name>_data/` (15 folders, and `video/` since sprint 37) | `backend/catalog/<name>/`: `roles_data` is `agents`, `playbooks_data` is `workflows`, `builder_data` is `company`, `skills_data` is `people_skills`, the others keep their name without `_data` |
 | `app/core/employee_spec.py`, `playbook.py` | `app/engine/catalog/employee_spec.py`, `workflow_doc.py` |
 | `app/core/tools.py`, `receivers.py`, `packs.py` | `app/engine/tools/registry.py`, `tools/receivers.py`, `app/engine/packs.py` |
 | `app/gateway/`, `app/abilities/` | `app/engine/gateway/`, `app/engine/abilities/` |

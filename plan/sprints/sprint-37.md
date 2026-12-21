@@ -114,7 +114,7 @@ Built: `media_files` (migration `1204686b8e5d`), `app/engine/tools/media/store.p
 
 Built without the helper (it was a small change): the media task has its own name (`businessos.execute_media`, four-hour limit) so no other worker can take it; `_send` picks the name by the queue. Starting the worker for the checks is part of S37-11.
 
-### S37-04 Machines (P0, 5 h)
+### S37-04 Machines (P0, 5 h) — done 2026-12-21
 
 1. Add the model `media_machines` (name, last_seen, info JSON, `can` JSON). Additive migration.
 2. Each media worker writes its row when it starts and every 60 seconds:

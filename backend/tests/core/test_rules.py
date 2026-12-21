@@ -44,6 +44,8 @@ MAY_DELETE = {
 # Logins belong to a person, who may have several companies
 NOT_COMPANY_DATA = {"user", "role", "roles_users", "companies", "invitations"}
 NOT_COMPANY_DATA |= {
+    # The computers that run media workers serve every company (sprint 37)
+    "media_machines",
     "wallets",
     "credit_entries",
     "credit_prices",

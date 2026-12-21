@@ -1192,5 +1192,11 @@
  "Open": "खोलें",
  "Video": "वीडियो",
  "Sound": "आवाज़",
- "Picture": "तस्वीर"
+ "Picture": "तस्वीर",
+ "Machines": "मशीनें",
+ "The computers that do video work for you. Each one says every minute that it is here, and what it can do.": "वीडियो का काम करने वाले कंप्यूटर। हर एक हर मिनट बताता है कि वह यहाँ है और क्या कर सकता है।",
+ "Here now": "अभी यहाँ है",
+ "Not seen lately": "हाल में नहीं दिखी",
+ "Can do": "कर सकती है",
+ "Cannot do yet": "अभी नहीं कर सकती"
 }

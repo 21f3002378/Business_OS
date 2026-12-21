@@ -30,6 +30,7 @@ FOLDERS = [
     "scenarios",
     "models",
     "credits",
+    "video",
 ]
 
 
