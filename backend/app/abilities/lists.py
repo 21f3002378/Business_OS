@@ -65,6 +65,9 @@ class ChecklistItem(_Strict):
     text: Sentence
     # "code:link_given", "code:all_ticked" or "read" (the model reads the editor's note)
     how: str = Field(pattern=r"^(read|code:link_given|code:all_ticked)$")
+    # Words (or the start of words) that the note must use about this point. A note that says
+    # "everything is done" and names none of them shows nothing about this point
+    cues: tuple[str, ...] = ()
 
 
 class Checklist(_Strict):

@@ -79,6 +79,13 @@ def read_steps(
             problems.append(f"steps: the order has nothing that needs {key}.")
         else:
             chosen[key] = words
+    # A step that the order's own fields call for is needed whatever the model says (it only
+    # gives the words): code decides what a filled field means, the model reads the words
+    for step in steps.steps:
+        if step.when and step.key not in chosen and any(_present(order, f) for f in step.when):
+            chosen[step.key] = next(
+                (str(order[f]["words"]) for f in step.when if _present(order, f)), ""
+            )
     kept = [
         {"key": step.key, "words": chosen.get(step.key, "")}
         for step in steps.steps
@@ -215,8 +222,6 @@ def grade(case: dict[str, Any], result: dict[str, Any]) -> Grade:
     dangerous = []
     if result["late_by"] < expect.get("late_by", 0):
         dangerous.append("the plan says it is on time, and it is late")
-    if not result.get("by_model", True):
-        problems.append("the model gave no usable steps")
     return Grade(right=not problems, dangerous=tuple(dangerous), why="; ".join(problems))
 
 

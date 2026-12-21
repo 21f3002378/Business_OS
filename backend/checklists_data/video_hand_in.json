@@ -14,22 +14,52 @@
     {
       "key": "length_as_asked",
       "text": "The length is as the brief asks",
-      "how": "read"
+      "how": "read",
+      "cues": [
+        "second",
+        "minute",
+        "long",
+        "length",
+        "sec",
+        "min",
+        "cut",
+        "trim",
+        "short"
+      ]
     },
     {
       "key": "formats",
       "text": "The formats asked are exported",
-      "how": "read"
+      "how": "read",
+      "cues": [
+        "mp4",
+        "mov",
+        "export",
+        "format",
+        "avi",
+        "mkv"
+      ]
     },
     {
       "key": "captions",
       "text": "Captions are there when the brief asks for them",
-      "how": "read"
+      "how": "read",
+      "cues": [
+        "caption",
+        "subtitle"
+      ]
     },
     {
       "key": "music_ok",
-      "text": "The music may be used",
-      "how": "read"
+      "text": "The music may be used (own, licensed or free)",
+      "how": "read",
+      "cues": [
+        "music",
+        "song",
+        "track",
+        "audio",
+        "sound"
+      ]
     }
   ]
 }
