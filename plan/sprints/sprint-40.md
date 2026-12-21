@@ -99,7 +99,7 @@ The client's message on WhatsApp, pasted by the owner on the order, goes through
 
 The notes join the same list, marked "pasted". Add 20 exam cases (sample words, some Hinglish) in `backend/evals/posts/delivery_manager.json`, a new kind of work `review_notes`. Measure, at most 3 runs.
 
-### S40-05 From notes to round 2 (P0, 6 h)
+### S40-05 From notes to round 2 (P0, 6 h) — done 2026-12-22
 
 1. **Code maps each note** to its section and phrases through the edit list: the phrase under the second, plus the phrase around it for "cut this". The change list:
    - **cut**: the phrases become must-cut;
@@ -115,7 +115,7 @@ The notes join the same list, marked "pasted". Add 20 exam cases (sample words, 
    - a heading is changed without a model call;
    - round 3 of 2 asks first.
 
-### S40-06 Approval and delivery (P0, 4 h)
+### S40-06 Approval and delivery (P0, 4 h) — done 2026-12-22
 
 1. **Approve all** on the review → a card for the owner: **Write down the client's OK** (D81).
 2. The press makes the final render if not done yet, then the job is ready (`cw.job_ready`, sprint 33). Sana's delivery message comes with the files:

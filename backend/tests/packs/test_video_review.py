@@ -4,6 +4,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from flask import current_app
 from sqlalchemy import select
 
 from app.core.errors import AppError, ValidationFailedError
@@ -386,3 +387,66 @@ def test_pasting_hands_each_comment_over_with_the_second_read_by_code(cut):
     assert len(events) == 2
     with pytest.raises(ValidationFailedError):
         pasting.paste(studio.company_id, enquiry.id, "   ", actor=Actor(kind="member", id="1"))
+
+
+def _delivery_for(cut):
+    from types import SimpleNamespace
+
+    from app.packs.client_work.models import Delivery
+
+    studio, enquiry, _row = cut
+    quote = studio.quote(enquiry=enquiry)
+    delivery = Delivery(
+        company_id=studio.company_id,
+        quote_id=quote.id,
+        round=1,
+        text="Here it is.",
+        state="sent",
+        data_origin="entered",
+    )
+    db.session.add(delivery)
+    db.session.commit()
+    return (
+        quote,
+        delivery,
+        SimpleNamespace(company_id=studio.company_id, payload={"id": str(delivery.id)}),
+    )
+
+
+def test_no_final_file_without_the_owners_press(cut):
+    studio, enquiry, row = cut
+    review = _review(cut)
+    # Not approved by the client: the press is refused and nothing is asked for
+    with pytest.raises(AppError, match="not approved"):
+        reviewing.write_ok(studio.company_id, enquiry.id, actor=Actor.system(), user_id=1)
+    for number in (1, 2, 3):
+        reviewing.mark_good(studio.company_id, review.id, number)
+    reviewing.approve_all(studio.company_id, review.id, actor=Actor.system())
+    db.session.commit()
+    # The client approved, but the owner has not pressed: no final was asked for
+    assert not db.session.scalars(select(Event).where(Event.type == "video.final_pressed")).all()
+    assert row.state == "checked"
+    reviewing.write_ok(studio.company_id, enquiry.id, actor=Actor.system(), user_id=7)
+    db.session.commit()
+    assert db.session.scalars(select(Event).where(Event.type == "video.final_pressed")).one()
+    assert row.plan["client_ok"] is True and row.plan["ok_by"] == 7
+
+
+def test_files_are_kept_for_the_set_days_only_after_the_owner_sent_it(cut):
+    from app.engine.tools.media import store
+
+    studio, enquiry, row = cut
+    quote, delivery, event = _delivery_for(cut)
+    # No OK of the client written down: nothing is changed
+    reviewing.on_delivery_sent(event)
+    assert all(
+        each.keep_until is None for each in store.files_of(studio.company_id, "order", enquiry.id)
+    )
+    row.plan = {**row.plan, "client_ok": True}
+    db.session.commit()
+    reviewing.on_delivery_sent(event)
+    db.session.commit()
+    files = store.files_of(studio.company_id, "order", enquiry.id)
+    assert files and all(each.keep_until is not None for each in files)
+    days = (files[0].keep_until - datetime.now(UTC)).days
+    assert 0 < days <= int(current_app.config["MEDIA_KEEP_DAYS"])
