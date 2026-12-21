@@ -157,11 +157,11 @@ Move each module to `backend/app/engine/`:
 2. Update the imports. `npm run lint`, `npm test` and `npm run build` are green before each commit.
 3. Write `frontend/src/README.md`: views, components by area, api, stores, composables, lib, i18n.
 
-### S35-08 Scripts (P2, 1 h)
+### S35-08 Scripts (P2, 1 h) — done 2026-12-21
 
 `git mv` the CI check scripts kept in S34-09 from `.github/` to `scripts/checks/`, and update `ci.yml`. `.github/` keeps only `workflows/`.
 
-### S35-09 The map (P0, 3 h)
+### S35-09 The map (P0, 3 h) — done 2026-12-21
 
 1. `docs/structure.md`:
    - the tree, one line for each folder;
