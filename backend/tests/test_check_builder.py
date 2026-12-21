@@ -5,8 +5,8 @@ from plans import Aditi, said
 from sqlalchemy import func, select
 
 from app.cli.builder import load_businesses
+from app.engine.gateway.adapters.fake import FakeAdapter
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter
 from app.models.company import Company, CompanyPlan
 from app.models.work import Task
 

@@ -7,7 +7,7 @@ from talking import ask, said
 
 from app.core.sentences import ready_questions
 from app.core.sentences import say as sentence
-from app.gateway.adapters.fake import FakeAdapter
+from app.engine.gateway.adapters.fake import FakeAdapter
 
 
 @pytest.fixture

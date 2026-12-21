@@ -11,7 +11,7 @@ from conftest import make_company
 
 @pytest.fixture
 def real_company(app, ctx, owner_id, monkeypatch):
-    monkeypatch.setattr("app.runtime.agent.gateway.some_model_may_read", lambda *_: False)
+    monkeypatch.setattr("app.engine.agent.gateway.some_model_may_read", lambda *_: False)
     return make_company(app, owner_id, is_sample=False)
 
 

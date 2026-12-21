@@ -61,7 +61,7 @@ def test_the_model_is_given_the_company(studio, owner_id, model):
 
 @pytest.fixture
 def no_ai(monkeypatch):
-    monkeypatch.setattr("app.runtime.agent.gateway.some_model_may_read", lambda *_: False)
+    monkeypatch.setattr("app.engine.agent.gateway.some_model_may_read", lambda *_: False)
 
 
 @pytest.mark.parametrize(

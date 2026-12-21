@@ -10,10 +10,10 @@ import uuid
 from typing import Any
 
 from app.core.task_kinds import NeedsHelp, TaskContext, TaskKind
+from app.engine.agent import Brief, answer_from_facts, may_ask
 from app.engine.catalog.employee_spec import TaskType
 from app.extensions import db
 from app.models.org import Member
-from app.runtime.agent import Brief, answer_from_facts, may_ask
 from app.services import job_card, job_feedback, task_history
 from app.services.contacts import without_people
 from app.services.specs import get_job

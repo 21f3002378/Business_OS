@@ -314,7 +314,7 @@ def test_names_from_the_facts_pass():
 def test_without_the_owners_yes_no_model_reads_a_real_company(
     app, ctx, owner_id, model, monkeypatch
 ):
-    monkeypatch.setattr("app.runtime.agent.gateway.some_model_may_read", lambda *_: False)
+    monkeypatch.setattr("app.engine.agent.gateway.some_model_may_read", lambda *_: False)
     company_id = make_company(app, owner_id, is_sample=False)
 
     ask(company_id, user_id=owner_id)

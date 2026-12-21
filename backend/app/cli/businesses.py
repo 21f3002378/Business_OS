@@ -15,12 +15,12 @@ from typing import Any
 import click
 from flask.cli import with_appcontext
 
-from app import gateway
 from app.cli.ai import in_ascii
 from app.cli.trial import ask_once, checks_company, only_model
 from app.config import BACKEND_DIR
 from app.core.task_kinds import TaskContext
-from app.gateway.types import ModelRequest, UserText
+from app.engine import gateway
+from app.engine.gateway.types import ModelRequest, UserText
 
 KINDS = BACKEND_DIR / "evals" / "business_kinds.json"
 BUSINESSES = BACKEND_DIR / "evals" / "businesses.json"

@@ -1,6 +1,6 @@
 """A company's own forms (S31-01) and the results its owner called wrong (S31-07).
 
-A form is data: a list of fields of a closed list of kinds (``app/abilities/forms.py``). Each
+A form is data: a list of fields of a closed list of kinds (``app/engine/abilities/forms.py``). Each
 change is a new row with the next version, so an order keeps the version it was read with."""
 
 from __future__ import annotations

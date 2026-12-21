@@ -12,10 +12,10 @@ from pydantic import ValidationError
 
 from app.core.errors import AppError
 from app.core.task_kinds import TaskContext
+from app.engine.gateway.types import ToolCall, ToolSpec
 from app.engine.packs import enabled_packs
+from app.engine.steps import record
 from app.engine.tools.registry import Tool, get_tool
-from app.gateway.types import ToolCall, ToolSpec
-from app.runtime.steps import record
 
 
 def allowed_tools(context: TaskContext) -> list[Tool]:

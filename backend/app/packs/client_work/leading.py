@@ -12,6 +12,7 @@ from app.core.history import Actor
 from app.core.money import format_money
 from app.core.task_kinds import AskOwner, HandOut, NeedsHelp, TaskContext, TaskKind
 from app.core.transaction import transaction
+from app.engine.steps import record
 from app.models.work import Task
 from app.packs.client_work.change import read_change, what_is_different
 from app.packs.client_work.drafting import READING
@@ -19,7 +20,6 @@ from app.packs.client_work.enquiries import QUOTE_WORK, get_enquiry
 from app.packs.client_work.figures import check_quantity
 from app.packs.client_work.prices import price_list
 from app.packs.client_work.quotes import SEND_QUOTE, current_quote
-from app.runtime.steps import record
 from app.services import tasks
 from app.services.contacts import get_contact, without_people
 from app.services.delegation import parts_of

@@ -9,9 +9,9 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from app import gateway
+from app.engine import gateway
 from app.engine.catalog.employee_spec import Tier
-from app.gateway.routes import Terms, levels_offered
+from app.engine.gateway.routes import Terms, levels_offered
 
 __all__ = ["Terms", "ai_may_read", "has_agreed", "levels_offered", "terms_to_agree_with"]
 

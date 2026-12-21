@@ -7,8 +7,8 @@ from sqlalchemy import select
 from test_admin import room  # noqa: F401  (the fixture is used by name)
 
 from app.core.errors import AppError, ValidationFailedError
+from app.engine.gateway.adapters.fake import FakeAdapter, fill
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter, fill
 from app.models.org import Member
 from app.models.work import Task
 from app.services import job_card, job_feedback, tasks

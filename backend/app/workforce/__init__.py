@@ -6,7 +6,7 @@ from app.engine.tools.registry import register_actions, register_tools
 
 def load_abilities() -> None:
     """The parts that AI posts are made of (D174). Job files that use them load after this."""
-    from app.abilities import (
+    from app.engine.abilities import (
         answer,
         chase,
         check,

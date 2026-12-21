@@ -13,8 +13,8 @@ import anthropic
 from anthropic.types import Message as ClaudeMessage
 from flask import current_app
 
-from app.gateway.routes import Route
-from app.gateway.types import (
+from app.engine.gateway.routes import Route
+from app.engine.gateway.types import (
     InvalidRequest,
     Message,
     ModelAnswer,

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import uuid
 
+from app.engine.gateway.adapters.fake import FakeAdapter, fill
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter, fill
 from app.services import talk
 from app.services.execution import execute_task
 from conftest import OWNER_EMAIL, csrf_headers, login

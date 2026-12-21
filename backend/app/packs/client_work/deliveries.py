@@ -11,11 +11,11 @@ from __future__ import annotations
 import uuid
 from datetime import date, timedelta
 
-from app.abilities.calendar import add_working_days
 from app.core.errors import AppError, ValidationFailedError
 from app.core.history import Actor, audit
 from app.core.scope import scoped
 from app.core.transaction import transaction
+from app.engine.abilities.calendar import add_working_days
 from app.extensions import db
 from app.packs.client_work import jobs
 from app.packs.client_work.chatting import room_of

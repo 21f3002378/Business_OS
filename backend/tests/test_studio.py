@@ -7,8 +7,8 @@ import pytest
 from sqlalchemy import select
 from studio import USER, Studio
 
+from app.engine.gateway.adapters.fake import FakeAdapter
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter
 from app.models.org import Department, Member
 from app.packs.client_work import job_view, pieces
 from app.packs.client_work.models import JobBrief, JobPiece, OrderDetail

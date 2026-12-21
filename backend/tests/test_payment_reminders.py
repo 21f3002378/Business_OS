@@ -9,8 +9,8 @@ from till import TODAY, Till
 
 from app.core.errors import AppError
 from app.core.history import Actor
+from app.engine.gateway.adapters.fake import FakeAdapter
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter
 from app.models.contact import Contact
 from app.models.control import Approval
 from app.models.history import AuditEntry

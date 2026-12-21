@@ -20,6 +20,7 @@ from app.core.quantities import plain
 from app.core.scope import scoped
 from app.core.task_kinds import AskOwner, TaskContext, TaskKind
 from app.core.transaction import transaction
+from app.engine.steps import record
 from app.engine.tools.registry import Action, Impact
 from app.extensions import db
 from app.models.company import Company
@@ -37,7 +38,6 @@ from app.packs.client_work.jobs import (
 )
 from app.packs.client_work.models import JobPart, Quote
 from app.packs.client_work.quotes import PACK, get_quote, lines_of, next_number
-from app.runtime.steps import record
 from app.services import ledger
 from app.services.companies import get_company, today_in
 from app.services.contacts import get_contact

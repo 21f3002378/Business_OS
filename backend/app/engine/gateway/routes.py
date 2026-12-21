@@ -20,7 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 from app.core.local import LOCAL_PREFIX
 from app.engine.catalog.employee_spec import Tier
-from app.gateway.types import Usage
+from app.engine.gateway.types import Usage
 
 # The record of each call keeps the provider's name, so it also tells which calls were free
 Name = Annotated[str, StringConstraints(min_length=1, max_length=100)]

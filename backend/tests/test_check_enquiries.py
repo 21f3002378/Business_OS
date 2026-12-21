@@ -5,8 +5,8 @@ from sqlalchemy import func, select
 from studio import reading
 
 from app.cli.enquiries import load_enquiries
+from app.engine.gateway.adapters.fake import FakeAdapter
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter
 from app.models.control import Approval
 from app.models.work import Task
 from app.packs.client_work.models import Enquiry, Quote

@@ -13,8 +13,8 @@ from typing import Any
 import httpx
 from flask import current_app
 
-from app.gateway.routes import Route
-from app.gateway.types import (
+from app.engine.gateway.routes import Route
+from app.engine.gateway.types import (
     InvalidRequest,
     ModelAnswer,
     ModelError,

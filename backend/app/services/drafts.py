@@ -19,12 +19,12 @@ from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
 from app.core.scope import COMPANY_NOT_FOUND, scoped
 from app.core.transaction import transaction
+from app.engine.data_rule import ai_may_read, terms_to_agree_with
 from app.extensions import db
 from app.models.auth import User
 from app.models.company import Company, CompanyPlan, Membership
 from app.models.org import Member
 from app.models.work import Task
-from app.runtime.data_rule import ai_may_read, terms_to_agree_with
 from app.services import agreement, first_steps, tasks
 from app.services.builder import (
     Answers,

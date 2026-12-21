@@ -16,10 +16,10 @@ from sqlalchemy import select
 from app.core.errors import AppError
 from app.core.history import Actor
 from app.core.scope import scoped
+from app.engine.gateway.adapters import get_adapter
+from app.engine.gateway.routes import routes_for
+from app.engine.gateway.types import ModelError, ModelRequest, UserText
 from app.extensions import db
-from app.gateway.adapters import get_adapter
-from app.gateway.routes import routes_for
-from app.gateway.types import ModelError, ModelRequest, UserText
 from app.models.company import Company
 from app.models.org import Member
 from app.models.work import Run, RunStep, Task

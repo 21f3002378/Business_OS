@@ -27,8 +27,8 @@ from app.core.task_kinds import (
     work_of,
 )
 from app.engine.catalog.employee_spec import TaskType
+from app.engine.data_rule import ai_may_read
 from app.engine.tools.receivers import get_receiver
-from app.runtime.data_rule import ai_may_read
 
 ALLOW_HINT = "You can allow it under Control, This company."
 

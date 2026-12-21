@@ -8,8 +8,8 @@ from studio import USER
 from test_deliveries import Manager, a_ready_job, only_delivery, send
 from test_studio import editor, owner_id
 
+from app.engine.gateway.adapters.fake import FakeAdapter
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter
 from app.models.contact import Contact
 from app.packs.client_work import support
 from app.packs.client_work.models import SupportItem

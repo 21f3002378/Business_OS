@@ -75,7 +75,7 @@ def check_names(spec: EmployeeSpecDoc) -> None:
 
 def _settings_problem(work) -> str | None:
     """Work made of an ability brings its settings, and they must fit it (D174)."""
-    from app.abilities import check_work, is_ability_work
+    from app.engine.abilities import check_work, is_ability_work
 
     if not is_ability_work(work.key):
         return "only work made of an ability has settings" if work.settings is not None else None

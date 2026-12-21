@@ -5,13 +5,13 @@ from office import USER
 from sqlalchemy import func, select
 
 from app.core.errors import NotFoundError, ValidationFailedError
+from app.engine.agent import system_prompt
 from app.engine.catalog.employee_spec import EmployeeSpecDoc
 from app.extensions import db
 from app.models.history import AuditEntry
 from app.models.org import Member
 from app.models.work import Trigger
 from app.models.workforce import EmployeeSpec
-from app.runtime.agent import system_prompt
 from app.services import job_card
 from app.services.tasks import spec_doc
 from conftest import csrf_headers, login, make_company, make_staff, make_user

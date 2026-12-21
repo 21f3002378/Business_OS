@@ -22,8 +22,8 @@ from app.core.history import Actor
 from app.core.task_kinds import TaskContext, TaskStopped, TryAgainLater
 from app.core.transaction import transaction
 from app.engine.catalog.employee_spec import EmployeeSpecDoc
+from app.engine.gateway.routes import RoutesFile, TierRoute, load_routes
 from app.extensions import db
-from app.gateway.routes import RoutesFile, TierRoute, load_routes
 from app.models.company import Company, Membership
 from app.models.org import Member
 from app.models.work import RunStep, Task

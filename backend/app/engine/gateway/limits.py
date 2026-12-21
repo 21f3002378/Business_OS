@@ -19,9 +19,9 @@ from sqlalchemy import func, select, text, update
 
 from app.core.task_kinds import NeedsHelp, TaskContext, WaitUntil
 from app.core.transaction import transaction
+from app.engine.gateway.routes import LOCAL_PREFIX, Route
+from app.engine.gateway.types import QuotaUsedUp, Usage
 from app.extensions import db
-from app.gateway.routes import LOCAL_PREFIX, Route
-from app.gateway.types import QuotaUsedUp, Usage
 from app.models.company import Company
 from app.models.work import Run, RunStep
 

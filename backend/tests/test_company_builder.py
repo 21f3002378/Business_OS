@@ -21,10 +21,10 @@ from sqlalchemy import func, select
 
 from app.core.errors import AppError, ValidationFailedError
 from app.engine.catalog.employee_spec import EmployeeSpecDoc
+from app.engine.gateway.adapters.fake import FakeAdapter
+from app.engine.gateway.types import QuotaUsedUp
 from app.engine.packs import enabled_packs
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter
-from app.gateway.types import QuotaUsedUp
 from app.models.company import Company
 from app.models.history import AuditEntry
 from app.models.org import Department, Member

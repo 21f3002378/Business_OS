@@ -13,13 +13,13 @@ from datetime import date
 
 from sqlalchemy import func, select
 
-from app.abilities.calendar import OFF_DAYS, add_working_days, next_working_day
-from app.abilities.calendar import plan_dates as _plan_dates
 from app.core.errors import AppError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.core.words import list_words
+from app.engine.abilities.calendar import OFF_DAYS, add_working_days, next_working_day
+from app.engine.abilities.calendar import plan_dates as _plan_dates
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Task

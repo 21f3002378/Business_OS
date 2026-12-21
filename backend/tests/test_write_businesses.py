@@ -6,9 +6,9 @@ import pytest
 from office import Office
 
 from app.cli.businesses import BUSINESSES, KINDS, wrong_in
+from app.engine.gateway.adapters.fake import FakeAdapter
+from app.engine.gateway.types import InvalidRequest
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter
-from app.gateway.types import InvalidRequest
 from app.models.control import Approval
 
 DATA = json.loads(KINDS.read_text("utf-8"))

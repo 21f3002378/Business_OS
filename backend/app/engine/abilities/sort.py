@@ -13,11 +13,11 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
-from app.abilities import Ability, Grade, Settings
-from app.abilities.values import stands_in
 from app.core.task_kinds import NeedsHelp, TaskContext
 from app.core.words import list_words
-from app.runtime.agent import Brief, answer_from_facts
+from app.engine.abilities import Ability, Grade, Settings
+from app.engine.abilities.values import stands_in
+from app.engine.agent import Brief, answer_from_facts
 
 KEY = "ab.sort"
 NOT_SURE = "not_sure"
@@ -139,7 +139,7 @@ def run(context: TaskContext, settings: SortSettings, given: dict[str, Any]) -> 
 
 
 def _settings(case: dict[str, Any]) -> SortSettings:
-    from app.abilities import settings_of
+    from app.engine.abilities import settings_of
     from app.engine.catalog.employee_spec import TaskType
 
     return settings_of(

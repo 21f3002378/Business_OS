@@ -9,8 +9,8 @@ from sqlalchemy import select, update
 
 from app.core.history import Actor
 from app.core.task_kinds import NeedsHelp, TryAgainLater
+from app.engine.gateway.adapters.fake import FakeAdapter, fill
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter, fill
 from app.models.org import Member
 from app.models.work import Task
 from app.packs.inventory.report import STOCK_REPORT

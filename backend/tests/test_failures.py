@@ -6,7 +6,7 @@ from talking import ask, said
 
 from app.core.sentences import LANGUAGES
 from app.core.sentences import say as sentence
-from app.gateway.types import Transient
+from app.engine.gateway.types import Transient
 from conftest import OWNER_EMAIL, PASSWORD, login, make_company
 
 MESSAGES = ("no_ai", "unreachable", "limit", "failed", "too_late")
@@ -48,7 +48,7 @@ def test_with_the_ai_away_the_answer_says_so_and_the_ready_questions_work(
     def down(request, route):
         raise Transient("away")
 
-    monkeypatch.setattr("app.gateway.adapters.FakeAdapter.script", staticmethod(down))
+    monkeypatch.setattr("app.engine.gateway.adapters.FakeAdapter.script", staticmethod(down))
     ask(money.company_id, user_id=user_id)
     model.work()
 

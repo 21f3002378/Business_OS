@@ -3,7 +3,8 @@ kind, its settings are checked when the job file loads, its price is the ability
 
 import pytest
 
-from app.abilities import (
+from app.core.task_kinds import ability_key, get_task_kind
+from app.engine.abilities import (
     Ability,
     Grade,
     Settings,
@@ -11,8 +12,7 @@ from app.abilities import (
     check_work,
     register_abilities,
 )
-from app.abilities.checks import promises, words_stand_in
-from app.core.task_kinds import ability_key, get_task_kind
+from app.engine.abilities.checks import promises, words_stand_in
 from app.engine.catalog.employee_spec import TaskType
 from app.services import credits
 

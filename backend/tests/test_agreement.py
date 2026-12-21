@@ -9,13 +9,13 @@ from till import Till
 from app.core.errors import AppError
 from app.core.history import Actor
 from app.engine.catalog.paths import catalog_dir
+from app.engine.data_rule import ai_may_read
+from app.engine.gateway.adapters.fake import FakeAdapter, fill
+from app.engine.gateway.routes import load_routes
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter, fill
-from app.gateway.routes import load_routes
 from app.models.history import AuditEntry
 from app.models.org import Member
 from app.models.work import RunStep, Task
-from app.runtime.data_rule import ai_may_read
 from app.services import tasks
 from app.services.agreement import agree, agreement_of, withdraw
 from app.services.execution import execute_task

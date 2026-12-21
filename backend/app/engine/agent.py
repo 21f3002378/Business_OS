@@ -16,12 +16,12 @@ from typing import Any
 
 from pydantic_core import to_jsonable_python
 
-from app import gateway
 from app.core.task_kinds import NeedsHelp, TaskContext, work_of
+from app.engine import gateway
 from app.engine.catalog.employee_spec import EmployeeSpecDoc
-from app.gateway.types import Message, ModelRequest, ToolCall, ToolResult, ToolSpec, UserText
-from app.runtime.gate import allowed_tools, describe, use_tool
-from app.runtime.steps import record
+from app.engine.gate import allowed_tools, describe, use_tool
+from app.engine.gateway.types import Message, ModelRequest, ToolCall, ToolResult, ToolSpec, UserText
+from app.engine.steps import record
 
 # The same for every employee. Nothing the owner or a customer typed can change it
 _PREAMBLE = """\

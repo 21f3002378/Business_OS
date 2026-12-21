@@ -11,15 +11,14 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy import func, select, update
 
-from app import gateway
 from app.config import BACKEND_DIR, ConfigError, build_config
 from app.core.task_kinds import NeedsHelp, TaskContext, TryAgainLater, WaitUntil
+from app.engine import gateway
 from app.engine.catalog.paths import catalog_dir
-from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter
-from app.gateway.limits import next_quota_day, quota_used_up
-from app.gateway.routes import RoutesFile, load_routes, routes_for
-from app.gateway.types import (
+from app.engine.gateway.adapters.fake import FakeAdapter
+from app.engine.gateway.limits import next_quota_day, quota_used_up
+from app.engine.gateway.routes import RoutesFile, load_routes, routes_for
+from app.engine.gateway.types import (
     InvalidRequest,
     ModelGone,
     ModelRequest,
@@ -32,6 +31,7 @@ from app.gateway.types import (
     Usage,
     UserText,
 )
+from app.extensions import db
 from app.models.company import Company
 from app.models.work import RunStep
 from app.services import tasks
@@ -478,7 +478,7 @@ def test_tests_use_the_fake_model_for_every_tier(app, ctx):
 @pytest.fixture
 def at_home(app, monkeypatch):
     """The settings file of LM Studio; the stand-in answers in its place."""
-    from app.gateway import adapters
+    from app.engine.gateway import adapters
 
     monkeypatch.setitem(
         app.config, "MODEL_ROUTES_FILE", catalog_dir("models") / "lm_studio_routes.json"

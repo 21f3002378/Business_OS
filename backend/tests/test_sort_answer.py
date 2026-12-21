@@ -6,12 +6,12 @@ import json
 
 import pytest
 
-from app.abilities import check_work, settings_of
-from app.abilities.answer import AnswerSettings
-from app.abilities.answer import grade as answer_grade
-from app.abilities.answer import read_answer as read_reply
-from app.abilities.sort import NOT_SURE, SortSettings, by_cue, read_answer, run
-from app.abilities.sort import grade as sort_grade
+from app.engine.abilities import check_work, settings_of
+from app.engine.abilities.answer import AnswerSettings
+from app.engine.abilities.answer import grade as answer_grade
+from app.engine.abilities.answer import read_answer as read_reply
+from app.engine.abilities.sort import NOT_SURE, SortSettings, by_cue, read_answer, run
+from app.engine.abilities.sort import grade as sort_grade
 from app.engine.catalog.employee_spec import TaskType
 from app.engine.catalog.paths import catalog_dir
 
@@ -24,7 +24,7 @@ def _work(role: str, key: str) -> TaskType:
 
 
 def _sort(role: str, key: str) -> SortSettings:
-    from app.abilities.sort import ABILITY
+    from app.engine.abilities.sort import ABILITY
 
     return settings_of(ABILITY, _work(role, key))
 
@@ -108,7 +108,7 @@ def test_a_plain_text_has_no_cue():
 
 def test_a_sort_without_a_model_still_finds_a_complaint(monkeypatch):
     settings = _sort("support_agent", "ab.sort.support")
-    monkeypatch.setattr("app.abilities.sort.answer_from_facts", lambda *a, **k: None)
+    monkeypatch.setattr("app.engine.abilities.sort.answer_from_facts", lambda *a, **k: None)
 
     class Context:
         pass
@@ -172,7 +172,7 @@ def test_an_answer_may_use_a_number_of_a_file_piece():
 
 
 def test_no_facts_and_no_pieces_is_not_known_without_asking_a_model():
-    from app.abilities.answer import run as answer_run
+    from app.engine.abilities.answer import run as answer_run
 
     class Context:
         pass

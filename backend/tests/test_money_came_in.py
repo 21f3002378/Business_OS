@@ -9,8 +9,8 @@ from studio import set_day
 from till import TODAY, USER, Till
 
 from app.core.errors import AppError, ValidationFailedError
+from app.engine.gateway.adapters.fake import FakeAdapter
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter
 from app.services import ledger
 from app.services.receivables import late_payments, money_came_in, open_bills
 from app.workforce.reminders import PAYMENT_REMINDERS, find_mistakes, plain_text

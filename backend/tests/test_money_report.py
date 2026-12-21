@@ -8,8 +8,8 @@ from sqlalchemy import text
 from till import TODAY, Till
 
 from app.core.history import Actor
+from app.engine.gateway.adapters.fake import FakeAdapter
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter
 from app.scenarios.simulator import Simulator
 from app.scenarios.spec import load_spec
 from app.services import ledger

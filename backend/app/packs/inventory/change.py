@@ -17,8 +17,8 @@ from app.core.quantities import plain
 from app.core.spoken_numbers import in_digits
 from app.core.task_kinds import TaskContext
 from app.core.words import GROUP_WORDS, LETTER, one_spelling, speaks_of, words_of
+from app.engine.agent import Brief, answer_from_facts
 from app.packs.inventory.units import UNITS, to_item_unit
-from app.runtime.agent import Brief, answer_from_facts
 
 INSTRUCTIONS = """\
 You sent the owner this purchase plan. The owner answered with the text in "owner_wrote",

@@ -5,12 +5,12 @@ from datetime import date
 
 import pytest
 
-from app.abilities import fill_form
-from app.abilities.forms import MOST_FIELDS, all_forms
-from app.abilities.values import day_ahead, link_in, number_in
 from app.cli.trial import ask_once, checks_company
 from app.config import BACKEND_DIR
-from app.gateway.adapters.fake import FakeAdapter
+from app.engine.abilities import fill_form
+from app.engine.abilities.forms import MOST_FIELDS, all_forms
+from app.engine.abilities.values import day_ahead, link_in, number_in
+from app.engine.gateway.adapters.fake import FakeAdapter
 
 EXAM = json.loads((BACKEND_DIR / "evals" / "abilities" / "fill_form.json").read_text("utf-8"))
 CASES = EXAM["cases"]
@@ -122,7 +122,7 @@ def check(app, company_id, sent_jobs, monkeypatch):
 
 
 def test_check_post_passes_a_perfect_model(check, tmp_path, monkeypatch):
-    from app.abilities import scores
+    from app.engine.abilities import scores
 
     monkeypatch.setattr(scores, "SCORES", tmp_path / "scores.json")
 

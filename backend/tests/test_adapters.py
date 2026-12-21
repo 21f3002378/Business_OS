@@ -13,13 +13,13 @@ import pytest
 
 from app.config import build_config
 from app.engine.catalog.paths import catalog_dir
-from app.gateway.adapters import get_adapter
-from app.gateway.adapters.claude import ClaudeAdapter
-from app.gateway.adapters.fake import FakeAdapter, fill
-from app.gateway.adapters.gemini import GeminiAdapter
-from app.gateway.adapters.lm_studio import LMStudioAdapter
-from app.gateway.routes import Route, load_routes
-from app.gateway.types import (
+from app.engine.gateway.adapters import get_adapter
+from app.engine.gateway.adapters.claude import ClaudeAdapter
+from app.engine.gateway.adapters.fake import FakeAdapter, fill
+from app.engine.gateway.adapters.gemini import GeminiAdapter
+from app.engine.gateway.adapters.lm_studio import LMStudioAdapter
+from app.engine.gateway.routes import Route, load_routes
+from app.engine.gateway.types import (
     InvalidRequest,
     ModelError,
     ModelGone,

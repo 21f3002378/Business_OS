@@ -7,9 +7,9 @@ from office import SENTENCES, Office, reading
 from sqlalchemy import func, select
 
 from app.cli import trial
+from app.engine.gateway.adapters.fake import FakeAdapter
+from app.engine.gateway.types import Transient
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter
-from app.gateway.types import Transient
 from app.models.company import Company
 from app.models.control import Approval
 from app.models.org import Member

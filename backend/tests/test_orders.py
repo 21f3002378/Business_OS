@@ -7,10 +7,10 @@ import pytest
 from sqlalchemy import func, select
 from studio import USER, Studio
 
-from app.abilities import fill_form
 from app.core.errors import AppError
+from app.engine.abilities import fill_form
+from app.engine.gateway.adapters.fake import FakeAdapter
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter
 from app.models.history import AuditEntry
 from app.models.work import Task
 from app.packs.client_work import orders
@@ -92,7 +92,7 @@ def test_the_job_file_loads_and_its_settings_are_checked(app, ctx):
         "cw.enquiry_added",
         "cw.client_answered",
     }
-    from app.abilities import check_work
+    from app.engine.abilities import check_work
     from app.engine.catalog.employee_spec import TaskType
 
     wrong = TaskType(

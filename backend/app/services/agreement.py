@@ -15,9 +15,9 @@ from sqlalchemy import select
 from app.core.errors import AppError
 from app.core.history import Actor, audit, emit_event
 from app.core.transaction import transaction
+from app.engine.data_rule import Terms, has_agreed, terms_to_agree_with
 from app.extensions import db
 from app.models.company import AI_AGREEMENT, SPEECH_AGREEMENT, SPEECH_VERSION, Company
-from app.runtime.data_rule import Terms, has_agreed, terms_to_agree_with
 from app.services.companies import get_company
 
 

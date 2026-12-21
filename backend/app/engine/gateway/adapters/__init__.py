@@ -5,12 +5,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Protocol
 
-from app.gateway.adapters.claude import ClaudeAdapter
-from app.gateway.adapters.fake import FakeAdapter
-from app.gateway.adapters.gemini import GeminiAdapter
-from app.gateway.adapters.lm_studio import LMStudioAdapter
-from app.gateway.routes import Route
-from app.gateway.types import InvalidRequest, ModelAnswer, ModelRequest
+from app.engine.gateway.adapters.claude import ClaudeAdapter
+from app.engine.gateway.adapters.fake import FakeAdapter
+from app.engine.gateway.adapters.gemini import GeminiAdapter
+from app.engine.gateway.adapters.lm_studio import LMStudioAdapter
+from app.engine.gateway.routes import Route
+from app.engine.gateway.types import InvalidRequest, ModelAnswer, ModelRequest
 
 
 class Adapter(Protocol):

@@ -6,11 +6,11 @@ import pytest
 from sqlalchemy import select
 from test_gateway import context, fake  # noqa: F401  (the fixtures of the gateway tests)
 
-from app import gateway
+from app.engine import gateway
 from app.engine.catalog.paths import catalog_dir
+from app.engine.gateway.routes import RoutesFile, levels_offered, load_routes, routes_for
+from app.engine.gateway.types import ModelRequest, UserText
 from app.extensions import db
-from app.gateway.routes import RoutesFile, levels_offered, load_routes, routes_for
-from app.gateway.types import ModelRequest, UserText
 from app.models.org import Member
 from app.services import credits
 
@@ -108,7 +108,7 @@ def test_the_owner_chooses_a_level_and_sees_the_price(app, client, owner_id):
 def test_the_data_rule_holds_for_every_route_of_every_level(app, owner_id, monkeypatch, policy):
     """A real company that has not agreed is never read by any model of any level (D27, D68);
     a made-up one may be."""
-    from app.gateway import _may_read
+    from app.engine.gateway import _may_read
     from app.models.company import Company
     from conftest import make_company
 

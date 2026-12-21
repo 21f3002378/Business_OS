@@ -16,9 +16,9 @@ from typing import Any
 from app.core.fact_check import MONTHS, NUMBER_WORDS, proper_names, spoken_date
 from app.core.money import format_money
 from app.core.task_kinds import TaskContext, TaskStopped
+from app.engine.agent import Brief, answer_from_facts
 from app.extensions import db
 from app.packs.client_work.figures import PART_LABELS, Figures, count_of
-from app.runtime.agent import Brief, answer_from_facts
 
 logger = logging.getLogger(__name__)
 

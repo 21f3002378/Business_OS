@@ -18,11 +18,11 @@ from typing import Any
 import click
 from flask.cli import with_appcontext
 
-from app.abilities import Ability, ability_of, settings_of
-from app.abilities.scores import needed, save_score
 from app.cli.ai import in_ascii
 from app.cli.trial import ask_once, checks_company, only_model
 from app.config import BACKEND_DIR
+from app.engine.abilities import Ability, ability_of, settings_of
+from app.engine.abilities.scores import needed, save_score
 from app.engine.catalog.employee_spec import TaskType
 
 EVALS = BACKEND_DIR / "evals"

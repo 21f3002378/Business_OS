@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-from app.abilities import ability_of, settings_of
-from app.abilities.scores import needed
 from app.cli.posts import exam_files, load_exam, settings_for
+from app.engine.abilities import ability_of, settings_of
+from app.engine.abilities.scores import needed
 from app.engine.catalog.employee_spec import TaskType
 from app.engine.catalog.paths import catalog_dir
 from app.services.posts import exam_results
@@ -61,7 +61,7 @@ def test_every_job_file_with_ability_work_has_an_exam_of_twenty_cases():
 
 
 def test_a_post_with_work_that_failed_its_exam_is_for_a_person(monkeypatch):
-    from app.abilities import scores
+    from app.engine.abilities import scores
 
     work = [TaskType(key="ab.fill_form.order", title="Fill an order", tier="fast")]
     row = {"right": 20, "tried": 20, "dangerous": 0, "model": "m", "on": "2026-12-18"}

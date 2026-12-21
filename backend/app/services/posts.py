@@ -166,8 +166,8 @@ def _card(company: Company, block: MemberBlock, playbooks: list[str]) -> dict[st
 def exam_results(role: str, task_types) -> tuple[tuple[str, ...], bool]:
     """What the exams say about the work of a job that is made of abilities (D174). A post
     without such work is offered as it always was."""
-    from app.abilities import ability_of
-    from app.abilities.scores import needed, read_scores
+    from app.engine.abilities import ability_of
+    from app.engine.abilities.scores import needed, read_scores
 
     scores = read_scores()
     lines, offered = [], True

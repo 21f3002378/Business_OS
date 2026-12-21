@@ -17,8 +17,8 @@ from sqlalchemy import select
 from app.core.errors import AppError
 from app.core.history import Actor
 from app.engine.catalog.paths import catalog_file
+from app.engine.gateway.adapters.fake import FakeAdapter, fill
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter, fill
 from app.models.company import Company, Membership
 from app.scenarios import client_orders
 from app.scenarios.base import ScenarioError

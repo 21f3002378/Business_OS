@@ -14,10 +14,10 @@ from sqlalchemy import select
 from app.core.admin import admin_only
 from app.core.errors import NotFoundError, ValidationFailedError
 from app.core.transaction import transaction
+from app.engine import model_list
 from app.extensions import db
 from app.models.admin import AdminLog
 from app.models.credits import CreditRequest, Wallet
-from app.runtime import model_list
 from app.services import (
     admin_access,
     admin_log,

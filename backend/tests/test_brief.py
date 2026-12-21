@@ -9,9 +9,9 @@ from office import USER, Office
 from sqlalchemy import func, select, update
 from till import TODAY, Till
 
+from app.engine.gateway.adapters.fake import FakeAdapter
+from app.engine.gateway.types import Refused, Transient
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter
-from app.gateway.types import Refused, Transient
 from app.models.company import Company
 from app.models.control import Approval
 from app.models.work import RunStep, Task, Trigger

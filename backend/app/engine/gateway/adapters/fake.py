@@ -11,8 +11,8 @@ import json
 from collections.abc import Callable
 from typing import Any, ClassVar
 
-from app.gateway.routes import Route
-from app.gateway.types import (
+from app.engine.gateway.routes import Route
+from app.engine.gateway.types import (
     ModelAnswer,
     ModelRequest,
     ModelTurn,

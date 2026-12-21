@@ -7,9 +7,9 @@ import pytest
 from sqlalchemy import select
 
 from app.core.history import Actor
+from app.engine.gateway.adapters.fake import FakeAdapter
+from app.engine.gateway.types import ToolResult
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter
-from app.gateway.types import ToolResult
 from app.models.company import Company
 from app.models.history import Event
 from app.models.org import Member

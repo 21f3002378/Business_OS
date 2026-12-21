@@ -11,8 +11,8 @@ from test_stock_report import TODAY, Workshop
 
 from app.core.errors import AppError
 from app.core.history import Actor
+from app.engine.gateway.adapters.fake import FakeAdapter, fill
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter, fill
 from app.models.company import Company
 from app.models.ledger import LedgerEntry
 from app.models.org import Member

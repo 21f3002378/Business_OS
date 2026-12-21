@@ -11,18 +11,7 @@ from sqlalchemy import select
 
 from app.config import BACKEND_DIR
 from app.core.errors import NotFoundError
-from app.engine.catalog.paths import catalog_dir
-from app.engine.tools import registry as tool_registry
-from app.engine.tools.registry import Tool, get_action, get_tool, register_tools
-from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter, _default
-from app.gateway.types import ModelTurn, ToolResult, UserText
-from app.models.company import Company
-from app.models.org import Member
-from app.models.work import RunStep, Task, Trigger
-from app.models.workforce import EmployeeSpec
-from app.packs.inventory.tools import TOOLS
-from app.runtime.agent import (
+from app.engine.agent import (
     PREAMBLE,
     PREAMBLE_WITH_FACTS,
     Brief,
@@ -31,6 +20,17 @@ from app.runtime.agent import (
     run_agent,
     system_prompt,
 )
+from app.engine.catalog.paths import catalog_dir
+from app.engine.gateway.adapters.fake import FakeAdapter, _default
+from app.engine.gateway.types import ModelTurn, ToolResult, UserText
+from app.engine.tools import registry as tool_registry
+from app.engine.tools.registry import Tool, get_action, get_tool, register_tools
+from app.extensions import db
+from app.models.company import Company
+from app.models.org import Member
+from app.models.work import RunStep, Task, Trigger
+from app.models.workforce import EmployeeSpec
+from app.packs.inventory.tools import TOOLS
 from app.services.execution import execute_task
 from app.services.specs import RoleError, get_job, load_roles
 from app.services.templates import load_templates
@@ -337,9 +337,11 @@ def test_no_model_is_called_in_a_web_request():
                 names = {alias.name for alias in node.names}
             else:
                 continue
-            if any(f"{name}.".startswith("app.gateway.") for name in names):
-                users.add(path.relative_to(BACKEND_DIR / "app").parts[0])
-    assert users <= {"gateway", "runtime", "cli"}
+            if any(f"{name}.".startswith("app.engine.gateway.") for name in names):
+                parts = path.relative_to(BACKEND_DIR / "app").parts
+                users.add(parts[1].removesuffix(".py") if parts[0] == "engine" else parts[0])
+    # The gateway itself, the agent loop and its helpers (once the "runtime"), the command line.
+    assert users <= {"gateway", "agent", "data_rule", "gate", "model_list", "steps", "cli"}
 
 
 # --- S3-14: tools and the gate ----------------------------------------------------------------

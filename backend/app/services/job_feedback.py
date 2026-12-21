@@ -21,11 +21,11 @@ from app.core.history import Actor, audit
 from app.core.names import Names
 from app.core.scope import scoped
 from app.core.transaction import transaction
+from app.engine.data_rule import ai_may_read
 from app.extensions import db
 from app.models.forms import WrongResult
 from app.models.org import Member
 from app.models.work import Task
-from app.runtime.data_rule import ai_may_read
 from app.services import job_card, talk, tasks
 from app.services.specs import get_job
 

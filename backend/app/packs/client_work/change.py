@@ -17,11 +17,11 @@ from app.core.quantities import plain
 from app.core.spoken_numbers import in_digits
 from app.core.task_kinds import TaskContext
 from app.core.words import GROUP_WORDS, list_words, speaks_of, words_of
+from app.engine.agent import Brief, answer_from_facts
+from app.engine.data_rule import ai_may_read
 from app.packs.client_work.figures import MOST_OF_ONE
 from app.packs.client_work.models import PriceItem
 from app.packs.client_work.reading import as_number, numbers_in
-from app.runtime.agent import Brief, answer_from_facts
-from app.runtime.data_rule import ai_may_read
 
 INSTRUCTIONS = """\
 You sent the owner this quote for a client. The owner answered with the text in "owner_wrote",

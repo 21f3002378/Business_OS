@@ -18,11 +18,10 @@ from sqlalchemy import select
 
 from app.core.task_kinds import NeedsHelp, TaskContext, TryAgainLater, WaitUntil
 from app.engine.catalog.employee_spec import Tier
-from app.extensions import db
-from app.gateway import limits
-from app.gateway.adapters import get_adapter
-from app.gateway.routes import Level, Route, Terms, routes_for
-from app.gateway.types import (
+from app.engine.gateway import limits
+from app.engine.gateway.adapters import get_adapter
+from app.engine.gateway.routes import Level, Route, Terms, routes_for
+from app.engine.gateway.types import (
     ModelAnswer,
     ModelError,
     ModelGone,
@@ -34,6 +33,7 @@ from app.gateway.types import (
     Usage,
     UserText,
 )
+from app.extensions import db
 from app.models.company import AI_AGREEMENT, Company
 from app.models.org import Member
 

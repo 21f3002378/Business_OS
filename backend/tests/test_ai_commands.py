@@ -5,8 +5,8 @@ The real check is run by hand. These tests prove that it can fail.
 
 import pytest
 
-from app.gateway.adapters.fake import FakeAdapter, fill
-from app.gateway.types import Transient
+from app.engine.gateway.adapters.fake import FakeAdapter, fill
+from app.engine.gateway.types import Transient
 from conftest import make_company
 
 

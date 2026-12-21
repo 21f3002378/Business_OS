@@ -12,7 +12,7 @@ from app.services.templates import load_templates
 from conftest import make_company
 
 APP_DIR = BACKEND_DIR / "app"
-CORE_PARTS = ("api", "core", "engine", "gateway", "models", "runtime", "services", "worker")
+CORE_PARTS = ("api", "core", "engine", "models", "services", "worker")
 
 
 def imported_modules(source: str) -> set[str]:

@@ -3,7 +3,7 @@
 import pytest
 
 from app.cli.team import catalog_of, load_cases
-from app.gateway.adapters.fake import FakeAdapter
+from app.engine.gateway.adapters.fake import FakeAdapter
 
 
 def test_every_case_asks_only_for_posts_its_business_can_have(ctx):

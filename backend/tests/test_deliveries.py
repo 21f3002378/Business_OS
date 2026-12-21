@@ -9,8 +9,8 @@ from test_studio import Lead, an_accepted_job, editor, owner_id
 
 from app.core.errors import AppError
 from app.core.history import Actor
+from app.engine.gateway.adapters.fake import FakeAdapter
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter
 from app.models.history import AuditEntry as AuditLog
 from app.packs.client_work import deliveries, jobs, pieces
 from app.packs.client_work.models import Delivery, JobPart
