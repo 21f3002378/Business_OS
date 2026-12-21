@@ -6,9 +6,9 @@ import pytest
 
 from app.core.errors import AppError
 from app.core.history import Actor
+from app.engine.execution import execute_task
 from app.extensions import db
 from app.services import posts, tasks
-from app.services.execution import execute_task
 from conftest import make_company
 
 

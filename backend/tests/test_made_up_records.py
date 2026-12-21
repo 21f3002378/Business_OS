@@ -9,6 +9,8 @@ from sqlalchemy import func, select
 
 from app.core.errors import AppError
 from app.core.history import Actor
+from app.engine.execution import execute_task
+from app.engine.workflows import start_playbook
 from app.extensions import db
 from app.models.contact import Contact
 from app.models.control import Approval
@@ -32,8 +34,6 @@ from app.scenarios.made_up import (
 from app.services import ledger
 from app.services.approvals import decide
 from app.services.building_blocks import building_blocks
-from app.services.execution import execute_task
-from app.services.playbooks import start_playbook
 from app.services.receivables import late_payments
 from conftest import make_company, make_user
 

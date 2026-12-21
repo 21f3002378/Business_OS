@@ -25,7 +25,9 @@ from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.engine.catalog.paths import catalog_file
 from app.engine.catalog.workflow_doc import PlaybookDoc
+from app.engine.dispatcher import next_due
 from app.engine.packs import registered_packs
+from app.engine.workflows import members_by_role, missing_roles
 from app.extensions import db
 from app.models.company import Company, CompanyPack
 from app.models.org import AT_WORK, Department, Member
@@ -33,9 +35,7 @@ from app.models.work import Playbook, Trigger
 from app.services import app_settings, credits, employees, people, tasks
 from app.services.building_blocks import MemberBlock, building_blocks, department_name
 from app.services.companies import get_company, origin_for, today_in
-from app.services.playbooks import members_by_role, missing_roles
 from app.services.specs import get_job, get_role, install_spec
-from app.services.triggers import next_due
 
 LONGEST_NAME = 120
 _TOOL_WORDS = catalog_file("talk", "tool_words.json")
@@ -81,7 +81,7 @@ def _blocks_for(lines: set[str]) -> list[MemberBlock]:
 
 def processes_needing(key: str, playbook_keys: list[str]) -> list[str]:
     """Titles of the processes (among these) that cannot run without this post."""
-    from app.services.playbook_files import _cached_playbooks
+    from app.engine.catalog.workflow_files import _cached_playbooks
 
     known = _cached_playbooks(current_app.config["PLAYBOOKS_DATA_DIR"])
     found = []

@@ -6,10 +6,10 @@ import pytest
 from plans import DANCE, DANCE_SAID, POTTERY, POTTERY_SAID, Aditi, said
 
 from app.cli.builder import load_businesses
+from app.engine.execution import execute_task
 from app.extensions import db
 from app.models.company import Company
 from app.packs.inventory.reconcile import check_records
-from app.services.execution import execute_task
 from conftest import csrf_headers, login, make_staff, make_user
 
 API = "/api/v1"

@@ -10,14 +10,14 @@ from sqlalchemy import func, select, update
 
 from app.core.history import emit_event
 from app.core.transaction import transaction
+from app.engine import dispatcher
+from app.engine.dispatcher import next_due
 from app.engine.packs import Pack, register_pack
+from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.history import Event
 from app.models.org import Member
 from app.models.work import Task, Trigger
-from app.services import triggers
-from app.services.tick import run_tick
-from app.services.triggers import next_due
 from conftest import make_company
 from crew import KIND, Crew, make_spec
 
@@ -212,7 +212,7 @@ def test_one_broken_event_does_not_hold_up_the_others(crew, monkeypatch, caplog)
     run_tick()
     for good in (False, True):
         emit(crew.company_id, payload={"good": good})
-    react = triggers._react
+    react = dispatcher._react
 
     def sometimes(event):
         if event.payload == {"good": False}:
@@ -220,7 +220,7 @@ def test_one_broken_event_does_not_hold_up_the_others(crew, monkeypatch, caplog)
         return react(event)
 
     with monkeypatch.context() as broken:
-        broken.setattr(triggers, "_react", sometimes)
+        broken.setattr(dispatcher, "_react", sometimes)
         assert run_tick().created == 1
     assert "could not be handled" in caplog.text
     waiting = select(Event.payload).where(Event.dispatched_at.is_(None), Event.type == "test.low")

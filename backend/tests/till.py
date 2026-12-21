@@ -7,6 +7,7 @@ from datetime import date, timedelta
 
 from app.core.history import Actor
 from app.engine.catalog.employee_spec import EmployeeSpecDoc
+from app.engine.execution import execute_task
 from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
@@ -15,7 +16,6 @@ from app.models.work import Task
 from app.models.workforce import EmployeeSpec
 from app.services import ledger
 from app.services.contacts import create_contact
-from app.services.execution import execute_task
 from app.services.job_offers import hiring_data
 from app.services.specs import install_spec
 from app.services.tasks import create_task

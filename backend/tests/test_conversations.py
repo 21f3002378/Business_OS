@@ -12,6 +12,7 @@ from test_stock_report import TODAY
 from app.core.history import Actor
 from app.core.task_kinds import get_task_kind
 from app.engine.catalog.paths import catalog_dir
+from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.control import Approval, Policy
 from app.models.org import Member
@@ -21,7 +22,6 @@ from app.packs.inventory import restock as restock_module
 from app.services import approvals, conversations
 from app.services import finance as finance_module
 from app.services.tasks import now_utc
-from app.services.tick import run_tick
 from conftest import csrf_headers, login, make_company, make_staff, make_user
 
 USER = Actor(kind="user", id="1")

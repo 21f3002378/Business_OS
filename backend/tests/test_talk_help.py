@@ -40,7 +40,7 @@ def test_a_lost_question_gets_what_she_can_do_in_each_language(money, model, use
 
 
 def test_garbage_from_the_model_is_help_not_a_failure(money, user_id, garbage, sent_jobs):
-    from app.services.execution import execute_task
+    from app.engine.execution import execute_task
 
     ask(money.company_id, "do something strange", user_id=user_id)
     while sent_jobs:

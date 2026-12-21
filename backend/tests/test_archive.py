@@ -7,14 +7,14 @@ from sqlalchemy import func, select, update
 
 from app.core.history import Actor, emit_event
 from app.core.transaction import transaction
+from app.engine.execution import execute_task
+from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.company import Company
 from app.models.history import AuditEntry, Event
 from app.models.work import Task, Trigger
 from app.services.companies import set_archived
-from app.services.execution import execute_task
 from app.services.tasks import STALE_READY, now_utc
-from app.services.tick import run_tick
 from conftest import OWNER_EMAIL, csrf_headers, login, make_company, make_staff, make_user
 from crew import KIND, reload, runs_of
 

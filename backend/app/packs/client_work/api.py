@@ -13,6 +13,7 @@ from app.core.errors import NotFoundError, ValidationFailedError
 from app.core.history import Actor
 from app.core.quantities import line_total_minor, plain
 from app.core.scope import company_access
+from app.engine import workflows
 from app.engine.data_rule import ai_may_read
 from app.engine.packs import pack_required
 from app.models.company import Company
@@ -55,7 +56,7 @@ from app.packs.client_work.schemas import (
     SplitStartedOut,
     StuckOut,
 )
-from app.services import forms, playbooks, tasks
+from app.services import forms, tasks
 from app.services.companies import get_company, today_in
 from app.services.contacts import get_contact
 
@@ -137,7 +138,7 @@ def follow_up_days(company_id):
 @spec.validate(json=FollowUpDays, resp=Response(HTTP_200=FollowUpDays, **_ERRORS), tags=TAGS)
 def set_follow_up_days(company_id):
     body: FollowUpDays = request.context.json
-    playbooks.set_setting(
+    workflows.set_setting(
         g.company_id, following_up.PLAYBOOK, following_up.SETTING, body.days, actor=_actor()
     )
     return FollowUpDays(days=following_up.days_of(g.company_id))

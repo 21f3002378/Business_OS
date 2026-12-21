@@ -12,6 +12,7 @@ from app.core.errors import AppError, NotFoundError
 from app.core.history import Actor
 from app.core.scope import scoped
 from app.core.transaction import transaction
+from app.engine.workflows import members_by_role
 from app.extensions import db
 from app.models.history import Event
 from app.models.ledger import CUSTOMER_ADVANCE, LedgerEntry
@@ -24,7 +25,6 @@ from app.services import ledger, tasks
 from app.services.companies import get_company, today_in
 from app.services.contacts import get_contact
 from app.services.ledger import Source
-from app.services.playbooks import members_by_role
 
 INVOICE_WORK = "cw.invoice"
 JOB_PART = "cw_job_part"

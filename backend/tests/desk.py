@@ -14,6 +14,7 @@ from app.core.errors import AppError
 from app.core.history import Actor
 from app.core.task_kinds import AskOwner
 from app.core.transaction import transaction
+from app.engine.execution import execute_task
 from app.engine.tools.registry import Action, Impact, ItemQuantity, register_actions
 from app.extensions import db
 from app.models.control import Approval
@@ -21,7 +22,6 @@ from app.models.ledger import LedgerEntry
 from app.services import ledger
 from app.services.approvals import decide
 from app.services.contacts import create_contact
-from app.services.execution import execute_task
 from app.services.policies import set_rule
 
 USER = Actor(kind="user", id="1")

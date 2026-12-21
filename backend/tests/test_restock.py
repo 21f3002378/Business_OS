@@ -11,6 +11,7 @@ from test_stock_report import TODAY, Workshop
 
 from app.core.errors import AppError
 from app.core.history import Actor
+from app.engine.execution import execute_task
 from app.engine.gateway.adapters.fake import FakeAdapter, fill
 from app.extensions import db
 from app.models.company import Company
@@ -33,7 +34,6 @@ from app.packs.inventory.restock import (
 from app.scenarios.simulator import Simulator
 from app.scenarios.spec import load_spec
 from app.services.contacts import create_contact, set_contact_status
-from app.services.execution import execute_task
 from app.services.tasks import create_task
 
 USER = Actor(kind="user", id="1")

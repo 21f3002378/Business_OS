@@ -9,10 +9,10 @@ from street import Street
 from app.core.history import Actor
 from app.engine.gateway.adapters.fake import FakeAdapter, fill
 from app.engine.gateway.types import Transient
+from app.engine.workflows import start_playbook
 from app.extensions import db
 from app.models.control import Approval
 from app.models.work import Task
-from app.services.playbooks import start_playbook
 from conftest import make_company
 
 

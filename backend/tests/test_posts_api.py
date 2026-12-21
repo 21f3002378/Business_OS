@@ -114,10 +114,10 @@ def test_an_added_ai_employee_starts_on_probation(app, ctx, owner_id):
 
 
 def test_trying_a_post_first_adds_nobody_and_asks_nothing(app, ctx, owner_id, sent_jobs):
+    from app.engine.execution import execute_task
     from app.models.control import Approval
     from app.models.org import Member
     from app.services import posts
-    from app.services.execution import execute_task
     from app.services.tasks import get_task
 
     company_id = make_company(app, owner_id)

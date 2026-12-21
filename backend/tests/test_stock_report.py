@@ -7,8 +7,10 @@ import pytest
 from sqlalchemy import select
 
 from app.core.history import Actor
+from app.engine.execution import execute_task
 from app.engine.gateway.adapters.fake import FakeAdapter
 from app.engine.gateway.types import ToolResult
+from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.company import Company
 from app.models.history import Event
@@ -25,9 +27,7 @@ from app.packs.inventory.stock import adjust_stock, make_product
 from app.scenarios.simulator import Simulator
 from app.scenarios.spec import load_spec
 from app.services.companies import today_in
-from app.services.execution import execute_task
 from app.services.tasks import create_task
-from app.services.tick import run_tick
 
 USER = Actor(kind="user", id="1")
 TODAY = date(2026, 12, 13)

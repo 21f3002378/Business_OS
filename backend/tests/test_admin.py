@@ -227,7 +227,7 @@ def test_a_setting_changes_at_once_and_is_logged(app, room):
 
 
 def test_a_worker_that_is_off_shows_red_and_a_tick_makes_it_green(app, room):
-    from app.services.tick import run_tick
+    from app.engine.tick import run_tick
 
     admin, _ = open_room(app, room)
     red = admin.get(f"{BASE}/admin/everything").get_json()["running"]

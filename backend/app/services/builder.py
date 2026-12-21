@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.errors import ValidationFailedError
 from app.core.words import says
+from app.engine.catalog.workflow_files import playbooks_of
 from app.engine.packs import registered_packs
 from app.services.building_blocks import (
     BuildingBlocks,
@@ -28,7 +29,6 @@ from app.services.building_blocks import (
     fits,
 )
 from app.services.person_words import department_key_for
-from app.services.playbook_files import playbooks_of
 from app.services.posts import processes_needing
 from app.services.specs import get_job
 from app.services.templates import CompanyTemplate, TemplateMember, get_template

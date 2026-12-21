@@ -27,7 +27,9 @@ from sqlalchemy import select
 from app.core import jobs
 from app.core.errors import AppError
 from app.core.history import Actor
+from app.engine import dispatcher
 from app.engine.catalog.paths import catalog_dir
+from app.engine.execution import execute_task
 from app.extensions import db
 from app.models.company import Company
 from app.models.control import Approval
@@ -39,11 +41,10 @@ from app.packs.client_work.enquiries import add_enquiry
 from app.packs.client_work.models import Delivery, Enquiry, Quote
 from app.packs.client_work.prices import add_price_item
 from app.scenarios.loader import mark_as_old_news
-from app.services import chat, forms, people, people_work, posts, triggers
+from app.services import chat, forms, people, people_work, posts
 from app.services.approvals import decide
 from app.services.companies import BEING_MADE, create_company
 from app.services.contacts import create_contact
-from app.services.execution import execute_task
 
 FOLDER = catalog_dir("scenarios") / "made_up" / "orders"
 # The points an order can reach, in their order
@@ -128,7 +129,7 @@ class OrdersSample:
         """The events of this company and the tasks they make, until nothing is left."""
         self.now = answers
         while True:
-            handled, _ = triggers.dispatch_events(datetime.now(UTC), company_id=self.company_id)
+            handled, _ = dispatcher.dispatch_events(datetime.now(UTC), company_id=self.company_id)
             if not handled and not self.kept:
                 break
             while self.kept:

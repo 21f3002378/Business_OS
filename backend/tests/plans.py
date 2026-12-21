@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from app.core.history import Actor
+from app.engine.execution import execute_task
 from app.engine.gateway.adapters.fake import FakeAdapter, fill
 from app.extensions import db
 from app.models.company import Company
 from app.models.work import Task
 from app.services import drafts
 from app.services.builder import Chosen
-from app.services.execution import execute_task
 
 POTTERY = (
     "We make clay pots and sell them from our small shop. On weekends we teach pottery classes "

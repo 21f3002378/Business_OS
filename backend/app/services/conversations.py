@@ -17,11 +17,11 @@ from sqlalchemy import select
 from app.core.pagination import Page, paginate
 from app.core.scope import scoped
 from app.core.task_kinds import get_task_kind, private_kinds
+from app.engine.delegation import MAX_DEPTH
 from app.extensions import db
 from app.models.control import Approval
 from app.models.org import Member
 from app.models.work import Task, TaskDependency
-from app.services.delegation import MAX_DEPTH
 from app.services.task_history import finished_time
 from app.services.tasks import get_task, visible_task
 

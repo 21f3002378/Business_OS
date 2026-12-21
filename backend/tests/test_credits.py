@@ -11,13 +11,13 @@ from sqlalchemy import func, select
 from app.core.history import Actor
 from app.core.task_kinds import NeedsHelp
 from app.engine.catalog.paths import catalog_dir
+from app.engine.execution import execute_task
+from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.company import Membership
 from app.models.credits import CreditEntry, CreditPrice
 from app.services import app_settings, credits
-from app.services.execution import execute_task
 from app.services.tasks import create_task, now_utc
-from app.services.tick import run_tick
 from crew import KIND, reload
 
 PRICE = 10

@@ -7,12 +7,13 @@ import pytest
 from sqlalchemy import select
 from studio import USER, Studio
 
+from app.engine import dispatcher
 from app.engine.gateway.adapters.fake import FakeAdapter
 from app.extensions import db
 from app.models.org import Department, Member
 from app.packs.client_work import job_view, pieces
 from app.packs.client_work.models import JobBrief, JobPiece, OrderDetail
-from app.services import people, people_work, posts, triggers
+from app.services import people, people_work, posts
 
 TEXT = (
     "What: promo reel\nHow many: 2 promo reels\n"
@@ -57,7 +58,7 @@ class Lead:
         db.session.commit()
 
     def run(self) -> None:
-        while triggers.dispatch_events(datetime.now(UTC))[0] or self.studio.sent_jobs:
+        while dispatcher.dispatch_events(datetime.now(UTC))[0] or self.studio.sent_jobs:
             self.studio.work()
         db.session.expire_all()
 

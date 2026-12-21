@@ -12,7 +12,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.core.redis import get_redis
 from app.extensions import db
 
-TICK_KEY = "bos:tick"  # the same key as services/running.py writes
+TICK_KEY = "bos:tick"  # the same key as engine/running.py writes
 WORKER_SECONDS = 180
 
 logger = logging.getLogger(__name__)

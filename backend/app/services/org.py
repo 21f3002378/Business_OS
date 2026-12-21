@@ -6,10 +6,10 @@ import uuid
 from dataclasses import dataclass
 
 from app.core.scope import scoped
+from app.engine.workflows import ProcessPlan, process_plans
 from app.extensions import db
 from app.models.company import Company
 from app.models.org import Department, Member
-from app.services.playbooks import ProcessPlan, process_plans
 
 
 @dataclass(frozen=True)

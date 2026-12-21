@@ -4,10 +4,10 @@ import logging
 
 from sqlalchemy import func, select
 
+from app.engine import tick as tick_service
+from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.history import Event
-from app.services import tick as tick_service
-from app.services.tick import run_tick
 from app.worker.tasks import tick
 from conftest import make_company, make_user
 from crew import reload
@@ -58,7 +58,7 @@ def test_a_broken_part_does_not_stop_the_recovery_of_tasks(crew, monkeypatch, ca
     def broken(now):
         raise ValueError("broken")
 
-    monkeypatch.setattr(tick_service.triggers, "dispatch_events", broken)
+    monkeypatch.setattr(tick_service.dispatcher, "dispatch_events", broken)
     from datetime import UTC, datetime, timedelta
 
     result = run_tick(datetime.now(UTC) + timedelta(minutes=3))

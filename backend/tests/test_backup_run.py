@@ -74,7 +74,7 @@ def _fake_dump(command):
 
 def test_the_time_of_the_last_copy_shows_in_the_light(app, ctx, monkeypatch):
     from app.core.redis import get_redis
-    from app.services import running
+    from app.engine import running
 
     get_redis().delete("bos:last_backup")
     bucket = FakeBucket()

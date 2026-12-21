@@ -8,13 +8,13 @@ from test_stock_report import TODAY
 
 from app.core.history import Actor
 from app.engine.gateway.adapters.fake import FakeAdapter, fill
+from app.engine.tick import run_tick
 from app.extensions import db
 from app.packs.inventory import position as position_module
 from app.packs.inventory import restock as restock_module
 from app.packs.inventory.change import find_mistakes, new_quantities
 from app.services import finance as finance_module
 from app.services.approvals import decide
-from app.services.tick import run_tick
 
 USER = Actor(kind="user", id="1")
 

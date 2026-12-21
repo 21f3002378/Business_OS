@@ -22,6 +22,7 @@ from app.core.history import Actor, audit
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.core.words import shortened
+from app.engine.dispatcher import restart_schedules
 from app.engine.packs import pack_fact
 from app.extensions import db
 from app.models.company import Company
@@ -32,7 +33,6 @@ from app.models.written import WrittenDown
 from app.services.agreement import agreement_of
 from app.services.briefs import MORNING_BRIEF
 from app.services.companies import get_company
-from app.services.triggers import restart_schedules
 
 START = "start"
 LONGEST_WORDS = 600

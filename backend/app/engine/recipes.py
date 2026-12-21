@@ -16,12 +16,12 @@ from app.core.live import announce
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.engine.catalog.paths import catalog_file
+from app.engine.dispatcher import OFF_BY_OWNER, next_due, now_utc
+from app.engine.workflows import process_plans
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Trigger
 from app.services.companies import get_company
-from app.services.playbooks import process_plans
-from app.services.triggers import OFF_BY_OWNER, next_due, now_utc
 
 _FILE = catalog_file("talk", "event_words.json")
 

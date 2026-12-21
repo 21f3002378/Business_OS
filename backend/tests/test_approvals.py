@@ -8,15 +8,15 @@ from sqlalchemy import func, select, update
 from app.core.errors import AppError, ForbiddenError
 from app.core.history import Actor
 from app.core.task_kinds import TaskKind, register_task_kinds
+from app.engine.execution import execute_task
+from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.control import Approval
 from app.models.history import AuditEntry, Event
 from app.models.work import Task
 from app.services import ledger
 from app.services.approvals import close_unanswered, decide
-from app.services.execution import execute_task
 from app.services.tasks import claim_task, now_utc
-from app.services.tick import run_tick
 from crew import KIND, reload
 from desk import BOXES, BUY, USER, Desk, at_once
 

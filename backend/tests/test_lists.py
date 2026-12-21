@@ -10,13 +10,13 @@ from talking import Browser
 
 from app.core.errors import ValidationFailedError
 from app.core.history import Actor
+from app.engine.execution import execute_task
 from app.engine.gateway.adapters.fake import FakeAdapter, fill
 from app.extensions import db
 from app.models.control import Approval
 from app.models.lists import CustomList, CustomRow
 from app.services import approvals, data_export, list_check, lists, posts, tasks
 from app.services.companies import get_company, today_in
-from app.services.execution import execute_task
 from conftest import make_company, make_staff
 
 

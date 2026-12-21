@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from studio import USER, Studio
 
 from app.core.errors import AppError
+from app.engine import dispatcher
 from app.engine.abilities import fill_form
 from app.engine.gateway.adapters.fake import FakeAdapter
 from app.extensions import db
@@ -15,7 +16,7 @@ from app.models.history import AuditEntry
 from app.models.work import Task
 from app.packs.client_work import orders
 from app.packs.client_work.models import OrderDetail, Quote
-from app.services import forms, posts, triggers
+from app.services import forms, posts
 
 EXAM = json.loads(
     (
@@ -66,7 +67,7 @@ class Desk:
         return enquiry
 
     def run(self) -> None:
-        while triggers.dispatch_events(datetime.now(UTC))[0] or self.studio.sent_jobs:
+        while dispatcher.dispatch_events(datetime.now(UTC))[0] or self.studio.sent_jobs:
             self.studio.work()
         db.session.expire_all()
 

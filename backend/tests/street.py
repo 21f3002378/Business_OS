@@ -9,6 +9,8 @@ from test_restock import Market
 from test_stock_report import TODAY
 
 from app.core.history import Actor
+from app.engine.execution import execute_task
+from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.control import Approval
 from app.models.ledger import LedgerEntry
@@ -19,8 +21,6 @@ from app.packs.inventory.orders import Line
 from app.packs.inventory.sales import create_sales_order, deliver_sales_order
 from app.services import ledger
 from app.services.contacts import create_contact
-from app.services.execution import execute_task
-from app.services.tick import run_tick
 
 USER = Actor(kind="user", id="1")
 

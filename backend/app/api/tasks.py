@@ -26,13 +26,13 @@ from app.api.spec import spec
 from app.core.errors import NotFoundError
 from app.core.history import Actor
 from app.core.scope import company_access
+from app.engine.delegation import dismiss, held_up_by, parts_of
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Run, RunStep, Task
 from app.services import approvals, asking, desk, job_feedback, people_work, task_history
 from app.services import tasks as tasks_service
 from app.services.asking import contacts
-from app.services.delegation import dismiss, held_up_by, parts_of
 from app.services.employees import mark_work
 
 bp = Blueprint("tasks", __name__)

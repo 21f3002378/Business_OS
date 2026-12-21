@@ -20,13 +20,13 @@ from app.core.scope import scoped
 from app.core.task_kinds import get_task_kind
 from app.core.transaction import transaction
 from app.engine.catalog.employee_spec import EmployeeSpecDoc
+from app.engine.dispatcher import install_triggers
 from app.engine.packs import registered_packs
 from app.engine.tools.registry import get_action, get_tool
 from app.extensions import db
 from app.models.company import Company
 from app.models.org import Member
 from app.models.workforce import EmployeeSpec
-from app.services.triggers import install_triggers
 
 
 class RoleError(ValueError):

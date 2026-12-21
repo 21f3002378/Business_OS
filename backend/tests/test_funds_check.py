@@ -9,6 +9,7 @@ from test_stock_report import TODAY
 
 from app.core.history import Actor
 from app.core.task_kinds import PartResult, TaskContext
+from app.engine.execution import execute_task
 from app.engine.gateway.adapters.fake import FakeAdapter, fill
 from app.extensions import db
 from app.models.company import Company
@@ -17,7 +18,6 @@ from app.models.work import Task
 from app.services import finance as finance_service
 from app.services import ledger
 from app.services.contacts import create_contact
-from app.services.execution import execute_task
 from app.services.finance import cash_after
 from app.services.specs import get_role, install_spec
 from app.services.tasks import create_task
@@ -156,7 +156,7 @@ def check_with(company_id, member, purchase, monkeypatch) -> tuple[dict, list]:
 
     kind = finance.FUNDS_CHECK_KIND
     monkeypatch.setattr(
-        "app.services.execution.get_task_kind",
+        "app.engine.execution.get_task_kind",
         lambda key: type(kind)(FUNDS_CHECK, with_a_plan),
     )
     task, _ = create_task(company_id, type=FUNDS_CHECK, title="Check", member=member, actor=USER)

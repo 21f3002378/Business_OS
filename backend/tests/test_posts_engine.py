@@ -5,10 +5,10 @@ from office import USER
 from sqlalchemy import func, select
 
 from app.core.errors import AppError
+from app.engine.workflows import members_by_role
 from app.extensions import db
 from app.models.work import Playbook, Trigger
 from app.services import posts
-from app.services.playbooks import members_by_role
 
 
 def test_every_post_is_listed_with_its_holder(company_id):

@@ -21,6 +21,7 @@ from app.engine.agent import (
     system_prompt,
 )
 from app.engine.catalog.paths import catalog_dir
+from app.engine.execution import execute_task
 from app.engine.gateway.adapters.fake import FakeAdapter, _default
 from app.engine.gateway.types import ModelTurn, ToolResult, UserText
 from app.engine.tools import registry as tool_registry
@@ -31,7 +32,6 @@ from app.models.org import Member
 from app.models.work import RunStep, Task, Trigger
 from app.models.workforce import EmployeeSpec
 from app.packs.inventory.tools import TOOLS
-from app.services.execution import execute_task
 from app.services.specs import RoleError, get_job, load_roles
 from app.services.templates import load_templates
 from conftest import make_company

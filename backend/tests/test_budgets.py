@@ -9,12 +9,12 @@ from talking import Browser
 from test_credits import turn_on
 
 from app.core.history import Actor
+from app.engine.execution import execute_task
+from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.credits import CreditEntry
 from app.models.history import Event
 from app.services import budgets, credits
-from app.services.execution import execute_task
-from app.services.tick import run_tick
 from conftest import make_company, make_staff, make_user
 from crew import reload
 

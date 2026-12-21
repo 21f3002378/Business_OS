@@ -10,18 +10,19 @@ from studio import USER
 from test_job_pieces import accepted, owner_id, person
 
 from app.core.errors import ForbiddenError, NotFoundError, ValidationFailedError
+from app.engine import dispatcher
 from app.extensions import db
 from app.models.chat import ChatMessage
 from app.models.control import Approval
 from app.models.org import Member
 from app.models.work import Task
 from app.packs.client_work import chatting, pieces
-from app.services import chat, people_work, triggers
+from app.services import chat, people_work
 from conftest import make_staff
 
 
 def dispatch():
-    while triggers.dispatch_events(datetime.now(UTC))[0]:
+    while dispatcher.dispatch_events(datetime.now(UTC))[0]:
         pass
     db.session.commit()
 

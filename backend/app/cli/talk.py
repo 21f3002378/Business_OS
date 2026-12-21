@@ -29,6 +29,7 @@ from app.core.periods import period_named
 from app.core.scope import scoped
 from app.core.sentences import LANGUAGES, say
 from app.core.transaction import transaction
+from app.engine.execution import execute_task
 from app.extensions import db
 from app.models.company import Company, CompanyPlan, Membership
 from app.models.contact import Contact
@@ -44,7 +45,6 @@ from app.scenarios.made_up import fill_company_with_records
 from app.services import company_profile, credits, ledger, receivables, talk
 from app.services.companies import create_company, set_archived, today_in
 from app.services.contacts import create_contact
-from app.services.execution import execute_task
 from app.services.period_report import period_report
 
 QUESTIONS = BACKEND_DIR / "evals" / "talk_questions.json"

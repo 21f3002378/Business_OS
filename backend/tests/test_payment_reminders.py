@@ -9,6 +9,7 @@ from till import TODAY, Till
 
 from app.core.errors import AppError
 from app.core.history import Actor
+from app.engine.execution import execute_task
 from app.engine.gateway.adapters.fake import FakeAdapter
 from app.extensions import db
 from app.models.contact import Contact
@@ -19,7 +20,6 @@ from app.scenarios.spec import load_spec
 from app.services import receivables
 from app.services.approvals import decide
 from app.services.contacts import create_contact, set_contact_status
-from app.services.execution import execute_task
 from app.services.receivables import late_payments
 from app.workforce.reminders import PAYMENT_REMINDERS, find_mistakes, hide_customers, in_this_go
 from desk import at_once

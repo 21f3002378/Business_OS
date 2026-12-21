@@ -10,11 +10,12 @@ from test_triggers import LOW, all_tasks, emit, schedule
 
 from app.core.history import Actor
 from app.core.transaction import transaction
+from app.engine import recipes
+from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.history import AuditEntry
 from app.models.work import Trigger
-from app.services import posts, recipes
-from app.services.tick import run_tick
+from app.services import posts
 from conftest import make_company, make_staff, make_user
 
 

@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from till import TODAY, Till
 
 from app.core.errors import AppError, NotFoundError, ValidationFailedError
+from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.control import Approval
 from app.models.history import AuditEntry
@@ -20,7 +21,6 @@ from app.services.employees import evidence, mark_work, possible_steps, take_ste
 from app.services.org import get_org_graph
 from app.services.policies import set_rule
 from app.services.tasks import ask_for_work, now_utc
-from app.services.tick import run_tick
 from app.workforce.reminders import PAYMENT_REMINDERS
 
 

@@ -11,6 +11,7 @@ from till import TODAY, Till
 
 from app.engine.gateway.adapters.fake import FakeAdapter
 from app.engine.gateway.types import Refused, Transient
+from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.company import Company
 from app.models.control import Approval
@@ -19,7 +20,6 @@ from app.services import receivables
 from app.services.asking import ask
 from app.services.briefs import MORNING_BRIEF, look_at_morning, todays_brief
 from app.services.employees import mark_work, take_step
-from app.services.tick import run_tick
 from app.workforce.brief import describe_morning, find_mistakes, plain_words
 from conftest import make_company
 

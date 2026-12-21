@@ -10,14 +10,15 @@ from sqlalchemy import select, update
 from app.core.errors import AppError
 from app.core.history import Actor
 from app.core.task_kinds import HandOut, NeedsHelp, Part
+from app.engine import delegation
+from app.engine.delegation import DelegationError, dismiss, parts_of
+from app.engine.execution import execute_task
+from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.history import AuditEntry, Event
 from app.models.work import Run, Task, TaskDependency
-from app.services import delegation, tasks
-from app.services.delegation import DelegationError, dismiss, parts_of
-from app.services.execution import execute_task
+from app.services import tasks
 from app.services.tasks import try_again
-from app.services.tick import run_tick
 from crew import KIND, reload, runs_of
 
 USER = Actor(kind="user", id="1")

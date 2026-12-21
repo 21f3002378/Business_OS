@@ -14,12 +14,12 @@ from app.core.errors import AppError
 from app.core.history import Actor
 from app.core.task_kinds import NeedsHelp, TryAgainLater, WaitUntil
 from app.core.transaction import after_commit, transaction
+from app.engine.execution import UNEXPECTED, execute_task
+from app.engine.tick import run_tick
 from app.extensions import db
 from app.models.history import AuditEntry, Event
 from app.models.work import Run, Task
 from app.services import tasks
-from app.services.execution import UNEXPECTED, execute_task
-from app.services.tick import run_tick
 from app.worker.tasks import execute
 from crew import KIND, reload, runs_of
 

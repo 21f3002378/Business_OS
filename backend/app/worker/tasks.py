@@ -8,10 +8,10 @@ import uuid
 from celery import shared_task
 
 from app.core.jobs import EXECUTE_TASK
+from app.engine.execution import execute_task
+from app.engine.tick import run_tick
 from app.services import notices
-from app.services.execution import execute_task
 from app.services.notices import SEND_NOTICE
-from app.services.tick import run_tick
 
 logger = logging.getLogger(__name__)
 

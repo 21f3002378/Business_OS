@@ -88,7 +88,7 @@ def fill_company(
     ``head`` is already there when the company was a draft: it keeps its place and its work.
     """
     # These services need this module themselves
-    from app.services.playbook_files import install_playbook, playbooks_of
+    from app.engine.catalog.workflow_files import install_playbook, playbooks_of
     from app.services.specs import get_job, install_spec
 
     copied_origin = "generated" if company.is_sample else "system"
@@ -201,7 +201,7 @@ def set_archived(company_id: uuid.UUID, archived: bool, *, actor: Actor) -> Comp
 
     While it is archived its schedules and events start nothing, and its tasks wait.
     """
-    from app.services.triggers import restart_schedules
+    from app.engine.dispatcher import restart_schedules
 
     with transaction():
         company = db.session.scalar(

@@ -110,19 +110,19 @@ def test_the_tick_leaves_a_company_being_made_alone(app, ctx, company_id):
 
     from app.core.history import emit_event
     from app.core.transaction import transaction
+    from app.engine import dispatcher
     from app.models.history import Event
-    from app.services import triggers
 
     company = db.session.get_one(Company, company_id)
     company.settings = company.settings | {BEING_MADE: True}
     with transaction():
         emit_event(company_id, "test.something", {})
     now = datetime.now(UTC)
-    triggers.dispatch_events(now)
+    dispatcher.dispatch_events(now)
     waiting = select(Event).where(Event.company_id == company_id, Event.dispatched_at.is_(None))
     assert db.session.scalars(waiting).all()
     # The command that makes it handles its own events
-    triggers.dispatch_events(now, company_id=company_id)
+    dispatcher.dispatch_events(now, company_id=company_id)
     assert not db.session.scalars(waiting.execution_options(populate_existing=True)).all()
 
 

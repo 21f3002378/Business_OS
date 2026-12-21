@@ -16,10 +16,10 @@ from app.core.task_kinds import get_task_kind
 from app.core.transaction import transaction
 from app.engine.catalog.workflow_doc import PlaybookDoc
 from app.engine.packs import registered_packs
+from app.engine.workflows import members_by_role, missing_roles
 from app.extensions import db
 from app.models.company import Company
 from app.models.work import Playbook, Trigger
-from app.services.playbooks import members_by_role, missing_roles
 from app.services.specs import get_job
 from app.services.templates import CompanyTemplate
 

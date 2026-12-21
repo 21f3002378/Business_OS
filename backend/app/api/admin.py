@@ -14,7 +14,7 @@ from sqlalchemy import select
 from app.core.admin import admin_only
 from app.core.errors import NotFoundError, ValidationFailedError
 from app.core.transaction import transaction
-from app.engine import model_list
+from app.engine import model_list, running
 from app.extensions import db
 from app.models.admin import AdminLog
 from app.models.credits import CreditRequest, Wallet
@@ -29,7 +29,6 @@ from app.services import (
     job_feedback,
     owner_limits,
     owner_logins,
-    running,
 )
 from app.services import wishes as wishes_service
 

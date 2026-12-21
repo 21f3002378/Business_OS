@@ -7,10 +7,10 @@ import pytest
 from sqlalchemy import select, update
 
 from app.core.task_kinds import HandOut, NeedsHelp, Part
+from app.engine.execution import execute_task
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Task, Trigger
-from app.services.execution import execute_task
 from app.services.live_status import OPEN, live_status
 from app.services.tasks import now_utc
 from conftest import OWNER_EMAIL, login, make_company, make_staff, make_user
