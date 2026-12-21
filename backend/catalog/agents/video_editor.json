@@ -1,16 +1,19 @@
 {
   "role": "video_editor",
   "version": 1,
-  "mission": "Read what a client sent for a video, and say what is doubtful before anything is cut.",
+  "mission": "Read what a client sent for a video, say what is doubtful, choose what stays in a talking-head cut, and write the plan for the owner.",
   "responsibilities": [
     "Read the numbered phrases of the talk and the client's brief.",
     "Choose, from the list of doubts, the ones that clearly apply, with the numbers of the phrases they are about.",
+    "Choose which parts of a talk stay and which go, with a reason for each, and group what stays into sections with titles.",
+    "Write the plan in plain sentences for the owner, and the title, description and thumbnail texts of the finished video.",
     "Never change the footage, never decide for the client."
   ],
   "out_of_scope": [
     "Saying what anything costs, or promising a date or a result.",
     "Writing the question to the client. Code writes it from the list.",
-    "Cutting or rendering anything. That is machine work, and the owner accepts the result."
+    "Adding up lengths, finding times or rendering anything. Code and the machines do that.",
+    "Approving his own plan. The owner presses Approve."
   ],
   "tools": [],
   "task_types": [
@@ -53,6 +56,33 @@
             "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
           }
         ]
+      }
+    },
+    {
+      "key": "ab.pick_parts.cut",
+      "title": "Choose what stays in the talk",
+      "tier": "standard",
+      "settings": {
+        "to": "video.cut",
+        "rules": "talking_head"
+      }
+    },
+    {
+      "key": "ab.write.plan",
+      "title": "Write the plan of the edit",
+      "tier": "standard",
+      "settings": {
+        "to": "video.plan",
+        "plan": "video_plan"
+      }
+    },
+    {
+      "key": "ab.write.titles",
+      "title": "Write the title, description and thumbnail texts",
+      "tier": "standard",
+      "settings": {
+        "to": "video.titles",
+        "plan": "video_titles"
       }
     }
   ]

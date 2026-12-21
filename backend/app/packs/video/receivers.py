@@ -167,3 +167,86 @@ def _keep_answer(context: TaskContext, settings: Any, result: dict[str, Any]) ->
 
 
 ANSWER_RECEIVER = Receiver(ANSWER, _gather_answer, _keep_answer)
+
+
+# --- The cut: the parts that stay, the plan, the titles (S39-03) -------------------------------
+
+CUT = "video.cut"
+PLAN = "video.plan"
+TITLES = "video.titles"
+
+
+def _enquiry_of(context: TaskContext) -> uuid.UUID:
+    """The order: a workflow gives ``enquiry_id``, an event gives it in its payload."""
+    if "enquiry_id" in context.input:
+        return uuid.UUID(str(context.input["enquiry_id"]))
+    return uuid.UUID(str(context.input["event"]["enquiry_id"]))
+
+
+def _gather_cut(context: TaskContext, settings: Any) -> dict[str, Any] | None:
+    from app.core.task_kinds import NeedsHelp
+    from app.packs.video import cutting
+
+    given = cutting.given_for(context.company_id, _enquiry_of(context))
+    if given is None:
+        raise NeedsHelp("The words of the main talk are not ready, so nothing can be chosen.")
+    return given
+
+
+def _keep_cut(context: TaskContext, settings: Any, result: dict[str, Any]) -> dict[str, Any]:
+    from app.core.task_kinds import NeedsHelp
+    from app.packs.video import cutting
+
+    if result.get("problems"):
+        raise NeedsHelp("The choice of parts was not right: " + " ".join(result["problems"][:3]))
+    cut = cutting.keep_choice(
+        context.company_id, _enquiry_of(context), result, actor=_actor(context)
+    )
+    return {"cut_id": str(cut.id), "round": cut.round}
+
+
+CUT_RECEIVER = Receiver(CUT, _gather_cut, _keep_cut)
+
+
+def _gather_plan(context: TaskContext, settings: Any) -> dict[str, Any] | None:
+    from app.packs.video import cutting
+
+    cut = cutting.latest_cut(context.company_id, _enquiry_of(context))
+    if cut is None or cut.state != "planned" or (cut.plan or {}).get("text"):
+        return None
+    return {"facts": cutting.plan_facts(cut), "language": "en"}
+
+
+def _keep_plan(context: TaskContext, settings: Any, result: dict[str, Any]) -> dict[str, Any]:
+    from app.packs.video import cutting
+
+    cut = cutting.keep_plan(
+        context.company_id, _enquiry_of(context), result["text"], actor=_actor(context)
+    )
+    return {"cut_id": str(cut.id)} if cut else {}
+
+
+PLAN_RECEIVER = Receiver(PLAN, _gather_plan, _keep_plan)
+
+
+def _gather_titles(context: TaskContext, settings: Any) -> dict[str, Any] | None:
+    from app.packs.video import cutting
+
+    enquiry_id = _enquiry_of(context)
+    cut = cutting.latest_cut(context.company_id, enquiry_id)
+    if cut is None or cut.state not in ("cut", "rendered", "checked", "final"):
+        return None
+    phrases = cutting.phrases_of_main(context.company_id, enquiry_id)
+    return {"facts": cutting.titles_facts(cut, phrases), "language": "en"}
+
+
+def _keep_titles(context: TaskContext, settings: Any, result: dict[str, Any]) -> dict[str, Any]:
+    from app.packs.video import cutting
+
+    cut = cutting.keep_titles(
+        context.company_id, _enquiry_of(context), result["text"], actor=_actor(context)
+    )
+    return {"cut_id": str(cut.id)} if cut else {}
+
+
+TITLES_RECEIVER = Receiver(TITLES, _gather_titles, _keep_titles)

@@ -76,3 +76,56 @@ def test_promises_are_found():
     assert promises("We can do it for ₹5000") == ["₹"]
     assert "discount" in promises("I will give a discount")
     assert promises("What length should the video be?") == []
+
+
+# --- Sentence counts and fixed layouts of text plans (S39-03) ---------------------------------
+
+
+def test_a_text_plan_with_a_layout_checks_every_line():
+    from app.engine.abilities.lists import get_plan
+    from app.engine.abilities.write import layout_of, read_text, sentences_of
+
+    plan = get_plan("video_titles")
+    good = (
+        "Title: How to cook dal\nDescription: A simple dal. Wash the lentils first.\n"
+        "Thumbnails: Easy dal | Wash first | Ready now"
+    )
+    facts = {"topic": "dal"}
+    found, problems = layout_of(plan, good)
+    assert problems == [] and found["Title"] == "How to cook dal"
+    assert read_text(plan, facts, {"text": good})[1] == []
+    long_title = good.replace("How to cook dal", "x" * 71)
+    assert any("at most 70" in each for each in layout_of(plan, long_title)[1])
+    assert any(
+        "exactly 3 pieces" in each for each in layout_of(plan, good.replace(" | Ready now", ""))[1]
+    )
+    assert any(
+        "at least 2 sentences" in each
+        for each in layout_of(plan, good.replace(" Wash the lentils first.", ""))[1]
+    )
+    assert any(
+        "5 words" in each or "at most 4 words" in each
+        for each in layout_of(plan, good.replace("Ready now", "A very long thumbnail text"))[1]
+    )
+    assert any(
+        "'Thumbnails:'" in each for each in layout_of(plan, "Title: a\nDescription: A. B.")[1]
+    )
+    assert sentences_of("One. Two! Three? चार।") == ["One", "Two", "Three", "चार"]
+
+
+def test_a_text_plan_can_ask_for_four_to_eight_sentences():
+    from app.engine.abilities.lists import get_plan
+    from app.engine.abilities.write import read_text
+
+    plan = get_plan("video_plan")
+    facts = {"sections": "Start, Middle", "length": "about 2 minutes"}
+    four = (
+        "We keep the points. We cut two mistakes. Sections: Start, Middle. It is about 2 minutes."
+    )
+    assert read_text(plan, facts, {"text": four})[1] == []
+    assert any(
+        "at least 4" in each
+        for each in read_text(plan, facts, {"text": "Sections: Start, Middle, about 2 minutes."})[1]
+    )
+    nine = " ".join(f"Sentence {n}." for n in range(1, 10)) + " Start, Middle about 2 minutes"
+    assert any("at most 8" in each for each in read_text(plan, facts, {"text": nine})[1])

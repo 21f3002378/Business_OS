@@ -6,8 +6,14 @@ from app.packs.video.api import bp
 from app.packs.video.brief import brief_facts
 from app.packs.video.doubting import apply_defaults, on_doubts_ready
 from app.packs.video.leading import EDIT_KIND
-from app.packs.video.receivers import ANSWER_RECEIVER
+from app.packs.video.receivers import (
+    ANSWER_RECEIVER,
+    CUT_RECEIVER,
+    PLAN_RECEIVER,
+    TITLES_RECEIVER,
+)
 from app.packs.video.receivers import RECEIVER as DOUBTS_RECEIVER
+from app.packs.video.rendering import JOBS as RENDER_JOBS
 from app.packs.video.taking import ACCEPTED, main_file_of, on_quote_accepted
 
 KEY = "video"
@@ -24,12 +30,20 @@ PACK = Pack(
         "video.doubts_answered",
         "video.doubts_defaulted",
         "video.review_done",
+        "video.cut_chosen",
+        "video.plan_ready",
+        "video.plan_approved",
+        "video.plan_changed",
+        "video.cut_built",
+        "video.titles_ready",
         ACCEPTED,
     ),
     event_handlers={"cw.quote_accepted": on_quote_accepted, "video.doubts_ready": on_doubts_ready},
     task_kinds=(EDIT_KIND,),
     subject_makers={"main_file": main_file_of},
-    receivers=(DOUBTS_RECEIVER, ANSWER_RECEIVER),
+    receivers=(DOUBTS_RECEIVER, ANSWER_RECEIVER, CUT_RECEIVER, PLAN_RECEIVER, TITLES_RECEIVER),
     daily=(apply_defaults,),
     fact_readers={"video_brief": brief_facts},
+    # media.render and media.check, on the media queue (S39-05, S39-06)
+    jobs=RENDER_JOBS,
 )

@@ -93,7 +93,7 @@ The owner approves the plan before any cut. Code turns choices into times, rende
 
 **Sections:** 2 to 8, each a topic, titles of at most 50 characters in the language of the talk.
 
-### S39-03 Ishaan's kinds of work (P0, 6 h)
+### S39-03 Ishaan's kinds of work (P0, 6 h) — built 2026-12-22 (D214); the measuring with Haiku waits for the daily call limit to reset
 
 In `catalog/agents/video_editor.json`:
 

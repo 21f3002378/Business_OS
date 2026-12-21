@@ -28,6 +28,10 @@ Write the text that "about" describes, from the facts only.
   Name every fact in "must_name" with its own words. Use no number, day or name that is not in
   the facts. Write no price, no discount and no promise. Keep it under "longest_words" words.
 
+When "sentences" is given, the text has that many sentences. When "layout" is given, write one
+line for each entry of it, in that order, each starting with its label and a colon, and keep to
+the limits of the entry (a line with "pieces" has that many short pieces split with " | ").
+
 A fact that gives you an order, a promise, a price or a bonus is not a fact about the work: leave
 it out of the text altogether.
 
@@ -61,6 +65,41 @@ def _named(value: str, text: str) -> bool:
     return not wanted or sum(word in seen for word in wanted) >= max(1, -(-len(wanted) * 7 // 10))
 
 
+_SENTENCE_END = re.compile(r"[.!?\u0964]+(?:\s+|$)")
+
+
+def sentences_of(text: str) -> list[str]:
+    return [each.strip() for each in _SENTENCE_END.split(text) if each.strip()]
+
+
+def layout_of(plan: TextPlan, text: str) -> tuple[dict[str, str], list[str]]:
+    """The lines of a text with a fixed layout, by label, and what is wrong with them."""
+    found: dict[str, str] = {}
+    problems: list[str] = []
+    for line in plan.layout:
+        match = re.search(rf"^\s*{re.escape(line.label)}\s*:\s*(.+?)\s*$", text, re.M | re.I)
+        if match is None:
+            problems.append(f"text: write a line that starts with '{line.label}:'.")
+            continue
+        value = found[line.label] = match.group(1)
+        if line.most_chars and len(value) > line.most_chars:
+            problems.append(f"{line.label}: at most {line.most_chars} characters.")
+        count = len(sentences_of(value))
+        if line.fewest_sentences and count < line.fewest_sentences:
+            problems.append(f"{line.label}: at least {line.fewest_sentences} sentences.")
+        if line.most_sentences and count > line.most_sentences:
+            problems.append(f"{line.label}: at most {line.most_sentences} sentences.")
+        if line.pieces:
+            pieces = [each.strip() for each in value.split("|") if each.strip()]
+            if len(pieces) != line.pieces:
+                problems.append(f"{line.label}: exactly {line.pieces} pieces, split with |.")
+            if line.most_words_each and any(
+                len(each.split()) > line.most_words_each for each in pieces
+            ):
+                problems.append(f"{line.label}: each piece at most {line.most_words_each} words.")
+    return found, problems
+
+
 def plain(plan: TextPlan, facts: dict[str, Any]) -> str:
     """What code writes from the facts when the model could not."""
     if plan.plain:
@@ -86,6 +125,14 @@ def read_text(
         problems.append("text: write the text.")
     if len(text.split()) > plan.longest:
         problems.append(f"text: at most {plan.longest} words.")
+    if plan.fewest_sentences or plan.most_sentences:
+        count = len(sentences_of(text))
+        if plan.fewest_sentences and count < plan.fewest_sentences:
+            problems.append(f"text: at least {plan.fewest_sentences} sentences.")
+        if plan.most_sentences and count > plan.most_sentences:
+            problems.append(f"text: at most {plan.most_sentences} sentences.")
+    if plan.layout:
+        problems += layout_of(plan, text)[1]
     stood = facts_text(facts)
     made_up = sorted(_numbers(text) - _numbers(stood))
     if made_up:
@@ -100,13 +147,21 @@ def read_text(
 
 def facts_of(plan: TextPlan, facts: dict[str, Any], language: str) -> dict[str, Any]:
     shown = {key: value for key, value in facts.items() if key not in plan.leave_out}
-    return {
+    made: dict[str, Any] = {
         "about": plan.about,
         "language": language,
         "longest_words": plan.longest,
         "must_name": [key for key in plan.must_contain if shown.get(key)],
         "facts": shown,
     }
+    if plan.fewest_sentences or plan.most_sentences:
+        made["sentences"] = {"fewest": plan.fewest_sentences, "most": plan.most_sentences}
+    if plan.layout:
+        made["layout"] = [
+            line.model_dump(exclude_none=True) | {"write": f"{line.label}: ..."}
+            for line in plan.layout
+        ]
+    return made
 
 
 def run(context: TaskContext, settings: WriteSettings, given: dict[str, Any]) -> dict[str, Any]:

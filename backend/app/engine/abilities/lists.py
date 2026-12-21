@@ -50,6 +50,18 @@ class StepList(_Strict):
         return next((each for each in self.steps if each.key == key), None)
 
 
+class Line(_Strict):
+    """One line of a text with a fixed layout, "Label: words". Code checks it (S39-03)."""
+
+    label: Annotated[str, StringConstraints(min_length=1, max_length=30)]
+    most_chars: int | None = Field(default=None, ge=1, le=600)
+    fewest_sentences: int | None = Field(default=None, ge=1, le=20)
+    most_sentences: int | None = Field(default=None, ge=1, le=20)
+    # A line of several short pieces, "one | two | three"
+    pieces: int | None = Field(default=None, ge=2, le=10)
+    most_words_each: int | None = Field(default=None, ge=1, le=30)
+
+
 class TextPlan(_Strict):
     about: Annotated[str, StringConstraints(min_length=1, max_length=600)]
     # Keys of facts that the text must name, when the facts have them
@@ -58,6 +70,11 @@ class TextPlan(_Strict):
     leave_out: tuple[Key, ...] = ()
     longest: int = Field(default=160, ge=10, le=600)
     longest_line: int = Field(default=30, ge=5, le=100)
+    # How many sentences the whole text has (when it has no fixed layout)
+    fewest_sentences: int | None = Field(default=None, ge=1, le=30)
+    most_sentences: int | None = Field(default=None, ge=1, le=30)
+    # A fixed layout: one "Label: ..." line each, in this order
+    layout: tuple[Line, ...] = ()
     # What code writes when the model could not: {fact_key} stands for a fact; empty = a list
     plain: str = Field(default="", max_length=600)
 
