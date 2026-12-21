@@ -205,7 +205,7 @@ Either way it is the "Open in DaVinci Resolve or Premiere" download. Test: the f
 
 Test the whole run with fakes. Steps 1 to 3 are `only_once`; round 2 starts at the cut.
 
-### S39-09 The order page (P0, 5 h)
+### S39-09 The order page (P0, 5 h) — built 2026-12-22 (browser check at the end of the sprint)
 
 On the order, in calm design (D107):
 - the plan card;

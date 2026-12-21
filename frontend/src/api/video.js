@@ -50,3 +50,55 @@ export const useDoubtAnswers = (companyId, orderId, chosen = {}) =>
 /** @returns {Promise<DoubtsPanel>} */
 export const doubtsNoteSent = (companyId, orderId) =>
   api.post(`${base(companyId, orderId)}/note-sent`)
+
+/**
+ * @typedef {object} CutSection
+ * @property {string} title
+ * @property {number | null} [start] seconds in the made video
+ * @property {number | null} [end]
+ */
+
+/**
+ * @typedef {object} CutCheck
+ * @property {string} key
+ * @property {boolean} ok
+ * @property {string} reason
+ */
+
+/**
+ * @typedef {object} Cut
+ * @property {string} id
+ * @property {number} round
+ * @property {'planned' | 'approved' | 'cut' | 'rendered' | 'checked' | 'final'} state
+ * @property {string | null} plan_text Ishaan's plan in plain sentences
+ * @property {string | null} change what the owner asked to change, if anything
+ * @property {CutSection[]} sections
+ * @property {number | null} total seconds of the made video
+ * @property {CutCheck[]} checks
+ * @property {{ title: string, description: string, thumbnails: string[], chapters: CutSection[] } | null} titles
+ * @property {string | null} preview_file_id
+ * @property {string | null} final_file_id
+ * @property {{ key: string, label: string }[]} downloads
+ * @property {boolean} may_make_final
+ * @property {boolean} final_pressed
+ */
+
+const cutBase = (companyId, orderId) =>
+  `/companies/${encodeURIComponent(companyId)}/video/orders/${encodeURIComponent(orderId)}/cut`
+
+/** @returns {Promise<{ cut: Cut | null }>} */
+export const getCut = (companyId, orderId) => api.get(cutBase(companyId, orderId))
+
+/** The owner presses Approve: the cut may be made. */
+export const approveCut = (companyId, orderId) => api.post(`${cutBase(companyId, orderId)}/approve`)
+
+/** One sentence: Ishaan plans again. It approves nothing. */
+export const changeCut = (companyId, orderId, text) =>
+  api.post(`${cutBase(companyId, orderId)}/change`, { text })
+
+/** "Make the final file". */
+export const makeFinal = (companyId, orderId) => api.post(`${cutBase(companyId, orderId)}/final`)
+
+/** The address of a download of the cut: subtitles, timeline files. */
+export const cutDownloadUrl = (companyId, orderId, kind) =>
+  `/api/v1${cutBase(companyId, orderId)}/download/${encodeURIComponent(kind)}`

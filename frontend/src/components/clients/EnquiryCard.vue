@@ -15,6 +15,7 @@ import {
 import ChooseLines from '@/components/clients/ChooseLines.vue'
 import DeliveryPanel from '@/components/clients/DeliveryPanel.vue'
 import JobBoard from '@/components/clients/JobBoard.vue'
+import OrderCut from '@/components/clients/OrderCut.vue'
 import OrderDoubts from '@/components/clients/OrderDoubts.vue'
 import OrderFiles from '@/components/clients/OrderFiles.vue'
 import OrderPanel from '@/components/clients/OrderPanel.vue'
@@ -51,6 +52,7 @@ const orderOpen = computed(() =>
 const showOrder = ref(false)
 const showFiles = ref(false)
 const showDoubts = ref(false)
+const showCut = ref(false)
 const isVideo = computed(() => Boolean(props.enquiry.order?.form_key?.startsWith('order_video')))
 const showDelivery = ref(false)
 const isJob = computed(() => ['job', 'finished'].includes(stage.value))
@@ -430,6 +432,15 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
         {{ showDoubts ? 'Hide the doubts' : 'Doubts' }}
       </button>
       <button
+        v-if="isVideo"
+        type="button"
+        class="link-button"
+        :aria-expanded="showCut"
+        @click="showCut = !showCut"
+      >
+        {{ showCut ? 'Hide the cut' : 'The cut' }}
+      </button>
+      <button
         v-if="enquiry.order && !orderOpen"
         type="button"
         class="link-button"
@@ -464,6 +475,12 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
     />
     <OrderDoubts
       v-if="showDoubts && isVideo"
+      class="opened"
+      :company-id="companyId"
+      :order-id="enquiry.id"
+    />
+    <OrderCut
+      v-if="showCut && isVideo"
       class="opened"
       :company-id="companyId"
       :order-id="enquiry.id"
