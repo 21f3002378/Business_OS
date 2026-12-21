@@ -93,14 +93,14 @@ def owner_id(studio) -> int:
     )
 
 
-def an_accepted_job(lead):
+def an_accepted_job(lead, form_key="order_video"):
     studio = lead.studio
     enquiry = studio.enquiry()
     db.session.add(
         OrderDetail(
             company_id=studio.company_id,
             enquiry_id=enquiry.id,
-            form_key="order_video",
+            form_key=form_key,
             form_version=1,
             details=DETAILS,
             missing=[],
@@ -127,6 +127,22 @@ def test_an_accepted_quote_gives_a_brief_and_planned_steps_with_dates(lead):
     assert [each.source for each in steps][:2] == ["step:check_files", "step:log_footage"]
     assert "step:captions" in {each.source for each in steps}
     assert all(each.status == "planned" and each.starts_on and each.due_on for each in steps)
+    assert all(each.person_id is not None for each in steps)
+
+
+def test_an_order_read_with_the_company_form_gets_the_steps_of_its_file(lead):
+    """A real order keeps the key of the company's own copy ("order"); the steps are those of
+    the file the copy was made from (S34-03)."""
+    from app.models.company import Company
+    from app.services import forms
+
+    company = db.session.get_one(Company, lead.studio.company_id)
+    forms.ensure_order_form(company, actor=USER, data_origin="entered", file_key="order_video")
+    db.session.commit()
+    editor(lead.studio)
+    quote = an_accepted_job(lead, form_key="order")
+    steps = pieces.pieces_of(lead.studio.company_id, quote.id)
+    assert [each.source for each in steps][:2] == ["step:check_files", "step:log_footage"]
     assert all(each.person_id is not None for each in steps)
 
 

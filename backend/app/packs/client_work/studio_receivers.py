@@ -25,6 +25,7 @@ from app.packs.client_work.models import JobBrief, JobPiece, OrderDetail
 from app.packs.client_work.morning_list import late_work
 from app.packs.client_work.pieces import Wanted, pieces_of, save_plan
 from app.packs.client_work.quotes import get_quote, lines_of
+from app.services import forms
 from app.services.companies import get_company, origin_for, today_in
 from app.services.contacts import without_people
 
@@ -132,8 +133,17 @@ def _steps_facts(context: TaskContext, settings: Any) -> dict[str, Any] | None:
         "lines": lines,
         "due": due,
         "today": today_in(get_company(context.company_id)).isoformat(),
-        "form": order.form_key if order else "",
+        "form": _form_file(context.company_id, order),
     }
+
+
+def _form_file(company_id: uuid.UUID, order: OrderDetail | None) -> str:
+    """The file of the order's form. A company's own copy ("order") is found by the file it was
+    made from, so that its step list is found (S32-02)."""
+    if order is None:
+        return ""
+    row = forms.form_row(company_id, order.form_key)
+    return row.based_on if row is not None and row.based_on else order.form_key
 
 
 def _is_day(value: str) -> bool:

@@ -69,9 +69,11 @@ def choose_file(text: str, lines: set[str]) -> str:
     return best
 
 
-def ensure_order_form(company: Company, *, actor: Actor, data_origin: str) -> CompanyForm | None:
+def ensure_order_form(
+    company: Company, *, actor: Actor, data_origin: str, file_key: str | None = None
+) -> CompanyForm | None:
     """The first copy, when the company has none yet. Done when a post that reads orders gets
-    its holder."""
+    its holder; a sample made from a file names its form (``file_key``)."""
     with transaction():
         if form_row(company.id, ORDER) is not None:
             return None
@@ -79,9 +81,8 @@ def ensure_order_form(company: Company, *, actor: Actor, data_origin: str) -> Co
             scoped(CompanyPlan, company.id).with_only_columns(CompanyPlan.description)
         )
         lines = {line["key"] for line in (company.settings.get("business") or {}).get("lines", [])}
-        return _copy(
-            company.id, ORDER, choose_file(description or "", lines), 1, actor, data_origin
-        )
+        chosen = file_key or choose_file(description or "", lines)
+        return _copy(company.id, ORDER, chosen, 1, actor, data_origin)
 
 
 def _copy(
