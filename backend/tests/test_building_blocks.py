@@ -100,7 +100,11 @@ def test_no_trade_is_named_in_the_code():
         for limit in json.loads(FILE.read_text("utf-8"))["limits"]
         for word in limit["words"]
     } - {"licence", "licences"}
-    files = ("services/builder.py", "services/building_blocks.py", "services/drafts.py")
+    files = (
+        "services/company/builder.py",
+        "services/company/building_blocks.py",
+        "services/work/drafts.py",
+    )
     for name in (*files, "workforce/company_builder.py", "api/builder.py"):
         code = (BACKEND_DIR / "app" / name).read_text("utf-8").casefold()
         assert not [word for word in words if re.search(rf"\b{re.escape(word)}\b", code)], name
