@@ -39,7 +39,7 @@
 
 ## Tasks
 
-### S38-01 The video pack (P0, 3 h)
+### S38-01 The video pack (P0, 3 h) — done 2026-12-21
 
 1. Add `app/packs/video/`, a pack like `client_work` that uses it. It is switched on for companies of the line `studio` (D167) that sell video.
 2. It owns:
@@ -49,7 +49,7 @@
    - its pages.
 3. The brief stays the order's `details` (sprint 31). Nothing is copied.
 
-### S38-02 Kinds of video, in data (P0, 2 h)
+### S38-02 Kinds of video, in data (P0, 2 h) — done 2026-12-21
 
 Add `catalog/video/kinds.json`. Each kind has:
 - key;
@@ -75,7 +75,7 @@ The kinds:
 
 The old values map: reel → shorts, youtube_video → talking_head, wedding_film → other, ad → promo. Old orders keep their form version.
 
-### S38-03 Forms that branch (P0, 6 h, Opus helper)
+### S38-03 Forms that branch (P0, 6 h, Opus helper) — done 2026-12-21 (the Order form page follows after S38-04)
 
 1. The form model gets:
    - `sections` (key, title, `show_when`);

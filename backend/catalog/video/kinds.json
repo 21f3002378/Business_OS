@@ -1,0 +1,89 @@
+{
+  "kinds": [
+    {
+      "key": "talking_head",
+      "label": "A person talking to the camera",
+      "hint": "One speaker, cleaned up: the mistakes, the pauses and the sound taken care of.",
+      "workflow": "video_talking_head",
+      "shape": "landscape",
+      "platforms": ["youtube", "website", "instagram"],
+      "lengths": ["under_1_min", "one_to_three_min", "three_to_ten_min", "over_10_min", "as_short_as_it_stays_good"],
+      "loudness": -16,
+      "needs": ["probe", "render", "words:small"],
+      "sections": ["talking_head"],
+      "built_in": 39
+    },
+    {
+      "key": "shorts",
+      "label": "Short clips for reels and shorts",
+      "hint": "Several short, upright clips cut from a longer video.",
+      "workflow": "video_shorts",
+      "shape": "portrait",
+      "platforms": ["instagram", "youtube", "facebook"],
+      "lengths": ["under_30_s", "thirty_to_sixty_s", "sixty_to_ninety_s"],
+      "loudness": -14,
+      "needs": ["probe", "render", "words:small", "reframe"],
+      "sections": ["shorts"],
+      "built_in": 41
+    },
+    {
+      "key": "podcast",
+      "label": "A talk of two or more people",
+      "hint": "A podcast or an interview, with sound of every speaker balanced.",
+      "workflow": "video_podcast",
+      "shape": "landscape",
+      "platforms": ["youtube", "website"],
+      "lengths": ["as_short_as_it_stays_good", "under_30_min", "over_30_min"],
+      "loudness": -16,
+      "needs": ["probe", "render", "words:small"],
+      "sections": ["podcast"],
+      "built_in": 42
+    },
+    {
+      "key": "story",
+      "label": "A story told with pictures and a voice",
+      "hint": "A voice-over on top of the client's pictures and clips.",
+      "workflow": "video_story",
+      "shape": "landscape",
+      "platforms": ["youtube", "instagram", "website"],
+      "lengths": ["under_1_min", "one_to_three_min", "three_to_ten_min"],
+      "loudness": -16,
+      "needs": ["probe", "render", "words:small"],
+      "sections": ["story"],
+      "built_in": 43
+    },
+    {
+      "key": "promo",
+      "label": "An advertisement or a promo",
+      "hint": "A person edits it; the machine only prepares the files.",
+      "workflow": null,
+      "shape": "landscape",
+      "platforms": ["youtube", "instagram", "facebook", "website"],
+      "lengths": ["under_30_s", "thirty_to_sixty_s", "one_to_three_min"],
+      "loudness": -14,
+      "needs": [],
+      "sections": [],
+      "built_in": null
+    },
+    {
+      "key": "other",
+      "label": "Something else",
+      "hint": "A person edits it; the machine only prepares the files.",
+      "workflow": null,
+      "shape": "landscape",
+      "platforms": ["youtube", "instagram", "facebook", "website"],
+      "lengths": ["as_short_as_it_stays_good"],
+      "loudness": -16,
+      "needs": [],
+      "sections": [],
+      "built_in": null
+    }
+  ],
+  "old_values": {
+    "reel": "shorts",
+    "youtube_video": "talking_head",
+    "wedding_film": "other",
+    "ad": "promo",
+    "other": "other"
+  }
+}

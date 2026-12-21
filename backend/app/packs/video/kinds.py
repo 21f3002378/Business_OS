@@ -1,0 +1,60 @@
+"""The kinds of video a studio makes, as data (``catalog/video/kinds.json``, S38-02, D194).
+
+A kind says which workflow does it (none: a person edits), the shape, the platforms, the length
+choices, the loudness aimed at and what a machine must be able to do."""
+
+from __future__ import annotations
+
+import json
+from functools import lru_cache
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, StringConstraints
+
+from app.engine.catalog.paths import catalog_file
+
+Key = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$", max_length=40)]
+
+
+class VideoKind(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    key: Key
+    label: str
+    hint: str
+    # The workflow that makes it; none means that a person edits (the machine only prepares)
+    workflow: Key | None
+    shape: Literal["landscape", "portrait", "square"]
+    platforms: tuple[Key, ...]
+    lengths: tuple[Key, ...]
+    loudness: int
+    needs: tuple[str, ...]
+    sections: tuple[Key, ...]
+    # The sprint that builds the workflow (for the owner's page); none for a person's work
+    built_in: int | None
+
+
+class Kinds(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    kinds: tuple[VideoKind, ...]
+    old_values: dict[Key, Key]
+
+
+@lru_cache(maxsize=1)
+def _kinds() -> Kinds:
+    return Kinds.model_validate(json.loads(catalog_file("video", "kinds.json").read_text("utf-8")))
+
+
+def all_kinds() -> dict[str, VideoKind]:
+    return {each.key: each for each in _kinds().kinds}
+
+
+def get_kind(key: str | None) -> VideoKind | None:
+    """The kind of a key, or of an old value of the first video form ("reel" is shorts)."""
+    if not key:
+        return None
+    found = all_kinds().get(key)
+    if found is not None:
+        return found
+    return all_kinds().get(_kinds().old_values.get(key, ""))

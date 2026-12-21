@@ -8,7 +8,9 @@ def load_packs() -> None:
     from app.engine.tools.media.prepare import register_media_jobs
     from app.packs.client_work import pack as client_work
     from app.packs.inventory import pack as inventory
+    from app.packs.video import pack as video
 
     register_media_jobs()
     register_pack(inventory.PACK)
     register_pack(client_work.PACK)
+    register_pack(video.PACK)
