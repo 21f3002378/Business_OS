@@ -210,7 +210,7 @@ Tests with tiny files made by ffmpeg in the test (lavfi: `testsrc2`, `sine`, `an
 2. Write `THIRD_PARTY_NOTICES.md` (repo root): each package or copied idea, its link, licence, and what we took. Start with video-use (MIT, the methods named above).
 3. CI: install ffmpeg (`sudo apt-get install -y ffmpeg`) and `pip install -e ".[dev,media]"` in the backend job. **No model is downloaded:** the Whisper tests are faked or marked and skipped in CI.
 
-### S37-10 The sample talk (P1, 3 h)
+### S37-10 The sample talk (P1, 3 h) — done 2026-12-21
 
 1. `scripts/samples/make_talking_sample.py OUTDIR` (Windows; uses `System.Speech` through PowerShell, and ffmpeg). It writes:
    - a 3-minute 1080p talk: a calm picture with a shape and the text "Sample speaker", and the speech;
