@@ -381,3 +381,12 @@ Later, one by one, after the stop named or when Mohit asks:
 | DuckDB for big uploaded data | Postgres and pandas are enough at this size (D195) | When uploads grow |
 | The public order page and the public review link switched on | Need the server (D162, D191) | With going online |
 | The media files in a cloud store, so a media machine can be anywhere | Same machine or a shared folder first (37) | With going online |
+
+## From building sprint 34 (2026-12-21)
+
+| Idea | Why later | When |
+| --- | --- | --- |
+| Decide about `pywebpush` (MPL-2.0, used for the phone notice, declared nowhere) | Its licence is not on our list; Mohit decides | Question at stop C |
+| A page that opens one task, so the control room's "Wrong results" can link to it | The admin is not a member of the company; the number is shown now (D203) | With the control room's next change |
+| The sample studio with a message that goes through Support (Kavya), not only the Delivery manager | The sample's client words all go to the Delivery manager | If a check needs it |
+| Drop `tasks.project_id` and the 29 Hindi keys of the "maybe" list | Never drop columns without Mohit (D179); the keys are made at run time | A later decision |

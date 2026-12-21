@@ -19,7 +19,7 @@ describe('the order form, read only (S34-04)', () => {
       title: 'Video order',
       version: 2,
       fields: [
-        { key: 'what', label: 'What kind of video', kind: 'choice', required: true, options: ['reel', 'ad'] },
+        { key: 'what', label: 'What kind of video', kind: 'choice', required: true, options: ['reel', 'youtube_video'] },
         { key: 'material', label: 'Where the footage is', kind: 'web_link', hint: 'A link to the folder' },
       ],
     })
@@ -29,7 +29,7 @@ describe('the order form, read only (S34-04)', () => {
     const items = wrapper.findAll('li').map((li) => li.text())
     expect(items[0]).toContain('What kind of video')
     expect(items[0]).toContain('Needed')
-    expect(items[0]).toContain('reel · ad')
+    expect(items[0]).toContain('reel · youtube video')
     expect(items[1]).toContain('If the client wants')
     expect(items[1]).toContain('A link to the folder')
     expect(wrapper.text()).toContain('version 2')

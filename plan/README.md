@@ -35,6 +35,7 @@ changed (edit the plan in the same commit as the code).
 - **Group 5 is merged into `main`** on 2026-12-21 (merge commit `4c00786`), after Mohit's yes at stop A.
 - **Group 6 (sprints 34 to 47) is planned** on 2026-12-21 ([plan](group-6-plan.md), boards [34](sprints/sprint-34.md) to [40](sprints/sprint-40.md) in full and
   [41](sprints/sprint-41.md) to [47](sprints/sprint-47.md) as outlines, [build prompt](prompt-group-6-build.md), [research](research/video-agents-and-data.md), D176 to D201).
+  **Sprint 34 is built** (2026-12-21, branch `sprint-34`, [report](reports/sprint-34-report.md), [cleaning](reports/cleanup-audit.md)): the Studio lead and the Receptionist pass the bar now, `demo-fresh --template studio`, the Order form and Wrong results pages, 13 unused functions removed. Nothing is pushed.
   It runs in this order:
   - first clean out and organise: `backend/catalog/`, `app/engine/` and `docs/structure.md`;
   - then workflows v2;

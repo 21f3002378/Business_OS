@@ -10,7 +10,7 @@ The demo date moved four months (D177). Going online comes in the group after gr
 
 | Sprint | Name | Board |
 | --- | --- | --- |
-| 34 | Finish group 5, and clean out | [Board](sprints/sprint-34.md) |
+| 34 | Finish group 5, and clean out (built 2026-12-21) | [Board](sprints/sprint-34.md), [report](reports/sprint-34-report.md) |
 | 35 | An organised project | [Board](sprints/sprint-35.md) |
 | 36 | Workflows v2 | [Board](sprints/sprint-36.md) |
 | 37 | The media desk | [Board](sprints/sprint-37.md) |

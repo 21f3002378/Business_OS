@@ -73,7 +73,7 @@ watch(
             v-if="field.options?.length"
             class="muted options"
           >
-            {{ field.options.join(' · ') }}
+            {{ field.options.map((each) => each.replaceAll('_', ' ')).join(' · ') }}
           </span>
           <span
             v-if="field.hint"

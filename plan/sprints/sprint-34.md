@@ -1,6 +1,6 @@
 # Sprint 34: Finish group 5, and clean out what nothing uses
 
-**Status:** building since 2026-12-21; planned on 2026-12-21 (Opus 5.5, max). Agreed by Mohit (answers of 2026-12-21; D176 to D201 in [group-6-plan.md](../group-6-plan.md)).
+**Status:** built on 2026-12-21 ([report](../reports/sprint-34-report.md)); planned on 2026-12-21 (Opus 5.5, max). Agreed by Mohit (answers of 2026-12-21; D176 to D201 in [group-6-plan.md](../group-6-plan.md)).
 **Need:** must. **Size:** about 35 hours.
 **Branch:** `sprint-34`, from `plan-group-6`. Local commits only; no push and no merge before Mohit's yes at stop C (D200).
 **Goal:**
@@ -138,7 +138,7 @@ List the tables and columns that no code reads or writes: compare the models aga
 2. Fix every link to them: search `plan/`, `README.md` and `AGENTS.md`.
 3. Boards, reports, research and decisions stay where they are.
 
-### S34-12 Checks and report (P0, 2 h)
+### S34-12 Checks and report (P0, 2 h) — done 2026-12-21
 
 - All checks:
   - backend `ruff check`, `ruff format --check`, and `pytest -n 4` in the background;
