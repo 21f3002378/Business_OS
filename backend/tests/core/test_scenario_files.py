@@ -16,7 +16,7 @@ from app.scenarios.base import ScenarioError
 from app.scenarios.spec import ScenarioSpec, check_spec, load_spec, material_cost_minor
 from app.services.company.templates import get_template
 
-BACKEND = Path(__file__).resolve().parents[1]
+BACKEND = Path(__file__).resolve().parents[2]
 ARCHETYPES = sorted((catalog_dir("scenarios") / "archetypes").glob("*.json"))
 SPECS = sorted((catalog_dir("scenarios") / "specs").glob("*.json"))
 RESEARCH = BACKEND.parent / "plan" / "research"

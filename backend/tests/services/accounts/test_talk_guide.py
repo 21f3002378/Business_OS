@@ -12,7 +12,7 @@ from app.core.sentences import LANGUAGES
 from app.core.sentences import say as sentence
 from app.services.accounts import app_settings
 
-ROUTER = Path(__file__).resolve().parents[2] / "frontend" / "src" / "router.js"
+ROUTER = Path(__file__).resolve().parents[4] / "frontend" / "src" / "router.js"
 
 
 def test_every_topic_has_steps_in_every_language():

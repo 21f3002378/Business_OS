@@ -2,13 +2,12 @@
 
 import json
 import re
-from pathlib import Path
 
 from app.config import BACKEND_DIR
 
 FILE = json.loads((BACKEND_DIR / "evals" / "stories.json").read_text("utf-8"))
 STORIES = FILE["stories"]
-TESTS = Path(__file__).parent
+TESTS = BACKEND_DIR / "tests"
 
 
 def test_there_are_55_numbered_stories_each_with_a_known_status():
@@ -21,7 +20,7 @@ def test_a_tested_story_names_a_test_that_exists():
     for each in STORIES:
         if each["status"] == "tested":
             name, _, function = each["test"].partition("::")
-            source = (TESTS / name).read_text("utf-8")
+            source = next(TESTS.rglob(name)).read_text("utf-8")
             assert re.search(rf"^def {function}\(", source, re.M), each["number"]
 
 

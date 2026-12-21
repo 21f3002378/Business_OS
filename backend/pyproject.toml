@@ -62,7 +62,22 @@ dev = [
 include = ["app*"]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+# The test folders are on the path so that one test file can import another by its name
+pythonpath = [
+    ".",
+    "tests",
+    "tests/api",
+    "tests/cli",
+    "tests/core",
+    "tests/engine",
+    "tests/packs",
+    "tests/workforce",
+    "tests/services/accounts",
+    "tests/services/company",
+    "tests/services/work",
+    "tests/services/talk",
+    "tests/services/records",
+]
 testpaths = ["tests"]
 addopts = "-ra"
 markers = ["slow: a long simulated history, about a minute each"]
