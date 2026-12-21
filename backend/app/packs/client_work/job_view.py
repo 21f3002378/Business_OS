@@ -83,3 +83,13 @@ def set_ticks(
         if not set(ticks) <= allowed:
             raise ValidationFailedError("That point is not on the list.")
         piece.ticks = {key: bool(value) for key, value in ticks.items()}
+
+
+def keep_ticks(
+    company_id: uuid.UUID, task_id: uuid.UUID, ticks: dict[str, bool], user_id: int
+) -> bool:
+    """The hook of the core: ticks for work that is a piece of a job; False for other work."""
+    if piece_of_task(company_id, task_id) is None:
+        return False
+    set_ticks(company_id, task_id, ticks, user_id=user_id)
+    return True

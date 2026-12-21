@@ -28,6 +28,7 @@ def staff(app, studio):
             Member.company_id == studio.company_id,
             Member.kind == "ai",
             Member.department_id.is_not(None),
+            Member.reports_to_id.is_not(None),
             Member.department_id != dep.id,
         )
     ).first()

@@ -11,8 +11,9 @@ from spectree import Response
 
 from app.api.schemas import ErrorOut
 from app.api.spec import spec
+from app.core.errors import NotFoundError
 from app.core.scope import company_access
-from app.core.work_views import work_view
+from app.core.work_views import set_work_ticks, work_view
 from app.services import attendance, people_work
 from app.services.companies import get_company, today_in
 from app.services.people import get_person
@@ -59,6 +60,12 @@ class WorkOut(BaseModel):
     late: bool = False
     # A piece of a job: the brief, the details and the checklist (S32-04); never an amount
     job: dict[str, Any] | None = None
+
+
+class TicksIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    ticks: dict[str, bool] = Field(max_length=20)
 
 
 class MyWorkOut(BaseModel):
@@ -170,6 +177,23 @@ def step(company_id, task_id, step):
         g.company_id, task_id, step, user_id=current_user.id, note=body.note, link=body.link
     )
     return _out(_item(task), current_user.id)
+
+
+@bp.put(f"{BASE}/person-work/<uuid:task_id>/ticks")
+@auth_required()
+@company_access(role="staff")
+@spec.validate(
+    json=TicksIn,
+    resp=Response(HTTP_200=WorkOut, HTTP_403=ErrorOut, HTTP_404=ErrorOut, HTTP_422=ErrorOut),
+    tags=TAGS,
+)
+def put_ticks(company_id, task_id):
+    """The person ticks the points of their own list for a piece of a job. Saved at once."""
+    from app.services import tasks
+
+    if not set_work_ticks(g.company_id, task_id, request.context.json.ticks, current_user.id):
+        raise NotFoundError("This work has no list to tick.", code="no_list")
+    return _out(_item(tasks.get_task(g.company_id, task_id)), current_user.id)
 
 
 def _item(task):

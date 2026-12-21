@@ -138,8 +138,24 @@ export function giveWork(companyId, personId, body) {
  * @param {string} [note]
  * @returns {Promise<PersonWork>}
  */
-export function takeStep(companyId, taskId, step, note) {
-  return api.post(`${base(companyId)}/person-work/${encodeURIComponent(taskId)}/${step}`, { note })
+export function takeStep(companyId, taskId, step, note, link) {
+  return api.post(`${base(companyId)}/person-work/${encodeURIComponent(taskId)}/${step}`, {
+    note,
+    link,
+  })
+}
+
+/**
+ * The person ticks the points of their own list for a piece of a job. Saved at once.
+ * @param {string} companyId
+ * @param {string} taskId
+ * @param {Record<string, boolean>} ticks
+ */
+export function setTicks(companyId, taskId, ticks) {
+  return api.put(
+    `${base(companyId)}/person-work/${encodeURIComponent(taskId)}/ticks`,
+    { ticks },
+  )
 }
 
 /**

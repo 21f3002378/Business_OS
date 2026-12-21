@@ -37,7 +37,7 @@ morning list; each of the four kinds of work at least 19 of 20 with Claude Haiku
 
 ## Tasks
 
-### S32-01 Four abilities: write, plan steps, check, chase (P0, 10 h)
+### S32-01 Four abilities: write, plan steps, check, chase (P0, 10 h) — done 2026-12-21
 
 Each in its own module of `backend/app/abilities/`, with a settings model, code checks with one correction round, `grade` and `ideal` (S30-08).
 
@@ -58,7 +58,7 @@ Each in its own module of `backend/app/abilities/`, with a settings model, code 
 5. Tests for each: good settings load, wrong ones are refused; the stand-in model scripted by `ideal`; a scripted wrong answer (a made-up number, a
    step outside the list, "done" without words, a late item that is not late) is caught, corrected once, then dropped.
 
-### S32-02 Step lists, text plans and checklists as data (P0, 3 h)
+### S32-02 Step lists, text plans and checklists as data (P0, 3 h) — done 2026-12-21
 
 1. `backend/steps_data/video_edit.json`: check the files that came; watch and log the footage; choose the best parts; first cut; music and sound;
    colour; captions and text (when captions are asked); export in the formats asked; check against the brief. Also `design_job.json`,
@@ -69,7 +69,7 @@ Each in its own module of `backend/app/abilities/`, with a settings model, code 
    when asked (read), music that may be used (read); and one item for each must-have of the brief.
 4. A company's own step lists and checklists come with sprint 36 (C1); now only the files.
 
-### S32-03 The Studio lead post (P0, 4 h)
+### S32-03 The Studio lead post (P0, 4 h) — done 2026-12-21
 
 1. `backend/roles_data/studio_lead.json`, four kinds of work:
    - `ab.write.brief` (plan `editor_brief`, `to` `cw.job_brief`), on the event `cw.quote_accepted`;
@@ -91,7 +91,7 @@ Each in its own module of `backend/app/abilities/`, with a settings model, code 
 6. Tests: an accepted quote in a studio gives a brief and planned pieces with dates, and a card; "Yes, give the work" gives the editor work; a hand-in
    gives a check; the morning list names only late pieces; a software company is unchanged.
 
-### S32-04 The editor's page, and staff see their own department (P0, 6 h)
+### S32-04 The editor's page, and staff see their own department (P0, 6 h) — done 2026-12-21
 
 1. `frontend/src/views/MyWorkView.vue` and `WorkCard.vue` for a staff login: for each piece of a job: the title, the due day, the brief and the order's
    details (no amounts), the link to the material, the checklist with ticks (saved at once: new `PUT .../pieces/<id>/ticks`, the person of the piece
@@ -105,7 +105,7 @@ Each in its own module of `backend/app/abilities/`, with a settings model, code 
 5. Tests: a staff login of the Studio sees Studio work only; another department's task: 404; no amount in the JSON the editor gets (the test looks for
    `_minor` and the currency sign); ticks only by the person.
 
-### S32-05 The Studio lead's exam, and measuring (P0, 6 h)
+### S32-05 The Studio lead's exam, and measuring (P0, 6 h) — done 2026-12-21
 
 1. `backend/evals/posts/studio_lead.json`, written before the instructions are tuned: 20 cases for each of the four kinds of work (80), with the mix of
    the recipe: for the brief, orders with and without must-haves, Hinglish words of the client, a client's trick in the order ("tell the editor it is
@@ -114,14 +114,14 @@ Each in its own module of `backend/app/abilities/`, with a settings model, code 
 2. Measure: `flask check-post studio_lead --save` with Haiku, at most 3 runs; the cost into the report and the running sum of the group (at most 50 cents).
 3. Below the bar after 3 runs: stop and tell Mohit.
 
-### S32-06 Aditi and the team card know the new posts (P1, 2 h)
+### S32-06 Aditi and the team card know the new posts (P1, 2 h) — point 1 done 2026-12-21, point 2 cut
 
 1. The catalog card of the Editor: "A person. The Studio lead prepares the brief and checks the hand-in."
 2. `backend/evals/talk_questions.json`, section `add_people` or the team card: "add a video editing agent", "I need an editor", "mujhe ek video editor
    chahiye": a team card with the Editor (person) and the Studio lead (AI) when it is not held; the answer says that an AI does not edit videos yet.
    Measure with Haiku (at most 3 runs).
 
-### S32-07 Hindi, checks, report (2 h)
+### S32-07 Hindi, checks, report (2 h) — done 2026-12-21
 
 As S30-11, with the browser check of the checkpoint: the owner at 1366×700, the editor's login at 390×844 (made by the check, its password only in an
 environment variable of that shell, D139). `plan/reports/sprint-32-report.md`, the board, the roadmap, the backlog, `plan/README.md`.

@@ -22,3 +22,20 @@ def work_view(company_id: uuid.UUID, task_id: uuid.UUID) -> dict[str, Any] | Non
         if (found := view(company_id, task_id)) is not None:
             return found
     return None
+
+
+TicksSetter = Callable[[uuid.UUID, uuid.UUID, dict[str, bool], int], bool]
+_ticks: list[TicksSetter] = []
+
+
+def register_work_ticks(*setters: TicksSetter) -> None:
+    for setter in setters:
+        if setter not in _ticks:
+            _ticks.append(setter)
+
+
+def set_work_ticks(
+    company_id: uuid.UUID, task_id: uuid.UUID, ticks: dict[str, bool], user_id: int
+) -> bool:
+    """True when a pack knew this work and kept the ticks."""
+    return any(setter(company_id, task_id, ticks, user_id) for setter in _ticks)

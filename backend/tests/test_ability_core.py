@@ -35,6 +35,7 @@ def _a_test_ability():
             run=lambda context, settings, given: {"ok": True},
             grade=lambda case, result: Grade(right=True),
             ideal=lambda case: {},
+            perfect=lambda case: {},
             check_settings=check,
         )
     )

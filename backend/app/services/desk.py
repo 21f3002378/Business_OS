@@ -45,7 +45,8 @@ def staff_members(company_id: uuid.UUID, user_id: int) -> set[uuid.UUID]:
     Never another department's work."""
     members = list(db.session.scalars(scoped(Member, company_id)))
     mine = next((m for m in members if m.user_id == user_id), None)
-    seen = {m.id for m in members if m.department_id is None}
+    # The leadership with no department, and the head of the company (the CEO), are everybody's
+    seen = {m.id for m in members if m.department_id is None or m.reports_to_id is None}
     if mine is None:
         return seen
     seen.add(mine.id)

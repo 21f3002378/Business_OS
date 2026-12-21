@@ -228,3 +228,20 @@ def test_the_morning_list_names_only_late_pieces(lead):
         each["id"] for each in found
     ]
     assert all(each["days_late"] >= 1 for each in found)
+
+
+def test_the_ticks_route_keeps_them_for_the_person_and_knows_no_other_work(lead, app):
+    from talking import Browser
+
+    editor(lead.studio)
+    quote = an_accepted_job(lead)
+    owner = owner_id(lead.studio)
+    pieces.give(lead.studio.company_id, quote.id, user_id=owner)
+    db.session.commit()
+    piece = pieces.pieces_of(lead.studio.company_id, quote.id)[0]
+    base = f"/api/v1/companies/{lead.studio.company_id}/person-work"
+    web = Browser(app)
+    done = web.put(f"{base}/{piece.task_id}/ticks", {"ticks": {"formats": True}})
+    assert done.status_code == 200
+    assert done.json["job"]["checklist"][1]["ticked"] is True
+    assert web.put(f"{base}/{piece.task_id}/ticks", {"ticks": {"nothing": True}}).status_code == 422
