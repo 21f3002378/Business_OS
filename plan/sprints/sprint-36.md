@@ -82,7 +82,7 @@ The packs register them, as they register receivers today.
 2. **No database renames, no migration for names.** Old JSON (field `one_for_each`) must still load from the companies' rows. Add a test that loads a company copy written before this sprint.
 3. All checks green; one commit.
 
-### S36-02 The workflow file v2 (P0, 6 h)
+### S36-02 The workflow file v2 (P0, 6 h) — done 2026-12-21
 
 `app/engine/catalog/workflow_doc.py`. The checks stay strict: anything unknown is refused when loaded.
 
@@ -146,7 +146,7 @@ Additive migration:
 
 Migrations from an empty database, then one step down and up.
 
-### S36-05 The registry of jobs (P0, 3 h)
+### S36-05 The registry of jobs (P0, 3 h) — done 2026-12-21
 
 `app/engine/tools/jobs.py`:
 - `register_job(key, *, queue, run, needs=())`. `run(company_id, task) -> dict` does the work. `needs` lists machine abilities (used from sprint 37).

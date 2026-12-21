@@ -2,7 +2,7 @@
   "key": "quote",
   "version": 1,
   "title": "Quote",
-  "one_for_each": "enquiry_id",
+  "about": "enquiry_id",
   "lead": {"role": "ceo", "task_type": "cw.quote"},
   "settings": {"valid_days": 15, "half_and_half_up_to_minor": 5000000},
   "steps": [

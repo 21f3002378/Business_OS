@@ -1,16 +1,22 @@
-"""A workflow: who leads a process, who does which part, and in which order (decision D42).
+"""A workflow: who leads a run, and the steps of it in order (decision D42, D180, D181).
 
 Like a job description it is configuration. Anything unknown in a file is refused, so a
 mistake is found when the file is loaded, not in the middle of the work.
+
+A step is one of four kinds: ``work`` (a post does it, the default, so old files load), ``job``
+(a machine does it, no AI), ``wait`` (nobody does it: it waits for an event about this run) and
+``workflow`` (another workflow does it as a child run).
 """
 
 from __future__ import annotations
 
-from typing import Literal, Self
+from typing import Annotated, Any, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
 
 from app.engine.catalog.employee_spec import DottedKey, Key, Sentence
+
+FactValue = bool | int | str
 
 
 class _Strict(BaseModel):
@@ -23,12 +29,83 @@ class Lead(_Strict):
     task_type: DottedKey
 
 
-class Step(Lead):
+class When(_Strict):
+    """A condition on one fact. Conditions read only facts; code decides (D31)."""
+
+    fact: Key
+    equals: FactValue | None = None
+    in_: list[FactValue] | None = Field(default=None, alias="in")
+    above: int | None = None
+    is_set: bool | None = None
+
+    model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
+
+    @model_validator(mode="after")
+    def one_test(self) -> Self:
+        given = [
+            name
+            for name, value in (
+                ("equals", self.equals),
+                ("in", self.in_),
+                ("above", self.above),
+                ("is_set", self.is_set),
+            )
+            if value is not None
+        ]
+        if len(given) != 1:
+            raise ValueError(
+                f"the condition on {self.fact!r} needs exactly one of equals, in, above, is_set"
+            )
+        return self
+
+
+class _StepBase(_Strict):
     key: Key
     # The steps that must be done first
     after: list[Key] = Field(default_factory=list)
     # Not done again when the leader needs a second round, for example after a change
     only_once: bool = False
+    # The step is skipped (and counts as done) when the condition is not true
+    when: When | None = None
+
+
+class WorkStep(_StepBase, Lead):
+    kind: Literal["work"] = "work"
+
+
+class JobStep(_StepBase):
+    kind: Literal["job"]
+    # The key of a job a pack registered
+    job: Key
+    settings: dict[Key, str | int | bool] = Field(default_factory=dict)
+
+
+class WaitStep(_StepBase):
+    kind: Literal["wait"]
+    # The event that ends the wait, when it is about this run's subject
+    event_type: DottedKey
+    remind_after_hours: int | None = Field(default=None, ge=1)
+    default_after_hours: int | None = Field(default=None, ge=1)
+    # The result when the time has passed: both or neither of default_after_hours and default
+    default: dict[str, Any] | None = None
+
+    @model_validator(mode="after")
+    def default_goes_with_its_time(self) -> Self:
+        if (self.default_after_hours is None) != (self.default is None):
+            raise ValueError(f"{self.key!r}: default_after_hours and default go together")
+        return self
+
+
+class CallStep(_StepBase):
+    kind: Literal["workflow"]
+    # The key of the workflow that does it
+    workflow: Key
+    # "same", or the key of a subject maker a pack registered, for example "internal_order"
+    subject: Key = "same"
+    settings: dict[Key, str | int | bool] = Field(default_factory=dict)
+
+
+Step = Annotated[WorkStep | JobStep | WaitStep | CallStep, Field(discriminator="kind")]
 
 
 class StartsWhen(_Strict):
@@ -37,6 +114,8 @@ class StartsWhen(_Strict):
     event_type: DottedKey
     filter: dict[str, str | int | bool] = Field(default_factory=dict)
     once_per: Literal["day"] | None = None
+    # The field of the event's payload that names what the run is about
+    about_from: Key | None = None
 
 
 class WorkflowDoc(_Strict):
@@ -47,10 +126,28 @@ class WorkflowDoc(_Strict):
     # Given to every part, for example for how many days to buy
     settings: dict[Key, str | int | bool] = Field(default_factory=dict)
     # What one run is about, for example "enquiry_id": runs about different things go on side
-    # by side, and every part is told which one. Without it only one run is open at a time
-    one_for_each: Key | None = None
+    # by side, and every part is told which one. Without it only one run is open at a time.
+    # Old files and rows say "one_for_each".
+    about: Key | None = Field(default=None, validation_alias=AliasChoices("about", "one_for_each"))
+    # The key of a reader of facts a pack registered, for the conditions of the steps
+    facts_from: Key | None = None
     starts_when: list[StartsWhen] = Field(default_factory=list)
     steps: list[Step] = Field(min_length=1)
+
+    @model_validator(mode="before")
+    @classmethod
+    def old_steps_are_work(cls, data: Any) -> Any:
+        if isinstance(data, dict) and isinstance(data.get("steps"), list):
+            data = {
+                **data,
+                "steps": [
+                    {"kind": "work", **step}
+                    if isinstance(step, dict) and "kind" not in step
+                    else step
+                    for step in data["steps"]
+                ],
+            }
+        return data
 
     @model_validator(mode="after")
     def check_steps(self) -> Self:
@@ -62,13 +159,31 @@ class WorkflowDoc(_Strict):
             unknown = set(step.after) - set(keys)
             if unknown:
                 raise ValueError(f"{step.key!r} waits for unknown step {sorted(unknown)[0]!r}")
-            if (step.role, step.task_type) == (self.lead.role, self.lead.task_type):
+            if isinstance(step, WorkStep) and (step.role, step.task_type) == (
+                self.lead.role,
+                self.lead.task_type,
+            ):
                 raise ValueError(f"{step.key!r} gives the work back to the leader")
-        if self.one_for_each and self.starts_when:
-            raise ValueError("an event cannot say what the run is about")
+            if step.when and step.when.fact and not self.facts_from:
+                raise ValueError(
+                    f"{step.key!r} has a condition, but the workflow has no facts_from"
+                )
+            if isinstance(step, WaitStep) and not self.about:
+                raise ValueError(f"{step.key!r} waits for an event, so the workflow needs 'about'")
+            if isinstance(step, CallStep) and step.workflow == self.key:
+                raise ValueError(f"{step.key!r} calls its own workflow")
+        for rule in self.starts_when:
+            if self.about and not rule.about_from:
+                raise ValueError("an event cannot say what the run is about without 'about_from'")
+            if rule.about_from and not self.about:
+                raise ValueError("'about_from' needs 'about'")
         while left:
             free = [key for key, after in left.items() if not after]
             if not free:
                 raise ValueError(f"the steps wait for each other in a circle: {sorted(left)}")
             left = {key: after - set(free) for key, after in left.items() if key not in free}
         return self
+
+    @property
+    def work_steps(self) -> list[WorkStep]:
+        return [step for step in self.steps if isinstance(step, WorkStep)]

@@ -1,7 +1,7 @@
 """Running a workflow (decision D42).
 
 The leader's task is the parent; the colleagues' tasks are its parts. Starting a workflow
-while it is still open gives the open one back. A workflow with ``one_for_each`` can be open
+while it is still open gives the open one back. A workflow with ``about`` can be open
 several times, but only once for each thing it is about (decision D74).
 """
 
@@ -54,14 +54,14 @@ def process_plans(company_id: uuid.UUID) -> list[ProcessPlan]:
     ):
         doc = WorkflowDoc.model_validate(workflow.definition)
         numbers: dict[str, int] = {}
-        left = list(doc.steps)
+        left = list(doc.work_steps)
         while left:
             # The file was checked: every step waits only for steps that exist, without a circle
             ready = [step for step in left if all(key in numbers for key in step.after)]
             for step in ready:
                 numbers[step.key] = 1 + max((numbers[key] for key in step.after), default=0)
             left = [step for step in left if step.key not in numbers]
-        jobs = [(numbers[step.key], step.role, step.task_type) for step in doc.steps]
+        jobs = [(numbers[step.key], step.role, step.task_type) for step in doc.work_steps]
         jobs.append((1 + max(numbers.values(), default=0), doc.lead.role, doc.lead.task_type))
         found.append(
             ProcessPlan(
@@ -162,13 +162,13 @@ def start_workflow(
             from app.services.company import posts
 
             raise posts.missing_error(company_id, doc, missing)
-        if bool(doc.one_for_each) != bool(about):
+        if bool(doc.about) != bool(about):
             raise AppError(
                 "This has to be started from what it is about, for example an enquiry.",
                 code="cannot_run",
                 status=409,
             )
-        subject = {doc.one_for_each: str(about)} if doc.one_for_each else {}
+        subject = {doc.about: str(about)} if doc.about else {}
         found = _open_task(workflow, subject)
         if found is None and idempotency_key:
             same = Task.idempotency_key == idempotency_key
@@ -227,7 +227,7 @@ def next_parts(context: TaskContext) -> list[Part]:
         from app.services.company import posts
 
         raise posts.missing_error(context.company_id, doc, missing)
-    steps = [step for step in doc.steps if context.round == 1 or not step.only_once]
+    steps = [step for step in doc.work_steps if context.round == 1 or not step.only_once]
     keys = {step.key for step in steps}
     return [
         Part(
@@ -285,7 +285,7 @@ def members_by_role(company_id: uuid.UUID) -> dict[str, Member]:
 
 def missing_roles(doc: WorkflowDoc, members: dict[str, Member]) -> list[str]:
     """The posts of this process that no AI employee holds."""
-    roles = [doc.lead.role, *(step.role for step in doc.steps)]
+    roles = [doc.lead.role, *(step.role for step in doc.work_steps)]
     return list(dict.fromkeys(role for role in roles if role not in members))
 
 
