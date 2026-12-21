@@ -63,6 +63,7 @@ media = [
     "faster-whisper>=1.2,<2",
     "av>=14,<16",
     "scenedetect>=0.6",
+    "opentimelineio>=0.17",
     "opencv-python-headless>=4.9",
     # A development fallback when ffmpeg is not on the PATH; never needed on a server
     "imageio-ffmpeg>=0.5",

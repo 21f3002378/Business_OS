@@ -15,6 +15,7 @@ we use or took an idea from, and under which licence.
 | Package | Licence | Used for |
 | --- | --- | --- |
 | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | MIT | Writing down the words of a speech, on this machine |
+| [OpenTimelineIO](https://opentimelineio.readthedocs.io) | Apache 2.0 | The file that opens a cut in DaVinci Resolve or Premiere |
 | [CTranslate2](https://opennmt.net), [tokenizers](https://github.com/huggingface/tokenizers), [onnxruntime](https://onnxruntime.ai), [PyAV](https://pyav.basswood.io) (needed by faster-whisper) | MIT, Apache 2.0, MIT, BSD-3-Clause | Running the model |
 | [huggingface_hub](https://github.com/huggingface/huggingface_hub) | Apache 2.0 | Fetching the model once |
 | [PySceneDetect](https://www.scenedetect.com) | BSD-3-Clause | Finding the shots of a video |

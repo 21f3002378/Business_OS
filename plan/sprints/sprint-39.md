@@ -180,7 +180,7 @@ The job `media.check`, on the rendered file:
 
 The result is a checklist on the cut, each line green or red with the reason. A red line sends the cut back to Ishaan once, with the reason (code decides). A second red goes to Dev as "needs help". **No AI scores anything here.**
 
-### S39-07 The timeline for a person (P1, 3 h)
+### S39-07 The timeline for a person (P1, 3 h) — done 2026-12-22 (opentimelineio 0.18 installs; both the .otio and the EDL writers are built)
 
 - If `opentimelineio` installs on our Python: write a `.otio` file with the ranges, sections as markers, and the music on a second track (Apache 2.0; add the notice).
 - If it does not: write a CMX 3600 EDL text file (our code) plus the SRT.
