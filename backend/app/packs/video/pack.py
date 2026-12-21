@@ -4,6 +4,7 @@ from app.engine.packs import Pack
 from app.packs.video import models  # noqa: F401  (the tables join the metadata)
 from app.packs.video.api import bp
 from app.packs.video.brief import brief_facts
+from app.packs.video.cut_api import bp as cut_bp
 from app.packs.video.doubting import apply_defaults, on_doubts_ready
 from app.packs.video.leading import EDIT_KIND
 from app.packs.video.receivers import (
@@ -21,7 +22,7 @@ KEY = "video"
 PACK = Pack(
     key=KEY,
     version=1,
-    blueprints=(bp,),
+    blueprints=(bp, cut_bp),
     event_types=(
         "video.doubts_ready",
         "video.doubts_message_ready",
@@ -36,6 +37,7 @@ PACK = Pack(
         "video.plan_changed",
         "video.cut_built",
         "video.titles_ready",
+        "video.final_pressed",
         ACCEPTED,
     ),
     event_handlers={"cw.quote_accepted": on_quote_accepted, "video.doubts_ready": on_doubts_ready},

@@ -38,3 +38,25 @@ no machine can do waits and says why; it is never skipped quietly.
 See the media part of `.env.example`: `MEDIA_DIR`, the limits, `FFMPEG_PATH`, `WHISPER_MODEL`,
 `WHISPER_PYTHON`, `VOICE_ENGINE`, `VOICE_PYTHON`. `ELEVENLABS_API_KEY` stays empty until the
 owner of the app decides; the key is never shown anywhere.
+
+## Render and checks (sprint 39)
+
+Two jobs of the video pack run on a media machine that can `render` (ffmpeg on the PATH):
+
+- **`media.render`**, settings `{cut_id, quality}`. It cuts each range of the cut's edit list
+  (zoom, colour, a 30 ms sound fade at each edge), joins the pieces without encoding them again,
+  adds the name line, the music (ducked under the voice, faded out) and, last, the captions when
+  they are burned in, then evens the loudness out in two `loudnorm` passes (−14 LUFS, peaks
+  −1.5 dBTP). `preview` is 720p (x264 veryfast, crf 28); `final` keeps the source size (crf 20).
+  A machine with an NVIDIA card uses `h264_nvenc`. The file is kept beside the order's files
+  with `keep_until` empty; the captions are written beside it as `captions.srt`.
+- **`media.check`**, settings `{cut_id}`. Code checks the preview: length against the target
+  (±15%), no cut inside a word, no piece under 0.4 s, loudness ±1 LUFS and peaks at most
+  −1 dBTP, no black over 0.5 s, no silence over the pace's pause + 0.4 s, the captions (two lines
+  of 42 letters at most, 1 to 7 seconds), the shape, and that the file plays. Each line is green
+  or red with the reason, on the cut. No AI scores anything.
+
+**Fonts.** Text is drawn only after a font is found ("fonts fail silently"). Install Noto Sans
+and Noto Sans Devanagari (OFL), or put them in a folder named by `MEDIA_FONT_DIR`. Without them,
+a font of the system is used (DejaVu Sans, Arial ...) and the result of the render says so; with
+no font at all the render stops with a sentence.

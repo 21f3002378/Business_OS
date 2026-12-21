@@ -238,7 +238,11 @@ def make_captions(
             text = " ".join(each[0] for each in current + [word])
             long = word[2] - current[0][1] > settings.caption_max_seconds
             gap = word[1] - current[-1][2] > settings.caption_break_gap
-            if len(text) <= limit and not long and not gap:
+            # The words must also break into the allowed lines (82 letters can need three)
+            fits = (
+                len(text) <= limit and _lines(text, settings).count("\n") < settings.caption_lines
+            )
+            if fits and not long and not gap:
                 current.append(word)
                 continue
         blocks.append([word])

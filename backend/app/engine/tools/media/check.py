@@ -1,0 +1,272 @@
+"""Checks by code on a rendered video (S39-06). No AI scores anything here.
+
+``checklist`` gives one line for each check, ``{key, ok, reason}``, with the reason in a plain
+sentence whether the line is green or red. A check that cannot be done says so in its reason; it
+is never left out quietly.
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+from pathlib import Path
+from typing import Any
+
+from app.core.errors import AppError
+from app.engine.tools.media import ffmpeg
+from app.engine.tools.media.edit_list import EditSettings, edit_settings
+from app.engine.tools.media.prepare import parse_loudness, parse_pauses
+from app.engine.tools.media.settings import video_settings
+
+LENGTH_TOLERANCE = 0.15
+SHORTEST_PIECE = 0.4
+LOUDNESS_TOLERANCE = 1.0
+HIGHEST_PEAK = -1.0
+LONGEST_BLACK = 0.5
+# Silence may last this much longer than the longest pause the pace leaves
+SILENCE_GRACE = 0.4
+# A picture darker than this (0 to 1) counts as black
+BLACK_PIXEL = 0.10
+SHAPE_TOLERANCE = 0.02
+# A cut this close to the edge of a word is on the edge, not inside
+WORD_EDGE = 0.01
+
+_BLACK = re.compile(r"black_start:\s*([\d.]+)\s+black_end:\s*([\d.]+)\s+black_duration:\s*([\d.]+)")
+
+
+def _line(key: str, ok: bool, reason: str) -> dict[str, Any]:
+    return {"key": key, "ok": bool(ok), "reason": reason}
+
+
+def _clock(seconds: float) -> str:
+    minutes, rest = divmod(max(0.0, seconds), 60)
+    return f"{int(minutes):02d}:{rest:04.1f}"
+
+
+# --- from the edit list -----------------------------------------------------------------------
+
+
+def check_words(edit: dict[str, Any], words: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    """No range begins or ends inside a word of its source."""
+    if not any(words.values()):
+        return _line(
+            "no_cut_in_word", True, "No words were found for the source, so this was not checked."
+        )
+    inside: list[str] = []
+    for each in edit.get("ranges") or []:
+        spoken = words.get(str(each["source"])) or []
+        for edge in (float(each["start"]), float(each["end"])):
+            for word in spoken:
+                if float(word["start"]) + WORD_EDGE < edge < float(word["end"]) - WORD_EDGE:
+                    inside.append(f'{_clock(edge)} in "{str(word.get("text", "")).strip()}"')
+                    break
+    if inside:
+        return _line("no_cut_in_word", False, "A cut is inside a word at " + ", ".join(inside[:5]))
+    return _line("no_cut_in_word", True, "Every cut is between words.")
+
+
+def _length(each: dict[str, Any]) -> float:
+    return float(each["end"]) - float(each["start"])
+
+
+def check_pieces(edit: dict[str, Any]) -> dict[str, Any]:
+    """No piece is shorter than 0.4 seconds: a flash that the eye cannot follow."""
+    short = [each for each in edit.get("ranges") or [] if _length(each) < SHORTEST_PIECE]
+    if short:
+        places = ", ".join(
+            f"{_clock(float(each['out_start']))} ({_length(each):.2f} s)" for each in short[:5]
+        )
+        return _line(
+            "pieces", False, f"A piece is shorter than {SHORTEST_PIECE} seconds at {places}."
+        )
+    count = len(edit.get("ranges") or [])
+    return _line("pieces", True, f"All {count} pieces are at least {SHORTEST_PIECE} seconds.")
+
+
+def check_captions(edit: dict[str, Any], settings: EditSettings) -> dict[str, Any]:
+    """At most two lines of at most 42 characters, each shown one to seven seconds, in order."""
+    captions = edit.get("captions") or []
+    if not captions:
+        return _line("captions", True, "No captions were asked for.")
+    wrong: list[str] = []
+    total = float(edit.get("total") or 0)
+    previous_end = 0.0
+    for number, each in enumerate(captions, start=1):
+        lines = str(each["text"]).split("\n")
+        start, end = float(each["start"]), float(each["end"])
+        shown = end - start
+        if len(lines) > settings.caption_lines:
+            wrong.append(f"caption {number} has {len(lines)} lines")
+        if any(len(line) > settings.caption_line_chars for line in lines):
+            wrong.append(f"caption {number} has a line over {settings.caption_line_chars} letters")
+        if (
+            not settings.caption_min_seconds - 0.001
+            <= shown
+            <= settings.caption_max_seconds + 0.001
+        ):
+            wrong.append(f"caption {number} is shown {shown:.1f} s")
+        if start < previous_end - 0.001:
+            wrong.append(f"caption {number} starts before the one before it ends")
+        if total and end > total + 0.05:
+            wrong.append(f"caption {number} runs past the end")
+        previous_end = end
+    if wrong:
+        return _line("captions", False, "; ".join(wrong[:5]).capitalize() + ".")
+    return _line("captions", True, f"{len(captions)} captions, each well formed and timed.")
+
+
+# --- from the file ----------------------------------------------------------------------------
+
+
+def _probe(path: Path) -> tuple[dict[str, Any] | None, str | None]:
+    try:
+        found = ffmpeg.probe_json(path)
+    except AppError as error:
+        return None, error.message
+    return found, None
+
+
+def _scan(path: Path, longest_silence: float, has_audio: bool) -> str:
+    """One pass of ffmpeg over the file: black pictures, silence and loudness at once."""
+    noise = video_settings().pause_threshold_db
+    args = ["-i", str(path), "-vf", f"blackdetect=d={LONGEST_BLACK}:pix_th={BLACK_PIXEL}"]
+    if has_audio:
+        args += ["-af", f"silencedetect=noise={noise}dB:d={longest_silence:.3f},ebur128=peak=true"]
+    args += ["-f", "null", "-"]
+    return ffmpeg.run_ffmpeg(args).stderr
+
+
+def check_length(duration: float, edit: dict[str, Any], target: float | None) -> dict[str, Any]:
+    if target:
+        low, high = target * (1 - LENGTH_TOLERANCE), target * (1 + LENGTH_TOLERANCE)
+        ok = low <= duration <= high
+        return _line(
+            "length",
+            ok,
+            f"The video is {duration:.1f} s; the target is {target:.0f} s "
+            f"({low:.0f} to {high:.0f} s is fine).",
+        )
+    planned = float(edit.get("total") or 0)
+    ok = abs(duration - planned) <= max(0.5, planned * 0.02)
+    return _line(
+        "length",
+        ok,
+        f"No length was ordered. The video is {duration:.1f} s and the edit list {planned:.1f} s.",
+    )
+
+
+def check_shape(
+    width: int, height: int, shape: str | None, wanted_height: int | None
+) -> dict[str, Any]:
+    if not shape and not wanted_height:
+        return _line("shape", True, f"No shape was ordered. The video is {width}x{height}.")
+    wrong: list[str] = []
+    if shape:
+        try:
+            across, up = (float(part) for part in re.split(r"[:x/]", shape.strip(), maxsplit=1))
+            if abs(width / height - across / up) > SHAPE_TOLERANCE * across / up:
+                wrong.append(f"the shape is not {shape}")
+        except ValueError:
+            wrong.append(f"the ordered shape {shape!r} is not a shape like 16:9")
+    if wanted_height and height != int(wanted_height):
+        wrong.append(f"the height is not {wanted_height}")
+    if wrong:
+        return _line("shape", False, f"The video is {width}x{height}: " + " and ".join(wrong) + ".")
+    return _line("shape", True, f"The video is {width}x{height}, as ordered.")
+
+
+def check_black(report: str) -> dict[str, Any]:
+    found = [(float(a), float(c)) for a, _, c in _BLACK.findall(report)]
+    if found:
+        places = ", ".join(f"{_clock(start)} ({length:.1f} s)" for start, length in found[:5])
+        return _line(
+            "black", False, f"The picture is black for over {LONGEST_BLACK} s at {places}."
+        )
+    return _line("black", True, f"No black picture longer than {LONGEST_BLACK} s.")
+
+
+def check_silence(report: str, duration: float, longest: float) -> dict[str, Any]:
+    found = parse_pauses(report, duration)
+    if found:
+        places = ", ".join(
+            f"{_clock(each['start'])} ({each['length']:.1f} s)" for each in found[:5]
+        )
+        return _line("silence", False, f"There is silence longer than {longest:.1f} s at {places}.")
+    return _line("silence", True, f"No silence longer than {longest:.1f} s.")
+
+
+def check_loudness(report: str, target: float) -> list[dict[str, Any]]:
+    found = parse_loudness(report)
+    level, peak = found["integrated_lufs"], found["true_peak_dbfs"]
+    if level is None:
+        loud = _line("loudness", False, "The loudness could not be measured.")
+    else:
+        ok = abs(level - target) <= LOUDNESS_TOLERANCE
+        loud = _line(
+            "loudness",
+            ok,
+            f"The loudness is {level:.1f} LUFS; the target is {target:.0f} LUFS "
+            f"(plus or minus {LOUDNESS_TOLERANCE:.0f}).",
+        )
+    if peak is None:
+        top = _line("true_peak", False, "The peaks could not be measured.")
+    else:
+        top = _line(
+            "true_peak",
+            peak <= HIGHEST_PEAK,
+            f"The highest peak is {peak:.1f} dBTP; at most {HIGHEST_PEAK:.0f} is allowed.",
+        )
+    return [loud, top]
+
+
+def checklist(
+    path: Path,
+    edit: dict[str, Any],
+    *,
+    words: dict[str, list[dict[str, Any]]] | None = None,
+    target_seconds: float | None = None,
+    shape: str | None = None,
+    height: int | None = None,
+    settings: EditSettings | None = None,
+) -> list[dict[str, Any]]:
+    """Every check on the rendered file ``path`` made from ``edit``, green or red with why."""
+    settings = settings or edit_settings()
+    pace = str(edit.get("pace") or "normal")
+    longest = settings.longest_pause.get(pace, max(settings.longest_pause.values()))
+    from_list = [check_words(edit, words or {}), check_pieces(edit), check_captions(edit, settings)]
+    found, problem = _probe(path)
+    streams = (found or {}).get("streams", [])
+    video = next((each for each in streams if each.get("codec_type") == "video"), None)
+    duration = float((found or {}).get("format", {}).get("duration") or 0)
+    if found is None or video is None or duration <= 0:
+        why = problem or "The file has no picture or no length."
+        lines = [_line("plays", False, f"The file does not play: {why}")]
+        for key in ("length", "loudness", "true_peak", "black", "silence", "shape"):
+            lines.append(_line(key, False, "Not checked, because the file does not play."))
+        return lines + from_list
+    has_audio = any(each.get("codec_type") == "audio" for each in streams)
+    plays = _line("plays", True, f"The file plays: {duration:.1f} s.")
+    try:
+        report = _scan(path, longest + SILENCE_GRACE, has_audio)
+    except (AppError, subprocess.TimeoutExpired):
+        report = None
+    if report is None:
+        scanned = [
+            _line(key, False, "ffmpeg could not read the whole file.")
+            for key in ("loudness", "true_peak", "black", "silence")
+        ]
+    elif not has_audio:
+        scanned = [
+            _line("loudness", False, "The video has no sound."),
+            _line("true_peak", False, "The video has no sound."),
+            check_black(report),
+            _line("silence", False, "The video has no sound."),
+        ]
+    else:
+        scanned = [
+            *check_loudness(report, float(edit.get("loudness") or settings.loudness_lufs)),
+            check_black(report),
+            check_silence(report, duration, longest + SILENCE_GRACE),
+        ]
+    shaped = check_shape(int(video["width"]), int(video["height"]), shape, height)
+    return [plays, check_length(duration, edit, target_seconds), *scanned, shaped, *from_list]
