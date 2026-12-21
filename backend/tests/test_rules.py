@@ -34,8 +34,8 @@ MAY_DELETE = {
     'api/files.py: @bp.delete(f"{BASE}/<uuid:file_id>")',
     "services/records/files.py: delete(pieces).where(pieces.company_id == company_id, "
     "pieces.file_id == file_id)",
-    "services/records/files.py: db.session.execute(delete(kept).where(kept.company_id == company_id, "
-    "kept.id == file_id))",
+    "services/records/files.py: "
+    "db.session.execute(delete(kept).where(kept.company_id == company_id, kept.id == file_id))",
 }
 
 # Logins belong to a person, who may have several companies

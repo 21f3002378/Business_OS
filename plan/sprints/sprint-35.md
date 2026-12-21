@@ -121,7 +121,7 @@ Move each module to `backend/app/engine/`:
 - `app/runtime/` disappears once it is empty.
 - Write `app/engine/README.md`: the shared engine, every part in one line ("the universal agent": dispatcher, agent loop, workflow runner, permission gate, record of steps, abilities, tools, models).
 
-### S35-04 Business services by area (P0, 6 h)
+### S35-04 Business services by area (P0, 6 h) — done 2026-12-21 (five folders, one commit each)
 
 `app/services/` gets five folders. The starting map:
 
