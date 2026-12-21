@@ -5,13 +5,11 @@ import { api } from './client.js'
 export const adminSession = () => api.get('/admin/session')
 /** @param {string} code */
 export const verifyCode = (code) => api.post('/admin/verify', { code })
-export const closeRoom = () => api.post('/admin/close', {})
 export const getEverything = () => api.get('/admin/everything')
 export const getOwners = () => api.get('/admin/owners')
 export const getCompanies = () => api.get('/admin/companies')
 export const getModels = () => api.get('/admin/models')
 export const getWishes = () => api.get('/admin/wishes')
-export const getRequests = () => api.get('/admin/requests')
 export const getSettings = () => api.get('/admin/settings')
 export const getLog = () => api.get('/admin/log')
 export const getErrors = () => api.get('/admin/errors')
