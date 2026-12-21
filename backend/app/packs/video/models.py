@@ -67,3 +67,38 @@ class VideoDoubtMessage(CompanyScoped, db.Model):
     sent_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # The client's answer, pasted by the owner
     answer_text: Mapped[str | None] = mapped_column(Text)
+
+
+CUT_STATES = ("planned", "approved", "cut", "rendered", "checked", "final")
+
+
+class VideoCut(CompanyScoped, db.Model):
+    """One cut of a video order: the plan, then the edit list, the preview and the final file.
+
+    A new round (the owner changed the plan, a check failed, the client asked for changes) is a
+    new row with the next ``round``; the old ones stay."""
+
+    __tablename__ = "video_cuts"
+    __table_args__ = (Index("ix_video_cuts_order", "company_id", "enquiry_id", "round"),)
+
+    seq: Mapped[int] = sequence_column()
+    enquiry_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("cw_enquiries.id"), nullable=False)
+    round: Mapped[int] = mapped_column(nullable=False, default=1)
+    # The edit list changes inside a round (a retry after a red check): its version counts up
+    version: Mapped[int] = mapped_column(nullable=False, default=1)
+    state: Mapped[str] = mapped_column(
+        check_enum("video_cut_state", *CUT_STATES), nullable=False, default="planned"
+    )
+    # Ishaan's plan in sentences, and what the owner said when asking for a change
+    plan: Mapped[dict[str, Any]] = jsonb_column()
+    # What was chosen: {"keep": [...], "cut": {...}, "sections": [...]}
+    choice: Mapped[dict[str, Any]] = jsonb_column()
+    edit_list: Mapped[dict[str, Any]] = jsonb_column()
+    # The checklist of media.check: [{"key", "ok", "reason"}]
+    checks: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
+    )
+    # Title, description, chapters, thumbnail texts
+    titles: Mapped[dict[str, Any]] = jsonb_column()
+    preview_file_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media_files.id"))
+    final_file_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media_files.id"))

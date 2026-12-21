@@ -1,0 +1,21 @@
+{
+  "pad_before": 0.08,
+  "pad_after": 0.12,
+  "merge_gap": 0.3,
+  "fade_seconds": 0.03,
+  "zoom_percent": 8,
+  "longest_pause": {"tight": 0.3, "normal": 0.6, "relaxed": 1.0},
+  "caption_line_chars": 42,
+  "caption_lines": 2,
+  "caption_min_seconds": 1.0,
+  "caption_max_seconds": 7.0,
+  "caption_break_gap": 0.8,
+  "loudness_lufs": -14,
+  "music_volume": 0.18,
+  "name_line_seconds": 3.0,
+  "grades": {
+    "none": "",
+    "warm": "eq=saturation=1.06:contrast=1.03,colorbalance=rs=0.03:gs=0.01:bs=-0.03",
+    "punch": "eq=saturation=1.15:contrast=1.1:gamma=0.97,unsharp=5:5:0.4"
+  }
+}

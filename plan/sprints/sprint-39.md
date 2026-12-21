@@ -118,7 +118,7 @@ In `catalog/agents/video_editor.json`:
 
    **If `cut` stays below the bar after 3 runs, stop and ask Mohit** whether this post may use a stronger model. It costs more for each video; the price goes in the question.
 
-### S39-04 The edit list (P0, 6 h)
+### S39-04 The edit list (P0, 6 h) — done 2026-12-22 (colour chains are our own: no outside code was copied, so no notice)
 
 Code, `app/engine/tools/media/edit_list.py`, from the kept phrases:
 
