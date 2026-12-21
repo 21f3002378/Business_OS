@@ -224,7 +224,7 @@ The S32-06 point 2, now true:
 
 Measure, at most 3 runs.
 
-### S39-11 The checkpoint on this laptop, checks and report (P0, 3 h)
+### S39-11 The checkpoint on this laptop, checks and report (P0, 3 h) — report started 2026-12-22; measuring and the checkpoint wait for the daily call limit
 
 1. Run the whole chain on the 3-minute sample in the sample studio, with Haiku. It is a sample company, so its words may go to Claude.
 2. Write in the report:
