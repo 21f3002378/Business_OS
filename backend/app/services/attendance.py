@@ -11,8 +11,6 @@ import uuid
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from sqlalchemy import select
-
 from app.core.errors import ForbiddenError, ValidationFailedError
 from app.core.history import Actor, audit
 from app.core.scope import scoped
@@ -123,17 +121,3 @@ def days_of(company_id: uuid.UUID, day: date) -> list[Entry]:
 def away_on(company_id: uuid.UUID, day: date) -> list[Entry]:
     """Who is absent or on leave on this day (a half day is not away)."""
     return [each for each in days_of(company_id, day) if each.kind in ("absent", "leave")]
-
-
-def mine_today(company_id: uuid.UUID, user_id: int) -> AttendanceDay | None:
-    me = people_work.member_of(company_id, user_id)
-    if me is None:
-        return None
-    today = today_in(get_company(company_id))
-    return db.session.scalar(
-        select(AttendanceDay).where(
-            AttendanceDay.company_id == company_id,
-            AttendanceDay.member_id == me.id,
-            AttendanceDay.day == today,
-        )
-    )

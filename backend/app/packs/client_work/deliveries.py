@@ -17,7 +17,6 @@ from app.core.history import Actor, audit
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.extensions import db
-from app.models.work import Task
 from app.packs.client_work import jobs
 from app.packs.client_work.chatting import room_of
 from app.packs.client_work.history import note
@@ -301,7 +300,3 @@ def due_for_a_nudge(company_id: uuid.UUID, today: date) -> list[Delivery]:
         Delivery.state == "sent", Delivery.sent_on <= today - timedelta(days=WAIT_DAYS)
     )
     return list(db.session.scalars(sent.order_by(Delivery.sent_on)))
-
-
-def task_of(company_id: uuid.UUID, task_id: uuid.UUID) -> Task | None:
-    return db.session.scalar(scoped(Task, company_id).where(Task.id == task_id))

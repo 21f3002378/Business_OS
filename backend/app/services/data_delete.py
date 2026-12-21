@@ -15,7 +15,6 @@ from sqlalchemy import delete, func, select, update
 from app.core.errors import AppError, ValidationFailedError
 from app.core.transaction import transaction
 from app.extensions import db
-from app.models.admin import AdminLog
 from app.models.company import Company
 from app.models.credits import CreditEntry
 from app.services import admin_log
@@ -68,15 +67,4 @@ def _let_go_of_circles(company_id: uuid.UUID) -> None:
 
     db.session.execute(
         update(Member).where(Member.company_id == company_id).values(current_spec_id=None)
-    )
-
-
-def was_deleted(company_id: uuid.UUID) -> bool:
-    return (
-        db.session.scalar(
-            select(AdminLog.id).where(
-                AdminLog.action == ACTION, AdminLog.target_id == str(company_id)
-            )
-        )
-        is not None
     )

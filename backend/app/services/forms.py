@@ -11,7 +11,6 @@ import uuid
 from typing import Any
 
 from pydantic import ValidationError
-from sqlalchemy import select
 
 from app.abilities.forms import MOST_FIELDS, Form, FormField, all_forms, get_form
 from app.core.errors import NotFoundError, ValidationFailedError
@@ -202,13 +201,3 @@ def as_page(company_id: uuid.UUID, key: str) -> dict[str, Any]:
             if file.key.startswith("order_")
         ],
     }
-
-
-def all_versions(company_id: uuid.UUID, key: str) -> list[int]:
-    return list(
-        db.session.scalars(
-            select(CompanyForm.version)
-            .where(CompanyForm.company_id == company_id, CompanyForm.key == key)
-            .order_by(CompanyForm.version)
-        )
-    )

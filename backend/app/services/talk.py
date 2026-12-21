@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy import delete, or_, select, update
 
 from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.history import Actor, audit
@@ -567,14 +567,6 @@ def delete_note(company_id: uuid.UUID, user_id: int, note_id: uuid.UUID, *, acto
         db.session.delete(note)
         audit(company_id, "talk.note_deleted", actor=actor, target_type="talk_note")
         announce(company_id, "talk.note")
-
-
-def count_notes(company_id: uuid.UUID, user_id: int) -> int:
-    return db.session.scalar(
-        select(func.count())
-        .select_from(TalkNote)
-        .where(TalkNote.company_id == company_id, TalkNote.user_id == user_id)
-    )
 
 
 # --- What can be started from an answer -----------------------------------------------------

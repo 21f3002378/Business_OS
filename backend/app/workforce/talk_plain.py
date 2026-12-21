@@ -158,8 +158,3 @@ def _people(text: str, found: list[str], company_id: uuid.UUID) -> Plain | None:
     if not rows:
         return None
     return Plain("people", rows=tuple(rows[: MOST_ROWS + 1]), department_id=department_id)
-
-
-def allow_words(text: str) -> bool:
-    """Whether a sentence talks of approving or paying: used by the job card (S16-10)."""
-    return bool(set(tokens(text)) & set(_words()["money_words"]))

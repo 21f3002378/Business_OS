@@ -107,7 +107,3 @@ def _forms_map() -> dict[str, str]:
 def steps_for_form(form_key: str) -> str | None:
     """The step list of the order form a company uses (S32-02)."""
     return _forms_map().get(form_key)
-
-
-def all_keys(folder: str) -> list[str]:
-    return sorted(each.stem for each in (ROOT / folder).glob("*.json") if each.stem[0] != "_")

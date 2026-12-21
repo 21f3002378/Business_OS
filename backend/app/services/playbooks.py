@@ -254,14 +254,6 @@ def what_colleagues_say(context: TaskContext) -> list[dict[str, Any]]:
     ]
 
 
-def open_run(company_id: uuid.UUID, key: str, about: uuid.UUID) -> Task | None:
-    """The leader's task about this one thing, while it is not finished."""
-    playbook = db.session.scalar(scoped(Playbook, company_id).where(Playbook.key == key))
-    if playbook is None:
-        return None
-    return _open_task(playbook, {playbook.definition["one_for_each"]: str(about)})
-
-
 def _open_task(playbook: Playbook, subject: dict[str, str]) -> Task | None:
     return db.session.scalar(
         scoped(Task, playbook.company_id)

@@ -55,7 +55,3 @@ def register_insights(*insights: Insight) -> None:
 
 def get_insight(key: str) -> Insight | None:
     return _insights.get(key)
-
-
-def registered_insights() -> list[Insight]:
-    return list(_insights.values())

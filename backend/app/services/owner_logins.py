@@ -130,10 +130,6 @@ def _owner(user_id: int) -> User:
     return user
 
 
-def is_blocked(user: User) -> bool:
-    return not user.active
-
-
 def block(user_id: int, *, admin_id: int) -> None:
     if user_id == admin_id:
         raise AppError("You cannot block your own login.", code="not_yourself", status=409)
