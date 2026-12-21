@@ -1,5 +1,6 @@
 {
   "order_video": "video_edit",
+  "order_video_v1": "video_edit",
   "order_design": "design_job",
   "order_writing": "writing_job",
   "order_photo": "general_job",

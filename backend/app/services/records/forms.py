@@ -138,7 +138,7 @@ def change_form(
             if use_file not in all_forms() or not use_file.startswith("order_"):
                 raise ValidationFailedError("There is no such order form to start from.")
             return _copy(company_id, key, use_file, row.version + 1, actor, data_origin)
-        checked = _checked(fields or [])
+        checked = _checked(fields or [], row.based_on)
         new = CompanyForm(
             id=uuid.uuid4(),
             company_id=company_id,
@@ -162,7 +162,7 @@ def change_form(
         return new
 
 
-def _checked(fields: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _checked(fields: list[dict[str, Any]], based_on: str | None = None) -> list[dict[str, Any]]:
     if not 1 <= len(fields) <= MOST_FIELDS:
         raise ValidationFailedError(f"A form has 1 to {MOST_FIELDS} details.")
     found = []
@@ -184,6 +184,21 @@ def _checked(fields: list[dict[str, Any]]) -> list[dict[str, Any]]:
     keys = [each["key"] for each in found]
     if len(set(keys)) != len(keys):
         raise ValidationFailedError("A detail is there twice.")
+    # The rules of showing (S38-03) must name real details, with no circle
+    based = get_form(based_on) if based_on else None
+    try:
+        Form(
+            key="copy",
+            title="copy",
+            about="copy",
+            words="",
+            fields=tuple(FormField.model_validate(each) for each in found),
+            sections=based.sections if based else (),
+        )
+    except ValidationError as error:
+        raise ValidationFailedError(
+            error.errors()[0]["msg"].removeprefix("Value error, ")
+        ) from error
     return found
 
 

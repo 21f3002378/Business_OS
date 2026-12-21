@@ -140,7 +140,7 @@ def test_an_answer_to_the_questions_of_the_receptionist_goes_back_to_her(desk):
         OrderDetail(
             company_id=desk.studio.company_id,
             enquiry_id=enquiry.id,
-            form_key="order_video",
+            form_key="order_video_v1",
             form_version=1,
             details={},
             missing=[],

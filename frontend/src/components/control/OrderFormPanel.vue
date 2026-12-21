@@ -13,6 +13,27 @@ const form = ref(null)
 const error = ref('')
 const missing = ref(false)
 
+const plain = (key) => key.replaceAll('_', ' ')
+
+/** When a question is asked, in words (S38-03): "Only when What kind of video is shorts". */
+function whenText(rule) {
+  if (!rule || !form.value) return ''
+  const other = form.value.fields.find((each) => each.key === rule.field)
+  const name = other ? other.label : plain(rule.field)
+  return rule.in ? `Only when ${name} is ${rule.in.map(plain).join(' or ')}` : `Only when ${name} is given`
+}
+
+/** The fields in order, each with the section it starts, when it starts a new one. */
+function rows() {
+  const sections = new Map((form.value?.sections ?? []).map((each) => [each.key, each]))
+  let last = null
+  return form.value.fields.map((field) => {
+    const starts = field.section && field.section !== last ? sections.get(field.section) : null
+    last = field.section ?? null
+    return { field, starts, when: whenText(field.show_when) }
+  })
+}
+
 watch(
   () => props.companyId,
   async (companyId) => {
@@ -59,9 +80,13 @@ watch(
       </p>
       <ol class="order-form">
         <li
-          v-for="field in form.fields"
+          v-for="{ field, starts, when } in rows()"
           :key="field.key"
         >
+          <strong
+            v-if="starts"
+            class="section"
+          >{{ starts.title }}</strong>
           <span class="label">{{ field.label }}</span>
           <span
             class="need"
@@ -74,6 +99,12 @@ watch(
             class="muted options"
           >
             {{ field.options.map((each) => each.replaceAll('_', ' ')).join(' · ') }}
+          </span>
+          <span
+            v-if="when"
+            class="muted hint"
+          >
+            {{ when }}
           </span>
           <span
             v-if="field.hint"
@@ -112,6 +143,11 @@ watch(
 
 .need.needed {
   color: var(--p-primary-700);
+}
+
+.section {
+  flex-basis: 100%;
+  margin-top: 0.75rem;
 }
 
 .options,

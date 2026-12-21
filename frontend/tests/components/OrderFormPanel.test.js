@@ -36,6 +36,34 @@ describe('the order form, read only (S34-04)', () => {
     expect(wrapper.find('input').exists()).toBe(false)
   })
 
+  it('shows the section of a question and when it is asked (S38-03)', async () => {
+    forms.getOrderForm.mockResolvedValue({
+      key: 'order',
+      title: 'Video order',
+      version: 1,
+      sections: [{ key: 'shorts', title: 'Short clips' }],
+      fields: [
+        { key: 'kind', label: 'What kind of video', kind: 'choice', required: true, options: ['shorts', 'podcast'] },
+        {
+          key: 'shorts_count',
+          label: 'How many shorts',
+          kind: 'choice',
+          required: true,
+          options: ['one', 'three'],
+          section: 'shorts',
+          show_when: { field: 'kind', in: ['shorts'] },
+        },
+      ],
+    })
+    const wrapper = mountPanel()
+    await flushPromises()
+
+    const items = wrapper.findAll('li').map((li) => li.text())
+    expect(items[0]).not.toContain('Short clips')
+    expect(items[1]).toContain('Short clips')
+    expect(items[1]).toContain('Only when What kind of video is shorts')
+  })
+
   it('says when there is no form yet', async () => {
     forms.getOrderForm.mockRejectedValue(Object.assign(new Error('gone'), { status: 404 }))
     const wrapper = mountPanel()

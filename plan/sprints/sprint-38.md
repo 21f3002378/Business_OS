@@ -96,7 +96,7 @@ The old values map: reel → shorts, youtube_video → talking_head, wedding_fil
    - old forms are unchanged;
    - the checks refuse unknown fields.
 
-### S38-04 The video order form v2 (P0, 4 h)
+### S38-04 The video order form v2 (P0, 4 h) — done 2026-12-22
 
 Write a new version of `catalog/forms/order_video.json` with the questions of the group plan ("The video brief"). Each field has:
 - a label and a hint that says why we ask;

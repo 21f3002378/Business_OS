@@ -6,7 +6,7 @@
     "key": "studio",
     "label": "Digital work"
   },
-  "form": "order_video",
+  "form": "order_video_v1",
   "ai_posts": [
     "receptionist",
     "studio_lead",

@@ -50,7 +50,7 @@ def test_every_form_is_small_and_has_no_money_kind():
         assert len(form.fields) <= MOST_FIELDS
         assert {each.kind for each in form.fields} <= {
             "text", "long_text", "number", "count", "date", "duration",
-            "yes_no", "choice", "web_link",
+            "yes_no", "choice", "choices", "web_link",
         }  # fmt: skip
 
 

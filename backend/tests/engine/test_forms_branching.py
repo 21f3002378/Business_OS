@@ -135,3 +135,34 @@ def test_a_value_of_a_hidden_field_is_dropped_when_the_answer_is_read():
     assert not problems
     assert list(result["values"]) == ["kind"]
     assert result["missing"] == []
+
+
+def test_the_video_order_form_shows_only_what_fits_the_kind():
+    form = all_forms()["order_video"]
+    assert form.missing_keys({}) == ["kind"]
+    shorts = form.shown_keys({"kind": "shorts"})
+    assert {"shorts_count", "hook_line"} <= shorts and "pace" not in shorts
+    assert "speakers_count" not in shorts
+    assert form.missing_keys({"kind": "shorts"}) == ["shorts_count"]
+    assert form.missing_keys({"kind": "podcast"}) == ["speakers_count"]
+    assert form.missing_keys({"kind": "story"}) == ["rights_ok"]
+    assert form.missing_keys({"kind": "promo"}) == []
+    assert form.shown_keys({"kind": "talking_head"}) >= {"remove_mistakes", "pace", "zoom_on_cuts"}
+    # Captions language is only asked when there are captions
+    assert "captions_language" not in form.shown_keys({"kind": "promo", "captions": "none"})
+    assert "captions_language" in form.shown_keys({"kind": "promo", "captions": "simple"})
+
+
+def test_every_word_of_the_video_form_has_a_hindi_line():
+    import json
+    from pathlib import Path
+
+    hindi = json.loads(
+        (Path(__file__).parents[3] / "frontend/src/i18n/pages.hi.json").read_text("utf-8")
+    )
+    form = all_forms()["order_video"]
+    words = [each.title for each in form.sections]
+    for field in form.fields:
+        words += [field.label, field.hint or ""]
+        words += [option.replace("_", " ") for option in field.options]
+    assert [word for word in words if word and word not in hindi] == []

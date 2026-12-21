@@ -94,3 +94,18 @@ def test_other_companies_and_staff_cannot_reach_it(app, studio):
     stranger = Browser(app, "stranger@example.com")
     assert stranger.get(_base(studio)).status_code in (403, 404)
     assert stranger.put(_base(studio), {"use_file": "order_video"}).status_code in (403, 404)
+
+
+def test_the_owner_keeps_the_branching_of_the_video_form_and_cannot_break_it(held):
+    forms.change_form(held.company_id, "order", use_file="order_video", actor=USER)
+    db.session.commit()
+    page = forms.as_page(held.company_id, "order")
+    assert page["sections"] and any(each.get("show_when") for each in page["fields"])
+    fields = [dict(each) for each in page["fields"]]
+    forms.change_form(held.company_id, "order", fields=fields, actor=USER)
+    db.session.commit()
+    assert forms.form_for(held.company_id, "order").sections
+    broken = [dict(each) for each in fields]
+    broken[2]["show_when"] = {"field": "nothing_like_it", "in": ["a"]}
+    with pytest.raises(AppError, match="unknown field"):
+        forms.change_form(held.company_id, "order", fields=broken, actor=USER)

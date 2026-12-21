@@ -94,7 +94,7 @@ def owner_id(studio) -> int:
     )
 
 
-def an_accepted_job(lead, form_key="order_video"):
+def an_accepted_job(lead, form_key="order_video_v1"):
     studio = lead.studio
     enquiry = studio.enquiry()
     db.session.add(
@@ -138,7 +138,7 @@ def test_an_order_read_with_the_company_form_gets_the_steps_of_its_file(lead):
     from app.services.records import forms
 
     company = db.session.get_one(Company, lead.studio.company_id)
-    forms.ensure_order_form(company, actor=USER, data_origin="entered", file_key="order_video")
+    forms.ensure_order_form(company, actor=USER, data_origin="entered", file_key="order_video_v1")
     db.session.commit()
     editor(lead.studio)
     quote = an_accepted_job(lead, form_key="order")

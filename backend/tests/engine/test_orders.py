@@ -54,7 +54,7 @@ class Desk:
         monkeypatch.setattr(FakeAdapter, "script", staticmethod(script))
         posts.add_ai_post(studio.company_id, "receptionist", name=None, actor=USER)
         # The company copy of the order form, started from the video order
-        forms.change_form(studio.company_id, "order", use_file="order_video", actor=USER)
+        forms.change_form(studio.company_id, "order", use_file="order_video_v1", actor=USER)
         db.session.commit()
 
     def says(self, case_id: str) -> None:
@@ -205,7 +205,7 @@ def test_the_same_texts_are_never_read_twice(desk):
 def test_the_owner_can_correct_a_detail_and_the_quote_starts(desk):
     desk.says("r12")
     enquiry = desk.enquiry(a_case_text("r12"))
-    form = forms.form_for(desk.studio.company_id, "order_video")
+    form = forms.form_for(desk.studio.company_id, "order_video_v1")
     company_id = desk.studio.company_id
     orders.change_value(
         company_id, enquiry.id, "material", "https://drive.example.com/a", form=form, actor=USER
