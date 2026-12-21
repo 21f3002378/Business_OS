@@ -1,0 +1,202 @@
+"""Media files of a company: upload in parts, list, change the role, stream (sprint 37).
+
+Owner and staff with a login may use it; the public order page has no uploads (D162).
+"""
+
+import mimetypes
+import uuid
+from datetime import datetime
+from typing import Any
+
+from flask import Blueprint, g, request, send_file
+from flask_security import auth_required, current_user
+from pydantic import BaseModel, ConfigDict, Field
+from spectree import Response
+
+from app.api.schemas import ErrorOut
+from app.api.spec import spec
+from app.core.errors import AppError
+from app.core.history import Actor
+from app.core.scope import company_access
+from app.engine.tools.media import store, uploads
+from app.models.media import MEDIA_ROLES, MediaFile
+
+bp = Blueprint("media", __name__)
+TAGS = ["Media"]
+BASE = "/companies/<uuid:company_id>/media"
+_ERRORS = {"HTTP_403": ErrorOut, "HTTP_404": ErrorOut, "HTTP_409": ErrorOut, "HTTP_422": ErrorOut}
+# What an order is called in the url and in the files table
+OWNER_TYPES = ("order",)
+
+
+class StartIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=300)
+    size: int = Field(gt=0)
+    owner_type: str = Field(max_length=40)
+    owner_id: uuid.UUID
+    role: str = "unknown"
+
+
+class UploadOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    size: int
+    role: str
+    part_bytes: int
+    parts_needed: int
+    parts_received: list[int]
+
+
+class FinishIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    sha256: str | None = Field(default=None, min_length=64, max_length=64)
+
+
+class MediaOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    role: str
+    kind: str
+    size: int
+    duration: float | None
+    state: str
+    created_at: datetime
+    shape: str | None = Field(description="For example 1920x1080, for a video or a picture")
+
+
+class MediaListOut(BaseModel):
+    files: list[MediaOut]
+    roles: list[str]
+
+
+class RoleIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    role: str
+
+
+class PartOut(BaseModel):
+    parts_received: list[int]
+
+
+def _actor() -> Actor:
+    return Actor.for_user(current_user)
+
+
+def _shape(probe: dict[str, Any]) -> str | None:
+    for stream in probe.get("streams", []):
+        if stream.get("codec_type") == "video" and stream.get("width"):
+            return f"{stream['width']}x{stream['height']}"
+    return None
+
+
+def _out(found: MediaFile) -> MediaOut:
+    return MediaOut(
+        id=found.id,
+        name=found.name,
+        role=found.role,
+        kind=found.kind,
+        size=found.size,
+        duration=found.duration,
+        state=found.state,
+        created_at=found.created_at,
+        shape=_shape(found.probe),
+    )
+
+
+def _owner_type(value: str) -> str:
+    if value not in OWNER_TYPES:
+        raise AppError("Files cannot be added to this.", code="bad_owner", status=422)
+    return value
+
+
+@bp.post(f"{BASE}/uploads")
+@auth_required()
+@company_access(role="staff")
+@spec.validate(json=StartIn, resp=Response(HTTP_200=UploadOut, **_ERRORS), tags=TAGS)
+def start(company_id):
+    """Start an upload. The size and the room of the company are checked now."""
+    body: StartIn = request.context.json
+    return UploadOut(
+        **uploads.start(
+            g.company_id,
+            name=body.name,
+            size=body.size,
+            owner_type=_owner_type(body.owner_type),
+            owner_id=body.owner_id,
+            role=body.role,
+        )
+    )
+
+
+@bp.get(f"{BASE}/uploads/<uuid:upload_id>")
+@auth_required()
+@company_access(role="staff")
+@spec.validate(resp=Response(HTTP_200=UploadOut, **_ERRORS), tags=TAGS)
+def upload_state(company_id, upload_id):
+    """Which parts have arrived, so a broken upload can go on."""
+    return UploadOut(**uploads.state(g.company_id, upload_id))
+
+
+@bp.put(f"{BASE}/uploads/<uuid:upload_id>/parts/<int:number>")
+@auth_required()
+@company_access(role="staff")
+@spec.validate(resp=Response(HTTP_200=PartOut, **_ERRORS), tags=TAGS)
+def put_part(company_id, upload_id, number):
+    """One part of the file, at most 8 MB, as raw bytes."""
+    request.max_content_length = uploads.PART_BYTES + 1024
+    uploads.put_part(g.company_id, upload_id, number, request.get_data())
+    return PartOut(parts_received=uploads.state(g.company_id, upload_id)["parts_received"])
+
+
+@bp.post(f"{BASE}/uploads/<uuid:upload_id>/finish")
+@auth_required()
+@company_access(role="staff")
+@spec.validate(json=FinishIn, resp=Response(HTTP_200=MediaOut, **_ERRORS), tags=TAGS)
+def finish(company_id, upload_id):
+    """Put the parts together, check the size and the checksum, and read the file."""
+    body: FinishIn = request.context.json
+    return _out(uploads.finish(g.company_id, upload_id, sha256=body.sha256, actor=_actor()))
+
+
+@bp.get(f"{BASE}/files")
+@auth_required()
+@company_access(role="staff")
+@spec.validate(resp=Response(HTTP_200=MediaListOut, **_ERRORS), tags=TAGS)
+def index(company_id):
+    """The files of one thing, oldest first: ?owner_type=order&owner_id=..."""
+    owner_type = _owner_type(request.args.get("owner_type", ""))
+    try:
+        owner_id = uuid.UUID(request.args.get("owner_id", ""))
+    except ValueError as error:
+        raise AppError("Say which order.", code="bad_owner", status=422) from error
+    found = store.files_of(g.company_id, owner_type, owner_id)
+    return MediaListOut(files=[_out(each) for each in found], roles=list(MEDIA_ROLES))
+
+
+@bp.patch(f"{BASE}/files/<uuid:file_id>")
+@auth_required()
+@company_access(role="staff")
+@spec.validate(json=RoleIn, resp=Response(HTTP_200=MediaOut, **_ERRORS), tags=TAGS)
+def change(company_id, file_id):
+    """What the file is: main talk, extra shots, music, voice-over, logo."""
+    body: RoleIn = request.context.json
+    return _out(store.change_role(g.company_id, file_id, body.role, _actor()))
+
+
+@bp.get(f"{BASE}/files/<uuid:file_id>/content")
+@auth_required()
+@company_access(role="staff")
+def content(company_id, file_id):
+    """The bytes, with range requests so a player can jump. Only the company's own files."""
+    found = store.get_media(g.company_id, file_id)
+    path = store.path_of(found)
+    if not path.exists():
+        raise AppError("The file is gone.", code="file_gone", status=404)
+    mime = mimetypes.guess_type(found.name)[0] or "application/octet-stream"
+    answer = send_file(path, mimetype=mime, conditional=True, etag=found.sha256[:32])
+    answer.headers["X-Content-Type-Options"] = "nosniff"
+    return answer

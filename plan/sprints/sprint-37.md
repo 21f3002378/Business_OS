@@ -85,7 +85,7 @@
 
 Built: `media_files` (migration `1204686b8e5d`), `app/engine/tools/media/store.py`, a daily beat task `businessos.media_cleanup`. The "card to the owner 7 days before" is built as the event and audit row `media.deletion_soon`, and the file is deleted only a week after that warning; the card on a screen waits for the Files section (S37-02) and is in the backlog.
 
-### S37-02 Upload in parts, and the command (P0, 5 h)
+### S37-02 Upload in parts, and the command (P0, 5 h) — done 2026-12-21
 
 1. The API (owner and studio staff with a login; the company is checked; the public page has no uploads, D162):
    - `POST /api/media/uploads` with name, size, owner and role;

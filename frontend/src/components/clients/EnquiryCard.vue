@@ -15,6 +15,7 @@ import {
 import ChooseLines from '@/components/clients/ChooseLines.vue'
 import DeliveryPanel from '@/components/clients/DeliveryPanel.vue'
 import JobBoard from '@/components/clients/JobBoard.vue'
+import OrderFiles from '@/components/clients/OrderFiles.vue'
 import OrderPanel from '@/components/clients/OrderPanel.vue'
 import QuoteSheet from '@/components/clients/QuoteSheet.vue'
 import CopyText from '@/components/common/CopyText.vue'
@@ -47,6 +48,7 @@ const orderOpen = computed(() =>
   ['reading', 'waiting_for_client', 'needs_owner'].includes(stage.value),
 )
 const showOrder = ref(false)
+const showFiles = ref(false)
 const showDelivery = ref(false)
 const isJob = computed(() => ['job', 'finished'].includes(stage.value))
 /** A quote can be prepared: there is none, or the last one does not count any more. */
@@ -408,6 +410,14 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
         Who does what
       </button>
       <button
+        type="button"
+        class="link-button"
+        :aria-expanded="showFiles"
+        @click="showFiles = !showFiles"
+      >
+        {{ showFiles ? 'Hide the files' : 'Files' }}
+      </button>
+      <button
         v-if="enquiry.order && !orderOpen"
         type="button"
         class="link-button"
@@ -434,6 +444,12 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
         {{ showQuote ? 'Hide the quote' : 'Show the quote' }}
       </button>
     </div>
+    <OrderFiles
+      v-if="showFiles"
+      class="opened"
+      :company-id="companyId"
+      :order-id="enquiry.id"
+    />
     <blockquote v-if="showText">
       {{ enquiry.text }}
     </blockquote>

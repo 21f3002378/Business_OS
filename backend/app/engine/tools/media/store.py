@@ -16,12 +16,12 @@ from flask import current_app
 from sqlalchemy import func, select
 
 from app.config import BACKEND_DIR
-from app.core.errors import AppError
+from app.core.errors import AppError, NotFoundError
 from app.core.history import Actor, audit, emit_event
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.extensions import db
-from app.models.media import MediaFile
+from app.models.media import MEDIA_ROLES, MediaFile
 
 MB = 1024 * 1024
 GB = 1024 * MB
@@ -174,3 +174,34 @@ def _remove_orphans() -> int:
             path.unlink(missing_ok=True)
             gone += 1
     return gone
+
+
+def get_media(company_id: uuid.UUID, file_id: uuid.UUID) -> MediaFile:
+    found = db.session.scalar(scoped(MediaFile, company_id).where(MediaFile.id == file_id))
+    if found is None:
+        raise NotFoundError("We could not find this file.", code="file_not_found")
+    return found
+
+
+def files_of(company_id: uuid.UUID, owner_type: str, owner_id: uuid.UUID) -> list[MediaFile]:
+    query = scoped(MediaFile, company_id).where(
+        MediaFile.owner_type == owner_type, MediaFile.owner_id == owner_id
+    )
+    return list(db.session.scalars(query.order_by(MediaFile.created_at, MediaFile.id)))
+
+
+def change_role(company_id: uuid.UUID, file_id: uuid.UUID, role: str, actor: Actor) -> MediaFile:
+    if role not in MEDIA_ROLES:
+        raise AppError("This is not a kind of file we know.", code="bad_role", status=422)
+    with transaction():
+        media = get_media(company_id, file_id)
+        before, media.role = media.role, role
+        audit(
+            company_id,
+            "media.role_changed",
+            actor=actor,
+            target_type="media_file",
+            target_id=media.id,
+            details={"from": before, "to": role},
+        )
+    return media
