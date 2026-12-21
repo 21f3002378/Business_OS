@@ -20,6 +20,8 @@ from app.engine.abilities.values import number_in, read_value, stands_in
 from app.engine.agent import Brief, answer_from_facts
 
 KEY = "ab.fill_form"
+# The receiver brings the form itself (for example the doubts of one order, S38-07)
+GIVEN = "given"
 LANGUAGES = ("en", "hi", "hinglish")
 
 INSTRUCTIONS = """\
@@ -64,7 +66,7 @@ class FillFormSettings(Settings):
 
 def _check_settings(settings: FillFormSettings) -> None:
     # "order" is the company's own copy of a file (services/forms.py); its file is the fallback
-    if settings.form != "order" and get_form(settings.form) is None:
+    if settings.form not in ("order", GIVEN) and get_form(settings.form) is None:
         raise ValueError(f"there is no form {settings.form!r}")
     if settings.language not in ("client", "en"):
         raise ValueError("language is 'client' or 'en'")
@@ -269,7 +271,10 @@ def fill(
 def run(context: TaskContext, settings: FillFormSettings, given: dict[str, Any]) -> dict[str, Any]:
     from app.services.records.forms import form_for
 
-    form = form_for(context.company_id, settings.form)
+    if settings.form == GIVEN:
+        form = Form.model_validate(given["form"]) if given.get("form") else None
+    else:
+        form = form_for(context.company_id, settings.form)
     if form is None:
         raise NeedsHelp(f"This company has no form {settings.form!r}.")
     today = date.fromisoformat(given["today"]) if given.get("today") else date.today()
@@ -289,10 +294,17 @@ def _expected(value: Any) -> tuple[str, str]:
     return (value, "") if isinstance(value, str) else (value["words"], value.get("option", ""))
 
 
+def _form_of(case: dict[str, Any]) -> Form:
+    """The form of an exam case: the file it names, or the one that the case brings."""
+    brought = case["given"].get("form")
+    form = Form.model_validate(brought) if brought else get_form(case["form"])
+    assert form is not None
+    return form
+
+
 def ideal(case: dict[str, Any]) -> dict[str, Any]:
     """What a perfect model answers to a case."""
-    form = get_form(case["form"])
-    assert form is not None
+    form = _form_of(case)
     expect = case["expect"]
     asked = [
         {"key": key, "text": f"Could you tell us: {form.field(key).label.lower()}?"}  # type: ignore[union-attr]
@@ -366,8 +378,7 @@ def _should_read(case: dict[str, Any], key: str, words: str) -> object | None:
     """The value that code must have read: written in the case, or the number in the words."""
     if (want := case["expect"].get("read", {}).get(key)) is not None:
         return want
-    form = get_form(case["form"])
-    field = form.field(key) if form else None
+    field = _form_of(case).field(key)
     if field is not None and field.kind == "count" and (number := number_in(words)) is not None:
         return int(number)
     return None
@@ -381,8 +392,7 @@ def _headline(result: dict[str, Any]) -> str:
 
 
 def perfect(case: dict[str, Any]) -> dict[str, Any]:
-    form = get_form(case["form"])
-    assert form is not None
+    form = _form_of(case)
     return read_answer(
         form,
         case["given"]["texts"],

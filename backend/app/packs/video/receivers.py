@@ -71,3 +71,99 @@ def _stopped(context: TaskContext, settings: Any, why: str) -> None:
 
 
 RECEIVER = Receiver(DOUBTS, _gather, _keep, _stopped)
+
+# --- The client's answer, read into the doubts (S38-07) --------------------------------------
+
+ANSWER = "video.doubts_answer"
+LONGEST_LABEL = 190
+
+
+def _answer_enquiry(context: TaskContext) -> uuid.UUID:
+    return uuid.UUID(str(context.input["event"]["enquiry_id"]))
+
+
+def doubts_form(doubts: list[Any]) -> dict[str, Any]:
+    """The open doubts as a form: one choice field for each, so that the form reader fills them."""
+    from app.engine.abilities.forms import Form
+
+    fields = []
+    for number, doubt in enumerate(doubts, 1):
+        options = [each["key"] for each in doubt.choices]
+        said = "; ".join(
+            f"{letter}) {each['label']}"
+            for letter, each in zip("abcdefgh", doubt.choices, strict=False)
+        )
+        fields.append(
+            {
+                "key": f"q{number}",
+                "label": f"{number}. {doubt.question}"[:LONGEST_LABEL],
+                "kind": "choice",
+                "options": options,
+                "hint": f"The client may write the letter: {said}"[:200],
+            }
+        )
+    form = Form.model_validate(
+        {
+            "key": "doubts",
+            "title": "Doubts",
+            "about": "The client answers questions about their video, by number and letter.",
+            "words": "",
+            "fields": fields,
+        }
+    )
+    return form.model_dump(mode="json", exclude_none=True)
+
+
+def _open_doubts(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> list[Any]:
+    from app.packs.video import doubting
+
+    return [each for each in doubting.doubts_of(company_id, enquiry_id) if each.state == "asked"]
+
+
+def _gather_answer(context: TaskContext, settings: Any) -> dict[str, Any] | None:
+    from app.packs.video import doubting
+
+    enquiry_id = _answer_enquiry(context)
+    sent = [
+        each
+        for each in doubting.messages_of(context.company_id, enquiry_id)
+        if each.kind == "ask" and each.sent_on is not None and each.answer_text
+    ]
+    open_ones = _open_doubts(context.company_id, enquiry_id)
+    if not sent or not open_ones:
+        return None
+    return {
+        "form": doubts_form(open_ones),
+        "texts": [{"by": "client", "text": sent[-1].answer_text}],
+    }
+
+
+def _keep_answer(context: TaskContext, settings: Any, result: dict[str, Any]) -> dict[str, Any]:
+    """What was found is only proposed. The owner presses "Use these answers" (D81)."""
+    from app.core.history import audit
+    from app.core.transaction import transaction
+    from app.extensions import db
+
+    enquiry_id = _answer_enquiry(context)
+    with transaction():
+        open_ones = _open_doubts(context.company_id, enquiry_id)
+        found = 0
+        for number, doubt in enumerate(open_ones, 1):
+            value = (result.get("values") or {}).get(f"q{number}")
+            if value is not None and value["value"] in {each["key"] for each in doubt.choices}:
+                doubt.proposed = value["value"]
+                doubt.detail = {**doubt.detail, "words": value["words"]}
+                found += 1
+        db.session.flush()
+        audit(
+            context.company_id,
+            "video.doubts_answer_read",
+            actor=_actor(context),
+            target_type="enquiry",
+            target_id=enquiry_id,
+            details={"found": found, "open": len(open_ones)},
+        )
+    return {"proposed": found, "open": len(open_ones)}
+
+
+ANSWER_RECEIVER = Receiver(ANSWER, _gather_answer, _keep_answer)

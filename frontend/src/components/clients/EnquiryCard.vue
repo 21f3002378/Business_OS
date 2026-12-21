@@ -15,6 +15,7 @@ import {
 import ChooseLines from '@/components/clients/ChooseLines.vue'
 import DeliveryPanel from '@/components/clients/DeliveryPanel.vue'
 import JobBoard from '@/components/clients/JobBoard.vue'
+import OrderDoubts from '@/components/clients/OrderDoubts.vue'
 import OrderFiles from '@/components/clients/OrderFiles.vue'
 import OrderPanel from '@/components/clients/OrderPanel.vue'
 import QuoteSheet from '@/components/clients/QuoteSheet.vue'
@@ -49,6 +50,8 @@ const orderOpen = computed(() =>
 )
 const showOrder = ref(false)
 const showFiles = ref(false)
+const showDoubts = ref(false)
+const isVideo = computed(() => Boolean(props.enquiry.order?.form_key?.startsWith('order_video')))
 const showDelivery = ref(false)
 const isJob = computed(() => ['job', 'finished'].includes(stage.value))
 /** A quote can be prepared: there is none, or the last one does not count any more. */
@@ -418,6 +421,15 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
         {{ showFiles ? 'Hide the files' : 'Files' }}
       </button>
       <button
+        v-if="isVideo"
+        type="button"
+        class="link-button"
+        :aria-expanded="showDoubts"
+        @click="showDoubts = !showDoubts"
+      >
+        {{ showDoubts ? 'Hide the doubts' : 'Doubts' }}
+      </button>
+      <button
         v-if="enquiry.order && !orderOpen"
         type="button"
         class="link-button"
@@ -446,6 +458,12 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
     </div>
     <OrderFiles
       v-if="showFiles"
+      class="opened"
+      :company-id="companyId"
+      :order-id="enquiry.id"
+    />
+    <OrderDoubts
+      v-if="showDoubts && isVideo"
       class="opened"
       :company-id="companyId"
       :order-id="enquiry.id"

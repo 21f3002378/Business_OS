@@ -22,14 +22,60 @@
       "settings": {
         "to": "cw.support_sort",
         "sorts": [
-          {"key": "question", "label": "A question", "means": "The client asks something about a job, the work, a file or a bill."},
-          {"key": "change_wish", "label": "A wish for a change", "means": "The client wants something about a finished job changed, or wants to change a booking."},
-          {"key": "complaint", "label": "A complaint", "means": "The client is angry or upset, or says the work or the service was bad.", "cues": ["complaint", "complain", "not happy", "unhappy", "disappointed", "unacceptable", "terrible", "worst", "cheated", "legal action"]},
-          {"key": "refund", "label": "A refund wish", "means": "The client asks for money back.", "cues": ["refund", "money back", "give back my money", "return my money", "chargeback"]},
-          {"key": "new_order", "label": "A new order", "means": "The client wants new work that is not part of an earlier job."},
-          {"key": "thanks", "label": "Thanks", "means": "The client only says thank you or that all is well, and asks nothing."}
+          {
+            "key": "question",
+            "label": "A question",
+            "means": "The client asks something about a job, the work, a file or a bill."
+          },
+          {
+            "key": "change_wish",
+            "label": "A wish for a change",
+            "means": "The client wants something about a finished job changed, or wants to change a booking."
+          },
+          {
+            "key": "complaint",
+            "label": "A complaint",
+            "means": "The client is angry or upset, or says the work or the service was bad.",
+            "cues": [
+              "complaint",
+              "complain",
+              "not happy",
+              "unhappy",
+              "disappointed",
+              "unacceptable",
+              "terrible",
+              "worst",
+              "cheated",
+              "legal action"
+            ]
+          },
+          {
+            "key": "refund",
+            "label": "A refund wish",
+            "means": "The client asks for money back.",
+            "cues": [
+              "refund",
+              "money back",
+              "give back my money",
+              "return my money",
+              "chargeback"
+            ]
+          },
+          {
+            "key": "new_order",
+            "label": "A new order",
+            "means": "The client wants new work that is not part of an earlier job."
+          },
+          {
+            "key": "thanks",
+            "label": "Thanks",
+            "means": "The client only says thank you or that all is well, and asks nothing."
+          }
         ],
-        "owner_always": ["complaint", "refund"]
+        "owner_always": [
+          "complaint",
+          "refund"
+        ]
       }
     },
     {
@@ -38,9 +84,21 @@
       "tier": "standard",
       "settings": {
         "to": "cw.support_answer",
-        "finders": ["cw.client_orders"],
+        "finders": [
+          "cw.client_orders"
+        ],
         "files": true,
         "longest": 80
+      }
+    },
+    {
+      "key": "ab.fill_form.doubts",
+      "title": "Read the client's answer to the doubts",
+      "tier": "standard",
+      "settings": {
+        "form": "given",
+        "to": "video.doubts_answer",
+        "may_be_other": false
       }
     }
   ],
@@ -56,6 +114,12 @@
       "label": "When a message is a question",
       "event_type": "cw.support_sorted",
       "task_type": "ab.answer.support"
+    },
+    {
+      "key": "doubts_answer",
+      "label": "When the owner pastes the client's answer to the video doubts",
+      "event_type": "video.doubts_answer_pasted",
+      "task_type": "ab.fill_form.doubts"
     }
   ]
 }

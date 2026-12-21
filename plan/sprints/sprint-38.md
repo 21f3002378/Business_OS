@@ -178,7 +178,7 @@ Write a new version of `catalog/forms/order_video.json` with the questions of th
 5. Add the table `video_doubts`: order, key, source (code or editor), about (phrase ids), question, choices, default, answer, state, asked_on, answered_on, `defaulted`. Additive migration.
 6. Add 20 exam cases in `backend/evals/posts/video_editor.json`, kind of work `doubts`, with sample phrase lists. The dangerous mistake is missing a private detail. Measure, at most 3 runs.
 
-### S38-07 Doubts through Support (P0, 5 h)
+### S38-07 Doubts through Support (P0, 5 h) — done 2026-12-22 (the message and the note are written by code from data; the answer is read by the Support agent: D211)
 
 1. When the media steps are done for an order, the doubts are found. Kavya writes **one** message (`ab.write`; the plan in `catalog/texts/video_doubts.json`):
    - a greeting;
