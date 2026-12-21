@@ -1151,5 +1151,18 @@
  "Give it to the Receptionist": "रिसेप्शनिस्ट को दें",
  "What the client asked you:": "ग्राहक ने आपसे क्या माँगा:",
  "Show the order": "ऑर्डर दिखाएँ",
- "Hide the order": "ऑर्डर छिपाएँ"
+ "Hide the order": "ऑर्डर छिपाएँ",
+ "Paste a message from a client": "ग्राहक का संदेश चिपकाएँ",
+ "Who wrote?": "किसने लिखा?",
+ "An answer that you can send:": "एक जवाब जो आप भेज सकते हैं:",
+ "The Support agent is reading it.": "सपोर्ट एजेंट इसे पढ़ रही है।",
+ "The message for the client is written when the last step of the work is accepted.": "काम का आख़िरी चरण मंज़ूर होने पर ग्राहक के लिए संदेश लिखा जाता है।",
+ "The Delivery manager is reading it.": "डिलीवरी मैनेजर इसे पढ़ रही है।",
+ "The client wrote:": "ग्राहक ने लिखा:",
+ "Delivery and changes": "डिलीवरी और बदलाव",
+ "Hide the delivery": "डिलीवरी छिपाएँ",
+ "Link of the work:": "काम का लिंक:",
+ "This was not sorted by the AI alone: the words of the client say it is a complaint.": "यह अकेले AI ने नहीं छाँटा: ग्राहक के शब्द बताते हैं कि यह शिकायत है।",
+ "What did the client write back?": "ग्राहक ने जवाब में क्या लिखा?",
+ "The client pays": "ग्राहक देता है"
 }

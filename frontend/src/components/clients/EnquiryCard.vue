@@ -13,6 +13,7 @@ import {
   prepareQuote,
 } from '@/api/clientWork.js'
 import ChooseLines from '@/components/clients/ChooseLines.vue'
+import DeliveryPanel from '@/components/clients/DeliveryPanel.vue'
 import JobBoard from '@/components/clients/JobBoard.vue'
 import OrderPanel from '@/components/clients/OrderPanel.vue'
 import QuoteSheet from '@/components/clients/QuoteSheet.vue'
@@ -46,6 +47,7 @@ const orderOpen = computed(() =>
   ['reading', 'waiting_for_client', 'needs_owner'].includes(stage.value),
 )
 const showOrder = ref(false)
+const showDelivery = ref(false)
 const isJob = computed(() => ['job', 'finished'].includes(stage.value))
 /** A quote can be prepared: there is none, or the last one does not count any more. */
 const wantsQuote = computed(
@@ -284,6 +286,22 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
         v-if="showWork"
         :company-id="companyId"
         :quote-id="quote.id"
+      />
+      <button
+        type="button"
+        class="link-button"
+        :aria-expanded="showDelivery"
+        @click="showDelivery = !showDelivery"
+      >
+        {{ showDelivery ? 'Hide the delivery' : 'Delivery and changes' }}
+      </button>
+      <DeliveryPanel
+        v-if="showDelivery"
+        :company-id="companyId"
+        :enquiry-id="enquiry.id"
+        :client="enquiry.client"
+        :currency="currency"
+        @changed="emit('changed')"
       />
     </template>
 

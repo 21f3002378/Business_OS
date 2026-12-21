@@ -7,6 +7,7 @@ import { RouterLink } from 'vue-router'
 import EnquiryCard from '@/components/clients/EnquiryCard.vue'
 import NewEnquiry from '@/components/clients/NewEnquiry.vue'
 import RepeatingBills from '@/components/clients/RepeatingBills.vue'
+import SupportBox from '@/components/clients/SupportBox.vue'
 import PriceList from '@/components/clients/PriceList.vue'
 import LoadError from '@/components/LoadError.vue'
 import { useOpenTask } from '@/composables/useOpenTask.js'
@@ -83,6 +84,11 @@ async function writePrices() {
       :company-id="companyId"
       @added="added"
       @back="writing = false"
+    />
+
+    <SupportBox
+      v-if="companyId"
+      :company-id="companyId"
     />
 
     <Message
