@@ -191,7 +191,7 @@ Tests with tiny files made by ffmpeg in the test (lavfi: `testsrc2`, `sine`, `an
 
 4. Tests: splitting, numbering across two files, each mark, the compact form.
 
-### S37-08 The steps in a workflow (P1, 2 h)
+### S37-08 The steps in a workflow (P1, 2 h) — done 2026-12-21
 
 1. Add `catalog/workflows/media_prepare.json`. Its steps, one set for each file: probe → proxy → audio → words → pauses → phrases → pictures, and shots for extra footage.
 2. The video workflows of the next sprints start it as a `workflow` step with the subject `same`.

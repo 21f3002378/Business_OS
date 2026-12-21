@@ -16,10 +16,13 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from app.core.task_kinds import HandOut, TaskContext, TaskKind, register_task_kinds
 from app.core.transaction import transaction
-from app.engine.tools.jobs import JobFailed, register_job
+from app.engine.catalog.employee_spec import TaskType
+from app.engine.tools.jobs import JobFailed, register_facts, register_job
 from app.engine.tools.media import ffmpeg, phrases, store, transcribe
 from app.engine.tools.media.settings import video_settings
+from app.engine.workflows import next_parts
 from app.extensions import db
 from app.models.media import MediaFile
 
@@ -326,10 +329,44 @@ def pictures(company_id: uuid.UUID, task_id: uuid.UUID, settings: dict[str, Any]
     return {"picture": target.name, "times": times_in(start, end, count)}
 
 
+# --- the workflow that prepares a file ---------------------------------------------------------
+
+# Files with these roles have something said in them: their words and pauses are worked out
+SPEAKING_ROLES = ("main", "voice", "unknown")
+
+
+def file_facts(company_id: uuid.UUID, subject: dict[str, str]) -> dict[str, Any]:
+    """What the conditions of ``media_prepare`` read: the role and kind of the file."""
+    media = store.get_media(company_id, uuid.UUID(subject["file_id"]))
+    return {
+        "role": media.role,
+        "kind": media.kind,
+        "speech": media.kind in ("video", "audio") and media.role in SPEAKING_ROLES,
+    }
+
+
+def run_prepare(context: TaskContext) -> dict[str, Any]:
+    """The leader of ``media_prepare``: hands out the steps, then tells what was made. No AI."""
+    if not context.parts:
+        raise HandOut(next_parts(context))
+    made = {key: part.result for key, part in context.parts.items() if part.result}
+    return {"headline": f"The file is prepared: {len(made)} steps made something.", "steps": made}
+
+
+PREPARE_KIND = TaskKind(
+    "media.prepare",
+    run_prepare,
+    built_in=TaskType(key="media.prepare", title="Preparing a media file", tier="fast"),
+    asks="Please prepare this media file.",
+)
+
+
 # --- what the pack of media registers ---------------------------------------------------------
 
 
 def register_media_jobs() -> None:
+    register_task_kinds(PREPARE_KIND)
+    register_facts("media_file", file_facts)
     register_job("media.probe", queue=MEDIA, run=probe, needs=("probe",))
     register_job("media.proxy", queue=MEDIA, run=proxy, needs=("render",))
     register_job("media.audio", queue=MEDIA, run=audio, needs=("render",))
