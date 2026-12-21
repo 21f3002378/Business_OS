@@ -800,7 +800,7 @@ def _words_used(company: Company, data: dict[str, Any], language: str) -> str | 
 
 def _stock_changes(sign: int, *, cash: str | None, total_of: str):
     """Stock of each item before and after, and the cash when it moves now."""
-    from app.services.writing_money import cash_change
+    from app.services.talk.writing_money import cash_change
 
     def changes(company: Company, data: dict[str, Any]) -> list[dict[str, str]]:
         day = date.fromisoformat(data["on"])

@@ -26,7 +26,7 @@ from app.models.ledger import CUSTOMER_ADVANCE
 from app.services import ledger
 from app.services.company.companies import get_company, today_in
 from app.services.ledger import Totals
-from app.services.period_report import flows
+from app.services.talk.period_report import flows
 
 MONEY_REPORT = "fin.money_report"
 MONEY_SUMMARY = "fin_money_summary"

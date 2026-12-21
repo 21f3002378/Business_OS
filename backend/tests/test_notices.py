@@ -7,7 +7,7 @@ import pytest
 from app.extensions import db
 from app.models.company import Company
 from app.models.push import PushSubscription
-from app.services import notices
+from app.services.talk import notices
 from conftest import csrf_headers
 from desk import Desk
 

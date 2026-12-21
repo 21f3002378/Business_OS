@@ -10,8 +10,8 @@ from celery import shared_task
 from app.core.jobs import EXECUTE_TASK
 from app.engine.execution import execute_task
 from app.engine.tick import run_tick
-from app.services import notices
-from app.services.notices import SEND_NOTICE
+from app.services.talk import notices
+from app.services.talk.notices import SEND_NOTICE
 
 logger = logging.getLogger(__name__)
 

@@ -204,7 +204,7 @@ def answer(
         )
         announce(company_id, "talk.answered")
         # Asked in a chat room: the answer goes into its thread too
-        from app.services import chat
+        from app.services.talk import chat
 
         chat.post_talk_answer(company_id, message)
     return message

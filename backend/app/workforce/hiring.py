@@ -34,7 +34,6 @@ from app.engine.tools.registry import Action, Impact
 from app.extensions import db
 from app.models.control import Approval
 from app.models.org import Department
-from app.services import wishes as wishes_service
 from app.services.company.hiring import (
     CRON_DAYS,
     HIRE,
@@ -52,6 +51,7 @@ from app.services.company.hiring import (
 )
 from app.services.company.job_offers import JobOffer, WorkTime, hiring_data
 from app.services.contacts import without_people
+from app.services.talk import wishes as wishes_service
 
 logger = logging.getLogger(__name__)
 

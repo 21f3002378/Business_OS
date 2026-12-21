@@ -57,7 +57,7 @@ def test_a_person_can_hold_a_post_but_does_no_work(company_id):
 
 
 def test_the_talk_offers_to_add_the_post_instead_of_a_quote(studio):
-    from app.services.talk import offers_for
+    from app.services.talk.talk import offers_for
 
     head = studio.member("ceo")
     assert "quote" in {offer.key for offer in offers_for(head)}

@@ -79,7 +79,7 @@ def allows(company_id: uuid.UUID, price: int) -> bool:
 def booked(company_id: uuid.UUID) -> None:
     """Call in the transaction that booked credits, after the entry: tells the owner once a
     month that the budget is nearly used up."""
-    from app.services import notices
+    from app.services.talk import notices
 
     db.session.flush()
     company = get_company(company_id)

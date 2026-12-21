@@ -10,7 +10,7 @@ from app.models.chat import ChatRoom
 from app.models.contact import Contact
 from app.models.history import Event
 from app.packs.client_work.quotes import get_quote
-from app.services import chat
+from app.services.talk import chat
 
 
 def room_of(company_id: uuid.UUID, quote_id: uuid.UUID) -> ChatRoom:

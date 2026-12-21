@@ -23,11 +23,11 @@ from app.api.schemas import (
 from app.api.spec import spec
 from app.core.periods import period_of
 from app.core.scope import company_access
-from app.services.briefs import next_brief_at, todays_brief
 from app.services.company.companies import get_company, today_in
-from app.services.insights import insights_of
-from app.services.overview import key_numbers, runs_out
-from app.services.period_report import period_report
+from app.services.talk.briefs import next_brief_at, todays_brief
+from app.services.talk.insights import insights_of
+from app.services.talk.overview import key_numbers, runs_out
+from app.services.talk.period_report import period_report
 from app.services.work import budgets, credits
 from app.workforce.money_report import LABELS
 

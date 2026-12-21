@@ -10,8 +10,8 @@ from app.extensions import db
 from app.models.org import Member
 from app.models.work import Task
 from app.packs.client_work import morning_list, pieces, splitting
-from app.services import talk
 from app.services.company import attendance, people_work, posts
+from app.services.talk import talk
 
 
 def test_the_checkpoint_of_sprint_18(studio):

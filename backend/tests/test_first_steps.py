@@ -8,8 +8,8 @@ from sqlalchemy import select
 from app.extensions import db
 from app.models.company import Company
 from app.models.work import Trigger
-from app.services.briefs import MORNING_BRIEF
 from app.services.company import first_steps
+from app.services.talk.briefs import MORNING_BRIEF
 from conftest import csrf_headers, login, make_company, make_user
 from shop import USER, build_shop
 

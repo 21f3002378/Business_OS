@@ -101,7 +101,7 @@ def test_the_software_sample_looks_like_a_software_firm(app, owner_id):
 def test_the_samples_have_lines_in_their_chat_from_saved_events(app, owner_id):
     from app.models.chat import ChatMessage
     from app.models.history import Event
-    from app.services import chat
+    from app.services.talk import chat
 
     with app.app_context():
         from conftest import OWNER_EMAIL as EMAIL

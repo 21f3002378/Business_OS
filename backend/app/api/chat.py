@@ -12,7 +12,7 @@ from app.api.schemas import ErrorOut
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services import chat
+from app.services.talk import chat
 
 bp = Blueprint("chat", __name__)
 TAGS = ["Chat"]

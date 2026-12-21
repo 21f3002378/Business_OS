@@ -12,7 +12,7 @@ from app.core.errors import AppError, NotFoundError
 from app.extensions import db
 from app.models.history import AuditEntry
 from app.models.org import Member
-from app.services import talk
+from app.services.talk import talk
 from conftest import make_staff
 from shop import USER
 

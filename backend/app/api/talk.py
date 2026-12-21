@@ -29,8 +29,8 @@ from app.core.history import Actor
 from app.core.scope import company_access
 from app.core.sentences import ready_questions
 from app.core.transaction import transaction
-from app.services import talk
 from app.services.company.companies import get_company
+from app.services.talk import talk
 from app.services.work import ready_answers
 
 bp = Blueprint("talk", __name__)

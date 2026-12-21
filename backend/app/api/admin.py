@@ -18,7 +18,6 @@ from app.engine import model_list, running
 from app.extensions import db
 from app.models.admin import AdminLog
 from app.models.credits import CreditRequest, Wallet
-from app.services import wishes as wishes_service
 from app.services.accounts import (
     admin_access,
     admin_log,
@@ -28,6 +27,7 @@ from app.services.accounts import (
     owner_logins,
 )
 from app.services.company import building_blocks
+from app.services.talk import wishes as wishes_service
 from app.services.work import credits, job_feedback, owner_limits
 
 bp = Blueprint("admin", __name__)

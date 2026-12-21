@@ -15,9 +15,9 @@ from app.models.control import Approval, Policy
 from app.models.history import AuditEntry
 from app.models.org import Member
 from app.models.work import Run, RunStep, Task
-from app.services.briefs import look_at_morning
 from app.services.company.companies import get_company
 from app.services.company.employees import mark_work, performance
+from app.services.talk.briefs import look_at_morning
 from app.services.work.approvals import done_and_told, mark_seen
 from app.services.work.policies import set_rule
 from app.services.work.tasks import now_utc

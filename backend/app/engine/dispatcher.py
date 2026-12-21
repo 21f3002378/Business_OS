@@ -162,7 +162,7 @@ def dispatch_events(
 
 def _write_chat_line(event: Event) -> None:
     """The chat gets its lines from saved events. A fault here never stops the dispatcher."""
-    from app.services import chat
+    from app.services.talk import chat
 
     try:
         with db.session.begin_nested():

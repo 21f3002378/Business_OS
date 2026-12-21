@@ -156,7 +156,7 @@ class RunsOut:
 
 def runs_out(company: Company) -> RunsOut | None:
     """For Home, which must not say "nothing needs you" beside "0 days of stock left"."""
-    from app.services import talk
+    from app.services.talk import talk
     from app.services.work import asking
 
     number = get_key_number(STOCK_DAYS)

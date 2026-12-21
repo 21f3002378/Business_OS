@@ -6,7 +6,7 @@ from test_admin import BASE, open_room, room  # noqa: F401  (the fixture is used
 from app.core.history import Actor
 from app.extensions import db
 from app.models.company import Company
-from app.services import wishes
+from app.services.talk import wishes
 from conftest import make_company
 
 SYSTEM = Actor.system()

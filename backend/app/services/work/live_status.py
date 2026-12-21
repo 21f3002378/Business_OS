@@ -21,7 +21,7 @@ from app.models.org import Member
 from app.models.work import Playbook, PlaybookRun, Task
 from app.services.accounts.profile import WorkTime, works_when
 from app.services.company.companies import get_company
-from app.services.overview import RoomNumber, room_numbers
+from app.services.talk.overview import RoomNumber, room_numbers
 from app.services.work.task_history import finished_time
 from app.services.work.tasks import now_utc
 

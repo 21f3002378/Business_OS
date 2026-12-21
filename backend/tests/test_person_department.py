@@ -8,7 +8,7 @@ from talking import Browser
 from app.extensions import db
 from app.models.org import Department, Member
 from app.services.company import people, team_plan
-from app.services.person_words import department_key_for
+from app.services.talk.person_words import department_key_for
 
 
 def test_the_words_of_a_job_choose_a_department():

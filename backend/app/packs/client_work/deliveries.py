@@ -23,9 +23,9 @@ from app.packs.client_work.history import note
 from app.packs.client_work.models import Delivery, JobPart, JobPiece, Quote
 from app.packs.client_work.pieces import pieces_of, work_status
 from app.packs.client_work.quotes import get_quote
-from app.services import chat
 from app.services.company import people_work
 from app.services.company.companies import get_company, today_in
+from app.services.talk import chat
 
 QUOTE = "quote"
 DELIVERY = "cw_delivery"

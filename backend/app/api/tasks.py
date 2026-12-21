@@ -30,9 +30,9 @@ from app.engine.delegation import dismiss, held_up_by, parts_of
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Run, RunStep, Task
-from app.services import desk
 from app.services.company import people_work
 from app.services.company.employees import mark_work
+from app.services.talk import desk
 from app.services.work import approvals, asking, job_feedback, task_history
 from app.services.work import tasks as tasks_service
 from app.services.work.asking import contacts

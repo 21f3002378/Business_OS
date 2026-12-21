@@ -20,10 +20,10 @@ from app.extensions import db
 from app.models.contact import Contact
 from app.models.org import Member
 from app.models.work import RunStep, Task
-from app.services import talk
 from app.services.company.companies import get_company
 from app.services.contacts import create_contact
-from app.services.overview import key_numbers
+from app.services.talk import talk
+from app.services.talk.overview import key_numbers
 from app.services.work import task_history
 from app.services.work.ready_answers import QUESTIONS, answer
 from app.services.work.tasks import now_utc

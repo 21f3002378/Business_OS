@@ -14,8 +14,8 @@ from app.api.schemas import (
 )
 from app.api.spec import spec
 from app.core.scope import company_access
-from app.services import conversations
-from app.services.conversations import Conversation
+from app.services.talk import conversations
+from app.services.talk.conversations import Conversation
 
 bp = Blueprint("conversations", __name__)
 BASE = "/companies/<uuid:company_id>"

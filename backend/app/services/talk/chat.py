@@ -341,7 +341,7 @@ def _is_named(member: Member, text: str) -> bool:
 
 def answering(company_id: uuid.UUID) -> list[Member]:
     """Who answers a question in a room: the CEO first, then a product manager."""
-    from app.services import talk
+    from app.services.talk import talk
 
     head = talk.head_of(company_id)
     found = [
@@ -369,7 +369,7 @@ def _say_who_answers(
     company_id: uuid.UUID, user_id: int, room: ChatRoom, message: ChatMessage, member: Member
 ) -> None:
     """A fixed line of the app, without a speaker and without a model (D137)."""
-    from app.services import talk
+    from app.services.talk import talk
 
     name = member.display_name
     head = talk.head_of(company_id)
@@ -387,7 +387,7 @@ def _say_who_answers(
 
 def _mentioned(company_id: uuid.UUID, text: str) -> Member | None:
     """The CEO or a product manager, when the text starts a question to them with "@Name"."""
-    from app.services import talk
+    from app.services.talk import talk
 
     head = talk.head_of(company_id)
     for contact in talk.contacts(company_id):
@@ -428,7 +428,7 @@ def write(
 def _answer_mention(
     company_id, user_id, room, message: ChatMessage, contact: Member, text: str, *, actor: Actor
 ) -> None:
-    from app.services import talk
+    from app.services.talk import talk
 
     name = contact.display_name
 

@@ -262,7 +262,7 @@ def staff_sees_all(monkeypatch):
     """For the tests of what a staff login may *not read* (amounts): let it see every member's
     work. What it may see by department is tested in test_studio_scope.py."""
     from app.models.org import Member
-    from app.services import desk
+    from app.services.talk import desk
 
     def everybody(company_id, user_id):
         return set(db.session.scalars(select(Member.id).where(Member.company_id == company_id)))

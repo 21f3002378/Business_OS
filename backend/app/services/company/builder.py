@@ -31,7 +31,7 @@ from app.services.company.building_blocks import (
 from app.services.company.posts import processes_needing
 from app.services.company.specs import get_job
 from app.services.company.templates import CompanyTemplate, TemplateMember, get_template
-from app.services.person_words import department_key_for
+from app.services.talk.person_words import department_key_for
 
 MOST_PEOPLE = 20
 LINE, DEPARTMENT, LIMIT = "line", "department", "limit"

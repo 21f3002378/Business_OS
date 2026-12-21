@@ -18,7 +18,7 @@ from app.models.control import Approval
 from app.models.org import AT_WORK, Member
 from app.models.work import Task, Trigger
 from app.services.company.companies import today_in
-from app.services.overview import KeyNumberResult, key_numbers
+from app.services.talk.overview import KeyNumberResult, key_numbers
 from app.services.work import task_history
 from app.services.work.approvals import done_and_told
 

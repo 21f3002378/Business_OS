@@ -20,8 +20,8 @@ APP_DIR = Path(app_package.__file__).parent
 MAY_DELETE = {
     "api/talk.py: @bp.delete(BASE)",
     'api/talk.py: @bp.delete(f"{BASE}/notes/<uuid:note_id>")',
-    "services/talk.py: delete(TalkMessage)",
-    "services/talk.py: db.session.delete(note)",
+    "services/talk/talk.py: delete(TalkMessage)",
+    "services/talk/talk.py: db.session.delete(note)",
     "packs/client_work/pieces.py: db.session.delete(piece)",
     # A login is access, not a record: taking it away must work at once (sprint 12)
     "services/company/people.py: delete(Membership).where(",

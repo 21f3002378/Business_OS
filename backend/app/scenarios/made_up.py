@@ -784,7 +784,7 @@ def run_fill(context: TaskContext) -> dict[str, Any]:
             context.company_id, actor=Actor(kind="member", id=str(context.member_id))
         )
         if filled:
-            from app.services import chat
+            from app.services.talk import chat
 
             # The history of a sample never passes the dispatcher, so its chat is written here
             chat.lines_from_saved_events(context.company_id)

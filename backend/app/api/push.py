@@ -8,7 +8,7 @@ from spectree import Response
 from app.api.schemas import ErrorOut
 from app.api.spec import spec
 from app.core.errors import NotFoundError
-from app.services import notices
+from app.services.talk import notices
 
 bp = Blueprint("push", __name__)
 TAGS = ["Notices"]

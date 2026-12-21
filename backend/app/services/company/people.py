@@ -111,7 +111,7 @@ def default_boss(company_id: uuid.UUID, department_id: uuid.UUID | None) -> uuid
     """Who a new person reports to when nobody was chosen: the post at the top of their
     department, else the head of the company. A person who was added without a post is not
     made the boss of the next one."""
-    from app.services.talk import head_of
+    from app.services.talk.talk import head_of
 
     members = db.session.scalars(
         scoped(Member, company_id)
@@ -193,7 +193,7 @@ def department_for(company_id: uuid.UUID, title: str) -> dict[str, Any] | None:
     """The department for a job title: one the company has, or one that may be added with its
     fixed name (D60, D167). None when the words of the title fit none."""
     from app.services.company.building_blocks import building_blocks, department_name
-    from app.services.person_words import department_key_for
+    from app.services.talk.person_words import department_key_for
 
     blocks = {block.key: block for block in building_blocks().departments}
     key = department_key_for(title, blocks)

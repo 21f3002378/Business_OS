@@ -16,8 +16,9 @@ from app.packs.inventory.insights import usage_per_day
 from app.packs.inventory.models import PurchaseOrder, SalesOrder, StockMovement
 from app.packs.inventory.reconcile import check_records
 from app.packs.inventory.stock import stock_levels
-from app.services import ledger, writing
-from app.services.writing import Thing
+from app.services import ledger
+from app.services.talk import writing
+from app.services.talk.writing import Thing
 from conftest import csrf_headers, login, make_company, make_staff, make_user
 from shop import USER
 

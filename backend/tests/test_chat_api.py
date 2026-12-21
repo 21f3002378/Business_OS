@@ -68,7 +68,7 @@ def test_a_new_message_is_announced_to_open_pages(app, owner_id, monkeypatch):
     company_id = make_company(app, owner_id)
     with app.app_context():
         from app.core.history import Actor
-        from app.services import chat
+        from app.services.talk import chat
 
         room = chat.company_room(company_id)
         from app.core.transaction import transaction

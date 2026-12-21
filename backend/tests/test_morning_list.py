@@ -80,8 +80,8 @@ def test_the_owner_is_told_on_home_and_no_model_is_asked(studio):
 
 def test_my_work_marks_late_work_and_the_brief_hears_what_stops_the_owner(studio):
     from app.api.people_work import _out
-    from app.services.briefs import look_at_morning
     from app.services.company import first_steps
+    from app.services.talk.briefs import look_at_morning
     from app.workforce.brief import describe_morning
 
     dev = person(studio, "Ravi", "Developer", ["website"])

@@ -4,8 +4,8 @@ import pytest
 from studio import USER
 
 from app.core.key_numbers import KeyNumberValue, get_key_number
-from app.services import overview, talk
 from app.services.company.companies import get_company
+from app.services.talk import overview, talk
 from app.services.work import asking
 from conftest import make_company
 

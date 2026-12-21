@@ -12,7 +12,8 @@ from app.engine.execution import execute_task
 from app.engine.gateway.adapters.fake import FakeAdapter, fill
 from app.extensions import db
 from app.models.written import WrittenDown
-from app.services import ledger, talk
+from app.services import ledger
+from app.services.talk import talk
 from shop import USER
 
 

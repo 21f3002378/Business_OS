@@ -17,8 +17,8 @@ from app.models.company import Company
 from app.models.control import Approval
 from app.models.work import RunStep, Task, Trigger
 from app.services import receivables
-from app.services.briefs import MORNING_BRIEF, look_at_morning, todays_brief
 from app.services.company.employees import mark_work, take_step
+from app.services.talk.briefs import MORNING_BRIEF, look_at_morning, todays_brief
 from app.services.work.asking import ask
 from app.workforce.brief import describe_morning, find_mistakes, plain_words
 from conftest import make_company
@@ -242,7 +242,7 @@ def test_work_that_is_marked_today_is_not_the_work_of_today(office):
 
 
 def test_nothing_is_promised_when_nobody_writes(office):
-    from app.services.briefs import next_brief_at
+    from app.services.talk.briefs import next_brief_at
 
     assert next_brief_at(company(office)) is not None
     with pytest.raises(Exception, match="always stays at work"):

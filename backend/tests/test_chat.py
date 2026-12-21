@@ -17,8 +17,8 @@ from app.models.control import Approval
 from app.models.org import Member
 from app.models.work import Task
 from app.packs.client_work import chatting, pieces
-from app.services import chat
 from app.services.company import people_work
+from app.services.talk import chat
 from conftest import make_staff
 
 
@@ -263,7 +263,7 @@ def test_words_in_a_room_approve_nothing_and_are_kept(app, studio, words):
 
 
 def test_staff_who_ask_the_ceo_get_a_fixed_line_and_no_question_is_started(app, studio):
-    from app.services import talk
+    from app.services.talk import talk
 
     ravi = person(studio, "Ravi", "Developer")
     ravi_user = login_for(app, studio, ravi, "ravi@example.com")
@@ -285,7 +285,7 @@ def test_staff_who_ask_the_ceo_get_a_fixed_line_and_no_question_is_started(app, 
 def test_the_owner_asks_the_head_in_a_room_and_the_answer_comes_back_into_the_thread(
     money, model, user_id
 ):
-    from app.services import talk
+    from app.services.talk import talk
 
     head = talk.head_of(money.company_id)
     room = chat.company_room(money.company_id)
@@ -404,7 +404,7 @@ def test_department_room_staff_cannot_ask_an_ai_employee(app, studio):
 
 
 def test_department_room_a_mention_of_an_employee_gets_a_fixed_line_and_no_question(studio):
-    from app.services import talk
+    from app.services.talk import talk
 
     rohan, room = finance_room(studio)
     head = talk.head_of(studio.company_id)
@@ -426,7 +426,7 @@ def test_department_room_a_mention_of_an_employee_gets_a_fixed_line_and_no_quest
 
 
 def test_department_room_says_who_answers(studio):
-    from app.services import talk
+    from app.services.talk import talk
 
     head = talk.head_of(studio.company_id)
     answering = chat.answering(studio.company_id)
@@ -436,7 +436,7 @@ def test_department_room_says_who_answers(studio):
 
 def test_a_second_question_while_the_first_is_answered_is_kept_and_gets_its_line(studio):
     """S29-01: the refusal of the talk must not throw away the owner's line (it was a 500)."""
-    from app.services import talk
+    from app.services.talk import talk
 
     head = talk.head_of(studio.company_id)
     room = chat.company_room(studio.company_id)

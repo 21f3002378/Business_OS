@@ -39,10 +39,11 @@ from app.models.company import Company
 from app.models.contact import Contact
 from app.models.org import Member
 from app.models.work import Task
-from app.services import files, finance, ledger, overview, receivables
+from app.services import files, finance, ledger, receivables
 from app.services.company.companies import today_in
 from app.services.contacts import without_people
-from app.services.period_report import period_report
+from app.services.talk import overview
+from app.services.talk.period_report import period_report
 from app.services.work import approvals, policies
 from app.services.work.live_status import live_status
 from app.services.work.task_history import finished_time
