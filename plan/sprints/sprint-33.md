@@ -1,6 +1,6 @@
 # Sprint 33: Delivery and Support, then stop A
 
-**Status:** planned on 2026-12-17 (Opus 5.5, max). Agreed by Mohit ("yes to all", D161 to D174; D175 from planning).
+**Status:** built on 2026-12-21 (Sonnet 5.5), waiting for stop A; planned on 2026-12-17 (Opus 5.5, max). Agreed by Mohit ("yes to all", D161 to D174; D175 from planning).
 **Need:** must. **Size:** about 40 hours. **Ready by, at the latest:** Saturday, 26 December. Then **stop A**.
 **Branch:** `sprint-33`, from `sprint-32`. Local commits only; **no push and no merge before Mohit's yes at stop A** (D171).
 **Goal:** the finished work reaches the client through the owner; the client's OK, written down with one press, starts the last bill; changes go back
@@ -38,7 +38,7 @@ the AI, a new order to the Receptionist. Each kind of work at least 19 of 20 wit
 
 ## Tasks
 
-### S33-01 Two abilities: sort and pass on; answer from records and files (P0, 6 h)
+### S33-01 Two abilities: sort and pass on; answer from records and files (P0, 6 h) — done 2026-12-21
 
 1. **`ab.sort`**: settings `{sorts: [{key, label, means}], owner_always: [keys], to}`. Given: a text and a short summary of what it is about (the
    order, its state). Result: `{sort, words}`. Checks: the sort is one of the list; the words stand in the text; "not_sure" is a sort of its own and
@@ -50,7 +50,7 @@ the AI, a new order to the Receptionist. Each kind of work at least 19 of 20 wit
    cover the question, "not_known" is set and the question goes to the owner.
 3. Tests as in S32-01 point 5.
 
-### S33-02 Deliveries and rounds of changes (P0, 5 h)
+### S33-02 Deliveries and rounds of changes (P0, 5 h) — done 2026-12-21
 
 1. Migration (additive): `cw_deliveries` (quote_id, round, link, text, `state` in ("drafted", "sent", "ok", "changes", "no_answer"), sent_on,
    answered_on, client_words, data_origin) and `cw_quotes.rounds_included` (integer, default 2; the owner sets it on the quote form; the quote letter
@@ -65,7 +65,7 @@ the AI, a new order to the Receptionist. Each kind of work at least 19 of 20 wit
 4. Tests: each service in one transaction with audit and event; the OK prepares one invoice; round 3 of 2 asks first; a charge after the invoice is
    refused.
 
-### S33-03 The Delivery manager post (P0, 4 h)
+### S33-03 The Delivery manager post (P0, 4 h) — done 2026-12-21
 
 1. `backend/roles_data/delivery_manager.json`:
    - `ab.write.delivery` (plan `backend/texts_data/delivery_message.json`: what was done, the link, how to answer; no amounts), on `cw.job_ready`;
@@ -78,7 +78,7 @@ the AI, a new order to the Receptionist. Each kind of work at least 19 of 20 wit
 3. The office and the chat lines from saved events.
 4. Tests: an accepted last piece gives a delivery draft; a pasted OK gives the card and nothing else; a complaint never gets a written answer.
 
-### S33-04 Support (P0, 5 h)
+### S33-04 Support (P0, 5 h) — done 2026-12-21
 
 1. One box for every client message: on a client's page (`ClientsView.vue`), "Paste a message from the client". Code routes it: an order waiting for
    the client's details: `cw.client_answered` (the Receptionist); a delivered job with an open delivery: `cw.delivery_answered` (Delivery); otherwise
@@ -95,7 +95,7 @@ the AI, a new order to the Receptionist. Each kind of work at least 19 of 20 wit
 4. Staff (D109): Support's cards with amounts are for the owner only (`owner_only` on the kind when the facts hold amounts).
 5. Tests: the routing of the box; each sort goes where it should; a refund wish never reaches the answer; an answer without facts says "not known".
 
-### S33-05 The exams, and measuring (P0, 6 h)
+### S33-05 The exams, and measuring (P0, 6 h) — done 2026-12-21 (both posts pass the bar)
 
 1. `backend/evals/posts/delivery_manager.json` (3 kinds of work, 60 cases) and `backend/evals/posts/support_agent.json` (2 kinds, 40 cases), written
    before tuning, with the mix of the recipe (Hinglish OK messages like "badhiya hai bhai, done", angry messages, a client who asks for "one small
@@ -103,14 +103,14 @@ the AI, a new order to the Receptionist. Each kind of work at least 19 of 20 wit
 2. Measure with Haiku, at most 3 runs each, `--save`. The running sum of the group stays at most 50 cents; if it would go beyond, stop and ask Mohit.
 3. Below the bar after 3 runs: stop and tell Mohit.
 
-### S33-06 The whole chain in the browser, and a sample studio (P1, 4 h)
+### S33-06 The whole chain in the browser, and a sample studio (P1, 4 h) — point 1 done 2026-12-21, point 2 cut
 
 1. The browser check of the whole chain in a studio company with the stand-in model: a message, questions, an answer, a quote, accepted, the brief and
    the steps, given, the editor hands in on the phone, the check, accepted, delivered, OK, the bill; then a complaint and a question.
 2. Cut first: `flask demo-fresh --template studio` for the demo: a made-up video studio with orders in every state (through `samples.make_sample`,
    S29-02).
 
-### S33-07 Stop A (P0, 3 h)
+### S33-07 Stop A (P0, 3 h) — done 2026-12-21 (waiting for Mohit)
 
 1. All checks, as S30-11. The measuring results of the group in one table, with the cost.
 2. `plan/reports/stop-a-try.md` for Mohit, at most 30 minutes, step by step: make the video company again (real, no sample, Yes to the AI question,
