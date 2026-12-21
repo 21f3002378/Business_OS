@@ -36,6 +36,9 @@ MAY_DELETE = {
     "pieces.file_id == file_id)",
     "services/records/files.py: "
     "db.session.execute(delete(kept).where(kept.company_id == company_id, kept.id == file_id))",
+    # Big video files of a client are copies and are deleted by their time (sprint 37, D185):
+    # each deletion is audited and the owner is warned a week before
+    "engine/tools/media/store.py: db.session.delete(media)",
 }
 
 # Logins belong to a person, who may have several companies

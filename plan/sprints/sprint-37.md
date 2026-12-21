@@ -40,7 +40,7 @@
 
 ## Tasks
 
-### S37-01 Settings and the file store (P0, 4 h)
+### S37-01 Settings and the file store (P0, 4 h) — done 2026-12-21
 
 1. Add to `.env.example`, with comments:
 
@@ -82,6 +82,8 @@
 
    Each deletion is audited.
 5. Tests: a path cannot escape the folder, the limits hold, deletion follows `keep_until`.
+
+Built: `media_files` (migration `1204686b8e5d`), `app/engine/tools/media/store.py`, a daily beat task `businessos.media_cleanup`. The "card to the owner 7 days before" is built as the event and audit row `media.deletion_soon`, and the file is deleted only a week after that warning; the card on a screen waits for the Files section (S37-02) and is in the backlog.
 
 ### S37-02 Upload in parts, and the command (P0, 5 h)
 

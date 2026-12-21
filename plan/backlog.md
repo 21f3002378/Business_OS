@@ -398,3 +398,4 @@ Later, one by one, after the stop named or when Mohit asks:
 | A call of the stand-in model should not count against the owner's day limit | `demo-fresh --template studio` stopped after many runs on one day: the limit of 300 calls was reached (the board did not ask for it) | When the sample is made again |
 | Move the component tests of `frontend/tests/components/` into the same area folders as the components | The board did not ask for it | With the next frontend change |
 - Sprint 36 left over: a test that a real parent workflow asks a child through `internal_order` and the asking team's board (with the teams, sprint 45); the sample studio holds one client only, `demo-fresh --template studio` needs a day with free AI calls for agent-check.
+- Sprint 37: a card on the owner's screen for the event `media.deletion_soon` (S37-01 sends the event and waits a week).

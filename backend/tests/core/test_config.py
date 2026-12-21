@@ -90,7 +90,7 @@ def test_celery_settings_follow_the_design(production_env):
     assert celery["task_ignore_result"] is True
     assert celery["task_acks_late"] is True
     assert celery["worker_prefetch_multiplier"] == 1
-    assert {queue.name for queue in celery["task_queues"]} == {"interactive", "background"}
+    assert {queue.name for queue in celery["task_queues"]} == {"interactive", "background", "media"}
     tick = celery["beat_schedule"]["tick-every-minute"]
     assert tick == {"task": "businessos.tick", "schedule": 60.0}
 

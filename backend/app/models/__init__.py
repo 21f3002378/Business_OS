@@ -16,6 +16,7 @@ from app.models.imports import ImportBatch
 from app.models.invitation import Invitation
 from app.models.ledger import LedgerEntry
 from app.models.lists import CustomList, CustomRow
+from app.models.media import MediaFile
 from app.models.org import Department, Member
 from app.models.push import PushSubscription
 from app.models.talk import TalkMessage, TalkNote
@@ -41,6 +42,7 @@ __all__ = [
     "Company",
     "CompanyFile",
     "CompanyFilePiece",
+    "MediaFile",
     "CompanyForm",
     "WrongResult",
     "CompanyPack",
