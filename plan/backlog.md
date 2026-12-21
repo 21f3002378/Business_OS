@@ -362,3 +362,22 @@ Full note: [reports/mohit-try-video-editing-2026-12-17.md](reports/mohit-try-vid
 | A public portal where a client places an order | Mohit's try | Next group, Mohit decides |
 | The CEO knows the company description from the first minute; "Allow the AI" asked once at sign-up | Mohit's try | Next group, small |
 | No production question for service businesses | Mohit's try | Next group, small |
+
+## From planning group 6 (2026-12-21, D176 to D201)
+
+Later, one by one, after the stop named or when Mohit asks:
+
+| Idea | Why later | When |
+| --- | --- | --- |
+| Posting to social media by itself (YouTube Data API, Instagram Graph API, LinkedIn) | Needs the server and each platform's app approval; the owner posts until then (D103, D197) | After going online, a new decision |
+| Workflows for promo videos, weddings and films | One kind of video at a time (D190) | After stop E |
+| Dubbing a video into another language in the speaker's voice copy (ideas of VideoLingo, Apache 2.0) | Needs the voice copy (43) first | After stop D |
+| Captions in a second language (translated by the AI, timed by code) | A small step after dubbing ideas are checked | After stop D |
+| The AI looks at pictures around each cut for jumps that look bad | Zoom on cuts hides jumps by code first (39) | Backlog |
+| A crop for screen recordings and classes (like the Zoom toolbar crop of Mohit's other project) | Talking-head first | With a "class" kind |
+| Speakers on one mixed track with pyannote | Its models need Mohit's own Hugging Face account and his OK of their terms | When Mohit asks |
+| CosyVoice 2 (Apache 2.0) as a second free voice engine | Chatterbox first | If Chatterbox is weak in Hindi |
+| Each business brings its own ElevenLabs key, stored encrypted | One key from `.env` first (D187) | With going online |
+| DuckDB for big uploaded data | Postgres and pandas are enough at this size (D195) | When uploads grow |
+| The public order page and the public review link switched on | Need the server (D162, D191) | With going online |
+| The media files in a cloud store, so a media machine can be anywhere | Same machine or a shared folder first (37) | With going online |

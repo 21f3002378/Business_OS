@@ -32,6 +32,16 @@ changed (edit the plan in the same commit as the code).
   Aditi knows the company; agents are made from a few tested abilities plus settings as data and a 20-case exam ([post recipe](post-recipe.md)); then
   Reception, Studio lead, Delivery manager, Support (sprints 30 to 33, then stop A), a file preparer for video, the Researcher and HR, and the catalog panel.
   **Sprints 30, 31, 32 and 33 are built** (17 to 21 Dec, branches `sprint-30` to `sprint-33`, [report 30](reports/sprint-30-report.md), [report 31](reports/sprint-31-report.md): the Receptionist is below the bar, kept for a person); [report 32](reports/sprint-32-report.md): the Studio lead's hand-in check is below the bar; [report 33](reports/sprint-33-report.md): the Delivery manager and the Support agent pass the bar. **Stop A is reached: [what to try](reports/stop-a-try.md); nothing is pushed.**
+- **Group 5 is merged into `main`** on 2026-12-21 (merge commit `4c00786`), after Mohit's yes at stop A.
+- **Group 6 (sprints 34 to 47) is planned** on 2026-12-21 ([plan](group-6-plan.md), boards [34](sprints/sprint-34.md) to [40](sprints/sprint-40.md) in full and
+  [41](sprints/sprint-41.md) to [47](sprints/sprint-47.md) as outlines, [build prompt](prompt-group-6-build.md), [research](research/video-agents-and-data.md), D176 to D201).
+  It runs in this order:
+  - first clean out and organise: `backend/catalog/`, `app/engine/` and `docs/structure.md`;
+  - then workflows v2;
+  - then the video team, one kind at a time: the media desk, the brief, the AI editor for talking-head videos, the client review (stop C), shorts, podcasts, the voice copy and story videos (stop D);
+  - then the analyst's toolbox, management that sets up teams, the social media team, and your own agent (stop E).
+
+  The demo date moved four months: quality before speed (D177).
 - **The AI behind it:** Claude Haiku 5.5 on Mohit's machine (D55, D56), Google Gemini's small model as the free choice for samples (D24, D34).
 - **Owner research** (265 public owner stories from 43 industries, and 3 live interviews) is in
   [research/](research/). Start with [research/reports/All owner research combined.md](research/reports/All%20owner%20research%20combined.md),

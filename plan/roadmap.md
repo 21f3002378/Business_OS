@@ -1,5 +1,30 @@
 # Roadmap: from sprint 9 to the competition
 
+**State of 2026-12-21:** group 5 (sprints 30 to 33) is merged into `main`. Its sprints 34 to 36 are replaced by **group 6, sprints 34 to 47**
+([plan](group-6-plan.md), D176). Mohit looks at three stops:
+- **C** after 40: talking-head videos from start to end;
+- **D** after 43: shorts, podcasts, the voice copy;
+- **E** after 47: the analyst's toolbox, teams set up by management, social media, your own agent.
+
+The demo date moved four months (D177). Going online comes in the group after group 6, with Mohit's hands and money.
+
+| Sprint | Name | Board |
+| --- | --- | --- |
+| 34 | Finish group 5, and clean out | [Board](sprints/sprint-34.md) |
+| 35 | An organised project | [Board](sprints/sprint-35.md) |
+| 36 | Workflows v2 | [Board](sprints/sprint-36.md) |
+| 37 | The media desk | [Board](sprints/sprint-37.md) |
+| 38 | The video brief | [Board](sprints/sprint-38.md) |
+| 39 | The AI editor: talking-head videos | [Board](sprints/sprint-39.md) |
+| 40 | The client review, then stop C | [Board](sprints/sprint-40.md) |
+| 41 | Shorts and thumbnails | [Outline](sprints/sprint-41.md) |
+| 42 | Podcasts | [Outline](sprints/sprint-42.md) |
+| 43 | Your voice: the voice copy and story videos, then stop D | [Outline](sprints/sprint-43.md) |
+| 44 | The analyst's toolbox | [Outline](sprints/sprint-44.md) |
+| 45 | Management sets up teams | [Outline](sprints/sprint-45.md) |
+| 46 | The social media team | [Outline](sprints/sprint-46.md) |
+| 47 | Your own agent, and versions, then stop E | [Outline](sprints/sprint-47.md) |
+
 **State of 2026-12-15: agreed by Mohit** (D92): the order, going online in the middle of January, and ready on 25 February for the competition at the end
 of that month (D89, D93). After Mohit's review of group 1 (D110 to D117) sprints 14 to 19 got new content. **Group 3 (sprints 16 to 21) is planned again in one go** (D129),
 with Mohit's own try as a new owner first (D124 to D127); **proposed, waiting for his answers.** The deployment and everything that needs Mohit's hands, money or the real
