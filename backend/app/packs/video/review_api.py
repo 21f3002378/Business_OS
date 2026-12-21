@@ -26,7 +26,7 @@ from app.core.scope import company_access
 from app.engine.packs import pack_required
 from app.engine.tools.media import store
 from app.extensions import db
-from app.packs.video import cutting, reviewing
+from app.packs.video import cutting, pasting, reviewing
 from app.packs.video.models import VideoCut, VideoReview
 
 bp = Blueprint("video_review", __name__)
@@ -250,6 +250,23 @@ def add_note(company_id, enquiry_id):
         by="owner",
         actor=_actor(),
     )
+    return _panel(g.company_id, enquiry_id)
+
+
+class PasteIn(_In):
+    text: str = Field(max_length=4000)
+
+
+@bp.post(f"{BASE}/paste")
+@auth_required()
+@company_access(role="owner")
+@pack_required(KEY)
+@spec.validate(json=PasteIn, resp=Response(HTTP_200=PanelOut, **_ERRORS), tags=TAGS)
+def paste(company_id, enquiry_id):
+    """The client's message from WhatsApp, pasted. The Delivery manager sorts every comment;
+    the notes come to the list as "pasted"."""
+    body: PasteIn = request.context.json
+    pasting.paste(g.company_id, enquiry_id, body.text, actor=_actor())
     return _panel(g.company_id, enquiry_id)
 
 

@@ -1420,5 +1420,8 @@
  "Send my changes": "मेरे बदलाव भेजें",
  "Your video": "आपका वीडियो",
  "This link does not work.": "यह लिंक काम नहीं करता।",
- "Delivery notes": "डिलीवरी नोट्स"
+ "Delivery notes": "डिलीवरी नोट्स",
+ "Paste what the client wrote on WhatsApp": "क्लाइंट ने WhatsApp पर जो लिखा, वह यहाँ चिपकाएँ",
+ "Sort these comments": "इन टिप्पणियों को छाँटें",
+ "The comments are being sorted. They come to the list in a minute.": "टिप्पणियाँ छाँटी जा रही हैं। एक मिनट में सूची में आ जाएँगी।"
 }

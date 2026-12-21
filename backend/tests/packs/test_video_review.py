@@ -323,3 +323,66 @@ def test_the_delivery_notes_are_written_by_code_from_data(cut):
     assert "- Baking" in text and "1 mistakes" in text and "days after we send them" in text
     assert "AI" in text
     _ = csrf_headers
+
+
+def _pasted_context(studio, review, **event):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(
+        company_id=studio.company_id,
+        member_id=uuid.uuid4(),
+        input={"event": {"review_id": str(review.id), "text": "x", **event}},
+    )
+
+
+def test_a_pasted_comment_becomes_a_note_marked_pasted(cut):
+    studio, enquiry, _row = cut
+    from app.packs.video import receivers
+
+    review = _review(cut)
+    context = _pasted_context(studio, review, text="Cut the price part", at_second=2.0)
+    assert receivers._gather_note(context, None)["text"] == "Cut the price part"
+    receivers._keep_note(context, None, {"sort": "cut_this"})
+    (note,) = db.session.scalars(select(VideoReviewNote)).all()
+    assert (note.kind, note.source, note.by, note.section) == (
+        "cut_this",
+        "pasted",
+        "client",
+        2,
+    )
+    assert note.at_second == 2.0 and note.text == "Cut the price part"
+
+
+def test_a_pasted_ok_or_question_makes_no_note_and_a_heading_wish_waits_for_a_person(cut):
+    studio, enquiry, _row = cut
+    from app.packs.video import receivers
+
+    review = _review(cut)
+    for sort in ("ok", "question"):
+        receivers._keep_note(_pasted_context(studio, review), None, {"sort": sort})
+    assert db.session.scalars(select(VideoReviewNote)).all() == []
+    receivers._keep_note(_pasted_context(studio, review), None, {"sort": "heading"})
+    receivers._keep_note(_pasted_context(studio, review), None, {"sort": "not_sure"})
+    kinds = [each.kind for each in db.session.scalars(select(VideoReviewNote))]
+    assert kinds == ["other", "other"]
+
+
+def test_pasting_hands_each_comment_over_with_the_second_read_by_code(cut):
+    studio, enquiry, _row = cut
+    from app.packs.video import pasting
+
+    _review(cut)
+    handed = pasting.paste(
+        studio.company_id,
+        enquiry.id,
+        "1. Cut the price part at 0:07\n2. Music is loud",
+        actor=Actor(kind="member", id="1"),
+    )
+    assert handed == [
+        {"text": "Cut the price part at 0:07", "at_second": 7.0},
+        {"text": "Music is loud", "at_second": None},
+    ]
+    events = db.session.scalars(select(Event).where(Event.type == pasting.PASTED)).all()
+    assert len(events) == 2
+    with pytest.raises(ValidationFailedError):
+        pasting.paste(studio.company_id, enquiry.id, "   ", actor=Actor(kind="member", id="1"))

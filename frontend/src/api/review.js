@@ -112,4 +112,6 @@ export const giveRound = (companyId, orderId, how = {}) =>
   api.post(`${ownerBase(companyId, orderId)}/round`, how)
 export const writeOk = (companyId, orderId) => api.post(`${ownerBase(companyId, orderId)}/ok`)
 export const makeLink = (companyId, orderId) => api.post(`${ownerBase(companyId, orderId)}/link`)
+export const pasteComments = (companyId, orderId, text) =>
+  api.post(`${ownerBase(companyId, orderId)}/paste`, { text })
 export const getPanel = (companyId, orderId) => api.get(ownerBase(companyId, orderId))

@@ -10,6 +10,7 @@ from app.packs.video.leading import EDIT_KIND
 from app.packs.video.receivers import (
     ANSWER_RECEIVER,
     CUT_RECEIVER,
+    NOTE_RECEIVER,
     PLAN_RECEIVER,
     TITLES_RECEIVER,
 )
@@ -44,6 +45,7 @@ PACK = Pack(
         "video.review_answered",
         "video.review_approved",
         "video.round_given",
+        "video.comment_pasted",
         ACCEPTED,
     ),
     event_handlers={
@@ -54,7 +56,14 @@ PACK = Pack(
     },
     task_kinds=(EDIT_KIND,),
     subject_makers={"main_file": main_file_of},
-    receivers=(DOUBTS_RECEIVER, ANSWER_RECEIVER, CUT_RECEIVER, PLAN_RECEIVER, TITLES_RECEIVER),
+    receivers=(
+        DOUBTS_RECEIVER,
+        ANSWER_RECEIVER,
+        CUT_RECEIVER,
+        PLAN_RECEIVER,
+        TITLES_RECEIVER,
+        NOTE_RECEIVER,
+    ),
     daily=(apply_defaults,),
     fact_readers={"video_brief": brief_facts},
     # media.render and media.check, on the media queue (S39-05, S39-06)

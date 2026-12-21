@@ -182,3 +182,23 @@ def test_with_the_link_off_even_a_good_token_is_refused(setup, app, client):
     db.session.commit()
     app.config["VIDEO_REVIEW_LINK_ON"] = False
     assert client.get(f"/api/v1/video-review/{made['token']}").status_code == 404
+
+
+def test_a_pasted_message_is_handed_to_the_delivery_manager_and_adds_no_note_itself(setup):
+    from sqlalchemy import select
+
+    from app.models.history import Event
+    from app.packs.video import pasting
+
+    studio, enquiry, client = setup
+    assert _post(client, studio, enquiry, "/paste", json={"text": "Cut it"}).status_code == 409
+    _post(client, studio, enquiry, "/open")
+    assert _post(client, studio, enquiry, "/paste", json={"text": "  "}).status_code == 422
+    done = _post(
+        client, studio, enquiry, "/paste", json={"text": "Cut the price at 0:03\nMusic is loud"}
+    )
+    assert done.status_code == 200
+    # Only the sorting of the Delivery manager makes the notes, never this route
+    assert done.get_json()["changes"] == []
+    events = db.session.scalars(select(Event).where(Event.type == pasting.PASTED)).all()
+    assert [each.payload["at_second"] for each in events] == [3.0, None]

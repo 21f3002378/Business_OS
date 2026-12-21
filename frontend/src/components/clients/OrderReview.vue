@@ -1,6 +1,7 @@
 <script setup>
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
+import Textarea from 'primevue/textarea'
 import Message from 'primevue/message'
 import { computed, onMounted, ref } from 'vue'
 
@@ -11,6 +12,7 @@ import {
   makeLink,
   openReview,
   ownerDoor,
+  pasteComments,
   writeOk,
 } from '@/api/review.js'
 import { cutDownloadUrl } from '@/api/video.js'
@@ -30,6 +32,7 @@ const note = ref('')
 const busy = ref(false)
 const needsAnswer = ref(false)
 const extra = ref('')
+const pasted = ref('')
 const typed = ref({})
 const door = computed(() => ownerDoor(props.companyId, props.orderId))
 const viewKey = ref(0)
@@ -70,6 +73,15 @@ const round = (how = {}) =>
     needsAnswer.value = false
     return answer
   })
+async function paste() {
+  const done = await act(() => pasteComments(props.companyId, props.orderId, pasted.value))
+  if (done) {
+    pasted.value = ''
+    note.value = 'The comments are being sorted. They come to the list in a minute.'
+    // The Delivery manager sorts them one by one, so look again after a while
+    setTimeout(load, 8000)
+  }
+}
 const ok = () => act(() => writeOk(props.companyId, props.orderId))
 const saveWords = (row) =>
   act(() => correctWords(props.companyId, props.orderId, row.note_id, typed.value[row.note_id] ?? ''))
@@ -216,6 +228,21 @@ const rows = computed(() => panel.value?.changes ?? [])
           The client's OK is written down. The final file is being made.
         </p>
 
+        <div class="card">
+          <label for="pasted">Paste what the client wrote on WhatsApp</label>
+          <Textarea
+            id="pasted"
+            v-model="pasted"
+            rows="4"
+            auto-resize
+          />
+          <Button
+            label="Sort these comments"
+            severity="secondary"
+            :disabled="busy || !pasted.trim()"
+            @click="paste"
+          />
+        </div>
         <a
           :href="cutDownloadUrl(companyId, orderId, 'notes')"
           download

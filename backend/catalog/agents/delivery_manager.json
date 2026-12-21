@@ -38,6 +38,25 @@
       }
     },
     {
+      "key": "ab.sort.review_note",
+      "title": "Sort a comment about a video",
+      "tier": "standard",
+      "settings": {
+        "to": "video.pasted_note",
+        "sorts": [
+          {"key": "cut_this", "label": "Cut something out", "means": "The client wants a part, a sentence or a word taken out of the video."},
+          {"key": "keep_more", "label": "Keep more of something", "means": "The client wants a part that was cut to come back, or wants more of something."},
+          {"key": "words_wrong", "label": "A wrong word in the captions", "means": "The client says a word in the captions is spelled or written wrongly."},
+          {"key": "sound", "label": "The sound", "means": "The client talks about the music, the voice or the loudness."},
+          {"key": "picture", "label": "The picture", "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."},
+          {"key": "heading", "label": "A heading", "means": "The client wants the title of a section or of the video changed."},
+          {"key": "other", "label": "Another change", "means": "The client asks for a change that fits none of the sorts above."},
+          {"key": "ok", "label": "The client says yes", "means": "The client is happy and says nothing should change."},
+          {"key": "question", "label": "A question", "means": "The client asks a question and does not ask for a change."}
+        ]
+      }
+    },
+    {
       "key": "ab.chase.deliveries",
       "title": "Say which clients have not answered",
       "tier": "standard",
@@ -64,6 +83,12 @@
       "label": "When the owner pastes the client's answer",
       "event_type": "cw.delivery_answered",
       "task_type": "ab.sort.client_answer"
+    },
+    {
+      "key": "video_comment",
+      "label": "When the owner pastes a comment about a video",
+      "event_type": "video.comment_pasted",
+      "task_type": "ab.sort.review_note"
     }
   ]
 }

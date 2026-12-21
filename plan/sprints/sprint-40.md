@@ -91,7 +91,7 @@ Additive migration, owned by the video pack:
    - the link is switched off by default;
    - the limits hold.
 
-### S40-04 Comments pasted from a message (P1, 4 h)
+### S40-04 Comments pasted from a message (P1, 4 h) — built 2026-12-22; measuring waits for the daily call limit
 
 The client's message on WhatsApp, pasted by the owner on the order, goes through two steps:
 1. `ab.sort`: is it changes, OK, or a question for Support?

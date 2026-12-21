@@ -250,3 +250,60 @@ def _keep_titles(context: TaskContext, settings: Any, result: dict[str, Any]) ->
 
 
 TITLES_RECEIVER = Receiver(TITLES, _gather_titles, _keep_titles)
+
+
+# --- A comment pasted from the client's message (S40-04) -------------------------------------
+
+NOTE = "video.pasted_note"
+# What a pasted comment is not a change: the sort says it, and no note is made
+NOT_A_CHANGE = ("ok", "question")
+
+
+def _pasted(context: TaskContext) -> dict[str, Any]:
+    return context.input["event"]
+
+
+def _gather_note(context: TaskContext, settings: Any) -> dict[str, Any] | None:
+    from app.services.records.contacts import without_people
+
+    text = str(_pasted(context).get("text") or "")
+    if not text.strip():
+        return None
+    return {
+        "text": without_people(context.company_id, text),
+        "about": "one comment of the client about the first cut of their video",
+    }
+
+
+def _keep_note(context: TaskContext, settings: Any, result: dict[str, Any]) -> dict[str, Any]:
+    from app.extensions import db
+    from app.packs.video import pasting, reviewing
+    from app.packs.video.models import NOTE_KINDS, VideoCut
+
+    event = _pasted(context)
+    review = reviewing.get_review(context.company_id, uuid.UUID(str(event["review_id"])))
+    sort = result["sort"]
+    if sort in NOT_A_CHANGE:
+        return {"sort": sort, "headline": f"A comment that is {sort}: no change was made."}
+    if review.state == "approved":
+        return {"sort": sort, "headline": "The review is closed: the comment was not added."}
+    cut = db.session.get_one(VideoCut, review.cut_id)
+    at = event.get("at_second")
+    # "not sure" and a heading wish stay as "other": a person types the new words
+    kind = sort if sort in NOTE_KINDS and sort != "heading" else "other"
+    text = str(event.get("text") or "")
+    reviewing.add_note(
+        context.company_id,
+        review.id,
+        section=pasting.section_at(reviewing.sections_of(cut), at),
+        at_second=at,
+        kind=kind,
+        text=text,
+        by="client",
+        source="pasted",
+        actor=_actor(context),
+    )
+    return {"sort": sort, "headline": f"A pasted comment was added as {kind.replace('_', ' ')}."}
+
+
+NOTE_RECEIVER = Receiver(NOTE, _gather_note, _keep_note)

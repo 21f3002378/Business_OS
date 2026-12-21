@@ -13,6 +13,7 @@ vi.mock('@/api/review.js', async (original) => ({
   writeOk: vi.fn(),
   correctWords: vi.fn(),
   makeLink: vi.fn(),
+  pasteComments: vi.fn(),
   ownerDoor: vi.fn(),
 }))
 
@@ -127,5 +128,18 @@ describe('the owner side of the review (S40-05, S40-06)', () => {
     await button(wrapper, 'Link for the client').trigger('click')
     await flushPromises()
     expect(wrapper.text()).toContain('switched off')
+  })
+
+  it('sends the pasted message to be sorted and clears the box', async () => {
+    api.getPanel.mockResolvedValue(panel())
+    api.pasteComments.mockResolvedValue(panel())
+    const wrapper = mountIt()
+    await flushPromises()
+    expect(button(wrapper, 'Sort these comments').attributes('disabled')).toBeDefined()
+    await wrapper.find('textarea').setValue('Cut the price at 2:15')
+    await button(wrapper, 'Sort these comments').trigger('click')
+    await flushPromises()
+    expect(api.pasteComments).toHaveBeenCalledWith('c', 'o', 'Cut the price at 2:15')
+    expect(wrapper.find('textarea').element.value).toBe('')
   })
 })
