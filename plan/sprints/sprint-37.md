@@ -198,7 +198,7 @@ Tests with tiny files made by ffmpeg in the test (lavfi: `testsrc2`, `sine`, `an
 3. The run view shows progress for each file.
 4. A test with fake jobs runs the whole workflow.
 
-### S37-09 Dependencies and notices (P1, 2 h)
+### S37-09 Dependencies and notices (P1, 2 h) — done 2026-12-21
 
 1. Add the extra `media` to `pyproject.toml`:
    - `faster-whisper`;

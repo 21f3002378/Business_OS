@@ -151,9 +151,9 @@ class ElevenLabsTranscriber:
     def transcribe(self, audio: Path, language: str | None) -> Transcript:
         post = self._post
         if post is None:
-            import requests
+            import httpx
 
-            post = requests.post
+            post = httpx.post
         data = {
             "model_id": self.model,
             "diarize": "true",

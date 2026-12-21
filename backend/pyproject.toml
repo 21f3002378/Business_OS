@@ -57,6 +57,15 @@ dev = [
     "pytest-github-actions-annotate-failures>=0.3",
     "fakeredis>=2.30",
 ]
+# The media desk (sprint 37): the words of a speech, shots, pictures. Licences read first (D193),
+# see THIRD_PARTY_NOTICES.md. Install with: pip install -e ".[media]"
+media = [
+    "faster-whisper>=1.2,<2",
+    "scenedetect>=0.6",
+    "opencv-python-headless>=4.9",
+    # A development fallback when ffmpeg is not on the PATH; never needed on a server
+    "imageio-ffmpeg>=0.5",
+]
 
 [tool.setuptools.packages.find]
 include = ["app*"]
