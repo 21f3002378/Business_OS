@@ -179,7 +179,7 @@ Built: the quote check refuses it (`internal_order`); an internal order never ha
 Built: the live API gives each part `kind`, `wait_event` (plain words from `event_words.json`, through `event_words()` in `engine/recipes.py`), `remind_on`, `default_on`. The office shows "Machine", "Another team" or "Waiting until …", with the time of the reminder. `waiting` and `skipped` are known states. The browser check is part of S36-09.
 4. The browser check at 1366x700 and 390x844 with the test workflow, made by a test helper command.
 
-### S36-08 Quote and restock in v2, and the guide (P1, 2 h)
+### S36-08 Quote and restock in v2, and the guide (P1, 2 h) — done 2026-12-21
 
 1. Write `catalog/workflows/quote.json` and `restock.json` in the v2 form (`about`). All their tests stay green.
 2. Write `docs/workflows.md`, the guide for whoever writes a workflow:

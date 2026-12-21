@@ -10,7 +10,7 @@ Read this before adding a file. It is short on purpose.
 | Ability (skill) | A kind of work built once in code and measured once | `backend/app/engine/abilities/`; its settings in the catalog |
 | Tool | A typed function a post may use; the gate decides | `backend/app/engine/tools/` |
 | Job | Machine work without AI (cut, render, transcribe) | `backend/app/engine/tools/media/` (sprint 37) |
-| Workflow | Who does what, in which order (was "playbook") | `backend/catalog/workflows/` |
+| Workflow | Who does what, in which order (was "playbook") | `backend/catalog/workflows/`, guide: `docs/workflows.md` |
 | Run | One workflow working on one thing, for example one order | the database |
 | Team | A department with its posts and workflows | `backend/catalog/teams/` (sprint 45) |
 | Pack | Code for one area of business: client work, stock, video | `backend/app/packs/` |
