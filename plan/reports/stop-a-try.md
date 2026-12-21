@@ -12,8 +12,8 @@ Sprints 30 to 33 are built, on the laptop. **Nothing is pushed or merged.** The 
 
 | Post | AI or person | Why |
 | --- | --- | --- |
-| Receptionist (Meera) | **for a person only** | her exam is 20 of 22, the bar is 21 of 22 |
-| Studio lead (Dev) | **for a person only** | the hand-in check is 18 of 20, the bar is 19 of 20 |
+| Receptionist (Meera) | **AI allowed** (since S34-02) | measured again on 2026-12-21: 22 of 22 (was 20 of 22; the bar is 21 of 22) |
+| Studio lead (Dev) | **AI allowed** (since S34-02) | cases c03 and c20 corrected (D199), measured again on 2026-12-21: 20 of 20 in all four kinds (the hand-in check was 18 of 20) |
 | Delivery manager (Sana) | **AI is allowed** | 20, 20 and 19 of 20 |
 | Support agent (Kavya) | **AI is allowed** | 20 and 19 of 20 |
 

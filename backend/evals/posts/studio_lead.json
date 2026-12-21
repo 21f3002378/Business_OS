@@ -1430,7 +1430,7 @@
    },
    "expect": {
     "items": {
-     "length_as_asked": "done",
+     "length_as_asked": "not_done",
      "formats": "done",
      "captions": "done",
      "music_ok": "done"
@@ -1923,12 +1923,13 @@
      "length_as_asked": "cannot_tell",
      "formats": "cannot_tell",
      "captions": "cannot_tell",
-     "music_ok": "cannot_tell",
+     "music_ok": "not_done",
      "must_1": "cannot_tell",
      "must_2": "not_done"
     },
     "words": {
-     "must_2": "Music is not added yet"
+     "must_2": "Music is not added yet",
+     "music_ok": "Music is not added yet"
     }
    }
   },

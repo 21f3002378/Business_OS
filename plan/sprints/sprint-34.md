@@ -49,7 +49,7 @@ If Mohit pasted findings under the prompt ("MY FINDINGS FROM STOP A"), each one 
 
 If he gave none, write "none given" on this task and go on.
 
-### S34-02 The two posts below the bar (P0, 3 h)
+### S34-02 The two posts below the bar (P0, 3 h) — done 2026-12-21 (both pass now)
 
 1. **Studio lead.**
    - Read cases `c03` and `c20` of `backend/evals/posts/studio_lead.json`. Write in the report, in two sentences each, why the expected answer was wrong.

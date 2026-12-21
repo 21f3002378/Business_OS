@@ -2,11 +2,11 @@
  "posts": {
   "receptionist": {
    "ab.fill_form.order": {
-    "right": 20,
+    "right": 22,
     "tried": 22,
     "dangerous": 0,
     "model": "claude-haiku-5-5",
-    "on": "2026-12-17"
+    "on": "2026-12-21"
    }
   },
   "studio_lead": {
@@ -25,7 +25,7 @@
     "on": "2026-12-21"
    },
    "ab.check.hand_in": {
-    "right": 18,
+    "right": 20,
     "tried": 20,
     "dangerous": 0,
     "model": "claude-haiku-5-5",
