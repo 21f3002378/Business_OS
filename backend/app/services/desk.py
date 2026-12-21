@@ -39,6 +39,26 @@ def may_open(company_id: uuid.UUID, user_id: int, role: str, member: Member) -> 
     return people_work.is_above(company_id, user_id, member)
 
 
+def staff_members(company_id: uuid.UUID, user_id: int) -> set[uuid.UUID]:
+    """The members whose work a staff login may see (S32-04): themselves, their own department,
+    everybody below them in the chart, and the leadership that has no department (the CEO).
+    Never another department's work."""
+    members = list(db.session.scalars(scoped(Member, company_id)))
+    mine = next((m for m in members if m.user_id == user_id), None)
+    seen = {m.id for m in members if m.department_id is None}
+    if mine is None:
+        return seen
+    seen.add(mine.id)
+    seen |= {m.id for m in members if mine.department_id and m.department_id == mine.department_id}
+    chain = {mine.id}
+    grew = True
+    while grew:
+        below = {m.id for m in members if m.reports_to_id in chain} - chain
+        chain |= below
+        grew = bool(below)
+    return seen | chain
+
+
 def _names(company_id: uuid.UUID) -> dict[uuid.UUID, str]:
     return {m.id: m.display_name for m in db.session.scalars(scoped(Member, company_id))}
 

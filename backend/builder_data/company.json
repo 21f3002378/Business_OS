@@ -200,6 +200,23 @@
       ]
     },
     {
+      "key": "studio_lead", "leads": true,
+      "name": "Dev",
+      "title": "Studio lead",
+      "department": "service",
+      "lines": ["studio"],
+      "jobs": [{"role": "studio_lead", "needs": ["service"]}]
+    },
+    {
+      "key": "editor",
+      "name": "Editor",
+      "title": "Editor",
+      "department": "service",
+      "lines": ["studio"],
+      "person_only": true,
+      "does": "Edits the videos, photos or designs, and hands in the result with a link."
+    },
+    {
       "key": "inventory_manager", "leads": true,
       "name": "Isha",
       "title": "Inventory Manager",

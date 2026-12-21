@@ -18,7 +18,7 @@ from dotenv import load_dotenv
 from flask import Flask
 from flask.testing import FlaskClient
 from flask_migrate import upgrade
-from sqlalchemy import text
+from sqlalchemy import select, text
 
 REPO_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(REPO_DIR / ".env")  # real environment variables win
@@ -255,3 +255,16 @@ def money(shop):
 @pytest.fixture
 def user_id(owner_id) -> int:
     return owner_id
+
+
+@pytest.fixture
+def staff_sees_all(monkeypatch):
+    """For the tests of what a staff login may *not read* (amounts): let it see every member's
+    work. What it may see by department is tested in test_studio_scope.py."""
+    from app.models.org import Member
+    from app.services import desk
+
+    def everybody(company_id, user_id):
+        return set(db.session.scalars(select(Member.id).where(Member.company_id == company_id)))
+
+    monkeypatch.setattr(desk, "staff_members", everybody)

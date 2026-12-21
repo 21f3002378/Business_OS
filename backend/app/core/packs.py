@@ -13,6 +13,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from functools import wraps
+from typing import Any
 
 from flask import Blueprint, g
 from sqlalchemy import select
@@ -24,6 +25,7 @@ from app.core.looks import Look, Urgent, register_looks, register_urgent
 from app.core.receivers import Receiver, register_receivers
 from app.core.task_kinds import TaskKind, register_task_kinds
 from app.core.tools import Action, Tool, register_actions, register_tools
+from app.core.work_views import register_work_views
 from app.core.writing import WriteKind, register_write_kinds
 from app.extensions import db
 from app.models.company import CompanyPack
@@ -45,6 +47,8 @@ class Pack:
     task_kinds: tuple[TaskKind, ...] = ()
     # Where the results of abilities go, for each kind of record of this pack (D174)
     receivers: tuple[Receiver, ...] = ()
+    # What a pack shows with the work of a person (S32-04)
+    work_views: tuple[Callable[[uuid.UUID, uuid.UUID], dict[str, Any] | None], ...] = ()
     tools: tuple[Tool, ...] = ()
     actions: tuple[Action, ...] = ()
     insights: tuple[Insight, ...] = ()
@@ -78,6 +82,7 @@ def register_pack(pack: Pack) -> None:
     register_key_numbers(*pack.key_numbers)
     register_task_kinds(*pack.task_kinds)
     register_receivers(*pack.receivers)
+    register_work_views(*pack.work_views)
     register_tools(*pack.tools)
     register_actions(*pack.actions)
     register_insights(*pack.insights)

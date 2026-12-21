@@ -5,6 +5,7 @@ from typing import Any
 
 from flask import Blueprint, g, request
 from flask_security import auth_required, current_user
+from pydantic import BaseModel, ConfigDict, Field
 from spectree import Response
 
 from app.api.schemas import ErrorOut, PageIn
@@ -676,3 +677,34 @@ def change_repeating(company_id, bill_id, what):
     else:
         bill = repeating.pause(g.company_id, bill_id, paused=what == "pause", actor=_actor())
     return _repeating_out(bill)
+
+
+# --- The editor ticks the points of their own list (S32-04) -------------------------------
+
+
+class TicksIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    ticks: dict[str, bool] = Field(max_length=20)
+
+
+class JobViewOut(BaseModel):
+    step: str
+    brief: str
+    details: list[dict[str, str]]
+    material: str | None
+    checklist: list[dict[str, Any]]
+    link: str
+
+
+@bp.put(f"{BASE}/pieces/<uuid:task_id>/ticks")
+@auth_required()
+@company_access(role="staff")
+@pack_required(PACK)
+@spec.validate(json=TicksIn, resp=Response(HTTP_200=JobViewOut, **_ERRORS), tags=TAGS)
+def put_ticks(company_id, task_id):
+    """The person of this piece ticks the points of their own list. Saved at once."""
+    from app.packs.client_work import job_view
+
+    job_view.set_ticks(g.company_id, task_id, request.context.json.ticks, user_id=current_user.id)
+    return JobViewOut(**(job_view.view_of(g.company_id, task_id) or {}))

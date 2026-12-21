@@ -1,0 +1,35 @@
+{
+  "title": "A video that is handed in",
+  "items": [
+    {
+      "key": "link_given",
+      "text": "The link to the finished work is given",
+      "how": "code:link_given"
+    },
+    {
+      "key": "all_ticked",
+      "text": "Every point of the editor's own list is ticked",
+      "how": "code:all_ticked"
+    },
+    {
+      "key": "length_as_asked",
+      "text": "The length is as the brief asks",
+      "how": "read"
+    },
+    {
+      "key": "formats",
+      "text": "The formats asked are exported",
+      "how": "read"
+    },
+    {
+      "key": "captions",
+      "text": "Captions are there when the brief asks for them",
+      "how": "read"
+    },
+    {
+      "key": "music_ok",
+      "text": "The music may be used",
+      "how": "read"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "title": "A design job",
+  "steps": [
+    {
+      "key": "read_brief",
+      "title": "Read the brief and the brand",
+      "skill": "designer",
+      "days": 1,
+      "when": [],
+      "always": true
+    },
+    {
+      "key": "first_drafts",
+      "title": "Make first drafts",
+      "skill": "designer",
+      "days": 2,
+      "when": [],
+      "always": true
+    },
+    {
+      "key": "brand_fit",
+      "title": "Fit the brand and its colours",
+      "skill": "designer",
+      "days": 1,
+      "when": [
+        "brand",
+        "style"
+      ],
+      "always": false
+    },
+    {
+      "key": "final_files",
+      "title": "Prepare the final files",
+      "skill": "designer",
+      "days": 1,
+      "when": [],
+      "always": true
+    },
+    {
+      "key": "check_brief",
+      "title": "Check against the brief",
+      "skill": "designer",
+      "days": 1,
+      "when": [],
+      "always": true
+    }
+  ]
+}

@@ -62,6 +62,8 @@ class Ability:
     grade: Callable[[dict[str, Any], dict[str, Any]], Grade]
     # The answer a perfect model gives for a case. Only the tests with the stand-in model use it
     ideal: Callable[[dict[str, Any]], dict[str, Any]]
+    # What the code makes of that perfect answer, as a result (the tests with no model)
+    perfect: Callable[[dict[str, Any]], dict[str, Any]]
     # Whatever the settings name must exist (a form, a list). Raises ValueError with a sentence
     check_settings: Callable[[Any], None] = field(default=lambda settings: None)
     headline: Callable[[dict[str, Any]], str] = field(default=lambda result: "")

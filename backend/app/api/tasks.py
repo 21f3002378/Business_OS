@@ -23,12 +23,13 @@ from app.api.schemas import (
     TaskOut,
 )
 from app.api.spec import spec
+from app.core.errors import NotFoundError
 from app.core.history import Actor
 from app.core.scope import company_access
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Run, RunStep, Task
-from app.services import approvals, asking, job_feedback, people_work, task_history
+from app.services import approvals, asking, desk, job_feedback, people_work, task_history
 from app.services import tasks as tasks_service
 from app.services.asking import contacts
 from app.services.delegation import dismiss, held_up_by, parts_of
@@ -131,6 +132,13 @@ def _run(task: Task, run: Run, steps: list[RunStep]) -> RunOut:
     )
 
 
+def _staff_scope():
+    """None for the owner (everything); for a staff login only its own department's work."""
+    if g.company_role == "owner":
+        return None
+    return desk.staff_members(g.company_id, current_user.id)
+
+
 @bp.get(BASE)
 @auth_required()
 @company_access(role="staff")
@@ -145,6 +153,7 @@ def list_tasks(company_id):
         title_has=query.q,
         cursor=query.cursor,
         limit=query.limit,
+        only_members=_staff_scope(),
     )
     return TaskListOut(
         tasks=[TaskOut(**fields) for fields in _all_fields(page.items)],
@@ -184,6 +193,8 @@ def get_task(company_id, task_id):
     """One task with its result and every attempt, step by step."""
     history = task_history.task_history(g.company_id, task_id)
     task = history.task
+    if (scope := _staff_scope()) is not None and task.assignee_id not in scope:
+        raise NotFoundError("We could not find that task.", code="task_not_found")
     approval = approvals.latest_for(task) if g.company_role == "owner" else None
     return TaskDetailOut(
         **_all_fields([task])[0],

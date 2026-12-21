@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date
 
 from sqlalchemy import func, select
 
+from app.abilities.calendar import OFF_DAYS, add_working_days, next_working_day
+from app.abilities.calendar import plan_dates as _plan_dates
 from app.core.errors import AppError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
 from app.core.scope import scoped
@@ -32,8 +34,14 @@ MOST_PIECES = 15
 LONGEST_TITLE = 120
 LONGEST_SKILL = 40
 LONGEST_DAYS = 60
-# Sunday is not a working day; the company has no calendar of holidays yet
-OFF_DAYS = (6,)
+__all__ = ["OFF_DAYS", "add_working_days", "next_working_day", "plan_dates"]
+
+
+def plan_dates(days: list[int], after: list[int | None], start: date) -> list[tuple[date, date]]:
+    try:
+        return _plan_dates(days, after, start)
+    except ValueError as error:
+        raise ValidationFailedError(str(error)) from error
 
 
 @dataclass(frozen=True)
@@ -47,39 +55,6 @@ class Wanted:
     after: int | None = None
     source: str = "owner_words"
     person_id: uuid.UUID | None = None
-
-
-# --- Dates: code ---------------------------------------------------------------------------
-
-
-def next_working_day(day: date) -> date:
-    while day.weekday() in OFF_DAYS:
-        day += timedelta(days=1)
-    return day
-
-
-def add_working_days(start: date, days: int) -> date:
-    """The day on which ``days`` working days, the first being ``start``, are over."""
-    day = next_working_day(start)
-    for _ in range(days - 1):
-        day = next_working_day(day + timedelta(days=1))
-    return day
-
-
-def plan_dates(days: list[int], after: list[int | None], start: date) -> list[tuple[date, date]]:
-    """Start and last day of each piece. A piece starts on the first working day after the one
-    it waits for; the others start on ``start`` (or the next working day)."""
-    found: list[tuple[date, date]] = []
-    for number, count in enumerate(days):
-        waits = after[number]
-        if waits is not None and not 1 <= waits <= number:
-            raise ValidationFailedError(
-                f"Piece {number + 1} waits for a piece that does not come before it."
-            )
-        begins = start if waits is None else found[waits - 1][1] + timedelta(days=1)
-        begins = next_working_day(begins)
-        found.append((begins, add_working_days(begins, count)))
-    return found
 
 
 # --- People: code ---------------------------------------------------------------------------

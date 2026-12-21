@@ -1,0 +1,72 @@
+{
+  "role": "studio_lead",
+  "version": 1,
+  "mission": "Turn an accepted quote into a planned job: write the brief, plan the steps, check what is handed in and say what is late.",
+  "responsibilities": [
+    "Write the brief for the editor from the client's order, with no amounts.",
+    "Plan the steps of the job from the studio's step list; the software sets the dates and the people.",
+    "Check each hand-in against the checklist and say done, not done or cannot tell, with the editor's words.",
+    "Say every morning what is late, one line each, and a short message for each person."
+  ],
+  "out_of_scope": [
+    "Saying what anything costs, or giving a discount.",
+    "Promising a date or a result to a client.",
+    "Accepting the work. The owner or the boss presses Accept.",
+    "Editing videos, photos or designs."
+  ],
+  "tools": [],
+  "task_types": [
+    {
+      "key": "ab.write.brief",
+      "title": "Write the brief",
+      "tier": "standard",
+      "settings": {"plan": "editor_brief", "to": "cw.job_brief"}
+    },
+    {
+      "key": "ab.plan_steps.job",
+      "title": "Plan the steps",
+      "tier": "standard",
+      "settings": {"to": "cw.job_pieces"}
+    },
+    {
+      "key": "ab.check.hand_in",
+      "title": "Check the hand-in",
+      "tier": "standard",
+      "settings": {"checklist": "video_hand_in", "to": "cw.hand_in_check"}
+    },
+    {
+      "key": "ab.chase.studio",
+      "title": "Say what is late",
+      "tier": "standard",
+      "settings": {"plan": "morning_studio", "to": "cw.late_pieces"}
+    }
+  ],
+  "schedules": [
+    {
+      "key": "morning_studio",
+      "label": "Every morning at 9:00",
+      "cron": "0 9 * * *",
+      "task_type": "ab.chase.studio"
+    }
+  ],
+  "event_subscriptions": [
+    {
+      "key": "quote_accepted",
+      "label": "When a client says yes to a quote",
+      "event_type": "cw.quote_accepted",
+      "task_type": "ab.write.brief"
+    },
+    {
+      "key": "brief_written",
+      "label": "When the brief is written",
+      "event_type": "cw.brief_written",
+      "task_type": "ab.plan_steps.job"
+    },
+    {
+      "key": "hand_in",
+      "label": "When a person hands in work",
+      "event_type": "work.hand_in",
+      "task_type": "ab.check.hand_in"
+    }
+  ]
+}

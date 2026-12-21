@@ -9,6 +9,7 @@ from app.packs.client_work.client_check import CLIENT_CHECK_KIND
 from app.packs.client_work.drafting import WRITE_QUOTE_KIND
 from app.packs.client_work.following_up import ask_after_quotes
 from app.packs.client_work.invoices import INVOICE_KIND, SEND_INVOICE_ACTION
+from app.packs.client_work.job_view import view_of
 from app.packs.client_work.jobs import notice_late_start_money
 from app.packs.client_work.leading import QUOTE_KIND
 from app.packs.client_work.morning_list import MORNING_LIST_KIND
@@ -18,13 +19,21 @@ from app.packs.client_work.quotes import SEND_QUOTE_ACTION
 from app.packs.client_work.reading import READ_ENQUIRY_KIND
 from app.packs.client_work.repeating import make_due as make_repeating_bills
 from app.packs.client_work.splitting import SPLIT_JOB_KIND
+from app.packs.client_work.studio_receivers import RECEIVERS as STUDIO_RECEIVERS
 
 PACK = Pack(
     key=KEY,
     version=1,
     blueprints=(bp,),
-    event_types=("cw.enquiry_added", "cw.client_answered"),
-    receivers=(ORDER_RECEIVER,),
+    event_types=(
+        "cw.enquiry_added",
+        "cw.client_answered",
+        "cw.quote_accepted",
+        "cw.brief_written",
+        "work.hand_in",
+    ),
+    receivers=(ORDER_RECEIVER, *STUDIO_RECEIVERS),
+    work_views=(view_of,),
     key_numbers=(
         KeyNumber(
             "open_enquiries", "Enquiries without a quote", "count", insights.open_enquiries, "sales"

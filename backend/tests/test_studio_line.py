@@ -44,6 +44,13 @@ def test_a_service_added_later_is_called_studio(aditi):
 
     seen = aditi.read("We edit videos.", by_hand=True, is_sample=False)
     company = aditi.create(aditi.answer(seen, "line:studio"))
+    # The people of the department go with it (the Studio lead and the editor were made)
+    gone = select(Department.id).where(
+        Department.company_id == company.id, Department.key == "service"
+    )
+    db.session.execute(
+        Member.__table__.update().where(Member.department_id.in_(gone)).values(department_id=None)
+    )
     db.session.execute(
         Department.__table__.delete().where(
             (Department.company_id == company.id) & (Department.key == "service")

@@ -354,6 +354,18 @@ def _headline(result: dict[str, Any]) -> str:
     return f"{done} fields read, {len(result['missing'])} still to ask the client."
 
 
+def perfect(case: dict[str, Any]) -> dict[str, Any]:
+    form = get_form(case["form"])
+    assert form is not None
+    return read_answer(
+        form,
+        case["given"]["texts"],
+        date.fromisoformat(case["given"]["today"]),
+        ideal(case),
+        may_be_other=bool(case["settings"].get("may_be_other")),
+    )[0]
+
+
 register_ability = Ability(
     key=KEY,
     title="Fill a form from a message",
@@ -361,6 +373,7 @@ register_ability = Ability(
     run=run,
     grade=grade,
     ideal=ideal,
+    perfect=perfect,
     check_settings=_check_settings,
     headline=_headline,
 )

@@ -159,7 +159,7 @@ def test_a_rule_that_makes_no_sense_is_refused(waiting, browse, desk, wrong, sta
     assert web.call("GET", "/policies")[1]["policies"] == []
 
 
-def test_staff_see_the_work_but_no_amount(app, waiting, browse, desk):
+def test_staff_see_the_work_but_no_amount(app, waiting, browse, desk, staff_sees_all):
     approval_id, task_id = waiting
     desk(lambda d: register_task_kinds(TaskKind(KIND, d.crew._run, owner_only=True)))
     make_staff(app, desk.company_id)

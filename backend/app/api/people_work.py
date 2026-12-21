@@ -2,7 +2,7 @@
 
 import uuid
 from datetime import date, datetime
-from typing import Literal
+from typing import Any, Literal
 
 from flask import Blueprint, g, request
 from flask_security import auth_required, current_user
@@ -12,6 +12,7 @@ from spectree import Response
 from app.api.schemas import ErrorOut
 from app.api.spec import spec
 from app.core.scope import company_access
+from app.core.work_views import work_view
 from app.services import attendance, people_work
 from app.services.companies import get_company, today_in
 from app.services.people import get_person
@@ -32,6 +33,7 @@ class StepIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     note: str | None = Field(default=None, max_length=1000)
+    link: str | None = Field(default=None, max_length=500, description="With a hand in")
 
 
 class NoteOut(BaseModel):
@@ -55,6 +57,8 @@ class WorkOut(BaseModel):
     # The last day, when the work has one; late: it is past and the work is not finished
     due_on: date | None = None
     late: bool = False
+    # A piece of a job: the brief, the details and the checklist (S32-04); never an amount
+    job: dict[str, Any] | None = None
 
 
 class MyWorkOut(BaseModel):
@@ -79,6 +83,7 @@ def _out(item: people_work.WorkItem, user_id: int) -> WorkOut:
         ):
             may.append(step)
     return WorkOut(
+        job=work_view(task.company_id, task.id),
         id=task.id,
         title=task.title,
         status=task.status,
@@ -162,7 +167,7 @@ def step(company_id, task_id, step):
     """start, hand_in, accept, send_back or take_back."""
     body: StepIn = request.context.json
     task = people_work.take_step(
-        g.company_id, task_id, step, user_id=current_user.id, note=body.note
+        g.company_id, task_id, step, user_id=current_user.id, note=body.note, link=body.link
     )
     return _out(_item(task), current_user.id)
 

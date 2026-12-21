@@ -36,19 +36,7 @@ def test_a_perfect_answer_is_right_in_every_exam_case():
 def _result_of(ability, case):
     """What a perfect model's answer becomes after the code checks. Done by running the
     ability's own reading of that answer, with no model."""
-    from app.abilities import fill_form
-
-    assert ability.key == "ab.fill_form", "teach this test to read the answers of a new ability"
-    form = fill_form.get_form(case["form"])
-    from datetime import date
-
-    return fill_form.read_answer(
-        form,
-        case["given"]["texts"],
-        date.fromisoformat(case["given"]["today"]),
-        ability.ideal(case),
-        may_be_other=bool(case["settings"].get("may_be_other")),
-    )[0]
+    return ability.perfect(case)
 
 
 def test_every_job_file_with_ability_work_has_an_exam_of_twenty_cases():

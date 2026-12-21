@@ -7,6 +7,7 @@ the owner or somebody above them checks it. Nothing here is decided by an AI or 
 
 from __future__ import annotations
 
+import re
 import uuid
 from dataclasses import dataclass
 from datetime import date
@@ -160,8 +161,17 @@ def _record(company_id, action, task: Task, person: Member, actor: Actor) -> Non
     emit_event(company_id, action, details)
 
 
+_LINK = re.compile(r"^https?://\S+$", re.IGNORECASE)
+
+
 def take_step(
-    company_id: uuid.UUID, task_id: uuid.UUID, step: str, *, user_id: int, note: str | None = None
+    company_id: uuid.UUID,
+    task_id: uuid.UUID,
+    step: str,
+    *,
+    user_id: int,
+    note: str | None = None,
+    link: str | None = None,
 ) -> Task:
     if step not in RULES:
         raise NotFoundError("There is no such step.", code="no_such_step")
@@ -189,10 +199,14 @@ def take_step(
             )
         if step == "send_back" and not _clean(note, LONGEST_NOTE):
             raise ValidationFailedError("Say what is to be done better.")
+        link = (link or "").strip()
+        if link and (step != "hand_in" or not _LINK.match(link)):
+            raise ValidationFailedError("Give the link as a web address that starts with http.")
         task.status = goal
         task.input = {
             **task.input,
             "notes": _notes(task.input.get("notes", []), step, note, user_id),
+            **({"link": link} if link else {}),
         }
         if goal in ("done", "cancelled"):
             task.output = {"finished_by_user": user_id}

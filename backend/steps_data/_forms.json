@@ -1,0 +1,7 @@
+{
+  "order_video": "video_edit",
+  "order_design": "design_job",
+  "order_writing": "writing_job",
+  "order_photo": "general_job",
+  "order_general": "general_job"
+}

@@ -1,0 +1,83 @@
+{
+  "title": "Editing a video",
+  "steps": [
+    {
+      "key": "check_files",
+      "title": "Check the files that came",
+      "skill": "editor",
+      "days": 1,
+      "when": [],
+      "always": true
+    },
+    {
+      "key": "log_footage",
+      "title": "Watch and log the footage",
+      "skill": "editor",
+      "days": 1,
+      "when": [],
+      "always": true
+    },
+    {
+      "key": "choose_parts",
+      "title": "Choose the best parts",
+      "skill": "editor",
+      "days": 1,
+      "when": [],
+      "always": true
+    },
+    {
+      "key": "first_cut",
+      "title": "Make the first cut",
+      "skill": "editor",
+      "days": 2,
+      "when": [],
+      "always": true
+    },
+    {
+      "key": "music_sound",
+      "title": "Music and sound",
+      "skill": "editor",
+      "days": 1,
+      "when": [
+        "music"
+      ],
+      "always": false
+    },
+    {
+      "key": "colour",
+      "title": "Colour",
+      "skill": "editor",
+      "days": 1,
+      "when": [
+        "style"
+      ],
+      "always": false
+    },
+    {
+      "key": "captions",
+      "title": "Captions and text",
+      "skill": "editor",
+      "days": 1,
+      "when": [
+        "captions"
+      ],
+      "always": false
+    },
+    {
+      "key": "export",
+      "title": "Export in the formats asked",
+      "skill": "editor",
+      "days": 1,
+      "when": [],
+      "always": true
+    },
+    {
+      "key": "check_brief",
+      "title": "Check against the brief",
+      "skill": "editor",
+      "days": 1,
+      "when": [],
+      "always": true
+    }
+  ]
+}

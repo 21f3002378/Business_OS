@@ -1,0 +1,13 @@
+{
+  "about": "A brief for the person who does the work of a job: what is to be made, how many, the material, the deadline and what the client wants. Short and plain, a list of lines is fine. Facts only: no price, no promise, no name of the client.",
+  "must_contain": [
+    "what",
+    "how_many",
+    "material",
+    "deadline"
+  ],
+  "leave_out": [
+    "budget"
+  ],
+  "longest": 160
+}

@@ -178,7 +178,7 @@ def test_the_restock_says_which_colleague_is_held_up_and_until_when(owner, app, 
     assert owner.call("GET", f"/tasks/{task['id']}")["held_up"] == held_up
 
 
-def test_staff_see_who_works_but_no_amount(app, owner, client):
+def test_staff_see_who_works_but_no_amount(app, owner, client, staff_sees_all):
     request = owner.sell()
     make_staff(app, owner.company_id)
     client.post("/api/v1/auth/logout", headers=csrf_headers(client))

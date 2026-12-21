@@ -253,6 +253,26 @@ class JobPiece(CompanyScoped, db.Model):
     # "quote_line:2" or "owner_words"
     source: Mapped[str] = mapped_column(String(40), nullable=False)
     created_by: Mapped[str] = mapped_column(String(64), nullable=False)
+    # The editor's own ticks: {key: bool} (S32-04); the check of a hand-in (S32-03)
+    ticks: Mapped[dict[str, Any]] = jsonb_column()
+    check: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+
+
+class JobBrief(CompanyScoped, db.Model):
+    """What the person who does the work reads: written by the Studio lead (S32-03)."""
+
+    __tablename__ = "cw_job_briefs"
+
+    seq: Mapped[int] = sequence_column()
+    quote_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("cw_quotes.id"), nullable=False, unique=True
+    )
+    text: Mapped[str] = mapped_column(nullable=False)
+    # What the client must have, one line each; each is a point of the hand-in check
+    must_haves: Mapped[list[Any]] = mapped_column(JSONB, nullable=False, default=list)
+    # True: code made it from the facts, no model wrote it
+    plain: Mapped[bool] = mapped_column(nullable=False, default=False, server_default="false")
+    version: Mapped[int] = mapped_column(nullable=False, default=1, server_default="1")
 
 
 class RepeatingBill(CompanyScoped, db.Model):
