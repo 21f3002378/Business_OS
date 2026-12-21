@@ -14,7 +14,7 @@ from sqlalchemy import func, select
 
 from app.core.errors import NotFoundError
 from app.core.quantities import plain
-from app.core.tools import Tool
+from app.engine.tools.registry import Tool
 from app.extensions import db
 from app.packs.inventory.insights import USAGE_WINDOW_DAYS
 from app.packs.inventory.models import StockMovement

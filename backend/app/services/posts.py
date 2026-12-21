@@ -21,11 +21,11 @@ from sqlalchemy import func, select
 from app.core.errors import AppError, NotFoundError, PostMissingError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
 from app.core.live import announce
-from app.core.packs import registered_packs
-from app.core.playbook import PlaybookDoc
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.engine.catalog.paths import catalog_file
+from app.engine.catalog.workflow_doc import PlaybookDoc
+from app.engine.packs import registered_packs
 from app.extensions import db
 from app.models.company import Company, CompanyPack
 from app.models.org import AT_WORK, Department, Member

@@ -17,8 +17,8 @@ from typing import Any
 from pydantic_core import to_jsonable_python
 
 from app import gateway
-from app.core.employee_spec import EmployeeSpecDoc
 from app.core.task_kinds import NeedsHelp, TaskContext, work_of
+from app.engine.catalog.employee_spec import EmployeeSpecDoc
 from app.gateway.types import Message, ModelRequest, ToolCall, ToolResult, ToolSpec, UserText
 from app.runtime.gate import allowed_tools, describe, use_tool
 from app.runtime.steps import record

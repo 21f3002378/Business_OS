@@ -18,8 +18,8 @@ from sqlalchemy import select
 from app.cli.ai import in_ascii, judge_report
 from app.core.history import Actor
 from app.core.money import format_money
-from app.core.playbook import PlaybookDoc
 from app.core.scope import scoped
+from app.engine.catalog.workflow_doc import PlaybookDoc
 from app.extensions import db
 from app.models.company import Company
 from app.models.control import Approval

@@ -12,8 +12,8 @@ from app.abilities import (
     register_abilities,
 )
 from app.abilities.checks import promises, words_stand_in
-from app.core.employee_spec import TaskType
 from app.core.task_kinds import ability_key, get_task_kind
+from app.engine.catalog.employee_spec import TaskType
 from app.services import credits
 
 

@@ -7,10 +7,10 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from app.core.employee_spec import EmployeeSpecDoc, TaskType
 from app.core.errors import NotFoundError
 from app.core.scope import scoped
-from app.core.tools import Action, get_action, get_tool
+from app.engine.catalog.employee_spec import EmployeeSpecDoc, TaskType
+from app.engine.tools.registry import Action, get_action, get_tool
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Trigger

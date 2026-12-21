@@ -13,7 +13,7 @@ from sqlalchemy import ColumnElement, func, or_, select
 from app.core.pagination import Page, paginate
 from app.core.scope import scoped
 from app.core.task_kinds import get_task_kind, label_of_step, private_kinds
-from app.core.tools import get_tool
+from app.engine.tools.registry import get_tool
 from app.extensions import db
 from app.models.control import Approval
 from app.models.work import Run, RunStep, Task

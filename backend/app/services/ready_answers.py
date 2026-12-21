@@ -9,10 +9,10 @@ from app.core.errors import NotFoundError
 from app.core.insights import get_insight
 from app.core.looks import Nudge, Source, urgent_for
 from app.core.money import format_money
-from app.core.packs import enabled_packs
 from app.core.scope import scoped
 from app.core.sentences import say
 from app.core.task_kinds import private_kinds
+from app.engine.packs import enabled_packs
 from app.extensions import db
 from app.models.company import Company
 from app.models.work import Task

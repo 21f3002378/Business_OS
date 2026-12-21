@@ -13,10 +13,10 @@ from datetime import date
 from typing import Any
 
 from app.core.history import Actor
-from app.core.receivers import Receiver
 from app.core.scope import scoped
 from app.core.task_kinds import TaskContext
 from app.core.transaction import transaction
+from app.engine.tools.receivers import Receiver
 from app.extensions import db
 from app.models.work import Task
 from app.packs.client_work import orders

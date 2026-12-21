@@ -15,11 +15,16 @@ from zoneinfo import ZoneInfo
 from cronsim import CronSim
 from sqlalchemy import select
 
-from app.core.employee_spec import SCHEDULE_DUE, EmployeeSpecDoc, EventSubscription, Schedule
 from app.core.history import Actor, emit_event
-from app.core.packs import enabled_packs, registered_packs
 from app.core.scope import scoped
 from app.core.transaction import transaction
+from app.engine.catalog.employee_spec import (
+    SCHEDULE_DUE,
+    EmployeeSpecDoc,
+    EventSubscription,
+    Schedule,
+)
+from app.engine.packs import enabled_packs, registered_packs
 from app.extensions import db
 from app.models.company import Company
 from app.models.history import Event

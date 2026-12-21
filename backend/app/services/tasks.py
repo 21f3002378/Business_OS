@@ -18,13 +18,13 @@ from sqlalchemy import and_, exists, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import aliased
 
-from app.core.employee_spec import EmployeeSpecDoc
 from app.core.errors import AppError, NotFoundError
 from app.core.history import Actor, audit, emit_event
 from app.core.jobs import send_task_after_commit
 from app.core.scope import scoped
 from app.core.task_kinds import get_task_kind, private_kinds, work_of
 from app.core.transaction import transaction
+from app.engine.catalog.employee_spec import EmployeeSpecDoc
 from app.extensions import db
 from app.models.org import AT_WORK, Member
 from app.models.work import Run, RunStep, Task, TaskDependency

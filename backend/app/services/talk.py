@@ -18,9 +18,9 @@ from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.history import Actor, audit
 from app.core.live import announce
 from app.core.looks import get_look
-from app.core.packs import enabled_packs
 from app.core.scope import scoped
 from app.core.transaction import transaction
+from app.engine.packs import enabled_packs
 from app.extensions import db
 from app.models.history import AuditEntry
 from app.models.org import AT_WORK, Member

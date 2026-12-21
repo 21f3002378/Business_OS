@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.core.employee_spec import TaskType
 from app.core.task_kinds import TaskContext, TaskKind
+from app.engine.catalog.employee_spec import TaskType
 from app.services import posts
 from app.workforce.hiring import practise
 

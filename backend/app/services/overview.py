@@ -20,9 +20,9 @@ from app.core.key_numbers import (
     registered_key_numbers,
 )
 from app.core.money import format_money
-from app.core.packs import enabled_packs, registered_packs
 from app.core.scope import scoped
 from app.core.task_kinds import private_kinds
+from app.engine.packs import enabled_packs, registered_packs
 from app.extensions import db
 from app.models.company import Company
 from app.models.org import Department

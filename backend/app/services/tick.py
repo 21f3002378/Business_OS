@@ -59,7 +59,7 @@ def run_daily_of_packs(now: datetime) -> int:
     company's fault does not stop the others."""
     from sqlalchemy import select
 
-    from app.core.packs import enabled_packs, registered_packs
+    from app.engine.packs import enabled_packs, registered_packs
     from app.extensions import db
     from app.models.company import Company
     from app.services.companies import today_in

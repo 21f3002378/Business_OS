@@ -14,11 +14,11 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.core.employee_spec import EmployeeSpecDoc
 from app.core.fact_check import FactBook, spoken_date
 from app.core.money import format_money
 from app.core.task_kinds import TaskContext, TaskKind
-from app.core.tools import Tool
+from app.engine.catalog.employee_spec import EmployeeSpecDoc
+from app.engine.tools.registry import Tool
 from app.models.company import Company
 from app.models.ledger import CUSTOMER_ADVANCE
 from app.runtime.agent import Brief, answer_from_facts, look_up

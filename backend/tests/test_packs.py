@@ -6,13 +6,13 @@ import pytest
 
 from app.config import BACKEND_DIR
 from app.core.key_numbers import get_key_number
-from app.core.packs import registered_packs
+from app.engine.packs import registered_packs
 from app.extensions import db
 from app.services.templates import load_templates
 from conftest import make_company
 
 APP_DIR = BACKEND_DIR / "app"
-CORE_PARTS = ("api", "core", "gateway", "models", "runtime", "services", "worker")
+CORE_PARTS = ("api", "core", "engine", "gateway", "models", "runtime", "services", "worker")
 
 
 def imported_modules(source: str) -> set[str]:
@@ -46,7 +46,7 @@ def test_the_import_check_catches_every_form():
     assert pack_imports("from app.packs.inventory import stock")
     assert pack_imports("from app import packs")
     assert pack_imports("import app.packs.inventory.stock")
-    assert not pack_imports("from app.core.packs import enabled_packs")
+    assert not pack_imports("from app.engine.packs import enabled_packs")
 
 
 def test_pack_tables_carry_the_packs_prefix(app):

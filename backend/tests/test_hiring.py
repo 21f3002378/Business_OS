@@ -8,9 +8,9 @@ from office import SENTENCES, USER, Office, change, reading
 from sqlalchemy import func, select
 from till import TODAY, Till
 
-from app.core.employee_spec import EmployeeSpecDoc
 from app.core.errors import AppError, ValidationFailedError
 from app.core.task_kinds import TaskKind, WaitUntil, register_task_kinds
+from app.engine.catalog.employee_spec import EmployeeSpecDoc
 from app.extensions import db
 from app.models.company import Company
 from app.models.control import Approval

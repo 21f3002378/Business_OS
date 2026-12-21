@@ -18,8 +18,8 @@ from zoneinfo import ZoneInfo
 from flask import current_app
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from app.core.employee_spec import Tier
 from app.core.local import LOCAL_PREFIX
+from app.engine.catalog.employee_spec import Tier
 from app.gateway.types import Usage
 
 # The record of each call keeps the provider's name, so it also tells which calls were free

@@ -22,10 +22,10 @@ from sqlalchemy import exists, select
 from app.core.checks import Check
 from app.core.errors import AppError
 from app.core.history import Actor, audit
-from app.core.packs import enabled_packs
 from app.core.scope import scoped
 from app.core.task_kinds import TaskContext, TaskKind
 from app.core.transaction import transaction
+from app.engine.packs import enabled_packs
 from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact

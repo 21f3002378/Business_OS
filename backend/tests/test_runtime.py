@@ -10,10 +10,10 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 
 from app.config import BACKEND_DIR
-from app.core import tools as tool_registry
 from app.core.errors import NotFoundError
-from app.core.tools import Tool, get_action, get_tool, register_tools
 from app.engine.catalog.paths import catalog_dir
+from app.engine.tools import registry as tool_registry
+from app.engine.tools.registry import Tool, get_action, get_tool, register_tools
 from app.extensions import db
 from app.gateway.adapters.fake import FakeAdapter, _default
 from app.gateway.types import ModelTurn, ToolResult, UserText

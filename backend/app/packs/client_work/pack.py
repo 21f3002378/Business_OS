@@ -1,7 +1,7 @@
-"""What the client work pack adds to the product (the pack contract, app/core/packs.py)."""
+"""What the client work pack adds to the product (the pack contract, app/engine/packs.py)."""
 
 from app.core.key_numbers import KeyNumber
-from app.core.packs import Pack
+from app.engine.packs import Pack
 from app.packs.client_work import (
     api_delivery,  # noqa: F401  (the routes join the blueprint)
     compare,

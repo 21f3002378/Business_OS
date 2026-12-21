@@ -140,7 +140,7 @@ def run(context: TaskContext, settings: SortSettings, given: dict[str, Any]) -> 
 
 def _settings(case: dict[str, Any]) -> SortSettings:
     from app.abilities import settings_of
-    from app.core.employee_spec import TaskType
+    from app.engine.catalog.employee_spec import TaskType
 
     return settings_of(
         ABILITY, TaskType(key=case["work"], title="x", tier="fast", settings=case["settings"])

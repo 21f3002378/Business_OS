@@ -11,9 +11,9 @@ from app.api.schemas import ErrorOut, PageIn
 from app.api.spec import spec
 from app.core.errors import NotFoundError, ValidationFailedError
 from app.core.history import Actor
-from app.core.packs import pack_required
 from app.core.quantities import line_total_minor, plain
 from app.core.scope import company_access
+from app.engine.packs import pack_required
 from app.models.company import Company
 from app.models.contact import Contact
 from app.packs.client_work import enquiries as enquiries_service

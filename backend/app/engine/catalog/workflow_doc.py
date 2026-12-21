@@ -10,7 +10,7 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.core.employee_spec import DottedKey, Key, Sentence
+from app.engine.catalog.employee_spec import DottedKey, Key, Sentence
 
 
 class _Strict(BaseModel):

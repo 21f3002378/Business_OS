@@ -15,8 +15,8 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.errors import ValidationFailedError
-from app.core.packs import registered_packs
 from app.core.words import says
+from app.engine.packs import registered_packs
 from app.services.building_blocks import (
     BuildingBlocks,
     DepartmentBlock,

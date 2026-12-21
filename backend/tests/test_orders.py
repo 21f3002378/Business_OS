@@ -93,7 +93,7 @@ def test_the_job_file_loads_and_its_settings_are_checked(app, ctx):
         "cw.client_answered",
     }
     from app.abilities import check_work
-    from app.core.employee_spec import TaskType
+    from app.engine.catalog.employee_spec import TaskType
 
     wrong = TaskType(
         key="ab.fill_form.order", title="x", tier="fast", settings={"form": "nothing_like_it"}

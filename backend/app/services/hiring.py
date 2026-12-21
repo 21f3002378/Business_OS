@@ -15,13 +15,13 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 
-from app.core.employee_spec import EmployeeSpecDoc, Schedule
 from app.core.errors import AppError, NotFoundError
 from app.core.history import Actor, audit, emit_event
-from app.core.packs import enabled_packs
 from app.core.scope import scoped
-from app.core.tools import get_action, get_tool
 from app.core.transaction import transaction
+from app.engine.catalog.employee_spec import EmployeeSpecDoc, Schedule
+from app.engine.packs import enabled_packs
+from app.engine.tools.registry import get_action, get_tool
 from app.extensions import db
 from app.models.company import Company
 from app.models.org import AT_WORK, Department, Member

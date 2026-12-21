@@ -9,8 +9,8 @@ from pydantic import ValidationError
 from sqlalchemy import func, select, update
 
 from app.core.history import emit_event
-from app.core.packs import Pack, register_pack
 from app.core.transaction import transaction
+from app.engine.packs import Pack, register_pack
 from app.extensions import db
 from app.models.history import Event
 from app.models.org import Member
@@ -229,7 +229,7 @@ def test_one_broken_event_does_not_hold_up_the_others(crew, monkeypatch, caplog)
 
 def test_a_pack_can_watch_events_only_for_companies_that_use_it(app, crew, owner_id):
     seen = []
-    from app.core import packs
+    from app.engine import packs
 
     register_pack(Pack("watcher", 1, event_handlers={"test.low": lambda e: seen.append(e.type)}))
     try:

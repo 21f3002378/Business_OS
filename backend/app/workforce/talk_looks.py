@@ -33,7 +33,7 @@ from app.core.names import Names
 from app.core.periods import Period
 from app.core.scope import scoped
 from app.core.task_kinds import private_kinds
-from app.core.tools import registered_actions
+from app.engine.tools.registry import registered_actions
 from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact

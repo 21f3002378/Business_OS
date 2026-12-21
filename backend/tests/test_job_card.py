@@ -4,8 +4,8 @@ import pytest
 from office import USER
 from sqlalchemy import func, select
 
-from app.core.employee_spec import EmployeeSpecDoc
 from app.core.errors import NotFoundError, ValidationFailedError
+from app.engine.catalog.employee_spec import EmployeeSpecDoc
 from app.extensions import db
 from app.models.history import AuditEntry
 from app.models.org import Member

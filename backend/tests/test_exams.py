@@ -9,7 +9,7 @@ import pytest
 from app.abilities import ability_of, settings_of
 from app.abilities.scores import needed
 from app.cli.posts import exam_files, load_exam, settings_for
-from app.core.employee_spec import TaskType
+from app.engine.catalog.employee_spec import TaskType
 from app.engine.catalog.paths import catalog_dir
 from app.services.posts import exam_results
 

@@ -19,8 +19,8 @@ from app.core.money import format_money
 from app.core.quantities import plain
 from app.core.scope import scoped
 from app.core.task_kinds import AskOwner, TaskContext, TaskKind
-from app.core.tools import Action, Impact
 from app.core.transaction import transaction
+from app.engine.tools.registry import Action, Impact
 from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact

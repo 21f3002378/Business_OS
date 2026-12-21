@@ -15,13 +15,13 @@ from typing import Any
 
 from flask import current_app
 
-from app.core.employee_spec import EmployeeSpecDoc
 from app.core.history import Actor, audit, emit_event
-from app.core.packs import registered_packs
 from app.core.scope import scoped
 from app.core.task_kinds import get_task_kind
-from app.core.tools import get_action, get_tool
 from app.core.transaction import transaction
+from app.engine.catalog.employee_spec import EmployeeSpecDoc
+from app.engine.packs import registered_packs
+from app.engine.tools.registry import get_action, get_tool
 from app.extensions import db
 from app.models.company import Company
 from app.models.org import Member

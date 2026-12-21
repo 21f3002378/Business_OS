@@ -11,9 +11,9 @@ from typing import Any
 from pydantic import ValidationError
 
 from app.core.errors import AppError
-from app.core.packs import enabled_packs
 from app.core.task_kinds import TaskContext
-from app.core.tools import Tool, get_tool
+from app.engine.packs import enabled_packs
+from app.engine.tools.registry import Tool, get_tool
 from app.gateway.types import ToolCall, ToolSpec
 from app.runtime.steps import record
 

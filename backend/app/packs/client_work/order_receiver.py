@@ -13,9 +13,9 @@ from typing import Any
 from app.core.errors import AppError
 from app.core.hide import hide_names
 from app.core.history import Actor
-from app.core.receivers import Receiver
 from app.core.task_kinds import TaskContext
 from app.core.transaction import transaction
+from app.engine.tools.receivers import Receiver
 from app.extensions import db
 from app.models.contact import Contact
 from app.packs.client_work import orders

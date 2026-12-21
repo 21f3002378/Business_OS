@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from app.core.employee_spec import EmployeeSpecDoc, TaskType
+from app.engine.catalog.employee_spec import EmployeeSpecDoc, TaskType
 
 
 class TaskStopped(Exception):

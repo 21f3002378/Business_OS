@@ -9,8 +9,8 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from app.core.employee_spec import TaskType
 from app.core.task_kinds import NeedsHelp, TaskContext, TaskKind
+from app.engine.catalog.employee_spec import TaskType
 from app.extensions import db
 from app.models.org import Member
 from app.runtime.agent import Brief, answer_from_facts, may_ask

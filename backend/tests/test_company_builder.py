@@ -19,9 +19,9 @@ from plans import (
 )
 from sqlalchemy import func, select
 
-from app.core.employee_spec import EmployeeSpecDoc
 from app.core.errors import AppError, ValidationFailedError
-from app.core.packs import enabled_packs
+from app.engine.catalog.employee_spec import EmployeeSpecDoc
+from app.engine.packs import enabled_packs
 from app.extensions import db
 from app.gateway.adapters.fake import FakeAdapter
 from app.gateway.types import QuotaUsedUp

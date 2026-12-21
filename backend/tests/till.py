@@ -5,8 +5,8 @@ from __future__ import annotations
 import uuid
 from datetime import date, timedelta
 
-from app.core.employee_spec import EmployeeSpecDoc
 from app.core.history import Actor
+from app.engine.catalog.employee_spec import EmployeeSpecDoc
 from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact

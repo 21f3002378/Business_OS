@@ -3,7 +3,7 @@
 An ability is code that is built once and measured once: fill a form from a message, sort a
 text, write from facts, and so on. A post is a job file that names a few abilities and gives
 each one its settings as data. So a new post needs no new Python unless it works on a new kind
-of record, and then only a receiver (``app/core/receivers.py``).
+of record, and then only a receiver (``app/engine/tools/receivers.py``).
 
 The model only reads, chooses from lists and writes sentences. Code checks every answer, and
 calculates every number and date. This file knows no industry and no pack.
@@ -17,8 +17,6 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from app.core.employee_spec import TaskType
-from app.core.receivers import get_receiver
 from app.core.task_kinds import (
     ABILITY_PREFIX,
     NeedsHelp,
@@ -28,6 +26,8 @@ from app.core.task_kinds import (
     register_task_kinds,
     work_of,
 )
+from app.engine.catalog.employee_spec import TaskType
+from app.engine.tools.receivers import get_receiver
 from app.runtime.data_rule import ai_may_read
 
 ALLOW_HINT = "You can allow it under Control, This company."

@@ -12,10 +12,10 @@ from pathlib import Path
 from flask import current_app
 
 from app.core.history import Actor, audit, emit_event
-from app.core.packs import registered_packs
-from app.core.playbook import PlaybookDoc
 from app.core.task_kinds import get_task_kind
 from app.core.transaction import transaction
+from app.engine.catalog.workflow_doc import PlaybookDoc
+from app.engine.packs import registered_packs
 from app.extensions import db
 from app.models.company import Company
 from app.models.work import Playbook, Trigger

@@ -9,10 +9,10 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
-from app.core.employee_spec import EmployeeSpecDoc, TaskType
 from app.core.errors import AppError, NotFoundError, PostMissingError
 from app.core.history import Actor
 from app.core.scope import scoped
+from app.engine.catalog.employee_spec import EmployeeSpecDoc, TaskType
 from app.extensions import db
 from app.models.org import AT_WORK, Member
 from app.models.work import Task
@@ -56,7 +56,7 @@ def ask(
         return (task, True) if is_new else (ask_again(company_id, task, actor=actor), False)
     waiting = playbook_led_by(contact, type, enabled=None)
     if waiting is not None:
-        from app.core.playbook import PlaybookDoc
+        from app.engine.catalog.workflow_doc import PlaybookDoc
         from app.services import posts
 
         doc = PlaybookDoc.model_validate(waiting.definition)

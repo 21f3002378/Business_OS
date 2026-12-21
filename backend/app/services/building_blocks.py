@@ -14,11 +14,11 @@ from typing import Literal, Self
 from flask import current_app
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.core.employee_spec import Key, Sentence, TaskType
 from app.core.errors import AppError
-from app.core.packs import registered_packs
 from app.core.task_kinds import get_task_kind
-from app.core.tools import get_action, get_tool
+from app.engine.catalog.employee_spec import Key, Sentence, TaskType
+from app.engine.packs import registered_packs
+from app.engine.tools.registry import get_action, get_tool
 from app.services.specs import RoleError, get_job, get_role
 from app.services.templates import Name, TemplateDepartment, TemplateError, get_template
 

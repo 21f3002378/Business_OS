@@ -19,10 +19,10 @@ from sqlalchemy import func, select
 
 from app.core.errors import AppError, ValidationFailedError
 from app.core.history import Actor, audit
-from app.core.packs import pack_fact
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.core.words import shortened
+from app.engine.packs import pack_fact
 from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
@@ -155,7 +155,7 @@ def look(company_id: uuid.UUID) -> FirstSteps:
 
 
 def _packs(company_id: uuid.UUID) -> list[str]:
-    from app.core.packs import enabled_packs
+    from app.engine.packs import enabled_packs
 
     return enabled_packs(company_id)
 

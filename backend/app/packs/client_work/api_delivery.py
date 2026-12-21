@@ -12,8 +12,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from spectree import Response
 
 from app.api.spec import spec
-from app.core.packs import pack_required
 from app.core.scope import company_access, scoped
+from app.engine.packs import pack_required
 from app.extensions import db
 from app.models.contact import Contact
 from app.packs.client_work import deliveries, support

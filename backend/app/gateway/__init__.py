@@ -16,8 +16,8 @@ from typing import Any, get_args
 from flask import current_app
 from sqlalchemy import select
 
-from app.core.employee_spec import Tier
 from app.core.task_kinds import NeedsHelp, TaskContext, TryAgainLater, WaitUntil
+from app.engine.catalog.employee_spec import Tier
 from app.extensions import db
 from app.gateway import limits
 from app.gateway.adapters import get_adapter

@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict
 from app.core.history import Actor
 from app.core.scope import scoped
 from app.core.task_kinds import AskOwner, NeedsHelp, TaskContext, TaskKind
-from app.core.tools import Action, Impact
+from app.engine.tools.registry import Action, Impact
 from app.extensions import db
 from app.models.lists import CustomList
 from app.models.org import Member

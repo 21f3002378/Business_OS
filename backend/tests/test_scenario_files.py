@@ -104,7 +104,7 @@ def test_the_code_holds_no_industry_data():
     allowed = 'default="candle_studio"'  # the command's default is a file name
     found = [
         f"{path.name}:{number}"
-        for folder in ("scenarios", "packs", "core", "services", "cli")
+        for folder in ("scenarios", "packs", "core", "engine", "services", "cli")
         for path in sorted((BACKEND / "app" / folder).rglob("*.py"))
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
         if words.search(line) and allowed not in line

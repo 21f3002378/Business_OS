@@ -17,7 +17,6 @@ from sqlalchemy import func, select
 from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.history import Actor, audit
 from app.core.live import announce
-from app.core.packs import enabled_packs
 from app.core.pagination import Page, paginate
 from app.core.scope import scoped
 from app.core.transaction import read_only, transaction
@@ -28,6 +27,7 @@ from app.core.writing import (
     register_write_kinds,
     write_kind,
 )
+from app.engine.packs import enabled_packs
 from app.extensions import db
 from app.models.written import WrittenDown
 from app.services.companies import get_company

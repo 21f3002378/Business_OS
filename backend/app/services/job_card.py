@@ -11,11 +11,11 @@ from dataclasses import dataclass, field
 
 from sqlalchemy import select
 
-from app.core.employee_spec import EmployeeSpecDoc
 from app.core.errors import NotFoundError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
 from app.core.scope import scoped
 from app.core.transaction import transaction
+from app.engine.catalog.employee_spec import EmployeeSpecDoc
 from app.extensions import db
 from app.models.org import Member
 from app.models.workforce import EmployeeSpec

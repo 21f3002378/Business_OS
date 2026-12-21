@@ -9,7 +9,6 @@ from typing import Any
 
 from flask import current_app
 
-from app.core.employee_spec import EmployeeSpecDoc
 from app.core.errors import AppError
 from app.core.scope import scoped
 from app.core.task_kinds import (
@@ -21,6 +20,7 @@ from app.core.task_kinds import (
     WaitUntil,
     get_task_kind,
 )
+from app.engine.catalog.employee_spec import EmployeeSpecDoc
 from app.extensions import db
 from app.models.workforce import EmployeeSpec
 from app.services import approvals, delegation, tasks

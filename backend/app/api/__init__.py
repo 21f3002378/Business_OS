@@ -45,7 +45,7 @@ def register_api(app: Flask) -> None:
         wallet,
         writing,
     )
-    from app.core.packs import registered_packs
+    from app.engine.packs import registered_packs
 
     core = (
         health,

@@ -12,7 +12,7 @@ from app.abilities.answer import grade as answer_grade
 from app.abilities.answer import read_answer as read_reply
 from app.abilities.sort import NOT_SURE, SortSettings, by_cue, read_answer, run
 from app.abilities.sort import grade as sort_grade
-from app.core.employee_spec import TaskType
+from app.engine.catalog.employee_spec import TaskType
 from app.engine.catalog.paths import catalog_dir
 
 ROLES = catalog_dir("agents")

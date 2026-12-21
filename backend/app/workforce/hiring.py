@@ -14,7 +14,6 @@ import uuid
 from dataclasses import replace
 from typing import Any
 
-from app.core.employee_spec import EmployeeSpecDoc, TaskType
 from app.core.errors import AppError
 from app.core.history import Actor, audit, emit_event
 from app.core.scope import scoped
@@ -26,8 +25,9 @@ from app.core.task_kinds import (
     TaskStopped,
     get_task_kind,
 )
-from app.core.tools import Action, Impact
 from app.core.transaction import transaction
+from app.engine.catalog.employee_spec import EmployeeSpecDoc, TaskType
+from app.engine.tools.registry import Action, Impact
 from app.extensions import db
 from app.models.control import Approval
 from app.models.org import Department

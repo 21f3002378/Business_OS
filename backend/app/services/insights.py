@@ -15,7 +15,7 @@ from app.core.insights import (
     register_insights,
     too_little,
 )
-from app.core.packs import enabled_packs, registered_packs
+from app.engine.packs import enabled_packs, registered_packs
 from app.extensions import db
 from app.models.company import Company
 from app.models.ledger import LedgerEntry

@@ -9,7 +9,7 @@ from sqlalchemy import func, select, update
 
 from app.core.errors import AppError, ForbiddenError, NotFoundError, ValidationFailedError
 from app.core.history import Actor
-from app.core.tools import Action, register_actions
+from app.engine.tools.registry import Action, register_actions
 from app.extensions import db
 from app.models.control import Approval, Policy
 from app.models.history import AuditEntry

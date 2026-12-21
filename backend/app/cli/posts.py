@@ -23,7 +23,7 @@ from app.abilities.scores import needed, save_score
 from app.cli.ai import in_ascii
 from app.cli.trial import ask_once, checks_company, only_model
 from app.config import BACKEND_DIR
-from app.core.employee_spec import TaskType
+from app.engine.catalog.employee_spec import TaskType
 
 EVALS = BACKEND_DIR / "evals"
 

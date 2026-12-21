@@ -22,7 +22,7 @@ from app.core.history import Actor
 from app.core.money import format_money
 from app.core.scope import scoped
 from app.core.task_kinds import AskOwner, TaskContext, TaskKind
-from app.core.tools import Action, Impact, Tool
+from app.engine.tools.registry import Action, Impact, Tool
 from app.extensions import db
 from app.models.contact import Contact
 from app.runtime.agent import Brief, answer_from_facts, look_up

@@ -1,7 +1,7 @@
 """Work that employees of any business can do. Packs add the work of one industry."""
 
 from app.core.task_kinds import register_task_kinds
-from app.core.tools import register_actions, register_tools
+from app.engine.tools.registry import register_actions, register_tools
 
 
 def load_abilities() -> None:
