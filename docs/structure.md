@@ -37,7 +37,7 @@ backend/
       work/            tasks, approvals, drafts, job card, feedback, budgets, credits, limits
       talk/            chat, the CEO, conversations, desk, briefs, insights, notices, writing
       records/         contacts, files, finance, forms, importing, ledger, receivables, lists
-    packs/             client_work/ and inventory/ (video/ in sprint 38)
+    packs/             client_work/, inventory/ and video/ (brief, doubts, taking, asking)
     workforce/         the code of single posts (Analyst, talk, finance, hiring, company builder)
     core/              small shared helpers; security/ holds logins and guards
     api/ cli/ models/ scenarios/ worker/

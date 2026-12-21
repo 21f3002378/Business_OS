@@ -75,7 +75,11 @@ _abilities: dict[str, Ability] = {}
 def register_abilities(*abilities: Ability) -> None:
     for ability in abilities:
         _abilities[ability.key] = ability
-        register_task_kinds(TaskKind(ability.key, _runner(ability)))
+        register_task_kinds(
+            TaskKind(
+                ability.key, _runner(ability), asks=f"Please do this: {ability.title.lower()}."
+            )
+        )
 
 
 def ability_of(work_key: str) -> Ability | None:

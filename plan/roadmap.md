@@ -14,7 +14,7 @@ The demo date moved four months (D177). Going online comes in the group after gr
 | 35 | An organised project (built 2026-12-21) | [Board](sprints/sprint-35.md), [report](reports/sprint-35-report.md) |
 | 36 | Workflows v2 (built 2026-12-21) | [Board](sprints/sprint-36.md), [report](reports/sprint-36-report.md) |
 | 37 | The media desk (built 2026-12-21) | [Board](sprints/sprint-37.md), [report](reports/sprint-37-report.md) |
-| 38 | The video brief | [Board](sprints/sprint-38.md) |
+| 38 | The video brief (built 2026-12-22) | [Board](sprints/sprint-38.md), [report](reports/sprint-38-report.md) |
 | 39 | The AI editor: talking-head videos | [Board](sprints/sprint-39.md) |
 | 40 | The client review, then stop C | [Board](sprints/sprint-40.md) |
 | 41 | Shorts and thumbnails | [Outline](sprints/sprint-41.md) |
