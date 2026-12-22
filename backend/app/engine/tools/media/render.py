@@ -571,14 +571,17 @@ def big_captions_filter(
         (str(each["text"]), float(each["start"]), float(each["end"]))
         for each in edit.get("caption_words") or []
     ]
-    hook = edit.get("hook")
+    hook = edit.get("hooks") or edit.get("hook")
     if not style or not (words or hook):
         return None
     if not ffmpeg.has_filter("ass"):
         raise JobFailed("This machine cannot burn in big captions: ffmpeg has no libass.")
-    spoken = " ".join(each[0] for each in words) or str((hook or {}).get("text") or "")
+    hook_text = " ".join(
+        str(each.get("text") or "") for each in ([hook] if isinstance(hook, dict) else hook or [])
+    )
+    spoken = " ".join(each[0] for each in words) or hook_text
     caption_font = find_font(spoken, folders, bold=True)
-    hook_font = find_font(str((hook or {}).get("text") or spoken), folders, bold=True)
+    hook_font = find_font(hook_text or spoken, folders, bold=True)
     margins = _margins(edit, size)
     text = captions_ass.build_ass(
         words,

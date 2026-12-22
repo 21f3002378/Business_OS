@@ -4,6 +4,7 @@ from app.engine.packs import Pack
 from app.packs.video import models  # noqa: F401  (the tables join the metadata)
 from app.packs.video.api import bp
 from app.packs.video.brief import brief_facts
+from app.packs.video.clip_jobs import JOBS as CLIP_JOBS
 from app.packs.video.cut_api import bp as cut_bp
 from app.packs.video.doubting import apply_defaults, on_doubts_ready
 from app.packs.video.leading import EDIT_KIND
@@ -69,5 +70,5 @@ PACK = Pack(
     daily=(apply_defaults,),
     fact_readers={"video_brief": brief_facts},
     # media.render and media.check, on the media queue (S39-05, S39-06)
-    jobs=RENDER_JOBS,
+    jobs=(*RENDER_JOBS, *CLIP_JOBS),
 )

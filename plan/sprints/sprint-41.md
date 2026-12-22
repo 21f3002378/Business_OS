@@ -302,7 +302,7 @@
     - safe-area margins from the platforms;
     - with libass (skipped without it): a 2-second burn reports the family used.
 
-### S41-06 The edit lists of the clips, render and the review video (P0, 5 h)
+### S41-06 The edit lists of the clips, render and the review video (P0, 5 h) — done 2026-12-22
 
 1. **The table** `video_clips` (additive migration, the video pack owns it, `CompanyScoped`):
    - `cut_id` (FK `video_cuts`), `number`, `first`, `last`, `drop` (JSONB), `title`, `hook`, `seconds`;

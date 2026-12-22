@@ -117,7 +117,7 @@ def build_ass(
     frame: tuple[int, int],
     margins: dict[str, float],
     families: dict[str, str],
-    hook: dict[str, Any] | None = None,
+    hook: dict[str, Any] | list[dict[str, Any]] | None = None,
     style_name: str = "big_word",
 ) -> str:
     """One ``.ass`` text: the word-by-word captions bottom-centre inside the safe area and the
@@ -153,11 +153,12 @@ def build_ass(
         "[Events]",
         "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text",
     ]
-    if hook and hook.get("text"):
-        lines.append(
-            f"Dialogue: 1,{_stamp(float(hook.get('start', 0.0)))},{_stamp(float(hook['end']))},"
-            f"Hook,,0,0,0,,{_escape(str(hook['text']))}"
-        )
+    for line in [hook] if isinstance(hook, dict) else hook or []:
+        if line.get("text"):
+            lines.append(
+                f"Dialogue: 1,{_stamp(float(line.get('start', 0.0)))},{_stamp(float(line['end']))},"
+                f"Hook,,0,0,0,,{_escape(str(line['text']))}"
+            )
     for card in make_cards(words, big):
         for number, (_, start, _) in enumerate(card.words):
             end = card.words[number + 1][1] if number + 1 < len(card.words) else card.end

@@ -14,5 +14,10 @@
     "too_short": "the talk is too short for more clips of this length",
     "not_enough_points": "the talk does not have more points that stand alone"
   },
-  "card_total_line": "{count} clips from your talk."
+  "card_total_line": "{count} clips from your talk.",
+  "caption_styles": {
+    "big_word_by_word": "big_word"
+  },
+  "hook_seconds": 3.0,
+  "file_name": "clip-{number}-{title}.mp4"
 }

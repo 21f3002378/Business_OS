@@ -350,6 +350,11 @@ def spans_of(settings: dict[str, Any], duration: float | None) -> list[tuple[flo
     return spans
 
 
+def read_plan(media: MediaFile, plan_file: str) -> dict[str, Any]:
+    """The crop plan that ``faces`` kept beside the file."""
+    return json.loads((_derived(media) / plan_file).read_text(encoding="utf-8"))
+
+
 def faces(company_id: uuid.UUID, task_id: uuid.UUID, settings: dict[str, Any]) -> dict[str, Any]:
     """Where to crop the file to an upright frame, from the faces inside the given spans only
     (S41-04). The plan is kept beside the file; the answer is a short summary of it."""

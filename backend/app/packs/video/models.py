@@ -104,6 +104,40 @@ class VideoCut(CompanyScoped, db.Model):
     final_file_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media_files.id"))
 
 
+CLIP_STATES = ("built", "reframed", "rendered", "checked", "final")
+
+
+class VideoClip(CompanyScoped, db.Model):
+    """One short clip of a cut (S41-06): the moment, its edit list, where the frame is cropped,
+    its checks and its own final file. Never deleted: a new round makes new rows."""
+
+    __tablename__ = "video_clips"
+    __table_args__ = (Index("ix_video_clips_cut", "company_id", "cut_id", "number"),)
+
+    seq: Mapped[int] = sequence_column()
+    cut_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("video_cuts.id"), nullable=False)
+    number: Mapped[int] = mapped_column(nullable=False)
+    first: Mapped[str] = mapped_column(String(32), nullable=False)
+    last: Mapped[str] = mapped_column(String(32), nullable=False)
+    drop: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
+    )
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    hook: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
+    seconds: Mapped[float] = mapped_column(nullable=False, default=0)
+    edit_list: Mapped[dict[str, Any]] = jsonb_column()
+    # The crop plan of media.faces, by source file
+    reframe: Mapped[dict[str, Any]] = jsonb_column()
+    checks: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
+    )
+    state: Mapped[str] = mapped_column(
+        check_enum("video_clip_state", *CLIP_STATES), nullable=False, default="built"
+    )
+    final_file_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media_files.id"))
+    cover_file_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media_files.id"))
+
+
 REVIEW_STATES = ("open", "sent", "answered", "approved")
 NOTE_KINDS = ("cut_this", "keep_more", "words_wrong", "sound", "picture", "heading", "other")
 NOTE_BY = ("client", "owner")
