@@ -79,6 +79,20 @@ A talk of two or more people (kind "A talk of two or more people").
 - **Cameras** need their own sound, so that code can put them in step with the main sound. A camera without sound is not used and the owner is told. Give each camera the name of the person it shows, or `wide` for a wide shot.
 - **Sound only** makes a video of one plain picture with the chapter titles. The sound alone (MP3) is in `plan/backlog.md`.
 
+## The voice copy (sprint 43)
+
+A story video can be told in a copy of a person's voice, **only** with that person's recorded consent (a row of `voice_consents`, valid after the owner listened and pressed). The engine is a separate program, so our venv never gets torch (D240).
+
+To make the voice environment (only with at least 10 GB free; about 5 to 6 GB in all):
+
+1. Make an environment outside the repository, for example `py -3.13 -m venv %LOCALAPPDATA%\BusinessOS\voice-env`.
+2. `voice-env\Scripts\pip install --no-deps chatterbox-tts==0.1.7`, then `voice-env\Scripts\pip install -r backend/voice-requirements.txt`. The GPL package `pykakasi` is never installed.
+3. Fetch the weights once (about 3.2 GB, into the Hugging Face cache): `voice-env\Scripts\python backend/app/engine/tools/media/voice_script.py --fetch`.
+4. Set `VOICE_PYTHON` in `.env` to that Python, restart the media worker. The Machines page shows "Make a voice".
+5. A machine with an NVIDIA card needs torch with CUDA from pytorch.org instead of PyPI's. On the CPU it works, but slowly.
+
+`VOICE_ENGINE` is `auto`, `local`, `elevenlabs` or `off`. ElevenLabs is used only with the key and the owner's yes (text version 2, D244); it is never called in tests.
+
 ## What a machine can do (sprint 41)
 
 Besides `probe`, `render`, `words:*`, `shots`, `pictures` and `voice_copy`, a machine reports:

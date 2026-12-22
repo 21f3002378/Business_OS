@@ -163,7 +163,7 @@ In YouTube Studio, at upload, the creator answers "AI use" (or "altered content"
 
 ## Tasks
 
-### S43-01 The voice machine: data file, own environment, notices (P0, 2 h)
+### S43-01 The voice machine: data file, own environment, notices (P0, 2 h) — done 2026-12-22 (settings in `voice_settings.py`; the revision stays `main` until the install pins it)
 
 1. **`catalog/video/voice.json`** (read by a pydantic model when loaded; no model name in Python, AGENTS.md rule 4):
 

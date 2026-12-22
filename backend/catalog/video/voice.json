@@ -1,0 +1,26 @@
+{
+  "local": {
+    "package": "chatterbox",
+    "repo": "ResembleAI/chatterbox",
+    "revision": "main",
+    "t3_model": "v3",
+    "files": ["ve.pt", "t3_mtl23ls_v3.safetensors", "s3gen.pt", "conds.pt", "grapheme_mappings.json", "Cangjie5_TC.json"],
+    "languages": ["en", "hi"],
+    "exaggeration": 0.5,
+    "cfg_weight": 0.5,
+    "seed": 7
+  },
+  "elevenlabs": {"output_format": "mp3_44100_128", "stability": 0.5, "similarity_boost": 0.75},
+  "sample": {
+    "least_seconds": 10,
+    "most_seconds": 20,
+    "step_seconds": 0.5,
+    "speech_least_db": -35,
+    "above_floor_least_db": 25,
+    "peak_most_db": -1.0,
+    "speech_share_least": 0.6,
+    "gap_share": [0.08, 0.45]
+  },
+  "line_check": {"heard_least": 0.85, "tries": 2},
+  "line_most_words": 24
+}
