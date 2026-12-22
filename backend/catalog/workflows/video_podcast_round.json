@@ -1,0 +1,78 @@
+{
+  "key": "video_podcast_round",
+  "version": 1,
+  "title": "A round of changes to a talk of several people",
+  "about": "enquiry_id",
+  "facts_from": "video_brief",
+  "lead": {
+    "role": "studio_lead",
+    "task_type": "video.edit"
+  },
+  "starts_when": [
+    {
+      "key": "round_given_podcast",
+      "label": "When the owner gives a round of changes to a talk",
+      "event_type": "video.round_given",
+      "about_from": "enquiry_id",
+      "filter": {
+        "kind": "podcast"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "kind": "work",
+      "key": "chapters",
+      "role": "video_editor",
+      "task_type": "ab.pick_sections.chapters"
+    },
+    {
+      "kind": "wait",
+      "key": "plan_ok",
+      "event_type": "video.plan_approved",
+      "after": [
+        "chapters"
+      ]
+    },
+    {
+      "kind": "job",
+      "key": "build",
+      "job": "video.build",
+      "after": [
+        "plan_ok"
+      ]
+    },
+    {
+      "kind": "job",
+      "key": "preview",
+      "job": "media.render",
+      "after": [
+        "build"
+      ],
+      "settings": {
+        "quality": "preview"
+      }
+    },
+    {
+      "kind": "job",
+      "key": "check",
+      "job": "media.check",
+      "after": [
+        "preview"
+      ]
+    },
+    {
+      "kind": "work",
+      "key": "notes",
+      "role": "video_editor",
+      "task_type": "ab.write.notes",
+      "after": [
+        "check"
+      ],
+      "when": {
+        "fact": "show_notes",
+        "equals": true
+      }
+    }
+  ]
+}

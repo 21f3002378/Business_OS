@@ -5,6 +5,7 @@ from app.packs.video import models  # noqa: F401  (the tables join the metadata)
 from app.packs.video.api import bp
 from app.packs.video.brief import brief_facts
 from app.packs.video.clip_jobs import JOBS as CLIP_JOBS
+from app.packs.video.clip_orders import clip_order
 from app.packs.video.cut_api import bp as cut_bp
 from app.packs.video.doubting import apply_defaults, on_doubts_ready
 from app.packs.video.leading import EDIT_KIND
@@ -62,7 +63,7 @@ PACK = Pack(
         "cw.delivery_sent": on_delivery_sent,
     },
     task_kinds=(EDIT_KIND,),
-    subject_makers={"main_file": main_file_of},
+    subject_makers={"main_file": main_file_of, "clip_order": clip_order},
     receivers=(
         DOUBTS_RECEIVER,
         ANSWER_RECEIVER,

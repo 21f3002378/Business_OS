@@ -411,7 +411,7 @@ New pack module **`app/packs/video/talks.py`** (the word "talk" is plain; no tra
    - `tests/packs/test_video_talks.py`: the receiver keeps a cut with chapters and a card by code; staff see no amounts; the notes keep code's chapter times;
    - the job file loads; wrong settings are refused; the CI exam check finds 20 cases for each of Ishaan's six kinds of work.
 
-### S42-09 The workflows, and the clips as a child run (P0, 4.5 h)
+### S42-09 The workflows, and the clips as a child run (P0, 4.5 h) — done 2026-12-22 (the whole-run test with fake jobs is replaced by the real run of the checkpoint in S42-11)
 
 1. **`catalog/workflows/video_podcast.json`** (version 1), `about: enquiry_id`, `facts_from: video_brief`, lead `studio_lead` / `video.edit`, starts on `video.order_accepted` with filter `{"kind": "podcast"}`:
    1. `files`: job `video.talk_files`, `only_once`;

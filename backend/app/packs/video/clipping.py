@@ -40,7 +40,10 @@ def clock(seconds: float) -> str:
 def count_asked(material: finding.Material, clips: ClipSettings) -> int:
     """How many clips the client asked for, from the brief; one when nothing is said. The
     ability caps it again by what the talk can hold."""
-    return clips.counts.get(str(material.value(clips.count_field) or ""), 1)
+    said = str(material.value(clips.count_field) or "")
+    if said.isdigit():  # a whole number is used as it is (the ability caps it)
+        return max(1, int(said))
+    return clips.counts.get(said, 1)
 
 
 def seconds_wanted(material: finding.Material, clips: ClipSettings) -> tuple[float, float]:

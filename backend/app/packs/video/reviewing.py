@@ -659,6 +659,11 @@ def delivery_notes(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> str:
         from app.packs.video import clipping
 
         made_with_ai += " " + " ".join(clipping.words()["delivery_ai_lines"])
+    from app.packs.video import talks
+
+    talk_lines = talks.delivery_lines(cut)
+    if talk_lines:
+        made_with_ai += " " + " ".join(talk_lines)
     lines += [
         "",
         made_with_ai,
@@ -688,6 +693,12 @@ def on_delivery_sent(event: Any) -> None:
     with transaction():
         until = _now() + timedelta(days=days)
         for each in store.files_of(event.company_id, "order", quote.enquiry_id):
+            each.keep_until = until
+        # The clips that this talk asked for are kept for the same days (S42-09)
+        from app.packs.video import clip_orders
+
+        asked = clip_orders.clip_order_of(event.company_id, quote.enquiry_id)
+        for each in store.files_of(event.company_id, "order", asked.id) if asked else []:
             each.keep_until = until
     user_id = (cut.plan or {}).get("ok_by")
     if user_id:

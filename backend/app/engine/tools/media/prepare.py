@@ -400,10 +400,13 @@ SPEAKING_ROLES = ("main", "voice", "unknown")
 def file_facts(company_id: uuid.UUID, subject: dict[str, str]) -> dict[str, Any]:
     """What the conditions of ``media_prepare`` read: the role and kind of the file."""
     media = store.get_media(company_id, uuid.UUID(subject["file_id"]))
+    speech = media.kind in ("video", "audio") and media.role in SPEAKING_ROLES
     return {
         "role": media.role,
         "kind": media.kind,
-        "speech": media.kind in ("video", "audio") and media.role in SPEAKING_ROLES,
+        "speech": speech,
+        # A file that came with its words (a made video mapped from another) is not heard again
+        "words_wanted": speech and transcribe.latest(company_id, media) is None,
     }
 
 

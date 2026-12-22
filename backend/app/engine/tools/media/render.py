@@ -317,6 +317,18 @@ def reframe_filter(plan: dict[str, Any], start: float, size: tuple[int, int]) ->
     )
 
 
+def piece_length(each: dict[str, Any], fps: float) -> float:
+    """The length of one piece as it is rendered: whole frames, so that picture and sound of a
+    piece are equally long."""
+    return max(1, round((float(each["end"]) - float(each["start"])) * fps)) / fps
+
+
+def piece_lengths(ranges: list[dict[str, Any]], fps: float) -> list[float]:
+    """The lengths of all the pieces as they are rendered (S42-09: words of a made video are
+    mapped on these times)."""
+    return [piece_length(each, fps) for each in ranges]
+
+
 def _piece(
     number: int,
     each: dict[str, Any],
@@ -333,8 +345,8 @@ def _piece(
     the sound (a camera); with the edit's ``still`` there is no picture file at all."""
     start = float(each["start"])
     # On the frame grid, so that picture and sound of a piece are equally long
-    frames = max(1, round((float(each["end"]) - start) * fps))
-    length = frames / fps
+    length = piece_length(each, fps)
+    frames = round(length * fps)
     video, sound = piece_filters(each, edit, size, fps, length)
     target = work / f"piece{number:04d}.mkv"
     args = ["-ss", f"{start:.3f}", "-t", f"{length + 0.5:.3f}", "-i", str(source)]

@@ -505,6 +505,18 @@ def notes_text(cut: Any) -> str:
     return "\n\n".join(each for each in parts if each)
 
 
+def delivery_lines(cut: Any) -> list[str]:
+    """The lines of the delivery notes about a talk of several people, from data."""
+    talk = (cut.edit_list or {}).get("talk")
+    if not talk:
+        return []
+    said = _lines()["delivery_ai_lines"]
+    found = [said["speakers"]]
+    if (cut.choice or {}).get("sections"):
+        found.append(said["chapters"])
+    return found
+
+
 # --- the show notes of a talk -------------------------------------------------------------------
 
 SAID_AT_MOST = 12000

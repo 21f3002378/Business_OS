@@ -350,7 +350,9 @@
     {"workflow": "video_talking_head", "needs": ["service"], "lines": ["studio"], "pack": "video"},
     {"workflow": "video_round", "needs": ["service"], "lines": ["studio"], "pack": "video"},
     {"workflow": "video_shorts", "needs": ["service"], "lines": ["studio"], "pack": "video"},
-    {"workflow": "video_shorts_round", "needs": ["service"], "lines": ["studio"], "pack": "video"}
+    {"workflow": "video_shorts_round", "needs": ["service"], "lines": ["studio"], "pack": "video"},
+    {"workflow": "video_podcast", "needs": ["service"], "lines": ["studio"], "pack": "video"},
+    {"workflow": "video_podcast_round", "needs": ["service"], "lines": ["studio"], "pack": "video"}
   ],
   "limits": [
     {

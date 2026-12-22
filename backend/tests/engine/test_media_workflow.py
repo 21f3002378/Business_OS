@@ -27,7 +27,7 @@ def desk(crew, monkeypatch):
     """A company with a CEO, a media file that the facts reader describes, and fake jobs."""
     crew.ceo = crew.hire("ceo")
     crew.ran = []
-    crew.facts = {"role": "main", "kind": "video", "speech": True}
+    crew.facts = {"role": "main", "kind": "video", "speech": True, "words_wanted": True}
     monkeypatch.setitem(jobs._facts, "media_file", lambda company_id, subject: crew.facts)
 
     for key in ("probe", "proxy", "audio", "words", "pauses", "phrases", "pictures", "shots"):
@@ -78,20 +78,20 @@ def test_the_order_follows_after_so_words_wait_for_the_sound(desk):
 
 
 def test_extra_footage_gets_its_shots_and_no_words(desk):
-    desk.facts = {"role": "extra", "kind": "video", "speech": False}
+    desk.facts = {"role": "extra", "kind": "video", "speech": False, "words_wanted": False}
     go(desk)
     made = {key for key, _ in desk.ran}
     assert "shots" in made and not made & {"words", "pauses", "phrases"}
 
 
 def test_music_is_probed_and_made_into_sound_only(desk):
-    desk.facts = {"role": "music", "kind": "audio", "speech": False}
+    desk.facts = {"role": "music", "kind": "audio", "speech": False, "words_wanted": False}
     go(desk)
     assert {key for key, _ in desk.ran} == {"probe", "audio"}
 
 
 def test_a_logo_is_only_probed(desk):
-    desk.facts = {"role": "logo", "kind": "picture", "speech": False}
+    desk.facts = {"role": "logo", "kind": "picture", "speech": False, "words_wanted": False}
     go(desk)
     assert {key for key, _ in desk.ran} == {"probe"}
 
@@ -130,5 +130,12 @@ def test_the_real_facts_reader_describes_a_file(company_id, tmp_path, app, monke
         actor=SYSTEM,
     )
     facts = prepare.file_facts(company_id, {"file_id": str(media.id)})
-    assert facts == {"role": "main", "kind": "video", "speech": True}
+    assert facts == {"role": "main", "kind": "video", "speech": True, "words_wanted": True}
     assert json.dumps(facts)
+
+
+def test_media_prepare_v2_skips_words_for_a_file_with_words(desk):
+    desk.facts = {"role": "main", "kind": "video", "speech": True, "words_wanted": False}
+    go(desk)
+    made = {key for key, _ in desk.ran}
+    assert "words" not in made and {"pauses", "phrases"} <= made
