@@ -1,6 +1,11 @@
 {
   "lines": {
     "client_records": "The client records the narration: a person puts this one together for now.",
-    "line_made": "Line {number}: {seconds} s."
+    "line_made": "Line {number}: {seconds} s.",
+    "script_not_written": "The script could not be written from the facts. Write it on the card, or press Try again.",
+    "plan": "{count} lines, about {seconds} s, in {language}.",
+    "own_script": "The client's own script, split into lines by code.",
+    "no_script_yet": "There is no script yet, so no picture can be chosen.",
+    "no_shots_yet": "The pictures and clips are not looked at yet."
   }
 }

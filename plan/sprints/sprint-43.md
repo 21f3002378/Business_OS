@@ -328,7 +328,7 @@ New pack module **`app/packs/video/stories.py`** (the word "story" never in it; 
    - `test_story_files_lists_shots_and_photos_with_small_frames` (ffmpeg-made files);
    - `test_story_with_no_doubts_goes_on`.
 
-### S43-07 Naina and the script (P0, 5 h, the Opus helper writes the exam cases with the builder)
+### S43-07 Naina and the script (P0, 5 h, the Opus helper writes the exam cases with the builder) — done 2026-12-22 (script and title cases s01–s20, t01–t20 written by `scripts/samples/make_story_cases.py`; committed together with S43-08)
 
 1. **The post** `catalog/agents/story_writer.json`, version 1: **Naina**, Story writer, Studio (`department: service`, lines `studio`), under Dev, AI. Mission: "Writes the narration of a story video from the client's story and the facts of the order, and picks a picture for each line. Code makes the voice, the times and the video." Out of scope: prices, promises, dates, approving her own script, anything about the voice copy (consent is the owner's). Task types:
    - `ab.write.script` `{to: "video.script", plan: "story_script"}`, tier standard;
@@ -354,7 +354,7 @@ New pack module **`app/packs/video/stories.py`** (the word "story" never in it; 
    Grade: `ab.write`'s grade (numbers, promises, `dangerous_if`, sentence count, words a sentence, names). A plain text is never right.
 6. **Tests:** the post loads and its settings are checked; `test_script_receiver_keeps_a_cut_with_lines_and_a_card_by_code`; `test_a_plain_script_needs_help`; `test_the_clients_own_script_is_split_by_code_without_a_model`; `test_a_line_over_24_words_is_a_problem` (`tests/engine/test_write.py`); `perfect` of every case grades right; the CI exam check finds 20 cases for each of Naina's measured kinds of work.
 
-### S43-08 Shots by pictures: the ability `ab.pick_shots` (P0, 5.5 h, the Opus helper draws the exam pictures with the builder)
+### S43-08 Shots by pictures: the ability `ab.pick_shots` (P0, 5.5 h, the Opus helper draws the exam pictures with the builder) — done 2026-12-22 (the receiver `video.shots` is in `stories.py`)
 
 **Why not `ab.choose`:** its choices are fixed in the job file and it sees no pictures (D213). `ab.pick_picture` picks one picture of at most 10 with thumbnail reasons. Shots need a picture for each of 6 to 10 lines, from up to 24 pictures: a **new small ability**, the closest way to the outline.
 

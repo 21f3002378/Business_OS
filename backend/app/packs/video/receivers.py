@@ -236,7 +236,8 @@ def _gather_titles(context: TaskContext, settings: Any) -> dict[str, Any] | None
     cut = cutting.latest_cut(context.company_id, enquiry_id)
     if cut is None or cut.state not in ("cut", "rendered", "checked", "final"):
         return None
-    phrases = cutting.phrases_of_main(context.company_id, enquiry_id)
+    told = bool((cut.choice or {}).get("lines"))
+    phrases = [] if told else cutting.phrases_of_main(context.company_id, enquiry_id)
     return {"facts": cutting.titles_facts(cut, phrases), "language": "en"}
 
 

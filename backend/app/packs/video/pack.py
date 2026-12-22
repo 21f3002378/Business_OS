@@ -25,6 +25,7 @@ from app.packs.video.rendering import JOBS as RENDER_JOBS
 from app.packs.video.review_api import bp as review_bp
 from app.packs.video.reviewing import on_delivery_sent, on_final_ready
 from app.packs.video.stories import JOBS as STORY_JOBS
+from app.packs.video.stories import SCRIPT_RECEIVER, SHOTS_RECEIVER
 from app.packs.video.taking import ACCEPTED, main_file_of, on_quote_accepted
 from app.packs.video.talks import JOBS as TALK_JOBS
 from app.packs.video.thumbnails import JOBS as THUMB_JOBS
@@ -61,6 +62,7 @@ PACK = Pack(
         "video.consent_valid",
         "video.consent_withdrawn",
         "video.voice_ready",
+        "video.shots_picked",
         ACCEPTED,
     ),
     event_handlers={
@@ -77,6 +79,8 @@ PACK = Pack(
         CUT_RECEIVER,
         PLAN_RECEIVER,
         TITLES_RECEIVER,
+        SCRIPT_RECEIVER,
+        SHOTS_RECEIVER,
         NOTE_RECEIVER,
         MOMENTS_RECEIVER,
         CHAPTERS_RECEIVER,

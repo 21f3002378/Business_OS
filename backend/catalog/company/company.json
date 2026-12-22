@@ -233,6 +233,14 @@
       "jobs": [{"role": "shorts_editor", "needs": ["service"]}]
     },
     {
+      "key": "story_writer",
+      "name": "Naina",
+      "title": "Story writer",
+      "department": "service",
+      "lines": ["studio"],
+      "jobs": [{"role": "story_writer", "needs": ["service"]}]
+    },
+    {
       "key": "delivery_manager",
       "name": "Sana",
       "title": "Delivery manager",

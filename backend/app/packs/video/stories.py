@@ -23,6 +23,7 @@ from app.engine.tools.jobs import Job, JobFailed
 from app.engine.tools.media import ffmpeg, prepare, render, speakers, store
 from app.engine.tools.media import voice as voice_tool
 from app.engine.tools.media.voice import Line
+from app.engine.tools.receivers import Receiver
 from app.extensions import db
 from app.models.media import MediaFile
 from app.packs.client_work.orders import order_of
@@ -403,3 +404,332 @@ JOBS = (
     Job("video.story_doubts", queue="background", run=story_doubts),
     Job("media.voice", queue=MEDIA, run=voice_job, needs=("voice_copy",)),
 )
+
+
+# --- The script (Naina) ---------------------------------------------------------------------------
+
+SCRIPT = "video.script"
+STORY_LONGEST = 1500
+LANGUAGES = {"en": "English", "hi": "Hindi"}
+
+
+def _enquiry_of_task(context: Any) -> uuid.UUID:
+    if "enquiry_id" in context.input:
+        return uuid.UUID(str(context.input["enquiry_id"]))
+    return uuid.UUID(str(context.input["event"]["enquiry_id"]))
+
+
+def target_seconds(details: Mapping[str, Any], default: int = 60) -> int:
+    """The target length: the middle of the range of the length that the client chose."""
+    from app.packs.video.doubts import length_range
+
+    found = length_range(str(_value(details, "length") or ""))
+    return round((found[0] + found[1]) / 2) if found else default
+
+
+def lines_wanted(narration: NarrationSettings, seconds: int) -> tuple[int, int]:
+    """How many lines: the kind's range for a short video, about one line for each 6 to 9 s for a
+    longer one, at most 30."""
+    if seconds <= 90:
+        return narration.lines_least, narration.lines_most
+    return min(30, max(narration.lines_least, round(seconds / 9))), min(
+        30, max(narration.lines_most, round(seconds / 6))
+    )
+
+
+def split_lines(text: str, most_words: int) -> list[str]:
+    """A script as lines: at the end of each sentence; a sentence over ``most_words`` is split at a
+    comma, and when that is not enough, at a word. Nothing is added, dropped or changed."""
+    from app.engine.abilities.write import sentences_of
+
+    lines: list[str] = []
+    for sentence in sentences_of(text):
+        pieces = [sentence]
+        if len(sentence.split()) > most_words:
+            pieces = [
+                each.strip() for each in sentence.replace("，", ",").split(",") if each.strip()
+            ]
+        for piece in pieces:
+            words = piece.split()
+            while len(words) > most_words:
+                lines.append(" ".join(words[:most_words]))
+                words = words[most_words:]
+            if words:
+                lines.append(" ".join(words))
+    return lines
+
+
+def own_script(narration: NarrationSettings, story: str) -> bool:
+    """The client gave a full script: at least ``lines_least`` sentences."""
+    from app.engine.abilities.write import sentences_of
+
+    return len(sentences_of(story)) >= narration.lines_least
+
+
+def gather_script(context: Any, settings: Any) -> dict[str, Any] | None:
+    from app.core.task_kinds import NeedsHelp
+    from app.models.company import Company
+    from app.packs.client_work.models import Enquiry
+    from app.services.records.contacts import without_people
+
+    company_id, enquiry_id = context.company_id, _enquiry_of_task(context)
+    narration, details = narration_of(company_id, enquiry_id)
+    if narrator_mode(narration, details) == "recorded":
+        raise NeedsHelp(_sentence("client_records"))
+    story = " ".join(str(_value(details, narration.script_field) or "").split())[:STORY_LONGEST]
+    seconds = target_seconds(details)
+    fewest, most = lines_wanted(narration, seconds)
+    enquiry = db.session.get(Enquiry, enquiry_id)
+    from app.models.contact import Contact
+
+    contact = db.session.get(Contact, enquiry.contact_id)
+    language = language_of(narration, details)
+    facts = {
+        "story": without_people(company_id, story) if story else "",
+        "client": contact.name,
+        "studio": db.session.get(Company, company_id).name,
+        "language": LANGUAGES[language],
+        "seconds": str(seconds),
+        "lines": f"{fewest} to {most}",
+        "mood": str(_value(details, "music_mood") or ""),
+    }
+    last = cutting.latest_cut(company_id, enquiry_id)
+    if last is not None and (last.plan or {}).get("change"):
+        facts["change"] = str(last.plan["change"])
+    given: dict[str, Any] = {
+        "facts": {key: value for key, value in facts.items() if value},
+        "language": language,
+        "sentences": {"fewest": fewest, "most": most},
+    }
+    if story and own_script(narration, story) and "change" not in facts:
+        given["text"] = story
+    return given
+
+
+def keep_script(context: Any, settings: Any, result: dict[str, Any]) -> dict[str, Any]:
+    from app.core.task_kinds import NeedsHelp
+    from app.engine.abilities.lists import get_plan
+
+    company_id, enquiry_id = context.company_id, _enquiry_of_task(context)
+    narration, details = narration_of(company_id, enquiry_id)
+    if result.get("plain") or result.get("problems"):
+        raise NeedsHelp(_sentence("script_not_written"))
+    plan = get_plan("story_script")
+    most_words = (plan.most_words_a_sentence if plan else None) or 24
+    texts = split_lines(result["text"], most_words)
+    if not texts:
+        raise NeedsHelp(_sentence("script_not_written"))
+    lines = [
+        {
+            "id": f"L{number:02d}",
+            "text": text,
+            "seconds_expected": round(len(text.split()) / narration.words_a_second, 1),
+        }
+        for number, text in enumerate(texts, 1)
+    ]
+    cut = save_script(
+        company_id,
+        enquiry_id,
+        lines,
+        own=bool(result.get("own")),
+        actor=Actor(kind="member", id=str(context.member_id)),
+    )
+    return {"cut_id": str(cut.id), "lines": len(lines)}
+
+
+def _plan_text(lines: list[dict[str, Any]], language: str, *, own: bool) -> str:
+    seconds = round(sum(each["seconds_expected"] for each in lines))
+    text = _sentence("plan", count=len(lines), seconds=seconds, language=LANGUAGES[language])
+    return text + (" " + _sentence("own_script") if own else "")
+
+
+def save_script(
+    company_id: uuid.UUID,
+    enquiry_id: uuid.UUID,
+    lines: list[dict[str, Any]],
+    *,
+    own: bool,
+    actor: Actor,
+) -> Any:
+    """The lines become a new round of the cut; the card is written by code (D31) and the owner
+    is asked to approve (D81)."""
+    from app.packs.video.models import VideoCut
+
+    narration, details = narration_of(company_id, enquiry_id)
+    mode = narrator_mode(narration, details)
+    language = language_of(narration, details)
+    last = cutting.latest_cut(company_id, enquiry_id)
+    plan: dict[str, Any] = {"voice": mode, "language": language, "own_script": own}
+    if mode == "copy":
+        from app.packs.client_work.models import Enquiry
+
+        contact_id = db.session.get(Enquiry, enquiry_id).contact_id
+        valid = voice_consents.valid_for(company_id, contact_id)
+        wanted = str(_value(details, narration.name_field) or "").strip().casefold()
+        named = [each for each in valid if each.speaker_name.casefold() == wanted]
+        pick = named[0] if named else (valid[0] if len(valid) == 1 else None)
+        if pick is not None:
+            plan["consent_id"] = str(pick.id)
+    sections = [
+        {"title": " ".join(each["text"].split()[:5]), "first": each["id"], "last": each["id"]}
+        for each in lines
+    ]
+    with transaction():
+        cut = VideoCut(
+            company_id=company_id,
+            enquiry_id=enquiry_id,
+            round=(last.round + 1) if last else 1,
+            version=1,
+            state="planned",
+            choice={"lines": lines, "sections": sections},
+            plan=plan,
+            data_origin="entered",
+        )
+        db.session.add(cut)
+        db.session.flush()
+        audit(
+            company_id,
+            cutting.CHOSEN,
+            actor=actor,
+            target_type="enquiry",
+            target_id=enquiry_id,
+            details={"cut_id": str(cut.id), "round": cut.round, "lines": len(lines)},
+        )
+        emit_event(company_id, cutting.CHOSEN, cutting.event_payload(company_id, enquiry_id, cut))
+    return cutting.keep_plan(
+        company_id, enquiry_id, _plan_text(lines, language, own=own), actor=actor
+    )
+
+
+def edit_line(
+    company_id: uuid.UUID, enquiry_id: uuid.UUID, line_id: str, text: str, *, actor: Actor
+) -> Any:
+    """The owner or staff edits one line of a script that waits for Approve. The checks of the
+    script apply; the edit is audited. Nothing is approved by it (D81)."""
+    from app.core.errors import AppError
+    from app.engine.abilities.lists import get_plan
+
+    narration, details = narration_of(company_id, enquiry_id)
+    cut = cutting.latest_cut(company_id, enquiry_id)
+    if cut is None or cut.state != "planned" or not (cut.choice or {}).get("lines"):
+        raise AppError("The script can only change while it waits.", code="late", status=409)
+    words = " ".join(text.split())
+    plan = get_plan("story_script")
+    most = (plan.most_words_a_sentence if plan else None) or 24
+    if not words or len(words.split()) > most:
+        raise AppError(f"A line has from 1 to {most} words.", code="bad_line", status=422)
+    if not any(each["id"] == line_id for each in cut.choice["lines"]):
+        raise AppError("That is not a line of the script.", code="no_such_line", status=422)
+    with transaction():
+        lines = [
+            {
+                **each,
+                "text": words if each["id"] == line_id else each["text"],
+                "seconds_expected": round(len(words.split()) / narration.words_a_second, 1)
+                if each["id"] == line_id
+                else each["seconds_expected"],
+            }
+            for each in cut.choice["lines"]
+        ]
+        cut.choice = {**cut.choice, "lines": lines}
+        cut.plan = {
+            **cut.plan,
+            "text": _plan_text(
+                lines, cut.plan.get("language", "en"), own=bool(cut.plan.get("own_script"))
+            ),
+            "edited": [*cut.plan.get("edited", []), line_id],
+        }
+        audit(
+            company_id,
+            "video.script_line_edited",
+            actor=actor,
+            target_type="enquiry",
+            target_id=enquiry_id,
+            details={"cut_id": str(cut.id), "line": line_id},
+        )
+    return cut
+
+
+SCRIPT_RECEIVER = Receiver(SCRIPT, gather_script, keep_script)
+
+
+# --- The pictures for the lines (Naina) ---------------------------------------------------------
+
+SHOTS = "video.shots"
+
+
+def _line_seconds(cut: Any) -> dict[str, float]:
+    """How long each line lasts: the voice's own times when the voice is made, else the guess."""
+    heard = {
+        each["id"]: round(each["end"] - each["start"], 2)
+        for each in ((cut.choice or {}).get("narration") or {}).get("lines", [])
+    }
+    return {
+        line["id"]: heard.get(line["id"], line["seconds_expected"]) for line in cut.choice["lines"]
+    }
+
+
+def gather_shots(context: Any, settings: Any) -> dict[str, Any] | None:
+    from app.core.task_kinds import NeedsHelp
+
+    company_id, enquiry_id = context.company_id, _enquiry_of_task(context)
+    cut = cutting.latest_cut(company_id, enquiry_id)
+    if cut is None or not (cut.choice or {}).get("lines"):
+        raise NeedsHelp(_sentence("no_script_yet"))
+    shots = shots_of(company_id, enquiry_id)
+    if not shots:
+        raise NeedsHelp(_sentence("no_shots_yet"))
+    folder = order_folder(company_id, enquiry_id)
+    seconds = _line_seconds(cut)
+    return {
+        "lines": [
+            {"id": line["id"], "text": line["text"], "seconds": seconds[line["id"]]}
+            for line in cut.choice["lines"]
+        ],
+        "shots": [
+            {
+                "id": each["id"],
+                "seconds": each["seconds"] or 0,
+                "kind": each["kind"],
+                "path": str(folder / each["frame"]),
+            }
+            for each in shots
+        ],
+    }
+
+
+def keep_shots(context: Any, settings: Any, result: dict[str, Any]) -> dict[str, Any]:
+    """The picks are stored with the cut. A wrong answer was already replaced by code's pick, so
+    the owner reads the same card whatever happened; the card says who picked."""
+    company_id, enquiry_id = context.company_id, _enquiry_of_task(context)
+    cut = cutting.latest_cut(company_id, enquiry_id)
+    picks = {each["line"]: list(each["shots"]) for each in result.get("picks", [])}
+    with transaction():
+        cut.choice = {
+            **cut.choice,
+            "picks": picks,
+            "picked_by_model": bool(result.get("by_model")),
+            "picked_why_not": result.get("reason") or "",
+        }
+        audit(
+            company_id,
+            "video.shots_picked",
+            actor=Actor(kind="member", id=str(context.member_id)),
+            target_type="enquiry",
+            target_id=enquiry_id,
+            details={
+                "cut_id": str(cut.id),
+                "lines": len(picks),
+                "by_model": bool(result.get("by_model")),
+                "reason": result.get("reason") or "",
+            },
+        )
+        emit_event(
+            company_id,
+            "video.shots_picked",
+            {"enquiry_id": str(enquiry_id), "cut_id": str(cut.id)},
+        )
+    return {"cut_id": str(cut.id), "lines": len(picks)}
+
+
+SHOTS_RECEIVER = Receiver(SHOTS, gather_shots, keep_shots)

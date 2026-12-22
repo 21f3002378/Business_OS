@@ -395,6 +395,15 @@ def build_edit_list(company_id: uuid.UUID, enquiry_id: uuid.UUID, *, actor: Acto
 
 def titles_facts(cut: VideoCut, phrases: list[Phrase]) -> dict[str, str]:
     """What the title, the description and the thumbnail texts are written from."""
+    if cut.choice.get("lines"):
+        # A video told by a narrated voice: written from the script lines
+        said = " ".join(each["text"] for each in cut.choice["lines"])
+        topic = "; ".join(each["title"] for each in cut.choice.get("sections", []))
+        return {
+            "topic": topic or cut.choice["lines"][0]["text"],
+            "the_talk_starts": " ".join(said.split()[:60]),
+            "sections": topic,
+        }
     kept = set(cut.choice["keep"])
     said = " ".join(
         each.text for each in phrases if each.id in kept and not each.marks.get("private")

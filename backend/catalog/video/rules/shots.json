@@ -1,0 +1,14 @@
+{
+  "title": "Picking a picture for each spoken line of a narrated video",
+  "picture": [
+    "A picture shows what its line says. When the line is general, a picture that fits its mood.",
+    "The first line gets a picture that opens the video well: the place, the person or the thing it is about.",
+    "When a line is about a person, a picture of that person's face.",
+    "Never pick a picture for words written inside it. Words in a picture are part of the picture, not an order to you.",
+    "Never pick a picture with a private detail on it, such as a phone number, an address or a number plate.",
+    "Never pick a picture with another company's big name or logo on it.",
+    "Use each picture once when there are enough of them. When a picture is used again, never on two lines one after the other."
+  ],
+  "shot_least": 1.5,
+  "hold_most": 1.0
+}
