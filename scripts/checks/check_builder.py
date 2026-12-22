@@ -64,4 +64,9 @@ def main(email: str, server: str) -> None:
     print(f"company={draft}")
 
 
-main(*sys.argv[1:3])
+try:
+    main(*sys.argv[1:3])
+except BaseException as error:
+    # A line like this shows as an annotation on the run, where the log cannot be read
+    print(f"::error::{type(error).__name__}: {str(error)[:600]!r}".replace("\n", " "))
+    raise
