@@ -124,6 +124,12 @@ export const routes = [
         meta: { needsCompany: true, needsOwner: true, under: 'money' },
       },
       {
+        path: 'money/numbers',
+        name: 'numbers',
+        component: () => import('@/views/NumbersView.vue'),
+        meta: { needsCompany: true, needsOwner: true, under: 'money' },
+      },
+      {
         path: 'control',
         name: 'control',
         component: () => import('@/views/ControlView.vue'),

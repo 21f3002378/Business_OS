@@ -345,7 +345,7 @@ A question counts as right when the dataset and function match and the settings 
 
 **Done when:** a kept result downloads as an Excel file with a native chart that a test reads back.
 
-### S44-10 The chart on the page (P0, 3 h; **read the `dataviz` skill before writing any chart code**)
+### S44-10 The chart on the page (P0, 3 h; **read the `dataviz` skill before writing any chart code**) — done 2026-12-22 (chart and table components, palette slots of the dataviz skill)
 
 1. **`frontend/src/components/numbers/AnalysisChart.vue`**: takes a `ChartSpec` and draws it with PrimeVue `Chart` (`chart.js`): line, bar (horizontal when the labels are long), donut, or a plain table. Calm design (D107): one colour for one series, a second only to compare two periods, a guess as a dashed line or a light bar with "a rough guess" in its label, no grid noise, large clear numbers in the tooltip, money as `formatMoney`. The colours come from the theme tokens, so light and dark both read; the `dataviz` skill's palette check is run once for the chosen colours.
 2. **`AnalysisTable.vue`**: the table of a result, with the column labels; money formatted; long tables scroll inside their box.
@@ -354,7 +354,7 @@ A question counts as right when the dataset and function match and the settings 
 
 **Done when:** each chart type draws in the browser and the tests pass.
 
-### S44-11 The Numbers page and "Ask Tara" (P0, 3.5 h)
+### S44-11 The Numbers page and "Ask Tara" (P0, 3.5 h) — done 2026-12-22 (Numbers page, ask Tara, sheets, add Tara, Hindi lines (prices card comes with S44-13))
 
 1. **`frontend/src/views/NumbersView.vue`**, route `money/numbers`, name `numbers`, `meta: { needsCompany: true, needsOwner: true, under: 'money' }`; a link **Numbers and questions** in the header of `MoneyView.vue`.
 2. **Ask Tara:** the text box (up to 300 characters), **Ask** (the one main button), the example questions as small buttons (from `GET .../analysis/examples`, read from `catalog/analysis/examples.json` by the company's packs: candle-like examples for the inventory pack, studio examples for client work; no trade word in Python). The answer card (S44-10) appears in place; on a phone the chart comes under the sentences.
