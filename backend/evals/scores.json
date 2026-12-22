@@ -77,6 +77,36 @@
     "model": "claude-haiku-5-5",
     "on": "2026-12-21"
    }
+  },
+  "video_editor": {
+   "ab.choose.doubts": {
+    "right": 19,
+    "tried": 20,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-22"
+   },
+   "ab.pick_parts.cut": {
+    "right": 20,
+    "tried": 20,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-22"
+   },
+   "ab.write.plan": {
+    "right": 20,
+    "tried": 20,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-22"
+   },
+   "ab.write.titles": {
+    "right": 20,
+    "tried": 20,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-22"
+   }
   }
  },
  "abilities": {

@@ -144,3 +144,20 @@ def test_it_is_registered_and_its_settings_are_checked():
     with pytest.raises(ValueError):
         ABILITY.check_settings(PickPartsSettings(rules="nothing_like_this"))
     ABILITY.check_settings(PickPartsSettings(rules="talking_head"))
+
+
+def test_one_decision_for_every_part_becomes_keep_and_cut():
+    from app.engine.abilities.pick_parts import from_decisions
+
+    made = from_decisions(
+        {
+            "decisions": [
+                {"id": "P001", "keep": True, "reason": ""},
+                {"id": "P002", "keep": False, "reason": "mistake"},
+            ],
+            "sections": [],
+        }
+    )
+    assert made == {"keep": ["P001"], "cut": {"P002": "mistake"}, "sections": []}
+    old = {"keep": ["P001"], "cut": {}, "sections": []}
+    assert from_decisions(old) is old

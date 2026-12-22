@@ -36,17 +36,18 @@ REASONS = (
 
 INSTRUCTIONS = """\
 "parts" are the numbered phrases of a talk (id, seconds, text, and marks). "rules" say what goes
-and what stays. "brief" and "answers" are what the client asked for. Decide for EVERY part, once:
-keep it, or cut it with a reason.
+and what stays. "brief" and "answers" are what the client asked for. Go through "parts" from the
+first to the last and write one entry in "decisions" for EVERY part, in the same order, so that
+"decisions" is as long as "parts":
 
-- keep: the ids that stay, in the order of "parts".
-- cut: for each id that goes, its reason, one of "reasons".
+- decisions: for each part {"id", "keep", "reason"}: keep true to keep it; keep false to cut it,
+  with its reason, one of "reasons" ("" when it is kept).
 - sections: the kept parts in groups that are each a topic, in order, with no gap. Each section
   has a title (short, in the language of the talk), "first" (the first kept id of it) and "last"
   (the last kept id of it). The next section starts with the next kept id.
 
 Rules that code checks after you:
-- every id is kept or cut, never both and never missing; never invent an id;
+- every id has exactly one entry in "decisions"; never invent an id;
 - a part in "must_keep" stays; a part in "must_cut" or marked private goes (reason "private");
 - all kept parts together are about "target_seconds" long (when it is given): add up "seconds"
   of the kept parts. Cut more or keep more, but only parts that the rules allow.
@@ -171,6 +172,24 @@ def read_answer(
     return result, problems
 
 
+def from_decisions(answer: Any) -> Any:
+    """The model writes one decision for every part; code turns them into the kept ids and the
+    cut ids with their reasons. An answer in the old form (keep and cut) is left as it is."""
+    if not isinstance(answer, dict) or "decisions" not in answer:
+        return answer
+    keep: list[str] = []
+    cut: dict[str, str] = {}
+    for each in answer.get("decisions") or []:
+        if not isinstance(each, dict):
+            continue
+        key = str(each.get("id", ""))
+        if each.get("keep") is True:
+            keep.append(key)
+        else:
+            cut[key] = str(each.get("reason") or "")
+    return {"keep": keep, "cut": cut, "sections": answer.get("sections", [])}
+
+
 def run(context: TaskContext, settings: PickPartsSettings, given: dict[str, Any]) -> dict[str, Any]:
     parts = [
         {
@@ -194,8 +213,8 @@ def run(context: TaskContext, settings: PickPartsSettings, given: dict[str, Any]
     last: dict[str, Any] = {}
 
     def check(answer: dict[str, Any]) -> list[str]:
-        last["answer"] = answer
-        return read_answer(settings, given, answer)[1]
+        last["answer"] = from_decisions(answer)
+        return read_answer(settings, given, last["answer"])[1]
 
     answer = answer_from_facts(
         context,
@@ -204,8 +223,18 @@ def run(context: TaskContext, settings: PickPartsSettings, given: dict[str, Any]
             {
                 "type": "object",
                 "properties": {
-                    "keep": {"type": "array", "items": {"type": "string"}},
-                    "cut": {"type": "object", "additionalProperties": {"type": "string"}},
+                    "decisions": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {"type": "string"},
+                                "keep": {"type": "boolean"},
+                                "reason": {"type": "string"},
+                            },
+                            "required": ["id", "keep", "reason"],
+                        },
+                    },
                     "sections": {
                         "type": "array",
                         "items": {
@@ -219,7 +248,7 @@ def run(context: TaskContext, settings: PickPartsSettings, given: dict[str, Any]
                         },
                     },
                 },
-                "required": ["keep", "cut", "sections"],
+                "required": ["decisions", "sections"],
             },
             check,
         ),
@@ -243,7 +272,7 @@ def run(context: TaskContext, settings: PickPartsSettings, given: dict[str, Any]
             "problems": ["no_ai"],
             "by_model": False,
         }
-    result, problems = read_answer(settings, given, answer or last["answer"])
+    result, problems = read_answer(settings, given, from_decisions(answer) or last["answer"])
     # A model that answered but is still wrong after its correction round: the receiver stops
     return {
         **(result or {"keep": [], "cut": {}, "sections": [], "seconds": 0.0}),
