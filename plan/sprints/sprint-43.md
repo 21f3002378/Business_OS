@@ -247,7 +247,7 @@ In YouTube Studio, at upload, the creator answers "AI use" (or "altered content"
    - `test_consented_sample_is_made_only_by_the_guard` (reads the code);
    - `test_no_code_deletes_records` stays green (the one new line for the ElevenLabs call is in `MAY_DELETE` with its reason).
 
-### S43-03 The consent page (P0, 3.5 h)
+### S43-03 The consent page (P0, 3.5 h) — done 2026-12-22 (a "Voices" button on a video order shows it; the owner presses only after the recording played to the end)
 
 1. **`frontend/src/components/clients/VoiceConsents.vue`**, shown on the client (`ClientsView`) and on a story order (`OrderPanel`): the list (speaker, language, state, the day, play), **Record a consent**, **Withdraw** (owner; asks "Why?" in one line, then a second press).
 2. **Record a consent** (a dialog): the speaker's name, the language; the sentence large on the screen; **Start** and **Stop** with the browser's microphone (`MediaRecorder`, `audio/webm`), at least 5 s, at most 60 s; play it back; **Use this**. Or **Upload a recording** (any audio or video file). The file goes through the parts upload of sprint 37 (`api/media.js`).
