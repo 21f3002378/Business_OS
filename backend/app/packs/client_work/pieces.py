@@ -143,8 +143,11 @@ def save_plan(
     *,
     created_by: str,
     actor: Actor,
+    on: date | None = None,
 ) -> list[JobPiece]:
-    """Replace the plan of this job. Once a piece is given, the plan is only read."""
+    """Replace the plan of this job. Once a piece is given, the plan is only read.
+
+    ``on``: the first day of the plan in the past, for made-up records."""
     items = _checked(items)
     with transaction():
         quote = get_quote(company_id, quote_id, lock=True)
@@ -163,7 +166,7 @@ def save_plan(
         for piece in old:
             db.session.delete(piece)
         db.session.flush()
-        today = today_in(get_company(company_id))
+        today = on or today_in(get_company(company_id))
         dates = plan_dates([i.days for i in items], [i.after for i in items], today)
         proposed = propose_people(company_id, [i.skill for i in items])
         origin = origin_for(get_company(company_id), actor)

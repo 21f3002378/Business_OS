@@ -10,6 +10,10 @@ model would answer, the stand-in model gives the answer written in the data file
 of the exams, so no real model is asked (the command brings the stand-in: ``StandIn``) and
 the records are the same every time. While it is being made, the tick leaves the company alone
 (``companies.BEING_MADE``) and its tasks are run here, never by a worker (``jobs.kept_here``).
+
+Before today's orders comes a made-up past (``"past"``, S44-14): finished jobs of the last days,
+written through the same services with their own days, as ``made_up`` writes them for any
+business, and with the pieces, the hours and the rounds of the work. No model is asked for it.
 """
 
 from __future__ import annotations
@@ -19,9 +23,11 @@ import uuid
 from collections.abc import Callable
 from contextlib import AbstractContextManager
 from copy import deepcopy
-from datetime import UTC, datetime
-from typing import Any
+from datetime import UTC, date, datetime, timedelta
+from functools import partial
+from typing import Annotated, Any, Self
 
+from pydantic import Field, model_validator
 from sqlalchemy import select
 
 from app.core import jobs
@@ -38,11 +44,13 @@ from app.models.work import Task
 from app.packs.client_work import deliveries, orders, pieces, support
 from app.packs.client_work import jobs as client_jobs
 from app.packs.client_work.enquiries import add_enquiry
-from app.packs.client_work.models import Delivery, Enquiry, Quote
+from app.packs.client_work.models import Delivery, Enquiry, PriceItem, Quote
 from app.packs.client_work.prices import add_price_item
+from app.scenarios.base import Key, Name, Strict, Text
 from app.scenarios.loader import mark_as_old_news
+from app.scenarios.made_up import PastJob, _PastJob
 from app.services.company import people, people_work, posts
-from app.services.company.companies import BEING_MADE, create_company
+from app.services.company.companies import BEING_MADE, create_company, get_company, today_in
 from app.services.records import forms
 from app.services.records.contacts import create_contact
 from app.services.talk import chat
@@ -69,6 +77,42 @@ def read(name: str) -> dict[str, Any]:
             code="no_such_sample",
         )
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+class SampleJob(PastJob):
+    """A finished job of the past: delivered in ``rounds`` rounds, with the ``hours`` the
+    editor wrote at the hand-in (none: nothing was written)."""
+
+    rounds: int = Field(ge=1, le=3)
+    hours: float | None = Field(default=None, ge=0.25, le=200, multiple_of=0.25)
+
+    @model_validator(mode="after")
+    def finished(self) -> Self:
+        if self.accepted is None or not self.done:
+            raise ValueError(f"{self.client}: a job of the past is finished")
+        return self
+
+
+class Piece(Strict):
+    title: Name
+    skill: Key
+    days: int = Field(ge=1, le=60)
+
+
+class HandIn(Strict):
+    note: Text
+    link: Annotated[str, Field(pattern=r"^https?://\S+$", max_length=500)]
+
+
+class Past(Strict):
+    about: Text
+    # The client's words; {work} becomes the lines of the job
+    enquiry: Text
+    pay_within_days: int = Field(ge=1, le=90)
+    piece: Piece
+    hand_in: HandIn
+    delivery: Text
+    jobs: list[SampleJob] = Field(min_length=1)
 
 
 def _reached(until: str, point: str) -> bool:
@@ -174,6 +218,7 @@ class OrdersSample:
             self.kept = kept
             self._team()
             self._prices_and_clients()
+            self._past()
             # An order that stays new is written last, and nobody reads it (below)
             for order in sorted(data["orders"], key=lambda each: each["until"] == "new"):
                 self._order(order)
@@ -192,8 +237,7 @@ class OrdersSample:
             post = posts.get_post(self.company_id, key)
             if post.offered_as_ai:
                 posts.add_ai_post(self.company_id, key, name=None, actor=self.owner)
-            else:
-                posts.mark_person(self.company_id, key, name=post.title, actor=self.owner)
+            # A post whose exam is not passed yet stays empty: the owner adds it later
         service = db.session.scalar(
             select(Department).where(
                 Department.company_id == self.company_id, Department.key == "service"
@@ -238,6 +282,57 @@ class OrdersSample:
             for client in self.data["clients"]
         ]
         db.session.commit()
+
+    # --- The past ---
+
+    def _past(self) -> None:
+        """The finished jobs of the last days, before today's orders. Their events are history:
+        no post reacts to them (D23), so no model is asked."""
+        if "past" not in self.data:
+            return
+        # What happened so far reaches the posts first, as before (the price list, clients)
+        self.run()
+        self._write_past(Past.model_validate(self.data["past"]))
+        mark_as_old_news(self.company_id)
+        db.session.commit()
+        if self.kept:
+            raise AppError("The past of the sample started work.", code="sample_not_in_order")
+
+    def _write_past(self, past: Past) -> None:
+        items = {
+            price["key"]: db.session.get_one(PriceItem, self.items[price["name"]])
+            for price in self.data["prices"]
+            if "key" in price
+        }
+        contacts = {
+            client["name"]: contact_id
+            for client, contact_id in zip(self.data["clients"], self.clients, strict=True)
+        }
+        until = today_in(get_company(self.company_id))
+        plan: list[tuple[date, float, Any]] = []
+        for job in past.jobs:
+            happens = _PastJob(
+                self.company_id,
+                job,
+                items,
+                until,
+                self.owner,
+                enquiry=past.enquiry,
+                pay_within_days=past.pay_within_days,
+                contacts=contacts,
+            )
+            work = _PastWork(self, happens, job, past)
+            accepted = until - timedelta(days=job.accepted or 0)
+            done = until - timedelta(days=job.done[-1])
+            # After the yes (2) and before the last part is done (3), as in real life
+            plan += [
+                *happens.plan(),
+                (accepted, 2.5, partial(work.give, accepted)),
+                (done, 2.7, partial(work.deliver, done)),
+            ]
+        # In the order of the days, because quotes and invoices are numbered
+        for _, _, step in sorted(plan, key=lambda each: each[:2]):
+            step()
 
     # --- One order, as far as it goes ---
 
@@ -366,3 +461,67 @@ class OrdersSample:
         company.settings = settings
         db.session.commit()
         chat.lines_from_saved_events(company.id)
+
+
+class _PastWork:
+    """The pieces, the hand-in with its hours and the rounds of one job of the past."""
+
+    def __init__(self, sample: OrdersSample, written: _PastJob, job: SampleJob, past: Past) -> None:
+        # ``written`` has the quote once the job is quoted
+        self.sample, self.written, self.job, self.past = sample, written, job, past
+
+    def give(self, on: date) -> None:
+        """The plan from the day of the yes, and the work given to the editor."""
+        sample, piece = self.sample, self.past.piece
+        pieces.save_plan(
+            sample.company_id,
+            self.written.quote_id,
+            [pieces.Wanted(title=piece.title, days=piece.days, skill=piece.skill)],
+            created_by=f"user:{sample.owner_id}",
+            actor=sample.owner,
+            on=on,
+        )
+        pieces.give(sample.company_id, self.written.quote_id, user_id=sample.owner_id)
+
+    def deliver(self, on: date) -> None:
+        """Each round: the newest piece is started, handed in and accepted, and its message is
+        sent. The client asks for changes until the last round, and says yes to that one."""
+        sample, job = self.sample, self.job
+        company_id, quote_id = sample.company_id, self.written.quote_id
+        for number in range(1, job.rounds + 1):
+            piece = pieces.pieces_of(company_id, quote_id)[-1]
+            for step in ("start", "hand_in", "accept"):
+                written = (
+                    {
+                        "note": self.past.hand_in.note,
+                        "link": self.past.hand_in.link,
+                        "hours": job.hours if number == 1 else None,
+                    }
+                    if step == "hand_in"
+                    else {}
+                )
+                people_work.take_step(
+                    company_id, piece.task_id, step, user_id=sample.owner_id, **written
+                )
+            delivery = deliveries.add_draft(
+                company_id,
+                quote_id,
+                text=self.past.delivery,
+                link=self.past.hand_in.link,
+                plain=False,
+                actor=sample.owner,
+            )
+            deliveries.mark_sent(company_id, delivery.id, actor=sample.owner, on=on)
+            if number < job.rounds:
+                deliveries.give_round(
+                    company_id,
+                    delivery.id,
+                    actor=sample.owner,
+                    user_id=sample.owner_id,
+                    free=True,
+                    on=on,
+                )
+            else:
+                deliveries.write_down_ok(
+                    company_id, delivery.id, actor=sample.owner, user_id=sample.owner_id, on=on
+                )

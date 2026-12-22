@@ -389,7 +389,7 @@ A question counts as right when the dataset and function match and the settings 
 
 **Done when:** the price check of a test studio gives one card for each service, and only the owner's press changes a price.
 
-### S44-14 The sample studio's past, and Tara in the samples (P0, 3 h)
+### S44-14 The sample studio's past, and Tara in the samples (P0, 3 h) — done 2026-12-23 (18 past jobs, rounds and hours; Tara joins once her exam is passed; market_days.xlsx script)
 
 1. **`catalog/scenarios/made_up/orders/studio.json`** gets `"past"`: 15 to 18 made-up finished jobs over the last 90 days, for the three services (talking-head edit, short clip, long talk edit; the names are those of the `prices` list), each in the shape of `made_up.PastJob` (`asked`, `quoted`, `accepted`, `done`, `paid` as days before today) plus `rounds` (1 to 3) and `hours` (made up, so that the services earn clearly different amounts an hour: one below the average, for a `raise` card). Two jobs have no hours (so the note "2 jobs had no hours" shows). Some clients come back (repeat clients).
 2. **`client_orders.OrdersSample`** writes the past before today's orders, through `made_up._PastJob` (the real services with `on` days, D202), and for each job: its pieces given and handed in with the hours (`take_step(..., hours=)`), and `rounds` deliveries sent on the job's `done` day. Where a service has no `on` yet (`deliveries.mark_sent`, `give_round`), it gets an optional `on: date | None = None` "for made-up records" (the pattern of `answer_quote`), nothing else changes.

@@ -17,10 +17,9 @@ from app.extensions import db
 from app.models.work import Task
 from app.packs.client_work import deliveries
 from app.packs.client_work.history import note
-from app.packs.client_work.models import Delivery
 from app.packs.client_work.pieces import pieces_of
 from app.packs.client_work.quotes import get_quote, lines_of
-from app.services.company.companies import get_company, origin_for, today_in
+from app.services.company.companies import get_company, today_in
 from app.services.records.contacts import without_people
 
 TEXT, ANSWER, NUDGE = "cw.delivery_text", "cw.delivery_answer", "cw.delivery_nudge"
@@ -66,37 +65,20 @@ def _text_facts(context: TaskContext, settings: Any) -> dict[str, Any] | None:
 
 def _keep_text(context: TaskContext, settings: Any, result: dict[str, Any]) -> dict[str, Any]:
     quote_id = _event_id(context)
-    with transaction():
-        if not deliveries.waits_for_delivery(context.company_id, quote_id):
-            return {}
-        last = deliveries.newest(context.company_id, quote_id)
-        number = (last.round if last else 0) + 1
-        company = get_company(context.company_id)
-        delivery = Delivery(
-            id=uuid.uuid4(),
-            company_id=context.company_id,
-            quote_id=quote_id,
-            round=number,
-            link=_link_of(context.company_id, quote_id),
-            text="\n\n".join(
-                [result["text"], *deliveries.extra_lines(context.company_id, quote_id)]
-            ),
-            plain=bool(result.get("plain")),
-            data_origin=origin_for(company, _actor(context)),
-        )
-        db.session.add(delivery)
-        db.session.flush()
-        note(
-            context.company_id,
-            "cw.delivery_drafted",
-            deliveries.DELIVERY,
-            delivery.id,
-            _actor(context),
-            {"round": number},
-        )
+    delivery = deliveries.add_draft(
+        context.company_id,
+        quote_id,
+        text=result["text"],
+        link=_link_of(context.company_id, quote_id),
+        plain=bool(result.get("plain")),
+        actor=_actor(context),
+    )
+    if delivery is None:
+        return {}
+    label = _round_label(delivery.round)
     return {
         "quote_id": str(quote_id),
-        "headline": f"The message for {_round_label(number)} is ready. Read it, then send it.",
+        "headline": f"The message for {label} is ready. Read it, then send it.",
     }
 
 
