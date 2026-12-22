@@ -56,7 +56,14 @@ OWN_TABLES = {
 def app() -> Iterator[Flask]:
     # Never serve a locally built frontend in tests; test_web.py builds its own
     app = create_app(
-        "testing", overrides=OWN_TABLES | {"FRONTEND_DIST_DIR": str(REPO_DIR / "no-such-dist")}
+        "testing",
+        overrides=OWN_TABLES
+        | {
+            "FRONTEND_DIST_DIR": str(REPO_DIR / "no-such-dist"),
+            # The sample companies make more than 100 stand-in calls; tests that look at
+            # the limit set their own
+            "LIMIT_CALLS_PER_DAY": 100_000,
+        },
     )
     # Nothing that a test changes is told to the developer's open pages
     app.extensions["redis"] = fakeredis.FakeRedis()
