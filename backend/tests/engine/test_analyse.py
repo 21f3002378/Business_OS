@@ -445,3 +445,32 @@ def test_without_tables_the_company_records_are_read(ask):
     assert result["state"] == an.ANSWERED and result["dataset"] == "money"
     offered = json.loads(ask.seen[0].messages[0].text.split("The facts:\n", 1)[1])
     assert "money" in {each["key"] for each in offered["datasets"]}
+
+
+def test_the_choice_schema_is_small_and_settings_come_as_pairs():
+    offer = an.make_offer(_given("Are my sales going up?"))
+    schema = an._choice_schema(offer)
+    # A service that checks answers against a schema refuses many optional properties (2026-12-23)
+    assert len(schema["properties"]) <= 6 and schema["required"] == ["not_answerable"]
+    assert schema["properties"]["settings"]["type"] == "array"
+    answer = {
+        "not_answerable": False,
+        "dataset": "sales",
+        "function": "top_n",
+        "settings": [
+            {"name": "by", "value": "product"},
+            {"name": "measure", "value": "quantity"},
+            {"name": "n", "value": "3"},
+            {"name": "lowest", "value": "true"},
+        ],
+        "only": [{"column": "channel", "value": "market"}],
+    }
+    choice, problems = an.read_choice(offer, answer)
+    assert problems == []
+    assert choice["settings"] == {
+        "by": "product",
+        "measure": "quantity",
+        "n": 3,
+        "lowest": True,
+        "only": {"channel": "market"},
+    }

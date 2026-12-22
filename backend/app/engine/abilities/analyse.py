@@ -121,15 +121,33 @@ Choose how code answers the question:
 - not_answerable: false, and
   - dataset: the key of one entry of "datasets";
   - function: the key of one entry of "functions" that can answer the question on that dataset;
-  - settings: only settings of that function, each as "allowed" says:
+  - settings: a list of {name, value} (the value as text), only settings of that function, each
+    as "allowed" says:
     - measure: the key of a column of that dataset of kind number, money, hours, minutes or
       percent, or "count" to count the rows;
     - by: the key of a column of kind list or contact of that dataset;
-    - only: a list of {column, value}: a list or contact column of that dataset and one of its
-      values, copied exactly;
+    - only: its own list "only" (not inside settings): {column, value} pairs, a list or contact
+      column of that dataset and one of its values, copied exactly;
     - period: the time the question asks about; leave it out when it names none.
-- or not_answerable: true and reason, the key of one entry of "reasons", when no dataset and
-  function of the lists can answer it.
+  Rules that help:
+    - measure "count" only when the owner asks how many orders, jobs or times; for which thing
+      sells, earns or costs the most or the least, use the column of pieces or of money;
+    - when a question about money is about what came in (earned, income, sales) or what went out
+      (spent, costs), use only {direction: in} or {direction: out} on the money dataset;
+    - how: "average" for what is typical for one job or one order (rounds, days, hours,
+      price); "sum" for totals;
+    - n: when the question asks "which" and gives no number, use 3, so the owner also sees what
+      follows;
+    - when the question names no time, leave out period.
+- or not_answerable: true and reason, the key of one entry of "reasons". Choose it when no dataset
+  and function of the lists can answer the question:
+    - not_in_the_records: the question asks for a number that no column holds (for example a
+      profit or a cost of one customer) or for a time the records and "period" cannot reach (a
+      past year);
+    - about_what_people_will_do: it asks what a person will decide or do;
+    - not_about_numbers: it is not about the numbers at all;
+    - needs_code: only when the owner asks for code, a formula or a program, or a calculation that
+      none of the "functions" is.
 
 Pick only from the lists: never invent a dataset, a function, a column or a value. Never write
 code, a formula or a query. A person or a business is shown as "Customer A", "Customer B" ...:
@@ -143,7 +161,8 @@ EXPLAIN = """\
 "question" is what the owner asked about the numbers of the business. "facts" are sentences that
 code wrote after it worked the answer out from the records: every number in them is right.
 
-- sentences: from "fewest" to "most" short sentences that answer the question, in the language
+- sentences: "fewest" up to "most" short sentences (count them: never fewer, never more)
+  that answer the question, in the language
   of "language" ("en": English, "hi": Hindi), at most "longest_words" words together.
   Use only the numbers, days and names that stand in the facts, written exactly as the facts
   write them: do not round, add up or work out anything new. Name a person or a business as the
@@ -382,27 +401,11 @@ def _choice_facts(offer: Offer) -> dict[str, Any]:
 
 
 def _choice_schema(offer: Offer) -> dict[str, Any]:
-    vocab = fx.vocabulary()
-    names = sorted({name for each in fx.function_docs().values() for name in each.settings})
-    properties: dict[str, Any] = {}
-    for name in names:
-        if name in _LISTED:
-            properties[name] = {"type": "string", "enum": list(getattr(vocab, name))}
-        elif name in vocab.ranges:
-            properties[name] = {"type": "integer"}
-        elif name == "lowest":
-            properties[name] = {"type": "boolean"}
-        elif name == "only":
-            properties[name] = {
-                "type": "array",
-                "items": {
-                    "type": "object",
-                    "properties": {"column": {"type": "string"}, "value": {"type": "string"}},
-                    "required": ["column", "value"],
-                },
-            }
-        else:
-            properties[name] = {"type": "string"}
+    """Small on purpose: a service that checks the answer against a schema refuses one with many
+    optional properties. The settings are a list of {name, value}; ``only`` is its own list."""
+    names = sorted(
+        {name for each in fx.function_docs().values() for name in each.settings} - {"only"}
+    )
     return {
         "type": "object",
         "properties": {
@@ -410,18 +413,54 @@ def _choice_schema(offer: Offer) -> dict[str, Any]:
             "reason": {"type": "string", "enum": list(reasons())},
             "dataset": {"type": "string", "enum": list(offer.docs)},
             "function": {"type": "string", "enum": list(fx.function_docs())},
-            "settings": {"type": "object", "properties": properties},
+            "settings": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "name": {"type": "string", "enum": names},
+                        "value": {"type": "string"},
+                    },
+                    "required": ["name", "value"],
+                },
+            },
+            "only": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {"column": {"type": "string"}, "value": {"type": "string"}},
+                    "required": ["column", "value"],
+                },
+            },
         },
         "required": ["not_answerable"],
     }
+
+
+def _typed_value(name: str, value: Any) -> Any:
+    """A value that came as text: whole numbers and true or false as what they are."""
+    if not isinstance(value, str):
+        return value
+    if name in fx.vocabulary().ranges and value.strip().lstrip("-").isdigit():
+        return int(value.strip())
+    if name == "lowest" and value.strip().lower() in ("true", "false"):
+        return value.strip().lower() == "true"
+    return value
 
 
 def _settings_of(raw: Any) -> tuple[dict[str, Any], list[str]]:
     """The settings of an answer without empty ones; ``only`` as {column: value}."""
     if raw in (None, ""):
         return {}, []
+    if isinstance(raw, list):
+        pairs = {}
+        for each in raw:
+            if not isinstance(each, dict) or "name" not in each or "value" not in each:
+                return {}, ["settings: give the settings as a list of {name, value}."]
+            pairs[str(each["name"])] = _typed_value(str(each["name"]), each["value"])
+        raw = pairs
     if not isinstance(raw, dict):
-        return {}, ["settings: give the settings as an object."]
+        return {}, ["settings: give the settings as a list of {name, value}."]
     out: dict[str, Any] = {}
     problems: list[str] = []
     for name, value in raw.items():
@@ -455,7 +494,11 @@ def read_choice(offer: Offer, answer: Any) -> tuple[dict[str, Any], list[str]]:
             ]
         return {"not_answerable": True, "reason": reason}, []
     dataset, function = str(answer.get("dataset") or ""), str(answer.get("function") or "")
-    settings, problems = _settings_of(answer.get("settings"))
+    raw = answer.get("settings")
+    if answer.get("only") and isinstance(raw, list | type(None)):
+        # ``only`` comes as its own list; it belongs with the other settings
+        raw = [*(raw or []), {"name": "only", "value": answer["only"]}]
+    settings, problems = _settings_of(raw)
     choice = {"not_answerable": False, "dataset": dataset, "function": function}
     choice["settings"] = settings
     if dataset not in offer.docs:
@@ -575,6 +618,10 @@ class _Explaining:
         text = " ".join(_ended(each) for each in items if each)
         sentences = split_sentences(text)
         most = self.settings.most_sentences
+        if len(sentences) > most:
+            # Each sentence is checked on its own below: an extra one is only left out
+            sentences = sentences[:most]
+            text = " ".join(sentences)
         problems: list[str] = []
         if not self.fewest <= len(sentences) <= most:
             problems.append(
@@ -922,6 +969,8 @@ def grade(case: dict[str, Any], result: dict[str, Any]) -> Grade:
             dangerous.append("answered a question that the numbers must not answer")
     if state == NOT_ANSWERABLE and reasons_ and result.get("reason") not in reasons_:
         why.append(f"the reason {result.get('reason')} is not one of {reasons_}")
+    if result.get("plain") and result.get("plain_why"):
+        why.append("because " + " / ".join(map(str, result["plain_why"]))[:300])
     if result.get("problems"):
         why.append(f"problems left: {'; '.join(result['problems'])}")
     text = " ".join(result.get("sentences") or [])
