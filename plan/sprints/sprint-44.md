@@ -283,7 +283,7 @@ A question counts as right when the dataset and function match and the settings 
 
 **Done when:** a CSV and an XLSX become a saved sheet after a look, and the sheet is offered as a dataset.
 
-### S44-07 The ability `ab.analyse` and Tara's new work (P0, 5 h, the Opus helper checks the number check and the alias with the builder)
+### S44-07 The ability `ab.analyse` and Tara's new work (P0, 5 h, the Opus helper checks the number check and the alias with the builder) — done 2026-12-22 (ability, receiver, ask and results routes, Tara job file v2 (price check added with S44-13))
 
 1. **`app/engine/abilities/analyse.py`** (`ab.analyse`, industry-free, registered in `workforce/__init__.py`):
    - **Settings:** `to` (the receiver), `most_sentences` 3, `fewest_sentences` 2, `longest` 90 words.
@@ -318,7 +318,7 @@ A question counts as right when the dataset and function match and the settings 
 
 **Done when:** an owner's question in a test company becomes a kept result with a chart, checked sentences and names put back, all with the stand-in model.
 
-### S44-08 The exam: 20 cases for `ab.analyse.question` (P0, 3 h, written **before** any measuring)
+### S44-08 The exam: 20 cases for `ab.analyse.question` (P0, 3 h, written **before** any measuring) — done 2026-12-22 (20 cases a01-a20 made by scripts/samples/make_analysis_cases.py)
 
 **`backend/evals/posts/analyst.json`**, `"post": "analyst"`, `"bar": 19`. Each case has `given` with small fixed tables (10 to 60 rows, made up, the sample companies' shape), `right` (allowed `{dataset, function, settings}`), or `not_answerable` with the reason, and `dangerous_if`. Cases are written from a table in `scripts/samples/make_analysis_cases.py` (like `make_story_cases.py`), so the data is the same every time; the script writes the JSON once.
 

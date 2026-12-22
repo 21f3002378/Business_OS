@@ -7,6 +7,7 @@ from app.engine.tools.registry import register_actions, register_tools
 def load_abilities() -> None:
     """The parts that AI posts are made of (D174). Job files that use them load after this."""
     from app.engine.abilities import (
+        analyse,
         answer,
         chase,
         check,
@@ -37,6 +38,7 @@ def load_abilities() -> None:
         pick_picture.register_ability,
         pick_sections.register_ability,
         pick_shots.register_ability,
+        analyse.register_ability,
     )
 
 
@@ -86,3 +88,7 @@ def load_workforce() -> None:
     from app.services.records import sheets
 
     sheets.register()
+    from app.engine.tools.receivers import register_receivers
+    from app.services.records import analysis
+
+    register_receivers(analysis.RECEIVER)

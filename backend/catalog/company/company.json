@@ -334,7 +334,7 @@
       "person_only": true,
       "does": "Reads the work of the developers and says what to change before it goes out."
     },
-    {"key": "analyst", "name": "Tara", "title": "Analyst", "department": "leadership", "catalog_only": true, "jobs": [{"role": "analyst"}]},
+    {"key": "analyst", "name": "Tara", "title": "Analyst", "department": "leadership", "catalog_only": true, "owner_contact": true, "jobs": [{"role": "analyst"}]},
     {"key": "tool_maker", "name": "Farah", "title": "Tool maker", "department": "technology", "catalog_only": true, "jobs": [{"role": "tool_maker"}]},
     {"key": "marketing_lead", "leads": true, "name": "Marketing lead", "title": "Marketing lead", "department": "marketing", "person_only": true, "does": "Decides how the business is made known, and what is posted."},
     {"key": "social_writer", "name": "Social media writer", "title": "Social media writer", "department": "marketing", "person_only": true, "does": "Takes the photos and writes the posts."},

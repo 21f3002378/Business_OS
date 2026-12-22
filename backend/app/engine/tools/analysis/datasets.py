@@ -174,6 +174,28 @@ def _typed(doc: DatasetDoc, frame: pd.DataFrame) -> pd.DataFrame:
     return frame.reset_index(drop=True)
 
 
+def frame_from_table(doc: DatasetDoc, columns: list[str], rows: list[list[Any]]) -> pd.DataFrame:
+    """A frame from rows that were given, not read (an exam case needs no records): the columns
+    by their keys, the rows in that order. Money is whole paise, dates as ``2026-12-15``."""
+    if len(rows) > MOST_ROWS:
+        raise NeedsHelp(TOO_MANY)
+    return _typed(doc, pd.DataFrame([list(each) for each in rows], columns=list(columns)))
+
+
+def with_aliases(
+    frame: pd.DataFrame, doc: DatasetDoc, alias_of: Callable[[str], str]
+) -> pd.DataFrame:
+    """The same frame with every person or business of a ``contact`` column replaced by its
+    alias ("Customer A"), so nothing made from it names anyone (D68)."""
+    frame = frame.copy()
+    for each in doc.columns:
+        if each.kind == "contact" and each.key in frame:
+            frame[each.key] = frame[each.key].map(
+                lambda value: alias_of(str(value)) if pd.notna(value) and str(value) else None
+            )
+    return frame
+
+
 def values_of(frame: pd.DataFrame, column: str) -> list[str]:
     """The different values of a list column, the most common first, at most 30."""
     if column not in frame:

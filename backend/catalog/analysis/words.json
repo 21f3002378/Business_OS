@@ -105,7 +105,15 @@
       "guess_label": "a rough guess",
       "others": "Others",
       "unit_hours": "hours",
-      "unit_minutes": "minutes"
+      "unit_minutes": "minutes",
+      "not_answerable": {
+        "not_in_the_records": "The records do not hold this.",
+        "about_what_people_will_do": "This asks what a person will do; the numbers cannot say it.",
+        "not_about_numbers": "This is not a question about the numbers.",
+        "needs_code": "This needs a calculation I do not have; ask it in another way."
+      },
+      "choice_failed": "I could not work out how to answer this from the records. Ask it in another way.",
+      "plain_none": "There is nothing in the records to say about this."
     },
     "hi": {
       "empty": "चुने हुए समय के लिए इसका कोई रिकॉर्ड नहीं है।",
@@ -188,7 +196,15 @@
       "guess_label": "मोटा अंदाज़ा",
       "others": "बाकी",
       "unit_hours": "घंटे",
-      "unit_minutes": "मिनट"
+      "unit_minutes": "मिनट",
+      "not_answerable": {
+        "not_in_the_records": "रिकॉर्ड में यह नहीं है।",
+        "about_what_people_will_do": "यह सवाल पूछता है कि कोई इंसान क्या करेगा; आँकड़े यह नहीं बता सकते।",
+        "not_about_numbers": "यह आँकड़ों के बारे में सवाल नहीं है।",
+        "needs_code": "इसके लिए ऐसा हिसाब चाहिए जो मेरे पास नहीं है; इसे किसी और तरह से पूछिए।"
+      },
+      "choice_failed": "रिकॉर्ड से इसका जवाब निकालने का तरीका तय नहीं हो सका। इसे किसी और तरह से पूछिए।",
+      "plain_none": "रिकॉर्ड में इसके बारे में बताने लायक कुछ नहीं है।"
     }
   }
 }
