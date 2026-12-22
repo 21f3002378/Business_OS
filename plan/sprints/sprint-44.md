@@ -127,7 +127,7 @@ A question counts as right when the dataset and function match and the settings 
 
 **Done when:** the venv and `node_modules` have the packages, the backend and frontend checks pass, and the notices name each new package with its licence.
 
-### S44-02 Datasets: the registry, the catalog and the core datasets (P0, 4 h)
+### S44-02 Datasets: the registry, the catalog and the core datasets (P0, 4 h) — done 2026-12-22 (money and ai_work; registry; Pack.datasets)
 
 1. **The catalog folder `analysis`:** add `"analysis"` to `FOLDERS` in `app/engine/catalog/paths.py`; a line in `catalog/README.md` ("Datasets, functions, the words of fact lines, the weekly charts and the price check rules: read by `app/engine/tools/analysis/`").
 2. **`catalog/analysis/datasets.json`** (version 1). One entry a dataset:

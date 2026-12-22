@@ -24,5 +24,6 @@ file here, not a change in Python (D9, D174). The folder is read through one hel
 | `models/` | Which model answers for which tier, and its price | `app/config.py`, `app/engine/gateway/routes.py` |
 | `credits/` | Prices of the kinds of work | `app/services/credits.py` |
 | `video/` | Settings and words of the media desk: machines, pauses, private patterns | `app/engine/tools/media/` |
+| `analysis/` | Datasets, functions, the words of fact lines, the weekly charts and the price check rules | `app/engine/tools/analysis/` |
 
 Trade words (candle, reel, footage ...) may be used here and nowhere in the Python code (D194).

@@ -78,3 +78,8 @@ def load_workforce() -> None:
     )
     register_looks(*talk_looks.CORE_LOOKS)
     load_abilities()
+    # The tables of the analysis that belong to the core (sprint 44)
+    from app.engine.tools.analysis import core_sets
+    from app.engine.tools.analysis.datasets import register_datasets
+
+    register_datasets(*core_sets.CORE)

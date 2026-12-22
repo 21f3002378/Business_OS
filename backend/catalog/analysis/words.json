@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "directions": {"in": "Money in", "out": "Money out"},
+  "categories": {
+    "sales": "Sales",
+    "customer_advance": "Paid ahead by customers",
+    "owner_funds": "From the owner",
+    "supplies": "Supplies",
+    "wages": "Wages",
+    "rent": "Rent",
+    "utilities": "Electricity, gas and water",
+    "marketing": "Marketing",
+    "platform_fees": "Marketplace fees",
+    "other": "Other"
+  },
+  "states": {
+    "done": "Done",
+    "needs_help": "Needed help",
+    "failed": "Failed",
+    "waiting": "Waiting",
+    "other": "Other"
+  }
+}

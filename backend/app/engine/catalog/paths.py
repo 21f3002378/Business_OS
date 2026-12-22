@@ -31,6 +31,7 @@ FOLDERS = [
     "models",
     "credits",
     "video",
+    "analysis",
 ]
 
 
