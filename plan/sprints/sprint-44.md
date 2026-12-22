@@ -256,7 +256,7 @@ A question counts as right when the dataset and function match and the settings 
 
 **Done when:** the migration runs from an empty database, one step down and up, and the rule tests are green.
 
-### S44-06 Sheets in: CSV and XLSX to a dataset (P0, 3.5 h)
+### S44-06 Sheets in: CSV and XLSX to a dataset (P0, 3.5 h) — done 2026-12-22 (sheets in: CSV and Excel, owner routes with base64 JSON)
 
 **`app/services/records/sheets.py`** (the reading is pure code, so it may run in the web request; no model):
 

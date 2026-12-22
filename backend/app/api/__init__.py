@@ -12,6 +12,7 @@ def register_api(app: Flask) -> None:
         account,
         admin,
         agreement,
+        analysis,
         builder,
         chat,
         companies,
@@ -85,6 +86,7 @@ def register_api(app: Flask) -> None:
         files,
         forms,
         media,
+        analysis,
     )
     for module in core:
         app.register_blueprint(module.bp, url_prefix=API_PREFIX)

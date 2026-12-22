@@ -83,3 +83,6 @@ def load_workforce() -> None:
     from app.engine.tools.analysis.datasets import register_datasets
 
     register_datasets(*core_sets.CORE)
+    from app.services.records import sheets
+
+    sheets.register()

@@ -39,8 +39,8 @@ class ColumnDoc(_Strict):
 
 
 class DatasetDoc(_Strict):
-    key: str = Field(pattern=r"^[a-z][a-z0-9_]{0,39}$")
-    label: str = Field(min_length=1, max_length=60)
+    key: str = Field(pattern=r"^[a-z][a-z0-9_]{0,39}(:[0-9]{1,6})?$")
+    label: str = Field(min_length=1, max_length=80)
     about: str = Field(min_length=1, max_length=400)
     # The column that says on which day a row happened; the period of a question cuts on it
     date: str | None = None
