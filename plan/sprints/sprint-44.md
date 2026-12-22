@@ -333,7 +333,7 @@ A question counts as right when the dataset and function match and the settings 
 
 **Done when:** the exam file exists with 20 cases and passes with the stand-in model.
 
-### S44-09 Excel out (P0, 2 h)
+### S44-09 Excel out (P0, 2 h) — done 2026-12-22 (Excel out with native chart, text always text)
 
 **`app/services/records/sheets_out.py`**, route `GET /companies/<id>/analysis/results/<result_id>/xlsx` (owner; no model; made from the kept result):
 

@@ -13,6 +13,7 @@ from datetime import datetime
 from typing import Any
 
 from flask import Blueprint, g, request
+from flask import Response as HttpResponse
 from flask_security import auth_required, current_user
 from pydantic import BaseModel, ConfigDict, Field
 from spectree import Response
@@ -22,7 +23,9 @@ from app.api.spec import spec
 from app.core.errors import ValidationFailedError
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services.records import sheets
+from app.engine.packs import enabled_packs
+from app.services.company.companies import get_company
+from app.services.records import analysis, sheets, sheets_out
 
 bp = Blueprint("analysis", __name__)
 TAGS = ["Analysis"]
@@ -155,3 +158,112 @@ def put_away(company_id, sheet_id):
     """Put a sheet away. It is no table to ask about any more; its rows stay."""
     found = sheets.archive(g.company_id, sheet_id, actor=Actor.for_user(current_user))
     return _sheet_out(found)
+
+
+class AskIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    question: str = Field(min_length=1, max_length=2000)
+
+
+class AskOut(BaseModel):
+    task_id: uuid.UUID
+
+
+class ResultOut(BaseModel):
+    id: uuid.UUID
+    seq: int
+    question: str
+    asked_by: str
+    dataset: str | None
+    function: str | None
+    settings: dict[str, Any]
+    state: str
+    table_columns: list[Any]
+    table_rows: list[Any]
+    chart: dict[str, Any]
+    sentences: list[str]
+    plain: bool
+    language: str
+    created_at: datetime
+
+
+class ResultsOut(BaseModel):
+    results: list[ResultOut]
+
+
+class MaybeResultOut(BaseModel):
+    result: ResultOut | None
+
+
+class ExamplesOut(BaseModel):
+    examples: list[str]
+
+
+def _result_out(found) -> ResultOut:
+    return ResultOut.model_validate(found, from_attributes=True)
+
+
+@bp.post(f"{BASE}/ask")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(json=AskIn, resp=Response(HTTP_201=AskOut, **_ERRORS), tags=TAGS)
+def ask_tara(company_id):
+    """Ask Tara a question about the numbers. The answer comes in a minute."""
+    body: AskIn = request.context.json
+    task_id = analysis.ask(
+        g.company_id,
+        body.question,
+        actor=Actor.for_user(current_user),
+        user_id=current_user.id,
+    )
+    return AskOut(task_id=task_id), 201
+
+
+@bp.get(f"{BASE}/results")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=Response(HTTP_200=ResultsOut, **_ERRORS), tags=TAGS)
+def list_the_results(company_id):
+    """Tara's earlier answers, the newest first."""
+    limit = min(max(request.args.get("limit", 10, type=int), 1), 50)
+    before = request.args.get("before", type=int)
+    found = analysis.list_results(g.company_id, limit=limit, before=before)
+    return ResultsOut(results=[_result_out(each) for each in found])
+
+
+@bp.get(f"{BASE}/results/by-task/<uuid:task_id>")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=Response(HTTP_200=MaybeResultOut, **_ERRORS), tags=TAGS)
+def result_of_task(company_id, task_id):
+    """The answer to one question, or none yet."""
+    found = analysis.result_by_task(g.company_id, task_id)
+    return MaybeResultOut(result=_result_out(found) if found else None)
+
+
+@bp.get(f"{BASE}/examples")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=Response(HTTP_200=ExamplesOut, **_ERRORS), tags=TAGS)
+def examples(company_id):
+    """Questions the owner can press, for this kind of company."""
+    company = get_company(g.company_id)
+    language = "hi" if getattr(company, "language", "en") == "hi" else "en"
+    return ExamplesOut(examples=analysis.examples_for(enabled_packs(g.company_id), language))
+
+
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+@bp.get(f"{BASE}/results/<uuid:result_id>/xlsx")
+@auth_required()
+@company_access(role="owner")
+def download_result(company_id, result_id):
+    """The answer as an Excel file: the table, a chart and what was asked."""
+    found = analysis.get_result(g.company_id, result_id)
+    return HttpResponse(
+        sheets_out.make_file(found),
+        mimetype=XLSX,
+        headers={"Content-Disposition": f'attachment; filename="{sheets_out.file_name(found)}"'},
+    )
