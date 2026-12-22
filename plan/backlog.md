@@ -410,3 +410,4 @@ Later, one by one, after the stop named or when Mohit asks:
 - Sprint 40: the public link of the review is built and off (`VIDEO_REVIEW_LINK_ON`, D191); the limit of requests is kept in the process, so with several web processes use Redis when the app goes online (sprint 48).
 - Sprint 40: a comment pasted by the owner about a heading becomes the kind "other"; reading the new heading words out of the message needs a second step (`ab.fill_form`) and an exam.
 - Sprint 40: the Delivery manager is offered as an AI post only when every one of its kinds of work has a saved score; the new `ab.sort.review_note` needs its exam (r01-r20) measured with `check-post delivery_manager --save`.
+- Sprint 39: after the edit list is built the owner cannot change the plan any more ("There is no plan to change yet"); round 2 comes from the client review. Say so in the words of the page.

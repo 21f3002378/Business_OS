@@ -209,4 +209,10 @@ def phrases(company_id: uuid.UUID, task_id: uuid.UUID, settings: dict[str, Any])
 
 
 def phrase_list(transcript: MediaTranscript) -> list[Phrase]:
-    return [Phrase(**each) for each in transcript.phrases or []]
+    """The phrases of a transcript. The private mark is made again from the text each time, so
+    that a list made before a pattern was added or mended never lets a number through."""
+    found = [Phrase(**each) for each in transcript.phrases or []]
+    for each in found:
+        if "private" not in each.marks and (kinds := private_kinds(each.text)):
+            each.marks = {**each.marks, "private": kinds}
+    return found

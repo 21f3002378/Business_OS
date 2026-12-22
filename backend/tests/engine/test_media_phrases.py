@@ -172,3 +172,22 @@ def test_the_job_needs_the_words_first(company_id, tmp_path, app, monkeypatch):
     media = keep(company_id, clip(tmp_path / "m.mp4", seconds=1), uuid.uuid4(), "main")
     with pytest.raises(jobs.JobFailed):
         phrases.phrases(company_id, uuid.uuid4(), {"file_id": str(media.id)})
+
+
+def test_a_stored_list_without_the_private_mark_gets_it_when_read():
+    from types import SimpleNamespace
+
+    from app.engine.tools.media.phrases import phrase_list
+
+    stored = {
+        "id": "P001",
+        "file_id": "f",
+        "start": 0.0,
+        "end": 2.0,
+        "text": "98765 -43210,",
+        "speaker": None,
+        "pause_before": None,
+        "marks": {},
+    }
+    (phrase,) = phrase_list(SimpleNamespace(phrases=[stored]))
+    assert phrase.marks["private"] == ["phone"]
