@@ -198,7 +198,7 @@ The last point is the proof that one workflow can call another.
 3. **Scoring** (for the checkpoint): `flask media-speakers-score --file <main file id> --expected <path>` (next to `flask media-add` in `app/cli/`): for each phrase of the newest transcript, the expected speaker is the one whose lines cover most of the phrase's time; it prints "N of M phrases right (P%)", and the camera starts found against the expected ones.
 4. **Tests:** `test_speakers_score_counts_by_time_overlap` (pure, fixed lists).
 
-### S42-03 Loudness curves, putting files in step, the mix (P0, 4 h, the Opus helper looks at it with S42-04)
+### S42-03 Loudness curves, putting files in step, the mix (P0, 4 h, the Opus helper looks at it with S42-04) — done 2026-12-22 (on the sample: cam_b starts_at 1.298, cam_a −0.002, trust 4.5 to 5)
 
 New engine module **`app/engine/tools/media/speakers.py`** (pure code where it can be; ffmpeg only to decode).
 
