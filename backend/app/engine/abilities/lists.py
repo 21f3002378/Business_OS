@@ -75,6 +75,8 @@ class TextPlan(_Strict):
     most_sentences: int | None = Field(default=None, ge=1, le=30)
     # A fixed layout: one "Label: ..." line each, in this order
     layout: tuple[Line, ...] = ()
+    # A name-like word (a capital letter, not the first word of a sentence) must stand in the facts
+    names_from_facts: bool = False
     # What code writes when the model could not: {fact_key} stands for a fact; empty = a list
     plain: str = Field(default="", max_length=600)
 

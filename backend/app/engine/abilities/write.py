@@ -72,6 +72,25 @@ def sentences_of(text: str) -> list[str]:
     return [each.strip() for each in _SENTENCE_END.split(text) if each.strip()]
 
 
+_DEVANAGARI = re.compile("[\u0900-\u097f]")
+_LABEL = re.compile(r"^\s*[^\W\d_][\w ]{0,30}:\s*")
+_WORD = re.compile(r"[^\W\d_][\w'\u2019-]*", re.UNICODE)
+
+
+def names_not_in(text: str, stood: str) -> list[str]:
+    """Words with a capital letter that do not start a sentence, a line, a label or a piece, and
+    that are in no fact. A made-up name is found this way; a word that starts a sentence is not."""
+    seen = set(list_words(stood))
+    found: list[str] = []
+    for line in text.splitlines():
+        for piece in line.split("|"):
+            for sentence in _SENTENCE_END.split(_LABEL.sub("", piece, count=1)):
+                for word in _WORD.findall(sentence)[1:]:
+                    if word[:1].isupper() and set(list_words(word)) - seen and word not in found:
+                        found.append(word)
+    return found
+
+
 def layout_of(plan: TextPlan, text: str) -> tuple[dict[str, str], list[str]]:
     """The lines of a text with a fixed layout, by label, and what is wrong with them."""
     found: dict[str, str] = {}
@@ -142,7 +161,15 @@ def read_text(
     for key in plan.must_contain:
         if facts.get(key) and not _named(str(facts[key]), text):
             problems.append(f"text: name {key.replace('_', ' ')}: {facts[key]}.")
-    return {"text": text, "plain": False}, problems
+    names_checked = True
+    if plan.names_from_facts:
+        if _DEVANAGARI.search(text):
+            names_checked = False  # no capital letters there: the names are not checked
+        elif strange := names_not_in(text, stood):
+            problems.append(
+                f"text: {', '.join(strange)} is a name that is in no fact. Use names of the facts."
+            )
+    return {"text": text, "plain": False, "names_checked": names_checked}, problems
 
 
 def facts_of(plan: TextPlan, facts: dict[str, Any], language: str) -> dict[str, Any]:
