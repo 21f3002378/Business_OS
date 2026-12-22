@@ -113,7 +113,7 @@ A question counts as right when the dataset and function match and the settings 
 
 ## Tasks
 
-### S44-01 Dependencies and notices (P0, 1.5 h)
+### S44-01 Dependencies and notices (P0, 1.5 h) — done 2026-12-22 (pandas 3.1.2, openpyxl 3.1.5, chart.js 4.6.3)
 
 1. **Backend** (`backend/pyproject.toml`, main `dependencies`, each with a comment):
    - `pandas>=2.2,<4` (BSD-3-Clause): the tables of the analysis;

@@ -121,3 +121,18 @@ def test_grams_in_recipes_and_kilograms_in_stock_agree_over_a_whole_run(ctx, own
     used = -sum(m.quantity for m in made if m.item_id == wax.id)
     assert used > 0
     assert used * 1000 == expected
+
+
+def test_no_pandas_outside_the_analysis():
+    """pandas is heavy: only the analysis code and the datasets of the packs import it, so a web
+    request that does not analyse never loads it (sprint 44)."""
+    here = Path(__file__).resolve().parents[2] / "app"
+    allowed = here / "engine" / "tools" / "analysis"
+    found = []
+    for path in here.rglob("*.py"):
+        if path.name == "datasets.py" or allowed in path.parents:
+            continue
+        text = path.read_text(encoding="utf8")
+        if re.search(r"^\s*(import pandas|from pandas)", text, re.MULTILINE):
+            found.append(str(path.relative_to(here)))
+    assert not found, f"pandas is imported outside the analysis: {found}"
