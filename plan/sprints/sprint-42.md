@@ -335,7 +335,7 @@ New pack module **`app/packs/video/talks.py`** (the word "talk" is plain; no tra
    - `test_sound_only_gets_a_still_and_chapter_titles`;
    - `test_filler_words_dropped_only_on_tight_with_scribe` (P2).
 
-### S42-07 Render and checks of a talk (P0, 4 h)
+### S42-07 Render and checks of a talk (P0, 4 h) — done 2026-12-22 (the MP3 of point 2 is P1 and goes to the backlog)
 
 1. **Render** (`render.py`):
    - `_piece`: a range with `picture` reads the picture from that file at `start + shift` (`-ss`, input 0, `0:v:0`) and the sound from `source` at `start` (input 1, `1:a:0`); a range in an edit with `still` reads `-f lavfi -i color=c=#<colour>:s=<W>x<H>:r=25` as the picture;

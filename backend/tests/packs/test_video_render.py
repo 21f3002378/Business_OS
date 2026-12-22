@@ -331,3 +331,125 @@ def test_peaks_that_would_stop_the_gain_are_limited_a_little_first():
     assert "linear=false" in render._second_pass(far, -14.0)
     # A quieter target needs less gain: the same talk is left alone
     assert "alimiter" not in render._second_pass(over, -23.0)
+
+
+# --- S42-07: the picture of a camera, a still picture for sound only ----------------------------
+
+
+def _color_video(path, colour, seconds=10):
+    ffmpeg.run_ffmpeg(
+        ["-f", "lavfi", "-i", f"color=c={colour}:s=320x240:r=25:d={seconds}",
+         "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(path)]
+    )  # fmt: skip
+    return path
+
+
+def _tone(path, seconds=10):
+    ffmpeg.run_ffmpeg(
+        ["-f", "lavfi", "-i", f"sine=f=300:r=48000:d={seconds}", "-c:a", "pcm_s16le", str(path)]
+    )
+    return path
+
+
+def _pixel(path, at):
+    out = path.with_suffix(".raw")
+    ffmpeg.run_ffmpeg(
+        ["-ss", str(at), "-i", str(path), "-frames:v", "1", "-vf", "scale=1:1",
+         "-pix_fmt", "rgb24", "-f", "rawvideo", str(out)]
+    )  # fmt: skip
+    return tuple(out.read_bytes()[:3])
+
+
+def _plain_edit(ranges, **more):
+    return {"ranges": ranges, "total": ranges[-1]["out_end"], "loudness": -16, **more}
+
+
+def test_render_takes_picture_from_the_camera_and_sound_from_the_mix(ctx, tmp_path):
+    sound = _tone(tmp_path / "mix.wav")
+    sources = {
+        "main": sound,
+        "red": _color_video(tmp_path / "red.mp4", "red"),
+        "blue": _color_video(tmp_path / "blue.mp4", "blue"),
+    }
+    edit = _plain_edit(
+        [
+            {"source": "main", "start": 0.0, "end": 2.0, "out_start": 0.0, "out_end": 2.0,
+             "picture": {"file_id": "red", "shift": 0.0}, "split_after": True},
+            {"source": "main", "start": 2.0, "end": 4.0, "out_start": 2.0, "out_end": 4.0,
+             "picture": {"file_id": "blue", "shift": -1.0}, "split_before": True},
+        ]
+    )  # fmt: skip
+    target = tmp_path / "made.mp4"
+    report = render.render(edit, sources, target, work=tmp_path / "work")
+    assert abs(report["duration"] - 4.0) < 0.2 and report["width"] == 320
+    red, blue = _pixel(target, 1.0), _pixel(target, 3.0)
+    assert red[0] > 150 > red[2] and blue[2] > 150 > blue[0]
+    assert abs(report["loudness_before"] + 16) < 30  # the sound is the tone's
+
+
+def test_render_of_sound_only_makes_a_still_video(ctx, tmp_path):
+    sources = {"main": _tone(tmp_path / "mix.wav")}
+    edit = _plain_edit(
+        [{"source": "main", "start": 0.0, "end": 3.0, "out_start": 0.0, "out_end": 3.0}],
+        still={"colour": "101820", "frame": [640, 360]},
+    )
+    target = tmp_path / "made.mp4"
+    report = render.render(edit, sources, target, work=tmp_path / "work")
+    assert (report["width"], report["height"]) == (640, 360)
+    assert abs(report["duration"] - 3.0) < 0.2 and _pixel(target, 1.0)[0] < 60
+
+
+def test_render_args_of_a_plain_edit_are_unchanged(ctx, tmp_path):
+    source = _color_video(tmp_path / "v.mp4", "green", 3)
+    (tmp_path / "w").mkdir()
+    seen = []
+    original = ffmpeg.run_ffmpeg
+    try:
+        ffmpeg.run_ffmpeg = lambda args, **kw: (seen.append(list(args)), original(args, **kw))[1]
+        render._piece(
+            0, {"source": "s", "start": 0.5, "end": 1.5}, {"fade_seconds": 0}, source,
+            render.source_info(source), (320, 240), 25.0, ["-c:v", "libx264"], tmp_path / "w",
+        )  # fmt: skip
+    finally:
+        ffmpeg.run_ffmpeg = original
+    args = seen[0]
+    assert args.count("-i") == 2 and "anullsrc" in " ".join(args)
+    assert args[args.index("-map") + 1] == "0:v:0"
+
+
+def _talk_edit(**more):
+    ranges = [
+        {"out_start": 0.0, "out_end": 5.0, "picture": {"file_id": "a", "shift": 0}},
+        {"out_start": 5.0, "out_end": 5.9, "picture": {"file_id": "b", "shift": 0}},
+        {"out_start": 5.9, "out_end": 60.0, "picture": {"file_id": "a", "shift": 0}},
+    ]
+    talk = {"switch_at_least": 1.5, "chapters_least": 3, "chapter_least_seconds": 15,
+            "how": "tracks", "names": {"T1": "Vikram", "T2": "Asha"},
+            "shares": {"T1": 0.52, "T2": 0.48}, "overlap_seconds": 3.0}  # fmt: skip
+    sections = [{"title": "A", "start": 0.0}, {"title": "B", "start": 20.0},
+                {"title": "C", "start": 40.0}]  # fmt: skip
+    return {"ranges": ranges, "total": 60.0, "talk": talk, "sections": sections, **more}
+
+
+def _by(lines):
+    return {each["key"]: each for each in lines}
+
+
+def test_camera_hold_red_for_a_short_shot():
+    found = _by(check.check_talk(_talk_edit()))
+    assert not found["camera_hold"]["ok"] and "0.9 s at 00:05.0" in found["camera_hold"]["reason"]
+    assert found["chapters"]["ok"] and "Vikram 52%" in found["speakers"]["reason"]
+
+
+def test_chapters_red_for_a_chapter_past_the_end():
+    edit = _talk_edit()
+    edit["sections"][-1]["start"] = 55.0
+    assert not _by(check.check_talk(edit))["chapters"]["ok"]
+
+
+def test_speakers_line_says_one_voice():
+    edit = _talk_edit()
+    edit["talk"].update(how="one voice", shares={})
+    line = _by(check.check_talk(edit))["speakers"]
+    assert line["ok"] and "One voice" in line["reason"]
+    assert check.check_talk({"ranges": []}) == []

@@ -229,6 +229,83 @@ def check_loudness(report: str, target: float) -> list[dict[str, Any]]:
     return [loud, top]
 
 
+def check_talk(edit: dict[str, Any]) -> list[dict[str, Any]]:
+    """The lines of a talk of several people: the camera shots, the chapters, who speaks and the
+    cameras. Only when the edit list has ``talk`` (S42-07)."""
+    talk = edit.get("talk")
+    if not talk:
+        return []
+    lines: list[dict[str, Any]] = []
+    ranges = edit.get("ranges") or []
+    total = float(edit.get("total") or 0)
+    if any(each.get("picture") for each in ranges):
+        shots: list[list[Any]] = []
+        for each in ranges:
+            who = (each.get("picture") or {}).get("file_id")
+            span = float(each["out_end"]) - float(each["out_start"])
+            if shots and shots[-1][0] == who:
+                shots[-1][2] += span
+            else:
+                shots.append([who, float(each["out_start"]), span])
+        least = float(talk.get("switch_at_least") or 0)
+        short = [each for each in shots[:-1] if each[2] < least - 0.05]
+        lines.append(
+            _line("camera_hold", False, f"A shot of {short[0][2]:.1f} s at {_clock(short[0][1])}.")
+            if short
+            else _line("camera_hold", True, f"{len(shots)} shots, none shorter than {least:g} s.")
+        )
+    sections = edit.get("sections") or []
+    if sections and "start" in sections[0]:
+        lines.append(_chapters_line(sections, total, talk))
+    summary = talk.get("how")
+    if summary:
+        shares = ", ".join(
+            f"{talk['names'].get(key, key)} {round(100 * share)}%"
+            for key, share in (talk.get("shares") or {}).items()
+        )
+        if summary == "one voice":
+            lines.append(
+                _line("speakers", True, "One voice: one sound file, so nobody is told apart.")
+            )
+        else:
+            overlap = float(talk.get("overlap_seconds") or 0)
+            said = f"{summary}: {shares}" + (f"; two at once {overlap:.1f} s" if overlap else "")
+            lines.append(_line("speakers", True, said))
+    else:
+        lines.append(_line("speakers", False, "Who speaks was not worked out."))
+    if talk.get("cameras"):
+        left = talk.get("cameras_left") or []
+        said = f"{len(talk['cameras'])} cameras used, all in step with the sound."
+        if left:
+            said += f" Not used, not in step: {', '.join(left)}."
+        lines.append(_line("cameras_in_step", True, said))
+    return lines
+
+
+def _chapters_line(
+    sections: list[dict[str, Any]], total: float, talk: dict[str, Any]
+) -> dict[str, Any]:
+    starts = [float(each["start"]) for each in sections]
+    least = int(talk.get("chapters_least") or 1)
+    shortest = float(talk.get("chapter_least_seconds") or 0)
+    problem = None
+    if starts[0] != 0:
+        problem = "The first chapter does not start at 0:00."
+    elif len(starts) < least:
+        problem = f"There are {len(starts)} chapters; at least {least} are needed."
+    elif starts != sorted(starts):
+        problem = "The chapters are not in order."
+    else:
+        ends = [*starts[1:], total]
+        for number, (begin, end) in enumerate(zip(starts, ends, strict=True), 1):
+            if end - begin < shortest - 0.5:
+                problem = f"Chapter {number} is {end - begin:.0f} s at {_clock(begin)}."
+                break
+        if problem is None and total - starts[-1] < 10:
+            problem = f"The last chapter starts at {_clock(starts[-1])}, too close to the end."
+    return _line("chapters", problem is None, problem or f"{len(starts)} chapters, in order.")
+
+
 def checklist(
     path: Path,
     edit: dict[str, Any],
@@ -249,6 +326,7 @@ def checklist(
         check_words(edit, words or {}),
         check_pieces(edit),
         simple_caption_line(edit, settings),
+        *check_talk(edit),
     ]
     found, problem = _probe(path)
     streams = (found or {}).get("streams", [])

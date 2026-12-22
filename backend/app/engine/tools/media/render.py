@@ -221,6 +221,19 @@ def source_info(path: Path) -> SourceInfo:
     )
 
 
+def sound_info(path: Path) -> SourceInfo:
+    """A file whose picture is not used (a talk of sound only, or one whose picture comes from
+    other files): it needs sound; its size is not asked."""
+    found = _wrapped(ffmpeg.probe_json, path)
+    streams = found.get("streams", [])
+    if not any(each.get("codec_type") == "audio" for each in streams):
+        raise JobFailed(f"The file {path.name} has no sound, so it cannot be cut into a video.")
+    return SourceInfo(
+        width=0, height=0, fps=0.0, has_audio=True,
+        duration=float(found.get("format", {}).get("duration") or 0),
+    )  # fmt: skip
+
+
 def output_size(
     info: SourceInfo, quality: Quality, frame: dict[str, Any] | None = None
 ) -> tuple[int, int]:
@@ -314,7 +327,10 @@ def _piece(
     fps: float,
     codec: list[str],
     work: Path,
+    picture: tuple[Path, float] | None = None,
 ) -> tuple[Path, float]:
+    """One piece. ``picture`` (path, start in that file): the picture comes from another file than
+    the sound (a camera); with the edit's ``still`` there is no picture file at all."""
     start = float(each["start"])
     # On the frame grid, so that picture and sound of a piece are equally long
     frames = max(1, round((float(each["end"]) - start) * fps))
@@ -323,11 +339,24 @@ def _piece(
     target = work / f"piece{number:04d}.mkv"
     args = ["-ss", f"{start:.3f}", "-t", f"{length + 0.5:.3f}", "-i", str(source)]
     audio_input = "0:a:0"
-    if not info.has_audio:
+    picture_input = "0:v:0"
+    if picture is not None or edit.get("still"):
+        # The sound is the first input, the picture the second
+        if picture is not None:
+            path, at = picture
+            args += ["-ss", f"{max(0.0, at):.3f}", "-t", f"{length + 0.5:.3f}", "-i", str(path)]
+        else:
+            colour, (still_w, still_h) = edit["still"]["colour"], edit["still"]["frame"]
+            args += [
+                "-f", "lavfi", "-t", f"{length:.3f}",
+                "-i", f"color=c=0x{colour}:s={still_w}x{still_h}:r={fps}",
+            ]  # fmt: skip
+        picture_input = "1:v:0"
+    elif not info.has_audio:
         args += ["-f", "lavfi", "-t", f"{length:.3f}", "-i", f"anullsrc=r={AUDIO_RATE}:cl=stereo"]
         audio_input = "1:a:0"
     args += [
-        "-map", "0:v:0", "-map", audio_input, "-vf", video, "-af", sound,
+        "-map", picture_input, "-map", audio_input, "-vf", video, "-af", sound,
         *codec, "-c:a", "pcm_s16le", "-frames:v", str(frames), "-t", f"{length:.3f}", str(target),
     ]  # fmt: skip
     _wrapped(ffmpeg.run_ffmpeg, args)
@@ -488,8 +517,19 @@ def render(
     if not ranges:
         raise JobFailed("The edit list has no parts to keep, so there is nothing to render.")
     chosen = QUALITIES[quality]
-    infos = {key: source_info(path) for key, path in sources.items()}
-    first = infos[str(ranges[0]["source"])]
+    still = edit.get("still")
+    pictures = {str(each["picture"]["file_id"]) for each in ranges if each.get("picture")}
+    infos = {
+        key: (sound_info(path) if still or key not in pictures and pictures else source_info(path))
+        for key, path in sources.items()
+    }
+    if still:
+        first = SourceInfo(width=int(still["frame"][0]), height=int(still["frame"][1]), fps=25.0,
+                           has_audio=True, duration=0.0)  # fmt: skip
+    elif ranges[0].get("picture"):
+        first = infos[str(ranges[0]["picture"]["file_id"])]
+    else:
+        first = infos[str(ranges[0]["source"])]
     size = output_size(first, chosen, edit.get("frame"))
     fps = first.fps
     encoder = _encoder()
@@ -504,7 +544,15 @@ def render(
             raise JobFailed("A part of the edit list comes from a file that is not on this order.")
         if float(each["end"]) <= float(each["start"]):
             raise JobFailed("A part of the edit list ends before it begins.")
-        pieces.append(_piece(number, each, edit, sources[key], infos[key], size, fps, codec, work))
+        seen = None
+        if each.get("picture"):
+            camera = str(each["picture"]["file_id"])
+            if camera not in sources:
+                raise JobFailed("A camera of the edit list is not a file of this order.")
+            seen = (sources[camera], float(each["start"]) + float(each["picture"]["shift"]))
+        pieces.append(
+            _piece(number, each, edit, sources[key], infos[key], size, fps, codec, work, seen)
+        )
     total = sum(length for _, length in pieces)
 
     # 2. join them, without encoding again

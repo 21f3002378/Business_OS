@@ -621,6 +621,8 @@ def build_talk_edit(
     built["talk"] = {
         "switch_at_least": talk.switch_at_least,
         "wide_every": talk.wide_every,
+        "chapters_least": talk.chapters_least,
+        "chapter_least_seconds": talk.chapter_least_seconds,
         "how": summary.get("how", "one voice"),
         "names": summary.get("names", {}),
         "shares": summary.get("shares", {}),
@@ -676,6 +678,9 @@ def _with_picture(
             notes.append(lines["no_wide_line"])
         used = sorted({str(each["camera"]) for each in shots if each.get("camera")})
         built["talk"]["cameras"] = used
+        built["talk"]["cameras_left"] = [
+            each["who"] for each in own if not (each["in_step"] and not each["left_out"])
+        ]
     elif main.kind == "audio":
         built = cameras.with_still(built, talk.still_colour, talk.still_frame)
     built["talk"]["notes"] = notes
