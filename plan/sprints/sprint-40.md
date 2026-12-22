@@ -143,7 +143,7 @@ The three differ in how the panel and the chart sit:
 
 Groww-like and calm (D107), with sample names only. Mohit chooses at stop C; sprint 45 builds his choice.
 
-### S40-08 Checks, report and stop C (P0, 4 h)
+### S40-08 Checks, report and stop C (P0, 4 h) — done 2026-12-22 (stop C next)
 
 1. All checks as in S34-12. The browser check of the whole video chain in the sample studio: message → brief → files → doubts → plan → cut → review → round 2 → approve → delivery → bill.
 2. The measuring results of sprints 34 to 40 in one table, with the cost against $1.

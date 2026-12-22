@@ -47,3 +47,7 @@ Built on 2026-12-22 on branch `sprint-40` (from `sprint-39`). Local commits only
 - The public link needs a request limit in Redis when the app has more than one web process (sprint 48, online).
 - A pasted wish about a heading needs a second step to read the new words.
 - After the edit list is built, "Change" on the plan says "There is no plan to change yet"; round 2 is the way.
+
+## Last full run
+
+Backend `pytest -n 4`: 2906 passed, 2 skipped, 1 failed: `test_the_celery_job_may_be_delivered_twice` (the known flaky test; it passes alone). Ruff clean. Frontend 882 tests, lint and build ok.
