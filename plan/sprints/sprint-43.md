@@ -484,7 +484,7 @@ New pack module **`app/packs/video/stories.py`** (the word "story" never in it; 
 4. Hindi lines in `i18n/pages.hi.json`. Vitest: the story block, the voice select shows only valid consents, the play buttons, the shots row.
 5. **`docs/media-machines.md`** (S43-01) and **`docs/structure.md`**: the new modules (`voice.py`, `voice_script.py`, `stories.py`, `voice_consents.py`, `pick_shots.py`) and data files (`voice.json`, `voice_consent.json`, `stories.json`, `delivery.json`, `rules/shots.json`, `texts/story_script.json`).
 
-### S43-13 The sample story, and the real check on this laptop (P0, 2.5 h)
+### S43-13 The sample story, and the real check on this laptop (P0, 2.5 h) — done 2026-12-22 (real Chatterbox on the CPU, see the report)
 
 1. **`scripts/samples/make_story_sample.py OUTDIR`** (made-up, no real person):
    - `consent_en.wav`: the Windows voice "Microsoft Zira Desktop" reads the consent sentence for the made-up speaker "Asha" (the sample studio's made-up client);
