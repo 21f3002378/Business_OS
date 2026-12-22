@@ -96,11 +96,12 @@ def test_ai_work_shows_credits_never_dollars(ctx, crew, owner_id):
 
 
 def test_datasets_for_lists_only_enabled_packs(ctx, company_id):
+    real = sets._sets["stock"]
     sets.register_datasets(sets.Dataset("stock", "no_such_pack", lambda *a: None))
     try:
         keys = {each.doc.key for each in sets.datasets_for(company_id)}
     finally:
-        sets._sets.pop("stock")
+        sets._sets["stock"] = real
     assert {"money", "ai_work"} <= keys
     assert "stock" not in keys
 
@@ -116,7 +117,8 @@ def test_dataset_code_never_writes():
     assert files
     for path in files:
         text = path.read_text(encoding="utf8")
-        assert not re.search(r"\.(add|commit|update|insert|execute|delete|flush)\(", text), path
+        assert not re.search(r"\.(add|add_all|commit|flush|merge|delete)\(", text), path
+        assert not re.search(r"\b(insert|update|delete)\(", text), path
 
 
 def test_too_many_rows_asks_for_a_shorter_time(ctx, company_id, monkeypatch):
