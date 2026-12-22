@@ -11,6 +11,7 @@ import {
   fileAsText,
   listExamples,
   listResults,
+  latestPriceCheck,
   listSheets,
   lookAtSheet,
   putSheetAway,
@@ -20,6 +21,7 @@ import {
 import { addAiPost, listPosts } from '@/api/posts.js'
 import LoadError from '@/components/common/LoadError.vue'
 import AnswerCard from '@/components/numbers/AnswerCard.vue'
+import PriceCheck from '@/components/results/PriceCheck.vue'
 import { useSessionStore } from '@/stores/session.js'
 
 /** Ask Tara about the numbers, earlier answers, and the sheets you keep for her. */
@@ -40,6 +42,7 @@ const answer = ref(null)
 const results = ref([])
 const more = ref(false)
 const sheets = ref([])
+const prices = ref(null)
 const problem = ref('')
 
 let timer = null
@@ -49,17 +52,19 @@ onBeforeUnmount(stop)
 async function load() {
   problem.value = ''
   try {
-    const [posts, shown, found, kept] = await Promise.all([
+    const [posts, shown, found, kept, checked] = await Promise.all([
       listPosts(companyId.value),
       listExamples(companyId.value),
       listResults(companyId.value, { limit: 11 }),
       listSheets(companyId.value),
+      latestPriceCheck(companyId.value),
     ])
     hasTara.value = posts.posts.some((each) => each.key === POST && each.holder === 'ai')
     examples.value = shown.examples.slice(0, 4)
     more.value = found.results.length > 10
     results.value = found.results.slice(0, 10)
     sheets.value = kept.sheets
+    prices.value = checked.result
   } catch (error) {
     problem.value = error.message
   }
@@ -323,6 +328,14 @@ const active = computed(() => sheets.value.filter((each) => each.state === 'acti
           text
           @click="showMore"
         />
+      </div>
+
+      <div
+        v-if="hasTara && prices"
+        class="card"
+      >
+        <h2>Prices</h2>
+        <PriceCheck :result="prices" />
       </div>
 
       <div class="card">

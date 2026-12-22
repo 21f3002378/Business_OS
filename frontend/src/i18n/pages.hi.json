@@ -1508,5 +1508,17 @@
  "Show the chart": "चार्ट दिखाएँ",
  "Download as Excel": "Excel में डाउनलोड करें",
  "These sentences were written by the software, not by Tara.": "ये वाक्य सॉफ़्टवेयर ने लिखे हैं, तारा ने नहीं।",
- "{} rows. What each column holds:": "{} पंक्तियाँ। हर कॉलम में क्या है:"
+ "{} rows. What each column holds:": "{} पंक्तियाँ। हर कॉलम में क्या है:",
+ "Worth raising": "बढ़ाने लायक",
+ "Keep the price": "दाम वही रखें",
+ "Not enough work to say": "कहने के लिए काम काफ़ी नहीं",
+ "Jobs": "काम",
+ "Price now": "अभी का दाम",
+ "Average price": "औसत दाम",
+ "Rounds": "दौर",
+ "Hours": "घंटे",
+ "Earned an hour": "प्रति घंटा कमाई",
+ "There are no services with jobs to look at yet.": "अभी देखने के लिए ऐसी कोई सेवा नहीं जिसमें काम हुआ हो।",
+ "Your work earns {} an hour on average.": "आपका काम औसतन {} प्रति घंटा कमाता है।",
+ "Changed to {}.": "{} कर दिया गया।"
 }

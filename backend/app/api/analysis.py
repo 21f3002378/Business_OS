@@ -267,3 +267,16 @@ def download_result(company_id, result_id):
         mimetype=XLSX,
         headers={"Content-Disposition": f'attachment; filename="{sheets_out.file_name(found)}"'},
     )
+
+
+class PriceCheckOut(BaseModel):
+    result: dict[str, Any] | None
+
+
+@bp.get(f"{BASE}/price-check")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=Response(HTTP_200=PriceCheckOut, **_ERRORS), tags=TAGS)
+def price_check(company_id):
+    """The cards of the newest price check, or none yet."""
+    return PriceCheckOut(result=analysis.latest_price_check(g.company_id))

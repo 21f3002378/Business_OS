@@ -16,6 +16,7 @@ rules: an AI reads, chooses from lists and writes sentences; code calculates and
 | `workflows.py` | The workflow runner: steps of work from the catalog, copied into a company |
 | `recipes.py` | The ready recipes that start a job |
 | `abilities/` | What a post can do: read, check, fill a form, sort, write, plan steps |
+| `tools/analysis/` | Datasets that code reads and functions that code runs for the Analyst's questions (pandas lives only here) |
 | `tools/` | The registry of tools and the receivers that write into the company |
 | `packs.py` | The contract of a pack (a kind of business adds its own receivers and pages) |
 | `gateway/` | The only door to a model: routes, limits, adapters (Claude, Gemini, LM Studio, a stand-in) |

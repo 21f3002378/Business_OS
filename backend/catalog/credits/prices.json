@@ -19,6 +19,7 @@
     "ab.chase": 1,
     "ab.sort": 1,
     "ab.answer": 1,
-    "ab.analyse": 2
+    "ab.analyse": 2,
+    "an.price_check": 3
   }
 }

@@ -137,3 +137,12 @@ export function listSheets(companyId) {
 export function putSheetAway(companyId, sheetId) {
   return api.post(`${base(companyId)}/sheets/${encodeURIComponent(sheetId)}/archive`, {})
 }
+
+/**
+ * The cards of the newest price check, or none yet.
+ * @param {string} companyId
+ * @returns {Promise<{ result: Record<string, any> | null }>}
+ */
+export function latestPriceCheck(companyId) {
+  return api.get(`${base(companyId)}/price-check`)
+}

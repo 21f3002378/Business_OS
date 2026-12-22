@@ -8,6 +8,7 @@ import {
   askTara,
   listExamples,
   listResults,
+  latestPriceCheck,
   listSheets,
   lookAtSheet,
   putSheetAway,
@@ -24,6 +25,7 @@ vi.mock('@/api/analysis.js', () => ({
   askTara: vi.fn(),
   listExamples: vi.fn(),
   listResults: vi.fn(),
+  latestPriceCheck: vi.fn(),
   listSheets: vi.fn(),
   lookAtSheet: vi.fn(),
   putSheetAway: vi.fn(),
@@ -61,6 +63,7 @@ beforeEach(() => {
   listExamples.mockResolvedValue({ examples: ['Which product sells least?'] })
   listResults.mockResolvedValue({ results: [] })
   listSheets.mockResolvedValue({ sheets: [] })
+  latestPriceCheck.mockResolvedValue({ result: null })
 })
 afterEach(() => vi.useRealTimers())
 
@@ -107,6 +110,12 @@ describe('NumbersView', () => {
     const wrapper = await open()
     await press(wrapper, 'Which product sells least?').trigger('click')
     expect(askTara).toHaveBeenCalledWith('c-sample', 'Which product sells least?')
+  })
+
+  it('shows the cards of the newest price check', async () => {
+    latestPriceCheck.mockResolvedValue({ result: { average_an_hour_minor: 0, cards: [] } })
+    const wrapper = await open()
+    expect(wrapper.text()).toContain('Prices')
   })
 
   it('without Tara the page offers to add her', async () => {

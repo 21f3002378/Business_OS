@@ -53,6 +53,7 @@ def load_workforce() -> None:
         job_feedback,
         money_report,
         post_practice,
+        price_check,
         reminders,
         talk,
         talk_looks,
@@ -70,6 +71,7 @@ def load_workforce() -> None:
         job_feedback.JOB_FEEDBACK_KIND,
         post_practice.POST_PRACTICE_KIND,
         analyst.WEEKLY_NUMBERS_KIND,
+        price_check.PRICE_CHECK_KIND,
         tool_maker.DESIGN_LIST_KIND,
     )
     register_tools(

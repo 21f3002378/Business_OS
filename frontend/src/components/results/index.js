@@ -5,12 +5,14 @@ import HireAnswer from './HireAnswer.vue'
 import MoneyReport from './MoneyReport.vue'
 import MorningBrief from './MorningBrief.vue'
 import PaymentReminders from './PaymentReminders.vue'
+import PriceCheck from './PriceCheck.vue'
 import PurchasePlan from './PurchasePlan.vue'
 import StockReport from './StockReport.vue'
 
 /** @type {Record<string, import('vue').Component>} */
 export const resultViews = {
   'fin.funds_check': FundsCheck,
+  'an.price_check': PriceCheck,
   'an.weekly_numbers': MoneyReport,
   'fin.money_report': MoneyReport,
   'fin.payment_reminders': PaymentReminders,

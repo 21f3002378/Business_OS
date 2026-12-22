@@ -79,6 +79,18 @@ def result_by_task(company_id: uuid.UUID, task_id: uuid.UUID) -> AnalysisResult 
     ).first()
 
 
+def latest_price_check(company_id: uuid.UUID) -> dict[str, Any] | None:
+    """The cards of the newest finished price check, as the task kept them."""
+    from app.models.work import Task
+
+    found = db.session.scalars(
+        scoped(Task, company_id)
+        .where(Task.type == "an.price_check", Task.status == "done")
+        .order_by(Task.created_at.desc())
+    ).first()
+    return dict(found.result) if found and found.result else None
+
+
 def get_result(company_id: uuid.UUID, result_id: uuid.UUID) -> AnalysisResult:
     found = db.session.scalars(
         scoped(AnalysisResult, company_id).where(AnalysisResult.id == result_id)
@@ -230,6 +242,22 @@ def weekly_charts(context: TaskContext, packs: list[str]) -> list[dict[str, Any]
             }
         )
     return shown
+
+
+def keep_scheduled(
+    context: TaskContext, values: dict[str, Any], *, question: str, details: dict[str, Any]
+) -> AnalysisResult:
+    """One more answer of a scheduled task that makes several (the price check, S44-13): a new
+    row each time, ``asked_by: schedule``, with its audit and event."""
+    return _write(
+        context,
+        values,
+        event="analysis.answered",
+        details=details,
+        question=question,
+        asked_by="schedule",
+        new=True,
+    )
 
 
 def stop_result(context: TaskContext, reason: str) -> None:

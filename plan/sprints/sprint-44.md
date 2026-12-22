@@ -375,7 +375,7 @@ A question counts as right when the dataset and function match and the settings 
 
 **Done when:** the weekly result of a sample shows its charts under the money report.
 
-### S44-13 The price check (P0, 3.5 h)
+### S44-13 The price check (P0, 3.5 h) — done 2026-12-22 (price check: verdict by code, Tara's reason, button changes a price only on the press)
 
 1. **`catalog/analysis/price_check.json`:** `period` `last_90_days`, `least_jobs` 3, `low_share` 0.85 (a service earns less than 85% of the company's average an hour), `most_rise_share` 0.20 (never more than 20% up), `round_to_minor` 10000 (₹100), the words of the cards and verdicts (English and Hindi).
 2. **The task kind `an.price_check`** (`app/workforce/price_check.py`, owner only, registered with the others):

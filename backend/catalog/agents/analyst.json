@@ -30,6 +30,11 @@
       "settings": {
         "to": "analysis.result"
       }
+    },
+    {
+      "key": "an.price_check",
+      "title": "Check the prices against the work",
+      "tier": "fast"
     }
   ],
   "schedules": [
@@ -38,6 +43,12 @@
       "label": "Every Monday at 9:00",
       "cron": "0 9 * * 1",
       "task_type": "an.weekly_numbers"
+    },
+    {
+      "key": "price_check",
+      "label": "On the 1st of each month at 9:00",
+      "cron": "0 9 1 * *",
+      "task_type": "an.price_check"
     }
   ]
 }
