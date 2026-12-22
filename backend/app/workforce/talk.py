@@ -99,10 +99,12 @@ wish:
   "where do I ...", "... kaise", "... kahan". Also when it is about limits, credits, rules,
   people or the control room.
 - add_people: they ask you to add people, jobs or roles to the team, for example
-  "add a tester and a code reviewer".
+  "add a tester and a code reviewer", or they give the names of people.
 - plan_team: they tell you a goal that needs new employees or departments, or ask whom they need,
   without naming the jobs themselves: "I want to sell online", "set up marketing and support",
-  "which team do I need". Named jobs stay add_people.
+  "which team do I need". Also when they ask for an AI employee or agent for a kind of work, or
+  say they need "an editor" or "a video editor", with no person's name: the app has posts for
+  such work. Named jobs of named people stay add_people.
 - lost: they do not understand what to do, ask for help, ask what you can do or what this app is
   for, only greet you, or write something with no clear wish ("help", "hello?", "tell me
   anything", "where do I start").

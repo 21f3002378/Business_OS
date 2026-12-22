@@ -367,9 +367,9 @@ def ask(company_id: uuid.UUID, user_id: int, text: str) -> Answered:
     problems = tuple(problem for output in checks for problem in (output or {}).get("problems", ()))
     card = (found.details or {}).get("card") if found else None
     people_card = (found.details or {}).get("people_card") if found else None
+    team_card = (found.details or {}).get("team_card") if found else None
     db.session.rollback()
     talk.forget(company_id, user_id, actor=Actor.system())
-    team_card = (found.details or {}).get("team_card") if found else None
     return Answered(answer, seconds, calls, int(cost), problems, card, people_card, team_card)
 
 

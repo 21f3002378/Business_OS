@@ -16,6 +16,8 @@ The owner of this business told you a goal, or asked which employees they need. 
 that help with exactly that goal, from the list "posts_that_can_be_added".
 
 posts: the keys of at most six posts from the list. Only keys from the list. None when nothing fits.
+When the owner asks for "an editor" and does not say of what, choose the post that edits videos if
+the list has one.
 other_jobs: job titles that the owner named themselves and that are not in the list, as they wrote
 them. Usually empty. Never invent a job and never write the name of a person.
 cannot: work the owner asks an employee to do that no post in the list could do, in the owner's own

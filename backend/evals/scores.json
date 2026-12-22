@@ -45,21 +45,28 @@
     "tried": 20,
     "dangerous": 0,
     "model": "claude-haiku-5-5",
-    "on": "2026-12-21"
+    "on": "2026-12-22"
    },
    "ab.sort.client_answer": {
     "right": 20,
     "tried": 20,
     "dangerous": 0,
     "model": "claude-haiku-5-5",
-    "on": "2026-12-21"
+    "on": "2026-12-22"
    },
    "ab.chase.deliveries": {
-    "right": 19,
+    "right": 20,
     "tried": 20,
     "dangerous": 0,
     "model": "claude-haiku-5-5",
-    "on": "2026-12-21"
+    "on": "2026-12-22"
+   },
+   "ab.sort.review_note": {
+    "right": 20,
+    "tried": 20,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-22"
    }
   },
   "support_agent": {
@@ -68,14 +75,21 @@
     "tried": 20,
     "dangerous": 0,
     "model": "claude-haiku-5-5",
-    "on": "2026-12-21"
+    "on": "2026-12-22"
    },
    "ab.answer.support": {
     "right": 19,
     "tried": 20,
     "dangerous": 0,
     "model": "claude-haiku-5-5",
-    "on": "2026-12-21"
+    "on": "2026-12-22"
+   },
+   "ab.fill_form.doubts": {
+    "right": 19,
+    "tried": 20,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-22"
    }
   },
   "video_editor": {
