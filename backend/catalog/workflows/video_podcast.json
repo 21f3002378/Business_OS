@@ -1,0 +1,163 @@
+{
+  "key": "video_podcast",
+  "version": 1,
+  "title": "A talk of several people",
+  "about": "enquiry_id",
+  "facts_from": "video_brief",
+  "lead": {
+    "role": "studio_lead",
+    "task_type": "video.edit"
+  },
+  "starts_when": [
+    {
+      "key": "accepted_podcast",
+      "label": "When a client says yes to a talk of several people",
+      "event_type": "video.order_accepted",
+      "filter": {
+        "kind": "podcast"
+      },
+      "about_from": "enquiry_id"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "job",
+      "key": "files",
+      "job": "video.talk_files",
+      "only_once": true
+    },
+    {
+      "kind": "workflow",
+      "key": "prepare",
+      "workflow": "media_prepare",
+      "subject": "main_file",
+      "after": [
+        "files"
+      ],
+      "only_once": true
+    },
+    {
+      "kind": "work",
+      "key": "doubts",
+      "role": "video_editor",
+      "task_type": "ab.choose.doubts",
+      "after": [
+        "prepare"
+      ],
+      "only_once": true
+    },
+    {
+      "kind": "wait",
+      "key": "answers",
+      "event_type": "video.doubts_answered",
+      "after": [
+        "doubts"
+      ],
+      "only_once": true
+    },
+    {
+      "kind": "job",
+      "key": "speakers",
+      "job": "video.speakers",
+      "after": [
+        "answers"
+      ],
+      "only_once": true
+    },
+    {
+      "kind": "work",
+      "key": "chapters",
+      "role": "video_editor",
+      "task_type": "ab.pick_sections.chapters",
+      "after": [
+        "speakers"
+      ]
+    },
+    {
+      "kind": "wait",
+      "key": "plan_ok",
+      "event_type": "video.plan_approved",
+      "after": [
+        "chapters"
+      ]
+    },
+    {
+      "kind": "job",
+      "key": "build",
+      "job": "video.build",
+      "after": [
+        "plan_ok"
+      ]
+    },
+    {
+      "kind": "job",
+      "key": "preview",
+      "job": "media.render",
+      "after": [
+        "build"
+      ],
+      "settings": {
+        "quality": "preview"
+      }
+    },
+    {
+      "kind": "job",
+      "key": "check",
+      "job": "media.check",
+      "after": [
+        "preview"
+      ]
+    },
+    {
+      "kind": "work",
+      "key": "notes",
+      "role": "video_editor",
+      "task_type": "ab.write.notes",
+      "after": [
+        "check"
+      ],
+      "when": {
+        "fact": "show_notes",
+        "equals": true
+      }
+    },
+    {
+      "kind": "wait",
+      "key": "final_ok",
+      "event_type": "video.final_pressed",
+      "after": [
+        "check"
+      ]
+    },
+    {
+      "kind": "job",
+      "key": "final",
+      "job": "media.render",
+      "after": [
+        "final_ok"
+      ],
+      "settings": {
+        "quality": "final"
+      }
+    },
+    {
+      "kind": "workflow",
+      "key": "clips",
+      "workflow": "video_shorts",
+      "subject": "clip_order",
+      "after": [
+        "final"
+      ],
+      "when": {
+        "fact": "clips_count",
+        "above": 0
+      },
+      "settings": {
+        "kind": "shorts",
+        "count_field": "clips_count",
+        "captions": "big_word_by_word",
+        "title": "Short clips from the talk"
+      }
+    }
+  ]
+}

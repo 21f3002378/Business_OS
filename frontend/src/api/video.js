@@ -59,6 +59,27 @@ export const doubtsNoteSent = (companyId, orderId) =>
  */
 
 /**
+ * @typedef {object} CutMoment
+ * @property {number} number
+ * @property {string} title
+ * @property {string} hook
+ * @property {number | null} start seconds in the talk
+ * @property {number | null} end
+ * @property {number} seconds
+ * @property {string} first_words
+ */
+
+/**
+ * @typedef {object} CutClip
+ * @property {number} number
+ * @property {string} title
+ * @property {number} seconds
+ * @property {string} state
+ * @property {CutCheck[]} checks
+ * @property {string | null} file_id the clip's own file, after the final render
+ */
+
+/**
  * @typedef {object} CutCheck
  * @property {string} key
  * @property {boolean} ok
@@ -73,6 +94,9 @@ export const doubtsNoteSent = (companyId, orderId) =>
  * @property {string | null} plan_text Ishaan's plan in plain sentences
  * @property {string | null} change what the owner asked to change, if anything
  * @property {CutSection[]} sections
+ * @property {CutMoment[]} moments the short clips of the plan (empty for other cuts)
+ * @property {CutClip[]} clips the clips made from them
+ * @property {{ file_id: string, text: string, by_model: boolean, notes: string[], checks: CutCheck[] } | null} thumbnail
  * @property {number | null} total seconds of the made video
  * @property {CutCheck[]} checks
  * @property {{ title: string, description: string, thumbnails: string[], chapters: CutSection[] } | null} titles
@@ -81,6 +105,20 @@ export const doubtsNoteSent = (companyId, orderId) =>
  * @property {{ key: string, label: string }[]} downloads
  * @property {boolean} may_make_final
  * @property {boolean} final_pressed
+ * @property {Talk | null} [talk] a talk of several people: who speaks, cameras, notes, clips
+ * @property {Told | null} [told] a video told by a narrated voice: the lines, the voice, the pictures
+ */
+
+/**
+ * @typedef {object} Talk
+ * @property {string} how how the speakers were found
+ * @property {{ key: string, name: string, share: number }[]} speakers
+ * @property {number} overlap_seconds
+ * @property {boolean} may_swap names can change while the plan waits
+ * @property {{ file_id: string, who: string, in_step: boolean, starts_at: number | null }[]} cameras
+ * @property {{ summary: string, points: string[] } | null} notes
+ * @property {boolean} sound_only
+ * @property {string | null} clip_order_id
  */
 
 const cutBase = (companyId, orderId) =>
@@ -96,9 +134,38 @@ export const approveCut = (companyId, orderId) => api.post(`${cutBase(companyId,
 export const changeCut = (companyId, orderId, text) =>
   api.post(`${cutBase(companyId, orderId)}/change`, { text })
 
+/** Say who is who in a talk, while the plan waits. It approves nothing. */
+export const nameSpeakers = (companyId, orderId, names) =>
+  api.put(`${cutBase(companyId, orderId)}/speakers`, { names })
+
 /** "Make the final file". */
 export const makeFinal = (companyId, orderId) => api.post(`${cutBase(companyId, orderId)}/final`)
 
 /** The address of a download of the cut: subtitles, timeline files. */
 export const cutDownloadUrl = (companyId, orderId, kind) =>
   `/api/v1${cutBase(companyId, orderId)}/download/${encodeURIComponent(kind)}`
+
+/** The owner edits one line of the script while it waits. It approves nothing. */
+export const editScriptLine = (companyId, orderId, lineId, text) =>
+  api.put(`${cutBase(companyId, orderId)}/lines/${encodeURIComponent(lineId)}`, { text })
+
+/** The owner picks the voice while the script waits: a valid consent id, or null for a standard voice. */
+export const chooseVoice = (companyId, orderId, consentId) =>
+  api.put(`${cutBase(companyId, orderId)}/voice`, { consent_id: consentId })
+
+/** The address of the small picture of one shot. */
+export const shotPictureUrl = (companyId, orderId, shotId) =>
+  `/api/v1${cutBase(companyId, orderId)}/shot/${encodeURIComponent(shotId)}`
+
+/**
+ * @typedef {object} Told A video told by a narrated voice
+ * @property {'copy' | 'standard' | 'recorded' | null} mode
+ * @property {string} language
+ * @property {boolean} may_edit the script still waits for Approve
+ * @property {string | null} chosen the consent of the copy
+ * @property {{ consent_id: string | null, label: string }[]} options
+ * @property {string | null} narration_file_id
+ * @property {string | null} engine
+ * @property {boolean} picked_by_model
+ * @property {{ id: string, text: string, seconds: number, start: number | null, end: number | null, shots: { id: string, kind: string }[] }[]} lines
+ */

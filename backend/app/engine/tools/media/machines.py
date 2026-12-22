@@ -9,6 +9,7 @@ it is never skipped quietly (D185).
 from __future__ import annotations
 
 import ctypes
+import hashlib
 import importlib.util
 import json
 import os
@@ -41,9 +42,20 @@ ABILITIES = (
     "shots",
     "pictures",
     "reframe",
+    "big_captions",
     "voice_copy",
     "speakers",
 )
+
+
+def face_model_path() -> Path | None:
+    """The face model, when the setting names a file whose sha256 is the one in the data file."""
+    chosen = current_app.config.get("MEDIA_FACE_MODEL") or ""
+    if not chosen or not Path(chosen).is_file():
+        return None
+    wanted = json.loads(catalog_file("video", "reframe.json").read_text(encoding="utf-8"))
+    digest = hashlib.sha256(Path(chosen).read_bytes()).hexdigest()
+    return Path(chosen) if digest == wanted["face_model"]["sha256"] else None
 
 
 def words() -> dict[str, Any]:
@@ -119,6 +131,19 @@ def _cached_whisper_sizes() -> list[str]:
     return sorted(found)
 
 
+def _voice_weights_here() -> bool:
+    """The voice model's files are in the Hugging Face cache (fetched once, never by a run)."""
+    from app.engine.tools.media.voice_settings import voice_settings
+
+    local = voice_settings().local
+    home = Path(os.environ.get("HF_HOME") or Path.home() / ".cache" / "huggingface")
+    hub = home / "hub" if (home / "hub").exists() else home
+    for folder in hub.glob(f"models--{local.repo.replace('/', '--')}/snapshots/*"):
+        if all((folder / name).exists() for name in local.files):
+            return True
+    return False
+
+
 def _python_has(python: str | None, module: str) -> bool:
     """Whether the Python of an own environment has a package (the engine runs as a subprocess)."""
     if not python or not Path(python).exists():
@@ -155,9 +180,14 @@ def gather_info() -> dict[str, Any]:
         "whisper": _module("faster_whisper") or _python_has(whisper_python, "faster_whisper"),
         "whisper_through_python": bool(whisper_python) and not _module("faster_whisper"),
         "whisper_models_cached": _cached_whisper_sizes(),
-        "voice_local": bool(voice_python) and Path(voice_python).exists(),
+        "voice_local": (_module("chatterbox") or _python_has(voice_python, "chatterbox"))
+        and _voice_weights_here(),
+        "voice_through_python": bool(voice_python) and not _module("chatterbox"),
+        "voice_engine": config.get("VOICE_ENGINE", "auto"),
         "scenedetect": _module("scenedetect"),
         "opencv": _module("cv2"),
+        "face_model": face_model_path() is not None,
+        "libass": ffmpeg.has_filter("ass"),
         "elevenlabs_key": bool(config.get("ELEVENLABS_API_KEY")),
     }
 
@@ -175,9 +205,13 @@ def derive_can(info: dict[str, Any]) -> list[str]:
             can.append("words:large")
     if ffmpeg_here and info.get("scenedetect") and info.get("opencv"):
         can.append("shots")
-    if ffmpeg_here and info.get("opencv"):
+    if ffmpeg_here and info.get("opencv") and info.get("face_model"):
         can.append("reframe")
-    if info.get("voice_local") or info.get("elevenlabs_key"):
+    if ffmpeg_here and info.get("libass"):
+        can.append("big_captions")
+    if info.get("voice_engine") != "off" and (
+        info.get("voice_local") or info.get("elevenlabs_key")
+    ):
         can.append("voice_copy")
     if info.get("elevenlabs_key"):
         can.append("speakers")

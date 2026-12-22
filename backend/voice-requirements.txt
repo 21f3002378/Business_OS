@@ -1,0 +1,24 @@
+# For the voice engine's own Python only (D185, D239). Never install this into the backend's venv.
+# Make the environment outside the repository, then:
+#   pip install --no-deps chatterbox-tts==0.1.7
+#   pip install -r backend/voice-requirements.txt
+# Left out on purpose: pykakasi (GPL-3.0), gradio, spacy-pkuseg.
+torch==2.6.0
+torchaudio==2.6.0
+transformers==5.2.0
+diffusers==0.29.0
+safetensors==0.5.3
+conformer==0.3.2
+s3tokenizer==0.3.0
+resemble-perth==1.0.1
+librosa==0.11.0
+omegaconf
+pyloudnorm
+einops
+huggingface_hub
+tokenizers
+numpy
+scipy
+soundfile
+# resemble-perth imports pkg_resources, which setuptools 81 and later no longer has
+setuptools<81

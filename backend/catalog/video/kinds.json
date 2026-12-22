@@ -22,9 +22,19 @@
       "platforms": ["instagram", "youtube", "facebook"],
       "lengths": ["under_30_s", "thirty_to_sixty_s", "sixty_to_ninety_s"],
       "loudness": -14,
-      "needs": ["probe", "render", "words:small", "reframe"],
+      "needs": ["probe", "render", "words:small", "reframe", "big_captions"],
       "sections": ["shorts"],
-      "built_in": 41
+      "built_in": 41,
+      "clips": {
+        "count_field": "shorts_count",
+        "counts": {"one": 1, "three": 3, "five": 5, "ten": 10},
+        "own_field": "own_moments",
+        "hook_field": "hook_line",
+        "from_field": "shorts_from",
+        "captions_default": "big_word_by_word",
+        "frame": [1080, 1920],
+        "most_seconds": 60
+      }
     },
     {
       "key": "podcast",
@@ -37,7 +47,26 @@
       "loudness": -16,
       "needs": ["probe", "render", "words:small"],
       "sections": ["podcast"],
-      "built_in": 42
+      "built_in": 42,
+      "talk": {
+        "names_field": "speaker_names",
+        "count_field": "speakers_count",
+        "tracks_field": "track_per_person",
+        "sound_only_field": "sound_only",
+        "notes_field": "show_notes",
+        "clips_field": "clips_count",
+        "longest_pause": 1.2,
+        "switch_at_least": 1.5,
+        "wide_every": 45,
+        "wide_seconds": 3.0,
+        "overlap_to_wide_after": 1.0,
+        "snap_to_pause_within": 0.3,
+        "chapter_least_seconds": 30,
+        "chapters_least": 3,
+        "chapters_most": 12,
+        "still_colour": "111827",
+        "still_frame": [1920, 1080]
+      }
     },
     {
       "key": "story",
@@ -50,7 +79,16 @@
       "loudness": -16,
       "needs": ["probe", "render", "words:small"],
       "sections": ["story"],
-      "built_in": 43
+      "built_in": 43,
+      "narration": {
+        "narrator_field": "narrator", "name_field": "narrator_name", "language_field": "narration_language",
+        "script_field": "story_or_script", "rights_field": "rights_ok", "music_field": "music",
+        "copy_value": "copy_of_own_voice", "standard_value": "standard_ai_voice", "recorded_value": "client_records",
+        "lines_least": 6, "lines_most": 10, "words_a_second": 2.4,
+        "pause_between": 0.35, "pause_after_section": 0.7, "lead_in": 0.5, "tail": 1.0,
+        "shot_least": 1.5, "photo_most": 8.0, "photo_zoom": 1.06,
+        "frame": [1920, 1080], "fps": 25
+      }
     },
     {
       "key": "promo",

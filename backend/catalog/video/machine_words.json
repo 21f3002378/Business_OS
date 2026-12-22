@@ -26,15 +26,19 @@
     },
     "reframe": {
       "label": "Make a wide video narrow (for phones)",
-      "fix": "pip install -e .[media] on this machine."
+      "fix": "pip install -e .[media] on this machine, then put the YuNet face model on it and set MEDIA_FACE_MODEL in .env (see docs/media-machines.md)."
+    },
+    "big_captions": {
+      "label": "Burn big word-by-word captions into a video",
+      "fix": "Use an ffmpeg built with libass: a full build for Windows, or the ffmpeg package of Ubuntu."
     },
     "voice_copy": {
-      "label": "Make a voice copy",
-      "fix": "Install the voice model and set VOICE_PYTHON, or add an ElevenLabs key to .env."
+      "label": "Make a voice (a copy with consent, or a standard AI voice)",
+      "fix": "Make the voice environment and set VOICE_PYTHON (docs/media-machines.md), or add an ElevenLabs key to .env (the owner says yes first). A machine with an NVIDIA card makes it much faster."
     },
     "speakers": {
       "label": "Tell who speaks",
-      "fix": "Add an ElevenLabs key to .env, or use a machine that has a speaker engine."
+      "fix": "One sound file for each person needs nothing more. For one mixed file, add an ElevenLabs key to .env (the owner says yes first)."
     }
   },
   "no_machine": {

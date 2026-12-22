@@ -55,7 +55,13 @@ def check_words(edit: dict[str, Any], words: dict[str, list[dict[str, Any]]]) ->
     inside: list[str] = []
     for each in edit.get("ranges") or []:
         spoken = words.get(str(each["source"])) or []
-        for edge in (float(each["start"]), float(each["end"])):
+        # An edge made by a camera switch inside one range is not a cut (S42-07)
+        edges = [
+            float(each[key])
+            for key, joined in (("start", "split_before"), ("end", "split_after"))
+            if not each.get(joined)
+        ]
+        for edge in edges:
             for word in spoken:
                 if float(word["start"]) + WORD_EDGE < edge < float(word["end"]) - WORD_EDGE:
                     inside.append(f'{_clock(edge)} in "{str(word.get("text", "")).strip()}"')
@@ -69,9 +75,22 @@ def _length(each: dict[str, Any]) -> float:
     return float(each["end"]) - float(each["start"])
 
 
+def joined_pieces(ranges: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The ranges as the editor sees them: the parts that a camera switch split are one again."""
+    joined: list[dict[str, Any]] = []
+    for each in ranges:
+        if joined and joined[-1].get("split_after") and each.get("split_before"):
+            joined[-1] = {**joined[-1], "end": each["end"], "out_end": each["out_end"],
+                          "split_after": each.get("split_after")}  # fmt: skip
+        else:
+            joined.append(each)
+    return joined
+
+
 def check_pieces(edit: dict[str, Any]) -> dict[str, Any]:
     """No piece is shorter than 0.4 seconds: a flash that the eye cannot follow."""
-    short = [each for each in edit.get("ranges") or [] if _length(each) < SHORTEST_PIECE]
+    pieces = joined_pieces(edit.get("ranges") or [])
+    short = [each for each in pieces if _length(each) < SHORTEST_PIECE]
     if short:
         places = ", ".join(
             f"{_clock(float(each['out_start']))} ({_length(each):.2f} s)" for each in short[:5]
@@ -79,8 +98,18 @@ def check_pieces(edit: dict[str, Any]) -> dict[str, Any]:
         return _line(
             "pieces", False, f"A piece is shorter than {SHORTEST_PIECE} seconds at {places}."
         )
-    count = len(edit.get("ranges") or [])
+    count = len(pieces)
     return _line("pieces", True, f"All {count} pieces are at least {SHORTEST_PIECE} seconds.")
+
+
+def simple_caption_line(
+    edit: dict[str, Any], settings: EditSettings | None = None
+) -> dict[str, Any]:
+    """The simple-caption rule, unless the edit list has word-by-word cards (S41-11): cards are
+    short by design, and the ``word_cards`` line judges them."""
+    if edit.get("caption_style"):
+        return _line("captions", True, "The captions are word-by-word cards, checked on their own.")
+    return check_captions(edit, settings or edit_settings())
 
 
 def check_captions(edit: dict[str, Any], settings: EditSettings) -> dict[str, Any]:
@@ -219,6 +248,134 @@ def check_loudness(report: str, target: float) -> list[dict[str, Any]]:
     return [loud, top]
 
 
+def check_talk(edit: dict[str, Any]) -> list[dict[str, Any]]:
+    """The lines of a talk of several people: the camera shots, the chapters, who speaks and the
+    cameras. Only when the edit list has ``talk`` (S42-07)."""
+    talk = edit.get("talk")
+    if not talk:
+        return []
+    lines: list[dict[str, Any]] = []
+    ranges = edit.get("ranges") or []
+    total = float(edit.get("total") or 0)
+    if any(each.get("picture") for each in ranges):
+        shots: list[list[Any]] = []
+        for each in ranges:
+            who = (each.get("picture") or {}).get("file_id")
+            span = float(each["out_end"]) - float(each["out_start"])
+            if shots and shots[-1][0] == who:
+                shots[-1][2] += span
+            else:
+                shots.append([who, float(each["out_start"]), span])
+        least = float(talk.get("switch_at_least") or 0)
+        short = [each for each in shots[:-1] if each[2] < least - 0.05]
+        lines.append(
+            _line("camera_hold", False, f"A shot of {short[0][2]:.1f} s at {_clock(short[0][1])}.")
+            if short
+            else _line("camera_hold", True, f"{len(shots)} shots, none shorter than {least:g} s.")
+        )
+    sections = edit.get("sections") or []
+    if sections and "start" in sections[0]:
+        lines.append(_chapters_line(sections, total, talk))
+    summary = talk.get("how")
+    if summary:
+        shares = ", ".join(
+            f"{talk['names'].get(key, key)} {round(100 * share)}%"
+            for key, share in (talk.get("shares") or {}).items()
+        )
+        if summary == "one voice":
+            lines.append(
+                _line("speakers", True, "One voice: one sound file, so nobody is told apart.")
+            )
+        else:
+            overlap = float(talk.get("overlap_seconds") or 0)
+            said = f"{summary}: {shares}" + (f"; two at once {overlap:.1f} s" if overlap else "")
+            lines.append(_line("speakers", True, said))
+    else:
+        lines.append(_line("speakers", False, "Who speaks was not worked out."))
+    if talk.get("cameras"):
+        left = talk.get("cameras_left") or []
+        said = f"{len(talk['cameras'])} cameras used, all in step with the sound."
+        if left:
+            said += f" Not used, not in step: {', '.join(left)}."
+        lines.append(_line("cameras_in_step", True, said))
+    return lines
+
+
+def check_told(edit: dict[str, Any]) -> list[dict[str, Any]]:
+    """The lines of a video told by a narrated voice: every line of the script is in the voice,
+    and every piece has a picture of the right length. Only when the edit list has ``told``."""
+    told = edit.get("told")
+    if not told:
+        return []
+    lines: list[dict[str, Any]] = []
+    ranges = edit.get("ranges") or []
+    wanted = told.get("lines") or []
+    inside = {str(each) for one in ranges for each in one.get("phrases") or []}
+    missing = [each["id"] for each in wanted if each["id"] not in inside]
+    not_checked = [each for each in wanted if each.get("heard") is None]
+    low = [each for each in wanted if each.get("heard") is not None and each.get("low")]
+    if missing:
+        lines.append(
+            _line("voice_lines", False, f"Line {', '.join(missing[:5])} is not in the voice.")
+        )
+    elif low:
+        lines.append(_line("voice_lines", False, f"Line {low[0]['id']} was not heard well enough."))
+    elif not_checked:
+        lines.append(
+            _line(
+                "voice_lines",
+                True,
+                f"All {len(wanted)} lines are in the voice. {len(not_checked)} were not checked: "
+                "this machine cannot write words.",
+            )
+        )
+    else:
+        lines.append(_line("voice_lines", True, f"All {len(wanted)} lines are in the voice."))
+    limits = told.get("limits") or {}
+    shot_least = float(limits.get("shot_least") or 0)
+    photo_most = float(limits.get("photo_most") or 1e9)
+    problem = None
+    for number, each in enumerate(ranges, 1):
+        seen = each.get("picture")
+        span = _length(each)
+        if not seen:
+            problem = f"Piece {number} at {_clock(float(each['out_start']))} has no picture."
+        elif seen.get("photo") and span > photo_most + 0.05:
+            problem = f"A photo is held {span:.1f} s at {_clock(float(each['out_start']))}."
+        elif not seen.get("photo") and span < shot_least - 0.05:
+            problem = f"A clip is shown {span:.1f} s at {_clock(float(each['out_start']))}."
+        if problem:
+            break
+    lines.append(
+        _line("pictures", problem is None, problem or f"{len(ranges)} pieces, each with a picture.")
+    )
+    return lines
+
+
+def _chapters_line(
+    sections: list[dict[str, Any]], total: float, talk: dict[str, Any]
+) -> dict[str, Any]:
+    starts = [float(each["start"]) for each in sections]
+    least = int(talk.get("chapters_least") or 1)
+    shortest = float(talk.get("chapter_least_seconds") or 0)
+    problem = None
+    if starts[0] >= 1.0:  # code makes the first chapter start at 0:00 (edit_list.chapters)
+        problem = "The first chapter does not start at 0:00."
+    elif len(starts) < least:
+        problem = f"There are {len(starts)} chapters; at least {least} are needed."
+    elif starts != sorted(starts):
+        problem = "The chapters are not in order."
+    else:
+        ends = [*starts[1:], total]
+        for number, (begin, end) in enumerate(zip(starts, ends, strict=True), 1):
+            if end - begin < shortest - 0.5:
+                problem = f"Chapter {number} is {end - begin:.0f} s at {_clock(begin)}."
+                break
+        if problem is None and total - starts[-1] < 10:
+            problem = f"The last chapter starts at {_clock(starts[-1])}, too close to the end."
+    return _line("chapters", problem is None, problem or f"{len(starts)} chapters, in order.")
+
+
 def checklist(
     path: Path,
     edit: dict[str, Any],
@@ -233,7 +390,15 @@ def checklist(
     settings = settings or edit_settings()
     pace = str(edit.get("pace") or "normal")
     longest = settings.longest_pause.get(pace, max(settings.longest_pause.values()))
-    from_list = [check_words(edit, words or {}), check_pieces(edit), check_captions(edit, settings)]
+    if edit.get("longest_pause") is not None:  # a list made for a talk says its own
+        longest = float(edit["longest_pause"])
+    from_list = [
+        check_words(edit, words or {}),
+        check_pieces(edit),
+        simple_caption_line(edit, settings),
+        *check_talk(edit),
+        *check_told(edit),
+    ]
     found, problem = _probe(path)
     streams = (found or {}).get("streams", [])
     video = next((each for each in streams if each.get("codec_type") == "video"), None)

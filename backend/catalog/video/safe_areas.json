@@ -1,0 +1,31 @@
+{
+  "about": "Margins of the upright frame that the apps cover with their own buttons and texts, as a share of the frame. The numbers are estimates: the apps change their screens, so read the help page of each app again before you trust them.",
+  "default": {
+    "top": 0.13,
+    "bottom": 0.25,
+    "left": 0.06,
+    "right": 0.15,
+    "source": "A safe estimate for every app: the bottom quarter holds the app's text and buttons, the right side holds the buttons, the top holds the search and tabs."
+  },
+  "instagram": {
+    "top": 0.13,
+    "bottom": 0.25,
+    "left": 0.06,
+    "right": 0.15,
+    "source": "Instagram Reels: the account name, the caption and the buttons sit in the bottom quarter and on the right (estimate; see the app's help page for creators)."
+  },
+  "youtube": {
+    "top": 0.1,
+    "bottom": 0.22,
+    "left": 0.06,
+    "right": 0.16,
+    "source": "YouTube Shorts: the channel name, the title and the buttons sit in the bottom fifth and on the right (estimate; see YouTube's help page for Shorts)."
+  },
+  "facebook": {
+    "top": 0.12,
+    "bottom": 0.25,
+    "left": 0.06,
+    "right": 0.14,
+    "source": "Facebook Reels: the page name, the text and the buttons sit in the bottom quarter and on the right (estimate; see the help page for Reels)."
+  }
+}

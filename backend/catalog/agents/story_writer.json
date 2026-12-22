@@ -1,0 +1,61 @@
+{
+  "role": "story_writer",
+  "version": 1,
+  "mission": "Writes the narration of a story video from the client's story and the facts of the order, and picks a picture for each line. Code makes the voice, the times and the video.",
+  "responsibilities": [
+    "Read the client's story and the facts of the order.",
+    "Write the narration as short spoken lines, one sentence each, in the language asked for, with no fact that is not given.",
+    "Pick a picture or a clip for each line from the numbered pictures, by looking at them.",
+    "Write the title and the description of the finished video from the lines.",
+    "Never change the client's pictures, never decide for the client."
+  ],
+  "out_of_scope": [
+    "Saying what anything costs, or promising a date or a result.",
+    "Adding a year, a number, an award, a customer or a quote that the facts do not hold.",
+    "Anything about the voice copy: the consent is the owner's, and code makes the voice.",
+    "Approving her own script. The owner presses Approve.",
+    "Sending anything to the client."
+  ],
+  "tools": [],
+  "task_types": [
+    {
+      "key": "ab.write.script",
+      "title": "Write the narration of the story",
+      "tier": "standard",
+      "settings": {
+        "to": "video.script",
+        "plan": "story_script"
+      }
+    },
+    {
+      "key": "ab.pick_shots.shots",
+      "title": "Pick a picture for each line",
+      "tier": "standard",
+      "settings": {
+        "to": "video.shots",
+        "rules": "shots",
+        "most_pictures": 24
+      }
+    },
+    {
+      "key": "ab.write.titles",
+      "title": "Write the title and the description",
+      "tier": "standard",
+      "settings": {
+        "to": "video.titles",
+        "plan": "video_titles"
+      }
+    }
+  ],
+  "event_subscriptions": [
+    {
+      "key": "script_again_after_change",
+      "label": "When the owner asks for a change to the script",
+      "event_type": "video.plan_changed",
+      "filter": {
+        "kind": "story"
+      },
+      "task_type": "ab.write.script"
+    }
+  ]
+}

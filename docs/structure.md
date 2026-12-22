@@ -42,7 +42,7 @@ backend/
     core/              small shared helpers; security/ holds logins and guards
     api/ cli/ models/ scenarios/ worker/
   catalog/             every definition as data (see catalog/README.md)
-  evals/               exam cases and scores
+  evals/               exam cases and scores; evals/pictures/<role>/ holds small made-up drawings for picture exams (made by scripts/samples/make_picture_cases.py and make_shot_cases.py, never real footage)
   migrations/
   tests/               engine/ services/<area>/ packs/ api/ cli/ core/ workforce/
 frontend/src/          views, layouts, components by area, api, stores (see its README.md)
@@ -64,7 +64,10 @@ Each folder with code has a `README.md` that says what is in it: `app/engine/`,
 | Post | `backend/catalog/agents/<role>.json` | its exam `backend/evals/posts/<role>.json`; follow `plan/post-recipe.md` |
 | Ability | `backend/app/engine/abilities/<name>.py` | its settings in the catalog; measure it once; a test in `tests/engine/` |
 | Tool | `backend/app/engine/tools/` and the registry | the gate decides who may use it |
-| Job (machine work) | `backend/app/engine/tools/media/` | run on a worker queue; never calls a model |
+| Job (machine work) | `backend/app/engine/tools/media/` | run on a worker queue; never calls a model. Sprint 41 added `captions_ass.py`, `clip_checks.py`, `reframe.py`, `thumbs.py`; the video pack added `clipping.py`, `clip_jobs.py`, `thumbnails.py` |
+| Talks of several people (sprint 42) | `backend/app/packs/video/talks.py`, `clip_orders.py`; `backend/app/engine/tools/media/speakers.py`, `cameras.py`; `app/engine/abilities/pick_sections.py` | who speaks (from tracks, the speech engine, or one voice), chapters, show notes, cameras that follow the speaker, and the clip order that a talk asks of the shorts team. Data: `catalog/video/talks.json`, `speakers.json`, `rules/chapters.json`, `catalog/texts/show_notes.json`; workflows `video_podcast`, `video_podcast_round` |
+| A video told by a narrated voice (sprint 43) | `backend/app/packs/video/narrated.py` (shots, doubts, voice job, script, edit list, labels), `voice_consents.py`, `consent_api.py`; `backend/app/engine/tools/media/voice.py`, `voice_script.py` (runs in its own Python), `voice_settings.py`; `app/engine/abilities/pick_shots.py` | the client's story becomes lines (Naina), a voice (a copy of a voice that agreed, or a standard voice) and a picture for each line. Data: `catalog/video/narrated.json`, `voice.json`, `voice_consent.json`, `delivery.json`, `rules/shots.json`, `catalog/texts/story_script.json`, `catalog/agents/story_writer.json`; workflow `video_story`; page: `ToldBlock.vue` and `VoiceConsents.vue` |
+| Video data files (shorts, captions, thumbnails) | `backend/catalog/video/` | `clips.json`, `caption_styles.json`, `safe_areas.json`, `reframe.json`, `fonts.json`, `thumbnail.json`, `colours.json`, `rules/shorts.json`, `rules/thumbnail.json`; drawn exam pictures in `backend/evals/pictures/` |
 | Workflow | `backend/catalog/workflows/<key>.json` | steps and checks as data |
 | Form, text, step list, checklist | `backend/catalog/forms/`, `texts/`, `steps/`, `checklists/` | read through `app/engine/catalog/paths.py` |
 | Template (kind of business) | `backend/catalog/templates/` | |

@@ -1,0 +1,137 @@
+{
+  "key": "video_story",
+  "version": 1,
+  "title": "A video told by a voice",
+  "about": "enquiry_id",
+  "facts_from": "video_brief",
+  "lead": {
+    "role": "studio_lead",
+    "task_type": "video.edit"
+  },
+  "starts_when": [
+    {
+      "key": "accepted_story",
+      "label": "When a client says yes to a video told by a voice",
+      "event_type": "video.order_accepted",
+      "filter": {
+        "kind": "story"
+      },
+      "about_from": "enquiry_id"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "job",
+      "key": "files",
+      "job": "video.story_files",
+      "only_once": true
+    },
+    {
+      "kind": "job",
+      "key": "doubts",
+      "job": "video.story_doubts",
+      "after": [
+        "files"
+      ],
+      "only_once": true
+    },
+    {
+      "kind": "wait",
+      "key": "answers",
+      "event_type": "video.doubts_answered",
+      "after": [
+        "doubts"
+      ],
+      "only_once": true
+    },
+    {
+      "kind": "work",
+      "key": "script",
+      "role": "story_writer",
+      "task_type": "ab.write.script",
+      "after": [
+        "answers"
+      ]
+    },
+    {
+      "kind": "wait",
+      "key": "script_ok",
+      "event_type": "video.plan_approved",
+      "after": [
+        "script"
+      ]
+    },
+    {
+      "kind": "job",
+      "key": "voice",
+      "job": "media.voice",
+      "after": [
+        "script_ok"
+      ]
+    },
+    {
+      "kind": "work",
+      "key": "shots",
+      "role": "story_writer",
+      "task_type": "ab.pick_shots.shots",
+      "after": [
+        "voice"
+      ]
+    },
+    {
+      "kind": "job",
+      "key": "build",
+      "job": "video.build",
+      "after": [
+        "shots"
+      ]
+    },
+    {
+      "kind": "job",
+      "key": "preview",
+      "job": "media.render",
+      "after": [
+        "build"
+      ],
+      "settings": {
+        "quality": "preview"
+      }
+    },
+    {
+      "kind": "job",
+      "key": "check",
+      "job": "media.check",
+      "after": [
+        "preview"
+      ]
+    },
+    {
+      "kind": "work",
+      "key": "titles",
+      "role": "story_writer",
+      "task_type": "ab.write.titles",
+      "after": [
+        "check"
+      ]
+    },
+    {
+      "kind": "wait",
+      "key": "final_ok",
+      "event_type": "video.final_pressed",
+      "after": [
+        "check"
+      ]
+    },
+    {
+      "kind": "job",
+      "key": "final",
+      "job": "media.render",
+      "after": [
+        "final_ok"
+      ],
+      "settings": {
+        "quality": "final"
+      }
+    }
+  ]
+}

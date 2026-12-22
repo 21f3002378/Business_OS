@@ -34,6 +34,29 @@ class UserText:
 
 
 @dataclass(frozen=True)
+class Picture:
+    """One small picture for a model, shown after its label ("C1:"). The bytes live only in
+    memory: they never go into a step, a task or a log (S41-09)."""
+
+    label: str
+    # "image/jpeg" or "image/png"
+    media_type: str
+    data: bytes = field(repr=False)
+
+
+@dataclass(frozen=True)
+class UserPictures:
+    """A question with pictures. Only a service that can see pictures gets it (the gateway)."""
+
+    text: str
+    pictures: tuple[Picture, ...]
+
+    @property
+    def labels(self) -> list[str]:
+        return [each.label for each in self.pictures]
+
+
+@dataclass(frozen=True)
 class ModelTurn:
     """An earlier answer of a model. ``raw`` goes back unchanged, but only to that model."""
 
@@ -51,7 +74,7 @@ class ToolResult:
     output: dict[str, Any]
 
 
-Message = UserText | ModelTurn | ToolResult
+Message = UserText | UserPictures | ModelTurn | ToolResult
 
 
 @dataclass(frozen=True)

@@ -1,5 +1,6 @@
 """S37-04: what a machine can do, and a job that waits until a machine can do it."""
 
+import json
 from datetime import timedelta
 
 import pytest
@@ -22,13 +23,15 @@ LAPTOP = {
     "voice_local": False,
     "scenedetect": True,
     "opencv": True,
+    "face_model": True,
+    "libass": True,
     "elevenlabs_key": False,
 }
 
 
 def test_a_laptop_with_ffmpeg_and_whisper_can_cut_and_write_words_but_not_copy_a_voice():
     can = machines.derive_can(LAPTOP)
-    assert can == ["probe", "render", "words:small", "shots", "pictures", "reframe"]
+    assert can == ["probe", "render", "words:small", "shots", "pictures", "reframe", "big_captions"]
     cannot = {each["ability"]: each for each in machines.cannot(can)}
     assert set(cannot) == {"words:large", "voice_copy", "speakers"}
     assert "ElevenLabs" in cannot["voice_copy"]["fix"]
@@ -88,7 +91,7 @@ def test_the_reason_a_job_waits_says_what_to_do(machine, ctx):
     machine(LAPTOP)
     assert machines.waiting_reason(("render", "words:small"), now) is None
     reason = machines.waiting_reason(("voice_copy",), now)
-    assert "voice copy" in reason and "ElevenLabs" in reason
+    assert "Make a voice" in reason and "ElevenLabs" in reason
 
 
 def test_a_machine_not_heard_from_for_three_minutes_is_taken_as_gone(machine, ctx):
@@ -133,7 +136,7 @@ def test_a_job_that_needs_a_machine_waits_with_a_reason_and_goes_when_one_appear
     later = now_utc() + timedelta(minutes=5)
     tasks.resend_stale_tasks(later)
     assert sent_jobs == []
-    assert "voice copy" in db_task(task.id).status_reason
+    assert "Make a voice" in db_task(task.id).status_reason
 
     machine({**LAPTOP, "voice_local": True})
     tasks.resend_stale_tasks(later + timedelta(minutes=5))
@@ -162,3 +165,37 @@ def db_task(task_id):
 
 def test_the_table_is_not_company_data():
     assert not hasattr(MediaMachine, "company_id")
+
+
+def test_reframe_needs_the_face_model_and_big_captions_need_libass():
+    no_model = machines.derive_can({**LAPTOP, "face_model": False})
+    no_libass = machines.derive_can({**LAPTOP, "libass": False})
+    assert "reframe" not in no_model and "big_captions" in no_model
+    assert "big_captions" not in no_libass and "reframe" in no_libass
+    cannot = {each["ability"]: each for each in machines.cannot(no_model)}
+    assert "MEDIA_FACE_MODEL" in cannot["reframe"]["fix"]
+    assert (
+        "libass"
+        in {each["ability"]: each for each in machines.cannot(no_libass)}["big_captions"]["fix"]
+    )
+
+
+def test_a_face_model_with_the_wrong_sha256_is_not_taken(app, tmp_path, monkeypatch):
+    wrong = tmp_path / "model.onnx"
+    wrong.write_bytes(b"not the model")
+    monkeypatch.setitem(app.config, "MEDIA_FACE_MODEL", str(wrong))
+    with app.app_context():
+        assert machines.face_model_path() is None
+    monkeypatch.setitem(app.config, "MEDIA_FACE_MODEL", "")
+    with app.app_context():
+        assert machines.face_model_path() is None
+
+
+def test_the_family_of_every_wanted_font_is_in_the_data_file():
+    from app.engine.catalog.paths import catalog_file
+
+    families = json.loads(catalog_file("video", "fonts.json").read_text(encoding="utf-8"))[
+        "families"
+    ]
+    assert families["NotoSans-Bold.ttf"] == "Noto Sans"
+    assert families["Nirmala.ttc"] == "Nirmala UI"

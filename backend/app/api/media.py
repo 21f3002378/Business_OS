@@ -28,7 +28,7 @@ TAGS = ["Media"]
 BASE = "/companies/<uuid:company_id>/media"
 _ERRORS = {"HTTP_403": ErrorOut, "HTTP_404": ErrorOut, "HTTP_409": ErrorOut, "HTTP_422": ErrorOut}
 # What an order is called in the url and in the files table
-OWNER_TYPES = ("order",)
+OWNER_TYPES = ("order", "voice_consent")
 
 
 class StartIn(BaseModel):
@@ -67,6 +67,7 @@ class MediaOut(BaseModel):
     state: str
     created_at: datetime
     shape: str | None = Field(description="For example 1920x1080, for a video or a picture")
+    who: str | None = Field(default=None, description="For a track or a camera: a name, or wide")
 
 
 class MediaListOut(BaseModel):
@@ -78,6 +79,7 @@ class RoleIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     role: str
+    who: str | None = Field(default=None, max_length=40)
 
 
 class PartOut(BaseModel):
@@ -106,6 +108,7 @@ def _out(found: MediaFile) -> MediaOut:
         state=found.state,
         created_at=found.created_at,
         shape=_shape(found.probe),
+        who=found.attributes.get("who"),
     )
 
 
@@ -186,7 +189,7 @@ def index(company_id):
 def change(company_id, file_id):
     """What the file is: main talk, extra shots, music, voice-over, logo."""
     body: RoleIn = request.context.json
-    return _out(store.change_role(g.company_id, file_id, body.role, _actor()))
+    return _out(store.change_role(g.company_id, file_id, body.role, _actor(), body.who))
 
 
 @bp.get(f"{BASE}/files/<uuid:file_id>/content")

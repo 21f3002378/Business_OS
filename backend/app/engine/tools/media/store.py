@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 import shutil
 import uuid
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -133,6 +134,20 @@ def _delete(media: MediaFile, actor: Actor, why: str) -> None:
     db.session.delete(media)
 
 
+# A pack can say that a file of its own kind of owner is still needed, so the daily clean-up does
+# not warn about it or delete it for being "open too long" (a consent's recording, D241).
+_KEEPERS: dict[str, Callable[[MediaFile], bool]] = {}
+
+
+def register_keeper(owner_type: str, still_needed: Callable[[MediaFile], bool]) -> None:
+    _KEEPERS[owner_type] = still_needed
+
+
+def _kept(media: MediaFile) -> bool:
+    reader = _KEEPERS.get(media.owner_type)
+    return bool(reader and reader(media))
+
+
 def clean_up(now: datetime, *, actor: Actor | None = None) -> dict[str, int]:
     """Once a day: files past ``keep_until``, files of things open too long, and orphans."""
     actor = actor or Actor.system()
@@ -145,6 +160,8 @@ def clean_up(now: datetime, *, actor: Actor | None = None) -> dict[str, int]:
         for media in db.session.scalars(
             select(MediaFile).where(MediaFile.keep_until.is_(None), MediaFile.created_at <= oldest)
         ):
+            if _kept(media):
+                continue
             # Never deleted by surprise: the owner is told first, and the file waits a week more
             warned = media.attributes.get("warned_on")
             if warned is None:
@@ -196,18 +213,35 @@ def files_of(company_id: uuid.UUID, owner_type: str, owner_id: uuid.UUID) -> lis
     return list(db.session.scalars(query.order_by(MediaFile.created_at, MediaFile.id)))
 
 
-def change_role(company_id: uuid.UUID, file_id: uuid.UUID, role: str, actor: Actor) -> MediaFile:
+WHO_LONGEST = 40
+
+
+def change_role(
+    company_id: uuid.UUID,
+    file_id: uuid.UUID,
+    role: str,
+    actor: Actor,
+    who: str | None = None,
+) -> MediaFile:
+    """The role of a file and, for a track or a camera, who it is (a name, or ``wide``)."""
     if role not in MEDIA_ROLES:
         raise AppError("This is not a kind of file we know.", code="bad_role", status=422)
+    who = (who or "").strip()
+    if len(who) > WHO_LONGEST:
+        raise AppError("A name may have at most 40 letters.", code="bad_who", status=422)
     with transaction():
         media = get_media(company_id, file_id)
         before, media.role = media.role, role
+        if who:
+            media.attributes = {**media.attributes, "who": who}
+        elif role not in ("track", "camera") and "who" in media.attributes:
+            media.attributes = {k: v for k, v in media.attributes.items() if k != "who"}
         audit(
             company_id,
             "media.role_changed",
             actor=actor,
             target_type="media_file",
             target_id=media.id,
-            details={"from": before, "to": role},
+            details={"from": before, "to": role, **({"who": who} if who else {})},
         )
     return media

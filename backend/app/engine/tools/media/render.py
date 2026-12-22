@@ -32,11 +32,13 @@ from flask import current_app
 from app.core.errors import AppError
 from app.core.history import Actor, audit
 from app.core.transaction import transaction
+from app.engine.catalog.paths import catalog_file
 from app.engine.tools.jobs import JobFailed
-from app.engine.tools.media import ffmpeg, store
+from app.engine.tools.media import captions_ass, ffmpeg, store
 from app.engine.tools.media.edit_list import to_srt
+from app.engine.tools.media.reframe import crop_x, reframe_settings
 from app.extensions import db
-from app.models.media import MediaFile
+from app.models.media import MEDIA_KINDS, MediaFile
 from app.services.company.companies import get_company, origin_for
 
 
@@ -55,8 +57,10 @@ QUALITIES = {
     "final": Quality(height=None, preset="medium", crf=20, cq=21),
 }
 AUDIO_RATE = 48000
-TRUE_PEAK = -1.5
+TRUE_PEAK = -2.0  # leaves room for the AAC step, which adds up to 1 dB (check.HIGHEST_PEAK is -1)
 LOUDNESS_RANGE = 11
+# The most that the limiter may take off the highest peaks before the gain (dB)
+LIMIT_AT_MOST = 6.0
 MUSIC_FADE_SECONDS = 2.0
 FONT_SUFFIXES = (".ttf", ".otf", ".ttc")
 # Noto Sans (SIL Open Font License) first; a font the system has when Noto is not installed
@@ -72,6 +76,15 @@ FALLBACK_FONTS = {
         "Helvetica.ttc",
         "segoeui.ttf",
     ),
+    "devanagari": ("Nirmala.ttc", "Nirmala.ttf", "mangal.ttf", "Lohit-Devanagari.ttf"),
+}
+# The bold fonts of the big captions: Noto first, then what systems have
+WANTED_BOLD = {
+    "latin": ("NotoSans-Bold.ttf",),
+    "devanagari": ("NotoSansDevanagari-Bold.ttf",),
+}
+FALLBACK_BOLD = {
+    "latin": ("DejaVuSans-Bold.ttf", "LiberationSans-Bold.ttf", "arialbd.ttf", "segoeui.ttf"),
     "devanagari": ("Nirmala.ttc", "Nirmala.ttf", "mangal.ttf", "Lohit-Devanagari.ttf"),
 }
 
@@ -123,14 +136,22 @@ def script_of(text: str) -> str:
     return "devanagari" if any("\u0900" <= each <= "\u097f" for each in text) else "latin"
 
 
-def find_font(text: str, folders: list[Path] | None = None) -> FontChoice:
+def family_of(path: Path) -> str:
+    """The family name that libass asks for, from the data file (``catalog/video/fonts.json``)."""
+    families = json.loads(catalog_file("video", "fonts.json").read_text(encoding="utf-8"))
+    return str(families["families"].get(path.name, path.stem))
+
+
+def find_font(text: str, folders: list[Path] | None = None, *, bold: bool = False) -> FontChoice:
     """The font for this text. Noto Sans when it is here, else a system font, which is said."""
     script = script_of(text)
     known = _fonts_in(font_folders() if folders is None else folders)
-    for name in WANTED_FONTS[script]:
+    wanted = (WANTED_BOLD if bold else WANTED_FONTS)[script]
+    fallback = (FALLBACK_BOLD if bold else FALLBACK_FONTS)[script]
+    for name in wanted:
         if name.lower() in known:
             return FontChoice(known[name.lower()], True, None)
-    for name in FALLBACK_FONTS[script]:
+    for name in fallback:
         if name.lower() in known:
             return FontChoice(
                 known[name.lower()],
@@ -200,7 +221,29 @@ def source_info(path: Path) -> SourceInfo:
     )
 
 
-def output_size(info: SourceInfo, quality: Quality) -> tuple[int, int]:
+def sound_info(path: Path) -> SourceInfo:
+    """A file whose picture is not used (a talk of sound only, or one whose picture comes from
+    other files): it needs sound; its size is not asked."""
+    found = _wrapped(ffmpeg.probe_json, path)
+    streams = found.get("streams", [])
+    if not any(each.get("codec_type") == "audio" for each in streams):
+        raise JobFailed(f"The file {path.name} has no sound, so it cannot be cut into a video.")
+    return SourceInfo(
+        width=0, height=0, fps=0.0, has_audio=True,
+        duration=float(found.get("format", {}).get("duration") or 0),
+    )  # fmt: skip
+
+
+def output_size(
+    info: SourceInfo, quality: Quality, frame: dict[str, Any] | None = None
+) -> tuple[int, int]:
+    """The size of the video made. With a ``frame`` (an upright clip): ``final`` is the frame,
+    ``preview`` keeps its shape with the short side at the preview height (720x1280)."""
+    if frame:
+        width, height = int(frame["width"]), int(frame["height"])
+        short = min(width, height)
+        scale = min(1.0, quality.height / short) if quality.height else 1.0
+        return _even(width * scale), _even(height * scale)
     height = min(quality.height, info.height) if quality.height else info.height
     return _even(info.width * height / info.height), _even(height)
 
@@ -228,24 +271,85 @@ def piece_filters(
     """The picture and the sound filters of one range."""
     width, height = size
     video: list[str] = []
-    if each.get("zoom") and edit.get("zoom_percent"):
-        keep = 1 - float(edit["zoom_percent"]) / 100
-        video.append(f"crop=trunc(iw*{keep:.4f}/2)*2:trunc(ih*{keep:.4f}/2)*2")
-    video += [
-        f"scale={width}:{height}:force_original_aspect_ratio=decrease",
-        f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2",
-    ]
+    seen = each.get("picture") or {}
+    if seen.get("hold"):
+        # A clip shorter than its piece stays on its last frame (S43-09)
+        video.append(f"tpad=stop_mode=clone:stop_duration={float(seen['hold']):.3f}")
+    if seen.get("photo"):
+        # A still picture covers the whole frame
+        video += [
+            f"scale={width}:{height}:force_original_aspect_ratio=increase",
+            f"crop={width}:{height}",
+        ]
+    elif each.get("reframe") and edit.get("frame"):
+        # An upright clip: the crop (or the blurred fit) gives the frame; no zoom here
+        video.append(reframe_filter(each["reframe"], float(each["start"]), size))
+    else:
+        if each.get("zoom") and edit.get("zoom_percent"):
+            keep = 1 - float(edit["zoom_percent"]) / 100
+            video.append(f"crop=trunc(iw*{keep:.4f}/2)*2:trunc(ih*{keep:.4f}/2)*2")
+        video += [
+            f"scale={width}:{height}:force_original_aspect_ratio=decrease",
+            f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2",
+        ]
     if edit.get("grade_filter"):
         video.append(str(edit["grade_filter"]))
     video += [f"fps={fps}", "setsar=1", "format=yuv420p"]
     fade = min(float(edit.get("fade_seconds") or 0), length / 4)
     sound = [f"aresample={AUDIO_RATE}", "aformat=channel_layouts=stereo"]
     if fade > 0:
-        sound += [
-            f"afade=t=in:st=0:d={fade:.3f}",
-            f"afade=t=out:st={length - fade:.3f}:d={fade:.3f}",
-        ]
+        # A range split by the crop goes on without a break: no fade at that edge
+        if not each.get("split_before"):
+            sound.append(f"afade=t=in:st=0:d={fade:.3f}")
+        if not each.get("split_after"):
+            sound.append(f"afade=t=out:st={length - fade:.3f}:d={fade:.3f}")
     return ",".join(video), ",".join(sound)
+
+
+def reframe_filter(plan: dict[str, Any], start: float, size: tuple[int, int]) -> str:
+    """The picture of an upright clip from a wide source (S41-04). ``crop``: a 9:16 window whose
+    left edge follows the plan in time (the piece starts at t = 0), scaled to the frame.
+    ``blur``: the whole picture fitted, on a blurred copy that fills the frame."""
+    width, height = size
+    if plan.get("mode") == "blur":
+        strength = reframe_settings().blur
+        return (
+            f"split=2[back][front];[back]scale={width}:{height}:force_original_aspect_ratio=increase,"
+            f"crop={width}:{height},boxblur={strength}:2[blurred];"
+            f"[front]scale={width}:{height}:force_original_aspect_ratio=decrease[fitted];"
+            "[blurred][fitted]overlay=(main_w-overlay_w)/2:(main_h-overlay_h)/2"
+        )
+    crop_w, crop_h = (int(each) for each in plan["size"])
+    edge = crop_x(plan.get("crop") or [], start) if plan.get("crop") else f"(iw-{crop_w})/2"
+    return (
+        f"setpts=PTS-STARTPTS,crop=w={crop_w}:h={crop_h}:x='{edge}':y='(ih-{crop_h})/2',"
+        f"scale={width}:{height}"
+    )
+
+
+def piece_length(each: dict[str, Any], fps: float) -> float:
+    """The length of one piece as it is rendered: whole frames, so that picture and sound of a
+    piece are equally long."""
+    return max(1, round((float(each["end"]) - float(each["start"])) * fps)) / fps
+
+
+def piece_lengths(ranges: list[dict[str, Any]], fps: float) -> list[float]:
+    """The lengths of all the pieces as they are rendered (S42-09: words of a made video are
+    mapped on these times)."""
+    return [piece_length(each, fps) for each in ranges]
+
+
+# Windows takes 32,000 letters on a command line; a talk of an hour has hundreds of captions
+LONGEST_GRAPH = 6000
+
+
+def graph_args(graph: str, work: Path) -> list[str]:
+    """The filter graph for ffmpeg: on the command line when it is short, else in a file."""
+    if len(graph) <= LONGEST_GRAPH:
+        return ["-filter_complex", graph]
+    path = work / "graph.txt"
+    path.write_text(graph, encoding="utf-8")
+    return ["-filter_complex_script", str(path)]
 
 
 def _piece(
@@ -258,20 +362,40 @@ def _piece(
     fps: float,
     codec: list[str],
     work: Path,
+    picture: tuple[Path, float] | None = None,
 ) -> tuple[Path, float]:
+    """One piece. ``picture`` (path, start in that file): the picture comes from another file than
+    the sound (a camera); with the edit's ``still`` there is no picture file at all."""
     start = float(each["start"])
     # On the frame grid, so that picture and sound of a piece are equally long
-    frames = max(1, round((float(each["end"]) - start) * fps))
-    length = frames / fps
+    length = piece_length(each, fps)
+    frames = round(length * fps)
     video, sound = piece_filters(each, edit, size, fps, length)
     target = work / f"piece{number:04d}.mkv"
     args = ["-ss", f"{start:.3f}", "-t", f"{length + 0.5:.3f}", "-i", str(source)]
     audio_input = "0:a:0"
-    if not info.has_audio:
+    picture_input = "0:v:0"
+    if picture is not None or edit.get("still"):
+        # The sound is the first input, the picture the second
+        if picture is not None:
+            path, at = picture
+            if (each.get("picture") or {}).get("photo"):
+                args += ["-loop", "1", "-framerate", f"{fps}", "-t", f"{length + 0.5:.3f}"]
+                args += ["-i", str(path)]
+            else:
+                args += ["-ss", f"{max(0.0, at):.3f}", "-t", f"{length + 0.5:.3f}", "-i", str(path)]
+        else:
+            colour, (still_w, still_h) = edit["still"]["colour"], edit["still"]["frame"]
+            args += [
+                "-f", "lavfi", "-t", f"{length:.3f}",
+                "-i", f"color=c=0x{colour}:s={still_w}x{still_h}:r={fps}",
+            ]  # fmt: skip
+        picture_input = "1:v:0"
+    elif not info.has_audio:
         args += ["-f", "lavfi", "-t", f"{length:.3f}", "-i", f"anullsrc=r={AUDIO_RATE}:cl=stereo"]
         audio_input = "1:a:0"
     args += [
-        "-map", "0:v:0", "-map", audio_input, "-vf", video, "-af", sound,
+        "-map", picture_input, "-map", audio_input, "-vf", video, "-af", sound,
         *codec, "-c:a", "pcm_s16le", "-frames:v", str(frames), "-t", f"{length:.3f}", str(target),
     ]  # fmt: skip
     _wrapped(ffmpeg.run_ffmpeg, args)
@@ -386,11 +510,26 @@ def _second_pass(measured: dict[str, str], target: float) -> str | None:
         return None
     if level == float("-inf") or level < -70:  # nothing to hear: nothing to even out
         return None
+    # The straight gain keeps the sound as it is, but the peaks must stay under the limit after
+    # the gain. When they would not, a short limiter takes the few dB off the highest peaks first
+    # (S41-11); when that would be a lot, the dynamic way of the filter is used instead.
+    limiter = ""
+    way = "true"
+    try:
+        excess = float(measured["input_tp"]) + (target - level) - TRUE_PEAK
+    except (KeyError, ValueError):
+        excess = 0.0
+    if excess > 0:
+        if excess <= LIMIT_AT_MOST:
+            ceiling = 10 ** ((float(measured["input_tp"]) - excess) / 20)
+            limiter = f"alimiter=limit={ceiling:.3f}:attack=5:release=50:level=disabled,"
+        else:
+            way = "false"
     return (
-        f"{_loudnorm(target)}:measured_I={measured['input_i']}"
+        f"{limiter}{_loudnorm(target)}:measured_I={measured['input_i']}"
         f":measured_TP={measured['input_tp']}:measured_LRA={measured['input_lra']}"
         f":measured_thresh={measured['input_thresh']}:offset={measured['target_offset']}"
-        f":linear=true,aresample={AUDIO_RATE}"
+        f":linear={way},aresample={AUDIO_RATE}"
     )
 
 
@@ -417,10 +556,21 @@ def render(
     if not ranges:
         raise JobFailed("The edit list has no parts to keep, so there is nothing to render.")
     chosen = QUALITIES[quality]
-    infos = {key: source_info(path) for key, path in sources.items()}
-    first = infos[str(ranges[0]["source"])]
-    size = output_size(first, chosen)
-    fps = first.fps
+    still = edit.get("still")
+    pictures = {str(each["picture"]["file_id"]) for each in ranges if each.get("picture")}
+    infos = {
+        key: (sound_info(path) if still or key not in pictures and pictures else source_info(path))
+        for key, path in sources.items()
+    }
+    if still:
+        first = SourceInfo(width=int(still["frame"][0]), height=int(still["frame"][1]), fps=25.0,
+                           has_audio=True, duration=0.0)  # fmt: skip
+    elif ranges[0].get("picture"):
+        first = infos[str(ranges[0]["picture"]["file_id"])]
+    else:
+        first = infos[str(ranges[0]["source"])]
+    size = output_size(first, chosen, edit.get("frame"))
+    fps = float(edit.get("fps") or first.fps)
     encoder = _encoder()
     codec = _video_codec(encoder, chosen)
     work.mkdir(parents=True, exist_ok=True)
@@ -433,7 +583,15 @@ def render(
             raise JobFailed("A part of the edit list comes from a file that is not on this order.")
         if float(each["end"]) <= float(each["start"]):
             raise JobFailed("A part of the edit list ends before it begins.")
-        pieces.append(_piece(number, each, edit, sources[key], infos[key], size, fps, codec, work))
+        seen = None
+        if each.get("picture"):
+            camera = str(each["picture"]["file_id"])
+            if camera not in sources:
+                raise JobFailed("A camera of the edit list is not a file of this order.")
+            seen = (sources[camera], float(each["start"]) + float(each["picture"]["shift"]))
+        pieces.append(
+            _piece(number, each, edit, sources[key], infos[key], size, fps, codec, work, seen)
+        )
     total = sum(length for _, length in pieces)
 
     # 2. join them, without encoding again
@@ -447,6 +605,9 @@ def render(
 
     # 3. the name line, the music, then the captions
     texts, fonts = text_filters(edit, work, font_folders_)
+    burn = big_captions_filter(edit, work, size, font_folders_)
+    if burn:
+        texts.append(burn["filter"])
     graph: list[str] = []
     args = ["-i", str(joined)]
     if music is not None and edit.get("music"):
@@ -463,10 +624,12 @@ def render(
         video_map, video_codec = "0:v:0", ["-c:v", "copy"]
     mixed = work / "mixed.mkv"
     if graph:
-        args += ["-filter_complex", ";".join(graph)]
+        args += graph_args(";".join(graph), work)
     args += ["-map", video_map, "-map", audio_map, *video_codec, "-c:a", "pcm_s16le"]
     args += ["-t", f"{total:.3f}", str(mixed)]
-    _wrapped(ffmpeg.run_ffmpeg, args)
+    # libass says which fonts it really used when it is asked for the verbose log
+    done = _wrapped(ffmpeg.run_ffmpeg, ["-v", "verbose", *args], cwd=work if burn else None)
+    used = captions_ass.families_used(done.stderr) if burn else []
 
     # 4. the loudness, in two passes
     goal = float(edit.get("loudness") or -14)
@@ -490,11 +653,82 @@ def render(
         "encoder": encoder,
         "pieces": len(pieces),
         "fonts": fonts,
-        "font_note": " ".join(each["note"] for each in fonts if each["note"]) or None,
+        "font_note": " ".join(
+            each["note"] for each in [*fonts, *(burn["fonts"] if burn else [])] if each["note"]
+        )
+        or None,
+        "caption_fonts_used": used,
+        "caption_font_note": _caption_font_note(burn, used),
         "loudness_before": _number(measured.get("input_i")),
         "loudness_target": goal,
         "evened_out": second is not None,
     }
+
+
+def big_captions_filter(
+    edit: dict[str, Any], work: Path, size: tuple[int, int], folders: list[Path] | None
+) -> dict[str, Any] | None:
+    """The big word-by-word captions (S41-05): ``captions.ass`` and the fonts go into the work
+    folder; the filter is the last one of the picture. None when the edit list has none."""
+    style = edit.get("caption_style")
+    words = [
+        (str(each["text"]), float(each["start"]), float(each["end"]))
+        for each in edit.get("caption_words") or []
+    ]
+    hook = edit.get("hooks") or edit.get("hook")
+    if not style or not (words or hook):
+        return None
+    if not ffmpeg.has_filter("ass"):
+        raise JobFailed("This machine cannot burn in big captions: ffmpeg has no libass.")
+    hook_text = " ".join(
+        str(each.get("text") or "") for each in ([hook] if isinstance(hook, dict) else hook or [])
+    )
+    spoken = " ".join(each[0] for each in words) or hook_text
+    caption_font = find_font(spoken, folders, bold=True)
+    hook_font = find_font(hook_text or spoken, folders, bold=True)
+    margins = _margins(edit, size)
+    text = captions_ass.build_ass(
+        words,
+        frame=size,
+        margins=margins,
+        families={"caption": family_of(caption_font.path), "hook": family_of(hook_font.path)},
+        hook=hook,
+        style_name=str(style),
+    )
+    found = {caption_font.path, hook_font.path}
+    return {
+        "filter": captions_ass.prepare_burn(work, text, sorted(found)),
+        "paths": sorted(found),
+        "fonts": [
+            {"path": str(each.path), "wanted": each.wanted, "note": each.note}
+            for each in (caption_font, hook_font)
+        ],
+    }
+
+
+def _margins(edit: dict[str, Any], size: tuple[int, int]) -> dict[str, float]:
+    """The safe area as shares of the frame: from pixels in the edit list, else the default."""
+    given = edit.get("safe_area")
+    if not given:
+        return captions_ass.safe_margins(None)
+    width, height = size
+    return {
+        "top": float(given["top"]) / height,
+        "bottom": float(given["bottom"]) / height,
+        "left": float(given["left"]) / width,
+        "right": float(given["right"]) / width,
+    }
+
+
+def _caption_font_note(burn: dict[str, Any] | None, used: list[str]) -> str | None:
+    """A note when libass did not use the font that code found (it fell back to another)."""
+    if not burn or not used:
+        return None
+    seen = " ".join(used).lower()
+    missing = [each.stem for each in burn["paths"] if each.stem.lower() not in seen]
+    if not missing:
+        return None
+    return "The big captions used another font than " + ", ".join(missing) + "."
 
 
 def _number(text: Any) -> float | None:
@@ -528,9 +762,13 @@ def keep_made(
     name: str,
     role: str,
     actor: Actor,
+    kind: str = "video",
 ) -> MediaFile:
     """Keep a file a job made, beside the files of its owner. ``keep_until`` stays empty: the
-    pack sets it when the order is closed. Joins the caller's transaction when there is one."""
+    pack sets it when the order is closed. Joins the caller's transaction when there is one.
+    ``kind`` is one of ``MEDIA_KINDS``: a thumbnail is a "picture" (S41-09)."""
+    if kind not in MEDIA_KINDS:
+        raise JobFailed(f"A made file cannot be of the kind {kind!r}.")
     size = path.stat().st_size
     try:
         store.check_limits(company_id, size)
@@ -541,7 +779,7 @@ def keep_made(
         while block := handle.read(store.MB):
             digest.update(block)
     found = _wrapped(ffmpeg.probe_json, path)
-    duration = float(found.get("format", {}).get("duration") or 0) or None
+    duration = None if kind == "picture" else float(found.get("format", {}).get("duration") or 0)
     with transaction():
         company = get_company(company_id)
         media = MediaFile(
@@ -553,8 +791,8 @@ def keep_made(
             role=role,
             size=size,
             sha256=digest.hexdigest(),
-            kind="video",
-            duration=duration,
+            kind=kind,
+            duration=duration or None,
             probe=found,
             state="ready",
             keep_until=None,
@@ -571,7 +809,7 @@ def keep_made(
             actor=actor,
             target_type="media_file",
             target_id=media.id,
-            details={"kind": "video", "size": size, "owner_type": owner_type},
+            details={"kind": kind, "size": size, "owner_type": owner_type},
         )
     return media
 

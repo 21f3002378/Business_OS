@@ -1,0 +1,31 @@
+{
+  "face_model": {
+    "file": "face_detection_yunet_2026may.onnx",
+    "sha256": "ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2020 Shiqi Yu",
+    "source": "https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet",
+    "about": "Finds faces in a picture. A free file of about 230 KB; it is not in the repository."
+  },
+  "crop": {
+    "about": "How a wide video is made narrow. Times in seconds; shares of the crop width unless said.",
+    "detect_width": 640,
+    "shot_width": 160,
+    "score_at_least": 0.7,
+    "face_height_at_least": 0.06,
+    "shot_change": 30,
+    "refine_looks": 5,
+    "same_face_area": 0.6,
+    "face_seen_at_least": 0.3,
+    "two_faces": "blur",
+    "two_faces_share": 0.6,
+    "two_faces_apart": 0.5,
+    "dead_zone": 0.15,
+    "smooth_seconds": 1.5,
+    "max_pan": 0.35,
+    "key_every": 1.0,
+    "max_keys": 60,
+    "least_part": 0.4,
+    "blur": 20
+  }
+}

@@ -101,14 +101,22 @@ def build(
     music: dict[str, Any] | None = None,
     name_line: str | None = None,
     settings: EditSettings | None = None,
+    longest_pause: float | None = None,
+    keep_spans: list[tuple[float, float]] | None = None,
 ) -> dict[str, Any]:
-    """The edit list. ``keep`` are phrase ids; ``sections`` are {title, first, last} of them."""
+    """The edit list. ``keep`` are phrase ids; ``sections`` are {title, first, last} of them.
+
+    ``longest_pause`` (seconds) replaces the pace's; it is written on the list so that the checks
+    read the same number. ``keep_spans`` are times of the source where something is said that no
+    phrase holds (a back-channel, the quieter of two who speak at once): a gap that holds one is
+    never shortened."""
     settings = settings or edit_settings()
     if pace not in settings.longest_pause:
         raise ValueError(f"pace: one of {', '.join(settings.longest_pause)}.")
     if grade not in settings.grades:
         raise ValueError(f"grade: one of {', '.join(settings.grades)}.")
-    longest = settings.longest_pause[pace]
+    longest = settings.longest_pause[pace] if longest_pause is None else longest_pause
+    spans = sorted(keep_spans or [])
     all_words = sorted((Word.of(each) for each in words), key=lambda each: each.start)
     order = [each.id for each in phrases]
     by_id = {each.id: each for each in phrases}
@@ -132,7 +140,8 @@ def build(
         if follows and ranges:
             last = ranges[-1]
             gap = core_start - last.core_end
-            if gap <= longest:
+            speech_between = any(a < core_start and b > last.core_end for a, b in spans)
+            if gap <= longest or speech_between:
                 # Speech that runs on, with a pause the pace allows: one range, nothing cut
                 last.end, last.core_end = end, core_end
                 last.phrases.append(one)
@@ -215,14 +224,16 @@ def build(
         "loudness": settings.loudness_lufs,
         "total": round(cursor, 3),
     }
+    if longest_pause is not None:
+        result["longest_pause"] = longest_pause
     return result
 
 
-def make_captions(
-    words: list[Word], ranges: list[dict[str, Any]], settings: EditSettings
-) -> list[dict[str, Any]]:
-    """Caption blocks in output time: lines of at most N characters, at most M lines, each shown
-    for at least one and at most seven seconds. A jump between ranges or a long gap starts one."""
+def words_out(
+    words: list[Word], ranges: list[dict[str, Any]]
+) -> list[tuple[str, float, float, int]]:
+    """The spoken words that stay, with their times in the output video and the number of the
+    range they are in: (text, start, end, range)."""
     timed: list[tuple[str, float, float, int]] = []
     for number, each in enumerate(ranges):
         for word in words:
@@ -230,6 +241,15 @@ def make_captions(
             if each["start"] <= middle <= each["end"] and word.text:
                 shift = each["out_start"] - each["start"]
                 timed.append((word.text, word.start + shift, word.end + shift, number))
+    return timed
+
+
+def make_captions(
+    words: list[Word], ranges: list[dict[str, Any]], settings: EditSettings
+) -> list[dict[str, Any]]:
+    """Caption blocks in output time: lines of at most N characters, at most M lines, each shown
+    for at least one and at most seven seconds. A jump between ranges or a long gap starts one."""
+    timed = words_out(words, ranges)
     limit = settings.caption_line_chars * settings.caption_lines
     blocks: list[list[tuple[str, float, float, int]]] = []
     for word in timed:
@@ -258,6 +278,41 @@ def make_captions(
         if each["end"] < wanted:
             each["end"] = round(min(wanted, room), 3)
         each["end"] = round(min(each["end"], each["start"] + settings.caption_max_seconds), 3)
+    return captions
+
+
+def captions_from_lines(
+    lines: list[dict[str, Any]], settings: EditSettings
+) -> list[dict[str, Any]]:
+    """Caption blocks from written lines ``{text, start, end}`` in output time (a narrated video):
+    each line is cut into blocks that fit the allowed lines, the line's time shared by letters.
+    Every block stays inside its line, so no caption outlives the voice."""
+    limit = settings.caption_line_chars * settings.caption_lines
+    captions: list[dict[str, Any]] = []
+    for line in lines:
+        blocks: list[str] = []
+        current = ""
+        for word in str(line["text"]).split():
+            trial = f"{current} {word}".strip()
+            fits = (
+                len(trial) <= limit and _lines(trial, settings).count("\n") < settings.caption_lines
+            )
+            if fits or not current:
+                current = trial
+            else:
+                blocks.append(current)
+                current = word
+        if current:
+            blocks.append(current)
+        letters = sum(len(each) for each in blocks) or 1
+        start, end = float(line["start"]), float(line["end"])
+        at = start
+        for number, block in enumerate(blocks):
+            stop = end if number == len(blocks) - 1 else at + (end - start) * len(block) / letters
+            captions.append(
+                {"start": round(at, 3), "end": round(stop, 3), "text": _lines(block, settings)}
+            )
+            at = stop
     return captions
 
 
@@ -311,3 +366,142 @@ def chapters(sections: list[dict[str, Any]]) -> list[dict[str, Any]]:
     if made:
         made[0]["start"] = 0.0
     return made
+
+
+# --- Short clips (S41-06) ----------------------------------------------------------------------
+
+
+def build_clip(
+    *,
+    source: str,
+    words: list[dict[str, Any]],
+    phrases: list[Phrase],
+    first: str,
+    last: str,
+    drop: list[str],
+    title: str,
+    hook: str | None,
+    frame: tuple[int, int],
+    margins: dict[str, float],
+    caption_style: str | None,
+    loudness: int,
+    hook_seconds: float = 3.0,
+    settings: EditSettings | None = None,
+) -> dict[str, Any]:
+    """The edit list of one clip: the parts from ``first`` to ``last`` without ``drop``, one
+    section, the tight pace, no simple captions. Big word-by-word captions when ``caption_style``
+    is given; the hook line for its first seconds; the frame and the safe area in pixels."""
+    from app.engine.tools.media import captions_ass
+
+    order = [each.id for each in phrases]
+    if first not in order or last not in order or order.index(first) > order.index(last):
+        raise ValueError("The clip's first and last parts are not in the talk.")
+    dropped = set(drop)
+    keep = [one for one in order[order.index(first) : order.index(last) + 1] if one not in dropped]
+    built = build(
+        source=source,
+        words=words,
+        phrases=phrases,
+        keep=keep,
+        sections=[{"title": title, "first": keep[0], "last": keep[-1]}],
+        pace="tight",
+        captions="none",
+        settings=settings,
+    )
+    total = built["total"]
+    width, height = frame
+    built["frame"] = {"width": width, "height": height}
+    built["safe_area"] = {
+        "top": round(margins["top"] * height),
+        "bottom": round(margins["bottom"] * height),
+        "left": round(margins["left"] * width),
+        "right": round(margins["right"] * width),
+    }
+    built["loudness"] = loudness
+    if caption_style:
+        spoken = [
+            {"text": text, "start": round(start, 3), "end": round(end, 3)}
+            for text, start, end, _ in words_out(
+                sorted((Word.of(each) for each in words), key=lambda each: each.start),
+                built["ranges"],
+            )
+        ]
+        cards = captions_ass.make_cards(
+            [(each["text"], each["start"], each["end"]) for each in spoken],
+            captions_ass.styles()[caption_style],
+        )
+        built["caption_style"] = caption_style
+        built["caption_words"] = spoken
+        built["captions"] = [
+            {"start": round(each.start, 3), "end": round(each.end, 3), "text": each.text}
+            for each in cards
+        ]
+    if hook:
+        built["hook"] = {"text": hook, "start": 0.0, "end": round(min(hook_seconds, total), 3)}
+    return built
+
+
+def join_clips(clips: list[dict[str, Any]]) -> dict[str, Any]:
+    """One edit list of all clips one after the other: the review video. The ranges move on in
+    output time, each clip is one section, the captions and the hooks move with it. It is a valid
+    edit list, so ``render.render`` makes the review video and a second maps to a phrase as
+    before."""
+    if not clips:
+        raise ValueError("There are no clips to join.")
+    joined = {
+        key: value
+        for key, value in clips[0].items()
+        if key
+        not in ("ranges", "sections", "captions", "caption_words", "hook", "total", "overlays")
+    }
+    ranges: list[dict[str, Any]] = []
+    sections: list[dict[str, Any]] = []
+    captions: list[dict[str, Any]] = []
+    spoken: list[dict[str, Any]] = []
+    hooks: list[dict[str, Any]] = []
+    offset = 0.0
+    for clip in clips:
+        for each in clip["ranges"]:
+            ranges.append(
+                {
+                    **each,
+                    "out_start": round(each["out_start"] + offset, 3),
+                    "out_end": round(each["out_end"] + offset, 3),
+                }
+            )
+        for each in clip.get("sections") or []:
+            sections.append(
+                {
+                    **each,
+                    "start": round(each["start"] + offset, 3),
+                    "end": round(each["end"] + offset, 3),
+                }
+            )
+        for key, target in (("captions", captions), ("caption_words", spoken)):
+            for each in clip.get(key) or []:
+                target.append(
+                    {
+                        **each,
+                        "start": round(each["start"] + offset, 3),
+                        "end": round(each["end"] + offset, 3),
+                    }
+                )
+        if clip.get("hook"):
+            hooks.append(
+                {
+                    **clip["hook"],
+                    "start": round(clip["hook"]["start"] + offset, 3),
+                    "end": round(clip["hook"]["end"] + offset, 3),
+                }
+            )
+        offset += float(clip["total"])
+    return {
+        **joined,
+        "ranges": ranges,
+        "sections": sections,
+        "captions": captions,
+        "caption_words": spoken,
+        "hooks": hooks,
+        "overlays": [],
+        "total": round(offset, 3),
+    }

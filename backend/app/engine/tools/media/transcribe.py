@@ -204,10 +204,21 @@ def whisper_model_here() -> str:
     return GPU_MODEL if gpu.get("memory_mb", 0) >= machines.GPU_MB_FOR_LARGE else CPU_MODEL
 
 
-def choose(company_id: uuid.UUID, wanted: str = "auto") -> Transcriber:
-    """ "auto" and "whisper" write the words on this machine. ElevenLabs only when the key is set
-    and the owner said yes; else the job stops and says what is missing."""
+def choose(
+    company_id: uuid.UUID, wanted: str = "auto", media: MediaFile | None = None
+) -> Transcriber:
+    """ "whisper" writes the words on this machine. "auto" does too, except for a file that is
+    marked ``speakers_wanted`` (one mixed sound of several people): that goes to ElevenLabs when
+    the key is set and the owner said yes (D187). ElevenLabs by name: the same, or the job stops
+    and says what is missing."""
     config = current_app.config
+    if (
+        wanted == "auto"
+        and media is not None
+        and (media.attributes or {}).get("speakers_wanted")
+        and consent.may_send_sound(company_id)
+    ):
+        wanted = "elevenlabs"
     if wanted == "elevenlabs":
         if not consent.key_is_set():
             raise JobFailed("ElevenLabs is off: there is no key.")
@@ -232,7 +243,7 @@ def words(company_id: uuid.UUID, task_id: uuid.UUID, settings: dict[str, Any]) -
     sound = store.derived_dir(media) / "audio.wav"
     if not sound.exists():
         raise JobFailed("The sound of this file is not made yet.")
-    transcriber = choose(company_id, str(settings.get("engine") or "auto"))
+    transcriber = choose(company_id, str(settings.get("engine") or "auto"), media)
     made = transcriber.transcribe(sound, settings.get("language") or None)
     with transaction():
         row = MediaTranscript(

@@ -141,3 +141,30 @@ def test_the_delivery_notes_come_from_code(setup):
     _cut(studio, enquiry, state="cut")
     notes = client.get(_url(studio, enquiry, "/download/notes"))
     assert notes.status_code == 200 and b"DELIVERY NOTES" in notes.data
+
+
+def test_a_cut_of_shorts_lists_its_moments_and_its_clips(setup):
+    from app.packs.video.models import VideoClip
+
+    studio, enquiry, client = setup
+    moments = [
+        {"first": "P001", "last": "P002", "drop": [], "ids": ["P001", "P002"], "title": "One",
+         "hook": "Start", "seconds": 20.0},
+    ]  # fmt: skip
+    cut = _cut(studio, enquiry, state="checked")
+    cut.choice = {**CHOICE, "moments": moments}
+    db.session.add(
+        VideoClip(
+            company_id=studio.company_id, cut_id=cut.id, number=1, first="P001", last="P002",
+            title="One", hook="Start", seconds=20.0, state="rendered",
+            checks=[{"key": "hook", "ok": True, "reason": "Fine."}], data_origin="entered",
+        )
+    )  # fmt: skip
+    db.session.commit()
+    got = client.get(_url(studio, enquiry)).get_json()["cut"]
+    assert [each["title"] for each in got["moments"]] == ["One"]
+    assert got["moments"][0]["seconds"] == 20.0 and got["moments"][0]["hook"] == "Start"
+    assert got["clips"][0]["checks"][0]["key"] == "hook" and got["clips"][0]["file_id"] is None
+    # An ordinary cut has neither
+    plain = _cut(studio, enquiry, state="planned")
+    assert plain.choice == CHOICE

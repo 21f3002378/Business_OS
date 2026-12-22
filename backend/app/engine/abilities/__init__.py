@@ -67,6 +67,9 @@ class Ability:
     # Whatever the settings name must exist (a form, a list). Raises ValueError with a sentence
     check_settings: Callable[[Any], None] = field(default=lambda settings: None)
     headline: Callable[[dict[str, Any]], str] = field(default=lambda result: "")
+    # True when ``run`` has its own way by code when no model may read the company: then the
+    # work is done by code instead of stopping with "allow it" (S41-09)
+    by_code_without_ai: bool = False
 
 
 _abilities: dict[str, Ability] = {}
@@ -120,7 +123,7 @@ def _runner(ability: Ability) -> Callable[[TaskContext], dict[str, Any]]:
             raise NeedsHelp("Where the result goes is not set up here yet.")
         stop = receiver.stopped if receiver else None
         try:
-            if not ai_may_read(context.company_id, work.tier):
+            if not ability.by_code_without_ai and not ai_may_read(context.company_id, work.tier):
                 raise NeedsHelp(f"The AI may not read this company yet. {ALLOW_HINT}")
             given = receiver.gather(context, settings) if receiver else dict(context.input)
             if given is None:

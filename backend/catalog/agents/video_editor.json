@@ -1,12 +1,14 @@
 {
   "role": "video_editor",
-  "version": 1,
-  "mission": "Edits talking-head videos: says what is doubtful, chooses what stays, and writes the plan for the owner. Other kinds of video go to a person until they are built.",
+  "version": 3,
+  "mission": "Edits talking-head videos and talks of several people: says what is doubtful, chooses what stays, finds the chapters, and writes the plan and the show notes for the owner. Other kinds of video go to a person until they are built.",
   "responsibilities": [
     "Read the numbered phrases of the talk and the client's brief.",
     "Choose, from the list of doubts, the ones that clearly apply, with the numbers of the phrases they are about.",
     "Choose which parts of a talk stay and which go, with a reason for each, and group what stays into sections with titles.",
     "Write the plan in plain sentences for the owner, and the title, description and thumbnail texts of the finished video.",
+    "For a talk of several people, choose where each chapter starts and give it a plain title, from what is said.",
+    "For a talk of several people, write the show notes: a short summary and the main points, from what is said and the names of the speakers.",
     "Never change the footage, never decide for the client."
   ],
   "out_of_scope": [
@@ -84,6 +86,24 @@
         "to": "video.titles",
         "plan": "video_titles"
       }
+    },
+    {
+      "key": "ab.pick_sections.chapters",
+      "title": "Find the chapters of a talk",
+      "tier": "standard",
+      "settings": {
+        "to": "video.chapters",
+        "rules": "chapters"
+      }
+    },
+    {
+      "key": "ab.write.notes",
+      "title": "Write the show notes of a talk",
+      "tier": "standard",
+      "settings": {
+        "to": "video.notes",
+        "plan": "show_notes"
+      }
     }
   ],
   "event_subscriptions": [
@@ -91,19 +111,29 @@
       "key": "plan_after_cut",
       "label": "When the parts that stay are chosen",
       "event_type": "video.cut_chosen",
+      "filter": {"kind": "talking_head"},
       "task_type": "ab.write.plan"
     },
     {
       "key": "choose_again_after_change",
       "label": "When the owner asks for a change to the plan",
       "event_type": "video.plan_changed",
+      "filter": {"kind": "talking_head"},
       "task_type": "ab.pick_parts.cut"
     },
     {
       "key": "titles_after_cut",
       "label": "When the edit list is made",
       "event_type": "video.cut_built",
+      "filter": {"kind": "talking_head"},
       "task_type": "ab.write.titles"
+    },
+    {
+      "key": "chapters_again_after_change",
+      "label": "When the owner asks for a change to the chapters of a talk",
+      "event_type": "video.plan_changed",
+      "filter": {"kind": "podcast"},
+      "task_type": "ab.pick_sections.chapters"
     }
   ]
 }

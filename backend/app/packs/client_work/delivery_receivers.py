@@ -78,7 +78,9 @@ def _keep_text(context: TaskContext, settings: Any, result: dict[str, Any]) -> d
             quote_id=quote_id,
             round=number,
             link=_link_of(context.company_id, quote_id),
-            text=result["text"],
+            text="\n\n".join(
+                [result["text"], *deliveries.extra_lines(context.company_id, quote_id)]
+            ),
             plain=bool(result.get("plain")),
             data_origin=origin_for(company, _actor(context)),
         )

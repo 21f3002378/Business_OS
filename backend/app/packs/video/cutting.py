@@ -46,6 +46,26 @@ REASON_WORDS = {
 }
 
 
+def kind_key(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> str:
+    """The kind of video of an order. It goes in the events, so that each post hears only its own
+    kind (a clips order never starts the talking-head editor)."""
+    from app.packs.client_work.orders import order_of
+    from app.packs.video.brief import kind_of
+
+    order = order_of(company_id, enquiry_id)
+    found = kind_of(order.details if order else {})
+    # An order that names no kind was always the talking-head editor's work
+    return "talking_head" if found == "unknown" else found
+
+
+def event_payload(company_id: uuid.UUID, enquiry_id: uuid.UUID, cut: VideoCut) -> dict[str, str]:
+    return {
+        "enquiry_id": str(enquiry_id),
+        "cut_id": str(cut.id),
+        "kind": kind_key(company_id, enquiry_id),
+    }
+
+
 def cuts_of(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> list[VideoCut]:
     return list(
         db.session.scalars(
@@ -183,7 +203,7 @@ def keep_choice(
             target_id=enquiry_id,
             details={"cut_id": str(cut.id), "round": cut.round, "kept": len(result["keep"])},
         )
-        emit_event(company_id, CHOSEN, {"enquiry_id": str(enquiry_id), "cut_id": str(cut.id)})
+        emit_event(company_id, CHOSEN, event_payload(company_id, enquiry_id, cut))
     return cut
 
 
@@ -271,7 +291,7 @@ def change_plan(
             target_id=enquiry_id,
             details={"cut_id": str(cut.id)},
         )
-        emit_event(company_id, PLAN_CHANGED, {"enquiry_id": str(enquiry_id), "cut_id": str(cut.id)})
+        emit_event(company_id, PLAN_CHANGED, event_payload(company_id, enquiry_id, cut))
     return cut
 
 
@@ -316,28 +336,78 @@ def build_edit_list(company_id: uuid.UUID, enquiry_id: uuid.UUID, *, actor: Acto
     if cut is None or cut.state != "approved":
         raise AppError("The plan is not approved yet.", code="not_approved", status=409)
     files = store.files_of(company_id, "order", enquiry_id)
+    order = order_of(company_id, enquiry_id)
+    details = dict(order.details) if order else {}
+    from app.packs.video.brief import kind_of
+    from app.packs.video.kinds import get_kind
+
+    chosen = get_kind(kind_of(details))
+    if chosen is not None and chosen.narration is not None:
+        return _keep_edit_list(
+            company_id,
+            enquiry_id,
+            cut,
+            _narrated_edit(company_id, enquiry_id, cut, details, files),
+            actor,
+        )
     main = finding.main_file(files)
     transcript = transcribe.latest(company_id, main) if main else None
     if main is None or transcript is None or not transcript.phrases:
         raise AppError("The words of the main talk are not ready.", code="no_words", status=409)
-    order = order_of(company_id, enquiry_id)
-    details = dict(order.details) if order else {}
     captions = str(_brief_value(details, "captions") or "simple")
     music = next((each for each in files if each.role == "music"), None)
     said_pace = str(_brief_value(details, "pace") or "normal")
     pace = said_pace if said_pace in edit_list.PACES else "normal"
-    built = edit_list.build(
-        source=str(main.id),
-        words=transcript.words,
-        phrases=phrase_list(transcript),
-        keep=cut.choice["keep"],
-        sections=cut.choice["sections"],
-        pace=pace,
-        captions="none" if captions in ("none", "no") else "simple",
-        burn=captions not in ("none", "no", "srt_only"),
-        zoom="some" if _brief_value(details, "zoom_on_cuts") in ("some", True) else "none",
-        music={"file_id": str(music.id)} if music else None,
+    if chosen is not None and chosen.talk is not None:
+        from app.packs.video import talks
+
+        built = talks.build_talk_edit(
+            company_id=company_id,
+            enquiry_id=enquiry_id,
+            cut=cut,
+            main=main,
+            transcript=transcript,
+            details=details,
+            music=music,
+        )
+    else:
+        built = edit_list.build(
+            source=str(main.id),
+            words=transcript.words,
+            phrases=phrase_list(transcript),
+            keep=cut.choice["keep"],
+            sections=cut.choice["sections"],
+            pace=pace,
+            captions="none" if captions in ("none", "no") else "simple",
+            burn=captions not in ("none", "no", "srt_only"),
+            zoom="some" if _brief_value(details, "zoom_on_cuts") in ("some", True) else "none",
+            music={"file_id": str(music.id)} if music else None,
+        )
+    return _keep_edit_list(company_id, enquiry_id, cut, built, actor)
+
+
+def _narrated_edit(
+    company_id: uuid.UUID,
+    enquiry_id: uuid.UUID,
+    cut: VideoCut,
+    details: dict[str, Any],
+    files: list[Any],
+) -> dict[str, Any]:
+    from app.packs.video import narrated
+
+    music = next((each for each in files if each.role == "music"), None)
+    return narrated.build_edit(
+        company_id=company_id, enquiry_id=enquiry_id, cut=cut, details=details, music=music
     )
+
+
+def _keep_edit_list(
+    company_id: uuid.UUID,
+    enquiry_id: uuid.UUID,
+    cut: VideoCut,
+    built: dict[str, Any],
+    actor: Actor,
+) -> VideoCut:
     from app.packs.video import reviewing
 
     reviewing.apply_corrections(company_id, enquiry_id, built)
@@ -352,12 +422,21 @@ def build_edit_list(company_id: uuid.UUID, enquiry_id: uuid.UUID, *, actor: Acto
             target_id=enquiry_id,
             details={"cut_id": str(cut.id), "total": built["total"]},
         )
-        emit_event(company_id, CUT_BUILT, {"enquiry_id": str(enquiry_id), "cut_id": str(cut.id)})
+        emit_event(company_id, CUT_BUILT, event_payload(company_id, enquiry_id, cut))
     return cut
 
 
 def titles_facts(cut: VideoCut, phrases: list[Phrase]) -> dict[str, str]:
     """What the title, the description and the thumbnail texts are written from."""
+    if cut.choice.get("lines"):
+        # A video told by a narrated voice: written from the script lines
+        said = " ".join(each["text"] for each in cut.choice["lines"])
+        topic = "; ".join(each["title"] for each in cut.choice.get("sections", []))
+        return {
+            "topic": topic or cut.choice["lines"][0]["text"],
+            "the_talk_starts": " ".join(said.split()[:60]),
+            "sections": topic,
+        }
     kept = set(cut.choice["keep"])
     said = " ".join(
         each.text for each in phrases if each.id in kept and not each.marks.get("private")
@@ -383,9 +462,16 @@ def keep_titles(
     if cut is None or plan is None:
         return None
     lines, _ = layout_of(plan, text)
+    from app.packs.video import narrated
+
+    label = narrated.description_label(company_id, cut)
+    if label:
+        lines["Description"] = (lines.get("Description", "") + "\n" + label).strip()
     sections = (cut.edit_list or {}).get("sections") or []
     with transaction():
-        cut.titles = {
+        # The thumbnail's frames and picture (S41-09) may be there already: they stay
+        kept = {key: value for key, value in (cut.titles or {}).items() if key == "thumbnail"}
+        cut.titles = kept | {
             "title": lines.get("Title", ""),
             "description": lines.get("Description", ""),
             "thumbnails": [

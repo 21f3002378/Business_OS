@@ -9,6 +9,7 @@ changes" (a new piece of work for the editor). Nothing moves by a sentence alone
 from __future__ import annotations
 
 import uuid
+from collections.abc import Callable
 from datetime import date, timedelta
 
 from app.core.errors import AppError, ValidationFailedError
@@ -28,6 +29,19 @@ from app.services.company.companies import get_company, today_in
 from app.services.talk import chat
 
 QUOTE = "quote"
+# Packs add lines that code puts after the model's message: reader(company_id, quote_id) -> lines
+_extra_readers: list[Callable[[uuid.UUID, uuid.UUID], list[str]]] = []
+
+
+def register_extra_lines(reader: Callable[[uuid.UUID, uuid.UUID], list[str]]) -> None:
+    if reader not in _extra_readers:
+        _extra_readers.append(reader)
+
+
+def extra_lines(company_id: uuid.UUID, quote_id: uuid.UUID) -> list[str]:
+    return [line for reader in _extra_readers for line in reader(company_id, quote_id)]
+
+
 DELIVERY = "cw_delivery"
 READY, ANSWERED = "cw.job_ready", "cw.delivery_answered"
 # How long the client has before the Delivery manager says nobody answered

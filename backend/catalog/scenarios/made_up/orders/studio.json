@@ -186,6 +186,17 @@
       }
     },
     {
+      "key": "shorts_accepted",
+      "client": 0,
+      "text": "Please make 3 short clips from our 3-minute class talk, with big captions, to post on Instagram and YouTube. Files: https://drive.example.com/brightpath-class-talk. By 21 January.",
+      "until": "accepted",
+      "answers": "shorts",
+      "fill": {
+        "link": "https://drive.example.com/brightpath-class-talk",
+        "deadline": "21 January"
+      }
+    },
+    {
       "key": "ok",
       "client": 1,
       "text": "Edit 1 talking-head video of my morning routine, with captions. Files: https://drive.example.com/morning-routine-files. By 15 January.",
@@ -288,6 +299,72 @@
         "music_ok": "cannot_tell"
       },
       "delivery": "Hello! Your talking-head video is ready, with captions. Please look at the link and tell us if it is good or what to change."
+    },
+    "shorts": {
+      "fill_form": {
+        "fields": [
+          {
+            "key": "what",
+            "words": "3 short clips",
+            "option": "reel"
+          },
+          {
+            "key": "how_many",
+            "words": "3 short clips",
+            "option": ""
+          },
+          {
+            "key": "material",
+            "words": "{link}",
+            "option": ""
+          },
+          {
+            "key": "captions",
+            "words": "with big captions",
+            "option": "yes"
+          },
+          {
+            "key": "deadline",
+            "words": "{deadline}",
+            "option": ""
+          }
+        ],
+        "questions": [],
+        "for_the_owner": "",
+        "language": "en",
+        "is_it": "fits",
+        "is_it_words": ""
+      },
+      "quote": {
+        "lines": [
+          {
+            "item": "Short reel",
+            "quantity": 3,
+            "words": "3 short clips"
+          }
+        ]
+      },
+      "brief": "Make three short upright clips from the client's class talk. Find the moments that stand alone, add big captions, and keep each clip under a minute.",
+      "steps": [
+        "check_files",
+        "log_footage",
+        "choose_parts",
+        "first_cut",
+        "captions",
+        "export",
+        "check_brief"
+      ],
+      "hand_in": {
+        "note": "Three clips exported in mp4, big captions burned in.",
+        "link": "https://drive.example.com/frame-forward/out"
+      },
+      "check": {
+        "length_as_asked": "cannot_tell",
+        "formats": "done",
+        "captions": "done",
+        "music_ok": "cannot_tell"
+      },
+      "delivery": "Hello! Your three short clips are ready, with big captions. Please look at the link and tell us if they are good or what to change."
     }
   }
 }

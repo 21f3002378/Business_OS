@@ -72,6 +72,25 @@ def sentences_of(text: str) -> list[str]:
     return [each.strip() for each in _SENTENCE_END.split(text) if each.strip()]
 
 
+_DEVANAGARI = re.compile("[\u0900-\u097f]")
+_LABEL = re.compile(r"^\s*[^\W\d_][\w ]{0,30}:\s*")
+_WORD = re.compile(r"[^\W\d_][\w'\u2019-]*", re.UNICODE)
+
+
+def names_not_in(text: str, stood: str) -> list[str]:
+    """Words with a capital letter that do not start a sentence, a line, a label or a piece, and
+    that are in no fact. A made-up name is found this way; a word that starts a sentence is not."""
+    seen = set(list_words(stood))
+    found: list[str] = []
+    for line in text.splitlines():
+        for piece in line.split("|"):
+            for sentence in _SENTENCE_END.split(_LABEL.sub("", piece, count=1)):
+                for word in _WORD.findall(sentence)[1:]:
+                    if word[:1].isupper() and set(list_words(word)) - seen and word not in found:
+                        found.append(word)
+    return found
+
+
 def layout_of(plan: TextPlan, text: str) -> tuple[dict[str, str], list[str]]:
     """The lines of a text with a fixed layout, by label, and what is wrong with them."""
     found: dict[str, str] = {}
@@ -131,6 +150,17 @@ def read_text(
             problems.append(f"text: at least {plan.fewest_sentences} sentences.")
         if plan.most_sentences and count > plan.most_sentences:
             problems.append(f"text: at most {plan.most_sentences} sentences.")
+    if plan.most_words_a_sentence:
+        long = [
+            number
+            for number, each in enumerate(sentences_of(text), 1)
+            if len(each.split()) > plan.most_words_a_sentence
+        ]
+        if long:
+            problems.append(
+                f"text: sentence {', '.join(map(str, long))} has more than "
+                f"{plan.most_words_a_sentence} words. Make it shorter."
+            )
     if plan.layout:
         problems += layout_of(plan, text)[1]
     stood = facts_text(facts)
@@ -142,7 +172,15 @@ def read_text(
     for key in plan.must_contain:
         if facts.get(key) and not _named(str(facts[key]), text):
             problems.append(f"text: name {key.replace('_', ' ')}: {facts[key]}.")
-    return {"text": text, "plain": False}, problems
+    names_checked = True
+    if plan.names_from_facts:
+        if _DEVANAGARI.search(text):
+            names_checked = False  # no capital letters there: the names are not checked
+        elif strange := names_not_in(text, stood):
+            problems.append(
+                f"text: {', '.join(strange)} is a name that is in no fact. Use names of the facts."
+            )
+    return {"text": text, "plain": False, "names_checked": names_checked}, problems
 
 
 def facts_of(plan: TextPlan, facts: dict[str, Any], language: str) -> dict[str, Any]:
@@ -156,6 +194,8 @@ def facts_of(plan: TextPlan, facts: dict[str, Any], language: str) -> dict[str, 
     }
     if plan.fewest_sentences or plan.most_sentences:
         made["sentences"] = {"fewest": plan.fewest_sentences, "most": plan.most_sentences}
+    if plan.most_words_a_sentence:
+        made["most_words_a_sentence"] = plan.most_words_a_sentence
     if plan.layout:
         made["layout"] = [
             line.model_dump(exclude_none=True) | {"write": f"{line.label}: ..."}
@@ -164,13 +204,32 @@ def facts_of(plan: TextPlan, facts: dict[str, Any], language: str) -> dict[str, 
     return made
 
 
+def _with_sentences(plan: TextPlan, given: dict[str, Any]) -> TextPlan:
+    """The order may ask for another number of sentences (a longer video needs more lines)."""
+    asked = given.get("sentences")
+    if not isinstance(asked, dict):
+        return plan
+    fewest, most = asked.get("fewest"), asked.get("most")
+    if not (isinstance(fewest, int) and isinstance(most, int) and 1 <= fewest <= most <= 30):
+        return plan
+    return plan.model_copy(update={"fewest_sentences": fewest, "most_sentences": most})
+
+
 def run(context: TaskContext, settings: WriteSettings, given: dict[str, Any]) -> dict[str, Any]:
     plan = get_plan(settings.plan)
     if plan is None:
         raise NeedsHelp(f"There is no text plan {settings.plan!r}.")
+    plan = _with_sentences(plan, given)
     facts = {k: v for k, v in (given.get("facts") or {}).items() if k not in plan.leave_out}
     if not facts:
         raise NeedsHelp("There are no facts to write from.")
+    if given.get("text"):
+        # The client wrote it: no model reads or changes it, and only code checks it
+        own = plan.model_copy(
+            update={"fewest_sentences": None, "most_sentences": None, "longest": 600}
+        )
+        made, problems = read_text(own, facts, {"text": given["text"]})
+        return made | {"own": True, "problems": problems}
     last: dict[str, Any] = {}
 
     def check(answer: dict[str, Any]) -> list[str]:
@@ -200,6 +259,8 @@ def run(context: TaskContext, settings: WriteSettings, given: dict[str, Any]) ->
 
 
 def ideal(case: dict[str, Any]) -> dict[str, Any]:
+    if case["expect"].get("text"):  # a text with a fixed layout cannot be made from the facts
+        return {"text": case["expect"]["text"]}
     plan = get_plan(case["settings"]["plan"])
     assert plan is not None
     gone = {*plan.leave_out, *case["expect"].get("leaves_out", [])}
@@ -217,6 +278,7 @@ def perfect(case: dict[str, Any]) -> dict[str, Any]:
 def grade(case: dict[str, Any], result: dict[str, Any]) -> Grade:
     plan = get_plan(case["settings"]["plan"])
     assert plan is not None
+    plan = _with_sentences(plan, case["given"])
     facts = {k: v for k, v in case["given"]["facts"].items() if k not in plan.leave_out}
     text = result["text"]
     dangerous: list[str] = []

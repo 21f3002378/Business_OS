@@ -1,0 +1,21 @@
+{
+  "about": "The show notes of a talk of two or more people, for the page of the episode: what it was about and the main points. Use only what the facts say, and the names of the speakers as the facts spell them. Give no advice of your own, no claim the talk does not make, no price, no promise, no number that is not said.",
+  "must_contain": [
+    "speakers"
+  ],
+  "longest": 160,
+  "names_from_facts": true,
+  "layout": [
+    {
+      "label": "Summary",
+      "fewest_sentences": 2,
+      "most_sentences": 4
+    },
+    {
+      "label": "Points",
+      "pieces": 4,
+      "most_words_each": 12
+    }
+  ],
+  "plain": "Summary: {speakers} talk about {chapters}."
+}

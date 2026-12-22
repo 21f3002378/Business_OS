@@ -77,3 +77,23 @@ def test_a_kind_without_a_workflow_says_so(studio):
     enquiry = _order(studio, {"kind": "promo"})
     facts = facts_reader("video_brief")(studio.company_id, {"enquiry_id": str(enquiry.id)})
     assert facts["kind"] == "promo" and facts["has_workflow"] is False
+
+
+def test_kind_talk_block_loads_and_other_kinds_have_none():
+    talk = [each for each in all_kinds().values() if each.talk]
+    assert [each.key for each in talk] == ["podcast"]
+    assert talk[0].talk.longest_pause == 1.2 and talk[0].talk.switch_at_least == 1.5
+    assert talk[0].talk.chapters_least <= talk[0].talk.chapters_most
+
+
+def test_brief_facts_of_a_talk_always_have_clips_count_and_show_notes(studio):
+    enquiry = _order(studio, {"kind": "podcast", "speakers_count": 2})
+    facts = facts_reader("video_brief")(studio.company_id, {"enquiry_id": str(enquiry.id)})
+    assert facts["clips_count"] == 0 and facts["show_notes"] is False
+    assert facts["track_per_person"] is False and facts["sound_only"] is False
+    asked = _order(studio, {"kind": "podcast", "clips_count": 2, "show_notes": True})
+    more = facts_reader("video_brief")(studio.company_id, {"enquiry_id": str(asked.id)})
+    assert more["clips_count"] == 2 and more["show_notes"] is True
+    other = _order(studio, {"kind": "talking_head"})
+    plain = facts_reader("video_brief")(studio.company_id, {"enquiry_id": str(other.id)})
+    assert "clips_count" not in plain

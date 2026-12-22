@@ -77,7 +77,15 @@ async function answer(agreed) {
       </p>
       <dl>
         <dt>What is sent</dt>
-        <dd>Amounts, dates, goods, the text of enquiries, and what you write to your employees.</dd>
+        <dd>
+          Amounts, dates, goods, the text of enquiries, and what you write to your employees.
+          <template v-if="terms.also_sends?.length">
+            <span
+              v-for="line in terms.also_sends"
+              :key="line"
+            > {{ line }}</span>
+          </template>
+        </dd>
         <dt>What is taken out first</dt>
         <dd>
           The names, phone numbers and email addresses of your customers and suppliers. But a name that

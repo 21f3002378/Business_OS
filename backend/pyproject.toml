@@ -65,6 +65,8 @@ media = [
     "scenedetect>=0.6",
     "opentimelineio>=0.17",
     "opencv-python-headless>=4.9",
+    # Loudness curves and putting files in step (S42); installed with OpenCV already
+    "numpy>=1.26",
     # A development fallback when ffmpeg is not on the PATH; never needed on a server
     "imageio-ffmpeg>=0.5",
 ]

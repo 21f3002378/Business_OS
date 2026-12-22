@@ -1,6 +1,6 @@
 {
   "key": "video_round",
-  "version": 1,
+  "version": 2,
   "title": "A round of changes to a talking-head video",
   "about": "enquiry_id",
   "facts_from": "video_brief",
@@ -13,7 +13,10 @@
       "key": "round_given",
       "label": "When the owner gives a round of changes",
       "event_type": "video.round_given",
-      "about_from": "enquiry_id"
+      "about_from": "enquiry_id",
+      "filter": {
+        "kind": "talking_head"
+      }
     }
   ],
   "steps": [

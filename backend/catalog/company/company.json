@@ -225,6 +225,22 @@
       "jobs": [{"role": "video_editor", "needs": ["service"]}]
     },
     {
+      "key": "shorts_editor",
+      "name": "Riya",
+      "title": "Shorts editor",
+      "department": "service",
+      "lines": ["studio"],
+      "jobs": [{"role": "shorts_editor", "needs": ["service"]}]
+    },
+    {
+      "key": "story_writer",
+      "name": "Naina",
+      "title": "Story writer",
+      "department": "service",
+      "lines": ["studio"],
+      "jobs": [{"role": "story_writer", "needs": ["service"]}]
+    },
+    {
       "key": "delivery_manager",
       "name": "Sana",
       "title": "Delivery manager",
@@ -340,7 +356,12 @@
     {"workflow": "quote", "needs": ["sales"], "lines": ["projects", "software", "studio"], "pack": "client_work"},
     {"workflow": "media_prepare", "needs": ["service"], "lines": ["studio"], "pack": "video"},
     {"workflow": "video_talking_head", "needs": ["service"], "lines": ["studio"], "pack": "video"},
-    {"workflow": "video_round", "needs": ["service"], "lines": ["studio"], "pack": "video"}
+    {"workflow": "video_round", "needs": ["service"], "lines": ["studio"], "pack": "video"},
+    {"workflow": "video_shorts", "needs": ["service"], "lines": ["studio"], "pack": "video"},
+    {"workflow": "video_shorts_round", "needs": ["service"], "lines": ["studio"], "pack": "video"},
+    {"workflow": "video_podcast", "needs": ["service"], "lines": ["studio"], "pack": "video"},
+    {"workflow": "video_podcast_round", "needs": ["service"], "lines": ["studio"], "pack": "video"},
+    {"workflow": "video_story", "needs": ["service"], "lines": ["studio"], "pack": "video"}
   ],
   "limits": [
     {

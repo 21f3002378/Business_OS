@@ -312,6 +312,8 @@ async function saveHeading(section) {
 
 .player {
   width: 100%;
+  /* An upright video (short clips) stays inside the screen */
+  max-height: 70vh;
   border-radius: 12px;
   background: #000;
 }

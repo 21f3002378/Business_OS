@@ -17,9 +17,9 @@ The demo date moved four months (D177). Going online comes in the group after gr
 | 38 | The video brief (built 2026-12-22) | [Board](sprints/sprint-38.md), [report](reports/sprint-38-report.md) |
 | 39 | The AI editor: talking-head videos (built 2026-12-22; measuring waits for the daily call limit) | [Board](sprints/sprint-39.md), [report](reports/sprint-39-report.md) |
 | 40 | The client review, then stop C (built 2026-12-22) | [Board](sprints/sprint-40.md), [report](reports/sprint-40-report.md) |
-| 41 | Shorts and thumbnails | [Outline](sprints/sprint-41.md) |
-| 42 | Podcasts | [Outline](sprints/sprint-42.md) |
-| 43 | Your voice: the voice copy and story videos, then stop D | [Outline](sprints/sprint-43.md) |
+| 41 | Shorts and thumbnails (built 2026-12-22) | [Board](sprints/sprint-41.md), [report](reports/sprint-41-report.md) |
+| 42 | Podcasts (built 2026-12-22; measuring of two kinds of work still to finish) | [Board](sprints/sprint-42.md), [report](reports/sprint-42-report.md) |
+| 43 | Your voice: the voice copy and story videos, then stop D (built 2026-12-22; measuring of Naina open; stop D waits for Mohit) | [Board](sprints/sprint-43.md), [report](reports/sprint-43-report.md), [try list](reports/stop-d-try.md) |
 | 44 | The analyst's toolbox | [Outline](sprints/sprint-44.md) |
 | 45 | Management sets up teams | [Outline](sprints/sprint-45.md) |
 | 46 | The social media team | [Outline](sprints/sprint-46.md) |

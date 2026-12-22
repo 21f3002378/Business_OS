@@ -9,6 +9,7 @@ the app (D103)."""
 from __future__ import annotations
 
 import hashlib
+import json
 import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -21,6 +22,8 @@ from app.core.errors import AppError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
 from app.core.scope import scoped
 from app.core.transaction import transaction
+from app.engine.catalog.paths import catalog_file
+from app.engine.tools.media import captions_ass
 from app.engine.tools.media.phrases import Phrase
 from app.extensions import db
 from app.packs.video import cutting
@@ -354,6 +357,8 @@ def change_list(company_id: uuid.UUID, review: VideoReview) -> list[dict[str, An
     titles = {each["number"]: each["title"] for each in sections_of(cut)}
     gone = [each for each in cut.choice.get("cut", {})]
     by_id = {each.id: each for each in phrases}
+    moments = cut.choice.get("moments") or []
+    order = [each.id for each in phrases]
     rows: list[dict[str, Any]] = []
     for note in notes_of(company_id, review.id):
         if note.state != "new":
@@ -381,6 +386,9 @@ def change_list(company_id: uuid.UUID, review: VideoReview) -> list[dict[str, An
             row["phrases"] = [phrase.id] if phrase else []
         elif note.kind == "keep_more" and note.at_second is not None:
             source = _source_second(edit, note.at_second)
+            if moments and note.section and note.section <= len(moments):
+                # A short: what it can take back is its dropped parts and the parts just outside
+                gone = _near_a_moment(moments[note.section - 1], order)
             near = sorted(
                 (
                     by_id[one]
@@ -407,18 +415,38 @@ def change_list(company_id: uuid.UUID, review: VideoReview) -> list[dict[str, An
     return rows
 
 
+def _near_a_moment(moment: dict[str, Any], order: list[str]) -> list[str]:
+    """The parts a short may take back: those it dropped and the one on each side of it."""
+    near = list(moment.get("drop") or [])
+    if moment["first"] in order and moment["last"] in order:
+        before, after = order.index(moment["first"]) - 1, order.index(moment["last"]) + 1
+        near += [order[spot] for spot in (before, after) if 0 <= spot < len(order)]
+    return near
+
+
 def rules_for_next_round(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> dict[str, Any]:
     """What the next choice of parts must hold: must-cut, must-keep and the headings."""
     review = latest_review(company_id, enquiry_id)
     if review is None:
         return {}
     rows = [each for each in notes_of(company_id, review.id) if each.state == "given"]
-    out: dict[str, Any] = {"must_cut": [], "must_keep": [], "headings": {}, "sentences": []}
+    out: dict[str, Any] = {
+        "must_cut": [],
+        "must_keep": [],
+        "headings": {},
+        "sentences": [],
+        # The sections the client marked "Looks good", and the ones whose choice must change
+        "good_sections": list(review.good_sections),
+        "changed_sections": [],
+        "given": len(rows),
+    }
     listed = {each["note_id"]: each for each in _given_rows(company_id, review)}
     for note in rows:
         row = listed.get(str(note.id))
         if row is None:
             continue
+        if note.section is not None and note.kind in ("cut_this", "keep_more", "other"):
+            out["changed_sections"].append(note.section)
         if row["rule"] == "must_cut":
             out["must_cut"] += row["phrases"]
         elif row["rule"] == "must_keep":
@@ -481,7 +509,11 @@ def give_round(
             target_id=enquiry_id,
             details={"review_id": str(review.id), "round": review.round + 1, "notes": len(rows)},
         )
-        emit_event(company_id, ROUND_GIVEN, {"enquiry_id": str(enquiry_id)})
+        emit_event(
+            company_id,
+            ROUND_GIVEN,
+            {"enquiry_id": str(enquiry_id), "kind": cutting.kind_key(company_id, enquiry_id)},
+        )
     return review
 
 
@@ -528,6 +560,12 @@ def apply_corrections(company_id: uuid.UUID, enquiry_id: uuid.UUID, built: dict[
             if old in flat:
                 caption["text"] = flat.replace(old, note.heading_new)
                 changed += 1
+        # Big word-by-word captions: the card's words are corrected too, sharing the time.
+        if built.get("caption_words"):
+            built["caption_words"], done = captions_ass.replace_words(
+                built["caption_words"], old, note.heading_new
+            )
+            changed += int(done)
     return changed
 
 
@@ -613,11 +651,24 @@ def delivery_notes(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> str:
             )
             + ".",
         ]
+    from app.packs.video import narrated
+
+    base = json.loads(catalog_file("video", "delivery.json").read_text(encoding="utf-8"))
+    told = narrated.is_narrated(cut)
+    made_with_ai = base["ai_voice" if told else "own_media"]
+    if cut.choice.get("moments"):
+        # Short clips: the lines come from data (catalog/video/clips.json)
+        from app.packs.video import clipping
+
+        made_with_ai += " " + " ".join(clipping.words()["delivery_ai_lines"])
+    from app.packs.video import talks
+
+    talk_lines = talks.delivery_lines(cut) + narrated.delivery_lines(company_id, cut)
+    if talk_lines:
+        made_with_ai += " " + " ".join(talk_lines)
     lines += [
         "",
-        "Which parts are made with AI: the captions are made from the words that a speech engine "
-        "wrote down. The picture and the sound of the video are yours; they were only cut and "
-        "joined.",
+        made_with_ai,
         "",
         f"The files are deleted {days} days after we send them. Keep your own copy.",
     ]
@@ -644,6 +695,12 @@ def on_delivery_sent(event: Any) -> None:
     with transaction():
         until = _now() + timedelta(days=days)
         for each in store.files_of(event.company_id, "order", quote.enquiry_id):
+            each.keep_until = until
+        # The clips that this talk asked for are kept for the same days (S42-09)
+        from app.packs.video import clip_orders
+
+        asked = clip_orders.clip_order_of(event.company_id, quote.enquiry_id)
+        for each in store.files_of(event.company_id, "order", asked.id) if asked else []:
             each.keep_until = until
     user_id = (cut.plan or {}).get("ok_by")
     if user_id:

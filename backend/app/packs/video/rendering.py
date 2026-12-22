@@ -100,6 +100,11 @@ def render_cut(
     if not ranges:
         raise JobFailed("This cut has no edit list yet, so there is nothing to render.")
     files = {str(each["source"]): _media(company_id, each["source"], "video") for each in ranges}
+    # The camera of a piece is a source too: its picture is read from there
+    for each in ranges:
+        if each.get("picture"):
+            camera = str(each["picture"]["file_id"])
+            files.setdefault(camera, _media(company_id, camera, "video"))
     sources = {key: _on_disk(media) for key, media in files.items()}
     music = None
     if edit.get("music") and edit["music"].get("file_id"):
@@ -184,6 +189,9 @@ def check_cut(
         shape=plan.get("shape"),
         height=plan.get("height"),
     )
+    from app.packs.video import narrated
+
+    lines += narrated.label_checks(company_id, cut)
     all_ok = all(each["ok"] for each in lines)
     with transaction():
         row = db.session.get_one(VideoCut, cut.id)

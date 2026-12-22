@@ -6,6 +6,7 @@ repeats by itself would escape our limits.
 
 from __future__ import annotations
 
+import base64
 import json
 from typing import Any
 
@@ -22,12 +23,14 @@ from app.engine.gateway.types import (
     ModelGone,
     ModelRequest,
     ModelTurn,
+    Picture,
     RateLimited,
     Refused,
     ToolCall,
     ToolResult,
     Transient,
     Usage,
+    UserPictures,
     UserText,
 )
 
@@ -96,6 +99,13 @@ def _messages(messages: tuple[Message, ...], route: Route) -> list[dict[str, Any
 def _blocks(message: Message, route: Route) -> tuple[str, list[dict[str, Any]]]:
     if isinstance(message, UserText):
         return "user", [_text(message.text)]
+    if isinstance(message, UserPictures):
+        # The text first, then each picture after its label ("C1:"). The picture is turned into
+        # base64 only here, for this one request; it is never kept
+        blocks = [_text(message.text)]
+        for picture in message.pictures:
+            blocks += [_text(f"{picture.label}:"), _image(picture)]
+        return "user", blocks
     if isinstance(message, ModelTurn):
         if message.model == route.model:
             # With its thinking, which is signed and must not change
@@ -108,6 +118,14 @@ def _blocks(message: Message, route: Route) -> tuple[str, list[dict[str, Any]]]:
 
 def _text(text: str) -> dict[str, Any]:
     return {"type": "text", "text": text}
+
+
+def _image(picture: Picture) -> dict[str, Any]:
+    data = base64.b64encode(picture.data).decode("ascii")
+    return {
+        "type": "image",
+        "source": {"type": "base64", "media_type": picture.media_type, "data": data},
+    }
 
 
 def _tool_result(message: ToolResult, route: Route) -> dict[str, Any]:

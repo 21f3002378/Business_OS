@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "text": {
+    "en": "My name is {speaker}. I agree that {studio} may make a copy of my voice with AI and use it only to narrate videos for {client}. I can take this back at any time.",
+    "hi": "मेरा नाम {speaker} है। मैं सहमत हूँ कि {studio} AI से मेरी आवाज़ की एक कॉपी बनाए और उसे सिर्फ़ {client} के वीडियो में बोलने के लिए इस्तेमाल करे। मुझे यह सहमति कभी भी वापस लेने का अधिकार है।"
+  },
+  "page": {
+    "title": "Voice consent",
+    "read_this": "Read this sentence aloud:",
+    "heard": "I heard it: this is {speaker}, reading the sentence",
+    "words_heard": "The recording says the sentence: {share}% of the words",
+    "no_microphone": "Recording needs this page on this computer (localhost) or https. You can upload a recording from the phone instead.",
+    "withdraw_why": "Why?"
+  },
+  "refusals": {
+    "no_consent": "There is no voice consent for this narration. Record one, or choose a standard AI voice.",
+    "not_checked": "The owner has not yet listened to this consent and pressed \"I heard it\".",
+    "withdrawn": "The speaker took back the consent. Choose a standard AI voice or the client's own recording.",
+    "other_client": "This consent is for another client's videos. A voice copy is never used for another client.",
+    "no_recording": "The recording of this consent is not on this machine, so no voice can be made from it.",
+    "not_a_copy": "This order does not ask for a copy of a voice."
+  },
+  "short": {
+    "recorded_too_short": "The recording is shorter than {seconds} seconds. Please record the whole sentence.",
+    "not_sound": "This file has no sound."
+  },
+  "recording_least_seconds": 5,
+  "recording_most_seconds": 60
+}

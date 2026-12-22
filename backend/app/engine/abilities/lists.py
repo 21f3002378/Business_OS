@@ -73,8 +73,12 @@ class TextPlan(_Strict):
     # How many sentences the whole text has (when it has no fixed layout)
     fewest_sentences: int | None = Field(default=None, ge=1, le=30)
     most_sentences: int | None = Field(default=None, ge=1, le=30)
+    # No sentence is longer than this (a line that a voice speaks in one breath)
+    most_words_a_sentence: int | None = Field(default=None, ge=3, le=60)
     # A fixed layout: one "Label: ..." line each, in this order
     layout: tuple[Line, ...] = ()
+    # A name-like word (a capital letter, not the first word of a sentence) must stand in the facts
+    names_from_facts: bool = False
     # What code writes when the model could not: {fact_key} stands for a fact; empty = a list
     plain: str = Field(default="", max_length=600)
 

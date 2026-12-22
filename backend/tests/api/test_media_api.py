@@ -179,3 +179,20 @@ def test_the_consent_line_shows_only_when_the_key_is_set(
     given = owner_client.put(url, json={"version": shown["version"]}, headers=head).get_json()
     assert given["agreed"] is True
     assert owner_client.delete(url, headers=head).get_json()["agreed"] is False
+
+
+@needs_ffmpeg
+def test_media_roles_track_and_camera_are_allowed_with_who(owner_client, company_id, folder):
+    data = clip(folder / "a.mp4").read_bytes()
+    owner = uuid.uuid4()
+    file = put_whole(owner_client, company_id, data, owner, role="track").get_json()
+    assert file["role"] == "track"
+
+    url = f"{base(company_id)}/files/{file['id']}"
+    head = csrf_headers(owner_client)
+    one = owner_client.patch(url, json={"role": "camera", "who": "Asha"}, headers=head)
+    assert (one.get_json()["role"], one.get_json()["who"]) == ("camera", "Asha")
+    too_long = owner_client.patch(url, json={"role": "camera", "who": "x" * 41}, headers=head)
+    assert too_long.status_code == 422
+    plain = owner_client.patch(url, json={"role": "extra"}, headers=head)
+    assert plain.get_json()["who"] is None

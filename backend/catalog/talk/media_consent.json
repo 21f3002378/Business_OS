@@ -1,6 +1,7 @@
 {
   "elevenlabs": {
-    "version": 1,
-    "line": "The sound of your clients' videos goes to ElevenLabs, a company that writes down the words of a speech and tells who speaks. It is sent only for work you ask for, and you can take this back at any time. Without your yes, the words are written on your own machine."
+    "version": 2,
+    "line": "The sound of your clients' videos goes to ElevenLabs, a company that writes down the words of a speech and tells who speaks. For a narration you ask for, the voice sample of a speaker who agreed also goes there, to make a copy of the voice. It is sent only for work you ask for, and you can take this back at any time. Without your yes, the words are written on your own machine and no voice is copied there.",
+    "sound_from_version": 1
   }
 }

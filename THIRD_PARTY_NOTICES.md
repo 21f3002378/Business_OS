@@ -19,7 +19,8 @@ we use or took an idea from, and under which licence.
 | [CTranslate2](https://opennmt.net), [tokenizers](https://github.com/huggingface/tokenizers), [onnxruntime](https://onnxruntime.ai), [PyAV](https://pyav.basswood.io) (needed by faster-whisper) | MIT, Apache 2.0, MIT, BSD-3-Clause | Running the model |
 | [huggingface_hub](https://github.com/huggingface/huggingface_hub) | Apache 2.0 | Fetching the model once |
 | [PySceneDetect](https://www.scenedetect.com) | BSD-3-Clause | Finding the shots of a video |
-| [opencv-python-headless](https://github.com/opencv/opencv-python) | Apache 2.0 (the wheel carries FFmpeg under the LGPL) | Pictures of a video |
+| [opencv-python-headless](https://github.com/opencv/opencv-python) | Apache 2.0 (the wheel carries FFmpeg under the LGPL) | Pictures of a video, faces and sharpness (S41) |
+| [numpy](https://numpy.org) | BSD-3-Clause | Loudness curves of sound files, to tell who speaks and to put files in step (S42) |
 | [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) | BSD-2-Clause | Only a development fallback when ffmpeg is not installed. Its ffmpeg binary is a separate program and is not part of our code or our image |
 
 ## Programs we run, not link
@@ -34,3 +35,31 @@ we use or took an idea from, and under which licence.
 | --- | --- |
 | faster-whisper models (`small`, `large-v3`) | Downloaded once to the machine that uses them (MIT, from the OpenAI Whisper release). Never put in this repository |
 | ElevenLabs (speech to text) | A paid service. Built from its public API reference, off without a key, and never used for a real company without the owner's yes (D187) |
+
+## Added in sprint 41 (shorts and thumbnails)
+
+| What | Licence | Use |
+| --- | --- | --- |
+| YuNet face model (`face_detection_yunet_2026may.onnx`, [opencv_zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)) | MIT, Copyright (c) 2020 Shiqi Yu | Finds faces to make a wide video narrow. A downloaded file of 230 KB, **not in the repository**; the sha256 is in `catalog/video/reframe.json`. The model was trained on the WIDER FACE pictures, whose own terms were not read |
+| Noto Sans and Noto Sans Devanagari | SIL Open Font License 1.1 | Captions. Installed in a folder outside the repository (`MEDIA_FONT_DIR`) |
+| libass (inside the ffmpeg of the machine) | ISC | Burns the word-by-word captions. A separate program, not linked |
+
+## Added in sprint 43 (the voice copy)
+
+All of this runs as a separate program in its own Python (`VOICE_PYTHON`); nothing of it is in our environment or copied into our files (D239, D240).
+
+| What | Licence | Use |
+| --- | --- | --- |
+| [Chatterbox](https://github.com/resemble-ai/chatterbox) (chatterbox-tts 0.1.7) and its weights | MIT | Speaks a line in a copy of a voice, or in its standard voice |
+| [resemble-perth](https://pypi.org/project/resemble-perth/) | MIT | The hidden watermark Chatterbox adds to its sound |
+| torch, torchaudio | BSD-3-Clause | The engine's runtime |
+| transformers, diffusers | Apache 2.0 | Parts of the engine |
+| librosa | ISC | Imported by Chatterbox |
+| soxr | LGPL-2.1-or-later | Used as it is, by librosa |
+| Pillow | MIT-CMU | Imported by diffusers; never used in our own code (D223) |
+| certifi, tqdm | MPL-2.0 (tqdm also MIT) | Helpers |
+| safetensors, conformer, s3tokenizer, omegaconf, pyloudnorm, einops, huggingface_hub, tokenizers, numpy, scipy, soundfile | MIT, Apache 2.0, BSD | Helpers |
+| setuptools (below version 81) | MIT | resemble-perth imports `pkg_resources` from it; without it the watermark cannot load and Chatterbox stops |
+| ElevenLabs (text to speech, voice copy) | A paid service | Built from its public API reference, off without a key, never used for a real company without the owner's yes (D187, D244) |
+
+pykakasi (GPL-3.0) is never installed.

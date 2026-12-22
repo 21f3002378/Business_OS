@@ -1,0 +1,27 @@
+{
+  "big_word": {
+    "font": "bold",
+    "size": 0.05,
+    "colour": "FFFFFF",
+    "highlight": "FFD400",
+    "outline": 6,
+    "shadow": 0,
+    "outline_colour": "000000",
+    "max_words": 3,
+    "max_chars": 16,
+    "max_lines": 2,
+    "break_gap": 0.35,
+    "hold_gap": 0.3,
+    "uppercase": false
+  },
+  "hook": {
+    "font": "bold",
+    "size": 0.045,
+    "colour": "FFFFFF",
+    "box": "000000",
+    "box_alpha": 0.4,
+    "seconds": 3.0,
+    "max_chars": 24,
+    "max_lines": 3
+  }
+}

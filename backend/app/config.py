@@ -143,6 +143,8 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         "MEDIA_MAX_FILE_MB": env_int("MEDIA_MAX_FILE_MB", 4096),
         "MEDIA_MAX_COMPANY_GB": env_int("MEDIA_MAX_COMPANY_GB", 20),
         "MEDIA_KEEP_DAYS": env_int("MEDIA_KEEP_DAYS", 7),
+        "MEDIA_FONT_DIR": env("MEDIA_FONT_DIR", ""),
+        "MEDIA_FACE_MODEL": env("MEDIA_FACE_MODEL", ""),
         "MEDIA_MAX_DAYS_OPEN": env_int("MEDIA_MAX_DAYS_OPEN", 60),
         # The public link for the client's review is built but off until the app is online (D191)
         "VIDEO_REVIEW_LINK_ON": env_int("VIDEO_REVIEW_LINK_ON", 0) == 1,
@@ -155,6 +157,9 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         "ELEVENLABS_STT_MODEL": env("ELEVENLABS_STT_MODEL", "scribe_v2"),
         "VOICE_ENGINE": env_choice("VOICE_ENGINE", ("auto", "local", "elevenlabs", "off")),
         "VOICE_PYTHON": env("VOICE_PYTHON"),
+        "VOICE_DEVICE": env_choice("VOICE_DEVICE", ("auto", "cpu", "cuda")),
+        "ELEVENLABS_STANDARD_VOICE_ID": env("ELEVENLABS_STANDARD_VOICE_ID"),
+        "ELEVENLABS_TTS_MODEL": env("ELEVENLABS_TTS_MODEL"),
         "WORKFLOWS_DATA_DIR": env("WORKFLOWS_DATA_DIR", str(catalog_dir("workflows"))),
         "SCENARIOS_DATA_DIR": env("SCENARIOS_DATA_DIR", str(catalog_dir("scenarios"))),
         "CREDITS_DATA_DIR": env("CREDITS_DATA_DIR", str(catalog_dir("credits"))),

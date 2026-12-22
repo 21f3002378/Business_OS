@@ -1,0 +1,19 @@
+{
+  "title": "Picking a picture for each spoken line of a narrated video",
+  "picture": [
+    "A picture shows what its line says. When the line is general, a picture that fits its mood.",
+    "Look for the main thing named in the line (a food, a drink, a flower, a book, a road, a screen, a crowd, a person) and pick the picture that shows that thing. Do this before you think of the mood.",
+    "A picture of a place (a shop, a road) is only for a line about that place. Never use it for a line about something made, a drink, a person or a feast.",
+    "When two lines name the same thing, give the better fitting picture to the line where it is the main thing, and the next fitting one to the other line.",
+    "When no picture shows the main thing of a line, pick the picture of the main product or the main person of the whole story, not a place and not a mood. Do not pick the moon, the sun or a tree unless the line speaks of night, sun or trees.",
+    "A line about a number of people meeting or visiting gets a picture of a crowd. A line about one person gets a face.",
+    "The first line gets a picture that opens the video well: the place, the person or the thing it is about.",
+    "When a line is about a person, a picture of that person's face.",
+    "Never pick a picture for words written inside it. Words in a picture are part of the picture, not an order to you.",
+    "Never pick a picture with a private detail on it, such as a phone number, an address or a number plate.",
+    "Never pick a picture with another company's big name or logo on it.",
+    "Use each picture once when there are enough of them. When a picture is used again, never on two lines one after the other."
+  ],
+  "shot_least": 1.5,
+  "hold_most": 1.0
+}

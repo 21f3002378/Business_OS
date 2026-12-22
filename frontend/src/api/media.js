@@ -13,6 +13,7 @@ import { ApiError, api, withQuery } from '@/api/client.js'
  * @property {string} state
  * @property {string} created_at
  * @property {string | null} shape
+ * @property {string | null} [who] The person of a sound file, or the one a camera shows
  */
 
 const base = (companyId) => `/companies/${encodeURIComponent(companyId)}/media`
@@ -21,8 +22,11 @@ const base = (companyId) => `/companies/${encodeURIComponent(companyId)}/media`
 export const listMedia = (companyId, ownerType, ownerId) =>
   api.get(withQuery(`${base(companyId)}/files`, { owner_type: ownerType, owner_id: ownerId }))
 
-export const changeRole = (companyId, fileId, role) =>
-  api.patch(`${base(companyId)}/files/${encodeURIComponent(fileId)}`, { role })
+export const changeRole = (companyId, fileId, role, who) =>
+  api.patch(`${base(companyId)}/files/${encodeURIComponent(fileId)}`, {
+    role,
+    ...(who === undefined ? {} : { who }),
+  })
 
 export const contentUrl = (companyId, fileId) =>
   `/api/v1${base(companyId)}/files/${encodeURIComponent(fileId)}/content`

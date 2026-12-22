@@ -1,0 +1,23 @@
+{
+  "frame_seconds": 0.01,
+  "floor_percentile": 10,
+  "speech_percentile": 90,
+  "active_above_floor_db": 15,
+  "quietest_speech_db": -55,
+  "lead_db": 6,
+  "smooth_seconds": 0.2,
+  "shortest_turn": 0.4,
+  "join_gap": 0.5,
+  "word_needs_share": 0.5,
+  "no_own_speech_db": 20,
+  "sync": {
+    "window_seconds": 180,
+    "search_seconds": 60,
+    "trust_ratio": 1.5,
+    "drift_at_most": 0.08
+  },
+  "levelling": {
+    "voice_lufs": -23,
+    "gain_at_most_db": 18
+  }
+}

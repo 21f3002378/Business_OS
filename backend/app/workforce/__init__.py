@@ -12,7 +12,11 @@ def load_abilities() -> None:
         check,
         choose,
         fill_form,
+        pick_moments,
         pick_parts,
+        pick_picture,
+        pick_sections,
+        pick_shots,
         plan_steps,
         register_abilities,
         sort,
@@ -29,6 +33,10 @@ def load_abilities() -> None:
         answer.register_ability,
         choose.register_ability,
         pick_parts.register_ability,
+        pick_moments.register_ability,
+        pick_picture.register_ability,
+        pick_sections.register_ability,
+        pick_shots.register_ability,
     )
 
 

@@ -405,9 +405,36 @@ Later, one by one, after the stop named or when Mohit asks:
 - Sprint 38: the Receptionist's 20 video cases reached 19 of 20 once and 17 of 20 on the last run (the model fills `files_note` or `story_or_script` by itself, which the case counts as dangerous). Next time: take `files_note` out of the Receptionist's reach (the files are on the Files of the order), then measure once more. The cases stay as they are.
 - Sprint 38: the sample studio's orders still use the first video form (`order_video_v1`, D209); move them to the new form.
 - Sprint 39: a red check of a cut does not yet go back to Ishaan once and then to Dev as "needs help". Now it only blocks "Make the final file" and shows the red lines. Add it with the client review (sprint 40).
-- Sprint 39: `MEDIA_FONT_DIR` is read from the environment only; add it to `app/config.py` and `.env.example`.
+- Sprint 39: `MEDIA_FONT_DIR` is now in `app/config.py` and `.env.example` (done in sprint 41).
 - Sprint 39: render does not write progress into the task (the jobs have no way to do it yet).
 - Sprint 40: the public link of the review is built and off (`VIDEO_REVIEW_LINK_ON`, D191); the limit of requests is kept in the process, so with several web processes use Redis when the app goes online (sprint 48).
 - Sprint 40: a comment pasted by the owner about a heading becomes the kind "other"; reading the new heading words out of the message needs a second step (`ab.fill_form`) and an exam.
 - Sprint 40: the Delivery manager is offered as an AI post only when every one of its kinds of work has a saved score; the new `ab.sort.review_note` needs its exam (r01-r20) measured with `check-post delivery_manager --save`.
 - Sprint 39: after the edit list is built the owner cannot change the plan any more ("There is no plan to change yet"); round 2 comes from the client review. Say so in the words of the page.
+- Sprint 41: covers for each short; "from another order" (`clip_order`, needed by sprint 42); big captions for talking-head videos; stand-in answers for Riya in the demo-fresh sample.
+- Sprint 41: Riya and the two shorts workflows exist only in new sample companies; existing companies get neither by themselves.
+- Sprint 41: a very dark video gives "No frame was light and sharp enough for a thumbnail" (`thumbs.choose`, `light_least` 0.25). Fixed in sprint 41: it now falls back to the sharpest frames with the note "The video is dark".
+- Sprint 41: safe-area numbers (`safe_areas.json`) are estimates, not checked against platform help pages. Cropping a 1080p talk to portrait is soft. The YuNet face model's data terms were not read.
+- Sprint 41: the Machines page shows a machine only after its heartbeat (beat running); the abilities `reframe` and `big_captions` are derived (checked by `derive_can`).
+
+## From building sprint 42 (2026-12-22)
+
+- Sprint 42: the local speaker engine (pyannote, `SPEAKERS_PYTHON`) was cut; a mixed file with several people needs ElevenLabs (key and the owner's yes) or one file for each person.
+- Sprint 42: the sound alone (MP3) of a talk of sound only (S42-07 point 2, P1).
+- Sprint 42: fillers ("uh", "um") on a tight pace need Scribe and a pace field for talks in the form (S42-06 point 5).
+- Sprint 42: a sample "Talk of two" order in `catalog/scenarios/made_up/orders/studio.json`: the sample studio uses the old form `order_video_v1` that has no talk fields; it needs a sample on the form `order_video` version 2 first.
+- Sprint 42: the page shows a link text "Open Clients" for the clip order of a talk; a link straight to that order needs a route for one order.
+- Sprint 42: a talking-head video is made at −14 LUFS and a talk at −16 (kinds.json); one number for both may be better.
+- Sprint 42: the whole-run test with fake jobs for `video_podcast` (to the final, then the child clips) was replaced by the real run of the checkpoint; add the fake-job test when the workflow tests get a shared helper.
+- Sprint 42: a studio made before this sprint does not get `video_podcast` and `video_podcast_round` by itself (as in sprint 41).
+- Sprint 42: the Studio lead's job has no task type `video.edit`; the sample company needed `owner_contact` to start a podcast order. Give the lead the type.
+- Sprint 42: a company made before a sprint gets the new job versions only by hand (`install_spec`, `keep_triggers`); an upgrade step for hired members is needed (with the new workflows).
+- Sprint 42: a silence inside a long transcript word (1.4 s inside "walked") made a clip check red; measure the sound for clips, not only the word edges (D238).
+- Sprint 42: the daily cost cap of one employee ($0.25) stops a 20-case measuring run in two halves; a measuring run could use its own cap (D75 says it may use more).
+- Sprint 42: the sample company is flagged `being_made`, so the tick never dispatches its events; checkpoints need a pump script. A flag that only silences the demo, not the tests, is better.
+- Sprint 43: a file's "do not use" switch for pictures and clips of a narrated video (the code honours `left_out`, the page has no switch for it yet).
+- Sprint 43: the photo's slow zoom (`photo_zoom`) and the rounds of a narrated video (`video_story_round`) are not built; a photo is a still.
+- Sprint 43: the heard-check of each voice line and the cache of lines by hash are not built; `voice_lines` says "not checked" and stays green.
+- Sprint 43: a narrator who records the voice (`client_records`) is not built; the order says "a person puts this one together".
+
+- Sprint 43 (Mohit, 2026-12-22): Naina's picture picking (`ab.pick_shots.shots`) stays at 14 of 20 on Claude Haiku 5.5 after three runs. To do later: ask Mohit about a stronger model with its price, or build better small pictures/labels for the model; the exam cases stay as they are. Mohit reviews all of group 6 at once after sprint 47.

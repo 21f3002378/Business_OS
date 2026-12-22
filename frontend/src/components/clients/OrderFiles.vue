@@ -18,6 +18,8 @@ const ROLE_WORDS = {
   extra: 'Extra shots',
   music: 'Music',
   voice: 'Voice-over',
+  track: "One person's sound",
+  camera: 'A camera',
   logo: 'Logo',
   other: 'Other',
 }
@@ -69,9 +71,22 @@ function dropped(event) {
   add(event.dataTransfer.files)
 }
 
+const NEEDS_WHO = ['track', 'camera']
+
+/** @param {import('@/api/media.js').MediaFile} file @param {string} who */
+function setWho(file, who) {
+  file.who = who
+  return setRole(file, file.role)
+}
+
 async function setRole(file, role) {
   try {
-    Object.assign(file, await changeRole(props.companyId, file.id, role))
+    Object.assign(file, await changeRole(
+        props.companyId,
+        file.id,
+        role,
+        ...(NEEDS_WHO.includes(role) ? [file.who ?? ''] : []),
+      ))
   } catch (error) {
     loadError.value = error.message
   }
@@ -174,6 +189,14 @@ function describe(file) {
               {{ ROLE_WORDS[role] ?? role }}
             </option>
           </select>
+        </label>
+        <label v-if="NEEDS_WHO.includes(file.role)">
+          <span class="muted">Who? (write wide for a wide shot)</span>
+          <input
+            :value="file.who ?? ''"
+            maxlength="40"
+            @change="setWho(file, $event.target.value)"
+          >
         </label>
         <a
           :href="contentUrl(companyId, file.id)"

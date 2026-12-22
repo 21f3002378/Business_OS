@@ -217,3 +217,24 @@ def test_an_unknown_pace_or_colour_is_refused():
         _build(pace="fast")
     with pytest.raises(ValueError):
         _build(grade="neon")
+
+
+def test_a_plain_edit_list_does_not_name_a_longest_pause():
+    assert "longest_pause" not in _build()
+
+
+def test_pauses_over_a_longest_pause_are_shortened_and_shorter_kept():
+    # P003 and P004 are 3.5 s apart (5.5 to 9.0): with a longest pause of 1.2 s it is cut to 1.2 s
+    edit = _build(keep=["P003", "P004"], longest_pause=1.2)
+    assert edit["longest_pause"] == 1.2
+    cut_gap = edit["ranges"][0]["end"] - 5.5 + (9.0 - edit["ranges"][1]["start"])
+    assert cut_gap <= 1.2 + 1e-6 and len(edit["ranges"]) == 2
+    # With a longer limit than the gap, nothing is cut: one range
+    assert len(_build(keep=["P003", "P004"], longest_pause=4.0)["ranges"]) == 1
+
+
+def test_a_gap_with_a_back_channel_is_not_shortened():
+    plain = _build(keep=["P003", "P004"], longest_pause=1.2)
+    held = _build(keep=["P003", "P004"], longest_pause=1.2, keep_spans=[(6.5, 7.2)])
+    assert len(plain["ranges"]) == 2 and len(held["ranges"]) == 1
+    assert held["total"] > plain["total"]

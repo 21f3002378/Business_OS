@@ -19,6 +19,7 @@ import OrderCut from '@/components/clients/OrderCut.vue'
 import OrderDoubts from '@/components/clients/OrderDoubts.vue'
 import OrderReview from '@/components/clients/OrderReview.vue'
 import OrderFiles from '@/components/clients/OrderFiles.vue'
+import VoiceConsents from '@/components/clients/VoiceConsents.vue'
 import OrderPanel from '@/components/clients/OrderPanel.vue'
 import QuoteSheet from '@/components/clients/QuoteSheet.vue'
 import CopyText from '@/components/common/CopyText.vue'
@@ -53,6 +54,7 @@ const orderOpen = computed(() =>
 const showOrder = ref(false)
 const showFiles = ref(false)
 const showDoubts = ref(false)
+const showVoices = ref(false)
 const showCut = ref(false)
 const showReview = ref(false)
 const isVideo = computed(() => Boolean(props.enquiry.order?.form_key?.startsWith('order_video')))
@@ -437,6 +439,15 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
         v-if="isVideo"
         type="button"
         class="link-button"
+        :aria-expanded="showVoices"
+        @click="showVoices = !showVoices"
+      >
+        {{ showVoices ? 'Hide the voices' : 'Voices' }}
+      </button>
+      <button
+        v-if="isVideo"
+        type="button"
+        class="link-button"
         :aria-expanded="showCut"
         @click="showCut = !showCut"
       >
@@ -483,6 +494,12 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
       class="opened"
       :company-id="companyId"
       :order-id="enquiry.id"
+    />
+    <VoiceConsents
+      v-if="showVoices && isVideo"
+      class="opened"
+      :company-id="companyId"
+      :contact-id="enquiry.contact_id"
     />
     <OrderDoubts
       v-if="showDoubts && isVideo"

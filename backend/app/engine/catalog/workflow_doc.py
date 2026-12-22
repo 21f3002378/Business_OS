@@ -71,6 +71,9 @@ class _StepBase(_Strict):
 
 class WorkStep(_StepBase, Lead):
     kind: Literal["work"] = "work"
+    # The post may be missing: without it the step is skipped, and the workflow still runs
+    # (S41-09: the picture picker of a talking-head video). Code does its work then
+    optional: bool = False
 
 
 class JobStep(_StepBase):
@@ -187,3 +190,8 @@ class WorkflowDoc(_Strict):
     @property
     def work_steps(self) -> list[WorkStep]:
         return [step for step in self.steps if isinstance(step, WorkStep)]
+
+    @property
+    def needed_work_steps(self) -> list[WorkStep]:
+        """The work steps whose post must be there for the workflow to run."""
+        return [step for step in self.work_steps if not step.optional]

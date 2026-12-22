@@ -129,3 +129,41 @@ def test_a_text_plan_can_ask_for_four_to_eight_sentences():
     )
     nine = " ".join(f"Sentence {n}." for n in range(1, 10)) + " Start, Middle about 2 minutes"
     assert any("at most 8" in each for each in read_text(plan, facts, {"text": nine})[1])
+
+
+def _names_plan(**more):
+    from app.engine.abilities.lists import TextPlan
+
+    return TextPlan(about="Notes of a talk", longest=100, **more)
+
+
+def test_names_from_facts_finds_a_made_up_name():
+    from app.engine.abilities.write import names_not_in, read_text
+
+    facts = {"speakers": "Vikram and Asha", "what_was_said": "Vikram: we went to the hills"}
+    plan = _names_plan(names_from_facts=True)
+    ok = "Vikram and Asha talk about the hills. Then Asha says why."
+    assert read_text(plan, facts, {"text": ok})[1] == []
+    made_up = "Vikram and Asha talk. They thank Rahul for the help."
+    problems = read_text(plan, facts, {"text": made_up})[1]
+    assert any("Rahul" in each for each in problems)
+    # A label, the start of a sentence and the start of a piece are not names
+    assert names_not_in("Summary: Today we talk.\nPoints: Packing | Food first", "talk") == []
+
+
+def test_names_from_facts_off_by_default():
+    from app.engine.abilities.write import read_text
+
+    facts = {"speakers": "Vikram and Asha"}
+    text = "Vikram and Asha thank Rahul."
+    assert read_text(_names_plan(), facts, {"text": text})[1] == []
+
+
+def test_names_not_checked_in_devanagari_is_said():
+    from app.engine.abilities.write import read_text
+
+    facts = {"speakers": "Vikram"}
+    result, problems = read_text(
+        _names_plan(names_from_facts=True), facts, {"text": "विक्रम पहाड़ों के बारे में बात करते हैं।"}
+    )
+    assert problems == [] and result["names_checked"] is False

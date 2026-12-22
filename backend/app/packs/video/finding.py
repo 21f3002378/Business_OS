@@ -14,7 +14,7 @@ from typing import Any
 from app.core.history import Actor, audit, emit_event
 from app.core.transaction import transaction
 from app.engine.tools.media import store, transcribe
-from app.engine.tools.media.phrases import Phrase, phrase_list
+from app.engine.tools.media.phrases import ROLE_ORDER, Phrase, phrase_list
 from app.extensions import db
 from app.models.media import MediaFile
 from app.packs.client_work.orders import order_of
@@ -68,7 +68,7 @@ def material_of(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> Material:
     ranked = sorted(
         files,
         key=lambda each: (
-            ("main", "extra", "voice", "music", "other", "logo", "unknown").index(each.role),
+            ROLE_ORDER.index(each.role),
             each.created_at,
         ),
     )
@@ -222,6 +222,43 @@ def _mixed(material: Material) -> list[Found]:
     return []
 
 
+def _why_not_in_step(each: MediaFile) -> str:
+    if each.attributes.get("reason") == "no_sound":
+        return "it has no sound to compare"
+    return "its sound does not run together with it"
+
+
+def _talk_doubts(material: Material) -> list[Found]:
+    """The doubts of a talk of several people: how many files, which are not in step (S42-05)."""
+    from app.packs.video.brief import kind_of
+    from app.packs.video.kinds import get_kind
+
+    kind = get_kind(kind_of(material.details))
+    if kind is None or kind.talk is None:
+        return []
+    from app.packs.video.talks import people_count
+
+    people = people_count(kind.talk, material.details)
+    tracks = [each for each in material.files if each.role == "track"]
+    found: list[Found] = []
+    spoken = any(each.speaker for each in material.phrases)
+    if people >= 2 and len(tracks) < 2 and not spoken:
+        found.append(Found("one_file_many_voices", (), (("people", str(people)),)))
+    if tracks and people >= 1 and len(tracks) != people:
+        found.append(
+            Found("tracks_count", (), (("people", str(people)), ("tracks", str(len(tracks)))))
+        )
+    for each in material.files:
+        if each.role not in ("track", "camera") or each.attributes.get("left_out"):
+            continue
+        if each.attributes.get("in_step") is False:
+            slots = (("file", each.name), ("reason", _why_not_in_step(each)))
+            found.append(Found("not_in_step", (str(each.id),), slots))
+        if each.attributes.get("no_own_speech"):
+            found.append(Found("no_own_speech", (str(each.id),), (("file", each.name),)))
+    return found
+
+
 def find_code_doubts(material: Material) -> list[Found]:
     found: list[Found] = []
     main = main_file(material.files)
@@ -258,6 +295,7 @@ def find_code_doubts(material: Material) -> list[Found]:
         found.append(Found("quiet", (), (("lufs", f"{loudness:.0f} LUFS"),)))
     found += _same_words(material) + _two_takes(material) + _private(material)
     found += _unsure(material) + _mixed(material)
+    found += _talk_doubts(material)
     return found
 
 

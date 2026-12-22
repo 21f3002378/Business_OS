@@ -89,7 +89,7 @@ def processes_needing(key: str, workflow_keys: list[str]) -> list[str]:
     found = []
     for each in workflow_keys:
         doc = known.get(each)
-        if doc and key in (doc.lead.role, *(step.role for step in doc.work_steps)):
+        if doc and key in (doc.lead.role, *(step.role for step in doc.needed_work_steps)):
             found.append(doc.title)
     return found
 

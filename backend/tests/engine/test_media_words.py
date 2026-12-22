@@ -178,3 +178,22 @@ def test_the_job_keeps_the_words_of_a_file(app, company_id, tmp_path, monkeypatc
     assert saved.words[0]["text"] == "Hello" and saved.file_id == media.id
     assert transcribe.latest(company_id, media).id == saved.id
     assert store.derived_dir(media).exists()
+
+
+def test_auto_takes_elevenlabs_only_for_a_file_that_wants_speakers_and_may_be_sent(
+    company_id, keyed
+):
+    real(company_id)
+    wanting = SimpleNamespace(attributes={"speakers_wanted": True})
+    plain_file = SimpleNamespace(attributes={})
+    # No yes of the owner: the words are written here, as always
+    assert isinstance(transcribe.choose(company_id, "auto", wanting), transcribe.WhisperTranscriber)
+    state = consent.consent_of(company_id)
+    consent.agree(company_id, state.version, actor=USER)
+    assert isinstance(
+        transcribe.choose(company_id, "auto", wanting), transcribe.ElevenLabsTranscriber
+    )
+    assert isinstance(
+        transcribe.choose(company_id, "auto", plain_file), transcribe.WhisperTranscriber
+    )
+    assert isinstance(transcribe.choose(company_id, "auto"), transcribe.WhisperTranscriber)

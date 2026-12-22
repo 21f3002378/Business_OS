@@ -1,6 +1,6 @@
 {
   "key": "video_talking_head",
-  "version": 2,
+  "version": 3,
   "title": "A talking-head video",
   "about": "enquiry_id",
   "facts_from": "video_brief",
@@ -89,6 +89,44 @@
       "after": [
         "preview"
       ]
+    },
+    {
+      "kind": "job",
+      "key": "thumb_candidates",
+      "job": "media.thumb_candidates",
+      "after": [
+        "check"
+      ],
+      "when": {
+        "fact": "wants_thumbnail",
+        "equals": true
+      }
+    },
+    {
+      "kind": "work",
+      "key": "thumb_pick",
+      "role": "shorts_editor",
+      "task_type": "ab.pick_picture.thumbnail",
+      "after": [
+        "thumb_candidates"
+      ],
+      "when": {
+        "fact": "picture_picker_held",
+        "equals": true
+      },
+      "optional": true
+    },
+    {
+      "kind": "job",
+      "key": "thumb_make",
+      "job": "media.thumbnail",
+      "after": [
+        "thumb_pick"
+      ],
+      "when": {
+        "fact": "wants_thumbnail",
+        "equals": true
+      }
     },
     {
       "kind": "wait",

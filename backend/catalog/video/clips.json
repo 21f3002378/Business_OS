@@ -1,0 +1,32 @@
+{
+  "about": "Short upright clips cut from a long video (sprint 41).",
+  "frame": {
+    "width": 1080,
+    "height": 1920
+  },
+  "least_seconds": 15,
+  "most_seconds": 60,
+  "no_face": "centre",
+  "look_every": 0.5,
+  "card_line": "{number}. {title} ({start} to {end}, {seconds} s). Hook: {hook}",
+  "fewer_line": "You asked for {asked}, and we found {found}: {why}.",
+  "fewer_because": {
+    "too_short": "the talk is too short for more clips of this length",
+    "not_enough_points": "the talk does not have more points that stand alone"
+  },
+  "card_total_line": "{count} clips from your talk.",
+  "caption_styles": {
+    "big_word_by_word": "big_word"
+  },
+  "hook_seconds": 3.0,
+  "file_name": "clip-{number}-{title}.mp4",
+  "hook_starts_within": 0.5,
+  "face_inside_share": 0.9,
+  "face_looks_pass": 0.95,
+  "cards_to_measure": 5,
+  "lit_level": 40,
+  "delivery_ai_lines": [
+    "The picture was cropped to upright by code, around the face.",
+    "The titles and the hook lines were written by AI and checked by code."
+  ]
+}
