@@ -130,7 +130,10 @@ def test_a_job_delivered_twice_runs_once(crew):
     assert db.session.scalar(finished) == 1
 
 
-def test_the_celery_job_may_be_delivered_twice(crew):
+def test_the_celery_job_may_be_delivered_twice(app, crew):
+    # Another test may have made an app of its own, which took the place of the default
+    # Celery app; the job must run in the app of this test (its own schema)
+    app.extensions["celery"].set_default()
     task_id = crew.task(crew.hire())
 
     outcomes = [execute.apply(args=[str(task_id)]).get() for _ in range(2)]
