@@ -55,7 +55,13 @@ def check_words(edit: dict[str, Any], words: dict[str, list[dict[str, Any]]]) ->
     inside: list[str] = []
     for each in edit.get("ranges") or []:
         spoken = words.get(str(each["source"])) or []
-        for edge in (float(each["start"]), float(each["end"])):
+        # An edge made by a camera switch inside one range is not a cut (S42-07)
+        edges = [
+            float(each[key])
+            for key, joined in (("start", "split_before"), ("end", "split_after"))
+            if not each.get(joined)
+        ]
+        for edge in edges:
             for word in spoken:
                 if float(word["start"]) + WORD_EDGE < edge < float(word["end"]) - WORD_EDGE:
                     inside.append(f'{_clock(edge)} in "{str(word.get("text", "")).strip()}"')
@@ -69,9 +75,22 @@ def _length(each: dict[str, Any]) -> float:
     return float(each["end"]) - float(each["start"])
 
 
+def joined_pieces(ranges: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The ranges as the editor sees them: the parts that a camera switch split are one again."""
+    joined: list[dict[str, Any]] = []
+    for each in ranges:
+        if joined and joined[-1].get("split_after") and each.get("split_before"):
+            joined[-1] = {**joined[-1], "end": each["end"], "out_end": each["out_end"],
+                          "split_after": each.get("split_after")}  # fmt: skip
+        else:
+            joined.append(each)
+    return joined
+
+
 def check_pieces(edit: dict[str, Any]) -> dict[str, Any]:
     """No piece is shorter than 0.4 seconds: a flash that the eye cannot follow."""
-    short = [each for each in edit.get("ranges") or [] if _length(each) < SHORTEST_PIECE]
+    pieces = joined_pieces(edit.get("ranges") or [])
+    short = [each for each in pieces if _length(each) < SHORTEST_PIECE]
     if short:
         places = ", ".join(
             f"{_clock(float(each['out_start']))} ({_length(each):.2f} s)" for each in short[:5]
@@ -79,7 +98,7 @@ def check_pieces(edit: dict[str, Any]) -> dict[str, Any]:
         return _line(
             "pieces", False, f"A piece is shorter than {SHORTEST_PIECE} seconds at {places}."
         )
-    count = len(edit.get("ranges") or [])
+    count = len(pieces)
     return _line("pieces", True, f"All {count} pieces are at least {SHORTEST_PIECE} seconds.")
 
 
@@ -289,7 +308,7 @@ def _chapters_line(
     least = int(talk.get("chapters_least") or 1)
     shortest = float(talk.get("chapter_least_seconds") or 0)
     problem = None
-    if starts[0] != 0:
+    if starts[0] >= 1.0:  # code makes the first chapter start at 0:00 (edit_list.chapters)
         problem = "The first chapter does not start at 0:00."
     elif len(starts) < least:
         problem = f"There are {len(starts)} chapters; at least {least} are needed."

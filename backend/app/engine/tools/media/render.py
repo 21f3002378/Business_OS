@@ -329,6 +329,19 @@ def piece_lengths(ranges: list[dict[str, Any]], fps: float) -> list[float]:
     return [piece_length(each, fps) for each in ranges]
 
 
+# Windows takes 32,000 letters on a command line; a talk of an hour has hundreds of captions
+LONGEST_GRAPH = 6000
+
+
+def graph_args(graph: str, work: Path) -> list[str]:
+    """The filter graph for ffmpeg: on the command line when it is short, else in a file."""
+    if len(graph) <= LONGEST_GRAPH:
+        return ["-filter_complex", graph]
+    path = work / "graph.txt"
+    path.write_text(graph, encoding="utf-8")
+    return ["-filter_complex_script", str(path)]
+
+
 def _piece(
     number: int,
     each: dict[str, Any],
@@ -597,7 +610,7 @@ def render(
         video_map, video_codec = "0:v:0", ["-c:v", "copy"]
     mixed = work / "mixed.mkv"
     if graph:
-        args += ["-filter_complex", ";".join(graph)]
+        args += graph_args(";".join(graph), work)
     args += ["-map", video_map, "-map", audio_map, *video_codec, "-c:a", "pcm_s16le"]
     args += ["-t", f"{total:.3f}", str(mixed)]
     # libass says which fonts it really used when it is asked for the verbose log

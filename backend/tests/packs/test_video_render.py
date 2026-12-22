@@ -453,3 +453,45 @@ def test_speakers_line_says_one_voice():
     line = _by(check.check_talk(edit))["speakers"]
     assert line["ok"] and "One voice" in line["reason"]
     assert check.check_talk({"ranges": []}) == []
+
+
+def test_a_long_filter_graph_goes_in_a_file_not_on_the_command_line(tmp_path):
+    # A talk of six minutes has a hundred captions; Windows allows 32,000 letters in a command
+    short = render.graph_args("[0:v]null[v]", tmp_path)
+    assert short == ["-filter_complex", "[0:v]null[v]"]
+    long = "[0:v]" + ",".join(f"drawtext=text={n}" for n in range(3000)) + "[v]"
+    args = render.graph_args(long, tmp_path)
+    assert args[0] == "-filter_complex_script" and (tmp_path / "graph.txt").read_text() == long
+    assert args[1].endswith("graph.txt")
+
+
+def test_a_camera_switch_inside_a_range_is_not_a_cut_and_not_a_short_piece():
+    # One range of 6 s split at 2.0 s and 5.98 s by the camera switches (the pieces stay joined)
+    pieces = [
+        {"source": "f", "start": 10.0, "end": 12.0, "out_start": 0.0, "out_end": 2.0,
+         "split_after": True},
+        {"source": "f", "start": 12.0, "end": 15.98, "out_start": 2.0, "out_end": 5.98,
+         "split_before": True, "split_after": True},
+        {"source": "f", "start": 15.98, "end": 16.0, "out_start": 5.98, "out_end": 6.0,
+         "split_before": True},
+    ]  # fmt: skip
+    words = {
+        "f": [
+            {"text": "hello", "start": 11.5, "end": 12.5},
+            {"text": "x", "start": 16.2, "end": 16.4},
+        ]
+    }
+    edit = {"ranges": pieces}
+    assert check.check_words(edit, words)["ok"]
+    assert check.check_pieces(edit)["ok"]
+    # A real cut inside a word is still red
+    edit["ranges"] = [{**pieces[0], "split_after": False}, {**pieces[1], "split_before": False}]
+    assert not check.check_words(edit, words)["ok"]
+
+
+def test_the_first_chapter_may_start_a_hair_after_zero_because_code_makes_it_zero():
+    edit = _talk_edit()
+    edit["sections"][0]["start"] = 0.08
+    assert _by(check.check_talk(edit))["chapters"]["ok"]
+    edit["sections"][0]["start"] = 3.0
+    assert not _by(check.check_talk(edit))["chapters"]["ok"]
