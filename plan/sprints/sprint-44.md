@@ -246,7 +246,7 @@ A question counts as right when the dataset and function match and the settings 
 
 **Done when:** all 12 functions return a table, a chart spec and fact lines, with tests on fixed data.
 
-### S44-05 The tables: results kept, uploaded sheets (P0, 1.5 h)
+### S44-05 The tables: results kept, uploaded sheets (P0, 1.5 h) — done 2026-12-22 (migration 1758592a04ec, tables analysis_results and analysis_sheets)
 
 1. **Models** in `app/models/analysis.py` (both `CompanyScoped`, both never deleted):
    - `AnalysisResult` (`analysis_results`): `seq`; `question` Text; `asked_by` (check `owner`, `schedule`, `post`); `user_id` int, null (the owner who asked; user ids are numbers, D249); `member_id` FK `members.id`, null (Tara); `task_id` FK `tasks.id`, null; `dataset` String(60); `function` String(40); `settings` JSONB; `state` (check `answered`, `not_answerable`, `needs_help`); `table_rows` JSONB; `table_columns` JSONB (named so, to keep clear of SQLAlchemy's own `table` and `columns` words); `chart` JSONB; `facts` JSONB; `sentences` JSONB (list); `plain` bool; `language` String(10); index `(company_id, created_at)`.

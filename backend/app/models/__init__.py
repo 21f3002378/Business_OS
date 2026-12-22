@@ -1,6 +1,7 @@
 """All models, imported here so Alembic and the app see every table."""
 
 from app.models.admin import AdminLog, AppSetting
+from app.models.analysis import AnalysisResult, AnalysisSheet
 from app.models.attendance import AttendanceDay
 from app.models.auth import Role, User
 from app.models.chat import ChatMember, ChatMessage, ChatRead, ChatRoom
@@ -33,6 +34,8 @@ from app.models.workforce import EmployeeSpec
 from app.models.written import WrittenDown
 
 __all__ = [
+    "AnalysisResult",
+    "AnalysisSheet",
     "AdminLog",
     "AttendanceDay",
     "AppSetting",
