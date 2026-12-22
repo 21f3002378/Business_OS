@@ -384,7 +384,7 @@ New pack module **`app/packs/video/stories.py`** (the word "story" never in it; 
 
 6. **Tests** (`tests/engine/test_pick_shots.py`): each of the five checks; the code pick without a model, without pictures, and after a wrong answer; `perfect` of every case grades right; the pictures of the cases exist and are at most 20 KB; the gate: a real company without the AI agreement version 2 gets code's pick and sends no picture.
 
-### S43-09 The edit list, render and checks of a story (P0, 5 h)
+### S43-09 The edit list, render and checks of a story (P0, 5 h) — done 2026-12-22 (the edit list key is `told`, no trade word in Python; the `labels` check comes with S43-11; the photo's slow zoom (P1) is not built, a still)
 
 1. **The story's edit** (`stories.build_story_edit`, called by `cutting.build_edit_list` when the kind has a `narration` block; the job `video.build` stays the same key):
    - `source` = the narration (main); one range a line: `start` = the line's start − half the pause before, `end` = its end + half the pause after (the first from 0, the last to the end of the tail), so the pieces join without a gap and on the frame grid (`render.piece_lengths`);

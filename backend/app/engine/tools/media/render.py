@@ -271,7 +271,17 @@ def piece_filters(
     """The picture and the sound filters of one range."""
     width, height = size
     video: list[str] = []
-    if each.get("reframe") and edit.get("frame"):
+    seen = each.get("picture") or {}
+    if seen.get("hold"):
+        # A clip shorter than its piece stays on its last frame (S43-09)
+        video.append(f"tpad=stop_mode=clone:stop_duration={float(seen['hold']):.3f}")
+    if seen.get("photo"):
+        # A still picture covers the whole frame
+        video += [
+            f"scale={width}:{height}:force_original_aspect_ratio=increase",
+            f"crop={width}:{height}",
+        ]
+    elif each.get("reframe") and edit.get("frame"):
         # An upright clip: the crop (or the blurred fit) gives the frame; no zoom here
         video.append(reframe_filter(each["reframe"], float(each["start"]), size))
     else:
@@ -369,7 +379,11 @@ def _piece(
         # The sound is the first input, the picture the second
         if picture is not None:
             path, at = picture
-            args += ["-ss", f"{max(0.0, at):.3f}", "-t", f"{length + 0.5:.3f}", "-i", str(path)]
+            if (each.get("picture") or {}).get("photo"):
+                args += ["-loop", "1", "-framerate", f"{fps}", "-t", f"{length + 0.5:.3f}"]
+                args += ["-i", str(path)]
+            else:
+                args += ["-ss", f"{max(0.0, at):.3f}", "-t", f"{length + 0.5:.3f}", "-i", str(path)]
         else:
             colour, (still_w, still_h) = edit["still"]["colour"], edit["still"]["frame"]
             args += [
@@ -556,7 +570,7 @@ def render(
     else:
         first = infos[str(ranges[0]["source"])]
     size = output_size(first, chosen, edit.get("frame"))
-    fps = first.fps
+    fps = float(edit.get("fps") or first.fps)
     encoder = _encoder()
     codec = _video_codec(encoder, chosen)
     work.mkdir(parents=True, exist_ok=True)

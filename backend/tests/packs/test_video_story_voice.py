@@ -254,9 +254,7 @@ def test_story_with_no_doubts_goes_on(desk):
     assert answer == {"doubts": 0}
     from app.models.history import Event
 
-    sent = db.session.scalars(
-        select(Event).where(Event.type == "video.doubts_answered")
-    ).all()
+    sent = db.session.scalars(select(Event).where(Event.type == "video.doubts_answered")).all()
     assert len(sent) == 1
 
 

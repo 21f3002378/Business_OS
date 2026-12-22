@@ -301,6 +301,57 @@ def check_talk(edit: dict[str, Any]) -> list[dict[str, Any]]:
     return lines
 
 
+def check_told(edit: dict[str, Any]) -> list[dict[str, Any]]:
+    """The lines of a video told by a narrated voice: every line of the script is in the voice,
+    and every piece has a picture of the right length. Only when the edit list has ``told``."""
+    told = edit.get("told")
+    if not told:
+        return []
+    lines: list[dict[str, Any]] = []
+    ranges = edit.get("ranges") or []
+    wanted = told.get("lines") or []
+    inside = {str(each) for one in ranges for each in one.get("phrases") or []}
+    missing = [each["id"] for each in wanted if each["id"] not in inside]
+    not_checked = [each for each in wanted if each.get("heard") is None]
+    low = [each for each in wanted if each.get("heard") is not None and each.get("low")]
+    if missing:
+        lines.append(
+            _line("voice_lines", False, f"Line {', '.join(missing[:5])} is not in the voice.")
+        )
+    elif low:
+        lines.append(_line("voice_lines", False, f"Line {low[0]['id']} was not heard well enough."))
+    elif not_checked:
+        lines.append(
+            _line(
+                "voice_lines",
+                True,
+                f"All {len(wanted)} lines are in the voice. {len(not_checked)} were not checked: "
+                "this machine cannot write words.",
+            )
+        )
+    else:
+        lines.append(_line("voice_lines", True, f"All {len(wanted)} lines are in the voice."))
+    limits = told.get("limits") or {}
+    shot_least = float(limits.get("shot_least") or 0)
+    photo_most = float(limits.get("photo_most") or 1e9)
+    problem = None
+    for number, each in enumerate(ranges, 1):
+        seen = each.get("picture")
+        span = _length(each)
+        if not seen:
+            problem = f"Piece {number} at {_clock(float(each['out_start']))} has no picture."
+        elif seen.get("photo") and span > photo_most + 0.05:
+            problem = f"A photo is held {span:.1f} s at {_clock(float(each['out_start']))}."
+        elif not seen.get("photo") and span < shot_least - 0.05:
+            problem = f"A clip is shown {span:.1f} s at {_clock(float(each['out_start']))}."
+        if problem:
+            break
+    lines.append(
+        _line("pictures", problem is None, problem or f"{len(ranges)} pieces, each with a picture.")
+    )
+    return lines
+
+
 def _chapters_line(
     sections: list[dict[str, Any]], total: float, talk: dict[str, Any]
 ) -> dict[str, Any]:
@@ -346,6 +397,7 @@ def checklist(
         check_pieces(edit),
         simple_caption_line(edit, settings),
         *check_talk(edit),
+        *check_told(edit),
     ]
     found, problem = _probe(path)
     streams = (found or {}).get("streams", [])

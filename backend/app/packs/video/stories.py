@@ -733,3 +733,160 @@ def keep_shots(context: Any, settings: Any, result: dict[str, Any]) -> dict[str,
 
 
 SHOTS_RECEIVER = Receiver(SHOTS, gather_shots, keep_shots)
+
+
+# --- The edit list of a narrated video (S43-09) -----------------------------------------------
+
+
+def _frame_grid(seconds: float, fps: int) -> float:
+    return max(1, round(seconds * fps)) / fps
+
+
+def _pieces_of_line(
+    picked: list[dict[str, Any]], seconds: float, narration: NarrationSettings
+) -> list[tuple[dict[str, Any], float]]:
+    """The shots shown while one line is spoken, each with its share of the line's seconds. A
+    second shot is used only when both shots can be shown at least ``shot_least`` seconds."""
+    if len(picked) < 2:
+        return [(picked[0], seconds)]
+    weights = [each["seconds"] or 0 for each in picked]
+    known = [each for each in weights if each]
+    weights = [each or (max(known) if known else 1.0) for each in weights]
+    first = _frame_grid(seconds * weights[0] / sum(weights), narration.fps)
+    if first < narration.shot_least or seconds - first < narration.shot_least:
+        return [(picked[0], seconds)]
+    return [(picked[0], first), (picked[1], seconds - first)]
+
+
+def build_edit(
+    *,
+    company_id: uuid.UUID,
+    enquiry_id: uuid.UUID,
+    cut: Any,
+    details: Mapping[str, Any],
+    music: MediaFile | None,
+) -> dict[str, Any]:
+    """The edit list of a narrated video, on the clock of the voice: one range for each line (from
+    half the pause before to half the pause after it), cut at the shots of the line, the pictures
+    and the captions from the written lines. Code only."""
+    from app.core.errors import AppError
+    from app.engine.tools.media import edit_list
+
+    narration, _ = narration_of(company_id, enquiry_id)
+    kind = get_kind(kind_of(dict(details)))
+    heard = (cut.choice or {}).get("narration")
+    if not heard:
+        raise AppError("The voice is not made yet.", code="no_voice", status=409)
+    timing = {each["id"]: each for each in heard["lines"]}
+    lines = cut.choice["lines"]
+    shots = {each["id"]: each for each in shots_of(company_id, enquiry_id)}
+    if not shots:
+        raise AppError("There are no pictures to show.", code="no_shots", status=409)
+    order = list(shots)
+    picks = (cut.choice or {}).get("picks") or {}
+    settings = edit_list.edit_settings()
+    half = narration.pause_between / 2
+    ranges: list[dict[str, Any]] = []
+    spoken: list[dict[str, Any]] = []
+    cursor = 0.0
+    for number, line in enumerate(lines):
+        t = timing[line["id"]]
+        begin = 0.0 if number == 0 else round(t["start"] - half, 3)
+        stop = round(t["end"] + (narration.tail if number == len(lines) - 1 else half), 3)
+        chosen = [shots[each] for each in picks.get(line["id"], []) if each in shots]
+        if not chosen:
+            chosen = [shots[order[number % len(order)]]]
+        parts = _pieces_of_line(chosen, stop - begin, narration)
+        at, out = begin, cursor
+        for index, (shot, length) in enumerate(parts):
+            last = index == len(parts) - 1
+            end = stop if last else round(at + length, 3)
+            piece: dict[str, Any] = {
+                "source": str(heard["file_id"]),
+                "start": round(at, 3),
+                "end": end,
+                "out_start": round(out, 3),
+                "out_end": round(out + (end - at), 3),
+                "phrases": [line["id"]],
+                "zoom": False,
+            }
+            seen: dict[str, Any] = {"file_id": shot["file_id"], "shot": shot["id"]}
+            if shot["kind"] == PHOTO:
+                seen |= {"shift": 0.0, "photo": True}
+            else:
+                seen["shift"] = round(float(shot["start"]) - at, 3)
+                missing = round((end - at) - float(shot["seconds"]), 3)
+                if missing > 0.04:
+                    seen["hold"] = missing
+            piece["picture"] = seen
+            if index:
+                piece["split_before"] = True
+            if not last:
+                piece["split_after"] = True
+            ranges.append(piece)
+            out = piece["out_end"]
+            at = end
+        first_out = ranges[-len(parts)]["out_start"]
+        spoken.append(
+            {
+                "text": line["text"],
+                "start": round(first_out + (t["start"] - begin), 3),
+                "end": round(first_out + (t["end"] - begin), 3),
+            }
+        )
+        cursor = out
+    captions = str(_value(details, "captions") or "simple")
+    wanted = captions not in ("none", "no")
+    block = max(1, -(-len(lines) // 10))
+    sections = []
+    for at_line in range(0, len(lines), block):
+        group = lines[at_line : at_line + block]
+        mine = [each for each in ranges if each["phrases"][0] in {g["id"] for g in group}]
+        sections.append(
+            {
+                "title": " ".join(group[0]["text"].split()[:5]),
+                "first": group[0]["id"],
+                "last": group[-1]["id"],
+                "start": mine[0]["out_start"],
+                "end": mine[-1]["out_end"],
+            }
+        )
+    longest = max(
+        narration.pause_between, narration.pause_after_section, narration.lead_in, narration.tail
+    )
+    return {
+        "version": 1,
+        "source": str(heard["file_id"]),
+        "pace": "normal",
+        "ranges": ranges,
+        "sections": sections,
+        "captions": edit_list.captions_from_lines(spoken, settings) if wanted else [],
+        "burn": captions not in ("none", "no", "srt_only"),
+        "grade": "none",
+        "grade_filter": settings.grades["none"],
+        "zoom_percent": settings.zoom_percent,
+        "fade_seconds": settings.fade_seconds,
+        "overlays": [],
+        "music": (
+            {
+                "file_id": str(music.id),
+                "volume": settings.music_volume,
+                "duck": True,
+                "total": round(cursor, 3),
+            }
+            if music
+            else None
+        ),
+        "loudness": kind.loudness if kind else settings.loudness_lufs,
+        "longest_pause": longest,
+        "frame": {"width": narration.frame[0], "height": narration.frame[1]},
+        "fps": narration.fps,
+        "total": round(cursor, 3),
+        "told": {
+            "speaker": (cut.plan or {}).get("voice"),
+            "engine": heard.get("engine"),
+            "copy": (cut.plan or {}).get("voice") == "copy",
+            "lines": [{"id": each["id"], "heard": None, "low": False} for each in lines],
+            "limits": {"shot_least": narration.shot_least, "photo_most": narration.photo_most},
+        },
+    }

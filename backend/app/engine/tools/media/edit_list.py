@@ -281,6 +281,41 @@ def make_captions(
     return captions
 
 
+def captions_from_lines(
+    lines: list[dict[str, Any]], settings: EditSettings
+) -> list[dict[str, Any]]:
+    """Caption blocks from written lines ``{text, start, end}`` in output time (a narrated video):
+    each line is cut into blocks that fit the allowed lines, the line's time shared by letters.
+    Every block stays inside its line, so no caption outlives the voice."""
+    limit = settings.caption_line_chars * settings.caption_lines
+    captions: list[dict[str, Any]] = []
+    for line in lines:
+        blocks: list[str] = []
+        current = ""
+        for word in str(line["text"]).split():
+            trial = f"{current} {word}".strip()
+            fits = (
+                len(trial) <= limit and _lines(trial, settings).count("\n") < settings.caption_lines
+            )
+            if fits or not current:
+                current = trial
+            else:
+                blocks.append(current)
+                current = word
+        if current:
+            blocks.append(current)
+        letters = sum(len(each) for each in blocks) or 1
+        start, end = float(line["start"]), float(line["end"])
+        at = start
+        for number, block in enumerate(blocks):
+            stop = end if number == len(blocks) - 1 else at + (end - start) * len(block) / letters
+            captions.append(
+                {"start": round(at, 3), "end": round(stop, 3), "text": _lines(block, settings)}
+            )
+            at = stop
+    return captions
+
+
 def _lines(text: str, settings: EditSettings) -> str:
     """Break one block into lines of at most the allowed characters, at the spaces."""
     width = settings.caption_line_chars

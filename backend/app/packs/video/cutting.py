@@ -336,20 +336,28 @@ def build_edit_list(company_id: uuid.UUID, enquiry_id: uuid.UUID, *, actor: Acto
     if cut is None or cut.state != "approved":
         raise AppError("The plan is not approved yet.", code="not_approved", status=409)
     files = store.files_of(company_id, "order", enquiry_id)
-    main = finding.main_file(files)
-    transcript = transcribe.latest(company_id, main) if main else None
-    if main is None or transcript is None or not transcript.phrases:
-        raise AppError("The words of the main talk are not ready.", code="no_words", status=409)
     order = order_of(company_id, enquiry_id)
     details = dict(order.details) if order else {}
-    captions = str(_brief_value(details, "captions") or "simple")
-    music = next((each for each in files if each.role == "music"), None)
-    said_pace = str(_brief_value(details, "pace") or "normal")
-    pace = said_pace if said_pace in edit_list.PACES else "normal"
     from app.packs.video.brief import kind_of
     from app.packs.video.kinds import get_kind
 
     chosen = get_kind(kind_of(details))
+    if chosen is not None and chosen.narration is not None:
+        return _keep_edit_list(
+            company_id,
+            enquiry_id,
+            cut,
+            _narrated_edit(company_id, enquiry_id, cut, details, files),
+            actor,
+        )
+    main = finding.main_file(files)
+    transcript = transcribe.latest(company_id, main) if main else None
+    if main is None or transcript is None or not transcript.phrases:
+        raise AppError("The words of the main talk are not ready.", code="no_words", status=409)
+    captions = str(_brief_value(details, "captions") or "simple")
+    music = next((each for each in files if each.role == "music"), None)
+    said_pace = str(_brief_value(details, "pace") or "normal")
+    pace = said_pace if said_pace in edit_list.PACES else "normal"
     if chosen is not None and chosen.talk is not None:
         from app.packs.video import talks
 
@@ -375,6 +383,31 @@ def build_edit_list(company_id: uuid.UUID, enquiry_id: uuid.UUID, *, actor: Acto
             zoom="some" if _brief_value(details, "zoom_on_cuts") in ("some", True) else "none",
             music={"file_id": str(music.id)} if music else None,
         )
+    return _keep_edit_list(company_id, enquiry_id, cut, built, actor)
+
+
+def _narrated_edit(
+    company_id: uuid.UUID,
+    enquiry_id: uuid.UUID,
+    cut: VideoCut,
+    details: dict[str, Any],
+    files: list[Any],
+) -> dict[str, Any]:
+    from app.packs.video import stories
+
+    music = next((each for each in files if each.role == "music"), None)
+    return stories.build_edit(
+        company_id=company_id, enquiry_id=enquiry_id, cut=cut, details=details, music=music
+    )
+
+
+def _keep_edit_list(
+    company_id: uuid.UUID,
+    enquiry_id: uuid.UUID,
+    cut: VideoCut,
+    built: dict[str, Any],
+    actor: Actor,
+) -> VideoCut:
     from app.packs.video import reviewing
 
     reviewing.apply_corrections(company_id, enquiry_id, built)
