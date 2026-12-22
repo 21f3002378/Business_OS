@@ -17,6 +17,12 @@ OPEN = {
     "people.accept": "a join link makes the login; the token is the proof",
     "account.registration_open": "the login page asks only yes or no",
     "account.register": "an owner makes their own login, only while the admin has opened it",
+    "video_review.public_get": "the client's link of one review; the token is the proof",
+    "video_review.public_note": "the same link: a change from the client",
+    "video_review.public_good": "the same link: a section is good",
+    "video_review.public_send": "the same link: the client sends the changes",
+    "video_review.public_approve": "the same link: the client approves all",
+    "video_review.public_video": "the same link: the video to look at",
 }
 STATIC = {"security.static", "static", "web.index", "web.assets", "web.spa"}
 

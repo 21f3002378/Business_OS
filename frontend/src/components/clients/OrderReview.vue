@@ -152,7 +152,7 @@ const rows = computed(() => panel.value?.changes ?? [])
               :key="row.note_id"
             >
               <strong>{{ row.section_title }}</strong>
-              <span v-if="row.at_second != null"> {{ clock(row.at_second) }}</span>
+              <span v-if="row.at_second != null">&nbsp;{{ clock(row.at_second) }}&nbsp;</span>
               {{ row.kind === 'heading' ? `New heading: ${row.heading_new}` : row.text }}
               <span class="muted">
                 {{ RULES[row.rule] }}

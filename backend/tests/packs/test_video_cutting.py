@@ -135,8 +135,17 @@ GOOD = {
 }
 
 
+def _decisions(answer):
+    """The model writes one decision for every part (D220): the old two lists become that."""
+    rows = [{"id": each, "keep": True, "reason": ""} for each in answer["keep"]]
+    rows += [{"id": each, "keep": False, "reason": why} for each, why in answer["cut"].items()]
+    return {"decisions": sorted(rows, key=lambda row: row["id"]), "sections": answer["sections"]}
+
+
 def _cut(studio, monkeypatch, enquiry, answer=GOOD):
-    return _ask(studio, monkeypatch, "ab.pick_parts.cut", enquiry, {"keep": answer})
+    return _ask(
+        studio, monkeypatch, "ab.pick_parts.cut", enquiry, {"decisions": _decisions(answer)}
+    )
 
 
 def test_the_editor_reads_the_parts_with_the_private_one_hidden(studio, monkeypatch, order):
