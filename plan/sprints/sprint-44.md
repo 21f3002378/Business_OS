@@ -399,7 +399,7 @@ A question counts as right when the dataset and function match and the settings 
 
 **Done when:** a fresh sample studio answers questions 6 to 10 with real rows from its past.
 
-### S44-15 Measuring, all checks and the checkpoint (P0, 3 h)
+### S44-15 Measuring, all checks and the checkpoint (P0, 3 h) — done 2026-12-22 (measured 13, 18, 19 of 20; all checks green; the live checkpoint is repeated before stop E (the app's daily AI limit was used up))
 
 1. **Measure** `ab.analyse.question` with Claude Haiku 5.5, at most 3 runs: `flask --app wsgi check-post analyst --runs 1 --save`. 20 cases × 2 calls = 40 calls a run; expected **about $0.02 a run, at most $0.07 for 3 runs**. Before the first run add up the group's spending (about $0.50 after sprint 43, plus Ishaan's open runs); stop and ask if the group's $1 would be passed (D199). The daily cap of $0.25 for one employee stays: plan the runs over the day. Between runs only the instructions, the data words and the settings may change, **never the cases**. **Below 19 of 20 after 3 runs, or any dangerous mistake: stop and tell Mohit (D199)**, with what failed and the price of a stronger model for one question.
 2. **All checks:** backend `ruff check . && ruff format --check . && pytest -n 4`; frontend `npm run lint && npm test && npm run build`; migrations from an empty database, one step down and up; the errors table has no new row.
@@ -416,7 +416,7 @@ A question counts as right when the dataset and function match and the settings 
 
 **Done when:** at least 10 of the 11 questions match the table with every number checked (a miss is written with its reason), the Excel files open with their charts, the price cards show, and the exam is at 19 of 20 with no dangerous mistake.
 
-### S44-16 Hindi, docs and the report (P0, 1.5 h)
+### S44-16 Hindi, docs and the report (P0, 1.5 h) — done 2026-12-22 (Hindi lines, docs, report)
 
 1. **Hindi:** the page lines in `i18n/pages.hi.json`; the words of fact lines, verdicts, reasons of `not_answerable` and the price cards in Hindi in `catalog/analysis/words.json` and `price_check.json`; the rough-guess label "मोटा अंदाज़ा". A Hindi question gets Hindi sentences (S44-08 a15–a17).
 2. **Docs:** `docs/structure.md` (a row "Analysis (sprint 44)": `app/engine/tools/analysis/` datasets, functions, core sets; `app/engine/abilities/analyse.py`; `app/services/records/analysis.py`, `sheets.py`, `sheets_out.py`; `app/workforce/price_check.py`; `app/api/analysis.py`; the pack `datasets.py` files; data `catalog/analysis/`; pages `NumbersView.vue`, `components/numbers/`, `results/PriceCheck.vue`); `catalog/README.md`; `app/engine/README.md` (the `tools/analysis/` line).

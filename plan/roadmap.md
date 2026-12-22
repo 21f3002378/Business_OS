@@ -20,7 +20,7 @@ The demo date moved four months (D177). Going online comes in the group after gr
 | 41 | Shorts and thumbnails (built 2026-12-22) | [Board](sprints/sprint-41.md), [report](reports/sprint-41-report.md) |
 | 42 | Podcasts (built 2026-12-22; measuring of two kinds of work still to finish) | [Board](sprints/sprint-42.md), [report](reports/sprint-42-report.md) |
 | 43 | Your voice: the voice copy and story videos, then stop D (built 2026-12-22; measuring of Naina open; stop D waits for Mohit) | [Board](sprints/sprint-43.md), [report](reports/sprint-43-report.md), [try list](reports/stop-d-try.md) |
-| 44 | The analyst's toolbox | [Outline](sprints/sprint-44.md) |
+| 44 | The analyst's toolbox: Tara answers questions with charts, Excel in and out, the price check (built 2026-12-23; the live checkpoint is repeated before stop E) | [Board](sprints/sprint-44.md), [report](reports/sprint-44-report.md) |
 | 45 | Management sets up teams | [Outline](sprints/sprint-45.md) |
 | 46 | The social media team | [Outline](sprints/sprint-46.md) |
 | 47 | Your own agent, and versions, then stop E | [Outline](sprints/sprint-47.md) |
