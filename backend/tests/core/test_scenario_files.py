@@ -223,7 +223,7 @@ def test_the_media_code_holds_no_trade_words_of_video_work():
     """Short clips are data (kinds.json, forms, rules): the Python of the engine and the video
     pack never names the trade (D194). The keys of data (`shorts_count`, `shorts_editor`) do not
     match, because a word must stand alone."""
-    words = re.compile(r"\b(reels?|footage|shorts|podcasts?)\b", re.IGNORECASE)
+    words = re.compile(r"\b(reels?|footage|shorts|podcasts?|stor(?:y|ies))\b", re.IGNORECASE)
     found = [
         f"{path.name}:{number}"
         for folder in ("engine", "packs/video")

@@ -56,7 +56,7 @@ class TalkSettings(BaseModel):
 
 
 class NarrationSettings(BaseModel):
-    """What a kind that tells a story with a narrated voice needs (S43-10)."""
+    """What a kind that is told by a narrated voice needs (S43-10)."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -103,7 +103,7 @@ class VideoKind(BaseModel):
     clips: ClipSettings | None = None
     # Only for a kind that edits a talk of several people (the same: Python never names it)
     talk: TalkSettings | None = None
-    # Only for a kind that tells a story with a narrated voice
+    # Only for a kind that is told by a narrated voice
     narration: NarrationSettings | None = None
 
 

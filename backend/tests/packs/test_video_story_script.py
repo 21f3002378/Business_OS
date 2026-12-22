@@ -10,7 +10,7 @@ from app.core.errors import AppError
 from app.core.task_kinds import NeedsHelp
 from app.engine.abilities import write
 from app.engine.abilities.lists import TextPlan
-from app.packs.video import cutting, stories
+from app.packs.video import cutting, narrated
 from app.packs.video.models import VideoCut
 
 
@@ -23,7 +23,7 @@ class _Context:
 
 def test_split_lines_cuts_long_sentences_and_adds_nothing():
     text = "One short one. " + " ".join(f"w{n}" for n in range(30)) + ". Last, with a comma."
-    lines = stories.split_lines(text, 10)
+    lines = narrated.split_lines(text, 10)
     assert lines[0] == "One short one"
     assert all(len(each.split()) <= 10 for each in lines)
     assert (
@@ -40,8 +40,8 @@ def test_a_sentence_over_the_limit_is_a_problem():
 
 def test_the_script_gather_reads_the_story_and_the_length(desk):
     desk.brief(story_or_script="A shop on our street. Tea every morning.")
-    given = stories.gather_script(_Context(desk), None)
-    assert given["facts"]["story"].startswith("A shop")
+    given = narrated.gather_script(_Context(desk), None)
+    assert given["facts"]["story_or_script"].startswith("A shop")
     assert given["language"] == "en"
     assert given["sentences"]["fewest"] <= given["sentences"]["most"]
     assert "text" not in given  # too short to be a script: the model writes
@@ -50,7 +50,7 @@ def test_the_script_gather_reads_the_story_and_the_length(desk):
 def test_a_client_script_is_split_by_code_and_needs_no_model(desk):
     story = " ".join(f"Line number {n} is here." for n in range(8))
     desk.brief(story_or_script=story)
-    given = stories.gather_script(_Context(desk), None)
+    given = narrated.gather_script(_Context(desk), None)
     assert given["text"] == story
     made, problems = write.read_text(
         write.TextPlan(about="x", longest=600), given["facts"], {"text": given["text"]}
@@ -61,7 +61,7 @@ def test_a_client_script_is_split_by_code_and_needs_no_model(desk):
 def test_keep_script_makes_a_planned_round_with_lines(desk):
     desk.brief()
     result = {"text": "A shop opened. Tea was ready. People came."}
-    stories.keep_script(_Context(desk), None, result)
+    narrated.keep_script(_Context(desk), None, result)
     cut = cutting.latest_cut(desk.studio.company_id, desk.enquiry.id)
     assert cut.state == "planned"
     assert [each["id"] for each in cut.choice["lines"]] == ["L01", "L02", "L03"]
@@ -72,25 +72,25 @@ def test_keep_script_makes_a_planned_round_with_lines(desk):
 def test_a_bad_text_asks_for_help(desk):
     desk.brief()
     with pytest.raises(NeedsHelp):
-        stories.keep_script(_Context(desk), None, {"text": "x", "problems": ["no"]})
+        narrated.keep_script(_Context(desk), None, {"text": "x", "problems": ["no"]})
 
 
 def test_the_owner_edits_one_line_only_while_it_waits(desk):
     desk.brief()
-    stories.keep_script(
+    narrated.keep_script(
         _Context(desk), None, {"text": "A shop opened. Tea was ready. People came."}
     )
     cid, eid = desk.studio.company_id, desk.enquiry.id
-    cut = stories.edit_line(cid, eid, "L02", "The tea was ready at six.", actor=USER)
+    cut = narrated.edit_line(cid, eid, "L02", "The tea was ready at six.", actor=USER)
     assert cut.choice["lines"][1]["text"] == "The tea was ready at six."
     with pytest.raises(AppError):
-        stories.edit_line(cid, eid, "L09", "No such line.", actor=USER)
+        narrated.edit_line(cid, eid, "L09", "No such line.", actor=USER)
     with pytest.raises(AppError):
-        stories.edit_line(cid, eid, "L01", " ".join(["word"] * 40), actor=USER)
+        narrated.edit_line(cid, eid, "L01", " ".join(["word"] * 40), actor=USER)
     latest = cutting.latest_cut(cid, eid)
     latest.state = "approved"
     with pytest.raises(AppError):
-        stories.edit_line(cid, eid, "L01", "Too late now.", actor=USER)
+        narrated.edit_line(cid, eid, "L01", "Too late now.", actor=USER)
     assert isinstance(latest, VideoCut)
 
 
@@ -98,11 +98,11 @@ def test_the_shots_gather_gives_labels_and_the_voice_times_and_keep_stores_picks
     from app.packs.video.models import VideoCut  # noqa: F401
 
     desk.brief()
-    stories.keep_script(
+    narrated.keep_script(
         _Context(desk), None, {"text": "A shop opened. Tea was ready. People came."}
     )
     cid, eid = desk.studio.company_id, desk.enquiry.id
-    folder = stories.order_folder(cid, eid)
+    folder = narrated.order_folder(cid, eid)
     (folder / "shots").mkdir()
     frames = []
     for number in (1, 2):
@@ -124,11 +124,11 @@ def test_the_shots_gather_gives_labels_and_the_voice_times_and_keep_stores_picks
         **cut.choice,
         "narration": {"lines": [{"id": "L01", "start": 0.0, "end": 2.5}]},
     }
-    given = stories.gather_shots(_Context(desk), None)
+    given = narrated.gather_shots(_Context(desk), None)
     assert [each["id"] for each in given["shots"]] == ["S01", "S02"]
     assert given["shots"][1]["seconds"] == 0
     assert given["lines"][0]["seconds"] == 2.5
-    stories.keep_shots(
+    narrated.keep_shots(
         _Context(desk),
         None,
         {"picks": [{"line": "L01", "shots": ["S01"]}], "by_model": False, "reason": "no_ai"},
@@ -139,8 +139,8 @@ def test_the_shots_gather_gives_labels_and_the_voice_times_and_keep_stores_picks
 
 def test_no_shots_yet_asks_for_help(desk):
     desk.brief()
-    stories.keep_script(
+    narrated.keep_script(
         _Context(desk), None, {"text": "A shop opened. Tea was ready. People came."}
     )
     with pytest.raises(NeedsHelp):
-        stories.gather_shots(_Context(desk), None)
+        narrated.gather_shots(_Context(desk), None)

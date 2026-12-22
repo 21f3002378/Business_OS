@@ -236,7 +236,7 @@ def _facts(item: tuple) -> dict:
     kind, client, studio, language, seconds, mood, story, _ = item
     fewest, most = _sentences(seconds)
     return {
-        "story": story,
+        "story_or_script": story,
         "client": client,
         "studio": studio,
         "language": language,

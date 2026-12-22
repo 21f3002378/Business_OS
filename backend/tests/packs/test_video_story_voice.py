@@ -16,7 +16,7 @@ from app.extensions import db
 from app.models.company import CompanyPack
 from app.models.history import AuditEntry
 from app.packs.client_work.models import OrderDetail
-from app.packs.video import cutting, stories, voice_consents
+from app.packs.video import cutting, narrated, voice_consents
 from app.packs.video.models import VideoCut
 
 USER = Actor(kind="user", id="1")
@@ -137,7 +137,7 @@ def test_voice_job_without_consent_is_refused_and_audited(desk):
     desk.brief()
     desk.approved_cut(voice="copy")
     with pytest.raises(Exception, match="no voice consent"):
-        desk.run(stories.voice_job)
+        desk.run(narrated.voice_job)
     assert _refusals(desk.studio.company_id) == ["no_consent"]
 
 
@@ -148,7 +148,7 @@ def test_voice_job_after_withdrawal_is_refused(desk):
     desk.approved_cut(voice="copy", consent_id=str(row.id))
     voice_consents.withdraw(desk.studio.company_id, row.id, "no more", actor=USER)
     with pytest.raises(Exception, match="took back"):
-        desk.run(stories.voice_job)
+        desk.run(narrated.voice_job)
     assert _refusals(desk.studio.company_id) == ["withdrawn"]
 
 
@@ -166,7 +166,7 @@ def test_withdrawn_while_speaking_keeps_nothing(desk, monkeypatch):
 
     monkeypatch.setattr(voice, "choose", lambda company_id, wanted_copy=True: Withdrawing())
     with pytest.raises(Exception, match="took back"):
-        desk.run(stories.voice_job)
+        desk.run(narrated.voice_job)
     kept = [
         each
         for each in store.files_of(desk.studio.company_id, "order", desk.enquiry.id)
@@ -179,10 +179,10 @@ def test_withdrawn_while_speaking_keeps_nothing(desk, monkeypatch):
 def test_the_narration_has_each_line_at_its_time_and_the_pauses(desk):
     desk.brief(narrator="standard_ai_voice")
     desk.approved_cut(voice="standard")
-    answer = desk.run(stories.voice_job)
+    answer = desk.run(narrated.voice_job)
     assert len(answer["lines"]) == 3
     cut = cutting.latest_cut(desk.studio.company_id, desk.enquiry.id)
-    narration, _ = stories.narration_of(desk.studio.company_id, desk.enquiry.id)
+    narration, _ = narrated.narration_of(desk.studio.company_id, desk.enquiry.id)
     timing = cut.choice["narration"]["lines"]
     assert [each["id"] for each in timing] == ["L01", "L02", "L03"]
     assert timing[0]["start"] == pytest.approx(narration.lead_in, abs=0.01)
@@ -209,7 +209,7 @@ def test_standard_voice_needs_no_consent_and_sends_no_sample(desk, monkeypatch):
             return super().speak(lines, language, sample, folder)
 
     monkeypatch.setattr(voice, "choose", lambda company_id, wanted_copy=True: Watching())
-    desk.run(stories.voice_job)
+    desk.run(narrated.voice_job)
     assert seen == [None] and _refusals(desk.studio.company_id) == []
 
 
@@ -226,7 +226,7 @@ def test_a_copy_passes_the_consented_sample(desk, monkeypatch):
             return super().speak(lines, language, sample, folder)
 
     monkeypatch.setattr(voice, "choose", lambda company_id, wanted_copy=True: Watching())
-    desk.run(stories.voice_job)
+    desk.run(narrated.voice_job)
     assert seen[0] is not None and seen[0].speaker == "Asha"
     audit = db.session.scalars(
         select(AuditEntry).where(AuditEntry.action == "video.voice_made")
@@ -240,17 +240,17 @@ def test_a_script_that_is_not_approved_makes_no_voice(desk):
     cut.state = "planned"
     db.session.commit()
     with pytest.raises(JobFailed, match="not approved"):
-        desk.run(stories.voice_job)
+        desk.run(narrated.voice_job)
 
 
 def test_the_voice_job_waits_for_a_machine_that_can_make_a_voice():
-    job = next(each for each in stories.JOBS if each.key == "media.voice")
+    job = next(each for each in narrated.JOBS if each.key == "media.voice")
     assert job.queue == "media" and job.needs == ("voice_copy",)
 
 
 def test_story_with_no_doubts_goes_on(desk):
     desk.brief(narrator="standard_ai_voice")
-    answer = desk.run(stories.story_doubts)
+    answer = desk.run(narrated.story_doubts)
     assert answer == {"doubts": 0}
     from app.models.history import Event
 
@@ -261,12 +261,12 @@ def test_story_with_no_doubts_goes_on(desk):
 def test_each_doubt_of_a_story_is_found_and_only_when_it_applies(desk):
     desk.brief(narrator="copy_of_own_voice", rights_ok=False, story_or_script="")
     found = {
-        each.key for each in stories.find_story_doubts(desk.studio.company_id, desk.enquiry.id)
+        each.key for each in narrated.find_story_doubts(desk.studio.company_id, desk.enquiry.id)
     }
     assert {"no_voice_consent", "rights_not_sure", "no_story"} <= found
     desk.valid_consent()
     again = {
-        each.key for each in stories.find_story_doubts(desk.studio.company_id, desk.enquiry.id)
+        each.key for each in narrated.find_story_doubts(desk.studio.company_id, desk.enquiry.id)
     }
     assert "no_voice_consent" not in again
 
@@ -281,12 +281,12 @@ def test_story_files_lists_shots_and_photos_with_small_frames(desk):
         uploads.add_local(
             company, path, owner_type="order", owner_id=desk.enquiry.id, role=role, actor=USER
         )
-    answer = desk.run(stories.story_files)
-    shots = stories.shots_of(company, desk.enquiry.id)
+    answer = desk.run(narrated.story_files)
+    shots = narrated.shots_of(company, desk.enquiry.id)
     assert answer["shots"] == len(shots) >= 2
     assert [each["id"] for each in shots][:2] == ["S01", "S02"]
     assert shots[-1]["kind"] == "photo" and shots[0]["kind"] == "clip"
-    folder = stories.order_folder(company, desk.enquiry.id)
+    folder = narrated.order_folder(company, desk.enquiry.id)
     for each in shots:
         thumb = folder / each["frame"]
         assert thumb.exists() and thumb.stat().st_size < 30_000

@@ -11,7 +11,7 @@ from media import clip, needs_ffmpeg, picture, tone
 from test_video_story_voice import desk  # noqa: F401
 
 from app.engine.tools.media import check, edit_list, ffmpeg, render
-from app.packs.video import cutting, stories
+from app.packs.video import cutting, narrated
 
 LINES = [
     {"id": "L01", "text": "A small shop opened on our street.", "seconds_expected": 3.0},
@@ -28,7 +28,7 @@ TIMES = [
 def _ready(desk, picks=None):
     desk.brief()
     cut = desk.approved_cut()
-    folder = stories.order_folder(desk.studio.company_id, desk.enquiry.id)
+    folder = narrated.order_folder(desk.studio.company_id, desk.enquiry.id)
     shots = [
         {"id": "S01", "file_id": "f1", "start": 1.0, "end": 7.0, "seconds": 6.0, "kind": "clip"},
         {"id": "S02", "file_id": "f2", "start": 0.0, "end": None, "seconds": None, "kind": "photo"},
@@ -48,7 +48,7 @@ def _ready(desk, picks=None):
 
 
 def _edit(desk, cut):
-    return stories.build_edit(
+    return narrated.build_edit(
         company_id=desk.studio.company_id,
         enquiry_id=desk.enquiry.id,
         cut=cut,

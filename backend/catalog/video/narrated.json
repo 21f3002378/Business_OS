@@ -6,6 +6,7 @@
     "plan": "{count} lines, about {seconds} s, in {language}.",
     "own_script": "The client's own script, split into lines by code.",
     "no_script_yet": "There is no script yet, so no picture can be chosen.",
-    "no_shots_yet": "The pictures and clips are not looked at yet."
+    "no_shots_yet": "The pictures and clips are not looked at yet.",
+    "waiting_for_telling": "The client will send the story. Press Try again when it is here."
   }
 }

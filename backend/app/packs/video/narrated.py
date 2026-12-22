@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from app.core.history import Actor, audit, emit_event
+from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.engine.catalog.paths import catalog_file
 from app.engine.tools.jobs import Job, JobFailed
@@ -66,6 +67,37 @@ def narrator_mode(narration: NarrationSettings, details: Mapping[str, Any]) -> s
     return "recorded"
 
 
+def answered(company_id: uuid.UUID, enquiry_id: uuid.UUID, key: str) -> str | None:
+    """The answer of the newest doubt of this key (the client's, or the default when the time ran
+    out), or None when there is no such doubt or no answer yet."""
+    from app.packs.video.models import VideoDoubt
+
+    return db.session.scalar(
+        scoped(VideoDoubt, company_id)
+        .where(VideoDoubt.enquiry_id == enquiry_id, VideoDoubt.key == key)
+        .order_by(VideoDoubt.seq.desc())
+        .limit(1)
+        .with_only_columns(VideoDoubt.answer)
+    )
+
+
+def mode_of(
+    company_id: uuid.UUID,
+    enquiry_id: uuid.UUID,
+    narration: NarrationSettings,
+    details: Mapping[str, Any],
+) -> str:
+    """The voice of this order: what the brief says, unless the client answered a doubt with
+    "a standard voice instead". The answer changes the plan of the cut, never the brief."""
+    mode = narrator_mode(narration, details)
+    if mode != "standard" and "standard_voice" in (
+        answered(company_id, enquiry_id, "no_voice_consent"),
+        answered(company_id, enquiry_id, "no_voice_file"),
+    ):
+        return "standard"
+    return mode
+
+
 def language_of(narration: NarrationSettings, details: Mapping[str, Any]) -> str:
     said = _value(details, narration.language_field)
     return said if said in ("en", "hi") else "en"
@@ -77,7 +109,7 @@ def _sentence(key: str, **slots: Any) -> str:
 
 @cache
 def _lines() -> dict[str, str]:
-    found = json.loads(catalog_file("video", "stories.json").read_text(encoding="utf-8"))
+    found = json.loads(catalog_file("video", "narrated.json").read_text(encoding="utf-8"))
     return found["lines"]
 
 
@@ -174,7 +206,7 @@ def shots_of(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> list[dict[str, Any
 
 
 def find_story_doubts(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> list[finding.Found]:
-    """What code can see: the voice consent, the rights, the pictures and the story text."""
+    """What code can see: the voice consent, the rights, the pictures and the telling."""
     narration, details = narration_of(company_id, enquiry_id)
     order = order_of(company_id, enquiry_id)
     found: list[finding.Found] = []
@@ -409,7 +441,7 @@ JOBS = (
 # --- The script (Naina) ---------------------------------------------------------------------------
 
 SCRIPT = "video.script"
-STORY_LONGEST = 1500
+TOLD_LONGEST = 1500
 LANGUAGES = {"en": "English", "hi": "Hindi"}
 
 
@@ -459,11 +491,11 @@ def split_lines(text: str, most_words: int) -> list[str]:
     return lines
 
 
-def own_script(narration: NarrationSettings, story: str) -> bool:
+def own_script(narration: NarrationSettings, told: str) -> bool:
     """The client gave a full script: at least ``lines_least`` sentences."""
     from app.engine.abilities.write import sentences_of
 
-    return len(sentences_of(story)) >= narration.lines_least
+    return len(sentences_of(told)) >= narration.lines_least
 
 
 def gather_script(context: Any, settings: Any) -> dict[str, Any] | None:
@@ -474,9 +506,11 @@ def gather_script(context: Any, settings: Any) -> dict[str, Any] | None:
 
     company_id, enquiry_id = context.company_id, _enquiry_of_task(context)
     narration, details = narration_of(company_id, enquiry_id)
-    if narrator_mode(narration, details) == "recorded":
+    if mode_of(company_id, enquiry_id, narration, details) == "recorded":
         raise NeedsHelp(_sentence("client_records"))
-    story = " ".join(str(_value(details, narration.script_field) or "").split())[:STORY_LONGEST]
+    told = " ".join(str(_value(details, narration.script_field) or "").split())[:TOLD_LONGEST]
+    if not told and answered(company_id, enquiry_id, "no_story") == "send_story":
+        raise NeedsHelp(_sentence("waiting_for_telling"))
     seconds = target_seconds(details)
     fewest, most = lines_wanted(narration, seconds)
     enquiry = db.session.get(Enquiry, enquiry_id)
@@ -485,7 +519,7 @@ def gather_script(context: Any, settings: Any) -> dict[str, Any] | None:
     contact = db.session.get(Contact, enquiry.contact_id)
     language = language_of(narration, details)
     facts = {
-        "story": without_people(company_id, story) if story else "",
+        narration.script_field: without_people(company_id, told) if told else "",
         "client": contact.name,
         "studio": db.session.get(Company, company_id).name,
         "language": LANGUAGES[language],
@@ -501,8 +535,8 @@ def gather_script(context: Any, settings: Any) -> dict[str, Any] | None:
         "language": language,
         "sentences": {"fewest": fewest, "most": most},
     }
-    if story and own_script(narration, story) and "change" not in facts:
-        given["text"] = story
+    if told and own_script(narration, told) and "change" not in facts:
+        given["text"] = told
     return given
 
 
@@ -556,7 +590,7 @@ def save_script(
     from app.packs.video.models import VideoCut
 
     narration, details = narration_of(company_id, enquiry_id)
-    mode = narrator_mode(narration, details)
+    mode = mode_of(company_id, enquiry_id, narration, details)
     language = language_of(narration, details)
     last = cutting.latest_cut(company_id, enquiry_id)
     plan: dict[str, Any] = {"voice": mode, "language": language, "own_script": own}

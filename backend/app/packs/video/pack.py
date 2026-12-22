@@ -10,6 +10,8 @@ from app.packs.video.consent_api import bp as consent_bp
 from app.packs.video.cut_api import bp as cut_bp
 from app.packs.video.doubting import apply_defaults, on_doubts_ready
 from app.packs.video.leading import EDIT_KIND
+from app.packs.video.narrated import JOBS as NARRATED_JOBS
+from app.packs.video.narrated import SCRIPT_RECEIVER, SHOTS_RECEIVER
 from app.packs.video.receivers import (
     ANSWER_RECEIVER,
     CHAPTERS_RECEIVER,
@@ -24,8 +26,6 @@ from app.packs.video.receivers import RECEIVER as DOUBTS_RECEIVER
 from app.packs.video.rendering import JOBS as RENDER_JOBS
 from app.packs.video.review_api import bp as review_bp
 from app.packs.video.reviewing import on_delivery_sent, on_final_ready
-from app.packs.video.stories import JOBS as STORY_JOBS
-from app.packs.video.stories import SCRIPT_RECEIVER, SHOTS_RECEIVER
 from app.packs.video.taking import ACCEPTED, main_file_of, on_quote_accepted
 from app.packs.video.talks import JOBS as TALK_JOBS
 from app.packs.video.thumbnails import JOBS as THUMB_JOBS
@@ -90,5 +90,5 @@ PACK = Pack(
     daily=(apply_defaults, remove_copies),
     fact_readers={"video_brief": brief_facts},
     # media.render and media.check, on the media queue (S39-05, S39-06)
-    jobs=(*RENDER_JOBS, *CLIP_JOBS, *THUMB_JOBS, *TALK_JOBS, *STORY_JOBS),
+    jobs=(*RENDER_JOBS, *CLIP_JOBS, *THUMB_JOBS, *TALK_JOBS, *NARRATED_JOBS),
 )

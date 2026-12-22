@@ -414,7 +414,7 @@ New pack module **`app/packs/video/stories.py`** (the word "story" never in it; 
    - `test_captions_come_from_the_lines`;
    - `test_voice_lines_red_for_a_missing_line`, `test_pictures_red_for_a_photo_held_too_long`, `test_labels_red_when_the_line_is_missing`.
 
-### S43-10 The workflow, the brief, the form, the doubts (P0, 3 h)
+### S43-10 The workflow, the brief, the form, the doubts (P0, 3 h) — done 2026-12-22 (module `stories.py` renamed `narrated.py`, `stories.json` → `narrated.json`, so no trade word stands in Python; step `script` has no `when`: a client who records gets the "needs help" sentence there; rounds (P1) not built; the whole run with stand-in work is shown in the S43-13 sample run, not in a unit test)
 
 1. **The `narration` block** in `catalog/video/kinds.json`, the `story` entry (a `NarrationSettings` model in `kinds.py`, `None` for other kinds):
 

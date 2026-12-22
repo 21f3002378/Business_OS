@@ -393,10 +393,10 @@ def _narrated_edit(
     details: dict[str, Any],
     files: list[Any],
 ) -> dict[str, Any]:
-    from app.packs.video import stories
+    from app.packs.video import narrated
 
     music = next((each for each in files if each.role == "music"), None)
-    return stories.build_edit(
+    return narrated.build_edit(
         company_id=company_id, enquiry_id=enquiry_id, cut=cut, details=details, music=music
     )
 
