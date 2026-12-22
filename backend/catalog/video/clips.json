@@ -24,5 +24,9 @@
   "face_inside_share": 0.9,
   "face_looks_pass": 0.95,
   "cards_to_measure": 5,
-  "lit_level": 40
+  "lit_level": 40,
+  "delivery_ai_lines": [
+    "The picture was cropped to upright by code, around the face.",
+    "The titles and the hook lines were written by AI and checked by code."
+  ]
 }

@@ -171,3 +171,16 @@ def test_the_workflow_starts_about_the_order_and_prepares_the_main_talk(ready):
     assert not created and again.id == leader.id
     assert db.session.scalars(select(Task).where(Task.id == leader.id)).one() is not None
     assert main.role == "main"
+
+
+def test_the_shorts_files_are_valid_workflows_and_a_shorts_order_goes_to_riyas_workflow(ready):
+    studio = ready
+    for key in ("video_shorts", "video_shorts_round"):
+        assert _doc(key).starts_when[0].filter == {"kind": "shorts"}
+    posts.add_ai_post(studio.company_id, "shorts_editor", name=None, actor=USER)
+    company = get_company(studio.company_id)
+    install_workflow(company, _doc("video_shorts"), actor=Actor.system(), data_origin="entered")
+    db.session.commit()
+    order = _order(studio, "shorts")
+    assert taking.workflow_for(studio.company_id, order.id) == "video_shorts"
+    assert taken_by_a_workflow(studio.company_id, order.id)

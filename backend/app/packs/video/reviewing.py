@@ -355,6 +355,8 @@ def change_list(company_id: uuid.UUID, review: VideoReview) -> list[dict[str, An
     titles = {each["number"]: each["title"] for each in sections_of(cut)}
     gone = [each for each in cut.choice.get("cut", {})]
     by_id = {each.id: each for each in phrases}
+    moments = cut.choice.get("moments") or []
+    order = [each.id for each in phrases]
     rows: list[dict[str, Any]] = []
     for note in notes_of(company_id, review.id):
         if note.state != "new":
@@ -382,6 +384,9 @@ def change_list(company_id: uuid.UUID, review: VideoReview) -> list[dict[str, An
             row["phrases"] = [phrase.id] if phrase else []
         elif note.kind == "keep_more" and note.at_second is not None:
             source = _source_second(edit, note.at_second)
+            if moments and note.section and note.section <= len(moments):
+                # A short: what it can take back is its dropped parts and the parts just outside
+                gone = _near_a_moment(moments[note.section - 1], order)
             near = sorted(
                 (
                     by_id[one]
@@ -408,18 +413,38 @@ def change_list(company_id: uuid.UUID, review: VideoReview) -> list[dict[str, An
     return rows
 
 
+def _near_a_moment(moment: dict[str, Any], order: list[str]) -> list[str]:
+    """The parts a short may take back: those it dropped and the one on each side of it."""
+    near = list(moment.get("drop") or [])
+    if moment["first"] in order and moment["last"] in order:
+        before, after = order.index(moment["first"]) - 1, order.index(moment["last"]) + 1
+        near += [order[spot] for spot in (before, after) if 0 <= spot < len(order)]
+    return near
+
+
 def rules_for_next_round(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> dict[str, Any]:
     """What the next choice of parts must hold: must-cut, must-keep and the headings."""
     review = latest_review(company_id, enquiry_id)
     if review is None:
         return {}
     rows = [each for each in notes_of(company_id, review.id) if each.state == "given"]
-    out: dict[str, Any] = {"must_cut": [], "must_keep": [], "headings": {}, "sentences": []}
+    out: dict[str, Any] = {
+        "must_cut": [],
+        "must_keep": [],
+        "headings": {},
+        "sentences": [],
+        # The sections the client marked "Looks good", and the ones whose choice must change
+        "good_sections": list(review.good_sections),
+        "changed_sections": [],
+        "given": len(rows),
+    }
     listed = {each["note_id"]: each for each in _given_rows(company_id, review)}
     for note in rows:
         row = listed.get(str(note.id))
         if row is None:
             continue
+        if note.section is not None and note.kind in ("cut_this", "keep_more", "other"):
+            out["changed_sections"].append(note.section)
         if row["rule"] == "must_cut":
             out["must_cut"] += row["phrases"]
         elif row["rule"] == "must_keep":
@@ -624,11 +649,19 @@ def delivery_notes(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> str:
             )
             + ".",
         ]
-    lines += [
-        "",
+    made_with_ai = (
         "Which parts are made with AI: the captions are made from the words that a speech engine "
         "wrote down. The picture and the sound of the video are yours; they were only cut and "
-        "joined.",
+        "joined."
+    )
+    if cut.choice.get("moments"):
+        # Short clips: the lines come from data (catalog/video/clips.json)
+        from app.packs.video import clipping
+
+        made_with_ai += " " + " ".join(clipping.words()["delivery_ai_lines"])
+    lines += [
+        "",
+        made_with_ai,
         "",
         f"The files are deleted {days} days after we send them. Keep your own copy.",
     ]

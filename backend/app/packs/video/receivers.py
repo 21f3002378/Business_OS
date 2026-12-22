@@ -321,6 +321,15 @@ def _gather_moments(context: TaskContext, settings: Any) -> dict[str, Any] | Non
     given = clipping.given_for_moments(context.company_id, _enquiry_of(context))
     if given is None:
         raise NeedsHelp("The words of the main talk are not ready, so nothing can be chosen.")
+    if given["fixed"] and given["count"] == 0:
+        # Round 2 where no short changes (only words or headings): code puts them all back
+        clipping.keep_moments(
+            context.company_id,
+            _enquiry_of(context),
+            {"moments": [], "fewer_because": ""},
+            actor=_actor(context),
+        )
+        return None
     return given
 
 

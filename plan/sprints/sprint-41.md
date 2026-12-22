@@ -341,7 +341,7 @@
    - loudness −14 ±1 and peaks at most −1 dBTP (as today, for each clip).
 3. **Tests:** a caption style with a font too big for the safe area is red on `captions_safe` (needs libass, else skipped); a clip of 70 s is red on `clip_length`; a speech start at 1.2 s is red on `hook`; a plan whose crop misses the face is red on `face_in_frame`; no face gives a green line with the reason.
 
-### S41-08 The shorts workflow, round 2, the review, internal orders (P0, 5 h)
+### S41-08 The shorts workflow, round 2, the review, internal orders (P0, 5 h) — done 2026-12-22 (item 4 "from another order" and the covers step are cut for now: backlog; the portrait player is in S41-10)
 
 1. **`catalog/workflows/video_shorts.json`** (version 1), `about: enquiry_id`, `facts_from: video_brief`, lead `studio_lead` / `video.edit`, starts on `video.order_accepted` with filter `{"kind": "shorts"}`:
    1. `prepare`: workflow `media_prepare`, subject `main_file`, `only_once`;

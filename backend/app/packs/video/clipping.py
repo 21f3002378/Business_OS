@@ -15,7 +15,7 @@ from app.core.history import Actor, audit, emit_event
 from app.core.transaction import transaction
 from app.engine.catalog.paths import catalog_file
 from app.extensions import db
-from app.packs.video import cutting, finding, pasting
+from app.packs.video import cutting, finding, pasting, reviewing
 from app.packs.video.doubts import length_range
 from app.packs.video.kinds import ClipSettings, get_kind
 from app.packs.video.models import VideoCut
@@ -70,6 +70,26 @@ def wanted_spans(text: str, phrases: list[Any]) -> list[list[str]]:
     return spans
 
 
+def round_two(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> tuple[list[dict[str, Any]], int]:
+    """Round 2: the shorts that stay as they were (put back by code, unchanged) and how many
+    shorts change. A short stays unless the client's notes asked to change what it holds (cut
+    this, keep more, another wish)."""
+    from app.packs.video import reviewing
+
+    last = cutting.latest_cut(company_id, enquiry_id)
+    moments = (last.choice or {}).get("moments") if last else None
+    asked = reviewing.rules_for_next_round(company_id, enquiry_id)
+    if not moments or not asked.get("given"):
+        return [], 0
+    changed = set(asked.get("changed_sections") or [])
+    kept = [dict(each) for number, each in enumerate(moments, 1) if number not in changed]
+    return kept, len(moments) - len(kept)
+
+
+def fixed_moments(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> list[dict[str, Any]]:
+    return round_two(company_id, enquiry_id)[0]
+
+
 def given_for_moments(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> dict[str, Any] | None:
     """What ``ab.pick_moments`` reads: the parts of the main talk and the brief."""
     material = finding.material_of(company_id, enquiry_id)
@@ -93,6 +113,10 @@ def given_for_moments(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> dict[str,
         wanted=wanted_spans(str(own), phrases) if own else [],
         fixed=[],
     )
+    kept, changed = round_two(company_id, enquiry_id)
+    if kept:
+        # Round 2: the good shorts are taken already; Riya picks only the others
+        given.update(fixed=[[each["first"], each["last"]] for each in kept], count=changed)
     return given
 
 
@@ -128,7 +152,17 @@ def keep_moments(
     material = finding.material_of(company_id, enquiry_id)
     clips = settings_of_kind(cutting.kind_key(company_id, enquiry_id))
     phrases = cutting.phrases_of_main(company_id, enquiry_id)
-    moments = result["moments"]
+    headings = reviewing.rules_for_next_round(company_id, enquiry_id).get("headings", {})
+    kept = fixed_moments(company_id, enquiry_id)
+    order = [each.id for each in phrases]
+    moments = sorted(
+        [*kept, *result["moments"]],
+        key=lambda each: order.index(each["first"]) if each["first"] in order else 0,
+    )
+    wanted = {key.casefold(): value for key, value in headings.items() if value}
+    for each in moments:
+        # A new heading of the client replaces the title, on the short and on its section
+        each["title"] = wanted.get(str(each["title"]).casefold(), each["title"])
     choice = {
         "moments": moments,
         "sections": [

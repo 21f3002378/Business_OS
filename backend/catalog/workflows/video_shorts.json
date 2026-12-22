@@ -1,0 +1,116 @@
+{
+  "key": "video_shorts",
+  "version": 1,
+  "title": "Short upright clips from a long video",
+  "about": "enquiry_id",
+  "facts_from": "video_brief",
+  "lead": {
+    "role": "studio_lead",
+    "task_type": "video.edit"
+  },
+  "starts_when": [
+    {
+      "key": "accepted_shorts",
+      "label": "When a client says yes to short clips",
+      "event_type": "video.order_accepted",
+      "filter": {
+        "kind": "shorts"
+      },
+      "about_from": "enquiry_id"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "workflow",
+      "key": "prepare",
+      "workflow": "media_prepare",
+      "subject": "main_file",
+      "only_once": true
+    },
+    {
+      "kind": "work",
+      "key": "moments",
+      "role": "shorts_editor",
+      "task_type": "ab.pick_moments.moments",
+      "after": [
+        "prepare"
+      ]
+    },
+    {
+      "kind": "wait",
+      "key": "moments_ok",
+      "event_type": "video.plan_approved",
+      "after": [
+        "moments"
+      ]
+    },
+    {
+      "kind": "job",
+      "key": "build",
+      "job": "video.build_clips",
+      "after": [
+        "moments_ok"
+      ]
+    },
+    {
+      "kind": "job",
+      "key": "faces",
+      "job": "media.reframe_clips",
+      "after": [
+        "build"
+      ]
+    },
+    {
+      "kind": "job",
+      "key": "preview",
+      "job": "media.render_clips",
+      "after": [
+        "faces"
+      ],
+      "settings": {
+        "quality": "preview"
+      }
+    },
+    {
+      "kind": "job",
+      "key": "check",
+      "job": "media.check_clips",
+      "after": [
+        "preview"
+      ],
+      "settings": {
+        "quality": "preview"
+      }
+    },
+    {
+      "kind": "wait",
+      "key": "final_ok",
+      "event_type": "video.final_pressed",
+      "after": [
+        "check"
+      ]
+    },
+    {
+      "kind": "job",
+      "key": "final",
+      "job": "media.render_clips",
+      "after": [
+        "final_ok"
+      ],
+      "settings": {
+        "quality": "final"
+      }
+    },
+    {
+      "kind": "job",
+      "key": "final_check",
+      "job": "media.check_clips",
+      "after": [
+        "final"
+      ],
+      "settings": {
+        "quality": "final"
+      }
+    }
+  ]
+}
