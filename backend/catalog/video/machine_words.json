@@ -33,8 +33,8 @@
       "fix": "Use an ffmpeg built with libass: a full build for Windows, or the ffmpeg package of Ubuntu."
     },
     "voice_copy": {
-      "label": "Make a voice copy",
-      "fix": "Install the voice model and set VOICE_PYTHON, or add an ElevenLabs key to .env."
+      "label": "Make a voice (a copy with consent, or a standard AI voice)",
+      "fix": "Make the voice environment and set VOICE_PYTHON (docs/media-machines.md), or add an ElevenLabs key to .env (the owner says yes first). A machine with an NVIDIA card makes it much faster."
     },
     "speakers": {
       "label": "Tell who speaks",

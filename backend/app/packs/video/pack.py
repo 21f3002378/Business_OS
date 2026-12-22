@@ -28,6 +28,7 @@ from app.packs.video.taking import ACCEPTED, main_file_of, on_quote_accepted
 from app.packs.video.talks import JOBS as TALK_JOBS
 from app.packs.video.thumbnails import JOBS as THUMB_JOBS
 from app.packs.video.thumbnails import PICK_RECEIVER
+from app.packs.video.voice_consents import remove_copies
 
 KEY = "video"
 
@@ -80,7 +81,7 @@ PACK = Pack(
         NOTES_RECEIVER,
         PICK_RECEIVER,
     ),
-    daily=(apply_defaults,),
+    daily=(apply_defaults, remove_copies),
     fact_readers={"video_brief": brief_facts},
     # media.render and media.check, on the media queue (S39-05, S39-06)
     jobs=(*RENDER_JOBS, *CLIP_JOBS, *THUMB_JOBS, *TALK_JOBS),

@@ -210,3 +210,22 @@ def test_a_consent_of_another_company_is_not_found(desk, app, owner_client):
         "/voice-consents"
     )
     assert client.get(base).status_code == 404
+
+
+@needs_ffmpeg
+def test_a_copy_at_a_service_is_removed_again_after_a_failure(desk, monkeypatch):
+    from app.engine.tools.media import voice
+
+    row = desk.record()
+    company = desk.studio.company_id
+    row.attributes = {**row.attributes, "elevenlabs_voice_id": "V1"}
+    db.session.commit()
+    voice_consents.check(company, row.id, actor=USER)
+    voice_consents.withdraw(company, row.id, "no more", actor=USER)
+    assert db.session.get(VoiceConsent, row.id).attributes["copy_to_remove"] == "V1"
+    monkeypatch.setattr(voice, "remove_elevenlabs_copy", lambda voice_id: False)
+    assert voice_consents.remove_copies(company) == 0
+    assert "copy_remove_failed_on" in db.session.get(VoiceConsent, row.id).attributes
+    monkeypatch.setattr(voice, "remove_elevenlabs_copy", lambda voice_id: True)
+    assert voice_consents.remove_copies(company) == 1
+    assert "copy_to_remove" not in db.session.get(VoiceConsent, row.id).attributes

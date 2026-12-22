@@ -278,3 +278,38 @@ def _waiting(media: MediaFile) -> bool:
 
 
 store.register_keeper(OWNER_TYPE, _still_needed)
+
+
+def remove_copies(company_id: uuid.UUID, today: Any = None, *, now: datetime | None = None) -> int:
+    """Daily: a copy made at a service for a withdrawn consent is removed there. A failure stays
+    written on the consent and is tried again the next day; it is never hidden (D241)."""
+    from app.engine.tools.media import voice
+
+    gone = 0
+    rows = db.session.scalars(
+        scoped(VoiceConsent, company_id).where(VoiceConsent.state == "withdrawn")
+    )
+    for row in list(rows):
+        voice_id = row.attributes.get("copy_to_remove")
+        if not voice_id:
+            continue
+        try:
+            done = voice.remove_elevenlabs_copy(voice_id)
+        except Exception:  # a network failure is tried again tomorrow
+            done = False
+        with transaction():
+            if done:
+                row.attributes = {
+                    key: value for key, value in row.attributes.items() if key != "copy_to_remove"
+                }
+                audit(
+                    company_id,
+                    "video.consent_copy_removed",
+                    actor=Actor.system(),
+                    target_type="voice_consent",
+                    target_id=row.id,
+                )
+                gone += 1
+            else:
+                row.attributes = {**row.attributes, "copy_remove_failed_on": _now().isoformat()}
+    return gone

@@ -255,7 +255,7 @@ In YouTube Studio, at upload, the creator answers "AI use" (or "altered content"
 3. **The check:** "Listen to the whole recording" (the play button must reach the end before the press is possible), the line "The recording says the sentence: 92% of the words" when known, and **"I heard it: this is NAME, reading the sentence"** (owner only).
 4. Calm design (D107); Hindi lines in `i18n/pages.hi.json`. Vitest: the list, the press only after listening, no microphone on `http`, withdraw asks first.
 
-### S43-04 The voice engine and the machine facts (P0, 5.5 h)
+### S43-04 The voice engine and the machine facts (P0, 5.5 h) — done 2026-12-22 (the in-process branch is not built; the real Chatterbox run is S43-13; the removal of an ElevenLabs copy is a daily job `remove_copies`)
 
 New engine module **`app/engine/tools/media/voice.py`** (industry-free; it knows lines, a language and a sample, never orders):
 

@@ -91,7 +91,7 @@ def test_the_reason_a_job_waits_says_what_to_do(machine, ctx):
     machine(LAPTOP)
     assert machines.waiting_reason(("render", "words:small"), now) is None
     reason = machines.waiting_reason(("voice_copy",), now)
-    assert "voice copy" in reason and "ElevenLabs" in reason
+    assert "Make a voice" in reason and "ElevenLabs" in reason
 
 
 def test_a_machine_not_heard_from_for_three_minutes_is_taken_as_gone(machine, ctx):
@@ -136,7 +136,7 @@ def test_a_job_that_needs_a_machine_waits_with_a_reason_and_goes_when_one_appear
     later = now_utc() + timedelta(minutes=5)
     tasks.resend_stale_tasks(later)
     assert sent_jobs == []
-    assert "voice copy" in db_task(task.id).status_reason
+    assert "Make a voice" in db_task(task.id).status_reason
 
     machine({**LAPTOP, "voice_local": True})
     tasks.resend_stale_tasks(later + timedelta(minutes=5))
