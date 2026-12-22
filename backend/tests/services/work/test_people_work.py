@@ -150,3 +150,25 @@ def test_the_task_tells_the_note_of_the_person(app, team):
     asha.post(f"{BASE}/invitations/accept", json=body | {"password": PASSWORD})
     login(asha, "asha@example.com")
     assert note_for(asha) is None
+
+
+def test_hand_in_keeps_hours_and_refuses_a_wrong_number(app, team):
+    company, owner, people = team
+    meera, dev = people["Meera"], people["Dev"]
+    task = work_of(meera["client"], company, dev["id"], "New logo").get_json()["id"]
+    url = f"/companies/{company}/person-work/{task}"
+    post(dev["client"], f"{url}/start")
+    for wrong in (0, 0.1, 201, 2.3, "many"):
+        answer = post(dev["client"], f"{url}/hand_in", {"hours": wrong})
+        assert answer.status_code in (400, 422), (wrong, answer.get_json())
+    # Hours belong to a hand-in only
+    assert post(meera["client"], f"{url}/send_back", {"hours": 1}).status_code in (409, 422)
+    assert post(dev["client"], f"{url}/hand_in", {"hours": 2.5}).status_code == 200
+    with app.app_context():
+        assert db.session.get(Task, task).input["hours"] == 2.5
+    # Sent back and handed in again: the hours are added
+    post(meera["client"], f"{url}/send_back", {"note": "Again"})
+    post(dev["client"], f"{url}/start")
+    post(dev["client"], f"{url}/hand_in", {"hours": 1.25})
+    with app.app_context():
+        assert db.session.get(Task, task).input["hours"] == 3.75

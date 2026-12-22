@@ -16,6 +16,7 @@ from app.packs.client_work.chatting import (
     support_line,
 )
 from app.packs.client_work.client_check import CLIENT_CHECK_KIND
+from app.packs.client_work.datasets import DATASETS
 from app.packs.client_work.deliveries import work_accepted
 from app.packs.client_work.delivery_receivers import RECEIVERS as DELIVERY_RECEIVERS
 from app.packs.client_work.drafting import WRITE_QUOTE_KIND
@@ -85,4 +86,5 @@ PACK = Pack(
     looks=looks.LOOKS,
     urgent=looks.URGENT,
     subject_makers={"internal_order": make_internal_order},
+    datasets=DATASETS,
 )

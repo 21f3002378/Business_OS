@@ -11,6 +11,7 @@ import re
 import uuid
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from sqlalchemy import select
@@ -155,13 +156,33 @@ def last_note(task: Task) -> dict[str, str] | None:
     return None
 
 
-def _record(company_id, action, task: Task, person: Member, actor: Actor) -> None:
+def _record(
+    company_id, action, task: Task, person: Member, actor: Actor, hours: Decimal | None = None
+) -> None:
     details = {"task_id": task.id, "person": person.display_name, "title": task.title}
+    if hours is not None:
+        details["hours"] = float(hours)
     audit(company_id, action, actor=actor, target_type="task", target_id=task.id, details=details)
     emit_event(company_id, action, details)
 
 
 _LINK = re.compile(r"^https?://\S+$", re.IGNORECASE)
+# The hours a person writes at hand-in: from a quarter of an hour, in steps of a quarter (S44-03)
+LEAST_HOURS, MOST_HOURS, HOUR_STEP = Decimal("0.25"), Decimal("200"), Decimal("0.25")
+HOURS_WORDS = "Write the hours as a number from 0.25 to 200, for example 2.5."
+
+
+def clean_hours(value: object) -> Decimal | None:
+    """The hours written at hand-in, or None when none were written."""
+    if value is None or value == "":
+        return None
+    try:
+        hours = Decimal(str(value))
+    except (InvalidOperation, ValueError):
+        raise ValidationFailedError(HOURS_WORDS) from None
+    if not hours.is_finite() or not LEAST_HOURS <= hours <= MOST_HOURS or hours % HOUR_STEP:
+        raise ValidationFailedError(HOURS_WORDS)
+    return hours
 
 
 def take_step(
@@ -172,6 +193,7 @@ def take_step(
     user_id: int,
     note: str | None = None,
     link: str | None = None,
+    hours: float | Decimal | None = None,
 ) -> Task:
     if step not in RULES:
         raise NotFoundError("There is no such step.", code="no_such_step")
@@ -197,6 +219,9 @@ def take_step(
                 code="wrong_step",
                 status=409,
             )
+        written = clean_hours(hours)
+        if written is not None and step != "hand_in":
+            raise ValidationFailedError("Hours are written when the work is handed in.")
         if step == "send_back" and not _clean(note, LONGEST_NOTE):
             raise ValidationFailedError("Say what is to be done better.")
         link = (link or "").strip()
@@ -207,10 +232,23 @@ def take_step(
             **task.input,
             "notes": _notes(task.input.get("notes", []), step, note, user_id),
             **({"link": link} if link else {}),
+            # What is written at each hand-in is added: work sent back and handed in again
+            **(
+                {"hours": float(Decimal(str(task.input.get("hours") or 0)) + written)}
+                if written is not None
+                else {}
+            ),
         }
         if goal in ("done", "cancelled"):
             task.output = {"finished_by_user": user_id}
-        _record(company_id, f"work.{step}", task, person, Actor(kind="user", id=str(user_id)))
+        _record(
+            company_id,
+            f"work.{step}",
+            task,
+            person,
+            Actor(kind="user", id=str(user_id)),
+            hours=written,
+        )
     return task
 
 

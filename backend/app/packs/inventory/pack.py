@@ -4,6 +4,7 @@ from app.core.key_numbers import KeyNumber
 from app.engine.packs import Pack
 from app.packs.inventory import compare, insights, looks
 from app.packs.inventory.api import bp
+from app.packs.inventory.datasets import DATASETS
 from app.packs.inventory.facts import FACTS
 from app.packs.inventory.import_api import bp as import_bp
 from app.packs.inventory.position import STOCK_BELOW_THRESHOLD, STOCK_MOVED, notice_low_stock
@@ -45,4 +46,5 @@ PACK = Pack(
     urgent=looks.URGENT,
     write_kinds=STOCK_KINDS,
     facts=FACTS,
+    datasets=DATASETS,
 )

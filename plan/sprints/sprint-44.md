@@ -170,7 +170,7 @@ A question counts as right when the dataset and function match and the settings 
 
 **Done when:** the registry and the two core datasets work with tests, and `datasets_for` gives a company exactly its own lists.
 
-### S44-03 The pack datasets, and hours at hand-in (P0, 4.5 h)
+### S44-03 The pack datasets, and hours at hand-in (P0, 4.5 h) — done 2026-12-22 (datasets sales, stock, orders, jobs, video_work; hours at hand-in added up over rounds)
 
 1. **Inventory** (`app/packs/inventory/datasets.py`, in `PACK.datasets`):
    - `sales`: one row a line of a sales order that is not cancelled: `day` (`ordered_on`), `customer`, `channel`, `product` (the item's name), `quantity`, `amount` (`total_minor` of the line, or quantity × price);

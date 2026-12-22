@@ -9,6 +9,7 @@ from app.packs.video.clip_jobs import JOBS as CLIP_JOBS
 from app.packs.video.clip_orders import clip_order
 from app.packs.video.consent_api import bp as consent_bp
 from app.packs.video.cut_api import bp as cut_bp
+from app.packs.video.datasets import DATASETS
 from app.packs.video.doubting import apply_defaults, on_doubts_ready
 from app.packs.video.leading import EDIT_KIND
 from app.packs.video.narrated import JOBS as NARRATED_JOBS
@@ -92,6 +93,7 @@ PACK = Pack(
     fact_readers={"video_brief": brief_facts},
     # media.render and media.check, on the media queue (S39-05, S39-06)
     jobs=(*RENDER_JOBS, *CLIP_JOBS, *THUMB_JOBS, *TALK_JOBS, *NARRATED_JOBS),
+    datasets=DATASETS,
 )
 
 # The message that sends a finished video reminds the owner of the AI label of a voice (S43-11)

@@ -36,6 +36,7 @@
   "work.brief": "The brief",
   "work.material": "Open the footage",
   "work.link_label": "Link to the finished work",
+  "work.hours_label": "Hours spent (optional)",
   "work.note_label": "A few words (needed to send back)",
   "work.state.given": "New",
   "work.state.started": "Started",

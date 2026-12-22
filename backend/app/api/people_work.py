@@ -35,6 +35,7 @@ class StepIn(BaseModel):
 
     note: str | None = Field(default=None, max_length=1000)
     link: str | None = Field(default=None, max_length=500, description="With a hand in")
+    hours: float | None = Field(default=None, description="With a hand in: hours spent (optional)")
 
 
 class NoteOut(BaseModel):
@@ -174,7 +175,13 @@ def step(company_id, task_id, step):
     """start, hand_in, accept, send_back or take_back."""
     body: StepIn = request.context.json
     task = people_work.take_step(
-        g.company_id, task_id, step, user_id=current_user.id, note=body.note, link=body.link
+        g.company_id,
+        task_id,
+        step,
+        user_id=current_user.id,
+        note=body.note,
+        link=body.link,
+        hours=body.hours,
     )
     return _out(_item(task), current_user.id)
 
