@@ -37,7 +37,7 @@ The daily limit of AI calls came back on 2026-12-22 (UTC day). Measuring was don
 
 What changed between runs (only instructions, never the cases): for the cut, the answer is now **one decision for every part** (`decisions`: id, keep or cut, reason) and code makes the two lists from it, so a part cannot be forgotten (`from_decisions`). For Aditi, the router now says that "an AI agent for a kind of work" and "an editor" are `plan_team` (posts), and the team reader chooses the video editing post for "an editor".
 
-**Cost of measuring so far: about $0.35 of $1** (this stretch about $0.23).
+**Cost of measuring so far: about $0.30 of $1** (this stretch about $0.17).
 
 ## The checkpoint (S39-11): the 3-minute sample
 
