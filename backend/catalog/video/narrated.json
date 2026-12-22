@@ -8,5 +8,23 @@
     "no_script_yet": "There is no script yet, so no picture can be chosen.",
     "no_shots_yet": "The pictures and clips are not looked at yet.",
     "waiting_for_telling": "The client will send the story. Press Try again when it is here."
+  },
+  "labels": {
+    "en": {
+      "copy": "The narration is an AI copy of {speaker}'s voice, made with their consent on {day}. The pictures and clips are yours; they were cut and joined. The script was written by AI from your story and checked by code.",
+      "standard": "The narration is a standard AI voice; it is nobody's copy.",
+      "engine_chatterbox": "The voice was made on our machine with Chatterbox; the sound carries a hidden watermark.",
+      "engine_elevenlabs": "The voice was made with ElevenLabs.",
+      "description": "Narration: an AI copy of {speaker}'s voice, used with their consent.",
+      "reminder": "Your video has an AI voice. When the narration copies the voice of someone other than you, YouTube asks you to answer \"yes\" to \"AI use\" (Altered or synthetic content) in YouTube Studio when you upload it."
+    },
+    "hi": {
+      "copy": "नैरेशन {speaker} की आवाज़ की AI कॉपी है, जो उनकी सहमति से {day} को बनी। तस्वीरें और क्लिप आपकी हैं; उन्हें काटा और जोड़ा गया है। स्क्रिप्ट AI ने आपकी कहानी से लिखी और कोड ने जाँची।",
+      "standard": "नैरेशन एक सामान्य AI आवाज़ है; यह किसी की कॉपी नहीं है।",
+      "engine_chatterbox": "आवाज़ हमारी मशीन पर Chatterbox से बनी; आवाज़ में एक छिपा वॉटरमार्क है।",
+      "engine_elevenlabs": "आवाज़ ElevenLabs से बनी।",
+      "description": "नैरेशन: {speaker} की आवाज़ की AI कॉपी, उनकी सहमति से।",
+      "reminder": "आपके वीडियो में AI आवाज़ है। जब नैरेशन आपके अलावा किसी और की आवाज़ की कॉपी हो, तो YouTube Studio में अपलोड करते समय YouTube \"AI use\" (Altered or synthetic content) में \"हाँ\" चुनने को कहता है।"
+    }
   }
 }

@@ -1,6 +1,7 @@
 """What the video pack adds to the product (the pack contract, app/engine/packs.py)."""
 
 from app.engine.packs import Pack
+from app.packs.client_work.deliveries import register_extra_lines
 from app.packs.video import models  # noqa: F401  (the tables join the metadata)
 from app.packs.video.api import bp
 from app.packs.video.brief import brief_facts
@@ -11,7 +12,7 @@ from app.packs.video.cut_api import bp as cut_bp
 from app.packs.video.doubting import apply_defaults, on_doubts_ready
 from app.packs.video.leading import EDIT_KIND
 from app.packs.video.narrated import JOBS as NARRATED_JOBS
-from app.packs.video.narrated import SCRIPT_RECEIVER, SHOTS_RECEIVER
+from app.packs.video.narrated import SCRIPT_RECEIVER, SHOTS_RECEIVER, reminder_for_quote
 from app.packs.video.receivers import (
     ANSWER_RECEIVER,
     CHAPTERS_RECEIVER,
@@ -92,3 +93,6 @@ PACK = Pack(
     # media.render and media.check, on the media queue (S39-05, S39-06)
     jobs=(*RENDER_JOBS, *CLIP_JOBS, *THUMB_JOBS, *TALK_JOBS, *NARRATED_JOBS),
 )
+
+# The message that sends a finished video reminds the owner of the AI label of a voice (S43-11)
+register_extra_lines(reminder_for_quote)

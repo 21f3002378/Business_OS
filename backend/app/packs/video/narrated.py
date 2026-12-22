@@ -924,3 +924,90 @@ def build_edit(
             "limits": {"shot_least": narration.shot_least, "photo_most": narration.photo_most},
         },
     }
+
+
+# --- The labels of a narrated video (S43-11) ------------------------------------------------------
+
+
+def _labels(language: str) -> dict[str, str]:
+    return _all_lines()["labels"].get(language) or _all_lines()["labels"]["en"]
+
+
+@cache
+def _all_lines() -> dict[str, Any]:
+    return json.loads(catalog_file("video", "narrated.json").read_text(encoding="utf-8"))
+
+
+def _speaker_and_day(company_id: uuid.UUID, cut: Any) -> tuple[str, str]:
+    consent_id = (cut.plan or {}).get("consent_id")
+    if not consent_id:
+        return "", ""
+    found = voice_consents.get(company_id, uuid.UUID(str(consent_id)))
+    day = found.checked_at.date().isoformat() if found.checked_at else ""
+    return found.speaker_name, day
+
+
+def is_narrated(cut: Any) -> bool:
+    return bool((cut.choice or {}).get("lines") and (cut.edit_list or {}).get("told"))
+
+
+def delivery_lines(company_id: uuid.UUID, cut: Any) -> list[str]:
+    """What the delivery notes say about the narration: a copy names the speaker and the day of
+    the consent, a standard voice says that it is nobody's copy."""
+    if not is_narrated(cut):
+        return []
+    labels = _labels((cut.plan or {}).get("language", "en"))
+    told = cut.edit_list["told"]
+    if told.get("copy"):
+        speaker, day = _speaker_and_day(company_id, cut)
+        found = [labels["copy"].format(speaker=speaker, day=day)]
+    else:
+        found = [labels["standard"]]
+    engine = labels.get(f"engine_{told.get('engine')}")
+    return found + ([engine] if engine else [])
+
+
+def description_label(company_id: uuid.UUID, cut: Any) -> str:
+    """The line that code adds to the description when the narration copies a voice."""
+    if not is_narrated(cut) or not cut.edit_list["told"].get("copy"):
+        return ""
+    speaker, _ = _speaker_and_day(company_id, cut)
+    return _labels((cut.plan or {}).get("language", "en"))["description"].format(speaker=speaker)
+
+
+def reminder_for(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> list[str]:
+    """The reminder for the message that sends the finished video: only an AI voice needs it."""
+    cut = cutting.latest_cut(company_id, enquiry_id)
+    if cut is None or not is_narrated(cut):
+        return []
+    return [_labels((cut.plan or {}).get("language", "en"))["reminder"]]
+
+
+def reminder_for_quote(company_id: uuid.UUID, quote_id: uuid.UUID) -> list[str]:
+    from app.packs.client_work.quotes import get_quote
+
+    return reminder_for(company_id, get_quote(company_id, quote_id).enquiry_id)
+
+
+def label_checks(company_id: uuid.UUID, cut: Any) -> list[dict[str, Any]]:
+    """The check ``labels``: for a copy, the delivery notes and the description say so."""
+    if not is_narrated(cut) or not cut.edit_list["told"].get("copy"):
+        return []
+    from app.packs.video import reviewing
+
+    notes = reviewing.delivery_notes(company_id, cut.enquiry_id)
+    missing = []
+    if not all(each in notes for each in delivery_lines(company_id, cut)):
+        missing.append("the delivery notes")
+    wanted = description_label(company_id, cut)
+    if wanted and wanted not in str((cut.titles or {}).get("description") or ""):
+        missing.append("the description")
+    return [
+        {
+            "key": "labels",
+            "ok": not missing,
+            "reason": "The narration is labelled as an AI copy in the notes and the description."
+            if not missing
+            else f"The label of the AI voice is missing from {' and '.join(missing)}.",
+        }
+    ]

@@ -465,7 +465,7 @@ New pack module **`app/packs/video/stories.py`** (the word "story" never in it; 
 8. **The trade-word test:** the pattern gets `stor(y|ies)`.
 9. **Tests:** `test_kind_narration_block_loads_and_other_kinds_have_none`; `test_brief_facts_of_a_story_have_narrator_and_language`; each new doubt is found and not found when it does not apply; `test_whole_story_run_with_stand_in_work_and_fake_jobs` (to the final, with the fake voice engine); `test_video_round_and_shorts_round_and_podcast_round_do_not_start_for_a_story`; `test_standard_voice_answer_changes_the_plan_not_the_brief`.
 
-### S43-11 Labels (P0, 2 h)
+### S43-11 Labels (P0, 2 h) — done 2026-12-22 (`delivery.json`, `narrated.delivery_lines/description_label/reminder_for/label_checks`, hook `deliveries.register_extra_lines`)
 
 1. **The base line of the delivery notes moves to data** (`catalog/video/delivery.json`): `own_media` (today's line, word for word) and `ai_voice` lines. `reviewing.delivery_notes` takes the base line from there; the talking-head notes stay the same (a test compares the text).
 2. **A story** (`stories.delivery_lines`, from `catalog/video/stories.json`):

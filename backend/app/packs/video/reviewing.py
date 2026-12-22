@@ -9,6 +9,7 @@ the app (D103)."""
 from __future__ import annotations
 
 import hashlib
+import json
 import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -21,6 +22,7 @@ from app.core.errors import AppError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
 from app.core.scope import scoped
 from app.core.transaction import transaction
+from app.engine.catalog.paths import catalog_file
 from app.engine.tools.media import captions_ass
 from app.engine.tools.media.phrases import Phrase
 from app.extensions import db
@@ -649,11 +651,11 @@ def delivery_notes(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> str:
             )
             + ".",
         ]
-    made_with_ai = (
-        "Which parts are made with AI: the captions are made from the words that a speech engine "
-        "wrote down. The picture and the sound of the video are yours; they were only cut and "
-        "joined."
-    )
+    from app.packs.video import narrated
+
+    base = json.loads(catalog_file("video", "delivery.json").read_text(encoding="utf-8"))
+    told = narrated.is_narrated(cut)
+    made_with_ai = base["ai_voice" if told else "own_media"]
     if cut.choice.get("moments"):
         # Short clips: the lines come from data (catalog/video/clips.json)
         from app.packs.video import clipping
@@ -661,7 +663,7 @@ def delivery_notes(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> str:
         made_with_ai += " " + " ".join(clipping.words()["delivery_ai_lines"])
     from app.packs.video import talks
 
-    talk_lines = talks.delivery_lines(cut)
+    talk_lines = talks.delivery_lines(cut) + narrated.delivery_lines(company_id, cut)
     if talk_lines:
         made_with_ai += " " + " ".join(talk_lines)
     lines += [

@@ -462,6 +462,11 @@ def keep_titles(
     if cut is None or plan is None:
         return None
     lines, _ = layout_of(plan, text)
+    from app.packs.video import narrated
+
+    label = narrated.description_label(company_id, cut)
+    if label:
+        lines["Description"] = (lines.get("Description", "") + "\n" + label).strip()
     sections = (cut.edit_list or {}).get("sections") or []
     with transaction():
         # The thumbnail's frames and picture (S41-09) may be there already: they stay

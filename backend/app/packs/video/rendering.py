@@ -189,6 +189,9 @@ def check_cut(
         shape=plan.get("shape"),
         height=plan.get("height"),
     )
+    from app.packs.video import narrated
+
+    lines += narrated.label_checks(company_id, cut)
     all_ok = all(each["ok"] for each in lines)
     with transaction():
         row = db.session.get_one(VideoCut, cut.id)
