@@ -1,0 +1,387 @@
+{
+  "key": "order_video",
+  "title": "Video order",
+  "about": "A client orders a video from a studio.",
+  "version": 2,
+  "words": "video reel film edit footage shoot youtube wedding ad shorts podcast",
+  "sections": [
+    {
+      "key": "talking_head",
+      "title": "A person talking to the camera",
+      "show_when": {
+        "field": "kind",
+        "in": [
+          "talking_head"
+        ]
+      }
+    },
+    {
+      "key": "shorts",
+      "title": "Short clips",
+      "show_when": {
+        "field": "kind",
+        "in": [
+          "shorts"
+        ]
+      }
+    },
+    {
+      "key": "podcast",
+      "title": "A talk of two or more people",
+      "show_when": {
+        "field": "kind",
+        "in": [
+          "podcast"
+        ]
+      }
+    },
+    {
+      "key": "story",
+      "title": "A story",
+      "show_when": {
+        "field": "kind",
+        "in": [
+          "story"
+        ]
+      }
+    }
+  ],
+  "fields": [
+    {
+      "key": "kind",
+      "label": "What kind of video",
+      "kind": "choice",
+      "required": true,
+      "options": [
+        "talking_head",
+        "shorts",
+        "podcast",
+        "story",
+        "promo",
+        "other"
+      ],
+      "hint": "Never guess. talking_head: one person to the camera. promo: an advertisement. other: anything else, like a wedding film."
+    },
+    {
+      "key": "posted_on",
+      "label": "Where the video will be posted",
+      "kind": "choices",
+      "options": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "website",
+        "whatsapp",
+        "other"
+      ],
+      "hint": "Sets the shape and the loudness. Default: the first place the client names."
+    },
+    {
+      "key": "length",
+      "label": "How long the video should be",
+      "kind": "choice",
+      "options": [
+        "under_30_s",
+        "thirty_to_sixty_s",
+        "sixty_to_ninety_s",
+        "under_1_min",
+        "one_to_three_min",
+        "three_to_ten_min",
+        "over_10_min",
+        "under_30_min",
+        "over_30_min",
+        "as_short_as_it_stays_good"
+      ],
+      "hint": "Sets how much is cut. Default: as short as it stays good."
+    },
+    {
+      "key": "files_note",
+      "label": "What the client says the files are",
+      "kind": "long_text",
+      "hint": "Only what the client wrote. The role of each file is set on the Files of the order."
+    },
+    {
+      "key": "voice",
+      "label": "Whose voice is heard",
+      "kind": "choice",
+      "options": [
+        "own_as_is",
+        "copy_of_own_voice",
+        "standard_ai_voice",
+        "own_recorded_voiceover"
+      ],
+      "hint": "A copy of a voice needs the client's recorded yes. Default: their own voice as it is.",
+      "show_when": {
+        "field": "kind",
+        "in": [
+          "talking_head",
+          "shorts",
+          "podcast",
+          "promo",
+          "other"
+        ]
+      }
+    },
+    {
+      "key": "captions",
+      "label": "Words on the screen",
+      "kind": "choice",
+      "options": [
+        "none",
+        "simple",
+        "big_word_by_word"
+      ],
+      "hint": "Sets the captions. Default: none."
+    },
+    {
+      "key": "captions_language",
+      "label": "Language of the words on the screen",
+      "kind": "choice",
+      "options": [
+        "english",
+        "hindi",
+        "hinglish",
+        "other"
+      ],
+      "hint": "Sets the language of the captions. Default: the language that is spoken.",
+      "show_when": {
+        "field": "captions",
+        "in": [
+          "simple",
+          "big_word_by_word"
+        ]
+      }
+    },
+    {
+      "key": "reference_link",
+      "label": "A video the client likes",
+      "kind": "web_link",
+      "hint": "A link we can look at to see the style."
+    },
+    {
+      "key": "reference_likes",
+      "label": "What the client likes in it",
+      "kind": "choices",
+      "options": [
+        "pace",
+        "captions",
+        "music",
+        "colours",
+        "zooms",
+        "the_start",
+        "other"
+      ],
+      "hint": "Sets what we copy from it. Default: nothing is copied."
+    },
+    {
+      "key": "reference_note",
+      "label": "More about the style",
+      "kind": "text",
+      "hint": "In the client's own words."
+    },
+    {
+      "key": "must_keep",
+      "label": "What must stay in the video",
+      "kind": "long_text",
+      "hint": "Is never cut. Default: nothing special."
+    },
+    {
+      "key": "must_cut",
+      "label": "What must be cut",
+      "kind": "long_text",
+      "hint": "Is always cut. Default: nothing special."
+    },
+    {
+      "key": "music",
+      "label": "Music",
+      "kind": "choice",
+      "options": [
+        "none",
+        "client_sends"
+      ],
+      "hint": "Sets the music. Default: none."
+    },
+    {
+      "key": "due_on",
+      "label": "The day the client wants it",
+      "kind": "date",
+      "hint": "Only told to the owner. We never promise a day."
+    },
+    {
+      "key": "brand_logo",
+      "label": "Put the client's logo on it",
+      "kind": "yes_no",
+      "hint": "Sets the logo. Default: no."
+    },
+    {
+      "key": "brand_colours",
+      "label": "The client's colours",
+      "kind": "text",
+      "hint": "Sets the colours of the words on the screen."
+    },
+    {
+      "key": "extras",
+      "label": "Also wanted",
+      "kind": "choices",
+      "options": [
+        "title_and_description",
+        "thumbnail",
+        "chapters"
+      ],
+      "hint": "Extra work after the video. Default: none."
+    },
+    {
+      "key": "remove_mistakes",
+      "label": "Cut the mistakes and repeats",
+      "kind": "yes_no",
+      "hint": "Sets the cuts of false starts and repeated takes. Default: yes.",
+      "section": "talking_head"
+    },
+    {
+      "key": "pace",
+      "label": "How fast the video moves",
+      "kind": "choice",
+      "options": [
+        "tight",
+        "normal",
+        "relaxed"
+      ],
+      "hint": "Sets how long a pause may stay. Default: normal.",
+      "section": "talking_head"
+    },
+    {
+      "key": "zoom_on_cuts",
+      "label": "Zoom in at the cuts",
+      "kind": "choice",
+      "options": [
+        "none",
+        "some"
+      ],
+      "hint": "Hides a jump cut. Default: none.",
+      "section": "talking_head"
+    },
+    {
+      "key": "name_line",
+      "label": "A name and title on the screen",
+      "kind": "text",
+      "hint": "Sets the name line. Default: none.",
+      "section": "talking_head"
+    },
+    {
+      "key": "shorts_count",
+      "label": "How many shorts",
+      "kind": "choice",
+      "required": true,
+      "options": [
+        "one",
+        "three",
+        "five",
+        "ten"
+      ],
+      "hint": "Sets how many clips we cut.",
+      "section": "shorts"
+    },
+    {
+      "key": "shorts_from",
+      "label": "Where the shorts come from",
+      "kind": "choice",
+      "options": [
+        "upload",
+        "earlier_order"
+      ],
+      "hint": "A new upload, or a video we made earlier. Default: a new upload.",
+      "section": "shorts"
+    },
+    {
+      "key": "own_moments",
+      "label": "Moments the client wants as shorts",
+      "kind": "long_text",
+      "hint": "Times or words. Default: we look for the best moments.",
+      "section": "shorts"
+    },
+    {
+      "key": "hook_line",
+      "label": "The first line of each short",
+      "kind": "text",
+      "hint": "Sets how each short starts. Default: its own first words.",
+      "section": "shorts"
+    },
+    {
+      "key": "speakers_count",
+      "label": "How many people speak",
+      "kind": "count",
+      "required": true,
+      "hint": "Sets how many voices we separate.",
+      "section": "podcast"
+    },
+    {
+      "key": "speaker_names",
+      "label": "The names of the speakers",
+      "kind": "text",
+      "hint": "Sets the names on the screen and in the notes.",
+      "section": "podcast"
+    },
+    {
+      "key": "sound_only",
+      "label": "Only the sound, no video",
+      "kind": "yes_no",
+      "hint": "Default: no.",
+      "section": "podcast"
+    },
+    {
+      "key": "track_per_person",
+      "label": "A sound file for each person",
+      "kind": "yes_no",
+      "hint": "Sets how the sound is balanced. Default: no.",
+      "section": "podcast"
+    },
+    {
+      "key": "show_notes",
+      "label": "Notes of what was said",
+      "kind": "yes_no",
+      "hint": "Writes the notes after the edit. Default: no.",
+      "section": "podcast"
+    },
+    {
+      "key": "clips_count",
+      "label": "How many clips to cut out",
+      "kind": "count",
+      "hint": "Short clips from the talk. Default: none.",
+      "section": "podcast"
+    },
+    {
+      "key": "story_or_script",
+      "label": "The story or the script",
+      "kind": "long_text",
+      "hint": "The written story or script, only if the client gives one. What it is about is not enough.",
+      "section": "story"
+    },
+    {
+      "key": "narrator",
+      "label": "Who tells the story",
+      "kind": "choice",
+      "options": [
+        "copy_of_own_voice",
+        "standard_ai_voice",
+        "client_records"
+      ],
+      "hint": "Sets the voice. Default: the client records it.",
+      "section": "story"
+    },
+    {
+      "key": "rights_ok",
+      "label": "The client may use all the pictures and music",
+      "kind": "yes_no",
+      "required": true,
+      "hint": "We only ask. The owner checks.",
+      "section": "story"
+    },
+    {
+      "key": "music_mood",
+      "label": "The mood of the music",
+      "kind": "text",
+      "hint": "Sets the music we suggest.",
+      "section": "story"
+    }
+  ]
+}

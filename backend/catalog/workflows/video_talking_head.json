@@ -1,0 +1,113 @@
+{
+  "key": "video_talking_head",
+  "version": 2,
+  "title": "A talking-head video",
+  "about": "enquiry_id",
+  "facts_from": "video_brief",
+  "lead": {
+    "role": "studio_lead",
+    "task_type": "video.edit"
+  },
+  "starts_when": [
+    {
+      "key": "accepted_talking_head",
+      "label": "When a client says yes to a talking-head video",
+      "event_type": "video.order_accepted",
+      "filter": {
+        "kind": "talking_head"
+      },
+      "about_from": "enquiry_id"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "workflow",
+      "key": "prepare",
+      "workflow": "media_prepare",
+      "subject": "main_file",
+      "only_once": true
+    },
+    {
+      "kind": "work",
+      "key": "doubts",
+      "role": "video_editor",
+      "task_type": "ab.choose.doubts",
+      "after": [
+        "prepare"
+      ],
+      "only_once": true
+    },
+    {
+      "kind": "wait",
+      "key": "answers",
+      "event_type": "video.doubts_answered",
+      "after": [
+        "doubts"
+      ],
+      "only_once": true
+    },
+    {
+      "kind": "work",
+      "key": "cut",
+      "role": "video_editor",
+      "task_type": "ab.pick_parts.cut",
+      "after": [
+        "answers"
+      ]
+    },
+    {
+      "kind": "wait",
+      "key": "plan_ok",
+      "event_type": "video.plan_approved",
+      "after": [
+        "cut"
+      ]
+    },
+    {
+      "kind": "job",
+      "key": "build",
+      "job": "video.build",
+      "after": [
+        "plan_ok"
+      ]
+    },
+    {
+      "kind": "job",
+      "key": "preview",
+      "job": "media.render",
+      "after": [
+        "build"
+      ],
+      "settings": {
+        "quality": "preview"
+      }
+    },
+    {
+      "kind": "job",
+      "key": "check",
+      "job": "media.check",
+      "after": [
+        "preview"
+      ]
+    },
+    {
+      "kind": "wait",
+      "key": "final_ok",
+      "event_type": "video.final_pressed",
+      "after": [
+        "check"
+      ]
+    },
+    {
+      "kind": "job",
+      "key": "final",
+      "job": "media.render",
+      "after": [
+        "final_ok"
+      ],
+      "settings": {
+        "quality": "final"
+      }
+    }
+  ]
+}

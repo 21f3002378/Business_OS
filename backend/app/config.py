@@ -16,17 +16,21 @@ from typing import Any
 
 from kombu import Exchange, Queue
 
+from app.engine.catalog.paths import catalog_dir
+
 # Each queue gets its own exchange and routing key. Without them Celery binds every
 # declared queue to the default exchange and key, and a job routed to one queue
 # would be delivered to both.
 CELERY_QUEUES = (
     Queue("interactive", Exchange("interactive", type="direct"), routing_key="interactive"),
     Queue("background", Exchange("background", type="direct"), routing_key="background"),
+    # Media work: one at a time, on a machine that can do it (sprint 37)
+    Queue("media", Exchange("media", type="direct"), routing_key="media"),
 )
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 REPO_DIR = BACKEND_DIR.parent
-MODELS_DATA_DIR = BACKEND_DIR / "models_data"
+MODELS_DATA_DIR = catalog_dir("models")
 
 ENVIRONMENTS = ("development", "testing", "production")
 EXAMPLE_PREFIX = "change-me"
@@ -130,14 +134,31 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
         # Redis: Celery broker now, live updates (pub/sub) from sprint 6
         "REDIS_URL": redis_url,
         # Files and folders
-        "TEMPLATES_DATA_DIR": env("TEMPLATES_DATA_DIR", str(BACKEND_DIR / "templates_data")),
-        "ROLES_DATA_DIR": env("ROLES_DATA_DIR", str(BACKEND_DIR / "roles_data")),
-        "BUILDER_DATA_DIR": env("BUILDER_DATA_DIR", str(BACKEND_DIR / "builder_data")),
-        "HIRING_DATA_DIR": env("HIRING_DATA_DIR", str(BACKEND_DIR / "hiring_data")),
-        "PLAYBOOKS_DATA_DIR": env("PLAYBOOKS_DATA_DIR", str(BACKEND_DIR / "playbooks_data")),
-        "SCENARIOS_DATA_DIR": env("SCENARIOS_DATA_DIR", str(BACKEND_DIR / "scenarios_data")),
-        "CREDITS_DATA_DIR": env("CREDITS_DATA_DIR", str(BACKEND_DIR / "credits_data")),
-        "SKILLS_DATA_DIR": env("SKILLS_DATA_DIR", str(BACKEND_DIR / "skills_data")),
+        "TEMPLATES_DATA_DIR": env("TEMPLATES_DATA_DIR", str(catalog_dir("templates"))),
+        "ROLES_DATA_DIR": env("ROLES_DATA_DIR", str(catalog_dir("agents"))),
+        "BUILDER_DATA_DIR": env("BUILDER_DATA_DIR", str(catalog_dir("company"))),
+        "HIRING_DATA_DIR": env("HIRING_DATA_DIR", str(catalog_dir("hiring"))),
+        # Media files of clients: big, so they live in a folder, not the database (sprint 37)
+        "MEDIA_DIR": env("MEDIA_DIR", str(BACKEND_DIR / "instance" / "media")),
+        "MEDIA_MAX_FILE_MB": env_int("MEDIA_MAX_FILE_MB", 4096),
+        "MEDIA_MAX_COMPANY_GB": env_int("MEDIA_MAX_COMPANY_GB", 20),
+        "MEDIA_KEEP_DAYS": env_int("MEDIA_KEEP_DAYS", 7),
+        "MEDIA_MAX_DAYS_OPEN": env_int("MEDIA_MAX_DAYS_OPEN", 60),
+        # The public link for the client's review is built but off until the app is online (D191)
+        "VIDEO_REVIEW_LINK_ON": env_int("VIDEO_REVIEW_LINK_ON", 0) == 1,
+        "VIDEO_REVIEW_LINK_DAYS": env_int("VIDEO_REVIEW_LINK_DAYS", 14),
+        "VIDEO_REVIEW_PER_HOUR": env_int("VIDEO_REVIEW_PER_HOUR", 120),
+        "FFMPEG_PATH": env("FFMPEG_PATH"),
+        "WHISPER_MODEL": env("WHISPER_MODEL", "auto"),
+        "WHISPER_PYTHON": env("WHISPER_PYTHON"),
+        "ELEVENLABS_API_KEY": env("ELEVENLABS_API_KEY"),
+        "ELEVENLABS_STT_MODEL": env("ELEVENLABS_STT_MODEL", "scribe_v2"),
+        "VOICE_ENGINE": env_choice("VOICE_ENGINE", ("auto", "local", "elevenlabs", "off")),
+        "VOICE_PYTHON": env("VOICE_PYTHON"),
+        "WORKFLOWS_DATA_DIR": env("WORKFLOWS_DATA_DIR", str(catalog_dir("workflows"))),
+        "SCENARIOS_DATA_DIR": env("SCENARIOS_DATA_DIR", str(catalog_dir("scenarios"))),
+        "CREDITS_DATA_DIR": env("CREDITS_DATA_DIR", str(catalog_dir("credits"))),
+        "SKILLS_DATA_DIR": env("SKILLS_DATA_DIR", str(catalog_dir("people_skills"))),
         "FRONTEND_DIST_DIR": env("FRONTEND_DIST_DIR", str(REPO_DIR / "frontend" / "dist")),
         # The API docs page is for development and sample workspaces only
         "API_DOCS_ENABLED": not is_production,
@@ -226,10 +247,14 @@ def build_config(env_name: str | None = None) -> dict[str, Any]:
             "task_default_exchange": "background",
             "task_default_routing_key": "background",
             "task_queues": CELERY_QUEUES,
-            "task_routes": {"businessos.tick": {"queue": "background"}},
+            "task_routes": {
+                "businessos.tick": {"queue": "background"},
+                "businessos.media_cleanup": {"queue": "background"},
+            },
             "beat_schedule": {
                 "tick-every-minute": {"task": "businessos.tick", "schedule": 60.0},
+                "media-cleanup-daily": {"task": "businessos.media_cleanup", "schedule": 86400.0},
             },
-            "include": ["app.worker.tasks"],
+            "include": ["app.worker.tasks", "app.worker.media_tasks"],
         },
     }

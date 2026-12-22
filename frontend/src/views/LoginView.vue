@@ -8,7 +8,7 @@ import { onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { registrationOpen } from '@/api/auth.js'
-import BrandMark from '@/components/BrandMark.vue'
+import BrandMark from '@/components/frame/BrandMark.vue'
 import { safeRedirect } from '@/lib/redirect.js'
 import { useSessionStore } from '@/stores/session.js'
 

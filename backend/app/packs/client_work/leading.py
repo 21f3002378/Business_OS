@@ -12,6 +12,9 @@ from app.core.history import Actor
 from app.core.money import format_money
 from app.core.task_kinds import AskOwner, HandOut, NeedsHelp, TaskContext, TaskKind
 from app.core.transaction import transaction
+from app.engine.delegation import parts_of
+from app.engine.steps import record
+from app.engine.workflows import ask_again, next_parts, start_workflow, what_colleagues_say
 from app.models.work import Task
 from app.packs.client_work.change import read_change, what_is_different
 from app.packs.client_work.drafting import READING
@@ -19,14 +22,11 @@ from app.packs.client_work.enquiries import QUOTE_WORK, get_enquiry
 from app.packs.client_work.figures import check_quantity
 from app.packs.client_work.prices import price_list
 from app.packs.client_work.quotes import SEND_QUOTE, current_quote
-from app.runtime.steps import record
-from app.services import tasks
-from app.services.contacts import get_contact, without_people
-from app.services.delegation import parts_of
-from app.services.playbooks import ask_again, next_parts, start_playbook, what_colleagues_say
+from app.services.records.contacts import get_contact, without_people
+from app.services.work import tasks
 
-PLAYBOOK = "quote"
-# The other keys of the playbook's steps whose results are read here
+WORKFLOW = "quote"
+# The other keys of the workflow's steps whose results are read here
 CLIENT, DRAFT = "client", "draft"
 
 
@@ -64,9 +64,9 @@ def prepare_quote(
                 status=409,
             )
         client = get_contact(company_id, enquiry.contact_id)
-        task, is_new = start_playbook(
+        task, is_new = start_workflow(
             company_id,
-            PLAYBOOK,
+            WORKFLOW,
             actor=actor,
             about=enquiry.id,
             title=f"Quote for {client.name}",
@@ -130,7 +130,7 @@ def run_quote(context: TaskContext) -> dict[str, Any]:
 def _hand_out(context: TaskContext) -> None:
     """The first round needs everybody. A later one only a new draft, because the client's text
     and what the client owes were looked at already."""
-    if context.playbook_run_id is None:
+    if context.workflow_run_id is None:
         raise NeedsHelp("This has to be started from an enquiry, not as a task of its own.")
     # With several quotes at once, the owner has to see whose part got stuck
     enquiry = get_enquiry(context.company_id, uuid.UUID(context.input["enquiry_id"]))

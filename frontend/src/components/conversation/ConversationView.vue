@@ -1,7 +1,7 @@
 <script setup>
 import { computed, watch } from 'vue'
 
-import LoadError from '@/components/LoadError.vue'
+import LoadError from '@/components/common/LoadError.vue'
 import { useFollowing } from '@/composables/useFollowing.js'
 import { useOpenTask } from '@/composables/useOpenTask.js'
 import { formatMoment } from '@/lib/format.js'

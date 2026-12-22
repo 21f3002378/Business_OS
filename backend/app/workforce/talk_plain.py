@@ -1,10 +1,10 @@
 """What the head understands without any AI (S16-02, D127).
 
 When the owner has not allowed an AI service to read the company, a sentence must still not end in a
-wall. Three things are read here by plain code, from word lists in ``talk_data/plain_words.json``:
-a ready question, a "how do I" question and a wish to add people. Everything else gets help and a
-button that allows the AI. Nothing is sent to a model and nothing is saved: the people card still
-needs the owner's press (D81).
+wall. Three things are read here by plain code, from the word lists of ``plain_words.json``
+(catalog ``talk``): a ready question, a "how do I" question and a wish to add people.
+Everything else gets help and a button that allows the AI. Nothing is sent to a model and
+nothing is saved: the people card still needs the owner's press (D81).
 """
 
 from __future__ import annotations
@@ -14,14 +14,14 @@ import re
 import uuid
 from dataclasses import dataclass
 from functools import lru_cache
-from pathlib import Path
 from typing import Any
 
 from app.core.scope import scoped
+from app.engine.catalog.paths import catalog_file
 from app.extensions import db
 from app.models.org import Department
 
-_FILE = Path(__file__).resolve().parents[2] / "talk_data" / "plain_words.json"
+_FILE = catalog_file("talk", "plain_words.json")
 MOST_ROWS = 10
 _EDGES = ".!?\"'“”()।:"
 
@@ -158,8 +158,3 @@ def _people(text: str, found: list[str], company_id: uuid.UUID) -> Plain | None:
     if not rows:
         return None
     return Plain("people", rows=tuple(rows[: MOST_ROWS + 1]), department_id=department_id)
-
-
-def allow_words(text: str) -> bool:
-    """Whether a sentence talks of approving or paying: used by the job card (S16-10)."""
-    return bool(set(tokens(text)) & set(_words()["money_words"]))

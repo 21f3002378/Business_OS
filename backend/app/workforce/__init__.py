@@ -1,16 +1,18 @@
 """Work that employees of any business can do. Packs add the work of one industry."""
 
 from app.core.task_kinds import register_task_kinds
-from app.core.tools import register_actions, register_tools
+from app.engine.tools.registry import register_actions, register_tools
 
 
 def load_abilities() -> None:
     """The parts that AI posts are made of (D174). Job files that use them load after this."""
-    from app.abilities import (
+    from app.engine.abilities import (
         answer,
         chase,
         check,
+        choose,
         fill_form,
+        pick_parts,
         plan_steps,
         register_abilities,
         sort,
@@ -25,6 +27,8 @@ def load_abilities() -> None:
         chase.register_ability,
         sort.register_ability,
         answer.register_ability,
+        choose.register_ability,
+        pick_parts.register_ability,
     )
 
 

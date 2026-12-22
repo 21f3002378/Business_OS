@@ -13,9 +13,9 @@ from typing import Any
 from app.core.errors import AppError
 from app.core.hide import hide_names
 from app.core.history import Actor
-from app.core.receivers import Receiver
 from app.core.task_kinds import TaskContext
 from app.core.transaction import transaction
+from app.engine.tools.receivers import Receiver
 from app.extensions import db
 from app.models.contact import Contact
 from app.packs.client_work import orders
@@ -24,8 +24,8 @@ from app.packs.client_work.history import note
 from app.packs.client_work.leading import prepare_quote
 from app.packs.client_work.models import OrderDetail
 from app.packs.client_work.prices import price_list
-from app.services.companies import get_company, origin_for, today_in
-from app.services.contacts import without_people
+from app.services.company.companies import get_company, origin_for, today_in
+from app.services.records.contacts import without_people
 
 KEY = "cw.enquiry_order"
 THE_CLIENT = "the client"

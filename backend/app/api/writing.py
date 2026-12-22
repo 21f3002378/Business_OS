@@ -17,8 +17,8 @@ from app.core.history import Actor
 from app.core.scope import company_access
 from app.core.writing_local import changes_for, words_for
 from app.models.written import WrittenDown
-from app.services import writing
-from app.services.companies import get_company
+from app.services.company.companies import get_company
+from app.services.talk import writing
 
 bp = Blueprint("writing", __name__)
 BASE = "/companies/<uuid:company_id>/written-down"

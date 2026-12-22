@@ -55,8 +55,12 @@ jobs:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: backend/pyproject.toml
+      # The media tests make tiny files with ffmpeg. No speech model is downloaded: the word
+      # writer is faked in the tests.
+      - name: ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Install
-        run: python -m pip install -e ".[dev]"
+        run: python -m pip install -e ".[dev,media]"
       - name: Lint
         run: ruff check .
       - name: Format
@@ -168,34 +172,34 @@ jobs:
           echo "company=$company" >> "$GITHUB_ENV"
       - name: The worker writes a stock report; the same job delivered many times runs once
         run: |
-          docker exec --interactive web python - "$company" < .github/check_worker.py
+          docker exec --interactive web python - "$company" < scripts/checks/check_worker.py
           docker logs worker 2>&1 | grep ": skipped"
       - name: Low stock becomes one request; approving it twice orders once
         run: |
-          docker exec --interactive web python - "$company" < .github/check_restock.py
+          docker exec --interactive web python - "$company" < scripts/checks/check_restock.py
           docker exec web flask --app wsgi reconcile "$company"
       - name: A trusted employee acts within the amount, tells it, and asks above it
         run: |
           docker exec web flask --app wsgi load-scenario ci@example.com | tee trust.txt
           trusted=$(grep --only-matching --extended-regexp "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}" trust.txt | head -1)
-          cat .github/browser.py .github/check_trust.py |
+          cat scripts/checks/browser.py scripts/checks/check_trust.py |
             docker exec --interactive --env PASSWORD web \
             python - ci@example.com http://localhost:8000 "$trusted"
           docker exec web flask --app wsgi reconcile "$trusted"
       - name: A sentence becomes one employee, approved twice, who starts work
         run: |
-          docker exec --interactive web python - "$company" < .github/check_hiring.py
+          docker exec --interactive web python - "$company" < scripts/checks/check_hiring.py
           docker exec web flask --app wsgi reconcile "$company"
       - name: A description becomes one company, created twice, and the stream tells of its work
         run: |
-          cat .github/browser.py .github/check_builder.py |
+          cat scripts/checks/browser.py scripts/checks/check_builder.py |
             docker exec --interactive --env PASSWORD web \
             python - ci@example.com http://localhost:8000 | tee builder.txt
           described=$(grep --only-matching --perl-regexp "(?<=^company=).*" builder.txt)
           docker exec web flask --app wsgi reconcile "$described"
       - name: A service business goes from the enquiry to the payment, everything clicked twice
         run: |
-          cat .github/browser.py .github/check_quote.py |
+          cat scripts/checks/browser.py scripts/checks/check_quote.py |
             docker exec --interactive --env PASSWORD web \
             python - ci@example.com http://localhost:8000 | tee quote.txt
           studio=$(grep --only-matching --perl-regexp "(?<=^company=).*" quote.txt)

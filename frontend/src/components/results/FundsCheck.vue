@@ -1,7 +1,7 @@
 <script setup>
 import Message from 'primevue/message'
 
-import CashAfter from '@/components/CashAfter.vue'
+import CashAfter from '@/components/results/CashAfter.vue'
 import { formatMoney } from '@/lib/format.js'
 
 defineProps({

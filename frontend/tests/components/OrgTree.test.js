@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import { describe, expect, it } from 'vitest'
 
-import OrgTree from '@/components/OrgTree.vue'
+import OrgTree from '@/components/office/OrgTree.vue'
 import { buildOrgTree, partsOf } from '@/lib/orgTree.js'
 
 import { member, ORG_GRAPH } from '../helpers.js'

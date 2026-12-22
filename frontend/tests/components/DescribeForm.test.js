@@ -8,7 +8,7 @@ import DescribeForm from '@/components/builder/DescribeForm.vue'
 const TERMS = { version: 3, service: 'Claude', company: 'Anthropic', promises: ['A'], links: [] }
 vi.mock('@/api/builder.js', () => ({ getFirstQuestion: vi.fn().mockResolvedValue(null) }))
 vi.mock('@/api/speech.js', () => ({}))
-vi.mock('@/components/SpeakButton.vue', () => ({
+vi.mock('@/components/common/SpeakButton.vue', () => ({
   default: { name: 'SpeakButton', template: '<span />' },
 }))
 

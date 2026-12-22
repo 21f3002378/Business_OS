@@ -15,8 +15,8 @@ from flask.cli import with_appcontext
 from app.cli.ai import in_ascii
 from app.cli.trial import ask_once, checks_company, only_model
 from app.config import BACKEND_DIR
-from app.services.contacts import without_people
-from app.services.hiring import Choice, company_offers
+from app.services.company.hiring import Choice, company_offers
+from app.services.records.contacts import without_people
 from app.workforce.hiring import read_wish, refusal_reason
 
 SENTENCES = BACKEND_DIR / "evals" / "hiring_sentences.json"

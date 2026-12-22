@@ -3,7 +3,7 @@ import PrimeVue from 'primevue/config'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getPush, switchOff, switchOn } from '@/api/push.js'
-import NoticeSwitch from '@/components/NoticeSwitch.vue'
+import NoticeSwitch from '@/components/control/NoticeSwitch.vue'
 
 vi.mock('@/api/push.js', () => ({ getPush: vi.fn(), switchOn: vi.fn(), switchOff: vi.fn() }))
 

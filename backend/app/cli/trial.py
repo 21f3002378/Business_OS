@@ -18,20 +18,20 @@ import click
 from flask import current_app
 from sqlalchemy import func, select
 
-from app.core.employee_spec import EmployeeSpecDoc
 from app.core.history import Actor
 from app.core.task_kinds import TaskContext, TaskStopped, TryAgainLater
 from app.core.transaction import transaction
+from app.engine.catalog.employee_spec import EmployeeSpecDoc
+from app.engine.execution import spec_of
+from app.engine.gateway.routes import RoutesFile, TierRoute, load_routes
 from app.extensions import db
-from app.gateway.routes import RoutesFile, TierRoute, load_routes
 from app.models.company import Company, Membership
 from app.models.org import Member
 from app.models.work import RunStep, Task
-from app.services.companies import create_company, set_archived
-from app.services.execution import spec_of
-from app.services.hiring import HIRE, who_hires
-from app.services.tasks import claim_task, conclude, create_task
-from app.services.templates import get_template
+from app.services.company.companies import create_company, set_archived
+from app.services.company.hiring import HIRE, who_hires
+from app.services.company.templates import get_template
+from app.services.work.tasks import claim_task, conclude, create_task
 
 # Between two tries while the service is busy
 PAUSE_SECONDS = 20

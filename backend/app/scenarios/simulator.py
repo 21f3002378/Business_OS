@@ -33,8 +33,8 @@ from app.scenarios.spec import (
     SupplierPaused,
     recipe_quantity,
 )
-from app.services import ledger
-from app.services.contacts import create_contact, set_contact_status
+from app.services.records import ledger
+from app.services.records.contacts import create_contact, set_contact_status
 
 MONDAY = 0
 USAGE_DAYS = 28

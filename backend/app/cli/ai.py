@@ -16,17 +16,17 @@ from sqlalchemy import select
 from app.core.errors import AppError
 from app.core.history import Actor
 from app.core.scope import scoped
+from app.engine.execution import execute_task
+from app.engine.gateway.adapters import get_adapter
+from app.engine.gateway.routes import routes_for
+from app.engine.gateway.types import ModelError, ModelRequest, UserText
 from app.extensions import db
-from app.gateway.adapters import get_adapter
-from app.gateway.routes import routes_for
-from app.gateway.types import ModelError, ModelRequest, UserText
 from app.models.company import Company
 from app.models.org import Member
 from app.models.work import Run, RunStep, Task
 from app.packs.inventory.position import stock_position
 from app.packs.inventory.report import STOCK_REPORT, find_mistakes
-from app.services.execution import execute_task
-from app.services.tasks import create_task
+from app.services.work.tasks import create_task
 
 TIERS = ("fast", "standard", "reasoning")
 QUESTION = ModelRequest(

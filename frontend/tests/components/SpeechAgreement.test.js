@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getMe } from '@/api/auth.js'
 import { getSpeechAgreement, setSpeechAgreement } from '@/api/agreement.js'
-import SpeechAgreement from '@/components/SpeechAgreement.vue'
+import SpeechAgreement from '@/components/control/SpeechAgreement.vue'
 import { useSessionStore } from '@/stores/session.js'
 
 import { ME } from '../helpers.js'

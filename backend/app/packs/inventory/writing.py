@@ -61,10 +61,10 @@ from app.packs.inventory.stock import (
     undo_movements,
 )
 from app.packs.inventory.units import UNITS, to_item_unit
-from app.services import ledger
-from app.services.companies import today_in
-from app.services.contacts import create_contact
-from app.services.ledger import Source
+from app.services.company.companies import today_in
+from app.services.records import ledger
+from app.services.records.contacts import create_contact
+from app.services.records.ledger import Source
 
 NO_SELLER = "Seller without a name"
 NO_CUSTOMER = "Walk-in customer"
@@ -269,7 +269,7 @@ def _get_or_make_item(
 def _get_or_make_contact(
     company: Company, who: dict[str, Any], default: str, actor: Actor
 ) -> Contact:
-    from app.services.contacts import get_contact
+    from app.services.records.contacts import get_contact
 
     if who["contact_id"]:
         return get_contact(company.id, uuid.UUID(who["contact_id"]))
@@ -800,7 +800,7 @@ def _words_used(company: Company, data: dict[str, Any], language: str) -> str | 
 
 def _stock_changes(sign: int, *, cash: str | None, total_of: str):
     """Stock of each item before and after, and the cash when it moves now."""
-    from app.services.writing_money import cash_change
+    from app.services.talk.writing_money import cash_change
 
     def changes(company: Company, data: dict[str, Any]) -> list[dict[str, str]]:
         day = date.fromisoformat(data["on"])

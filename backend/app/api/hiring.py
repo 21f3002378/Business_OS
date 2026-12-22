@@ -9,7 +9,7 @@ from app.api.spec import spec
 from app.api.tasks import task_out
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services.hiring import ask_to_hire, company_offers, who_hires
+from app.services.company.hiring import ask_to_hire, company_offers, who_hires
 
 bp = Blueprint("hiring", __name__)
 BASE = "/companies/<uuid:company_id>"

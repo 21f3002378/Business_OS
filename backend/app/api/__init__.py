@@ -29,6 +29,7 @@ def register_api(app: Flask) -> None:
         lists,
         live,
         made_up,
+        media,
         members,
         org,
         overview,
@@ -45,7 +46,7 @@ def register_api(app: Flask) -> None:
         wallet,
         writing,
     )
-    from app.core.packs import registered_packs
+    from app.engine.packs import registered_packs
 
     core = (
         health,
@@ -83,6 +84,7 @@ def register_api(app: Flask) -> None:
         lists,
         files,
         forms,
+        media,
     )
     for module in core:
         app.register_blueprint(module.bp, url_prefix=API_PREFIX)

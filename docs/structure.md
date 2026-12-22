@@ -1,0 +1,101 @@
+# The map: where things are
+
+Read this before adding a file. It is short on purpose.
+
+## The words (one word for one thing)
+
+| Word | Means | Where |
+| --- | --- | --- |
+| Post (agent) | A job in the company, done by an AI or a person | `backend/catalog/agents/` |
+| Ability (skill) | A kind of work built once in code and measured once | `backend/app/engine/abilities/`; its settings in the catalog |
+| Tool | A typed function a post may use; the gate decides | `backend/app/engine/tools/` |
+| Job | Machine work without AI (cut, render, transcribe) | `backend/app/engine/tools/media/` (sprint 37) |
+| Workflow | Who does what, in which order (was "playbook") | `backend/catalog/workflows/`, guide: `docs/workflows.md` |
+| Run | One workflow working on one thing, for example one order | the database |
+| Team | A department with its posts and workflows | `backend/catalog/teams/` (sprint 45) |
+| Pack | Code for one area of business: client work, stock, video | `backend/app/packs/` |
+| Catalog | Everything that can be added, as data | `backend/catalog/` |
+
+## The tree
+
+```text
+backend/
+  app/
+    engine/            the shared engine every AI post runs on
+      agent.py gate.py steps.py   the agent loop, the permission gate, the record of steps
+      dispatcher.py tick.py running.py   events and schedules, the clock
+      execution.py delegation.py workflows.py recipes.py   doing, handing over, workflows, recipes
+      data_rule.py model_list.py  what a model may see; the list of models
+      abilities/       what a post can do (fill form, sort, write, answer, check ...)
+      tools/           registry.py (the tools) and receivers.py (what writes into the company)
+      packs.py         the contract of a pack
+      gateway/         the only door to a model: routes, limits, adapters
+      catalog/         paths.py (the one helper that finds the catalog), job and workflow files
+    services/          business features
+      accounts/        logins, profile, agreement, admin, settings, health, data export and delete
+      company/         the company: templates, builder, posts, employees, people, hiring, org
+      work/            tasks, approvals, drafts, job card, feedback, budgets, credits, limits
+      talk/            chat, the CEO, conversations, desk, briefs, insights, notices, writing
+      records/         contacts, files, finance, forms, importing, ledger, receivables, lists
+    packs/             client_work/, inventory/ and video/ (brief, doubts, taking, asking, cutting, rendering, reviewing, pasting)
+    workforce/         the code of single posts (Analyst, talk, finance, hiring, company builder)
+    core/              small shared helpers; security/ holds logins and guards
+    api/ cli/ models/ scenarios/ worker/
+  catalog/             every definition as data (see catalog/README.md)
+  evals/               exam cases and scores
+  migrations/
+  tests/               engine/ services/<area>/ packs/ api/ cli/ core/ workforce/
+frontend/src/          views, layouts, components by area, api, stores (see its README.md)
+scripts/checks/        the CI check scripts
+scripts/samples/       makes made-up sample media (a talking sample) into a scratch folder, never into the repo
+THIRD_PARTY_NOTICES.md packages and ideas we use, with their licences
+docs/media-machines.md how a media machine (a worker on the `media` queue) is started
+docs/structure.md      this map
+plan/                  the plan, the boards, the decisions, the reports
+```
+
+Each folder with code has a `README.md` that says what is in it: `app/engine/`,
+`app/services/`, `app/core/`, `backend/catalog/`, `frontend/src/`.
+
+## Where to put a new ...
+
+| New | Where | Also |
+| --- | --- | --- |
+| Post | `backend/catalog/agents/<role>.json` | its exam `backend/evals/posts/<role>.json`; follow `plan/post-recipe.md` |
+| Ability | `backend/app/engine/abilities/<name>.py` | its settings in the catalog; measure it once; a test in `tests/engine/` |
+| Tool | `backend/app/engine/tools/` and the registry | the gate decides who may use it |
+| Job (machine work) | `backend/app/engine/tools/media/` | run on a worker queue; never calls a model |
+| Workflow | `backend/catalog/workflows/<key>.json` | steps and checks as data |
+| Form, text, step list, checklist | `backend/catalog/forms/`, `texts/`, `steps/`, `checklists/` | read through `app/engine/catalog/paths.py` |
+| Template (kind of business) | `backend/catalog/templates/` | |
+| Pack (an area of business) | `backend/app/packs/<name>/` | its tests in `tests/packs/` |
+| Business feature | `backend/app/services/<area>/` | the area where most of its callers are |
+| Page | `frontend/src/views/` and a route in `router.js` | Hindi lines in `i18n/pages.hi.json` |
+| Component | `frontend/src/components/<area>/` | `common/` only when three areas or more use it |
+| Test | next to the code it tests: `backend/tests/<same area>/` | file names stay unique |
+
+A path to a catalog folder is never written by hand: ask `catalog_dir("agents")` or
+`catalog_file(...)`. Trade words (candle, reel, footage ...) live in data files only.
+
+## The moves of sprint 35 (old to new)
+
+For anyone who reads an old board.
+
+| Old | New |
+| --- | --- |
+| `backend/<name>_data/` (15 folders, and `video/` since sprint 37) | `backend/catalog/<name>/`: `roles_data` is `agents`, `playbooks_data` is `workflows`, `builder_data` is `company`, `skills_data` is `people_skills`, the others keep their name without `_data` |
+| `app/core/employee_spec.py`, `playbook.py` | `app/engine/catalog/employee_spec.py`, `workflow_doc.py` |
+| `app/core/tools.py`, `receivers.py`, `packs.py` | `app/engine/tools/registry.py`, `tools/receivers.py`, `app/engine/packs.py` |
+| `app/gateway/`, `app/abilities/` | `app/engine/gateway/`, `app/engine/abilities/` |
+| `app/runtime/{agent,gate,steps,data_rule,model_list}.py` | `app/engine/` (same names) |
+| `app/services/{execution,delegation,tick,running,recipes}.py` | `app/engine/` (same names) |
+| `app/services/triggers.py` | `app/engine/dispatcher.py` |
+| `app/services/playbooks.py`, `playbook_files.py` | `app/engine/workflows.py`, `app/engine/catalog/workflow_files.py` |
+| `app/core/{auth,passwords,login_guard,register_guard,admin}.py`, `common_passwords.txt` | `app/core/security/` |
+| `app/core/reading.py` | `app/workforce/reading.py` (only the workforce used it) |
+| `app/services/<module>.py` | `app/services/<accounts, company, work, talk, records>/<module>.py` (the map is in `app/services/README.md`) |
+| `backend/tests/test_*.py` | `backend/tests/<engine, services/<area>, packs, api, cli, core, workforce>/` |
+| `frontend/src/components/*.vue` (55 loose files) | `frontend/src/components/<area>/` |
+| `.github/*.py` | `scripts/checks/` |
+
+Database tables and columns did not change. Nothing on a screen changed.

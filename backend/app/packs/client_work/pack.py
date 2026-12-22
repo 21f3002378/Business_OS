@@ -1,7 +1,7 @@
-"""What the client work pack adds to the product (the pack contract, app/core/packs.py)."""
+"""What the client work pack adds to the product (the pack contract, app/engine/packs.py)."""
 
 from app.core.key_numbers import KeyNumber
-from app.core.packs import Pack
+from app.engine.packs import Pack
 from app.packs.client_work import (
     api_delivery,  # noqa: F401  (the routes join the blueprint)
     compare,
@@ -9,11 +9,17 @@ from app.packs.client_work import (
     looks,
 )
 from app.packs.client_work.api import bp
-from app.packs.client_work.chatting import open_job_room, order_line
+from app.packs.client_work.chatting import (
+    delivery_line,
+    open_job_room,
+    order_line,
+    support_line,
+)
 from app.packs.client_work.client_check import CLIENT_CHECK_KIND
 from app.packs.client_work.deliveries import work_accepted
 from app.packs.client_work.delivery_receivers import RECEIVERS as DELIVERY_RECEIVERS
 from app.packs.client_work.drafting import WRITE_QUOTE_KIND
+from app.packs.client_work.enquiries import make_internal_order
 from app.packs.client_work.following_up import ask_after_quotes
 from app.packs.client_work.invoices import INVOICE_KIND, SEND_INVOICE_ACTION
 from app.packs.client_work.job_view import keep_ticks, view_of
@@ -61,6 +67,8 @@ PACK = Pack(
         "cw.order_read": order_line,
         "cw.questions_sent": order_line,
         "cw.client_answered": order_line,
+        "cw.delivery_drafted": delivery_line,
+        "cw.message_sorted": support_line,
         "work.accept": work_accepted,
     },
     task_kinds=(
@@ -76,4 +84,5 @@ PACK = Pack(
     insights=compare.INSIGHTS,
     looks=looks.LOOKS,
     urgent=looks.URGENT,
+    subject_makers={"internal_order": make_internal_order},
 )

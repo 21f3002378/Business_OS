@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError } from '@/api/client.js'
 import { deleteEverything } from '@/api/companies.js'
-import MyData from '@/components/MyData.vue'
+import MyData from '@/components/control/MyData.vue'
 
 const push = vi.hoisted(() => vi.fn())
 vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }))

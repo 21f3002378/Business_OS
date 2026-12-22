@@ -1,0 +1,18 @@
+{
+  "key": "media_prepare",
+  "version": 1,
+  "title": "Prepare a media file",
+  "about": "file_id",
+  "facts_from": "media_file",
+  "lead": {"role": "ceo", "task_type": "media.prepare"},
+  "steps": [
+    {"kind": "job", "key": "probe", "job": "media.probe"},
+    {"kind": "job", "key": "proxy", "job": "media.proxy", "after": ["probe"], "when": {"fact": "kind", "equals": "video"}},
+    {"kind": "job", "key": "audio", "job": "media.audio", "after": ["probe"], "when": {"fact": "kind", "in": ["video", "audio"]}},
+    {"kind": "job", "key": "words", "job": "media.words", "after": ["audio"], "when": {"fact": "speech", "equals": true}},
+    {"kind": "job", "key": "pauses", "job": "media.pauses", "after": ["audio"], "when": {"fact": "speech", "equals": true}},
+    {"kind": "job", "key": "phrases", "job": "media.phrases", "after": ["words", "pauses"], "when": {"fact": "speech", "equals": true}},
+    {"kind": "job", "key": "pictures", "job": "media.pictures", "after": ["proxy", "audio"], "when": {"fact": "kind", "equals": "video"}},
+    {"kind": "job", "key": "shots", "job": "media.shots", "after": ["probe"], "when": {"fact": "role", "equals": "extra"}}
+  ]
+}

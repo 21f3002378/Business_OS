@@ -1,5 +1,30 @@
 # Roadmap: from sprint 9 to the competition
 
+**State of 2026-12-21:** group 5 (sprints 30 to 33) is merged into `main`. Its sprints 34 to 36 are replaced by **group 6, sprints 34 to 47**
+([plan](group-6-plan.md), D176). Mohit looks at three stops:
+- **C** after 40: talking-head videos from start to end;
+- **D** after 43: shorts, podcasts, the voice copy;
+- **E** after 47: the analyst's toolbox, teams set up by management, social media, your own agent.
+
+The demo date moved four months (D177). Going online comes in the group after group 6, with Mohit's hands and money.
+
+| Sprint | Name | Board |
+| --- | --- | --- |
+| 34 | Finish group 5, and clean out (built 2026-12-21) | [Board](sprints/sprint-34.md), [report](reports/sprint-34-report.md) |
+| 35 | An organised project (built 2026-12-21) | [Board](sprints/sprint-35.md), [report](reports/sprint-35-report.md) |
+| 36 | Workflows v2 (built 2026-12-21) | [Board](sprints/sprint-36.md), [report](reports/sprint-36-report.md) |
+| 37 | The media desk (built 2026-12-21) | [Board](sprints/sprint-37.md), [report](reports/sprint-37-report.md) |
+| 38 | The video brief (built 2026-12-22) | [Board](sprints/sprint-38.md), [report](reports/sprint-38-report.md) |
+| 39 | The AI editor: talking-head videos (built 2026-12-22; measuring waits for the daily call limit) | [Board](sprints/sprint-39.md), [report](reports/sprint-39-report.md) |
+| 40 | The client review, then stop C (built 2026-12-22) | [Board](sprints/sprint-40.md), [report](reports/sprint-40-report.md) |
+| 41 | Shorts and thumbnails | [Outline](sprints/sprint-41.md) |
+| 42 | Podcasts | [Outline](sprints/sprint-42.md) |
+| 43 | Your voice: the voice copy and story videos, then stop D | [Outline](sprints/sprint-43.md) |
+| 44 | The analyst's toolbox | [Outline](sprints/sprint-44.md) |
+| 45 | Management sets up teams | [Outline](sprints/sprint-45.md) |
+| 46 | The social media team | [Outline](sprints/sprint-46.md) |
+| 47 | Your own agent, and versions, then stop E | [Outline](sprints/sprint-47.md) |
+
 **State of 2026-12-15: agreed by Mohit** (D92): the order, going online in the middle of January, and ready on 25 February for the competition at the end
 of that month (D89, D93). After Mohit's review of group 1 (D110 to D117) sprints 14 to 19 got new content. **Group 3 (sprints 16 to 21) is planned again in one go** (D129),
 with Mohit's own try as a new owner first (D124 to D127); **proposed, waiting for his answers.** The deployment and everything that needs Mohit's hands, money or the real
@@ -71,7 +96,7 @@ with the owners and before the server.
 
 **Group 5 (agreed on 2026-12-17, [plan](group-5-plan.md), D161 to D175): real AI posts, one by one.** Each AI post is built from tested abilities with
 settings as data and passes a 20-case exam before it is offered as AI ([post recipe](post-recipe.md)). Built with Sonnet 5.5 from
-[the build prompt](prompt-group-5-build.md); local commits until Mohit's yes at stop A and at stop B (D171).
+[the build prompt](archive/prompt-group-5-build.md); local commits until Mohit's yes at stop A and at stop B (D171).
 
 | Sprint | Ready by, at the latest | Name | Checkpoint | Need |
 | --- | --- | --- | --- | --- |

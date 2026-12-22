@@ -1,0 +1,41 @@
+{
+  "key": "service_firm",
+  "version": 1,
+  "name": "Service firm",
+  "description": "A business that sells its work and does projects for clients, such as an agency, a studio or a consultant. Includes a price list, quotes, jobs and invoices.",
+  "keywords": ["agency", "studio", "consultant", "projects", "clients"],
+  "defaults": {
+    "timezone": "Asia/Kolkata",
+    "currency": "INR"
+  },
+  "packs": [{"key": "client_work", "version": 1}],
+  "departments": [
+    {"key": "leadership", "name": "Leadership"},
+    {"key": "sales", "name": "Sales"},
+    {"key": "service", "name": "Projects"},
+    {"key": "finance", "name": "Finance"}
+  ],
+  "members": [
+    {"key": "ceo", "kind": "ai", "display_name": "Aditi", "title": "CEO", "department": "leadership", "role": "general_manager", "also": ["quote_lead"]},
+    {"key": "sales_manager", "kind": "ai", "display_name": "Kabir", "title": "Sales Manager", "department": "sales", "reports_to": "ceo", "role": "sales_manager"},
+    {"key": "finance_manager", "kind": "ai", "display_name": "Rohan", "title": "Finance Manager", "department": "finance", "reports_to": "ceo", "role": "finance_lead", "also": ["client_finance"]}
+  ],
+  "vocabulary": {
+    "contact": "client"
+  },
+  "fields": {
+    "contact": [
+      {"key": "pay_within_days", "label": "Agreed days to pay", "type": "integer"},
+      {"key": "last_reminded_on", "label": "Last reminded to pay", "type": "date"}
+    ]
+  },
+  "overview": {
+    "key_numbers": ["cash_on_hand", "open_enquiries", "running_jobs", "unpaid_invoices", "open_tasks"],
+    "insights": ["quotes_won", "open_jobs", "late_payers", "money_in_out"]
+  },
+  "workflows": ["quote"],
+  "ready_questions": ["what_next", "free_money", "who_owes", "open_quotes", "money_this_month"],
+  "sample": {
+    "company_name": "Banyan Design Studio (sample)"
+  }
+}

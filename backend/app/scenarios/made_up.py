@@ -22,15 +22,15 @@ from sqlalchemy import exists, select
 from app.core.checks import Check
 from app.core.errors import AppError
 from app.core.history import Actor, audit
-from app.core.packs import enabled_packs
 from app.core.scope import scoped
 from app.core.task_kinds import TaskContext, TaskKind
 from app.core.transaction import transaction
+from app.engine.packs import enabled_packs
 from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
 from app.models.org import AT_WORK, Member
-from app.models.work import Playbook
+from app.models.work import Workflow
 from app.packs.client_work import pack as client_work
 from app.packs.client_work.enquiries import add_enquiry
 from app.packs.client_work.figures import Wanted, count_of, work_out
@@ -60,9 +60,10 @@ from app.scenarios.spec import (
     UnitName,
     check_spec,
 )
-from app.services import ledger, tasks
-from app.services.companies import get_company, today_in
-from app.services.contacts import create_contact
+from app.services.company.companies import get_company, today_in
+from app.services.records import ledger
+from app.services.records.contacts import create_contact
+from app.services.work import tasks
 
 FILL_RECORDS = "org.fill_records"
 FILE = "any_business"
@@ -70,7 +71,7 @@ FILE = "any_business"
 SEED = 7
 SETTING = "made_up_records"
 FIRST_DAY = "First day of work"
-QUOTE_PLAYBOOK = "quote"
+QUOTE_WORKFLOW = "quote"
 
 
 class MaterialSlot(Strict):
@@ -672,7 +673,7 @@ class _PastJob:
         self.enquiry_id = enquiry.id
 
     def _is_quoted(self, on: date) -> None:
-        quotes = scoped(Playbook, self.company_id).where(Playbook.key == QUOTE_PLAYBOOK)
+        quotes = scoped(Workflow, self.company_id).where(Workflow.key == QUOTE_WORKFLOW)
         settings = db.session.scalars(quotes).one().definition["settings"]
         company = get_company(self.company_id)
         figures = work_out(
@@ -783,7 +784,7 @@ def run_fill(context: TaskContext) -> dict[str, Any]:
             context.company_id, actor=Actor(kind="member", id=str(context.member_id))
         )
         if filled:
-            from app.services import chat
+            from app.services.talk import chat
 
             # The history of a sample never passes the dispatcher, so its chat is written here
             chat.lines_from_saved_events(context.company_id)

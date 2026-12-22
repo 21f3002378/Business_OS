@@ -8,7 +8,7 @@ import { ApiError } from '@/api/client.js'
 import { getOrgGraph } from '@/api/companies.js'
 import { getProfile, takeStep } from '@/api/members.js'
 import { askForWork, listTasks } from '@/api/tasks.js'
-import EmployeePanel from '@/components/EmployeePanel.vue'
+import EmployeePanel from '@/components/office/EmployeePanel.vue'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
 

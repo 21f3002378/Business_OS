@@ -16,10 +16,10 @@ from app.api.schemas import (
 )
 from app.api.spec import spec
 from app.core.history import Actor
-from app.core.packs import pack_required
 from app.core.scope import company_access
+from app.engine.packs import pack_required
 from app.packs.inventory import bring_in as import_goods
-from app.services.companies import get_company
+from app.services.company.companies import get_company
 
 bp = Blueprint("bring_in", __name__)
 BASE = "/companies/<uuid:company_id>/import"

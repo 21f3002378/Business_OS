@@ -3,7 +3,7 @@
 **For:** Mohit. **Written:** 2026-12-16, with Opus 5.5 at max effort, from the outside review (the file `businessos_feedback_and_roadmap.md` that Mohit keeps), the
 [triage](proposals/outside-review-1.md), my own [usability test](reports/usability-feedback-1.md) and the code of the branch `self-feedback-1`.
 **State:** agreed on 2026-12-16 ("yes to all", D133 to D147), with one change by Mohit: **no stop 1**, sprints 22 to 28 are built in one go and reviewed at stop 2 (D146). The building is done by Sonnet 5.5 (medium) with
-[the build prompt](prompt-group-4-build.md).
+[the build prompt](archive/prompt-group-4-build.md).
 
 ## What you have at the end
 
@@ -164,7 +164,7 @@ between AI employees; a builder for new automatic chains; more than three parts 
 
 ## How it is built
 
-[prompt-group-4-build.md](prompt-group-4-build.md) is the prompt for Sonnet. The steps are those of [start-a-sprint.md](start-a-sprint.md), part B: a branch for
+[prompt-group-4-build.md](archive/prompt-group-4-build.md) is the prompt for Sonnet. The steps are those of [start-a-sprint.md](start-a-sprint.md), part B: a branch for
 each sprint (`sprint-22` from `plan-group-4`, each next one from the one before), tests with every part, the checkpoint played in Edge on a laptop and a phone
 width, a report for each sprint. The rules of the prompt stay: no real money or orders leave the app; nothing is approved by a sentence (D81); the AI never calculates
 or decides; model names only in configuration; tests never call a real model; staff see no amounts (D109); no owner names, recordings, keys or `.env` in the repository;

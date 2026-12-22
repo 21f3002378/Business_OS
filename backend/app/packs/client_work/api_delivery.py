@@ -12,8 +12,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from spectree import Response
 
 from app.api.spec import spec
-from app.core.packs import pack_required
 from app.core.scope import company_access, scoped
+from app.engine.packs import pack_required
 from app.extensions import db
 from app.models.contact import Contact
 from app.packs.client_work import deliveries, support
@@ -21,7 +21,7 @@ from app.packs.client_work.api import _ERRORS, BASE, TAGS, _actor, bp
 from app.packs.client_work.enquiries import get_enquiry
 from app.packs.client_work.models import Delivery, Quote, SupportItem
 from app.packs.client_work.quotes import PACK, get_quote
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 
 
 class _In(BaseModel):

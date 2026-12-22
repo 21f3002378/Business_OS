@@ -1,7 +1,7 @@
 """Asking after a quote that nobody answered (S20-07).
 
 After some days without an answer (7 by default, the setting ``follow_up_after_days`` of the
-quote's playbook) the owner gets a text to send with WhatsApp, once. The app sends nothing
+quote's workflow) the owner gets a text to send with WhatsApp, once. The app sends nothing
 (D103). Quotes that were answered or replaced get none.
 """
 
@@ -19,20 +19,20 @@ from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.extensions import db
 from app.models.company import Company
-from app.models.work import Playbook
+from app.models.work import Workflow
 from app.packs.client_work.history import note
 from app.packs.client_work.models import Quote
 from app.packs.client_work.quotes import QUOTE
-from app.services.contacts import get_contact
+from app.services.records.contacts import get_contact
 
 DEFAULT_DAYS = 7
 SETTING = "follow_up_after_days"
-PLAYBOOK = "quote"
+WORKFLOW = "quote"
 
 
 def days_of(company_id: uuid.UUID) -> int:
     found = db.session.scalar(
-        select(Playbook).where(Playbook.company_id == company_id, Playbook.key == PLAYBOOK)
+        select(Workflow).where(Workflow.company_id == company_id, Workflow.key == WORKFLOW)
     )
     settings = (found.definition if found else {}).get("settings", {})
     days = settings.get(SETTING, DEFAULT_DAYS)

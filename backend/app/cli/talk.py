@@ -29,6 +29,7 @@ from app.core.periods import period_named
 from app.core.scope import scoped
 from app.core.sentences import LANGUAGES, say
 from app.core.transaction import transaction
+from app.engine.execution import execute_task
 from app.extensions import db
 from app.models.company import Company, CompanyPlan, Membership
 from app.models.contact import Contact
@@ -41,11 +42,13 @@ from app.packs.inventory.compare import best_sellers
 from app.packs.inventory.position import stock_position
 from app.scenarios.loader import load_scenario
 from app.scenarios.made_up import fill_company_with_records
-from app.services import company_profile, credits, ledger, receivables, talk
-from app.services.companies import create_company, set_archived, today_in
-from app.services.contacts import create_contact
-from app.services.execution import execute_task
-from app.services.period_report import period_report
+from app.services.company import company_profile
+from app.services.company.companies import create_company, set_archived, today_in
+from app.services.records import ledger, receivables
+from app.services.records.contacts import create_contact
+from app.services.talk import talk
+from app.services.talk.period_report import period_report
+from app.services.work import credits
 
 QUESTIONS = BACKEND_DIR / "evals" / "talk_questions.json"
 WAIT_SECONDS = 90
@@ -216,6 +219,10 @@ def right_way(expect: str, answered: Answered) -> bool:
         return len(rows) == int(expect.removeprefix("people:"))
     if expect == "no_people_card":
         return answered.people_card is None
+    if expect.startswith("team_post:"):
+        # The card of posts to add holds this post, and the answer says what it can do (S39-10)
+        rows = (answered.team_card or {}).get("rows", [])
+        return any(row.get("key") == expect.removeprefix("team_post:") for row in rows)
     raise ValueError(expect)
 
 
@@ -327,6 +334,8 @@ class Answered:
     card: dict[str, Any] | None = None
     # The card of people the owner may press, when she was asked to add people (sprint 14)
     people_card: dict[str, Any] | None = None
+    # The card of posts the owner may add (sprint 39)
+    team_card: dict[str, Any] | None = None
 
 
 def ask(company_id: uuid.UUID, user_id: int, text: str) -> Answered:
@@ -358,9 +367,10 @@ def ask(company_id: uuid.UUID, user_id: int, text: str) -> Answered:
     problems = tuple(problem for output in checks for problem in (output or {}).get("problems", ()))
     card = (found.details or {}).get("card") if found else None
     people_card = (found.details or {}).get("people_card") if found else None
+    team_card = (found.details or {}).get("team_card") if found else None
     db.session.rollback()
     talk.forget(company_id, user_id, actor=Actor.system())
-    return Answered(answer, seconds, calls, int(cost), problems, card, people_card)
+    return Answered(answer, seconds, calls, int(cost), problems, card, people_card, team_card)
 
 
 @click.command("check-talk")

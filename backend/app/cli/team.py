@@ -16,9 +16,9 @@ from app.cli.ai import in_ascii
 from app.cli.trial import ask_once, checks_company, only_model
 from app.config import BACKEND_DIR
 from app.core.task_kinds import TaskContext
-from app.runtime.agent import Brief, answer_from_facts
-from app.services.building_blocks import building_blocks
-from app.services.specs import get_role
+from app.engine.agent import Brief, answer_from_facts
+from app.services.company.building_blocks import building_blocks
+from app.services.company.specs import get_role
 from app.workforce import talk_team
 
 

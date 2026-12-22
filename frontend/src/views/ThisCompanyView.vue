@@ -1,15 +1,16 @@
 <script setup>
 import { watch } from 'vue'
 
-import AiAgreement from '@/components/AiAgreement.vue'
-import ArchiveCompany from '@/components/ArchiveCompany.vue'
+import AiAgreement from '@/components/control/AiAgreement.vue'
+import ArchiveCompany from '@/components/control/ArchiveCompany.vue'
 import FillWithRecords from '@/components/builder/FillWithRecords.vue'
-import FollowUpDays from '@/components/FollowUpDays.vue'
-import KeepInHand from '@/components/KeepInHand.vue'
-import MyData from '@/components/MyData.vue'
-import NoticeSwitch from '@/components/NoticeSwitch.vue'
+import FollowUpDays from '@/components/control/FollowUpDays.vue'
+import KeepInHand from '@/components/control/KeepInHand.vue'
+import MyData from '@/components/control/MyData.vue'
+import NoticeSwitch from '@/components/control/NoticeSwitch.vue'
+import OrderFormPanel from '@/components/control/OrderFormPanel.vue'
 import PeoplePanel from '@/components/people/PeoplePanel.vue'
-import SpeechAgreement from '@/components/SpeechAgreement.vue'
+import SpeechAgreement from '@/components/control/SpeechAgreement.vue'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
 
@@ -53,6 +54,12 @@ watch(
     <FollowUpDays
       v-if="session.isOwner && session.hasPack('client_work')"
       :key="`follow-${session.currentCompanyId}`"
+      :company-id="session.currentCompanyId"
+    />
+
+    <OrderFormPanel
+      v-if="session.isOwner && session.hasPack('client_work')"
+      :key="`form-${session.currentCompanyId}`"
       :company-id="session.currentCompanyId"
     />
 

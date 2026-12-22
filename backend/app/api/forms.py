@@ -13,7 +13,7 @@ from app.api.spec import spec
 from app.core.errors import NotFoundError
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services import forms
+from app.services.records import forms
 
 bp = Blueprint("forms", __name__)
 TAGS = ["Order form"]
@@ -29,6 +29,10 @@ class FormFieldIn(BaseModel):
     required: bool = False
     options: list[str] = []
     hint: str | None = Field(default=None, max_length=200)
+    # When the detail shows (S38-03): {"field": ..., "in": [...]} or {"field": ..., "is_set": true}
+    section: str | None = Field(default=None, max_length=40)
+    show_when: dict[str, Any] | None = None
+    required_when: dict[str, Any] | None = None
 
 
 class FormIn(BaseModel):
@@ -44,6 +48,7 @@ class FormOut(BaseModel):
     title: str
     version: int
     fields: list[dict[str, Any]]
+    sections: list[dict[str, Any]] = []
     files: list[dict[str, str]] = Field(description="Order forms that it can start from")
 
 

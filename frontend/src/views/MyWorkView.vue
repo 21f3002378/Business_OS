@@ -1,6 +1,6 @@
 <script setup>
 import { RouterLink } from 'vue-router'
-import ListReminders from '@/components/ListReminders.vue'
+import ListReminders from '@/components/home/ListReminders.vue'
 import Message from 'primevue/message'
 import { computed, ref, watch } from 'vue'
 

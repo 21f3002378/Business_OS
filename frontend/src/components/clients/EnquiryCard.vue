@@ -15,11 +15,15 @@ import {
 import ChooseLines from '@/components/clients/ChooseLines.vue'
 import DeliveryPanel from '@/components/clients/DeliveryPanel.vue'
 import JobBoard from '@/components/clients/JobBoard.vue'
+import OrderCut from '@/components/clients/OrderCut.vue'
+import OrderDoubts from '@/components/clients/OrderDoubts.vue'
+import OrderReview from '@/components/clients/OrderReview.vue'
+import OrderFiles from '@/components/clients/OrderFiles.vue'
 import OrderPanel from '@/components/clients/OrderPanel.vue'
 import QuoteSheet from '@/components/clients/QuoteSheet.vue'
-import CopyText from '@/components/CopyText.vue'
-import MoneyCameIn from '@/components/MoneyCameIn.vue'
-import WhatsAppButton from '@/components/WhatsAppButton.vue'
+import CopyText from '@/components/common/CopyText.vue'
+import MoneyCameIn from '@/components/money/MoneyCameIn.vue'
+import WhatsAppButton from '@/components/common/WhatsAppButton.vue'
 import { PART_LABELS, stageOf } from '@/lib/clientWork.js'
 import { formatDay, formatMoney } from '@/lib/format.js'
 
@@ -47,6 +51,11 @@ const orderOpen = computed(() =>
   ['reading', 'waiting_for_client', 'needs_owner'].includes(stage.value),
 )
 const showOrder = ref(false)
+const showFiles = ref(false)
+const showDoubts = ref(false)
+const showCut = ref(false)
+const showReview = ref(false)
+const isVideo = computed(() => Boolean(props.enquiry.order?.form_key?.startsWith('order_video')))
 const showDelivery = ref(false)
 const isJob = computed(() => ['job', 'finished'].includes(stage.value))
 /** A quote can be prepared: there is none, or the last one does not count any more. */
@@ -142,10 +151,17 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
           <template v-if="quote"> · Quote {{ quote.number }} · {{ money(quote.total_minor) }}</template>
         </small>
       </div>
-      <Tag
-        :value="tag.label"
-        :severity="tag.severity"
-      />
+      <div class="tags">
+        <Tag
+          v-if="enquiry.internal"
+          value="Internal"
+          severity="secondary"
+        />
+        <Tag
+          :value="tag.label"
+          :severity="tag.severity"
+        />
+      </div>
     </header>
 
     <OrderPanel
@@ -401,6 +417,41 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
         Who does what
       </button>
       <button
+        type="button"
+        class="link-button"
+        :aria-expanded="showFiles"
+        @click="showFiles = !showFiles"
+      >
+        {{ showFiles ? 'Hide the files' : 'Files' }}
+      </button>
+      <button
+        v-if="isVideo"
+        type="button"
+        class="link-button"
+        :aria-expanded="showDoubts"
+        @click="showDoubts = !showDoubts"
+      >
+        {{ showDoubts ? 'Hide the doubts' : 'Doubts' }}
+      </button>
+      <button
+        v-if="isVideo"
+        type="button"
+        class="link-button"
+        :aria-expanded="showCut"
+        @click="showCut = !showCut"
+      >
+        {{ showCut ? 'Hide the cut' : 'The cut' }}
+      </button>
+      <button
+        v-if="isVideo"
+        type="button"
+        class="link-button"
+        :aria-expanded="showReview"
+        @click="showReview = !showReview"
+      >
+        {{ showReview ? 'Hide the client view' : 'Client view' }}
+      </button>
+      <button
         v-if="enquiry.order && !orderOpen"
         type="button"
         class="link-button"
@@ -427,6 +478,30 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
         {{ showQuote ? 'Hide the quote' : 'Show the quote' }}
       </button>
     </div>
+    <OrderFiles
+      v-if="showFiles"
+      class="opened"
+      :company-id="companyId"
+      :order-id="enquiry.id"
+    />
+    <OrderDoubts
+      v-if="showDoubts && isVideo"
+      class="opened"
+      :company-id="companyId"
+      :order-id="enquiry.id"
+    />
+    <OrderCut
+      v-if="showCut && isVideo"
+      class="opened"
+      :company-id="companyId"
+      :order-id="enquiry.id"
+    />
+    <OrderReview
+      v-if="showReview && isVideo"
+      class="opened"
+      :company-id="companyId"
+      :order-id="enquiry.id"
+    />
     <blockquote v-if="showText">
       {{ enquiry.text }}
     </blockquote>
@@ -458,6 +533,12 @@ header {
 
 h3 {
   overflow-wrap: anywhere;
+}
+
+header .tags {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
 }
 
 header :deep(.p-tag) {

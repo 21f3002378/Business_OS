@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import { addNote, dropCard } from '@/api/talk.js'
-import ListenButton from '@/components/ListenButton.vue'
+import ListenButton from '@/components/common/ListenButton.vue'
 import PeopleCard from '@/components/talk/PeopleCard.vue'
 import TeamCard from '@/components/talk/TeamCard.vue'
 import UnderstoodCard from '@/components/writing/UnderstoodCard.vue'

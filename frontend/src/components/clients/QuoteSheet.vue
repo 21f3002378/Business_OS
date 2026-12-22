@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 
-import CopyText from '@/components/CopyText.vue'
+import CopyText from '@/components/common/CopyText.vue'
 import { countOf, PART_LABELS } from '@/lib/clientWork.js'
 import { formatDay, formatMoney } from '@/lib/format.js'
 

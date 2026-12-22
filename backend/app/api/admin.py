@@ -11,26 +11,24 @@ from flask_security import auth_required, current_user
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import select
 
-from app.core.admin import admin_only
 from app.core.errors import NotFoundError, ValidationFailedError
+from app.core.security.admin import admin_only
 from app.core.transaction import transaction
+from app.engine import model_list, running
 from app.extensions import db
 from app.models.admin import AdminLog
 from app.models.credits import CreditRequest, Wallet
-from app.runtime import model_list
-from app.services import (
+from app.services.accounts import (
     admin_access,
     admin_log,
     app_settings,
-    building_blocks,
     control_room,
-    credits,
     error_log,
-    owner_limits,
     owner_logins,
-    running,
 )
-from app.services import wishes as wishes_service
+from app.services.company import building_blocks
+from app.services.talk import wishes as wishes_service
+from app.services.work import credits, job_feedback, owner_limits
 
 bp = Blueprint("admin", __name__)
 PREFIX = "/admin"
@@ -133,6 +131,17 @@ def company_use(of_company):
 def wishes():
     """What owners asked for that nobody can do yet (S30-07)."""
     return {"wishes": wishes_service.across_companies()}
+
+
+@bp.get(f"{PREFIX}/wrong-results")
+@admin_only
+def wrong_results():
+    """What owners marked as wrong, samples and real (S34-04). Names are hidden as stored."""
+    role = (request.args.get("role") or "").strip()[:80] or None
+    return {
+        "rows": job_feedback.wrong_across_companies(role),
+        "roles": job_feedback.roles_marked_wrong(),
+    }
 
 
 @bp.get(f"{PREFIX}/models")

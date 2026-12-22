@@ -13,10 +13,10 @@ from datetime import date
 from typing import Any
 
 from app.core.history import Actor
-from app.core.receivers import Receiver
 from app.core.scope import scoped
 from app.core.task_kinds import TaskContext
 from app.core.transaction import transaction
+from app.engine.tools.receivers import Receiver
 from app.extensions import db
 from app.models.work import Task
 from app.packs.client_work import orders
@@ -25,8 +25,10 @@ from app.packs.client_work.models import JobBrief, JobPiece, OrderDetail
 from app.packs.client_work.morning_list import late_work
 from app.packs.client_work.pieces import Wanted, pieces_of, save_plan
 from app.packs.client_work.quotes import get_quote, lines_of
-from app.services.companies import get_company, origin_for, today_in
-from app.services.contacts import without_people
+from app.packs.client_work.takers import taken_by_a_workflow
+from app.services.company.companies import get_company, origin_for, today_in
+from app.services.records import forms
+from app.services.records.contacts import without_people
 
 BRIEF, STEPS, HAND_IN, LATE = (
     "cw.job_brief",
@@ -74,6 +76,9 @@ def _brief_facts(context: TaskContext, settings: Any) -> dict[str, Any] | None:
     if brief_of(context.company_id, quote_id) is not None:
         return None
     quote = get_quote(context.company_id, quote_id)
+    # A workflow of another pack has taken this order: no brief for a person (S38-08)
+    if taken_by_a_workflow(context.company_id, quote.enquiry_id):
+        return None
     order = orders.order_of(context.company_id, quote.enquiry_id)
     lines = [each.name for each in lines_of(context.company_id, [quote.id])[quote.id]]
     if order is not None and order.details:
@@ -132,8 +137,17 @@ def _steps_facts(context: TaskContext, settings: Any) -> dict[str, Any] | None:
         "lines": lines,
         "due": due,
         "today": today_in(get_company(context.company_id)).isoformat(),
-        "form": order.form_key if order else "",
+        "form": _form_file(context.company_id, order),
     }
+
+
+def _form_file(company_id: uuid.UUID, order: OrderDetail | None) -> str:
+    """The file of the order's form. A company's own copy ("order") is found by the file it was
+    made from, so that its step list is found (S32-02)."""
+    if order is None:
+        return ""
+    row = forms.form_row(company_id, order.form_key)
+    return row.based_on if row is not None and row.based_on else order.form_key
 
 
 def _is_day(value: str) -> bool:

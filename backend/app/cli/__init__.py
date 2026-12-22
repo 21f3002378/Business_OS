@@ -16,6 +16,7 @@ from app.cli.demo import demo_fresh_command
 from app.cli.enquiries import check_enquiries_command
 from app.cli.hiring import check_hiring_command
 from app.cli.load_test import load_test_companies_command
+from app.cli.media import media_add_command
 from app.cli.posts import check_post_command, export_wrong_command
 from app.cli.restock import check_restock_command
 from app.cli.scenarios import load_scenario_command, reconcile_command
@@ -25,9 +26,9 @@ from app.cli.team import check_team_command
 from app.cli.writing import check_writing_command
 from app.core.errors import AppError
 from app.core.history import Actor
-from app.services.companies import create_company
-from app.services.templates import get_template
-from app.services.users import create_user, get_user_by_email
+from app.services.accounts.users import create_user, get_user_by_email
+from app.services.company.companies import create_company
+from app.services.company.templates import get_template
 
 
 @click.command("create-user")
@@ -98,6 +99,7 @@ def register_cli(app: Flask) -> None:
     app.cli.add_command(check_post_command)
     app.cli.add_command(export_wrong_command)
     app.cli.add_command(check_talk_command)
+    app.cli.add_command(media_add_command)
     app.cli.add_command(check_all_command)
     app.cli.add_command(check_splits_command)
     app.cli.add_command(backup_db_command)

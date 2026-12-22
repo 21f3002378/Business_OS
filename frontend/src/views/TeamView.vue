@@ -11,7 +11,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import { addAiPost, listPosts, markPerson, removePost, tryPost } from '@/api/posts.js'
 import { getTask } from '@/api/tasks.js'
-import LoadError from '@/components/LoadError.vue'
+import LoadError from '@/components/common/LoadError.vue'
 import { memberStatusLabel } from '@/lib/labels.js'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'

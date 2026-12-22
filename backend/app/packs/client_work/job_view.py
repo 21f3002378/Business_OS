@@ -6,11 +6,11 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from app.abilities.check import points_of
-from app.abilities.lists import get_checklist
 from app.core.errors import ForbiddenError, NotFoundError, ValidationFailedError
 from app.core.scope import scoped
 from app.core.transaction import transaction
+from app.engine.abilities.check import points_of
+from app.engine.abilities.lists import get_checklist
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Task
@@ -18,8 +18,8 @@ from app.packs.client_work import orders
 from app.packs.client_work.models import JobPiece
 from app.packs.client_work.quotes import get_quote
 from app.packs.client_work.studio_receivers import brief_of
-from app.services import people_work
-from app.services.forms import form_for
+from app.services.company import people_work
+from app.services.records.forms import form_for
 
 CHECKLIST = "video_hand_in"
 HIDDEN = ("budget",)

@@ -7,11 +7,11 @@ from spectree import Response
 from app.api.schemas import CompanyOut, CreateCompanyIn, ErrorOut
 from app.api.spec import spec
 from app.core.history import Actor
-from app.core.packs import enabled_packs
 from app.core.scope import company_access
+from app.engine.packs import enabled_packs
 from app.models.company import Company
-from app.services import companies as companies_service
-from app.services import samples
+from app.services.company import companies as companies_service
+from app.services.company import samples
 
 bp = Blueprint("companies", __name__)
 

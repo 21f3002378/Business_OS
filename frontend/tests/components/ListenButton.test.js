@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import ListenButton from '@/components/ListenButton.vue'
+import ListenButton from '@/components/common/ListenButton.vue'
 import { sayRequest } from '@/lib/readAloud.js'
 import { forgetFrame } from '@/lib/speech.js'
 

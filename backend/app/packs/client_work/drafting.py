@@ -11,6 +11,8 @@ from typing import Any
 from app.core.money import format_money
 from app.core.quantities import plain
 from app.core.task_kinds import NeedsHelp, TaskContext, TaskKind
+from app.engine.data_rule import ai_may_read
+from app.engine.steps import record
 from app.extensions import db
 from app.models.contact import Contact
 from app.packs.client_work.enquiries import get_enquiry
@@ -18,12 +20,10 @@ from app.packs.client_work.figures import Figures, Wanted, work_out
 from app.packs.client_work.letter import put_together, write_words
 from app.packs.client_work.prices import price_list
 from app.packs.client_work.reading import as_the_model_reads_it
-from app.runtime.data_rule import ai_may_read
-from app.runtime.steps import record
-from app.services.companies import get_company, today_in
+from app.services.company.companies import get_company, today_in
 
 WRITE_QUOTE = "cw.write_quote"
-# The key of the step that read the enquiry, in the playbook
+# The key of the step that read the enquiry, in the workflow
 READING = "read"
 
 

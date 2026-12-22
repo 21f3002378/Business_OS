@@ -4,7 +4,7 @@ import Message from 'primevue/message'
 import { computed, ref, watch } from 'vue'
 
 import * as filesApi from '@/api/files.js'
-import LoadError from '@/components/LoadError.vue'
+import LoadError from '@/components/common/LoadError.vue'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
 

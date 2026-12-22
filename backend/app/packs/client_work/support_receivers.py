@@ -8,17 +8,17 @@ import uuid
 from typing import Any
 
 from app.core.history import Actor
-from app.core.receivers import Receiver
 from app.core.task_kinds import TaskContext
 from app.core.transaction import transaction
+from app.engine.tools.receivers import Receiver
 from app.extensions import db
 from app.packs.client_work import deliveries, support
 from app.packs.client_work.history import note
 from app.packs.client_work.models import Quote
 from app.packs.client_work.pieces import pieces_of, work_status
 from app.packs.client_work.quotes import lines_of
-from app.services import files
-from app.services.contacts import without_people
+from app.services.records import files
+from app.services.records.contacts import without_people
 
 SORT, ANSWER = "cw.support_sort", "cw.support_answer"
 # What the answer is written for, and what it is not
@@ -54,6 +54,15 @@ def _keep_sort(context: TaskContext, settings: Any, result: dict[str, Any]) -> d
         if result["sort"] == "thanks":
             item.state = "done"
         db.session.flush()
+        # For the chat line (S34-05), whatever the sort
+        note(
+            context.company_id,
+            "cw.message_sorted",
+            support.ITEM,
+            item.id,
+            _actor(context),
+            {"sort": item.sorted_as},
+        )
         if result["sort"] in ANSWERED_SORTS:
             note(context.company_id, support.SORTED, support.ITEM, item.id, _actor(context), {})
     return {"sort": result["sort"], "owner": item.for_the_owner}

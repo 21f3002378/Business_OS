@@ -1,0 +1,125 @@
+{
+  "role": "support_agent",
+  "version": 1,
+  "mission": "Sort what a client writes after the sale and answer the questions that the records can answer. A complaint or a refund wish goes to the owner.",
+  "responsibilities": [
+    "Sort each message: a question, a wish for a change, a complaint, a refund wish, a new order, thanks, or not sure.",
+    "Answer a question from the client's jobs and the files the company allowed, and from nothing else.",
+    "Say 'not known' when the records do not answer, so that the owner looks."
+  ],
+  "out_of_scope": [
+    "Answering a complaint or a refund wish. The owner does.",
+    "Saying what anything costs, or giving a discount or a refund.",
+    "Promising a date or a result to a client.",
+    "Sending anything to a client. The owner sends it."
+  ],
+  "tools": [],
+  "task_types": [
+    {
+      "key": "ab.sort.support",
+      "title": "Sort the client's message",
+      "tier": "standard",
+      "settings": {
+        "to": "cw.support_sort",
+        "sorts": [
+          {
+            "key": "question",
+            "label": "A question",
+            "means": "The client asks something about a job, the work, a file or a bill."
+          },
+          {
+            "key": "change_wish",
+            "label": "A wish for a change",
+            "means": "The client wants something about a finished job changed, or wants to change a booking."
+          },
+          {
+            "key": "complaint",
+            "label": "A complaint",
+            "means": "The client is angry or upset, or says the work or the service was bad.",
+            "cues": [
+              "complaint",
+              "complain",
+              "not happy",
+              "unhappy",
+              "disappointed",
+              "unacceptable",
+              "terrible",
+              "worst",
+              "cheated",
+              "legal action"
+            ]
+          },
+          {
+            "key": "refund",
+            "label": "A refund wish",
+            "means": "The client asks for money back.",
+            "cues": [
+              "refund",
+              "money back",
+              "give back my money",
+              "return my money",
+              "chargeback"
+            ]
+          },
+          {
+            "key": "new_order",
+            "label": "A new order",
+            "means": "The client wants new work that is not part of an earlier job."
+          },
+          {
+            "key": "thanks",
+            "label": "Thanks",
+            "means": "The client only says thank you or that all is well, and asks nothing."
+          }
+        ],
+        "owner_always": [
+          "complaint",
+          "refund"
+        ]
+      }
+    },
+    {
+      "key": "ab.answer.support",
+      "title": "Answer the client's question",
+      "tier": "standard",
+      "settings": {
+        "to": "cw.support_answer",
+        "finders": [
+          "cw.client_orders"
+        ],
+        "files": true,
+        "longest": 80
+      }
+    },
+    {
+      "key": "ab.fill_form.doubts",
+      "title": "Read the client's answer to the doubts",
+      "tier": "standard",
+      "settings": {
+        "form": "given",
+        "to": "video.doubts_answer",
+        "may_be_other": false
+      }
+    }
+  ],
+  "event_subscriptions": [
+    {
+      "key": "client_wrote",
+      "label": "When the owner pastes a message from a client",
+      "event_type": "cw.client_wrote",
+      "task_type": "ab.sort.support"
+    },
+    {
+      "key": "support_sorted",
+      "label": "When a message is a question",
+      "event_type": "cw.support_sorted",
+      "task_type": "ab.answer.support"
+    },
+    {
+      "key": "doubts_answer",
+      "label": "When the owner pastes the client's answer to the video doubts",
+      "event_type": "video.doubts_answer_pasted",
+      "task_type": "ab.fill_form.doubts"
+    }
+  ]
+}

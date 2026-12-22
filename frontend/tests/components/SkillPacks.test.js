@@ -3,7 +3,7 @@ import PrimeVue from 'primevue/config'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { listPacks } from '@/api/skillPacks.js'
-import SkillPacks from '@/components/SkillPacks.vue'
+import SkillPacks from '@/components/people/SkillPacks.vue'
 
 vi.mock('@/api/skillPacks.js', () => ({ listPacks: vi.fn() }))
 

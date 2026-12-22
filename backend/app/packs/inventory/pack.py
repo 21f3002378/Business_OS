@@ -1,7 +1,7 @@
-"""What the inventory pack adds to the product (the pack contract, app/core/packs.py)."""
+"""What the inventory pack adds to the product (the pack contract, app/engine/packs.py)."""
 
 from app.core.key_numbers import KeyNumber
-from app.core.packs import Pack
+from app.engine.packs import Pack
 from app.packs.inventory import compare, insights, looks
 from app.packs.inventory.api import bp
 from app.packs.inventory.facts import FACTS

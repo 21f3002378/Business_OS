@@ -20,7 +20,12 @@
       "template": "service_firm",
       "empty": true,
       "description": "We are a small video editing company in Pune. Clients send us raw footage on Google Drive and we edit reels, YouTube videos and wedding films. Two editors work with me. Clients pay half before we start.",
-      "lines": [{"key": "studio", "label": "Does digital work to order"}]
+      "lines": [
+        {
+          "key": "studio",
+          "label": "Does digital work to order"
+        }
+      ]
     }
   },
   "questions": [
@@ -840,6 +845,30 @@
       "language": "hi",
       "expect": "company_what",
       "text": "मेरी कंपनी क्या करती है?"
+    },
+    {
+      "key": "editor_1",
+      "section": "add_people",
+      "business": "video",
+      "language": "en",
+      "expect": "team_post:video_editor",
+      "text": "Please add a video editing agent"
+    },
+    {
+      "key": "editor_2",
+      "section": "add_people",
+      "business": "video",
+      "language": "en",
+      "expect": "team_post:video_editor",
+      "text": "I need an editor"
+    },
+    {
+      "key": "editor_3",
+      "section": "add_people",
+      "business": "video",
+      "language": "hinglish",
+      "expect": "team_post:video_editor",
+      "text": "Mujhe ek video editor chahiye"
     }
   ]
 }

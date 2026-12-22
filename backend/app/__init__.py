@@ -26,8 +26,8 @@ def create_app(env_name: str | None = None, overrides: dict[str, Any] | None = N
     from app.api import register_api
     from app.api.spec import spec
     from app.cli import register_cli
-    from app.core.auth import init_security
     from app.core.errors import register_error_handlers
+    from app.core.security.auth import init_security
     from app.extensions import csrf, db, migrate
     from app.packs import load_packs
     from app.scenarios import load_made_up_records

@@ -21,8 +21,8 @@ from app.core.history import Actor
 from app.core.money import format_money
 from app.core.quantities import line_total_minor
 from app.core.scope import scoped
-from app.core.tools import Action, Impact
 from app.core.transaction import transaction
+from app.engine.tools.registry import Action, Impact
 from app.extensions import db
 from app.models.company import CompanyPack
 from app.packs.client_work.enquiries import get_enquiry
@@ -37,8 +37,8 @@ from app.packs.client_work.models import (
     Quote,
     QuoteLine,
 )
-from app.services.companies import get_company, origin_for, today_in
-from app.services.contacts import get_contact
+from app.services.company.companies import get_company, origin_for, today_in
+from app.services.records.contacts import get_contact
 
 SEND_QUOTE = "cw_send_quote"
 QUOTE = "cw_quote"
@@ -98,6 +98,12 @@ def check_quote(company_id: uuid.UUID, wanted: QuoteIn, on: date | None = None) 
     company = get_company(company_id)
     today = on or today_in(company)
     enquiry = get_enquiry(company_id, wanted.enquiry_id)
+    if enquiry.internal:
+        raise AppError(
+            "This work is for one of our own teams, so it has no quote.",
+            code="internal_order",
+            status=409,
+        )
     client = get_contact(company_id, enquiry.contact_id)
     if client.status != "active":
         raise AppError(f"{client.name} is {client.status} by now.", code="changed", status=409)

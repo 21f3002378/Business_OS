@@ -7,8 +7,8 @@ import qrcode
 from flask.cli import with_appcontext
 
 from app.extensions import db
-from app.services import admin_access
-from app.services.users import get_user_by_email
+from app.services.accounts import admin_access
+from app.services.accounts.users import get_user_by_email
 
 
 def _user(email: str):

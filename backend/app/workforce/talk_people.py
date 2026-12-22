@@ -11,7 +11,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from app.services import people
+from app.services.company import people
 
 READ = """\
 The owner of this business asked you to add people to the team. Copy out the jobs they named,

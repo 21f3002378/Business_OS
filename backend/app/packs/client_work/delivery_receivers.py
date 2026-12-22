@@ -10,9 +10,9 @@ import uuid
 from typing import Any
 
 from app.core.history import Actor
-from app.core.receivers import Receiver
 from app.core.task_kinds import TaskContext
 from app.core.transaction import transaction
+from app.engine.tools.receivers import Receiver
 from app.extensions import db
 from app.models.work import Task
 from app.packs.client_work import deliveries
@@ -20,8 +20,8 @@ from app.packs.client_work.history import note
 from app.packs.client_work.models import Delivery
 from app.packs.client_work.pieces import pieces_of
 from app.packs.client_work.quotes import get_quote, lines_of
-from app.services.companies import get_company, origin_for, today_in
-from app.services.contacts import without_people
+from app.services.company.companies import get_company, origin_for, today_in
+from app.services.records.contacts import without_people
 
 TEXT, ANSWER, NUDGE = "cw.delivery_text", "cw.delivery_answer", "cw.delivery_nudge"
 

@@ -16,7 +16,7 @@ from app.models.company import Company
 from app.packs.inventory import compare
 from app.packs.inventory.position import stock_position
 from app.packs.inventory.units import UNITS
-from app.services.companies import today_in
+from app.services.company.companies import today_in
 
 STOCK = Source("Stock", "/stock")
 MOST_ITEMS = 25

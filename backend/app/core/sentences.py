@@ -7,10 +7,11 @@ from __future__ import annotations
 
 import json
 from functools import lru_cache
-from pathlib import Path
+
+from app.engine.catalog.paths import catalog_file
 
 LANGUAGES = ("en", "hi", "hinglish")
-_FILE = Path(__file__).resolve().parents[2] / "talk_data" / "sentences.json"
+_FILE = catalog_file("talk", "sentences.json")
 
 
 @lru_cache(maxsize=1)

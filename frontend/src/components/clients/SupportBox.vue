@@ -7,7 +7,7 @@ import Textarea from 'primevue/textarea'
 import { onMounted, ref } from 'vue'
 
 import { addSupport, listCustomers, listSupport, markSupport } from '@/api/clientWork.js'
-import CopyText from '@/components/CopyText.vue'
+import CopyText from '@/components/common/CopyText.vue'
 import { formatDay } from '@/lib/format.js'
 
 /**

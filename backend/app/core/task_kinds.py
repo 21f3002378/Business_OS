@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from app.core.employee_spec import EmployeeSpecDoc, TaskType
+from app.engine.catalog.employee_spec import EmployeeSpecDoc, TaskType
 
 
 class TaskStopped(Exception):
@@ -37,11 +37,16 @@ class Part:
     """One piece of work for a colleague. ``after`` names the parts that come first."""
 
     key: str
-    member_id: uuid.UUID
+    # None for a part that no member does: a job, a wait, or another workflow (S36-03)
+    member_id: uuid.UUID | None
     type: str
     title: str
     input: dict[str, Any] = field(default_factory=dict)
     after: tuple[str, ...] = ()
+    # "work", "job", "wait" or "workflow"
+    kind: str = "work"
+    # The condition of the step was not true: the part is made already skipped
+    skip: bool = False
 
 
 class HandOut(TaskStopped):
@@ -113,7 +118,7 @@ class TaskContext:
     spec: EmployeeSpecDoc
     # time.monotonic() value after which nothing new may start
     deadline: float
-    playbook_run_id: uuid.UUID | None = None
+    workflow_run_id: uuid.UUID | None = None
     # What an earlier run of this task left for this one
     checkpoint: dict[str, Any] = field(default_factory=dict)
     # What colleagues found: the task's own parts, and the parts it had to wait for

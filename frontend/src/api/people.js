@@ -62,16 +62,6 @@ export function addPeople(companyId, body) {
 /**
  * @param {string} companyId
  * @param {string} personId
- * @param {Record<string, unknown>} body only what changes
- * @returns {Promise<Person>}
- */
-export function changePerson(companyId, personId, body) {
-  return api.post(`${base(companyId)}/people/${encodeURIComponent(personId)}`, body)
-}
-
-/**
- * @param {string} companyId
- * @param {string} personId
  * @param {'leave' | 'remove-login' | 'cancel-link'} what
  */
 export function personAction(companyId, personId, what) {

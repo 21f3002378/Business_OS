@@ -12,6 +12,7 @@ from app.core.errors import AppError, NotFoundError
 from app.core.history import Actor
 from app.core.scope import scoped
 from app.core.transaction import transaction
+from app.engine.workflows import members_by_role
 from app.extensions import db
 from app.models.history import Event
 from app.models.ledger import CUSTOMER_ADVANCE, LedgerEntry
@@ -20,11 +21,11 @@ from app.packs.client_work.figures import END, PART_LABELS, START
 from app.packs.client_work.history import note
 from app.packs.client_work.models import JobPart, Quote
 from app.packs.client_work.quotes import QUOTE, expired_text, get_quote, too_old
-from app.services import ledger, tasks
-from app.services.companies import get_company, today_in
-from app.services.contacts import get_contact
-from app.services.ledger import Source
-from app.services.playbooks import members_by_role
+from app.services.company.companies import get_company, today_in
+from app.services.records import ledger
+from app.services.records.contacts import get_contact
+from app.services.records.ledger import Source
+from app.services.work import tasks
 
 INVOICE_WORK = "cw.invoice"
 JOB_PART = "cw_job_part"
@@ -38,7 +39,7 @@ def _who_invoices(company_id: uuid.UUID):
     member = members_by_role(company_id).get(WHO_INVOICES)
     if member is None:
         from app.core.errors import PostMissingError
-        from app.services.posts import title_of
+        from app.services.company.posts import title_of
 
         raise PostMissingError(
             f"Nobody writes bills yet: there is no {title_of(WHO_INVOICES)}. "

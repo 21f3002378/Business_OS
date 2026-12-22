@@ -2,8 +2,8 @@
 import { computed, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
-import AppIcon from '@/components/AppIcon.vue'
-import BrandMark from '@/components/BrandMark.vue'
+import AppIcon from '@/components/frame/AppIcon.vue'
+import BrandMark from '@/components/frame/BrandMark.vue'
 import { isHere, menuOf } from '@/lib/menu.js'
 import { useCreditsStore } from '@/stores/credits.js'
 import { useSessionStore } from '@/stores/session.js'

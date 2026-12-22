@@ -14,19 +14,19 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.core.employee_spec import EmployeeSpecDoc
 from app.core.fact_check import FactBook, spoken_date
 from app.core.money import format_money
 from app.core.task_kinds import TaskContext, TaskKind
-from app.core.tools import Tool
+from app.engine.agent import Brief, answer_from_facts, look_up
+from app.engine.catalog.employee_spec import EmployeeSpecDoc
+from app.engine.steps import record
+from app.engine.tools.registry import Tool
 from app.models.company import Company
 from app.models.ledger import CUSTOMER_ADVANCE
-from app.runtime.agent import Brief, answer_from_facts, look_up
-from app.runtime.steps import record
-from app.services import ledger
-from app.services.companies import get_company, today_in
-from app.services.ledger import Totals
-from app.services.period_report import flows
+from app.services.company.companies import get_company, today_in
+from app.services.records import ledger
+from app.services.records.ledger import Totals
+from app.services.talk.period_report import flows
 
 MONEY_REPORT = "fin.money_report"
 MONEY_SUMMARY = "fin_money_summary"

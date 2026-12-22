@@ -14,9 +14,9 @@ from app.api.spec import spec
 from app.core.errors import NotFoundError
 from app.core.scope import company_access
 from app.core.work_views import set_work_ticks, work_view
-from app.services import attendance, people_work
-from app.services.companies import get_company, today_in
-from app.services.people import get_person
+from app.services.company import attendance, people_work
+from app.services.company.companies import get_company, today_in
+from app.services.company.people import get_person
 
 bp = Blueprint("people_work", __name__)
 TAGS = ["People work"]
@@ -189,7 +189,7 @@ def step(company_id, task_id, step):
 )
 def put_ticks(company_id, task_id):
     """The person ticks the points of their own list for a piece of a job. Saved at once."""
-    from app.services import tasks
+    from app.services.work import tasks
 
     if not set_work_ticks(g.company_id, task_id, request.context.json.ticks, current_user.id):
         raise NotFoundError("This work has no list to tick.", code="no_list")

@@ -14,7 +14,6 @@ import uuid
 from dataclasses import replace
 from typing import Any
 
-from app.core.employee_spec import EmployeeSpecDoc, TaskType
 from app.core.errors import AppError
 from app.core.history import Actor, audit, emit_event
 from app.core.scope import scoped
@@ -26,17 +25,16 @@ from app.core.task_kinds import (
     TaskStopped,
     get_task_kind,
 )
-from app.core.tools import Action, Impact
 from app.core.transaction import transaction
+from app.engine.agent import Brief, answer_from_facts
+from app.engine.catalog.employee_spec import EmployeeSpecDoc, TaskType
+from app.engine.data_rule import ai_may_read
+from app.engine.steps import record
+from app.engine.tools.registry import Action, Impact
 from app.extensions import db
 from app.models.control import Approval
 from app.models.org import Department
-from app.runtime.agent import Brief, answer_from_facts
-from app.runtime.data_rule import ai_may_read
-from app.runtime.steps import record
-from app.services import wishes as wishes_service
-from app.services.contacts import without_people
-from app.services.hiring import (
+from app.services.company.hiring import (
     CRON_DAYS,
     HIRE,
     Choice,
@@ -51,7 +49,9 @@ from app.services.hiring import (
     plan_hire,
     who_does_it_already,
 )
-from app.services.job_offers import JobOffer, WorkTime, hiring_data
+from app.services.company.job_offers import JobOffer, WorkTime, hiring_data
+from app.services.records.contacts import without_people
+from app.services.talk import wishes as wishes_service
 
 logger = logging.getLogger(__name__)
 
@@ -220,7 +220,7 @@ def _practise(context: TaskContext, job: EmployeeSpecDoc, work: TaskType) -> dic
         type=work.key,
         spec=job,
         input={"because": "a practice run before the first day"},
-        playbook_run_id=None,
+        workflow_run_id=None,
         checkpoint={},
         parts={},
     )

@@ -13,17 +13,17 @@ import uuid
 from datetime import date
 from typing import Any
 
-from app.abilities.forms import Form
-from app.abilities.values import read_value
 from app.core.errors import AppError, ValidationFailedError
 from app.core.history import Actor
 from app.core.scope import scoped
 from app.core.transaction import transaction
+from app.engine.abilities.forms import Form
+from app.engine.abilities.values import read_value
 from app.extensions import db
 from app.packs.client_work.enquiries import LONGEST_TEXT, get_enquiry
 from app.packs.client_work.history import note
 from app.packs.client_work.models import Enquiry, EnquiryMessage, OrderDetail
-from app.services.companies import get_company, origin_for, today_in
+from app.services.company.companies import get_company, origin_for, today_in
 
 ENQUIRY = "cw_enquiry"
 
@@ -187,9 +187,7 @@ def change_value(
         else:
             details.pop(field, None)
         order.details = details
-        order.missing = [
-            each.key for each in form.fields if each.required and each.key not in details
-        ]
+        order.missing = form.missing_keys({key: each.get("value") for key, each in details.items()})
         order.questions = {key: q for key, q in order.questions.items() if key in order.missing}
         db.session.flush()
         note(

@@ -15,6 +15,8 @@ from app.core.errors import PostMissingError
 from app.core.history import Actor
 from app.core.task_kinds import NeedsHelp, TaskContext, TaskKind
 from app.core.words import list_words
+from app.engine.agent import Brief, answer_from_facts, may_ask
+from app.engine.steps import record
 from app.packs.client_work.pieces import (
     LONGEST_DAYS,
     LONGEST_SKILL,
@@ -24,10 +26,9 @@ from app.packs.client_work.pieces import (
     save_plan,
 )
 from app.packs.client_work.quotes import get_quote, lines_of
-from app.runtime.agent import Brief, answer_from_facts, may_ask
-from app.runtime.steps import record
-from app.services import posts, tasks
-from app.services.contacts import without_people
+from app.services.company import posts
+from app.services.records.contacts import without_people
+from app.services.work import tasks
 
 SPLIT_JOB = "pm.split_job"
 POST = "product_manager"

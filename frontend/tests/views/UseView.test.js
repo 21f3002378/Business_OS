@@ -13,9 +13,9 @@ import {
   putFollowUpDays,
   putRecipe,
 } from '@/api/use.js'
-import FollowUpDays from '@/components/FollowUpDays.vue'
-import MoneyByWay from '@/components/MoneyByWay.vue'
-import WhatRuns from '@/components/WhatRuns.vue'
+import FollowUpDays from '@/components/control/FollowUpDays.vue'
+import MoneyByWay from '@/components/money/MoneyByWay.vue'
+import WhatRuns from '@/components/control/WhatRuns.vue'
 import { useSessionStore } from '@/stores/session.js'
 import UseView from '@/views/UseView.vue'
 

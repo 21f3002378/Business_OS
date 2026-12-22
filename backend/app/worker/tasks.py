@@ -8,10 +8,12 @@ import uuid
 from celery import shared_task
 
 from app.core.jobs import EXECUTE_TASK
-from app.services import notices
-from app.services.execution import execute_task
-from app.services.notices import SEND_NOTICE
-from app.services.tick import run_tick
+from app.engine.execution import execute_task
+from app.engine.tick import run_tick
+from app.engine.tools.media import store as media_store
+from app.services.talk import notices
+from app.services.talk.notices import SEND_NOTICE
+from app.services.work.tasks import now_utc
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +34,13 @@ def tick() -> None:
         result.resent,
         result.expired,
     )
+
+
+@shared_task(name="businessos.media_cleanup", ignore_result=True)
+def media_cleanup() -> None:
+    """Sent by Celery beat once a day: files past their time, and orphans."""
+    counts = media_store.clean_up(now_utc())
+    logger.info("media clean-up: %s", counts)
 
 
 @shared_task(name=EXECUTE_TASK, ignore_result=True)

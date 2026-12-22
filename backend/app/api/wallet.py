@@ -11,7 +11,7 @@ from spectree import Response
 from app.api.schemas import ErrorOut
 from app.api.spec import spec
 from app.core.scope import company_access
-from app.services import credits, owner_limits
+from app.services.work import credits, owner_limits
 
 bp = Blueprint("wallet", __name__)
 TAGS = ["Wallet"]

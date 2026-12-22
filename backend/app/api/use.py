@@ -13,7 +13,8 @@ from app.api.schemas import ErrorOut
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services import budgets, recipes, use
+from app.engine import recipes
+from app.services.work import budgets, use
 
 bp = Blueprint("use", __name__)
 TAGS = ["Use"]

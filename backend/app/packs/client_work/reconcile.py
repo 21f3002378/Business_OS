@@ -13,8 +13,8 @@ from app.packs.client_work.figures import discount
 from app.packs.client_work.jobs import JOB_PART
 from app.packs.client_work.models import JobPart, Quote
 from app.packs.client_work.quotes import lines_of
-from app.services import ledger
-from app.services.ledger import Source
+from app.services.records import ledger
+from app.services.records.ledger import Source
 
 
 def check_jobs(company_id: uuid.UUID) -> list[Check]:

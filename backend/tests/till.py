@@ -5,20 +5,20 @@ from __future__ import annotations
 import uuid
 from datetime import date, timedelta
 
-from app.core.employee_spec import EmployeeSpecDoc
 from app.core.history import Actor
+from app.engine.catalog.employee_spec import EmployeeSpecDoc
+from app.engine.execution import execute_task
 from app.extensions import db
 from app.models.company import Company
 from app.models.contact import Contact
 from app.models.org import Member
 from app.models.work import Task
 from app.models.workforce import EmployeeSpec
-from app.services import ledger
-from app.services.contacts import create_contact
-from app.services.execution import execute_task
-from app.services.job_offers import hiring_data
-from app.services.specs import install_spec
-from app.services.tasks import create_task
+from app.services.company.job_offers import hiring_data
+from app.services.company.specs import install_spec
+from app.services.records import ledger
+from app.services.records.contacts import create_contact
+from app.services.work.tasks import create_task
 
 USER = Actor(kind="user", id="1")
 TODAY = date(2026, 12, 13)

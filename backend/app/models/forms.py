@@ -1,6 +1,6 @@
 """A company's own forms (S31-01) and the results its owner called wrong (S31-07).
 
-A form is data: a list of fields of a closed list of kinds (``app/abilities/forms.py``). Each
+A form is data: a list of fields of a closed list of kinds (``app/engine/abilities/forms.py``). Each
 change is a new row with the next version, so an order keeps the version it was read with."""
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ class CompanyForm(CompanyScoped, db.Model):
     key: Mapped[str] = mapped_column(String(40), nullable=False)
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     version: Mapped[int] = mapped_column(nullable=False, default=1, server_default="1")
-    # The list of fields, as in a file of ``forms_data``
+    # The list of fields, as in a file of ``catalog/forms``
     fields: Mapped[list[dict[str, Any]]] = mapped_column(
         JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
     )

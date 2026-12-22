@@ -8,7 +8,7 @@ from app.api.schemas import AgreementIn, AgreementOut, ErrorOut, SpeechAgreement
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services import agreement
+from app.services.accounts import agreement
 
 bp = Blueprint("agreement", __name__)
 PATH = "/companies/<uuid:company_id>/ai-agreement"

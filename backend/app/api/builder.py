@@ -23,10 +23,10 @@ from app.api.schemas import (
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.runtime.data_rule import terms_to_agree_with
-from app.services import drafts
-from app.services.builder import Chosen
-from app.services.building_blocks import building_blocks
+from app.engine.data_rule import terms_to_agree_with
+from app.services.company.builder import Chosen
+from app.services.company.building_blocks import building_blocks
+from app.services.work import drafts
 
 bp = Blueprint("builder", __name__)
 PLAN = "/companies/<uuid:company_id>/plan"

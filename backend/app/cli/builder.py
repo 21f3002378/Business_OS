@@ -18,7 +18,7 @@ from app.cli.ai import in_ascii
 from app.cli.trial import ask_once, checks_company, only_model
 from app.config import BACKEND_DIR
 from app.core.hide import hide_contact_details
-from app.services.builder import DEPARTMENT, LIMIT, Reading, key_of, open_questions, propose
+from app.services.company.builder import DEPARTMENT, LIMIT, Reading, key_of, open_questions, propose
 from app.workforce.company_builder import read_description
 
 EVALS = BACKEND_DIR / "evals"

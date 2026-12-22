@@ -8,7 +8,7 @@ import { computed, ref, shallowRef, useId, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import { lookAtTable, saveTable } from '@/api/importing.js'
-import ImportGoods from '@/components/ImportGoods.vue'
+import ImportGoods from '@/components/stock/ImportGoods.vue'
 import { formatDay, formatMoney } from '@/lib/format.js'
 import { readTable } from '@/lib/readFile.js'
 import { useSessionStore } from '@/stores/session.js'

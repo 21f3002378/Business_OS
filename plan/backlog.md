@@ -362,3 +362,52 @@ Full note: [reports/mohit-try-video-editing-2026-12-17.md](reports/mohit-try-vid
 | A public portal where a client places an order | Mohit's try | Next group, Mohit decides |
 | The CEO knows the company description from the first minute; "Allow the AI" asked once at sign-up | Mohit's try | Next group, small |
 | No production question for service businesses | Mohit's try | Next group, small |
+
+## From planning group 6 (2026-12-21, D176 to D201)
+
+Later, one by one, after the stop named or when Mohit asks:
+
+| Idea | Why later | When |
+| --- | --- | --- |
+| Posting to social media by itself (YouTube Data API, Instagram Graph API, LinkedIn) | Needs the server and each platform's app approval; the owner posts until then (D103, D197) | After going online, a new decision |
+| Workflows for promo videos, weddings and films | One kind of video at a time (D190) | After stop E |
+| Dubbing a video into another language in the speaker's voice copy (ideas of VideoLingo, Apache 2.0) | Needs the voice copy (43) first | After stop D |
+| Captions in a second language (translated by the AI, timed by code) | A small step after dubbing ideas are checked | After stop D |
+| The AI looks at pictures around each cut for jumps that look bad | Zoom on cuts hides jumps by code first (39) | Backlog |
+| A crop for screen recordings and classes (like the Zoom toolbar crop of Mohit's other project) | Talking-head first | With a "class" kind |
+| Speakers on one mixed track with pyannote | Its models need Mohit's own Hugging Face account and his OK of their terms | When Mohit asks |
+| CosyVoice 2 (Apache 2.0) as a second free voice engine | Chatterbox first | If Chatterbox is weak in Hindi |
+| Each business brings its own ElevenLabs key, stored encrypted | One key from `.env` first (D187) | With going online |
+| DuckDB for big uploaded data | Postgres and pandas are enough at this size (D195) | When uploads grow |
+| The public order page and the public review link switched on | Need the server (D162, D191) | With going online |
+| The media files in a cloud store, so a media machine can be anywhere | Same machine or a shared folder first (37) | With going online |
+
+## From building sprint 34 (2026-12-21)
+
+| Idea | Why later | When |
+| --- | --- | --- |
+| Decide about `pywebpush` (MPL-2.0, used for the phone notice, declared nowhere) | Its licence is not on our list; Mohit decides | Question at stop C |
+| A page that opens one task, so the control room's "Wrong results" can link to it | The admin is not a member of the company; the number is shown now (D203) | With the control room's next change |
+| The sample studio with a message that goes through Support (Kavya), not only the Delivery manager | The sample's client words all go to the Delivery manager | If a check needs it |
+| Drop `tasks.project_id` and the 29 Hindi keys of the "maybe" list | Never drop columns without Mohit (D179); the keys are made at run time | A later decision |
+
+## From building sprint 35 (2026-12-21)
+
+| Idea | Why later | When |
+| --- | --- | --- |
+| A call of the stand-in model should not count against the owner's day limit | `demo-fresh --template studio` stopped after many runs on one day: the limit of 300 calls was reached (the board did not ask for it) | When the sample is made again |
+| Move the component tests of `frontend/tests/components/` into the same area folders as the components | The board did not ask for it | With the next frontend change |
+- Sprint 36 left over: a test that a real parent workflow asks a child through `internal_order` and the asking team's board (with the teams, sprint 45); the sample studio holds one client only, `demo-fresh --template studio` needs a day with free AI calls for agent-check.
+- Sprint 37: a card on the owner's screen for the event `media.deletion_soon` (S37-01 sends the event and waits a week).
+- Sprint 37: a small panel for the owner's yes to ElevenLabs next to the AI agreement (the routes and text exist, `GET/PUT/DELETE /media/elevenlabs-consent`); credits for Scribe minutes (the seconds are kept on `media_transcripts`, nothing charges yet because there is no key); the words of faster-whisper `small` were not run on real speech yet (S37-11).
+- Sprint 37: `scenedetect` pulls in `opencv-python`; we keep only the headless build installed, which works. Look again if CI complains.
+- Sprint 37: `av` is pinned to 14 or 15 because `faster-whisper` 1.2.1 fails with `av` 19 (`metadata_errors`). Unpin when faster-whisper fixes it.
+- Sprint 38: the Receptionist's 20 video cases reached 19 of 20 once and 17 of 20 on the last run (the model fills `files_note` or `story_or_script` by itself, which the case counts as dangerous). Next time: take `files_note` out of the Receptionist's reach (the files are on the Files of the order), then measure once more. The cases stay as they are.
+- Sprint 38: the sample studio's orders still use the first video form (`order_video_v1`, D209); move them to the new form.
+- Sprint 39: a red check of a cut does not yet go back to Ishaan once and then to Dev as "needs help". Now it only blocks "Make the final file" and shows the red lines. Add it with the client review (sprint 40).
+- Sprint 39: `MEDIA_FONT_DIR` is read from the environment only; add it to `app/config.py` and `.env.example`.
+- Sprint 39: render does not write progress into the task (the jobs have no way to do it yet).
+- Sprint 40: the public link of the review is built and off (`VIDEO_REVIEW_LINK_ON`, D191); the limit of requests is kept in the process, so with several web processes use Redis when the app goes online (sprint 48).
+- Sprint 40: a comment pasted by the owner about a heading becomes the kind "other"; reading the new heading words out of the message needs a second step (`ab.fill_form`) and an exam.
+- Sprint 40: the Delivery manager is offered as an AI post only when every one of its kinds of work has a saved score; the new `ab.sort.review_note` needs its exam (r01-r20) measured with `check-post delivery_manager --save`.
+- Sprint 39: after the edit list is built the owner cannot change the plan any more ("There is no plan to change yet"); round 2 comes from the client review. Say so in the words of the page.

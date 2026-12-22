@@ -19,8 +19,8 @@ from app.extensions import db
 from app.models.org import Member
 from app.packs.client_work.models import JobPiece
 from app.packs.client_work.pieces import is_late, work_status
-from app.services import attendance
-from app.services.companies import get_company, today_in
+from app.services.company import attendance
+from app.services.company.companies import get_company, today_in
 
 MORNING_LIST = "sm.morning_list"
 # Only the work of the team: late invoices are on Money (review 3: it read as "nothing at all")

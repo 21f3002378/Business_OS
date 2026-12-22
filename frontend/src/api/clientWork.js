@@ -67,6 +67,7 @@ import { api, withQuery } from './client.js'
  * @property {string} id
  * @property {string} contact_id
  * @property {string} client
+ * @property {boolean} internal
  * @property {string} text
  * @property {string} received_on
  * @property {Stage} stage

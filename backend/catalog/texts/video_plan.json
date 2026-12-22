@@ -1,0 +1,11 @@
+{
+  "about": "The plan of a video edit, for the owner to read before anything is cut: what stays, what goes and why, the sections with their titles, and about how long the video will be. Plain sentences, no list.",
+  "must_contain": [
+    "sections",
+    "length"
+  ],
+  "longest": 140,
+  "fewest_sentences": 4,
+  "most_sentences": 8,
+  "plain": "We keep {what_stays}. We cut {what_goes}. The sections are: {sections}. The video will be {length}."
+}

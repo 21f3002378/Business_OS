@@ -5,7 +5,7 @@ from spectree import Response
 
 from app.api.schemas import HealthOut
 from app.api.spec import spec
-from app.services.health import check_health
+from app.services.accounts.health import check_health
 
 bp = Blueprint("health", __name__)
 

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
-import AppIcon from '@/components/AppIcon.vue'
+import AppIcon from '@/components/frame/AppIcon.vue'
 import { forPhone, isHere, menuOf } from '@/lib/menu.js'
 import { useSessionStore } from '@/stores/session.js'
 import { useTalkStore } from '@/stores/talk.js'

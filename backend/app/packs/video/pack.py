@@ -1,0 +1,71 @@
+"""What the video pack adds to the product (the pack contract, app/engine/packs.py)."""
+
+from app.engine.packs import Pack
+from app.packs.video import models  # noqa: F401  (the tables join the metadata)
+from app.packs.video.api import bp
+from app.packs.video.brief import brief_facts
+from app.packs.video.cut_api import bp as cut_bp
+from app.packs.video.doubting import apply_defaults, on_doubts_ready
+from app.packs.video.leading import EDIT_KIND
+from app.packs.video.receivers import (
+    ANSWER_RECEIVER,
+    CUT_RECEIVER,
+    NOTE_RECEIVER,
+    PLAN_RECEIVER,
+    TITLES_RECEIVER,
+)
+from app.packs.video.receivers import RECEIVER as DOUBTS_RECEIVER
+from app.packs.video.rendering import JOBS as RENDER_JOBS
+from app.packs.video.review_api import bp as review_bp
+from app.packs.video.reviewing import on_delivery_sent, on_final_ready
+from app.packs.video.taking import ACCEPTED, main_file_of, on_quote_accepted
+
+KEY = "video"
+
+PACK = Pack(
+    key=KEY,
+    version=1,
+    blueprints=(bp, cut_bp, review_bp),
+    event_types=(
+        "video.doubts_ready",
+        "video.doubts_message_ready",
+        "video.doubts_asked",
+        "video.doubts_answer_pasted",
+        "video.doubts_answered",
+        "video.doubts_defaulted",
+        "video.review_done",
+        "video.cut_chosen",
+        "video.plan_ready",
+        "video.plan_approved",
+        "video.plan_changed",
+        "video.cut_built",
+        "video.titles_ready",
+        "video.final_pressed",
+        "video.final_ready",
+        "video.review_answered",
+        "video.review_approved",
+        "video.round_given",
+        "video.comment_pasted",
+        ACCEPTED,
+    ),
+    event_handlers={
+        "cw.quote_accepted": on_quote_accepted,
+        "video.doubts_ready": on_doubts_ready,
+        "video.final_ready": on_final_ready,
+        "cw.delivery_sent": on_delivery_sent,
+    },
+    task_kinds=(EDIT_KIND,),
+    subject_makers={"main_file": main_file_of},
+    receivers=(
+        DOUBTS_RECEIVER,
+        ANSWER_RECEIVER,
+        CUT_RECEIVER,
+        PLAN_RECEIVER,
+        TITLES_RECEIVER,
+        NOTE_RECEIVER,
+    ),
+    daily=(apply_defaults,),
+    fact_readers={"video_brief": brief_facts},
+    # media.render and media.check, on the media queue (S39-05, S39-06)
+    jobs=RENDER_JOBS,
+)

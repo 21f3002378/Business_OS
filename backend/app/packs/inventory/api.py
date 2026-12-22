@@ -8,9 +8,9 @@ from spectree import Response
 
 from app.api.schemas import ErrorOut, PageIn
 from app.api.spec import spec
-from app.core.packs import pack_required
 from app.core.quantities import plain
 from app.core.scope import company_access, scoped
+from app.engine.packs import pack_required
 from app.extensions import db
 from app.packs.inventory import items as items_service
 from app.packs.inventory import purchasing, sales, stock
@@ -30,9 +30,9 @@ from app.packs.inventory.schemas import (
     SalesOrderListOut,
     SalesOrderOut,
 )
-from app.services import ledger
-from app.services.companies import get_company, today_in
-from app.services.contacts import contact_names
+from app.services.company.companies import get_company, today_in
+from app.services.records import ledger
+from app.services.records.contacts import contact_names
 
 bp = Blueprint("inventory", __name__)
 BASE = "/companies/<uuid:company_id>/inventory"

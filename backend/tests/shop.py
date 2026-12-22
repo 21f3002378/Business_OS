@@ -9,7 +9,7 @@ from datetime import date
 from app.core.history import Actor
 from app.packs.inventory.items import Ingredient, create_item, record_supplier_price, set_recipe
 from app.packs.inventory.stock import adjust_stock
-from app.services.contacts import create_contact
+from app.services.records.contacts import create_contact
 
 USER = Actor(kind="user", id="1")
 DAY = date(2026, 11, 2)

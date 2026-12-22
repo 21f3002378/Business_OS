@@ -8,6 +8,7 @@ import {
   adminSession,
   getEverything,
   getErrors,
+  getWrongResults,
   getLog,
   getOwner,
   blockOwner,
@@ -41,6 +42,10 @@ const owners = ref([])
 const settings = ref(null)
 const log = ref([])
 const problems = ref(null)
+/** What owners marked as wrong (S34-04): the rows, the posts for the filter, the chosen post */
+const wrong = ref(null)
+const wrongRoles = ref([])
+const wrongRole = ref('')
 const companies = ref([])
 const wishes = ref([])
 
@@ -132,12 +137,23 @@ async function showPart(key) {
       error.value = e.message
     }
   }
+  if (key === 'wrong') await loadWrong()
   if (key === 'problems') {
     try {
       problems.value = (await getErrors()).errors
     } catch (e) {
       error.value = e.message
     }
+  }
+}
+
+async function loadWrong() {
+  try {
+    const found = await getWrongResults(wrongRole.value)
+    wrong.value = found.rows
+    wrongRoles.value = found.roles
+  } catch (e) {
+    error.value = e.message
   }
 }
 
@@ -307,7 +323,7 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
         aria-label="Control room"
       >
         <button
-          v-for="[key, label] in [['everything', 'Everything'], ['owners', 'Owners'], ['companies', 'Companies'], ['models', 'Models'], ['wishes', 'Wishes'], ['problems', 'Problems'], ['settings', 'Settings'], ['log', 'Log']]"
+          v-for="[key, label] in [['everything', 'Everything'], ['owners', 'Owners'], ['companies', 'Companies'], ['models', 'Models'], ['wishes', 'Wishes'], ['wrong', 'Wrong results'], ['problems', 'Problems'], ['settings', 'Settings'], ['log', 'Log']]"
           :key="key"
           type="button"
           :aria-pressed="part === key"
@@ -730,6 +746,44 @@ const biggest = (days) => Math.max(1, ...days.map((d) => d.calls))
             <strong>{{ wish.text }}</strong>:
             {{ wish.companies }} {{ wish.companies === 1 ? 'company' : 'companies' }}
             ({{ wish.samples }} of them samples), last on {{ wish.last }}
+          </li>
+        </ul>
+      </section>
+
+      <section v-if="part === 'wrong'">
+        <p class="muted">
+          What owners marked as "this was wrong". Names are hidden. Only cases of sample companies
+          may become exam cases.
+        </p>
+        <label class="wrong-filter">
+          Post
+          <select
+            v-model="wrongRole"
+            @change="loadWrong"
+          >
+            <option value="">
+              All posts
+            </option>
+            <option
+              v-for="role in wrongRoles"
+              :key="role"
+              :value="role"
+            >
+              {{ role }}
+            </option>
+          </select>
+        </label>
+        <p v-if="wrong && !wrong.length">
+          Nothing yet.
+        </p>
+        <ul class="log">
+          <li
+            v-for="row in wrong ?? []"
+            :key="row.task"
+          >
+            {{ row.on }} · <strong>{{ row.role }}</strong> · {{ row.work }} ·
+            {{ row.is_sample ? 'sample' : 'real' }}: {{ row.words }}
+            <span class="muted">(task {{ row.task.slice(0, 8) }})</span>
           </li>
         </ul>
       </section>

@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as companiesApi from '@/api/companies.js'
 import { ApiError } from '@/api/client.js'
-import CreateCompanyForm from '@/components/CreateCompanyForm.vue'
+import CreateCompanyForm from '@/components/builder/CreateCompanyForm.vue'
 import { useSessionStore } from '@/stores/session.js'
 
 vi.mock('@/api/companies.js', () => ({ listTemplates: vi.fn(), createCompany: vi.fn() }))

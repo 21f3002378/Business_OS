@@ -3,7 +3,7 @@ import Button from 'primevue/button'
 import Textarea from 'primevue/textarea'
 import { useId } from 'vue'
 
-import SpeakButton from '@/components/SpeakButton.vue'
+import SpeakButton from '@/components/common/SpeakButton.vue'
 
 /** One line that grows. Enter sends, Shift and Enter make a new line. */
 

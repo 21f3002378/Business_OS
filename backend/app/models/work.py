@@ -39,7 +39,11 @@ TASK_STATUSES = (
     "sent_back",
     # Work that waits until the owner has credits (sprint 13)
     "waiting_credits",
+    # A part of a workflow that waits for an event about its run, or that a condition skipped
+    "waiting",
+    "skipped",
 )
+PART_KINDS = ("work", "job", "wait", "workflow")
 OWNER_MARKS = ("right", "wrong")
 
 
@@ -49,6 +53,14 @@ class Task(CompanyScoped, db.Model):
         UniqueConstraint("company_id", "idempotency_key"),
         # The tick looks up due retries by status and next_attempt_at
         Index("ix_tasks_status_next_attempt_at", "status", "next_attempt_at"),
+        # The dispatcher looks for the wait that an event ends
+        Index(
+            "ix_tasks_waits",
+            "company_id",
+            "wait_event",
+            "wait_subject",
+            postgresql_where=text("status = 'waiting'"),
+        ),
     )
 
     type: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -57,8 +69,8 @@ class Task(CompanyScoped, db.Model):
     created_by_kind: Mapped[str] = mapped_column(check_enum("task_created_by_kind", *ACTOR_KINDS))
     created_by_id: Mapped[str | None] = mapped_column(String(64))
     parent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tasks.id"), index=True)
-    playbook_run_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("playbook_runs.id"), index=True
+    workflow_run_id: Mapped[uuid.UUID | None] = mapped_column(
+        "playbook_run_id", ForeignKey("playbook_runs.id"), index=True
     )
     # The foreign key arrives with the projects table
     project_id: Mapped[uuid.UUID | None] = mapped_column()
@@ -88,9 +100,23 @@ class Task(CompanyScoped, db.Model):
     # What the owner thinks of the finished work, and why
     owner_mark: Mapped[str | None] = mapped_column(check_enum("task_owner_mark", *OWNER_MARKS))
     owner_note: Mapped[str | None] = mapped_column(String(500))
+    # What kind of part of a workflow this is. Work is done by a post; the others by no member
+    part_kind: Mapped[str] = mapped_column(
+        check_enum("task_part_kind", *PART_KINDS),
+        nullable=False,
+        default="work",
+        server_default="work",
+    )
+    # A wait ends when an event of this type arrives about this subject ("order_id=7")
+    wait_event: Mapped[str | None] = mapped_column(String(64))
+    wait_subject: Mapped[str | None] = mapped_column(String(200))
+    # When the wait sends its reminder once, and when it ends by itself
+    remind_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    default_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 TRIGGER_KINDS = ("schedule", "event")
+# The stored value of "start a workflow" is the old word: rows and the check in the database use it
 TRIGGER_ACTIONS = ("create_task", "start_playbook")
 RUN_STATUSES = ("running", "done", "failed", "waiting", "abandoned")
 STEP_KINDS = ("model", "tool", "code")
@@ -108,7 +134,7 @@ class TaskDependency(CompanyScoped, db.Model):
     )
 
 
-class Playbook(CompanyScoped, db.Model):
+class Workflow(CompanyScoped, db.Model):
     """A process of the company: who leads it, who does which part, in which order."""
 
     __tablename__ = "playbooks"
@@ -120,16 +146,22 @@ class Playbook(CompanyScoped, db.Model):
     enabled: Mapped[bool] = mapped_column(nullable=False, default=True, server_default=true())
 
 
-class PlaybookRun(CompanyScoped, db.Model):
+class WorkflowRun(CompanyScoped, db.Model):
     """One time the process ran. How far it is can be read from the leader's task."""
 
     __tablename__ = "playbook_runs"
 
-    playbook_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("playbooks.id"), nullable=False, index=True
+    workflow_id: Mapped[uuid.UUID] = mapped_column(
+        "playbook_id", ForeignKey("playbooks.id"), nullable=False, index=True
     )
     # What started it, in plain words; None when the owner asked
     because: Mapped[str | None] = mapped_column(String(300))
+    # The version of the workflow when the run started
+    version: Mapped[int] = mapped_column(nullable=False, default=1, server_default="1")
+    # The part of a parent run that this run does (a step of kind "workflow")
+    # (No foreign key: tasks and runs already point at each other, and the data of a company must
+    # stay possible to delete in any order.)
+    part_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
 
 
 class Trigger(CompanyScoped, db.Model):
@@ -153,7 +185,7 @@ class Trigger(CompanyScoped, db.Model):
     # Payload values an event must have; empty means every event of the type
     filter: Mapped[dict[str, Any]] = jsonb_column()
     action: Mapped[str] = mapped_column(check_enum("trigger_action", *TRIGGER_ACTIONS))
-    # What to create (task type, title, the member who does it), or which playbook to start
+    # What to create (task type, title, the member who does it), or which workflow to start
     target: Mapped[dict[str, Any]] = jsonb_column()
     enabled: Mapped[bool] = mapped_column(nullable=False, default=True, server_default=true())
 

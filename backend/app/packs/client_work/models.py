@@ -21,6 +21,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -82,6 +83,8 @@ class Enquiry(CompanyScoped, db.Model):
     received_on: Mapped[date] = mapped_column(Date, nullable=False)
     # Made by the page, so that a double click gives one enquiry
     request_id: Mapped[uuid.UUID | None] = mapped_column()
+    # One team of the company asked another for work: no quote, no invoice, no payment (S36-06)
+    internal: Mapped[bool] = mapped_column(nullable=False, default=False, server_default=false())
 
 
 ORDER_STATES = ("reading", "waiting_for_client", "complete", "needs_owner")

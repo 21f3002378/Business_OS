@@ -17,10 +17,10 @@ from app.core.transaction import transaction
 from app.extensions import db
 from app.models.company import Company
 from app.scenarios.made_up import check_everything, fill_company_with_records
-from app.services import ledger
-from app.services.companies import create_company
-from app.services.tasks import LEASE
-from app.services.users import create_user, get_user_by_email
+from app.services.accounts.users import create_user, get_user_by_email
+from app.services.company.companies import create_company
+from app.services.records import ledger
+from app.services.work.tasks import LEASE
 
 PREFIX = "Load test"
 MOST = 100

@@ -3,7 +3,7 @@ import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 import { watch } from 'vue'
 
-import LoadError from '@/components/LoadError.vue'
+import LoadError from '@/components/common/LoadError.vue'
 import { useOpenTask } from '@/composables/useOpenTask.js'
 import { endingOf } from '@/lib/decisions.js'
 import { formatMoment } from '@/lib/format.js'

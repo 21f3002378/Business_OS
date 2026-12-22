@@ -7,7 +7,7 @@ import { onMounted, ref, useId, watch } from 'vue'
 
 import { getFirstQuestion } from '@/api/builder.js'
 import AiQuestion from '@/components/builder/AiQuestion.vue'
-import SpeakButton from '@/components/SpeakButton.vue'
+import SpeakButton from '@/components/common/SpeakButton.vue'
 import { t } from '@/lib/i18n.js'
 
 /** The owner tells about the business, as they would tell a friend. */

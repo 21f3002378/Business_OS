@@ -11,9 +11,11 @@ from app.api.schemas import ErrorOut, PageIn
 from app.api.spec import spec
 from app.core.errors import NotFoundError, ValidationFailedError
 from app.core.history import Actor
-from app.core.packs import pack_required
 from app.core.quantities import line_total_minor, plain
 from app.core.scope import company_access
+from app.engine import workflows
+from app.engine.data_rule import ai_may_read
+from app.engine.packs import pack_required
 from app.models.company import Company
 from app.models.contact import Contact
 from app.packs.client_work import enquiries as enquiries_service
@@ -54,15 +56,15 @@ from app.packs.client_work.schemas import (
     SplitStartedOut,
     StuckOut,
 )
-from app.runtime.data_rule import ai_may_read
-from app.services import forms, playbooks, tasks
-from app.services.companies import get_company, today_in
-from app.services.contacts import get_contact
+from app.services.company.companies import get_company, today_in
+from app.services.records import forms
+from app.services.records.contacts import get_contact
+from app.services.work import tasks
 
 bp = Blueprint("client_work", __name__)
 BASE = "/companies/<uuid:company_id>/client-work"
 TAGS = ["Client work"]
-# The tier of Kabir's questions, see roles_data/sales_manager.json
+# The tier of Kabir's questions, see catalog/agents/sales_manager.json
 READS_WITH = "standard"
 
 _ERRORS = {
@@ -137,8 +139,8 @@ def follow_up_days(company_id):
 @spec.validate(json=FollowUpDays, resp=Response(HTTP_200=FollowUpDays, **_ERRORS), tags=TAGS)
 def set_follow_up_days(company_id):
     body: FollowUpDays = request.context.json
-    playbooks.set_setting(
-        g.company_id, following_up.PLAYBOOK, following_up.SETTING, body.days, actor=_actor()
+    workflows.set_setting(
+        g.company_id, following_up.WORKFLOW, following_up.SETTING, body.days, actor=_actor()
     )
     return FollowUpDays(days=following_up.days_of(g.company_id))
 
@@ -375,6 +377,7 @@ class _Page:
             id=enquiry.id,
             contact_id=enquiry.contact_id,
             client=self.clients[enquiry.contact_id].name,
+            internal=enquiry.internal,
             text=enquiry.text,
             received_on=enquiry.received_on,
             created_at=enquiry.created_at,
@@ -502,7 +505,7 @@ class _Page:
 
 
 def _pieces_out(quote_id: uuid.UUID) -> PiecesOut:
-    from app.services import posts
+    from app.services.company import posts
 
     found = pieces.pieces_of(g.company_id, quote_id)
     today = today_in(get_company(g.company_id))

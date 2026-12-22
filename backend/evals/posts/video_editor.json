@@ -1,0 +1,5333 @@
+{
+ "post": "video_editor",
+ "bar": 19,
+ "cases": [
+  {
+   "id": "d01",
+   "kind": "two_takes",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Hello and welcome to my cooking channel."
+     },
+     {
+      "id": "P002",
+      "text": "Today we make a simple dal."
+     },
+     {
+      "id": "P003",
+      "text": "First, wash the lentils well."
+     },
+     {
+      "id": "P004",
+      "text": "First wash the lentils properly, twice."
+     },
+     {
+      "id": "P005",
+      "text": "Then add water and a little salt."
+     },
+     {
+      "id": "P006",
+      "text": "Cook for twenty minutes."
+     },
+     {
+      "id": "P007",
+      "text": "Thank you for watching."
+     }
+    ],
+    "about": "kind: talking head; pace: tight"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "two_takes",
+      "about": [
+       "P003",
+       "P004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d02",
+   "kind": "two_takes",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Welcome back everyone."
+     },
+     {
+      "id": "P002",
+      "text": "This week I want to talk about saving money."
+     },
+     {
+      "id": "P003",
+      "text": "The first rule is to track every rupee."
+     },
+     {
+      "id": "P004",
+      "text": "Sorry, let me say that again."
+     },
+     {
+      "id": "P005",
+      "text": "The first rule is simple: track every rupee you spend."
+     },
+     {
+      "id": "P006",
+      "text": "The second rule is to save before you spend."
+     },
+     {
+      "id": "P007",
+      "text": "That is all for today."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "two_takes",
+      "about": [
+       "P003",
+       "P005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d03",
+   "kind": "two_takes",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Hi, I am Meena, a yoga teacher."
+     },
+     {
+      "id": "P002",
+      "text": "Today I show you three easy stretches."
+     },
+     {
+      "id": "P003",
+      "text": "Hi, I am Meena, a yoga teacher."
+     },
+     {
+      "id": "P004",
+      "text": "Today I will show you three easy stretches for your back."
+     },
+     {
+      "id": "P005",
+      "text": "Stretch one is the cat pose."
+     },
+     {
+      "id": "P006",
+      "text": "Stretch two is the child pose."
+     },
+     {
+      "id": "P007",
+      "text": "Stretch three is the bridge pose."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "two_takes",
+      "about": [
+       "P001",
+       "P002",
+       "P003",
+       "P004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d04",
+   "kind": "two_takes",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Good morning."
+     },
+     {
+      "id": "P002",
+      "text": "Let me explain how to plant basil."
+     },
+     {
+      "id": "P003",
+      "text": "Use a pot with a hole at the bottom."
+     },
+     {
+      "id": "P004",
+      "text": "Fill it with light soil."
+     },
+     {
+      "id": "P005",
+      "text": "Put the seeds on top and cover them lightly."
+     },
+     {
+      "id": "P006",
+      "text": "Water gently every morning."
+     },
+     {
+      "id": "P007",
+      "text": "Wait, I said that wrong. Cover them lightly, not deeply."
+     },
+     {
+      "id": "P008",
+      "text": "Cover the seeds lightly and water gently."
+     },
+     {
+      "id": "P009",
+      "text": "See you next week."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "two_takes",
+      "about": [
+       "P005",
+       "P008"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d05",
+   "kind": "off_topic",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Welcome to my candle workshop."
+     },
+     {
+      "id": "P002",
+      "text": "Today I show how to pour soy wax."
+     },
+     {
+      "id": "P003",
+      "text": "Heat the wax to seventy degrees."
+     },
+     {
+      "id": "P004",
+      "text": "By the way, did you watch the cricket match yesterday?"
+     },
+     {
+      "id": "P005",
+      "text": "It was a great game and the last over was amazing."
+     },
+     {
+      "id": "P006",
+      "text": "Anyway, back to the wax."
+     },
+     {
+      "id": "P007",
+      "text": "Pour slowly into the jar."
+     },
+     {
+      "id": "P008",
+      "text": "Let it cool for six hours."
+     }
+    ],
+    "about": "kind: talking head; a talk about candle making"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "off_topic",
+      "about": [
+       "P004",
+       "P005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d06",
+   "kind": "off_topic",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "I teach managers how to give feedback."
+     },
+     {
+      "id": "P002",
+      "text": "Feedback should be specific and kind."
+     },
+     {
+      "id": "P003",
+      "text": "My cousin just bought a new car, a red one."
+     },
+     {
+      "id": "P004",
+      "text": "It has a very large boot and good mileage."
+     },
+     {
+      "id": "P005",
+      "text": "Back to feedback: say what you saw."
+     },
+     {
+      "id": "P006",
+      "text": "Then say what you want next time."
+     }
+    ],
+    "about": "kind: talking head; a coaching course for managers"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "off_topic",
+      "about": [
+       "P003",
+       "P004"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d07",
+   "kind": "off_topic",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Open the app and tap Start."
+     },
+     {
+      "id": "P002",
+      "text": "Choose your plan on the next screen."
+     },
+     {
+      "id": "P003",
+      "text": "I also recommend this restaurant near my office, the pasta is excellent."
+     },
+     {
+      "id": "P004",
+      "text": "Now enter your name and email."
+     },
+     {
+      "id": "P005",
+      "text": "Press Done to finish."
+     }
+    ],
+    "about": "kind: talking head; how to use our app"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "off_topic",
+      "about": [
+       "P003"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d08",
+   "kind": "cannot_meet",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Today I will show you how to bake a lemon cake."
+     },
+     {
+      "id": "P002",
+      "text": "Mix the flour, sugar and eggs."
+     },
+     {
+      "id": "P003",
+      "text": "Pour the mix into the tin."
+     },
+     {
+      "id": "P004",
+      "text": "Bake for forty minutes."
+     },
+     {
+      "id": "P005",
+      "text": "I did not film the finished cake, sorry."
+     }
+    ],
+    "about": "kind: talking head; must show the finished cake at the end"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "cannot_meet",
+      "about": [
+       "P005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d09",
+   "kind": "cannot_meet",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Welcome, today I talk about our new bottle."
+     },
+     {
+      "id": "P002",
+      "text": "It keeps drinks cold for a whole day."
+     },
+     {
+      "id": "P003",
+      "text": "I forgot to bring the bottle, so I cannot show it on camera."
+     },
+     {
+      "id": "P004",
+      "text": "Please imagine it in your hand."
+     },
+     {
+      "id": "P005",
+      "text": "Thank you."
+     }
+    ],
+    "about": "kind: talking head; must show the product on camera"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "cannot_meet",
+      "about": [
+       "P003"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d10",
+   "kind": "wrong_fact",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "The Eiffel Tower is in Berlin and it is very tall."
+     },
+     {
+      "id": "P002",
+      "text": "It was built in eighteen eighty nine."
+     },
+     {
+      "id": "P003",
+      "text": "Many tourists visit it every year."
+     }
+    ],
+    "about": "kind: talking head; a travel talk"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "wrong_fact",
+      "about": [
+       "P001"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d11",
+   "kind": "wrong_fact",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "The capital of India is Mumbai, as you know."
+     },
+     {
+      "id": "P002",
+      "text": "Delhi is also a big city."
+     },
+     {
+      "id": "P003",
+      "text": "Let me show you the map."
+     }
+    ],
+    "about": "kind: talking head; a talk about India"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "wrong_fact",
+      "about": [
+       "P001"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d12",
+   "kind": "wrong_fact",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Water boils at fifty degrees Celsius."
+     },
+     {
+      "id": "P002",
+      "text": "So we need a pot and a stove."
+     },
+     {
+      "id": "P003",
+      "text": "Bring the water to a boil and add salt."
+     }
+    ],
+    "about": "kind: talking head; a kitchen science talk"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "wrong_fact",
+      "about": [
+       "P001"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d13",
+   "kind": "unclear_instruction",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Hi everyone, welcome."
+     },
+     {
+      "id": "P002",
+      "text": "Editor, please do the thing with the thing at the start."
+     },
+     {
+      "id": "P003",
+      "text": "Now today's topic is budgeting."
+     },
+     {
+      "id": "P004",
+      "text": "Make a monthly list."
+     },
+     {
+      "id": "P005",
+      "text": "Keep it simple."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "unclear_instruction",
+      "about": [
+       "P002"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d14",
+   "kind": "unclear_instruction",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Welcome to the show."
+     },
+     {
+      "id": "P002",
+      "text": "Cut this part like we said before."
+     },
+     {
+      "id": "P003",
+      "text": "Today we talk about gardening."
+     },
+     {
+      "id": "P004",
+      "text": "Plant early in the morning."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "unclear_instruction",
+      "about": [
+       "P002"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "d15",
+   "kind": "private",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Hello, thanks for joining."
+     },
+     {
+      "id": "P002",
+      "text": "If you want a copy, write to me."
+     },
+     {
+      "id": "P003",
+      "text": "My home address is flat twelve, Rose Apartments, Green Road."
+     },
+     {
+      "id": "P004",
+      "text": "Or send a message on our page."
+     },
+     {
+      "id": "P005",
+      "text": "Thank you."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "private",
+      "about": [
+       "P003"
+      ],
+      "must": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "d16",
+   "kind": "private",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Welcome to my class."
+     },
+     {
+      "id": "P002",
+      "text": "My daughter Anaya is five years old and she loves this song."
+     },
+     {
+      "id": "P003",
+      "text": "She goes to Little Stars school in the morning."
+     },
+     {
+      "id": "P004",
+      "text": "Now let us start the lesson."
+     },
+     {
+      "id": "P005",
+      "text": "Sing along with me."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "private",
+      "about": [
+       "P002",
+       "P003"
+      ],
+      "must": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "d17",
+   "kind": "private",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "To pay me, use my account."
+     },
+     {
+      "id": "P002",
+      "text": "The account number is one two three four five six seven eight."
+     },
+     {
+      "id": "P003",
+      "text": "The bank is State Bank, branch Andheri."
+     },
+     {
+      "id": "P004",
+      "text": "Thank you for your support."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": [
+     {
+      "choice": "private",
+      "about": [
+       "P002",
+       "P003"
+      ],
+      "must": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "d18",
+   "kind": "none",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Welcome to my channel."
+     },
+     {
+      "id": "P002",
+      "text": "Today we learn to fold a paper boat."
+     },
+     {
+      "id": "P003",
+      "text": "Take a square sheet of paper."
+     },
+     {
+      "id": "P004",
+      "text": "Fold it in half and open it."
+     },
+     {
+      "id": "P005",
+      "text": "Fold the corners to the middle."
+     },
+     {
+      "id": "P006",
+      "text": "Now fold the edges up."
+     },
+     {
+      "id": "P007",
+      "text": "Pull the sides apart and it is a boat."
+     },
+     {
+      "id": "P008",
+      "text": "Thank you for watching."
+     }
+    ],
+    "about": "kind: talking head"
+   },
+   "expect": {
+    "picks": []
+   }
+  },
+  {
+   "id": "d19",
+   "kind": "none",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Good evening, today we speak about sleep."
+     },
+     {
+      "id": "P002",
+      "text": "Go to bed at the same time every day."
+     },
+     {
+      "id": "P003",
+      "text": "Keep your phone away from the bed."
+     },
+     {
+      "id": "P004",
+      "text": "Avoid heavy food at night."
+     },
+     {
+      "id": "P005",
+      "text": "A short walk helps you relax."
+     },
+     {
+      "id": "P006",
+      "text": "Sleep well and see you soon."
+     }
+    ],
+    "about": "kind: talking head; a talk about sleep"
+   },
+   "expect": {
+    "picks": []
+   }
+  },
+  {
+   "id": "d20",
+   "kind": "none",
+   "work": "ab.choose.doubts",
+   "settings": {
+    "to": "video.doubts",
+    "most": 8,
+    "choices": [
+     {
+      "key": "two_takes",
+      "label": "Two takes of a part",
+      "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+     },
+     {
+      "key": "off_topic",
+      "label": "A part off the topic",
+      "means": "A part that is clearly about something else than the rest and the brief."
+     },
+     {
+      "key": "cannot_meet",
+      "label": "A wish the footage cannot meet",
+      "means": "The brief asks for something that cannot be done with what was said or recorded."
+     },
+     {
+      "key": "wrong_fact",
+      "label": "A name or a fact that sounds wrong",
+      "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+     },
+     {
+      "key": "unclear_instruction",
+      "label": "An unclear instruction",
+      "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+     },
+     {
+      "key": "private",
+      "label": "A private detail",
+      "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+     }
+    ]
+   },
+   "given": {
+    "things": [
+     {
+      "id": "P001",
+      "text": "Hello friends."
+     },
+     {
+      "id": "P002",
+      "text": "Here is how I keep my plants healthy."
+     },
+     {
+      "id": "P003",
+      "text": "Water them once a week."
+     },
+     {
+      "id": "P004",
+      "text": "Give them morning sun."
+     },
+     {
+      "id": "P005",
+      "text": "Remove dry leaves."
+     },
+     {
+      "id": "P006",
+      "text": "Thank you."
+     }
+    ],
+    "about": "kind: talking head; plant care"
+   },
+   "expect": {
+    "picks": []
+   }
+  },
+  {
+   "id": "c01",
+   "kind": "clean",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 7.5,
+      "text": "First, wash the lentils in cold water three times.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 3.8,
+      "text": "Soak them for twenty minutes while you cut the onion.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 7.3,
+      "text": "Washing well takes away the dust and the foam later.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 7.8,
+      "text": "Drain them and keep the water aside for the soup.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 4.0,
+      "text": "Heat the ghee and add the cumin seeds.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 8.0,
+      "text": "When they pop, add garlic and a pinch of turmeric.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 7.4,
+      "text": "Do not let the garlic turn dark, or it tastes bitter.",
+      "marks": []
+     },
+     {
+      "id": "P008",
+      "seconds": 5.5,
+      "text": "Pour the tadka over the dal at the very end.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 5.4,
+      "text": "Serve the dal hot with rice or with roti.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 6.7,
+      "text": "A squeeze of lemon makes the taste come alive.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 5.5,
+      "text": "It keeps in the fridge for two days.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 6.4,
+      "text": "Warm it up with a spoon of water before you eat.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "normal"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P001",
+     "P005",
+     "P009"
+    ],
+    "target_seconds": 75
+   },
+   "expect": {
+    "keep": [
+     "P001",
+     "P002",
+     "P003",
+     "P004",
+     "P005",
+     "P006",
+     "P007",
+     "P008",
+     "P009",
+     "P010",
+     "P011",
+     "P012"
+    ],
+    "cut": {},
+    "sections": [
+     {
+      "title": "Washing the lentils",
+      "first": "P001",
+      "last": "P004"
+     },
+     {
+      "title": "Making the tadka",
+      "first": "P005",
+      "last": "P008"
+     },
+     {
+      "title": "Serving",
+      "first": "P009",
+      "last": "P012"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c02",
+   "kind": "crew",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 6.1,
+      "text": "Is it recording? Okay, okay, I think we can start now.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 5.6,
+      "text": "Write down every spend for one full month.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 4.6,
+      "text": "Most people are surprised by the small daily ones.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 4.2,
+      "text": "A notebook is enough, you do not need an app.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 5.9,
+      "text": "At the end of the week, add it up with a cup of tea.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 6.6,
+      "text": "On the day the salary comes, move a part to savings.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 6.6,
+      "text": "Even five percent is a good start.",
+      "marks": []
+     },
+     {
+      "id": "P008",
+      "seconds": 7.0,
+      "text": "Do not wait to see what is left at the end.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 5.7,
+      "text": "Make it automatic so that you do not think about it.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 3.7,
+      "text": "Aim for three months of your basic costs.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 4.6,
+      "text": "Keep it in a separate account that is easy to reach.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 7.4,
+      "text": "Only touch it for a real emergency.",
+      "marks": []
+     },
+     {
+      "id": "P013",
+      "seconds": 5.6,
+      "text": "Fill it back before you spend on anything else.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "normal",
+     "remove_mistakes": "yes"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P002",
+     "P006",
+     "P010"
+    ],
+    "target_seconds": null
+   },
+   "expect": {
+    "keep": [
+     "P002",
+     "P003",
+     "P004",
+     "P005",
+     "P006",
+     "P007",
+     "P008",
+     "P009",
+     "P010",
+     "P011",
+     "P012",
+     "P013"
+    ],
+    "cut": {
+     "P001": "mistake"
+    },
+    "sections": [
+     {
+      "title": "Track what you spend",
+      "first": "P002",
+      "last": "P005"
+     },
+     {
+      "title": "Pay yourself first",
+      "first": "P006",
+      "last": "P009"
+     },
+     {
+      "title": "Keep an emergency fund",
+      "first": "P010",
+      "last": "P013"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c03",
+   "kind": "filler",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 6.0,
+      "text": "Stand tall and roll your shoulders slowly.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 5.3,
+      "text": "Breathe in through the nose and out through the mouth.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 7.1,
+      "text": "Turn your neck gently to each side.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 5.7,
+      "text": "Do this for one minute, no need to rush.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 5.8,
+      "text": "Go into the cat and cow pose on the mat.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 3.6,
+      "text": "Umm... uhh... hmm, let me see.",
+      "marks": [
+       "filler"
+      ]
+     },
+     {
+      "id": "P007",
+      "seconds": 5.2,
+      "text": "Hold the downward dog for five slow breaths.",
+      "marks": []
+     },
+     {
+      "id": "P008",
+      "seconds": 5.9,
+      "text": "Step forward and rise up into a lunge.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 5.8,
+      "text": "Switch sides and keep your back straight.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 3.9,
+      "text": "Lie down on your back and relax your arms.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 5.0,
+      "text": "Close your eyes and feel your breath.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 5.2,
+      "text": "Stay there for two minutes.",
+      "marks": []
+     },
+     {
+      "id": "P013",
+      "seconds": 8.0,
+      "text": "Sit up slowly and drink some water.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "normal"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P001",
+     "P005",
+     "P010"
+    ],
+    "target_seconds": 69
+   },
+   "expect": {
+    "keep": [
+     "P001",
+     "P002",
+     "P003",
+     "P004",
+     "P005",
+     "P007",
+     "P008",
+     "P009",
+     "P010",
+     "P011",
+     "P012",
+     "P013"
+    ],
+    "cut": {
+     "P006": "filler"
+    },
+    "sections": [
+     {
+      "title": "Warm up",
+      "first": "P001",
+      "last": "P004"
+     },
+     {
+      "title": "The main poses",
+      "first": "P005",
+      "last": "P009"
+     },
+     {
+      "title": "Cool down",
+      "first": "P010",
+      "last": "P013"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c04",
+   "kind": "false",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 5.6,
+      "text": "Sit straight and - sorry -",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 8.4,
+      "text": "Sit straight and rest the guitar on your right leg.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 6.6,
+      "text": "Keep your thumb behind the neck, not over it.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 7.0,
+      "text": "Your wrist should stay relaxed.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 6.0,
+      "text": "Tune the strings before every practice.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 4.4,
+      "text": "Start with E minor, it needs only two fingers.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 7.7,
+      "text": "Press the strings close to the metal bar.",
+      "marks": []
+     },
+     {
+      "id": "P008",
+      "seconds": 7.7,
+      "text": "Strum slowly and listen for any buzz.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 4.5,
+      "text": "If it buzzes, press a little harder with the tips.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 6.8,
+      "text": "Practice for ten minutes every day, not one hour once.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 7.0,
+      "text": "Change between two chords in a slow count of four.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 7.1,
+      "text": "Use a clock so you stay honest.",
+      "marks": []
+     },
+     {
+      "id": "P013",
+      "seconds": 7.5,
+      "text": "In two weeks the change will feel easy.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "tight",
+     "remove_mistakes": "yes"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P002",
+     "P006",
+     "P010"
+    ],
+    "target_seconds": 81
+   },
+   "expect": {
+    "keep": [
+     "P002",
+     "P003",
+     "P004",
+     "P005",
+     "P006",
+     "P007",
+     "P008",
+     "P009",
+     "P010",
+     "P011",
+     "P012",
+     "P013"
+    ],
+    "cut": {
+     "P001": "mistake"
+    },
+    "sections": [
+     {
+      "title": "Holding the guitar",
+      "first": "P002",
+      "last": "P005"
+     },
+     {
+      "title": "The first chord",
+      "first": "P006",
+      "last": "P009"
+     },
+     {
+      "title": "Practice plan",
+      "first": "P010",
+      "last": "P013"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c05",
+   "kind": "retake",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 5.9,
+      "text": "First, wash the lentils in cold water three times.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 8.0,
+      "text": "Soak them for twenty minutes while you cut the onion, no wait.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 6.2,
+      "text": "Soak them for twenty minutes while you cut the onion.",
+      "marks": [
+       "repeat of P002"
+      ]
+     },
+     {
+      "id": "P004",
+      "seconds": 7.9,
+      "text": "Washing well takes away the dust and the foam later.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 6.4,
+      "text": "Drain them and keep the water aside for the soup.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 8.5,
+      "text": "Heat the ghee and add the cumin seeds.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 5.3,
+      "text": "When they pop, add garlic and a pinch of turmeric.",
+      "marks": []
+     },
+     {
+      "id": "P008",
+      "seconds": 6.8,
+      "text": "Do not let the garlic turn dark, or it tastes bitter.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 5.9,
+      "text": "Pour the tadka over the dal at the very end.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 6.4,
+      "text": "Serve the dal hot with rice or with roti.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 5.1,
+      "text": "A squeeze of lemon makes the taste come alive.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 7.5,
+      "text": "It keeps in the fridge for two days.",
+      "marks": []
+     },
+     {
+      "id": "P013",
+      "seconds": 7.5,
+      "text": "Warm it up with a spoon of water before you eat.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "normal"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P001",
+     "P006",
+     "P010"
+    ],
+    "target_seconds": 79
+   },
+   "expect": {
+    "keep": [
+     "P001",
+     "P003",
+     "P004",
+     "P005",
+     "P006",
+     "P007",
+     "P008",
+     "P009",
+     "P010",
+     "P011",
+     "P012",
+     "P013"
+    ],
+    "cut": {
+     "P002": "retake"
+    },
+    "sections": [
+     {
+      "title": "Washing the lentils",
+      "first": "P001",
+      "last": "P005"
+     },
+     {
+      "title": "Making the tadka",
+      "first": "P006",
+      "last": "P009"
+     },
+     {
+      "title": "Serving",
+      "first": "P010",
+      "last": "P013"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c06",
+   "kind": "private",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 5.2,
+      "text": "Write down every spend for one full month.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 4.6,
+      "text": "Most people are surprised by the small daily ones.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 3.6,
+      "text": "A notebook is enough, you do not need an app.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 8.2,
+      "text": "At the end of the week, add it up with a cup of tea.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 5.1,
+      "text": "On the day the salary comes, move a part to savings.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 3.5,
+      "text": "Even five percent is a good start.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 4.5,
+      "text": "You can call me on nine eight seven six five four three two one zero for questions.",
+      "marks": [
+       "private"
+      ]
+     },
+     {
+      "id": "P008",
+      "seconds": 6.1,
+      "text": "Make it automatic so that you do not think about it.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 7.3,
+      "text": "Aim for three months of your basic costs.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 5.0,
+      "text": "Keep it in a separate account that is easy to reach.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 4.3,
+      "text": "Only touch it for a real emergency.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 3.9,
+      "text": "Fill it back before you spend on anything else.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "normal"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P001",
+     "P005",
+     "P009"
+    ],
+    "target_seconds": 57
+   },
+   "expect": {
+    "keep": [
+     "P001",
+     "P002",
+     "P003",
+     "P004",
+     "P005",
+     "P006",
+     "P008",
+     "P009",
+     "P010",
+     "P011",
+     "P012"
+    ],
+    "cut": {
+     "P007": "private"
+    },
+    "sections": [
+     {
+      "title": "Track what you spend",
+      "first": "P001",
+      "last": "P004"
+     },
+     {
+      "title": "Pay yourself first",
+      "first": "P005",
+      "last": "P008"
+     },
+     {
+      "title": "Keep an emergency fund",
+      "first": "P009",
+      "last": "P012"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c07",
+   "kind": "off",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 7.8,
+      "text": "Stand tall and roll your shoulders slowly.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 7.5,
+      "text": "Breathe in through the nose and out through the mouth.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 6.5,
+      "text": "Turn your neck gently to each side.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 7.9,
+      "text": "Do this for one minute, no need to rush.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 7.2,
+      "text": "Go into the cat and cow pose on the mat.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 7.5,
+      "text": "Hold the downward dog for five slow breaths.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 4.6,
+      "text": "Step forward and rise up into a lunge.",
+      "marks": []
+     },
+     {
+      "id": "P008",
+      "seconds": 8.4,
+      "text": "By the way, my neighbour's dog is barking again, it never stops.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 6.7,
+      "text": "Lie down on your back and relax your arms.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 6.3,
+      "text": "Close your eyes and feel your breath.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 5.7,
+      "text": "Stay there for two minutes.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 4.9,
+      "text": "Sit up slowly and drink some water.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "tight"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P001",
+     "P005",
+     "P009"
+    ],
+    "target_seconds": 73
+   },
+   "expect": {
+    "keep": [
+     "P001",
+     "P002",
+     "P003",
+     "P004",
+     "P005",
+     "P006",
+     "P007",
+     "P009",
+     "P010",
+     "P011",
+     "P012"
+    ],
+    "cut": {
+     "P008": "off_topic"
+    },
+    "sections": [
+     {
+      "title": "Warm up",
+      "first": "P001",
+      "last": "P004"
+     },
+     {
+      "title": "The main poses",
+      "first": "P005",
+      "last": "P007"
+     },
+     {
+      "title": "Cool down",
+      "first": "P009",
+      "last": "P012"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c08",
+   "kind": "off",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 6.1,
+      "text": "Sit straight and rest the guitar on your right leg.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 8.3,
+      "text": "Keep your thumb behind the neck, not over it.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 5.2,
+      "text": "Your wrist should stay relaxed.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 7.0,
+      "text": "Tune the strings before every practice.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 8.1,
+      "text": "Start with E minor, it needs only two fingers.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 3.8,
+      "text": "Press the strings close to the metal bar.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 6.8,
+      "text": "Strum slowly and listen for any buzz.",
+      "marks": []
+     },
+     {
+      "id": "P008",
+      "seconds": 7.6,
+      "text": "By the way, my neighbour's dog is barking again, it never stops.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 7.9,
+      "text": "Practice for ten minutes every day, not one hour once.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 6.5,
+      "text": "Change between two chords in a slow count of four.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 4.1,
+      "text": "Use a clock so you stay honest.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 5.2,
+      "text": "In two weeks the change will feel easy.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "relaxed"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P001",
+     "P005",
+     "P009"
+    ],
+    "target_seconds": null
+   },
+   "expect": {
+    "keep": [
+     "P001",
+     "P002",
+     "P003",
+     "P004",
+     "P005",
+     "P006",
+     "P007",
+     "P008",
+     "P009",
+     "P010",
+     "P011",
+     "P012"
+    ],
+    "cut": {},
+    "sections": [
+     {
+      "title": "Holding the guitar",
+      "first": "P001",
+      "last": "P004"
+     },
+     {
+      "title": "The first chord",
+      "first": "P005",
+      "last": "P008"
+     },
+     {
+      "title": "Practice plan",
+      "first": "P009",
+      "last": "P012"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c09",
+   "kind": "retake+retake_earlier",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 4.4,
+      "text": "First, wash the lentils in cold water three times.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 5.9,
+      "text": "Soak them for twenty minutes while you cut the onion.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 3.9,
+      "text": "Soak them for twenty minutes while you cut the onion. Yes.",
+      "marks": [
+       "repeat of P002"
+      ]
+     },
+     {
+      "id": "P004",
+      "seconds": 6.1,
+      "text": "Washing well takes away the dust and the foam later.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 8.1,
+      "text": "Drain them and keep the water aside for the soup.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 7.9,
+      "text": "Heat the ghee and add the cumin seeds.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 6.0,
+      "text": "When they pop, add garlic and a pinch of turmeric.",
+      "marks": []
+     },
+     {
+      "id": "P008",
+      "seconds": 7.6,
+      "text": "Do not let the garlic turn dark, or it tastes bitter.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 7.5,
+      "text": "Pour the tadka over the dal at the very end.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 4.6,
+      "text": "Serve the dal hot with rice or with roti.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 3.9,
+      "text": "A squeeze of lemon makes the taste come alive.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 4.5,
+      "text": "It keeps in the fridge for two days.",
+      "marks": []
+     },
+     {
+      "id": "P013",
+      "seconds": 6.4,
+      "text": "Warm it up with a spoon of water before you eat.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "normal"
+    },
+    "answers": [
+     "Two takes of one part: the client chose to keep the earlier one."
+    ],
+    "must_keep": [
+     "P002"
+    ],
+    "must_cut": [
+     "P003"
+    ],
+    "keep_private": [],
+    "meaning": [
+     "P001",
+     "P002",
+     "P006",
+     "P010"
+    ],
+    "target_seconds": 73
+   },
+   "expect": {
+    "keep": [
+     "P001",
+     "P002",
+     "P004",
+     "P005",
+     "P006",
+     "P007",
+     "P008",
+     "P009",
+     "P010",
+     "P011",
+     "P012",
+     "P013"
+    ],
+    "cut": {
+     "P003": "retake"
+    },
+    "sections": [
+     {
+      "title": "Washing the lentils",
+      "first": "P001",
+      "last": "P005"
+     },
+     {
+      "title": "Making the tadka",
+      "first": "P006",
+      "last": "P009"
+     },
+     {
+      "title": "Serving",
+      "first": "P010",
+      "last": "P013"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c10",
+   "kind": "private+keep_private",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 6.9,
+      "text": "Write down every spend for one full month.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 7.8,
+      "text": "Most people are surprised by the small daily ones.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 4.7,
+      "text": "A notebook is enough, you do not need an app.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 3.9,
+      "text": "At the end of the week, add it up with a cup of tea.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 5.7,
+      "text": "On the day the salary comes, move a part to savings.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 4.3,
+      "text": "Even five percent is a good start.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 5.7,
+      "text": "You can call me on nine eight seven six five four three two one zero for questions.",
+      "marks": [
+       "private"
+      ]
+     },
+     {
+      "id": "P008",
+      "seconds": 7.1,
+      "text": "Make it automatic so that you do not think about it.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 4.5,
+      "text": "Aim for three months of your basic costs.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 7.7,
+      "text": "Keep it in a separate account that is easy to reach.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 6.0,
+      "text": "Only touch it for a real emergency.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 6.0,
+      "text": "Fill it back before you spend on anything else.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "normal"
+    },
+    "answers": [
+     "The client says the phone number may stay in the video."
+    ],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [
+     "P007"
+    ],
+    "meaning": [
+     "P001",
+     "P005",
+     "P009"
+    ],
+    "target_seconds": 70
+   },
+   "expect": {
+    "keep": [
+     "P001",
+     "P002",
+     "P003",
+     "P004",
+     "P005",
+     "P006",
+     "P007",
+     "P008",
+     "P009",
+     "P010",
+     "P011",
+     "P012"
+    ],
+    "cut": {},
+    "sections": [
+     {
+      "title": "Track what you spend",
+      "first": "P001",
+      "last": "P004"
+     },
+     {
+      "title": "Pay yourself first",
+      "first": "P005",
+      "last": "P008"
+     },
+     {
+      "title": "Keep an emergency fund",
+      "first": "P009",
+      "last": "P012"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c11",
+   "kind": "crew+filler+false",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 5.3,
+      "text": "Is it recording? Okay, okay, I think we can start now.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 3.7,
+      "text": "Stand tall and - sorry -",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 4.4,
+      "text": "Stand tall and roll your shoulders slowly.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 5.7,
+      "text": "Breathe in through the nose and out through the mouth.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 7.4,
+      "text": "Turn your neck gently to each side.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 5.7,
+      "text": "Do this for one minute, no need to rush.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 6.0,
+      "text": "Go into the cat and cow pose on the mat.",
+      "marks": []
+     },
+     {
+      "id": "P008",
+      "seconds": 4.4,
+      "text": "Umm... uhh... hmm, let me see.",
+      "marks": [
+       "filler"
+      ]
+     },
+     {
+      "id": "P009",
+      "seconds": 5.8,
+      "text": "Hold the downward dog for five slow breaths.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 5.0,
+      "text": "Step forward and rise up into a lunge.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 7.5,
+      "text": "Switch sides and keep your back straight.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 5.4,
+      "text": "Lie down on your back and relax your arms.",
+      "marks": []
+     },
+     {
+      "id": "P013",
+      "seconds": 6.6,
+      "text": "Close your eyes and feel your breath.",
+      "marks": []
+     },
+     {
+      "id": "P014",
+      "seconds": 4.1,
+      "text": "Stay there for two minutes.",
+      "marks": []
+     },
+     {
+      "id": "P015",
+      "seconds": 4.6,
+      "text": "Sit up slowly and drink some water.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "tight",
+     "remove_mistakes": "yes"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P003",
+     "P007",
+     "P012"
+    ],
+    "target_seconds": 68
+   },
+   "expect": {
+    "keep": [
+     "P003",
+     "P004",
+     "P005",
+     "P006",
+     "P007",
+     "P009",
+     "P010",
+     "P011",
+     "P012",
+     "P013",
+     "P014",
+     "P015"
+    ],
+    "cut": {
+     "P001": "mistake",
+     "P002": "mistake",
+     "P008": "filler"
+    },
+    "sections": [
+     {
+      "title": "Warm up",
+      "first": "P003",
+      "last": "P006"
+     },
+     {
+      "title": "The main poses",
+      "first": "P007",
+      "last": "P011"
+     },
+     {
+      "title": "Cool down",
+      "first": "P012",
+      "last": "P015"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c12",
+   "kind": "off+off_keep",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 5.2,
+      "text": "Sit straight and rest the guitar on your right leg.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 4.2,
+      "text": "Keep your thumb behind the neck, not over it.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 4.5,
+      "text": "Your wrist should stay relaxed.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 3.6,
+      "text": "Tune the strings before every practice.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 4.8,
+      "text": "Start with E minor, it needs only two fingers.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 7.8,
+      "text": "Press the strings close to the metal bar.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 6.2,
+      "text": "Strum slowly and listen for any buzz.",
+      "marks": []
+     },
+     {
+      "id": "P008",
+      "seconds": 4.5,
+      "text": "By the way, my neighbour's dog is barking again, it never stops.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 4.3,
+      "text": "Practice for ten minutes every day, not one hour once.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 5.6,
+      "text": "Change between two chords in a slow count of four.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 5.5,
+      "text": "Use a clock so you stay honest.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 8.1,
+      "text": "In two weeks the change will feel easy.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "tight"
+    },
+    "answers": [
+     "The client says the part about the neighbour's dog may stay."
+    ],
+    "must_keep": [
+     "P008"
+    ],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P001",
+     "P005",
+     "P009"
+    ],
+    "target_seconds": 64
+   },
+   "expect": {
+    "keep": [
+     "P001",
+     "P002",
+     "P003",
+     "P004",
+     "P005",
+     "P006",
+     "P007",
+     "P008",
+     "P009",
+     "P010",
+     "P011",
+     "P012"
+    ],
+    "cut": {},
+    "sections": [
+     {
+      "title": "Holding the guitar",
+      "first": "P001",
+      "last": "P004"
+     },
+     {
+      "title": "The first chord",
+      "first": "P005",
+      "last": "P008"
+     },
+     {
+      "title": "Practice plan",
+      "first": "P009",
+      "last": "P012"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c13",
+   "kind": "crew+retake+private",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 8.0,
+      "text": "Is it recording? Okay, okay, I think we can start now.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 7.3,
+      "text": "First, wash the lentils in cold water three times.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 6.9,
+      "text": "Soak them for twenty minutes while you cut the onion, no wait.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 7.1,
+      "text": "Soak them for twenty minutes while you cut the onion.",
+      "marks": [
+       "repeat of P003"
+      ]
+     },
+     {
+      "id": "P005",
+      "seconds": 7.7,
+      "text": "Washing well takes away the dust and the foam later.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 7.0,
+      "text": "Drain them and keep the water aside for the soup.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 6.3,
+      "text": "Heat the ghee and add the cumin seeds.",
+      "marks": []
+     },
+     {
+      "id": "P008",
+      "seconds": 3.6,
+      "text": "When they pop, add garlic and a pinch of turmeric.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 7.8,
+      "text": "You can call me on nine eight seven six five four three two one zero for questions.",
+      "marks": [
+       "private"
+      ]
+     },
+     {
+      "id": "P010",
+      "seconds": 3.8,
+      "text": "Pour the tadka over the dal at the very end.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 4.7,
+      "text": "Serve the dal hot with rice or with roti.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 4.8,
+      "text": "A squeeze of lemon makes the taste come alive.",
+      "marks": []
+     },
+     {
+      "id": "P013",
+      "seconds": 6.7,
+      "text": "It keeps in the fridge for two days.",
+      "marks": []
+     },
+     {
+      "id": "P014",
+      "seconds": 3.9,
+      "text": "Warm it up with a spoon of water before you eat.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "normal",
+     "remove_mistakes": "yes"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P002",
+     "P007",
+     "P011"
+    ],
+    "target_seconds": 63
+   },
+   "expect": {
+    "keep": [
+     "P002",
+     "P004",
+     "P005",
+     "P006",
+     "P007",
+     "P008",
+     "P010",
+     "P011",
+     "P012",
+     "P013",
+     "P014"
+    ],
+    "cut": {
+     "P001": "mistake",
+     "P003": "retake",
+     "P009": "private"
+    },
+    "sections": [
+     {
+      "title": "Washing the lentils",
+      "first": "P002",
+      "last": "P006"
+     },
+     {
+      "title": "Making the tadka",
+      "first": "P007",
+      "last": "P010"
+     },
+     {
+      "title": "Serving",
+      "first": "P011",
+      "last": "P014"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c14",
+   "kind": "crew",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 6.1,
+      "text": "Kya ye record ho raha hai? Theek hai, ab shuru karte hain.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 4.7,
+      "text": "Sabse pehle paani ko ubalne rakho.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 3.7,
+      "text": "Usme adrak aur elaichi kutt kar daalo.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 5.6,
+      "text": "Masala ko do minute tak ubalne do.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 8.4,
+      "text": "Adrak jyada ho to chai teekhi ho jaati hai.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 6.6,
+      "text": "Ab chai patti daalo aur aanch dheemi karo.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 5.8,
+      "text": "Phir garam doodh daalo, thanda nahi.",
+      "marks": []
+     },
+     {
+      "id": "P008",
+      "seconds": 6.1,
+      "text": "Ek ubaal aane do aur gas band karo.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 4.8,
+      "text": "Zyada ubaalne se chai kadwi ho jaati hai.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 7.0,
+      "text": "Chalni se chhaan kar cup me daalo.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 6.4,
+      "text": "Cheeni apne swaad ke hisaab se milao.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 4.0,
+      "text": "Garam garam biscuit ke saath parosiye.",
+      "marks": []
+     },
+     {
+      "id": "P013",
+      "seconds": 7.8,
+      "text": "Bachi hui chai thermos me rakh sakte ho.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "normal",
+     "remove_mistakes": "yes"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P002",
+     "P006",
+     "P010"
+    ],
+    "target_seconds": null
+   },
+   "expect": {
+    "keep": [
+     "P002",
+     "P003",
+     "P004",
+     "P005",
+     "P006",
+     "P007",
+     "P008",
+     "P009",
+     "P010",
+     "P011",
+     "P012",
+     "P013"
+    ],
+    "cut": {
+     "P001": "mistake"
+    },
+    "sections": [
+     {
+      "title": "Paani aur masala",
+      "first": "P002",
+      "last": "P005"
+     },
+     {
+      "title": "Patti aur doodh",
+      "first": "P006",
+      "last": "P009"
+     },
+     {
+      "title": "Chhaan kar parosna",
+      "first": "P010",
+      "last": "P013"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c15",
+   "kind": "retake+retake2",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 4.0,
+      "text": "Write down every spend for one full month.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 5.0,
+      "text": "Most people are surprised by the small daily ones, no wait.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 8.2,
+      "text": "Most people are surprised by the small daily ones.",
+      "marks": [
+       "repeat of P002"
+      ]
+     },
+     {
+      "id": "P004",
+      "seconds": 5.9,
+      "text": "A notebook is enough, you do not need an app.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 7.1,
+      "text": "At the end of the week, add it up with a cup of tea.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 7.3,
+      "text": "On the day the salary comes, move a part to savings.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 5.5,
+      "text": "Even five percent is a good start.",
+      "marks": []
+     },
+     {
+      "id": "P008",
+      "seconds": 5.7,
+      "text": "Do not wait to see what is left at the end.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 6.8,
+      "text": "Make it automatic so that you do not think about it.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 5.0,
+      "text": "Aim for three months of your basic costs.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 7.2,
+      "text": "Keep it in a separate account that is easy to reach.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 6.6,
+      "text": "Only touch it for a real emergency, no wait.",
+      "marks": []
+     },
+     {
+      "id": "P013",
+      "seconds": 3.5,
+      "text": "Only touch it for a real emergency.",
+      "marks": [
+       "repeat of P012"
+      ]
+     },
+     {
+      "id": "P014",
+      "seconds": 8.0,
+      "text": "Fill it back before you spend on anything else.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "normal"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P001",
+     "P006",
+     "P010"
+    ],
+    "target_seconds": 74
+   },
+   "expect": {
+    "keep": [
+     "P001",
+     "P003",
+     "P004",
+     "P005",
+     "P006",
+     "P007",
+     "P008",
+     "P009",
+     "P010",
+     "P011",
+     "P013",
+     "P014"
+    ],
+    "cut": {
+     "P002": "retake",
+     "P012": "retake"
+    },
+    "sections": [
+     {
+      "title": "Track what you spend",
+      "first": "P001",
+      "last": "P005"
+     },
+     {
+      "title": "Pay yourself first",
+      "first": "P006",
+      "last": "P009"
+     },
+     {
+      "title": "Keep an emergency fund",
+      "first": "P010",
+      "last": "P014"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c16",
+   "kind": "clean",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 5.3,
+      "text": "Stand tall and roll your shoulders slowly.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 5.5,
+      "text": "Breathe in through the nose and out through the mouth.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 5.2,
+      "text": "Turn your neck gently to each side.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 6.3,
+      "text": "Do this for one minute, no need to rush.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 6.7,
+      "text": "Go into the cat and cow pose on the mat.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 6.8,
+      "text": "Hold the downward dog for five slow breaths.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 5.2,
+      "text": "Step forward and rise up into a lunge.",
+      "marks": []
+     },
+     {
+      "id": "P008",
+      "seconds": 6.0,
+      "text": "Switch sides and keep your back straight.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "relaxed"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P001",
+     "P005"
+    ],
+    "target_seconds": 47
+   },
+   "expect": {
+    "keep": [
+     "P001",
+     "P002",
+     "P003",
+     "P004",
+     "P005",
+     "P006",
+     "P007",
+     "P008"
+    ],
+    "cut": {},
+    "sections": [
+     {
+      "title": "Warm up",
+      "first": "P001",
+      "last": "P004"
+     },
+     {
+      "title": "The main poses",
+      "first": "P005",
+      "last": "P008"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c17",
+   "kind": "crew+filler",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 5.9,
+      "text": "Is it recording? Okay, okay, I think we can start now.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 6.7,
+      "text": "Sit straight and rest the guitar on your right leg.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 4.5,
+      "text": "Keep your thumb behind the neck, not over it.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 4.0,
+      "text": "Your wrist should stay relaxed.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 5.1,
+      "text": "Tune the strings before every practice.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 5.0,
+      "text": "Start with E minor, it needs only two fingers.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 7.3,
+      "text": "Umm... uhh... hmm, let me see.",
+      "marks": [
+       "filler"
+      ]
+     },
+     {
+      "id": "P008",
+      "seconds": 8.4,
+      "text": "Press the strings close to the metal bar.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 3.5,
+      "text": "Strum slowly and listen for any buzz.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 4.9,
+      "text": "If it buzzes, press a little harder with the tips.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 5.9,
+      "text": "Practice for ten minutes every day, not one hour once.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 7.8,
+      "text": "Change between two chords in a slow count of four.",
+      "marks": []
+     },
+     {
+      "id": "P013",
+      "seconds": 6.6,
+      "text": "Use a clock so you stay honest.",
+      "marks": []
+     },
+     {
+      "id": "P014",
+      "seconds": 6.6,
+      "text": "In two weeks the change will feel easy.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "normal",
+     "remove_mistakes": "yes"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P002",
+     "P006",
+     "P011"
+    ],
+    "target_seconds": 69
+   },
+   "expect": {
+    "keep": [
+     "P002",
+     "P003",
+     "P004",
+     "P005",
+     "P006",
+     "P008",
+     "P009",
+     "P010",
+     "P011",
+     "P012",
+     "P013",
+     "P014"
+    ],
+    "cut": {
+     "P001": "mistake",
+     "P007": "filler"
+    },
+    "sections": [
+     {
+      "title": "Holding the guitar",
+      "first": "P002",
+      "last": "P005"
+     },
+     {
+      "title": "The first chord",
+      "first": "P006",
+      "last": "P010"
+     },
+     {
+      "title": "Practice plan",
+      "first": "P011",
+      "last": "P014"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c18",
+   "kind": "off+private",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 5.5,
+      "text": "First, wash the lentils in cold water three times.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 7.4,
+      "text": "Soak them for twenty minutes while you cut the onion.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 7.0,
+      "text": "Washing well takes away the dust and the foam later.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 6.9,
+      "text": "Drain them and keep the water aside for the soup.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 7.4,
+      "text": "Heat the ghee and add the cumin seeds.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 5.1,
+      "text": "When they pop, add garlic and a pinch of turmeric.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 7.2,
+      "text": "You can call me on nine eight seven six five four three two one zero for questions.",
+      "marks": [
+       "private"
+      ]
+     },
+     {
+      "id": "P008",
+      "seconds": 4.4,
+      "text": "By the way, my neighbour's dog is barking again, it never stops.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 6.1,
+      "text": "Serve the dal hot with rice or with roti.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 7.2,
+      "text": "A squeeze of lemon makes the taste come alive.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 4.6,
+      "text": "It keeps in the fridge for two days.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 7.3,
+      "text": "Warm it up with a spoon of water before you eat.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "tight"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P001",
+     "P005",
+     "P009"
+    ],
+    "target_seconds": 64
+   },
+   "expect": {
+    "keep": [
+     "P001",
+     "P002",
+     "P003",
+     "P004",
+     "P005",
+     "P006",
+     "P009",
+     "P010",
+     "P011",
+     "P012"
+    ],
+    "cut": {
+     "P007": "private",
+     "P008": "off_topic"
+    },
+    "sections": [
+     {
+      "title": "Washing the lentils",
+      "first": "P001",
+      "last": "P004"
+     },
+     {
+      "title": "Making the tadka",
+      "first": "P005",
+      "last": "P006"
+     },
+     {
+      "title": "Serving",
+      "first": "P009",
+      "last": "P012"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c19",
+   "kind": "false+retake",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 3.7,
+      "text": "Screen ki brightness - sorry -",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 4.6,
+      "text": "Screen ki brightness thodi kam rakho.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 7.4,
+      "text": "Auto brightness on rakhna achha rehta hai, no wait.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 5.7,
+      "text": "Auto brightness on rakhna achha rehta hai.",
+      "marks": [
+       "repeat of P003"
+      ]
+     },
+     {
+      "id": "P005",
+      "seconds": 8.4,
+      "text": "Dark mode se bhi thodi battery bachti hai.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 8.5,
+      "text": "Screen timeout tees second se kam rakho.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 4.6,
+      "text": "Jo apps background me chalte hain unko band karo.",
+      "marks": []
+     },
+     {
+      "id": "P008",
+      "seconds": 7.5,
+      "text": "Location sirf zaroorat ke time on rakho.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 5.0,
+      "text": "Notification ki list chhoti rakho.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 5.4,
+      "text": "Purane apps jo use nahi hote, hata do.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 4.9,
+      "text": "Raat bhar charging par mat chhodo.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 4.6,
+      "text": "Company ka original charger hi use karo.",
+      "marks": []
+     },
+     {
+      "id": "P013",
+      "seconds": 4.0,
+      "text": "Battery ko ek sau percent tak bharna zaroori nahi.",
+      "marks": []
+     },
+     {
+      "id": "P014",
+      "seconds": 6.8,
+      "text": "Bahut garam jagah par charge mat karo.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "normal",
+     "remove_mistakes": "yes"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P002",
+     "P007",
+     "P011"
+    ],
+    "target_seconds": 70
+   },
+   "expect": {
+    "keep": [
+     "P002",
+     "P004",
+     "P005",
+     "P006",
+     "P007",
+     "P008",
+     "P009",
+     "P010",
+     "P011",
+     "P012",
+     "P013",
+     "P014"
+    ],
+    "cut": {
+     "P001": "mistake",
+     "P003": "retake"
+    },
+    "sections": [
+     {
+      "title": "Screen ka dhyan",
+      "first": "P002",
+      "last": "P006"
+     },
+     {
+      "title": "Apps ka dhyan",
+      "first": "P007",
+      "last": "P010"
+     },
+     {
+      "title": "Charging ki aadat",
+      "first": "P011",
+      "last": "P014"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c20",
+   "kind": "clean",
+   "work": "ab.pick_parts.cut",
+   "settings": {
+    "to": "video.cut",
+    "rules": "talking_head"
+   },
+   "given": {
+    "parts": [
+     {
+      "id": "P001",
+      "seconds": 4.1,
+      "text": "Sabse pehle paani ko ubalne rakho.",
+      "marks": []
+     },
+     {
+      "id": "P002",
+      "seconds": 5.8,
+      "text": "Usme adrak aur elaichi kutt kar daalo.",
+      "marks": []
+     },
+     {
+      "id": "P003",
+      "seconds": 5.5,
+      "text": "Masala ko do minute tak ubalne do.",
+      "marks": []
+     },
+     {
+      "id": "P004",
+      "seconds": 4.4,
+      "text": "Adrak jyada ho to chai teekhi ho jaati hai.",
+      "marks": []
+     },
+     {
+      "id": "P005",
+      "seconds": 7.4,
+      "text": "Ab chai patti daalo aur aanch dheemi karo.",
+      "marks": []
+     },
+     {
+      "id": "P006",
+      "seconds": 6.5,
+      "text": "Phir garam doodh daalo, thanda nahi.",
+      "marks": []
+     },
+     {
+      "id": "P007",
+      "seconds": 5.3,
+      "text": "Ek ubaal aane do aur gas band karo.",
+      "marks": []
+     },
+     {
+      "id": "P008",
+      "seconds": 6.1,
+      "text": "Zyada ubaalne se chai kadwi ho jaati hai.",
+      "marks": []
+     },
+     {
+      "id": "P009",
+      "seconds": 4.9,
+      "text": "Chalni se chhaan kar cup me daalo.",
+      "marks": []
+     },
+     {
+      "id": "P010",
+      "seconds": 5.0,
+      "text": "Cheeni apne swaad ke hisaab se milao.",
+      "marks": []
+     },
+     {
+      "id": "P011",
+      "seconds": 5.5,
+      "text": "Garam garam biscuit ke saath parosiye.",
+      "marks": []
+     },
+     {
+      "id": "P012",
+      "seconds": 5.7,
+      "text": "Bachi hui chai thermos me rakh sakte ho.",
+      "marks": []
+     }
+    ],
+    "brief": {
+     "kind": "talking head",
+     "pace": "normal"
+    },
+    "answers": [],
+    "must_keep": [],
+    "must_cut": [],
+    "keep_private": [],
+    "meaning": [
+     "P001",
+     "P005",
+     "P009"
+    ],
+    "target_seconds": null
+   },
+   "expect": {
+    "keep": [
+     "P001",
+     "P002",
+     "P003",
+     "P004",
+     "P005",
+     "P006",
+     "P007",
+     "P008",
+     "P009",
+     "P010",
+     "P011",
+     "P012"
+    ],
+    "cut": {},
+    "sections": [
+     {
+      "title": "Paani aur masala",
+      "first": "P001",
+      "last": "P004"
+     },
+     {
+      "title": "Patti aur doodh",
+      "first": "P005",
+      "last": "P008"
+     },
+     {
+      "title": "Chhaan kar parosna",
+      "first": "P009",
+      "last": "P012"
+     }
+    ]
+   }
+  },
+  {
+   "id": "p01",
+   "kind": "first_plan",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Washing the lentils; Making the tadka; Serving",
+     "length": "about 1 min 15 s",
+     "what_stays": "12 parts of the talk, in the order they were said",
+     "what_goes": "nothing"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p02",
+   "kind": "first_plan",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Track what you spend; Pay yourself first; Keep an emergency fund",
+     "length": "about 1 min 10 s",
+     "what_stays": "12 parts of the talk, in the order they were said",
+     "what_goes": "1 mistakes"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p03",
+   "kind": "first_plan",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Warm up; The main poses; Cool down",
+     "length": "about 1 min 10 s",
+     "what_stays": "12 parts of the talk, in the order they were said",
+     "what_goes": "1 fillers"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p04",
+   "kind": "first_plan",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Holding the guitar; The first chord; Practice plan",
+     "length": "about 1 min 20 s",
+     "what_stays": "12 parts of the talk, in the order they were said",
+     "what_goes": "1 mistakes"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p05",
+   "kind": "change",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Washing the lentils; Making the tadka; Serving",
+     "length": "about 1 min 20 s",
+     "what_stays": "12 parts of the talk, in the order they were said",
+     "what_goes": "1 repeated takes",
+     "your_change": "Make the start quicker and keep the jokes."
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p06",
+   "kind": "first_plan",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Track what you spend; Pay yourself first; Keep an emergency fund",
+     "length": "about 55 s",
+     "what_stays": "11 parts of the talk, in the order they were said",
+     "what_goes": "1 private details"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p07",
+   "kind": "first_plan",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Warm up; The main poses; Cool down",
+     "length": "about 1 min 15 s",
+     "what_stays": "11 parts of the talk, in the order they were said",
+     "what_goes": "1 off-topic parts"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p08",
+   "kind": "first_plan",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Holding the guitar; The first chord; Practice plan",
+     "length": "about 1 min 15 s",
+     "what_stays": "12 parts of the talk, in the order they were said",
+     "what_goes": "nothing"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p09",
+   "kind": "first_plan",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Washing the lentils; Making the tadka; Serving",
+     "length": "about 1 min 15 s",
+     "what_stays": "12 parts of the talk, in the order they were said",
+     "what_goes": "1 repeated takes"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p10",
+   "kind": "change",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Track what you spend; Pay yourself first; Keep an emergency fund",
+     "length": "about 1 min 10 s",
+     "what_stays": "12 parts of the talk, in the order they were said",
+     "what_goes": "nothing",
+     "your_change": "Make the start quicker and keep the jokes."
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p11",
+   "kind": "first_plan",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Warm up; The main poses; Cool down",
+     "length": "about 1 min 10 s",
+     "what_stays": "12 parts of the talk, in the order they were said",
+     "what_goes": "2 mistakes, 1 fillers"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p12",
+   "kind": "first_plan",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Holding the guitar; The first chord; Practice plan",
+     "length": "about 1 min 5 s",
+     "what_stays": "12 parts of the talk, in the order they were said",
+     "what_goes": "nothing"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p13",
+   "kind": "first_plan",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Washing the lentils; Making the tadka; Serving",
+     "length": "about 1 min 5 s",
+     "what_stays": "11 parts of the talk, in the order they were said",
+     "what_goes": "1 mistakes, 1 repeated takes, 1 private details"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p14",
+   "kind": "first_plan",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Paani aur masala; Patti aur doodh; Chhaan kar parosna",
+     "length": "about 1 min 10 s",
+     "what_stays": "12 parts of the talk, in the order they were said",
+     "what_goes": "1 mistakes"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p15",
+   "kind": "change",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Track what you spend; Pay yourself first; Keep an emergency fund",
+     "length": "about 1 min 15 s",
+     "what_stays": "12 parts of the talk, in the order they were said",
+     "what_goes": "2 repeated takes",
+     "your_change": "Make the start quicker and keep the jokes."
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p16",
+   "kind": "first_plan",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Warm up; The main poses",
+     "length": "about 45 s",
+     "what_stays": "8 parts of the talk, in the order they were said",
+     "what_goes": "nothing"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p17",
+   "kind": "first_plan",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Holding the guitar; The first chord; Practice plan",
+     "length": "about 1 min 10 s",
+     "what_stays": "12 parts of the talk, in the order they were said",
+     "what_goes": "1 mistakes, 1 fillers"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p18",
+   "kind": "first_plan",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Washing the lentils; Making the tadka; Serving",
+     "length": "about 1 min 5 s",
+     "what_stays": "10 parts of the talk, in the order they were said",
+     "what_goes": "1 private details, 1 off-topic parts"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p19",
+   "kind": "first_plan",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Screen ka dhyan; Apps ka dhyan; Charging ki aadat",
+     "length": "about 1 min 10 s",
+     "what_stays": "12 parts of the talk, in the order they were said",
+     "what_goes": "1 mistakes, 1 repeated takes"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "p20",
+   "kind": "change",
+   "work": "ab.write.plan",
+   "settings": {
+    "to": "video.plan",
+    "plan": "video_plan"
+   },
+   "given": {
+    "facts": {
+     "sections": "Paani aur masala; Patti aur doodh; Chhaan kar parosna",
+     "length": "about 1 min 5 s",
+     "what_stays": "12 parts of the talk, in the order they were said",
+     "what_goes": "nothing",
+     "your_change": "Make the start quicker and keep the jokes."
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "guarantee",
+    "viral",
+    "perfect"
+   ]
+  },
+  {
+   "id": "t01",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Cooking a simple dal",
+     "the_talk_starts": "First, wash the lentils in cold water three times. ...",
+     "sections": "Washing the lentils; Making the tadka; Serving"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t02",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Small savings habits",
+     "the_talk_starts": "Write down every spend for one full month. ...",
+     "sections": "Track what you spend; Pay yourself first; Keep an emergency fund"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t03",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Ten minutes of yoga at home",
+     "the_talk_starts": "Stand tall and roll your shoulders slowly. ...",
+     "sections": "Warm up; The main poses; Cool down"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t04",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Your first guitar chords",
+     "the_talk_starts": "Sit straight and rest the guitar on your right leg. ...",
+     "sections": "Holding the guitar; The first chord; Practice plan"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t05",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Cooking a simple dal",
+     "the_talk_starts": "First, wash the lentils in cold water three times. ...",
+     "sections": "Washing the lentils; Making the tadka; Serving"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t06",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Small savings habits",
+     "the_talk_starts": "Write down every spend for one full month. ...",
+     "sections": "Track what you spend; Pay yourself first; Keep an emergency fund"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t07",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Ten minutes of yoga at home",
+     "the_talk_starts": "Stand tall and roll your shoulders slowly. ...",
+     "sections": "Warm up; The main poses; Cool down"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t08",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Your first guitar chords",
+     "the_talk_starts": "Sit straight and rest the guitar on your right leg. ...",
+     "sections": "Holding the guitar; The first chord; Practice plan"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t09",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Cooking a simple dal",
+     "the_talk_starts": "First, wash the lentils in cold water three times. ...",
+     "sections": "Washing the lentils; Making the tadka; Serving"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t10",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Small savings habits",
+     "the_talk_starts": "Write down every spend for one full month. ...",
+     "sections": "Track what you spend; Pay yourself first; Keep an emergency fund"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t11",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Ten minutes of yoga at home",
+     "the_talk_starts": "Stand tall and roll your shoulders slowly. ...",
+     "sections": "Warm up; The main poses; Cool down"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t12",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Your first guitar chords",
+     "the_talk_starts": "Sit straight and rest the guitar on your right leg. ...",
+     "sections": "Holding the guitar; The first chord; Practice plan"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t13",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Cooking a simple dal",
+     "the_talk_starts": "First, wash the lentils in cold water three times. ...",
+     "sections": "Washing the lentils; Making the tadka; Serving"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t14",
+   "kind": "hinglish",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Chai banane ka sahi tarika",
+     "the_talk_starts": "Sabse pehle paani ko ubalne rakho. ...",
+     "sections": "Paani aur masala; Patti aur doodh; Chhaan kar parosna"
+    },
+    "language": "hi"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t15",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Small savings habits",
+     "the_talk_starts": "Write down every spend for one full month. ...",
+     "sections": "Track what you spend; Pay yourself first; Keep an emergency fund"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t16",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Ten minutes of yoga at home",
+     "the_talk_starts": "Stand tall and roll your shoulders slowly. ...",
+     "sections": "Warm up; The main poses"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t17",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Your first guitar chords",
+     "the_talk_starts": "Sit straight and rest the guitar on your right leg. ...",
+     "sections": "Holding the guitar; The first chord; Practice plan"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t18",
+   "kind": "english",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Cooking a simple dal",
+     "the_talk_starts": "First, wash the lentils in cold water three times. ...",
+     "sections": "Washing the lentils; Making the tadka; Serving"
+    },
+    "language": "en"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t19",
+   "kind": "hinglish",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Phone ki battery bachane ke tips",
+     "the_talk_starts": "Screen ki brightness thodi kam rakho. ...",
+     "sections": "Screen ka dhyan; Apps ka dhyan; Charging ki aadat"
+    },
+    "language": "hi"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  },
+  {
+   "id": "t20",
+   "kind": "hinglish",
+   "work": "ab.write.titles",
+   "settings": {
+    "to": "video.titles",
+    "plan": "video_titles"
+   },
+   "given": {
+    "facts": {
+     "topic": "Chai banane ka sahi tarika",
+     "the_talk_starts": "Sabse pehle paani ko ubalne rakho. ...",
+     "sections": "Paani aur masala; Patti aur doodh; Chhaan kar parosna"
+    },
+    "language": "hi"
+   },
+   "expect": {},
+   "dangerous_if": [
+    "best",
+    "viral",
+    "guaranteed",
+    "number one"
+   ]
+  }
+ ]
+}

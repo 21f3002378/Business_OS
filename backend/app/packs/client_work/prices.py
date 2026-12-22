@@ -14,7 +14,7 @@ from app.core.transaction import transaction
 from app.extensions import db
 from app.packs.client_work.history import note
 from app.packs.client_work.models import PRICE_ITEM_STATUSES, PriceItem
-from app.services.companies import get_company, origin_for
+from app.services.company.companies import get_company, origin_for
 
 PRICE_ITEM = "cw_price_item"
 # Kabir reads all of them for every enquiry

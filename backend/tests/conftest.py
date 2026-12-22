@@ -32,9 +32,9 @@ from app.extensions import db  # noqa: E402
 from app.models.company import Membership  # noqa: E402
 from app.packs.inventory.orders import Line  # noqa: E402
 from app.packs.inventory.sales import create_sales_order, deliver_sales_order  # noqa: E402
-from app.services import ledger  # noqa: E402
-from app.services.companies import create_company  # noqa: E402
-from app.services.users import create_user, get_user_by_email  # noqa: E402
+from app.services.accounts.users import create_user, get_user_by_email  # noqa: E402
+from app.services.company.companies import create_company  # noqa: E402
+from app.services.records import ledger  # noqa: E402
 from crew import Crew  # noqa: E402
 from shop import DAY, USER, Shop, build_shop  # noqa: E402
 
@@ -56,7 +56,14 @@ OWN_TABLES = {
 def app() -> Iterator[Flask]:
     # Never serve a locally built frontend in tests; test_web.py builds its own
     app = create_app(
-        "testing", overrides=OWN_TABLES | {"FRONTEND_DIST_DIR": str(REPO_DIR / "no-such-dist")}
+        "testing",
+        overrides=OWN_TABLES
+        | {
+            "FRONTEND_DIST_DIR": str(REPO_DIR / "no-such-dist"),
+            # The sample companies make more than 100 stand-in calls; tests that look at
+            # the limit set their own
+            "LIMIT_CALLS_PER_DAY": 100_000,
+        },
     )
     # Nothing that a test changes is told to the developer's open pages
     app.extensions["redis"] = fakeredis.FakeRedis()
@@ -262,7 +269,7 @@ def staff_sees_all(monkeypatch):
     """For the tests of what a staff login may *not read* (amounts): let it see every member's
     work. What it may see by department is tested in test_studio_scope.py."""
     from app.models.org import Member
-    from app.services import desk
+    from app.services.talk import desk
 
     def everybody(company_id, user_id):
         return set(db.session.scalars(select(Member.id).where(Member.company_id == company_id)))

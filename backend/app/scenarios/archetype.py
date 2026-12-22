@@ -1,6 +1,6 @@
 """Scenario Kit stage 1: what is typical for one industry (design-v3 section 12).
 
-An archetype is a JSON file in ``scenarios_data/archetypes``. Every number in it says
+An archetype is a JSON file in ``catalog/scenarios/archetypes``. Every number in it says
 where it comes from: a research card such as H1 or O3, or "assumption". Assumptions
 shape made-up sample data only; they are never defaults for a real company (D16).
 """

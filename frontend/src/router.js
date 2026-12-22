@@ -33,6 +33,12 @@ export const routes = [
     meta: { needsAdmin: true },
   },
   {
+    path: '/review/:token',
+    name: 'review',
+    component: () => import('@/views/ReviewPage.vue'),
+    meta: { public: true, skipSession: true },
+  },
+  {
     path: '/unavailable',
     name: 'unavailable',
     component: () => import('@/views/UnavailableView.vue'),
@@ -138,6 +144,11 @@ export const routes = [
           },
           { path: 'use', name: 'use', component: () => import('@/views/UseView.vue') },
           { path: 'files', name: 'files', component: () => import('@/views/FilesView.vue') },
+          {
+            path: 'machines',
+            name: 'machines',
+            component: () => import('@/views/MachinesView.vue'),
+          },
         ],
       },
       {

@@ -16,17 +16,18 @@ from app.models.imports import ImportBatch
 from app.models.invitation import Invitation
 from app.models.ledger import LedgerEntry
 from app.models.lists import CustomList, CustomRow
+from app.models.media import MediaFile, MediaMachine, MediaTranscript
 from app.models.org import Department, Member
 from app.models.push import PushSubscription
 from app.models.talk import TalkMessage, TalkNote
 from app.models.work import (
-    Playbook,
-    PlaybookRun,
     Run,
     RunStep,
     Task,
     TaskDependency,
     Trigger,
+    Workflow,
+    WorkflowRun,
 )
 from app.models.workforce import EmployeeSpec
 from app.models.written import WrittenDown
@@ -41,6 +42,9 @@ __all__ = [
     "Company",
     "CompanyFile",
     "CompanyFilePiece",
+    "MediaFile",
+    "MediaMachine",
+    "MediaTranscript",
     "CompanyForm",
     "WrongResult",
     "CompanyPack",
@@ -58,8 +62,8 @@ __all__ = [
     "LedgerEntry",
     "Member",
     "Membership",
-    "Playbook",
-    "PlaybookRun",
+    "Workflow",
+    "WorkflowRun",
     "PushSubscription",
     "Policy",
     "Role",

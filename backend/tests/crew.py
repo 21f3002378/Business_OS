@@ -8,16 +8,16 @@ from typing import Any
 
 from sqlalchemy import delete, select
 
-from app.core.employee_spec import EmployeeSpecDoc
 from app.core.history import Actor
 from app.core.task_kinds import TaskKind, register_task_kinds
+from app.engine.catalog.employee_spec import EmployeeSpecDoc
 from app.extensions import db
 from app.models.company import Company
 from app.models.org import Member
 from app.models.work import Run, Task, Trigger
 from app.models.workforce import EmployeeSpec
-from app.services.specs import install_spec
-from app.services.tasks import create_task
+from app.services.company.specs import install_spec
+from app.services.work.tasks import create_task
 
 KIND = "test.work"
 

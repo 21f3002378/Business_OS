@@ -16,39 +16,33 @@ from dataclasses import asdict, dataclass
 from decimal import Decimal
 from typing import Any
 
-from app.abilities.values import stands_in
 from app.core import guide
-from app.core.employee_spec import TaskType
 from app.core.fact_check import FactBook, proper_names, spoken_date
 from app.core.history import Actor
 from app.core.live import announce
 from app.core.looks import Seen, Source, get_look, looks_for
 from app.core.names import ALL_WORDS, Names
-from app.core.packs import enabled_packs
 from app.core.periods import PERIODS, period_named
-from app.core.reading import quick
 from app.core.sentences import LANGUAGES, ready_questions, say
 from app.core.task_kinds import TaskContext, TaskKind, TaskStopped, WaitUntil
 from app.core.transaction import read_only, transaction
+from app.engine.abilities.values import stands_in
+from app.engine.agent import Brief, answer_from_facts, may_ask
+from app.engine.catalog.employee_spec import TaskType
+from app.engine.packs import enabled_packs
+from app.engine.steps import record
 from app.extensions import db
 from app.models.company import Company
 from app.models.org import Member
 from app.models.talk import TalkMessage
-from app.runtime.agent import Brief, answer_from_facts, may_ask
-from app.runtime.steps import record
-from app.services import (
-    company_profile,
-    credits,
-    first_steps,
-    people,
-    ready_answers,
-    talk,
-    team_plan,
-)
-from app.services import wishes as wishes_service
-from app.services.companies import get_company, today_in
-from app.services.tasks import now_utc
+from app.services.company import company_profile, first_steps, people, team_plan
+from app.services.company.companies import get_company, today_in
+from app.services.talk import talk
+from app.services.talk import wishes as wishes_service
+from app.services.work import credits, ready_answers
+from app.services.work.tasks import now_utc
 from app.workforce import talk_people, talk_plain, talk_team, talk_writing
+from app.workforce.reading import quick
 
 logger = logging.getLogger(__name__)
 
@@ -105,10 +99,12 @@ wish:
   "where do I ...", "... kaise", "... kahan". Also when it is about limits, credits, rules,
   people or the control room.
 - add_people: they ask you to add people, jobs or roles to the team, for example
-  "add a tester and a code reviewer".
+  "add a tester and a code reviewer", or they give the names of people.
 - plan_team: they tell you a goal that needs new employees or departments, or ask whom they need,
   without naming the jobs themselves: "I want to sell online", "set up marketing and support",
-  "which team do I need". Named jobs stay add_people.
+  "which team do I need". Also when they ask for an AI employee or agent for a kind of work, or
+  say they need "an editor" or "a video editor", with no person's name: the app has posts for
+  such work. Named jobs of named people stay add_people.
 - lost: they do not understand what to do, ask for help, ask what you can do or what this app is
   for, only greet you, or write something with no clear wish ("help", "hello?", "tell me
   anything", "where do I start").

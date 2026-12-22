@@ -9,14 +9,14 @@ from sqlalchemy import select
 
 from app.config import BACKEND_DIR
 from app.core.history import Actor
+from app.engine.execution import execute_task
+from app.engine.gateway.adapters.fake import FakeAdapter, fill
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter, fill
 from app.models.control import Approval
 from app.models.org import Member
 from app.models.work import Task
-from app.services.approvals import decide
-from app.services.execution import execute_task
-from app.services.hiring import ask_to_hire
+from app.services.company.hiring import ask_to_hire
+from app.services.work.approvals import decide
 
 USER = Actor(kind="user", id="1")
 SENTENCES = json.loads((BACKEND_DIR / "evals" / "hiring_sentences.json").read_text("utf-8"))[

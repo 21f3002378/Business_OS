@@ -18,16 +18,16 @@ from app.core.scope import scoped
 from app.core.spoken_numbers import in_digits
 from app.core.task_kinds import NeedsHelp, TaskContext, TaskKind, WaitUntil
 from app.core.words import list_words, says
+from app.engine.agent import Brief, answer_from_facts
+from app.engine.data_rule import ai_may_read
+from app.engine.steps import record
 from app.extensions import db
 from app.models.contact import Contact
 from app.packs.client_work.enquiries import get_enquiry
 from app.packs.client_work.figures import MOST_OF_ONE
 from app.packs.client_work.models import Enquiry, PriceItem
 from app.packs.client_work.prices import price_list
-from app.runtime.agent import Brief, answer_from_facts
-from app.runtime.data_rule import ai_may_read
-from app.runtime.steps import record
-from app.services.contacts import without_people
+from app.services.records.contacts import without_people
 
 READ_ENQUIRY = "cw.read_enquiry"
 THE_CLIENT = "the client"

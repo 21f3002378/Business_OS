@@ -5,8 +5,8 @@ import InputNumber from 'primevue/inputnumber'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { changeTrust } from '@/api/members.js'
-import EmployeeSupervision from '@/components/EmployeeSupervision.vue'
-import TrustLevels from '@/components/TrustLevels.vue'
+import EmployeeSupervision from '@/components/office/EmployeeSupervision.vue'
+import TrustLevels from '@/components/office/TrustLevels.vue'
 
 vi.mock('@/api/members.js', () => ({ changeTrust: vi.fn(), takeStep: vi.fn() }))
 

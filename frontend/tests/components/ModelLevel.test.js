@@ -3,7 +3,7 @@ import PrimeVue from 'primevue/config'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getModelLevel, setModelLevel } from '@/api/members.js'
-import ModelLevel from '@/components/ModelLevel.vue'
+import ModelLevel from '@/components/office/ModelLevel.vue'
 
 vi.mock('@/api/members.js', () => ({ getModelLevel: vi.fn(), setModelLevel: vi.fn() }))
 

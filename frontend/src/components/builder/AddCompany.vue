@@ -3,10 +3,10 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { startDraft } from '@/api/builder.js'
-import ArchivedCompanies from '@/components/ArchivedCompanies.vue'
+import ArchivedCompanies from '@/components/builder/ArchivedCompanies.vue'
 import DescribeForm from '@/components/builder/DescribeForm.vue'
 import OpenDrafts from '@/components/builder/OpenDrafts.vue'
-import CreateCompanyForm from '@/components/CreateCompanyForm.vue'
+import CreateCompanyForm from '@/components/builder/CreateCompanyForm.vue'
 import { useRemembered } from '@/composables/useRemembered.js'
 import { useSessionStore } from '@/stores/session.js'
 

@@ -83,8 +83,10 @@ async function readJson(response) {
  */
 export async function request(method, path, { body, signal } = {}) {
   const headers = { Accept: 'application/json' }
+  const raw = typeof Blob !== 'undefined' && body instanceof Blob
   if (body !== undefined) {
-    headers['Content-Type'] = 'application/json'
+    // A part of a big file goes as it is; everything else is JSON
+    headers['Content-Type'] = raw ? 'application/octet-stream' : 'application/json'
   }
   if (!SAFE_METHODS.has(method)) {
     const token = readCookie(CSRF_COOKIE)
@@ -96,7 +98,7 @@ export async function request(method, path, { body, signal } = {}) {
     response = await fetch(`${API_BASE}${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : raw ? body : JSON.stringify(body),
       credentials: 'same-origin',
       signal,
     })

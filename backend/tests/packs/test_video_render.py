@@ -1,0 +1,295 @@
+"""S39-05 and S39-06: render a cut with ffmpeg, then check it by code. Sample media only, made
+by ffmpeg in the test's own folder."""
+
+import uuid
+
+import pytest
+from media import clip, needs_ffmpeg
+from studio import USER
+
+from app.engine.tools import jobs
+from app.engine.tools.media import check, ffmpeg, render, store, uploads
+from app.engine.tools.media.edit_list import build
+from app.engine.tools.media.phrases import Phrase
+from app.extensions import db
+from app.models.media import MediaFile, MediaTranscript
+from app.packs.video import rendering
+from app.packs.video.models import VideoCut
+
+pytestmark = needs_ffmpeg
+
+# Tone (speech) 0-6 s, quiet, tone 7.5-9 s, quiet, tone 10-14.5 s
+SPOKEN = ((0.0, 6.0), (7.5, 9.0), (10.0, 14.5))
+PHRASES = [
+    Phrase("P001", "f", 0.2, 5.8, ""),
+    Phrase("P002", "f", 7.6, 8.9, ""),
+    Phrase("P003", "f", 10.1, 13.9, ""),
+]
+NAMES = ("alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel")
+
+
+def _words():
+    made, number = [], 0
+    for phrase in PHRASES:
+        start = phrase.start
+        while start + 0.4 <= phrase.end + 1e-6:
+            made.append({"text": NAMES[number % len(NAMES)], "start": start, "end": start + 0.4})
+            start, number = round(start + 0.5, 3), number + 1
+        made[-1]["end"] = phrase.end
+    return made
+
+
+def _talk(path):
+    """A picture all the time, and tones where somebody would be talking."""
+    parts, inputs, last = [], [], 0.0
+    for start, end in SPOKEN:
+        if start > last:
+            inputs += ["-f", "lavfi", "-i", f"anullsrc=r=48000:cl=mono:d={start - last}"]
+            parts.append(len(parts) + 1)
+        inputs += [
+            "-f",
+            "lavfi",
+            "-i",
+            f"sine=frequency=300:sample_rate=48000:duration={end - start}",
+        ]
+        parts.append(len(parts) + 1)
+        last = end
+    joined = "".join(f"[{each}]" for each in parts)
+    ffmpeg.run_ffmpeg(
+        [
+            "-f", "lavfi", "-i", "testsrc2=size=320x240:rate=25", *inputs,
+            "-filter_complex", f"{joined}concat=n={len(parts)}:v=0:a=1[a]",
+            "-map", "0:v", "-map", "[a]", "-t", str(last),
+            "-pix_fmt", "yuv420p", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac",
+            str(path),
+        ]
+    )  # fmt: skip
+    return path
+
+
+def _music(path, seconds=6.0):
+    ffmpeg.run_ffmpeg(
+        ["-f", "lavfi", "-i", f"sine=frequency=520:duration={seconds}", "-ac", "2", str(path)]
+    )
+    return path
+
+
+@pytest.fixture
+def order(studio, app, tmp_path, monkeypatch):
+    """An order with its talk, its words and a music file, and a cut with an edit list."""
+    monkeypatch.setitem(app.config, "MEDIA_DIR", str(tmp_path / "media"))
+    enquiry = studio.enquiry()
+
+    def add(path, role):
+        return uploads.add_local(
+            studio.company_id, path, owner_type="order", owner_id=enquiry.id, role=role, actor=USER
+        )
+
+    talk = add(_talk(tmp_path / "talk.mp4"), "main")
+    music = add(_music(tmp_path / "music.wav"), "music")
+    db.session.add(
+        MediaTranscript(
+            company_id=studio.company_id,
+            file_id=talk.id,
+            engine="fake",
+            model="f",
+            language="en",
+            words=_words(),
+            data_origin="system",
+        )
+    )
+    edit = build(
+        source=str(talk.id),
+        words=_words(),
+        phrases=PHRASES,
+        keep=["P001", "P003"],
+        sections=[{"title": "All of it", "first": "P001", "last": "P003"}],
+        captions="simple",
+        burn=True,
+        zoom="some",
+        grade="warm",
+        music={"file_id": str(music.id)},
+        name_line="Asha Rao",
+    )
+    cut = VideoCut(
+        company_id=studio.company_id,
+        enquiry_id=enquiry.id,
+        state="cut",
+        edit_list=edit,
+        plan={"target_seconds": 10, "shape": "4:3"},
+    )
+    db.session.add(cut)
+    db.session.commit()
+    order = type("Order", (), {})()
+    order.company_id, order.cut, order.talk, order.tmp = studio.company_id, cut, talk, tmp_path
+    return order
+
+
+@pytest.fixture
+def no_noto(monkeypatch):
+    """Noto is looked for under a name no machine has: the fallback font must be used, and said."""
+    monkeypatch.setitem(render.WANTED_FONTS, "latin", ("NoSuchFont-Regular.ttf",))
+    try:
+        render.find_font("text")
+    except jobs.JobFailed:
+        pytest.skip("this machine has none of the fallback fonts either")
+
+
+def run(job, order, **more):
+    return job(order.company_id, uuid.uuid4(), {"cut_id": str(order.cut.id), **more})
+
+
+def test_the_jobs_wait_for_a_machine_that_can_render(app):
+    for key in ("media.render", "media.check"):
+        job = jobs.get_job(key)
+        assert (job.queue, job.needs, job.pack) == ("media", ("render",), "video")
+
+
+def test_a_preview_has_the_length_and_the_loudness_of_the_edit_list(order, no_noto):
+    edit = order.cut.edit_list
+    assert len(edit["ranges"]) == 2 and edit["burn"] and edit["captions"]
+    done = run(rendering.render_cut, order, quality="preview")
+
+    assert abs(done["duration"] - edit["total"]) < 0.3
+    assert 9 < done["duration"] < 11
+    assert "Noto Sans was not found" in done["font_note"]
+    assert done["srt"] == "captions.srt"
+    db.session.expire_all()
+    cut = db.session.get(VideoCut, order.cut.id)
+    made = db.session.get(MediaFile, cut.preview_file_id)
+    assert cut.state == "rendered" and made.keep_until is None
+    assert (made.owner_type, made.owner_id) == ("order", order.talk.owner_id)
+    assert (made.probe["streams"][0]["width"], made.probe["streams"][0]["height"]) == (320, 240)
+    assert (store.derived_dir(made) / "captions.srt").read_text("utf-8").startswith("1\n")
+
+    lines = {each["key"]: each for each in run(rendering.check_cut, order)["checks"]}
+    assert lines["loudness"]["ok"], lines["loudness"]["reason"]
+    assert lines["true_peak"]["ok"], lines["true_peak"]["reason"]
+    assert all(each["ok"] for each in lines.values()), [
+        each["reason"] for each in lines.values() if not each["ok"]
+    ]
+    db.session.expire_all()
+    cut = db.session.get(VideoCut, order.cut.id)
+    assert cut.state == "checked" and len(cut.checks) == len(lines)
+
+
+def test_a_final_file_is_the_size_of_the_source(order, monkeypatch):
+    order.cut.edit_list = {**order.cut.edit_list, "burn": False, "overlays": [], "music": None}
+    db.session.commit()
+    done = run(rendering.render_cut, order, quality="final")
+    assert (done["width"], done["height"]) == (320, 240) and done["fonts"] == []
+    db.session.expire_all()
+    cut = db.session.get(VideoCut, order.cut.id)
+    assert cut.state == "final" and cut.final_file_id is not None
+
+
+def test_a_cut_without_a_preview_cannot_be_checked(order):
+    with pytest.raises(jobs.JobFailed, match="no preview"):
+        run(rendering.check_cut, order)
+
+
+def test_no_font_at_all_stops_the_render_with_a_sentence(ctx, tmp_path):
+    with pytest.raises(jobs.JobFailed, match="No font was found"):
+        render.find_font("Asha", folders=[tmp_path])
+
+
+# --- checks that go red, on small files made here ------------------------------------------
+
+
+def _edit(total, **more):
+    return {
+        "pace": "normal",
+        "loudness": -14,
+        "total": total,
+        "ranges": [{"source": "f", "start": 0.0, "end": total, "out_start": 0.0, "out_end": total}],
+        "captions": [],
+        **more,
+    }
+
+
+def _red(lines):
+    return {each["key"] for each in lines if not each["ok"]}
+
+
+def _loud(path, seconds=3.0):
+    ffmpeg.run_ffmpeg(
+        [
+            "-f", "lavfi", "-i", f"testsrc2=size=320x240:rate=25:d={seconds}",
+            "-f", "lavfi", "-i", f"sine=frequency=300:duration={seconds}",
+            "-af", "volume=8", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-preset", "ultrafast",
+            "-c:a", "aac", "-shortest", str(path),
+        ]
+    )  # fmt: skip
+    return path
+
+
+def _black(path):
+    """1 s of picture, 2 s of black, with a tone the whole time."""
+    ffmpeg.run_ffmpeg(
+        [
+            "-f", "lavfi", "-i", "testsrc2=size=320x240:rate=25:d=1",
+            "-f", "lavfi", "-i", "color=c=black:size=320x240:rate=25:d=2",
+            "-f", "lavfi", "-i", "sine=frequency=300:duration=3",
+            "-filter_complex", "[0][1]concat=n=2:v=1:a=0[v]", "-map", "[v]", "-map", "2:a",
+            "-pix_fmt", "yuv420p", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac",
+            str(path),
+        ]
+    )  # fmt: skip
+    return path
+
+
+def test_a_piece_of_a_fifth_of_a_second_is_red(ctx, tmp_path):
+    edit = _edit(
+        2.0,
+        ranges=[
+            {"source": "f", "start": 0.0, "end": 1.8, "out_start": 0.0, "out_end": 1.8},
+            {"source": "f", "start": 5.0, "end": 5.2, "out_start": 1.8, "out_end": 2.0},
+        ],
+    )
+    lines = check.checklist(clip(tmp_path / "a.mp4", seconds=2), edit)
+    piece = next(each for each in lines if each["key"] == "pieces")
+    assert not piece["ok"] and "0.20 s" in piece["reason"]
+
+
+def test_a_loud_file_is_red(ctx, tmp_path):
+    lines = check.checklist(_loud(tmp_path / "loud.mp4"), _edit(3.0))
+    assert {"loudness", "true_peak"} <= _red(lines)
+    assert "black" not in _red(lines) and "plays" not in _red(lines)
+
+
+def test_a_long_black_is_red(ctx, tmp_path):
+    lines = check.checklist(_black(tmp_path / "black.mp4"), _edit(3.0))
+    black = next(each for each in lines if each["key"] == "black")
+    assert not black["ok"] and "00:01.0" in black["reason"]
+
+
+def test_a_cut_inside_a_word_a_long_silence_and_a_bad_caption_are_red(ctx, tmp_path):
+    edit = _edit(
+        2.0,
+        captions=[
+            {"start": 0.0, "end": 0.5, "text": "a line that is far too long for one caption line"}
+        ],
+    )
+    words = {"f": [{"text": "hello", "start": 1.5, "end": 2.2}]}
+    quiet = clip(tmp_path / "quiet.mp4", seconds=2, quiet=True)
+    lines = check.checklist(quiet, edit, words=words, target_seconds=60, shape="16:9")
+    assert {"no_cut_in_word", "silence", "captions", "length", "shape"} <= _red(lines)
+
+
+def test_a_file_that_does_not_play_is_red(ctx, tmp_path):
+    broken = tmp_path / "broken.mp4"
+    broken.write_bytes(b"not a video")
+    lines = check.checklist(broken, _edit(2.0))
+    assert {"plays", "length", "loudness", "black"} <= _red(lines)
+
+
+def test_a_caption_block_never_needs_three_lines(ctx):
+    """82 letters fit the 84 of two lines, but not when broken at the spaces (S39-04 repair)."""
+    edit = build(
+        source="f",
+        words=_words(),
+        phrases=PHRASES,
+        keep=["P001", "P003"],
+        sections=[{"title": "All of it", "first": "P001", "last": "P003"}],
+    )
+    assert all(each["text"].count("\n") <= 1 for each in edit["captions"])

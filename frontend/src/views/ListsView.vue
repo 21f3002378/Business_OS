@@ -6,7 +6,7 @@ import { ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import { askForList, getLists } from '@/api/lists.js'
-import LoadError from '@/components/LoadError.vue'
+import LoadError from '@/components/common/LoadError.vue'
 import { useSessionStore } from '@/stores/session.js'
 
 /** The lists of the company, and the owner's box to ask for another one. */

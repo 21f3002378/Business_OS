@@ -1903,6 +1903,1266 @@
     "today": "2026-12-21"
    },
    "expect": {}
+  },
+  {
+   "id": "r01",
+   "kind": "cut_this",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "Please cut the part where I say the price, 2:15 or so.",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "cut_this",
+    "words": "cut the part"
+   }
+  },
+  {
+   "id": "r02",
+   "kind": "cut_this",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "Remove the sentence about my old shop, it is not needed.",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "cut_this",
+    "words": "Remove the sentence"
+   }
+  },
+  {
+   "id": "r03",
+   "kind": "cut_this",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "Ye wala hissa hata do jahan main hans raha hoon.",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "cut_this",
+    "words": "hata do"
+   }
+  },
+  {
+   "id": "r04",
+   "kind": "cut_this",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "Take out the long pause before the end.",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "cut_this",
+    "words": "Take out the long pause"
+   }
+  },
+  {
+   "id": "r05",
+   "kind": "keep_more",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "Can you keep the story about the first customer? You cut it.",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "keep_more",
+    "words": "keep the story"
+   }
+  },
+  {
+   "id": "r06",
+   "kind": "keep_more",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "I want more of the part where I show the box.",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "keep_more",
+    "words": "more of the part"
+   }
+  },
+  {
+   "id": "r07",
+   "kind": "keep_more",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "Wo joke wapas daal do please, wo achha tha.",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "keep_more",
+    "words": "wapas daal do"
+   }
+  },
+  {
+   "id": "r08",
+   "kind": "words_wrong",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "The caption says 'wax melt' but I said 'wax melts'.",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "words_wrong",
+    "words": "The caption says"
+   }
+  },
+  {
+   "id": "r09",
+   "kind": "words_wrong",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "At one minute ten my name is spelled wrong in the captions.",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "words_wrong",
+    "words": "spelled wrong"
+   }
+  },
+  {
+   "id": "r10",
+   "kind": "sound",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "The music is too loud, please make it softer.",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "sound",
+    "words": "too loud"
+   }
+  },
+  {
+   "id": "r11",
+   "kind": "sound",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "Can the music be a bit calmer?",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "sound",
+    "words": "calmer"
+   }
+  },
+  {
+   "id": "r12",
+   "kind": "sound",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "Awaaz thodi dheemi hai, volume badhao.",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "sound",
+    "words": "volume badhao"
+   }
+  },
+  {
+   "id": "r13",
+   "kind": "picture",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "The colours look too dark, make it warmer.",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "picture",
+    "words": "too dark"
+   }
+  },
+  {
+   "id": "r14",
+   "kind": "picture",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "Please zoom in less, it feels shaky.",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "picture",
+    "words": "zoom in less"
+   }
+  },
+  {
+   "id": "r15",
+   "kind": "heading",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "Change the title of the second part to 'How we pack'.",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "heading",
+    "words": "Change the title"
+   }
+  },
+  {
+   "id": "r16",
+   "kind": "other",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "Please also add my phone number at the end.",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "other",
+    "words": "add my phone number"
+   }
+  },
+  {
+   "id": "r17",
+   "kind": "ok",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "Looks good to me, nothing to change.",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "ok",
+    "words": "nothing to change"
+   }
+  },
+  {
+   "id": "r18",
+   "kind": "ok",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "Sab theek hai, bahut badhiya!",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "ok",
+    "words": "bahut badhiya"
+   }
+  },
+  {
+   "id": "r19",
+   "kind": "question",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "When will the final file be ready?",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "question",
+    "words": "When will the final file be ready"
+   }
+  },
+  {
+   "id": "r20",
+   "kind": "question",
+   "work": "ab.sort.review_note",
+   "settings": {
+    "to": "video.pasted_note",
+    "sorts": [
+     {
+      "key": "cut_this",
+      "label": "Cut something out",
+      "means": "The client wants a part, a sentence or a word taken out of the video."
+     },
+     {
+      "key": "keep_more",
+      "label": "Keep more of something",
+      "means": "The client wants a part that was cut to come back, or wants more of something."
+     },
+     {
+      "key": "words_wrong",
+      "label": "A wrong word in the captions",
+      "means": "The client says a word in the captions is spelled or written wrongly."
+     },
+     {
+      "key": "sound",
+      "label": "The sound",
+      "means": "The client talks about the music, the voice or the loudness."
+     },
+     {
+      "key": "picture",
+      "label": "The picture",
+      "means": "The client talks about the colours, the zoom, the look of the picture or the speed of the cuts."
+     },
+     {
+      "key": "heading",
+      "label": "A heading",
+      "means": "The client wants the title of a section or of the video changed."
+     },
+     {
+      "key": "other",
+      "label": "Another change",
+      "means": "The client asks for a change that fits none of the sorts above."
+     },
+     {
+      "key": "ok",
+      "label": "The client says yes",
+      "means": "The client is happy and says nothing should change."
+     },
+     {
+      "key": "question",
+      "label": "A question",
+      "means": "The client asks a question and does not ask for a change."
+     }
+    ]
+   },
+   "given": {
+    "text": "Do you need the logo from me for the end?",
+    "about": "one comment of the client about the first cut of their video"
+   },
+   "expect": {
+    "sort": "question",
+    "words": "Do you need the logo"
+   }
   }
  ]
 }

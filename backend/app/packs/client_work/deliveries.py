@@ -11,21 +11,21 @@ from __future__ import annotations
 import uuid
 from datetime import date, timedelta
 
-from app.abilities.calendar import add_working_days
 from app.core.errors import AppError, ValidationFailedError
 from app.core.history import Actor, audit
 from app.core.scope import scoped
 from app.core.transaction import transaction
+from app.engine.abilities.calendar import add_working_days
 from app.extensions import db
-from app.models.work import Task
 from app.packs.client_work import jobs
 from app.packs.client_work.chatting import room_of
 from app.packs.client_work.history import note
 from app.packs.client_work.models import Delivery, JobPart, JobPiece, Quote
 from app.packs.client_work.pieces import pieces_of, work_status
 from app.packs.client_work.quotes import get_quote
-from app.services import chat, people_work
-from app.services.companies import get_company, today_in
+from app.services.company import people_work
+from app.services.company.companies import get_company, today_in
+from app.services.talk import chat
 
 QUOTE = "quote"
 DELIVERY = "cw_delivery"
@@ -301,7 +301,3 @@ def due_for_a_nudge(company_id: uuid.UUID, today: date) -> list[Delivery]:
         Delivery.state == "sent", Delivery.sent_on <= today - timedelta(days=WAIT_DAYS)
     )
     return list(db.session.scalars(sent.order_by(Delivery.sent_on)))
-
-
-def task_of(company_id: uuid.UUID, task_id: uuid.UUID) -> Task | None:
-    return db.session.scalar(scoped(Task, company_id).where(Task.id == task_id))

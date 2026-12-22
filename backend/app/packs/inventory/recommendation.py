@@ -18,21 +18,21 @@ from app.core.hide import hide_names
 from app.core.money import format_money
 from app.core.scope import scoped
 from app.core.task_kinds import AskOwner, HandOut, NeedsHelp, TaskContext, TaskKind
+from app.engine.agent import Brief, answer_from_facts
+from app.engine.steps import record
+from app.engine.workflows import next_parts, what_colleagues_say
 from app.extensions import db
 from app.models.contact import Contact
 from app.packs.inventory.change import read_change
 from app.packs.inventory.procurement import ALIAS
 from app.packs.inventory.restock import ORDER_SUPPLIES
 from app.packs.inventory.units import UNITS
-from app.runtime.agent import Brief, answer_from_facts
-from app.runtime.steps import record
-from app.services.companies import get_company
-from app.services.finance import CashCheck
-from app.services.playbooks import next_parts, what_colleagues_say
+from app.services.company.companies import get_company
+from app.services.records.finance import CashCheck
 from app.workforce.finance import add_cash, free_minor, hides_missing_money
 
 RESTOCK = "inv.restock"
-# Keys of the playbook's steps whose results are read here. "stock" and "money" may be left out
+# Keys of the workflow's steps whose results are read here. "stock" and "money" may be left out
 STOCK, SUPPLY, MONEY = "stock", "supply", "money"
 # A price that went up by this much is worth a warning
 PRICE_JUMP_PERCENT = 10
@@ -90,7 +90,7 @@ def run_restock(context: TaskContext) -> dict[str, Any]:
 def _hand_out(context: TaskContext) -> None:
     """Give the colleagues their parts. In a later round the owner may have said what should
     be different; then the same purchase is planned again with exactly those quantities."""
-    if context.playbook_run_id is None:
+    if context.workflow_run_id is None:
         raise NeedsHelp("This has to be started as a restock, not as a task of its own.")
     state = {"round": context.round, "handed_out": context.round}
     note = context.checkpoint.get("note")

@@ -1,0 +1,22 @@
+{
+  "about": "The words that go with a finished video: a title, a short description, and three short texts for the picture that shows before it plays. Use only what the talk says. No claim that the talk does not make, no price, no promise.",
+  "must_contain": [],
+  "longest": 120,
+  "layout": [
+    {
+      "label": "Title",
+      "most_chars": 70
+    },
+    {
+      "label": "Description",
+      "fewest_sentences": 2,
+      "most_sentences": 4
+    },
+    {
+      "label": "Thumbnails",
+      "pieces": 3,
+      "most_words_each": 4
+    }
+  ],
+  "plain": "Title: {topic}\nDescription: In this video: {sections}. Watch it to the end.\nThumbnails: Watch this | Simple and clear | Start here"
+}

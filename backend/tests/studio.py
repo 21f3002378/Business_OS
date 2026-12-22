@@ -11,8 +11,10 @@ from decimal import Decimal
 from sqlalchemy import select
 
 from app.core.history import Actor
+from app.engine.execution import execute_task
+from app.engine.gateway.adapters.fake import FakeAdapter, fill
+from app.engine.tick import run_tick
 from app.extensions import db
-from app.gateway.adapters.fake import FakeAdapter, fill
 from app.models.company import Company
 from app.models.control import Approval
 from app.models.org import Member
@@ -22,10 +24,8 @@ from app.packs.client_work.enquiries import NewClient, add_enquiry
 from app.packs.client_work.leading import prepare_quote
 from app.packs.client_work.models import Enquiry, JobPart, Quote
 from app.packs.client_work.prices import add_price_item
-from app.services import ledger
-from app.services.approvals import decide
-from app.services.execution import execute_task
-from app.services.tick import run_tick
+from app.services.records import ledger
+from app.services.work.approvals import decide
 
 USER = Actor(kind="user", id="1")
 TODAY = date(2026, 12, 14)

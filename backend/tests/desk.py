@@ -13,16 +13,16 @@ from sqlalchemy import select
 from app.core.errors import AppError
 from app.core.history import Actor
 from app.core.task_kinds import AskOwner
-from app.core.tools import Action, Impact, ItemQuantity, register_actions
 from app.core.transaction import transaction
+from app.engine.execution import execute_task
+from app.engine.tools.registry import Action, Impact, ItemQuantity, register_actions
 from app.extensions import db
 from app.models.control import Approval
 from app.models.ledger import LedgerEntry
-from app.services import ledger
-from app.services.approvals import decide
-from app.services.contacts import create_contact
-from app.services.execution import execute_task
-from app.services.policies import set_rule
+from app.services.records import ledger
+from app.services.records.contacts import create_contact
+from app.services.work.approvals import decide
+from app.services.work.policies import set_rule
 
 USER = Actor(kind="user", id="1")
 BUY = "test_buy"
@@ -110,7 +110,11 @@ class Desk:
         return set_rule(self.company_id, tool_key=BUY, rule=rule, actor=USER, **more)
 
     def spent(self) -> list[int]:
-        query = select(LedgerEntry.amount_minor).where(LedgerEntry.kind == "expense")
+        query = (
+            select(LedgerEntry.amount_minor)
+            .where(LedgerEntry.kind == "expense")
+            .order_by(LedgerEntry.created_at, LedgerEntry.id)
+        )
         return list(db.session.scalars(query))
 
     def decide(self, approval, decision, **more):

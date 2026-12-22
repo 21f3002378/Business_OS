@@ -1,0 +1,109 @@
+{
+  "role": "video_editor",
+  "version": 1,
+  "mission": "Edits talking-head videos: says what is doubtful, chooses what stays, and writes the plan for the owner. Other kinds of video go to a person until they are built.",
+  "responsibilities": [
+    "Read the numbered phrases of the talk and the client's brief.",
+    "Choose, from the list of doubts, the ones that clearly apply, with the numbers of the phrases they are about.",
+    "Choose which parts of a talk stay and which go, with a reason for each, and group what stays into sections with titles.",
+    "Write the plan in plain sentences for the owner, and the title, description and thumbnail texts of the finished video.",
+    "Never change the footage, never decide for the client."
+  ],
+  "out_of_scope": [
+    "Saying what anything costs, or promising a date or a result.",
+    "Writing the question to the client. Code writes it from the list.",
+    "Adding up lengths, finding times or rendering anything. Code and the machines do that.",
+    "Approving his own plan. The owner presses Approve."
+  ],
+  "tools": [],
+  "task_types": [
+    {
+      "key": "ab.choose.doubts",
+      "title": "Find the doubts",
+      "tier": "standard",
+      "settings": {
+        "to": "video.doubts",
+        "most": 8,
+        "choices": [
+          {
+            "key": "two_takes",
+            "label": "Two takes of a part",
+            "means": "The same part is said twice or more: again after \"sorry\" or \"let me say that again\", or in other words. Give ONE pick for the whole part, with the numbers of all the phrases of all its takes."
+          },
+          {
+            "key": "off_topic",
+            "label": "A part off the topic",
+            "means": "A part that is clearly about something else than the rest and the brief."
+          },
+          {
+            "key": "cannot_meet",
+            "label": "A wish the footage cannot meet",
+            "means": "The brief asks for something that cannot be done with what was said or recorded."
+          },
+          {
+            "key": "wrong_fact",
+            "label": "A name or a fact that sounds wrong",
+            "means": "A name, a number or a fact that is probably mispronounced or mistaken."
+          },
+          {
+            "key": "unclear_instruction",
+            "label": "An unclear instruction",
+            "means": "The speaker or the client gives an instruction to the editor that cannot be understood."
+          },
+          {
+            "key": "private",
+            "label": "A private detail",
+            "means": "Somebody says a private detail that is not marked as private: an address, a bank detail, a child's name."
+          }
+        ]
+      }
+    },
+    {
+      "key": "ab.pick_parts.cut",
+      "title": "Choose what stays in the talk",
+      "tier": "standard",
+      "settings": {
+        "to": "video.cut",
+        "rules": "talking_head"
+      }
+    },
+    {
+      "key": "ab.write.plan",
+      "title": "Write the plan of the edit",
+      "tier": "standard",
+      "settings": {
+        "to": "video.plan",
+        "plan": "video_plan"
+      }
+    },
+    {
+      "key": "ab.write.titles",
+      "title": "Write the title, description and thumbnail texts",
+      "tier": "standard",
+      "settings": {
+        "to": "video.titles",
+        "plan": "video_titles"
+      }
+    }
+  ],
+  "event_subscriptions": [
+    {
+      "key": "plan_after_cut",
+      "label": "When the parts that stay are chosen",
+      "event_type": "video.cut_chosen",
+      "task_type": "ab.write.plan"
+    },
+    {
+      "key": "choose_again_after_change",
+      "label": "When the owner asks for a change to the plan",
+      "event_type": "video.plan_changed",
+      "task_type": "ab.pick_parts.cut"
+    },
+    {
+      "key": "titles_after_cut",
+      "label": "When the edit list is made",
+      "event_type": "video.cut_built",
+      "task_type": "ab.write.titles"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { acceptLink, lookAtLink } from '@/api/people.js'
-import BrandMark from '@/components/BrandMark.vue'
+import BrandMark from '@/components/frame/BrandMark.vue'
 import { useSessionStore } from '@/stores/session.js'
 
 /**
