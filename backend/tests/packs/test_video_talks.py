@@ -357,3 +357,44 @@ def test_notes_keep_the_model_text_and_the_times_come_from_code(talk):
     )
     text = talks.notes_text(cutting.latest_cut(talk.company_id, talk.enquiry.id))
     assert "- one" in text and "0:00 All" in text
+
+
+@needs_ffmpeg
+def test_the_edit_of_a_talk_follows_who_speaks_with_cameras(talk):
+    from app.packs.video import cutting
+
+    talk.brief(speakers_count=2, speaker_names="Vikram and Asha", track_per_person=True)
+    a, b, wav_a, wav_b = _tracks(talk)
+    talk.add(_camera(talk.tmp / "ca.mp4", wav_a, 0), "camera", "Vikram")
+    talk.add(_camera(talk.tmp / "cb.mp4", wav_b, 0), "camera", "Asha")
+    talk.run(talks.talk_files)
+    files = store.files_of(talk.company_id, "order", talk.enquiry.id)
+    main = next(e for e in files if e.role == "main")
+    _transcript(talk, main, _words_for(main))
+    talk.run(talks.speakers_job)
+    given = talks.given_for_chapters(talk.company_id, talk.enquiry.id)
+    ids = [each["id"] for each in given["parts"]]
+    sections = [{"title": "All", "first": ids[0], "last": ids[-1], "start": 0.0, "seconds": 58.0}]
+    talks.keep_chapters(talk.company_id, talk.enquiry.id, {"sections": sections}, actor=USER)
+    cutting.approve_plan(talk.company_id, talk.enquiry.id, actor=USER)
+    built = cutting.build_edit_list(talk.company_id, talk.enquiry.id, actor=USER).edit_list
+    assert built["loudness"] and built["talk"]["names"]
+    pictures = {each["picture"]["file_id"] for each in built["ranges"] if "picture" in each}
+    assert pictures <= {str(e.id) for e in files if e.role == "camera"} and pictures
+
+
+@needs_ffmpeg
+def test_sound_only_talk_gets_a_still_with_chapter_titles(talk):
+    from app.packs.video import cutting
+
+    main = _talk_with_speakers(talk)
+    ids = [
+        each["id"] for each in talks.given_for_chapters(talk.company_id, talk.enquiry.id)["parts"]
+    ]
+    sections = [{"title": "All", "first": ids[0], "last": ids[-1], "start": 0.0, "seconds": 58.0}]
+    talks.keep_chapters(talk.company_id, talk.enquiry.id, {"sections": sections}, actor=USER)
+    cutting.approve_plan(talk.company_id, talk.enquiry.id, actor=USER)
+    built = cutting.build_edit_list(talk.company_id, talk.enquiry.id, actor=USER).edit_list
+    assert main.kind == "audio" and built["still"]["frame"] == [1920, 1080]
+    assert built["overlays"][0]["text"] == "All"
+    assert not any("picture" in each for each in built["ranges"])

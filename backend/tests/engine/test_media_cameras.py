@@ -120,7 +120,8 @@ def test_wide_shot_at_least_every_45_s_in_a_long_turn():
     assert len(wides) == 2
     for each in wides:
         assert each["why"] == "wide_every"
-        assert abs(each["end"] - each["start"] - 3.0) < 1e-6
+        # Three seconds of wide; its end may move to a pause within reach (0.3 s, then a frame)
+        assert abs(each["end"] - each["start"] - 3.0) <= 0.3 + 0.04 + 1e-9
         # The wide shot starts in one of the long pauses
         assert any(a <= each["start"] <= b for a, b in long_pauses)
     assert wides[0]["start"] <= 45 + 5
@@ -148,7 +149,9 @@ def test_no_shot_shorter_than_1_5_s():
     while now < 600:
         length = chance.uniform(0.2, 12.0)
         speaker = chance.choice(["T1", "T2", "T3"])
-        others = [chance.choice([k for k in NAMES if k != speaker])] if chance.random() < 0.2 else []
+        others = []
+        if chance.random() < 0.2:
+            others = [chance.choice([k for k in NAMES if k != speaker])]
         turns.append(_turn(round(now, 3), round(min(now + length, 600), 3), speaker, others))
         for _ in range(int(length // 1.5)):
             at = chance.uniform(now, now + length)

@@ -626,6 +626,59 @@ def build_talk_edit(
         "shares": summary.get("shares", {}),
         "overlap_seconds": summary.get("overlap_seconds", 0.0),
     }
+    return _with_picture(company_id, enquiry_id, built, talk, main, transcript, summary, turns)
+
+
+def _with_picture(
+    company_id: uuid.UUID,
+    enquiry_id: uuid.UUID,
+    built: dict[str, Any],
+    talk: TalkSettings,
+    main: MediaFile,
+    transcript: MediaTranscript,
+    summary: Mapping[str, Any],
+    turns: Mapping[str, Any],
+) -> dict[str, Any]:
+    """The picture: the camera of who speaks, a wide shot now and then, or a still with the
+    chapter titles when there is no picture at all. The lines for the owner are written here."""
+    from app.engine.tools.media import cameras
+
+    files = store.files_of(company_id, "order", enquiry_id)
+    own = [
+        {
+            "file_id": str(each.id),
+            "who": (each.attributes or {}).get("who") or "",
+            "starts_at": (each.attributes or {}).get("starts_at") or 0.0,
+            "length": each.duration,
+            "in_step": bool((each.attributes or {}).get("in_step")),
+            "left_out": bool((each.attributes or {}).get("left_out")),
+        }
+        for each in files
+        if each.role == "camera"
+    ]
+    usable = [each for each in own if each["in_step"] and not each["left_out"]]
+    lines = _lines()
+    notes: list[str] = []
+    if usable and turns.get("turns"):
+        rules = cameras.CameraRules.model_validate(talk, from_attributes=True)
+        ranges = built["ranges"]
+        shots = cameras.choose_cameras(
+            cameras.turns_in_output_time(turns["turns"], ranges),
+            own,
+            built["total"],
+            rules,
+            cameras.pauses_between_words(transcript.words, ranges),
+            names=summary.get("names") or {},
+            ranges=ranges,
+        )
+        built = cameras.apply_cameras(built, shots, own)
+        if not any(each["who"].strip().lower() == cameras.WIDE for each in usable):
+            notes.append(lines["no_wide_line"])
+        used = sorted({str(each["camera"]) for each in shots if each.get("camera")})
+        built["talk"]["cameras"] = used
+    elif main.kind == "audio":
+        built = cameras.with_still(built, talk.still_colour, talk.still_frame)
+    built["talk"]["notes"] = notes
     return built
 
 

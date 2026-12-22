@@ -452,9 +452,7 @@ def _pause_point(
     """The frame inside a long shot where a wide shot starts: the middle of the longest pause
     within the search seconds of ``due``, else ``due`` itself; None when it does not fit."""
     low = max(due - WIDE_SEARCH_SECONDS, at(shot.start) + rules.switch_at_least)
-    high = min(
-        due + WIDE_SEARCH_SECONDS, at(shot.end) - rules.wide_seconds - rules.switch_at_least
-    )
+    high = min(due + WIDE_SEARCH_SECONDS, at(shot.end) - rules.wide_seconds - rules.switch_at_least)
     first, last = math.ceil(low * fps - 1e-6), math.floor(high * fps + 1e-6)
     if first > last:
         return None

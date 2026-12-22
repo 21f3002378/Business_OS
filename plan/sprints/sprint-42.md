@@ -293,7 +293,7 @@ New pack module **`app/packs/video/talks.py`** (the word "talk" is plain; no tra
    - each new doubt is found, and not found when it does not apply;
    - `test_no_code_deletes_records` stays green.
 
-### S42-06 The edit list of a talk: pauses, overlaps, cameras (P0, 5 h, the Opus helper looks at the camera rules)
+### S42-06 The edit list of a talk: pauses, overlaps, cameras (P0, 5 h, the Opus helper looks at the camera rules) — done 2026-12-22 (camera rules in `cameras.py`; `still` for sound only)
 
 1. **`edit_list.build` gets two optional settings** (talking-head and clips stay exactly as today, a test compares):
    - `longest_pause: float | None` overrides the pace's (the talk's 1.2 s); the edit list writes `"longest_pause"`, and `check.checklist` reads it before the pace;
