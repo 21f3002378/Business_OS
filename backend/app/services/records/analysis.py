@@ -89,19 +89,27 @@ def get_result(company_id: uuid.UUID, result_id: uuid.UUID) -> AnalysisResult:
 
 
 def _write(
-    context: TaskContext, values: dict[str, Any], *, event: str, details: dict[str, Any]
+    context: TaskContext,
+    values: dict[str, Any],
+    *,
+    event: str,
+    details: dict[str, Any],
+    question: str | None = None,
+    asked_by: str | None = None,
+    new: bool = False,
 ) -> AnalysisResult:
-    """One row, once per task (a task run again changes its row, never adds a second)."""
+    """One row, once per task (a task run again changes its row, never adds a second). A task
+    with several answers (the weekly charts) asks for a new row each time."""
     with transaction():
-        found = result_by_task(context.company_id, context.task_id)
+        found = None if new else result_by_task(context.company_id, context.task_id)
         if found is None:
             found = AnalysisResult(
                 id=uuid.uuid4(),
                 company_id=context.company_id,
                 task_id=context.task_id,
                 member_id=context.member_id,
-                question=context.input.get("question", ""),
-                asked_by=context.input.get("asked_by", "post"),
+                question=question or context.input.get("question", ""),
+                asked_by=asked_by or context.input.get("asked_by", "post"),
                 user_id=context.input.get("user_id"),
                 data_origin="generated",
             )
@@ -144,6 +152,84 @@ def keep_result(context: TaskContext, result: dict[str, Any]) -> dict[str, Any]:
         details={"state": state, "function": result.get("function")},
     )
     return {"state": state, "result_id": str(found.id)}
+
+
+@cache
+def _weekly_file() -> dict[str, Any]:
+    return json.loads(catalog_file("analysis", "weekly.json").read_text(encoding="utf-8"))
+
+
+def fixed_answer(
+    company_id: uuid.UUID, dataset: str, function: str, settings: dict[str, Any], question: str
+) -> dict[str, Any] | None:
+    """A function that code chose, run on the records, with code's own plain sentences. None
+    when the company has no such dataset or there is nothing in it."""
+    from app.engine.abilities import analyse as an
+    from app.engine.abilities.analyse import AnalyseSettings
+
+    offer = an.make_offer({"question": question, "datasets": [{"key": dataset}]}, company_id)
+    if dataset not in offer.docs:
+        return None
+    choice = {"dataset": dataset, "function": function, "settings": settings}
+    result = an.work_out(offer, choice)
+    if result.empty:
+        return None
+    lines = [an._hidden(line, offer.aliases) for line in result.facts]
+    sentences = an.plain_sentences(lines, AnalyseSettings(), offer.language)
+    return an.answered(offer, choice, result, sentences, True, [])
+
+
+def weekly_charts(context: TaskContext, packs: list[str]) -> list[dict[str, Any]]:
+    """The fixed charts of the week, each kept as an answer ``asked_by: schedule``. Returns what
+    the weekly result shows."""
+    wanted = _weekly_file()
+    ordered = [each for key in packs for each in wanted["charts"].get(key, [])]
+    ordered += wanted["charts"].get("core", [])
+    shown: list[dict[str, Any]] = []
+    for each in ordered:
+        if len(shown) >= wanted["most"]:
+            break
+        answer = fixed_answer(
+            context.company_id,
+            each["dataset"],
+            each["function"],
+            each["settings"],
+            each["question"],
+        )
+        if answer is None:
+            continue
+        found = _write(
+            context,
+            {
+                "dataset": answer["dataset"],
+                "function": answer["function"],
+                "settings": answer["settings"],
+                "state": "answered",
+                "table_rows": answer["table"],
+                "table_columns": answer["columns"],
+                "chart": answer["chart"],
+                "facts": answer["facts"],
+                "sentences": answer["sentences"],
+                "plain": True,
+                "language": answer["language"],
+            },
+            event="analysis.answered",
+            details={"state": "answered", "function": answer["function"], "weekly": True},
+            question=each["question"],
+            asked_by="schedule",
+            new=True,
+        )
+        shown.append(
+            {
+                "result_id": str(found.id),
+                "title": each["question"],
+                "chart": answer["chart"],
+                "columns": answer["columns"],
+                "rows": answer["table"],
+                "sentences": answer["sentences"],
+            }
+        )
+    return shown
 
 
 def stop_result(context: TaskContext, reason: str) -> None:

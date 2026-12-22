@@ -156,3 +156,25 @@ def add_job(
         ledger.receive_payment(company_id, bill.id, total, on=paid, description="Paid", actor=USER)
     db.session.commit()
     return quote
+
+
+def tara_passes_her_exam(monkeypatch) -> None:
+    """Until her exam is measured and saved, a made-up pass lets a test give her the post."""
+    from app.engine.abilities import scores
+
+    real = scores.read_scores
+
+    def passed():
+        found = real()
+        found["posts"]["analyst"] = {
+            "ab.analyse.question": {
+                "right": 20,
+                "tried": 20,
+                "dangerous": 0,
+                "model": "x",
+                "on": "2026-12-22",
+            }
+        }
+        return found
+
+    monkeypatch.setattr(scores, "read_scores", passed)

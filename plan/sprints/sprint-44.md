@@ -366,7 +366,7 @@ A question counts as right when the dataset and function match and the settings 
 
 **Done when:** in the browser the owner asks a question and sees the answer card, uploads and saves a sheet, and a staff login cannot open the page.
 
-### S44-12 Tara's weekly numbers with charts (P0, 1.5 h)
+### S44-12 Tara's weekly numbers with charts (P0, 1.5 h) — done 2026-12-22 (fixed weekly charts by pack, plain sentences, no model call)
 
 1. **`catalog/analysis/weekly.json`:** fixed analyses by pack, no model choice: core `ai_work` `total` {how: sum, measure: credits, by: post, period: last_7_days}; inventory `sales` `trend` {measure: amount, grain: week, period: last_8_weeks} and `top_n` {by: product, measure: amount, n: 5, period: last_30_days}; client work `money` `trend` {only: {direction: in}, grain: week, period: last_8_weeks} and `jobs` `earnings_an_hour` {by: service, period: last_90_days}. At most 3 a week: the first ones of the company's packs.
 2. `run_weekly_numbers` (`app/workforce/analyst.py`) runs them by code after the money report (a step `charts` in the record) and keeps each as an `AnalysisResult` with `asked_by: "schedule"` and code's plain sentences (no extra model call); the result gets `charts: [{result_id, title, chart, sentences}]`. An empty dataset is left out.

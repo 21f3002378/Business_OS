@@ -4,6 +4,7 @@ import time
 import uuid
 
 import pytest
+from analysis_data import tara_passes_her_exam
 from sqlalchemy import select
 
 from app.core.errors import AppError, ValidationFailedError
@@ -29,25 +30,7 @@ CHOOSE = {
 
 @pytest.fixture(autouse=True)
 def tara_passed_her_exam(monkeypatch):
-    """Until the exam is measured and saved, a made-up pass lets a test add her."""
-    from app.engine.abilities import scores
-
-    real = scores.read_scores
-
-    def passed():
-        found = real()
-        found["posts"]["analyst"] = {
-            "ab.analyse.question": {
-                "right": 20,
-                "tried": 20,
-                "dangerous": 0,
-                "model": "x",
-                "on": "2026-12-22",
-            }
-        }
-        return found
-
-    monkeypatch.setattr(scores, "read_scores", passed)
+    tara_passes_her_exam(monkeypatch)
 
 
 def add_tara(company_id, owner_id):
