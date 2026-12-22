@@ -1,0 +1,58 @@
+{
+  "key": "beauty_salon",
+  "version": 1,
+  "names": [
+    "beauty salon",
+    "salon",
+    "beauty parlour",
+    "beauty parlor",
+    "ब्यूटी पार्लर",
+    "सैलून",
+    "parlour ka kaam"
+  ],
+  "lines": [
+    "visits"
+  ],
+  "default_for": [
+    "visits"
+  ],
+  "about": "Gives hair, skin and beauty treatments by appointment.",
+  "teams": [
+    {
+      "team": "social_media",
+      "why": "Photos of looks and festival offers fill empty slots."
+    },
+    {
+      "team": "finance",
+      "why": "Daily takings, product costs and discounts given."
+    },
+    {
+      "team": "support",
+      "why": "Clients ask about bookings, prices and changes."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Bookings and reminders",
+      "why": "Appointments and rebooking need the scheduling records, which come later."
+    },
+    {
+      "title": "Stylists",
+      "why": "The treatments are done by people."
+    }
+  ],
+  "first_people": [
+    "Stylists and beauticians.",
+    "A front desk person who keeps the bookings."
+  ],
+  "notes": [
+    "When a stylist leaves, regular clients often follow.",
+    "Discounts given at the desk add up; owners keep count of them.",
+    "Product prices rise while service prices stay the same."
+  ],
+  "sources": [
+    "Owner problems research notes: food_and_salon.md (plan/research/research_notes/), 2026",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12",
+    "General knowledge of small businesses in India, written by the BusinessOS team, 2026-12"
+  ]
+}

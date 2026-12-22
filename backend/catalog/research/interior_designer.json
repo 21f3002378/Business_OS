@@ -1,0 +1,58 @@
+{
+  "key": "interior_designer",
+  "version": 1,
+  "names": [
+    "interior designer",
+    "interior design",
+    "interiors",
+    "home renovation",
+    "इंटीरियर डिज़ाइन",
+    "interior ka kaam"
+  ],
+  "lines": [
+    "projects"
+  ],
+  "about": "Designs and fits out homes and offices over weeks, with materials and contractors.",
+  "teams": [
+    {
+      "team": "sales",
+      "why": "A site visit, a design and a quote for each job."
+    },
+    {
+      "team": "finance",
+      "why": "Progress bills and late final payments."
+    },
+    {
+      "team": "support",
+      "why": "Clients ask how far the work is and want changes."
+    },
+    {
+      "team": "social_media",
+      "why": "Before and after photos bring the next clients."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Site supervisor",
+      "why": "The work on site is checked by a person."
+    },
+    {
+      "title": "Stock and buying",
+      "why": "Materials and their price rises; this comes as a team later."
+    }
+  ],
+  "first_people": [
+    "A site supervisor.",
+    "Carpenters and contractors on site."
+  ],
+  "notes": [
+    "Material prices rise after a fixed-price quote; re-quote when they move.",
+    "Work added mid-job leads to disputed extras unless it is written down.",
+    "Late final payments leave the owner still paying wages and suppliers."
+  ],
+  "sources": [
+    "Owner problems research notes: repair_and_construction.md (plan/research/research_notes/), 2026",
+    "Owner problems research notes: furniture_printing_fabrication_solar.md (plan/research/research_notes/), 2026",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12"
+  ]
+}

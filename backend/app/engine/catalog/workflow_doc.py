@@ -12,9 +12,10 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal, Self
 
+from cronsim import CronSim, CronSimError
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
 
-from app.engine.catalog.employee_spec import DottedKey, Key, Sentence
+from app.engine.catalog.employee_spec import _ANY_DAY, DottedKey, Key, Sentence
 
 FactValue = bool | int | str
 
@@ -121,6 +122,25 @@ class StartsWhen(_Strict):
     about_from: Key | None = None
 
 
+class WorkflowSchedule(_Strict):
+    """A run by the clock (S45-02, D271): installed as a schedule rule that starts the workflow."""
+
+    key: Key
+    label: Sentence
+    # Minute, hour, day of month, month, day of week; read in the company's time zone
+    cron: str
+
+    @model_validator(mode="after")
+    def check_cron(self) -> Self:
+        if len(self.cron.split()) != 5:
+            raise ValueError(f"schedule {self.key!r}: a cron rule has five parts")
+        try:
+            CronSim(self.cron, _ANY_DAY)
+        except CronSimError as error:
+            raise ValueError(f"schedule {self.key!r}: {error}") from error
+        return self
+
+
 class WorkflowDoc(_Strict):
     key: Key
     version: int = Field(ge=1)
@@ -135,6 +155,8 @@ class WorkflowDoc(_Strict):
     # The key of a reader of facts a pack registered, for the conditions of the steps
     facts_from: Key | None = None
     starts_when: list[StartsWhen] = Field(default_factory=list)
+    # Runs by the clock. A run by the clock is about nothing, so not with ``about``
+    schedules: list[WorkflowSchedule] = Field(default_factory=list)
     steps: list[Step] = Field(min_length=1)
 
     @model_validator(mode="before")
@@ -180,6 +202,14 @@ class WorkflowDoc(_Strict):
                 raise ValueError("an event cannot say what the run is about without 'about_from'")
             if rule.about_from and not self.about:
                 raise ValueError("'about_from' needs 'about'")
+        if self.schedules and self.about:
+            raise ValueError(
+                "a run by the clock is about nothing: a workflow with 'about' has no schedules"
+            )
+        clocks = [rule.key for rule in self.schedules]
+        both = set(clocks) & {rule.key for rule in self.starts_when}
+        if len(set(clocks)) < len(clocks) or both:
+            raise ValueError("two rules that start the workflow have the same key")
         while left:
             free = [key for key, after in left.items() if not after]
             if not free:

@@ -19,6 +19,7 @@ def load_abilities() -> None:
         pick_sections,
         pick_shots,
         plan_steps,
+        propose,
         register_abilities,
         sort,
         write,
@@ -39,6 +40,7 @@ def load_abilities() -> None:
         pick_sections.register_ability,
         pick_shots.register_ability,
         analyse.register_ability,
+        propose.register_ability,
     )
 
 
@@ -51,6 +53,7 @@ def load_workforce() -> None:
         finance,
         hiring,
         job_feedback,
+        management,
         money_report,
         post_practice,
         price_check,
@@ -73,7 +76,10 @@ def load_workforce() -> None:
         analyst.WEEKLY_NUMBERS_KIND,
         price_check.PRICE_CHECK_KIND,
         tool_maker.DESIGN_LIST_KIND,
+        management.MANAGE_KIND,
     )
+    # The weekly look's machine steps: the week's numbers and the health of each team (S45-03)
+    management.register_jobs()
     register_tools(
         finance.CASH_CHECK_TOOL, money_report.MONEY_SUMMARY_TOOL, reminders.LATE_PAYMENTS_TOOL
     )
@@ -91,6 +97,7 @@ def load_workforce() -> None:
 
     sheets.register()
     from app.engine.tools.receivers import register_receivers
+    from app.services.company import research
     from app.services.records import analysis
 
-    register_receivers(analysis.RECEIVER)
+    register_receivers(analysis.RECEIVER, research.RECEIVER)

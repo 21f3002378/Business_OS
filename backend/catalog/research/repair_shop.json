@@ -1,0 +1,55 @@
+{
+  "key": "repair_shop",
+  "version": 1,
+  "names": [
+    "repair shop",
+    "mobile repair",
+    "phone repair",
+    "appliance repair",
+    "service centre",
+    "service center",
+    "रिपेयर",
+    "मरम्मत",
+    "repair ka kaam"
+  ],
+  "lines": [
+    "visits"
+  ],
+  "about": "Repairs phones, appliances or vehicles, often waiting for parts.",
+  "teams": [
+    {
+      "team": "sales",
+      "why": "A quote for each repair, and a follow-up when nobody answers."
+    },
+    {
+      "team": "finance",
+      "why": "Payment on pick-up, and devices left unpaid."
+    },
+    {
+      "team": "support",
+      "why": "Customers ask when the repair is ready."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Technicians",
+      "why": "Repairs need people."
+    },
+    {
+      "title": "Parts",
+      "why": "Parts on order and back-orders; this comes as a team later."
+    }
+  ],
+  "first_people": [
+    "Technicians."
+  ],
+  "notes": [
+    "Parts on back-order stretch jobs from days to weeks.",
+    "Some customers get a quote and never collect the device.",
+    "Comebacks are paid by the shop."
+  ],
+  "sources": [
+    "Owner problems research notes: repair_and_construction.md (plan/research/research_notes/), 2026",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12"
+  ]
+}

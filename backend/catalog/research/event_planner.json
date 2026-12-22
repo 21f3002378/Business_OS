@@ -1,0 +1,57 @@
+{
+  "key": "event_planner",
+  "version": 1,
+  "names": [
+    "event planner",
+    "event management",
+    "wedding planner",
+    "wedding planning",
+    "events company",
+    "इवेंट मैनेजमेंट",
+    "शादी की प्लानिंग",
+    "event ka kaam"
+  ],
+  "lines": [
+    "projects"
+  ],
+  "default_for": [
+    "projects"
+  ],
+  "about": "Plans weddings and events with outside vendors, against advances.",
+  "teams": [
+    {
+      "team": "sales",
+      "why": "Each event starts with an enquiry and a quote."
+    },
+    {
+      "team": "finance",
+      "why": "Advances, vendor payments and the balance after the event."
+    },
+    {
+      "team": "support",
+      "why": "Clients change guest counts and dates; each change needs an answer."
+    },
+    {
+      "team": "social_media",
+      "why": "Photos of past events bring the next season's bookings."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Vendor coordination",
+      "why": "Decorators, caterers and transport are confirmed by people on the day."
+    }
+  ],
+  "first_people": [
+    "A coordinator on site on the day of the event."
+  ],
+  "notes": [
+    "Advances are the main cash buffer and the main point of conflict.",
+    "When a vendor fails, the planner usually pays for it.",
+    "Most work comes in the winter wedding season."
+  ],
+  "sources": [
+    "Owner problems research notes: hotel_travel_events.md (plan/research/research_notes/), 2026",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12"
+  ]
+}

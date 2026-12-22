@@ -1,0 +1,59 @@
+{
+  "key": "accountant_office",
+  "version": 1,
+  "names": [
+    "accountant",
+    "accounting firm",
+    "ca firm",
+    "ca office",
+    "tax practice",
+    "chartered accountant",
+    "bookkeeping",
+    "अकाउंटेंट",
+    "सीए",
+    "CA ka office"
+  ],
+  "lines": [
+    "projects"
+  ],
+  "about": "Keeps the books and files returns for clients before fixed dates.",
+  "teams": [
+    {
+      "team": "sales",
+      "why": "New clients ask for the fees and what is included."
+    },
+    {
+      "team": "finance",
+      "why": "The office's own fees, which are often paid late."
+    },
+    {
+      "team": "support",
+      "why": "Clients ask what is pending and when it is due."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Document chasing",
+      "why": "Collecting client papers before the internal cut-off; not a team in the catalog yet."
+    },
+    {
+      "title": "Signing partner",
+      "why": "Signing and filing stay with the licensed person."
+    }
+  ],
+  "first_people": [
+    "Juniors who prepare the work.",
+    "The licensed person who signs and files."
+  ],
+  "notes": [
+    "Most GST work lands in the last five days before the date.",
+    "Offices set an internal cut-off well before the date of the law.",
+    "Fees are low and often paid late; free advice is common.",
+    "Most offices have fewer than 10 people."
+  ],
+  "sources": [
+    "Owner problems research notes: accounting_law_realestate_insurance.md (plan/research/research_notes/), 2026",
+    "BusinessOS research atlas (plan/research/company-roles-agent-plugin-atlas.md), 2026-12",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12"
+  ]
+}

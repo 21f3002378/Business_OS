@@ -10,6 +10,7 @@ import { getOrgGraph } from '@/api/companies.js'
 import { getConversation, listConversations } from '@/api/conversations.js'
 import { askToHire, getHiring } from '@/api/hiring.js'
 import { getLive } from '@/api/live.js'
+import { listInternalOrders } from '@/api/clientWork.js'
 import { getProfile } from '@/api/members.js'
 import { getTask, listTasks } from '@/api/tasks.js'
 import { useStreamStore } from '@/stores/live.js'
@@ -25,6 +26,7 @@ vi.mock('@/api/live.js', () => ({ getLive: vi.fn(), openStream: vi.fn() }))
 vi.mock('@/api/conversations.js', () => ({ getConversation: vi.fn(), listConversations: vi.fn() }))
 vi.mock('@/api/hiring.js', () => ({ askToHire: vi.fn(), getHiring: vi.fn() }))
 vi.mock('@/api/members.js', () => ({ getProfile: vi.fn(), takeStep: vi.fn() }))
+vi.mock('@/api/clientWork.js', () => ({ listInternalOrders: vi.fn() }))
 
 const NOTHING = { members: [], handovers: [], processes: [], rooms: [], recent: [] }
 const free = (member_id) => ({
@@ -154,6 +156,7 @@ async function open(path = '/office') {
     routes: [
       { path: '/office', name: 'office', component: OfficeView },
       { path: '/', name: 'home', component: { template: '<p />' } },
+      { path: '/clients', name: 'clients', component: { template: '<p />' } },
     ],
   })
   await router.push(path)
@@ -332,6 +335,46 @@ describe('the office as rooms', () => {
     const panel = wrapper.get('.side-panel')
     expect(panel.attributes('aria-label')).toBe('Inventory: conversations')
     expect(panel.text()).toContain('Nobody in this room has worked with anybody yet.')
+  })
+})
+
+describe('work between teams in a room (S45-12)', () => {
+  const who = (name, team, teamId) => ({ member_id: name, name, title: null, team_id: teamId, team })
+  const ORDER = {
+    enquiry_id: 'e1',
+    title: 'Labels for the new jars',
+    stage: 'job',
+    asked_on: '2026-12-22',
+    for_team: who('Isha', 'Inventory', 'd-inv'),
+    asked_by: who('Aditi', 'Leadership', 'd-lead'),
+    by_owner: false,
+    known: true,
+  }
+
+  it('shows it above the conversations for an owner whose company works for clients', async () => {
+    const session = useSessionStore()
+    session.memberships = [{ ...ME.memberships[0], packs: ['inventory', 'client_work'] }]
+    listInternalOrders.mockResolvedValue({ orders: [ORDER] })
+    await open()
+
+    await wrapper.findAll('.room-sign')[1].trigger('click')
+    await flushPromises()
+
+    expect(listInternalOrders).toHaveBeenCalledWith('c-sample', 'd-inv')
+    const panel = wrapper.get('.side-panel')
+    expect(panel.text()).toContain('Between teams')
+    expect(panel.text()).toContain('Asked of this team')
+    expect(panel.text()).toContain('Asked by Aditi (Leadership) for the Inventory team')
+  })
+
+  it('asks for nothing when the company does not work for clients', async () => {
+    await open()
+
+    await wrapper.findAll('.room-sign')[1].trigger('click')
+    await flushPromises()
+
+    expect(listInternalOrders).not.toHaveBeenCalled()
+    expect(wrapper.get('.side-panel').text()).not.toContain('Between teams')
   })
 })
 

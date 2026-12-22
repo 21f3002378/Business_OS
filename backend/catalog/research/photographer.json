@@ -1,0 +1,63 @@
+{
+  "key": "photographer",
+  "version": 1,
+  "names": [
+    "photographer",
+    "photography studio",
+    "photo studio",
+    "wedding photographer",
+    "फोटोग्राफर",
+    "फोटो स्टूडियो",
+    "photography ka kaam"
+  ],
+  "lines": [
+    "studio",
+    "visits"
+  ],
+  "about": "Shoots weddings, events and products, then edits and delivers the photos.",
+  "teams": [
+    {
+      "team": "sales",
+      "why": "Bookings and a quote for each shoot."
+    },
+    {
+      "team": "studio",
+      "why": "When the studio also edits wedding films, the editing team helps."
+    },
+    {
+      "team": "finance",
+      "why": "Advances and the balance on delivery."
+    },
+    {
+      "team": "support",
+      "why": "Clients ask when the photos come."
+    },
+    {
+      "team": "social_media",
+      "why": "Posting the best photos brings the next bookings."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Second shooter",
+      "why": "Shoots need people with cameras on the day."
+    },
+    {
+      "title": "Photo editor",
+      "why": "Photo editing is done by people for now."
+    }
+  ],
+  "first_people": [
+    "A second shooter for big days.",
+    "A photo editor."
+  ],
+  "notes": [
+    "Single copies of files lose weddings; keep two copies before handing over.",
+    "Delivery promises slip into months when nobody tells the client.",
+    "The wedding season brings most of the year's work."
+  ],
+  "sources": [
+    "Owner problems research notes: gym_cleaning_photography.md (plan/research/research_notes/), 2026",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12"
+  ]
+}

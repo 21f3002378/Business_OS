@@ -1,0 +1,54 @@
+{
+  "key": "bakery",
+  "version": 1,
+  "names": [
+    "bakery",
+    "cake shop",
+    "home baker",
+    "बेकरी",
+    "केक की दुकान",
+    "cake ka business"
+  ],
+  "lines": [
+    "makes"
+  ],
+  "about": "Bakes cakes, bread and snacks to sell in a shop, to order or through delivery apps.",
+  "teams": [
+    {
+      "team": "social_media",
+      "why": "Photos of cakes and festival offers bring orders."
+    },
+    {
+      "team": "finance",
+      "why": "Delivery-app payouts, charges and the daily cash."
+    },
+    {
+      "team": "support",
+      "why": "Customers ask about orders, refunds and late deliveries."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Kitchen",
+      "why": "Baking needs people in the kitchen."
+    },
+    {
+      "title": "Stock and buying",
+      "why": "Flour, butter and boxes run short or jump in price; this comes as a team later."
+    }
+  ],
+  "first_people": [
+    "A baker in the kitchen.",
+    "A person who packs orders and hands them to the rider."
+  ],
+  "notes": [
+    "Delivery apps take commissions and decide refunds; owners check the payouts by hand.",
+    "Input prices jump and eat the margin when the prices are not changed.",
+    "Over-production is thrown away at the end of the day."
+  ],
+  "sources": [
+    "Owner problems research notes: food_and_salon.md (plan/research/research_notes/), 2026",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12",
+    "General knowledge of small businesses in India, written by the BusinessOS team, 2026-12"
+  ]
+}

@@ -18,8 +18,16 @@ from app.engine.data_rule import ai_may_read
 from app.engine.packs import pack_required
 from app.models.company import Company
 from app.models.contact import Contact
+from app.packs.client_work import (
+    between_teams,
+    following_up,
+    jobs,
+    orders,
+    pieces,
+    prices,
+    repeating,
+)
 from app.packs.client_work import enquiries as enquiries_service
-from app.packs.client_work import following_up, jobs, orders, pieces, prices, repeating
 from app.packs.client_work.enquiries import NewClient, Progress, progress_of
 from app.packs.client_work.invoices import invoice_text
 from app.packs.client_work.leading import prepare_quote
@@ -27,6 +35,10 @@ from app.packs.client_work.models import Enquiry, JobPart, Quote, QuoteLine
 from app.packs.client_work.quotes import PACK, get_quote, lines_of, too_old
 from app.packs.client_work.schemas import (
     AnswerIn,
+    AskedOut,
+    BetweenIn,
+    BetweenListOut,
+    BetweenOut,
     ClientAnswerIn,
     ClientYesIn,
     EnquiryIn,
@@ -55,6 +67,7 @@ from app.packs.client_work.schemas import (
     SplitIn,
     SplitStartedOut,
     StuckOut,
+    WhoOut,
 )
 from app.services.company.companies import get_company, today_in
 from app.services.records import forms
@@ -187,6 +200,38 @@ def add_enquiry(company_id):
         g.company_id, client=client, text=body.text, request_id=body.request_id, actor=_actor()
     )
     return _one(enquiry), 201 if is_new else 200
+
+
+@bp.get("/companies/<uuid:company_id>/internal-orders")
+@auth_required()
+@company_access(role="owner")
+@pack_required(PACK)
+@spec.validate(query=BetweenIn, resp=Response(HTTP_200=BetweenListOut, **_ERRORS), tags=TAGS)
+def internal_orders(company_id):
+    """Work one team asked of another, with who asked, for the rooms of the office (S45-12)."""
+    query: BetweenIn = request.context.query
+    rows = between_teams.between_teams(g.company_id, query.department_id)
+    return BetweenListOut(
+        orders=[
+            BetweenOut(
+                enquiry_id=row.enquiry_id,
+                title=row.title,
+                stage=row.stage,
+                asked_on=row.asked_on,
+                **_asked(row).model_dump(),
+            )
+            for row in rows
+        ]
+    )
+
+
+def _asked(row: between_teams.Between) -> AskedOut:
+    return AskedOut(
+        for_team=WhoOut(**vars(row.for_team)),
+        asked_by=WhoOut(**vars(row.asked_by)),
+        by_owner=row.by_owner,
+        known=row.known,
+    )
 
 
 @bp.get(f"{BASE}/enquiries/<uuid:enquiry_id>")
@@ -344,6 +389,7 @@ def _shown(company: Company, enquiries: list[Enquiry]) -> list[EnquiryOut]:
         orders=orders.orders_of(company.id, [each.id for each in enquiries]),
         messages={each.id: orders.messages_of(company.id, each.id) for each in enquiries},
         bills=jobs.bills_for(company.id, part_ids),
+        between=between_teams.rows_for(company.id, enquiries),
         asked={
             part_id
             for part_id, found in jobs.invoice_tasks(company.id, part_ids).items()
@@ -366,8 +412,9 @@ class _Page:
         asked: set[uuid.UUID],
         orders: dict[uuid.UUID, Any],
         messages: dict[uuid.UUID, list[Any]],
+        between: dict[uuid.UUID, between_teams.Between],
     ) -> None:
-        self.orders, self.messages = orders, messages
+        self.orders, self.messages, self.between = orders, messages, between
         self.company, self.clients, self.lines = company, clients, lines
         self.bills, self.asked = bills, asked
 
@@ -378,6 +425,7 @@ class _Page:
             contact_id=enquiry.contact_id,
             client=self.clients[enquiry.contact_id].name,
             internal=enquiry.internal,
+            asked=_asked(self.between[enquiry.id]) if enquiry.id in self.between else None,
             text=enquiry.text,
             received_on=enquiry.received_on,
             created_at=enquiry.created_at,

@@ -11,6 +11,7 @@ from app.packs.video.consent_api import bp as consent_bp
 from app.packs.video.cut_api import bp as cut_bp
 from app.packs.video.datasets import DATASETS
 from app.packs.video.doubting import apply_defaults, on_doubts_ready
+from app.packs.video.health import READERS as HEALTH_READERS
 from app.packs.video.leading import EDIT_KIND
 from app.packs.video.narrated import JOBS as NARRATED_JOBS
 from app.packs.video.narrated import SCRIPT_RECEIVER, SHOTS_RECEIVER, reminder_for_quote
@@ -94,6 +95,7 @@ PACK = Pack(
     # media.render and media.check, on the media queue (S39-05, S39-06)
     jobs=(*RENDER_JOBS, *CLIP_JOBS, *THUMB_JOBS, *TALK_JOBS, *NARRATED_JOBS),
     datasets=DATASETS,
+    health=HEALTH_READERS,
 )
 
 # The message that sends a finished video reminds the owner of the AI label of a voice (S43-11)

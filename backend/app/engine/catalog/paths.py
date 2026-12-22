@@ -32,6 +32,8 @@ FOLDERS = [
     "credits",
     "video",
     "analysis",
+    "teams",
+    "research",
 ]
 
 

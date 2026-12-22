@@ -62,11 +62,17 @@ def process_plans(company_id: uuid.UUID) -> list[ProcessPlan]:
         doc = WorkflowDoc.model_validate(workflow.definition)
         numbers: dict[str, int] = {}
         left = list(doc.work_steps)
+        work = {step.key for step in left}
         while left:
-            # The file was checked: every step waits only for steps that exist, without a circle
-            ready = [step for step in left if all(key in numbers for key in step.after)]
+            # The file was checked: every step waits only for steps that exist, without a circle.
+            # A machine step, a wait or a call is nobody's: only the work steps are counted
+            ready = [
+                step for step in left if all(key in numbers for key in step.after if key in work)
+            ]
             for step in ready:
-                numbers[step.key] = 1 + max((numbers[key] for key in step.after), default=0)
+                numbers[step.key] = 1 + max(
+                    (numbers[key] for key in step.after if key in work), default=0
+                )
             left = [step for step in left if step.key not in numbers]
         jobs = [(numbers[step.key], step.role, step.task_type) for step in doc.work_steps]
         jobs.append((1 + max(numbers.values(), default=0), doc.lead.role, doc.lead.task_type))

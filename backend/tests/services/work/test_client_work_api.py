@@ -97,6 +97,8 @@ ROUTES = [
     ("get", "/client-work/support", None),
     ("post", "/client-work/support", {"contact_id": str(SOME_ID), "text": "Hello"}),
     ("post", f"/client-work/support/{SOME_ID}/mark", {"state": "done"}),
+    # S45-12: the rooms of the office
+    ("get", "/internal-orders", None),
 ]
 
 

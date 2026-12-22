@@ -1,0 +1,40 @@
+{
+  "key": "studio",
+  "version": 1,
+  "title": "Studio team",
+  "about": "Does the work of each order, from the files of the client to the finished piece, with its rounds of changes.",
+  "department": "service",
+  "aliases": ["studio", "studio team", "editing team", "editors", "स्टूडियो", "एडिटिंग"],
+  "posts": [
+    {"post": "studio_lead", "required": true},
+    {"post": "video_editor", "required": true},
+    {"post": "shorts_editor"},
+    {"post": "story_writer"},
+    {"post": "delivery_manager"},
+    {"post": "editor"}
+  ],
+  "workflows": [
+    "media_prepare",
+    "video_talking_head",
+    "video_round",
+    "video_shorts",
+    "video_shorts_round",
+    "video_podcast",
+    "video_podcast_round",
+    "video_story"
+  ],
+  "rules": ["studio_lead.morning_studio", "studio_lead.quote_accepted", "delivery_manager.job_ready"],
+  "needs": {"packs": ["video"], "lines": ["studio"], "machine": ["probe", "render", "words:small"]},
+  "runs_a_month": {
+    "video_talking_head": 4,
+    "video_round": 3,
+    "video_shorts": 2,
+    "video_shorts_round": 1
+  },
+  "first_week": [
+    "{studio_lead} looks at each open order and says who does which part.",
+    "{video_editor} prepares a first cut of the next order for {editor} to finish.",
+    "{delivery_manager} sends each finished piece to the client and asks for the answer.",
+    "{editor} checks every first cut before it goes to the client."
+  ]
+}

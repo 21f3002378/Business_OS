@@ -101,7 +101,7 @@ The outline's names `ceo.propose`, `hr.team_card` and `researcher.answer` are th
 
 ## Tasks
 
-### S45-01 Teams in the catalog (P0, 4 h)
+### S45-01 Teams in the catalog (P0, 4 h) — done 2026-12-22 (built by helpers; checked)
 
 1. **Folders:** add `"teams"` and `"research"` to `FOLDERS` in `app/engine/catalog/paths.py`; two lines in `catalog/README.md` ("Teams: posts, workflows, rules and needs of each team, read by `app/services/company/teams.py`"; "Research: notes on kinds of business for the Researcher, read by `app/services/company/research.py`").
 2. **The model** `app/engine/catalog/team_doc.py` (`extra="forbid"`, frozen), next to `workflow_doc.py`:
@@ -162,7 +162,7 @@ The outline's names `ceo.propose`, `hr.team_card` and `researcher.answer` are th
 
 **Done when:** the five teams load, each shows its state in a test company, and a wrong team file stops the app with a clear sentence.
 
-### S45-02 Workflows with a clock, and the management workflow (P0, 3 h)
+### S45-02 Workflows with a clock, and the management workflow (P0, 3 h) — done 2026-12-22 (built by helpers; checked)
 
 1. **`schedules` in a workflow file** (`workflow_doc.py`): `schedules: list[WorkflowSchedule]` with `key`, `label` (a sentence), `cron` (checked like `employee_spec.Schedule`); a workflow with `about` may not have one (a run by the clock is about nothing).
 2. **`install_workflow`** (`workflow_files.py`) adds one `Trigger(kind="schedule", key=f"{doc.key}.{schedule.key}", cron, next_run_at=next_due(...), action="start_playbook", target={"workflow", "member_id": lead id, "label"}, enabled=ready)` for each schedule. `refresh_workflows` already switches every rule whose target names the workflow (`posts.py` lines 268 to 275). The dispatcher needs no change (`_fire` lines 238 to 257).
@@ -200,7 +200,7 @@ The outline's names `ceo.propose`, `hr.team_card` and `researcher.answer` are th
 
 **Done when:** a workflow with a schedule starts once a week by the tick, and both a new and an existing company (after the press) have the weekly look.
 
-### S45-03 The week's numbers and team health, by code (P0, 4.5 h)
+### S45-03 The week's numbers and team health, by code (P0, 4.5 h) — done 2026-12-22 (built by helpers; checked)
 
 1. **`management.numbers`** (core job, `queue="background"`, registered at start in `app/workforce/__init__.py`; no model): reads the newest `analysis_results` with `asked_by="schedule"` of the last 7 days (Tara's weekly charts, S44-12) and turns their fact lines into numbered facts; without Tara it runs the same fixed analyses of `catalog/analysis/weekly.json` by code (`functions.py`, no model), only their fact lines. **No money amount** reaches the facts: the job keeps only the facts of `count`, `credits`, `days`, `percent` units and the change in percent ("Money in this week was 16% more than last week."); amounts stay on the Numbers page (D29).
 2. **`management.health`** (core job): for each department of the company (a "team"), the signals of the last 7 days and the 7 before, from a registry `app/services/company/team_health.py`:
@@ -222,7 +222,7 @@ The outline's names `ceo.propose`, `hr.team_card` and `researcher.answer` are th
 
 **Done when:** the two jobs give numbered facts for the sample studio, with last week's number beside each, and no name or amount in them.
 
-### S45-04 The list of possible proposals, by code (P0, 3 h)
+### S45-04 The list of possible proposals, by code (P0, 3 h) — done 2026-12-22 (built by helpers; checked)
 
 1. **Candidate kinds** (`app/services/company/management.py`, `candidates(company_id, facts, signals) -> list[Candidate]`):
 
@@ -318,7 +318,7 @@ The outline's names `ceo.propose`, `hr.team_card` and `researcher.answer` are th
 
 **Done when:** in a test company the owner's **Add these** on the social media card adds Marketing with its two posts and a first-week list, and pressing again changes nothing.
 
-### S45-08 The Researcher (Vikram) and the library (P0, 6.5 h: 3.5 h code, 3 h library with the Opus helper)
+### S45-08 The Researcher (Vikram) and the library (P0, 6.5 h: 3.5 h code, 3 h library with the Opus helper) — done 2026-12-22 (built by helpers; checked)
 
 1. **The post:** `{"key": "researcher", "name": "Vikram", "title": "Researcher", "department": "leadership", "catalog_only": true, "owner_contact": true, "jobs": [{"role": "researcher"}]}` (under the CEO; the owner may ask him research questions directly, D114, as Tara for numbers, D262). `catalog/agents/researcher.json` version 1: mission "Tell the owner which teams and posts a business like this usually needs, from our research notes."; work `ab.answer.research` `{finders: ["research_library"], files: false, longest: 120, who_asks: "owner", to: "research.answer"}` tier fast; out of scope "Searching the internet" (D169), "Adding a team or a post", "Promising what a team will earn". A research card `plan/research/posts/researcher.md`.
 2. **`ab.answer`'s `who_asks`** (`answer.py`): `Literal["client", "owner"] = "client"`; the instructions are built with that word; `test_the_client_instructions_did_not_change` compares the "client" text with the text of today byte for byte.
@@ -402,7 +402,7 @@ Each exam is written from a table in a script (`scripts/samples/make_management_
 
 **Done when:** the chart zooms with the buttons, the keyboard and the wheel, and a box opens its employee.
 
-### S45-12 Internal orders on both teams' rooms (P0, 2.5 h)
+### S45-12 Internal orders on both teams' rooms (P0, 2.5 h) — done 2026-12-22 (built by helpers; checked)
 
 1. **`app/packs/client_work/between_teams.py`** `between_teams(company_id, department_id=None) -> list[Between]`: for each internal enquiry (`cw_enquiries.internal`): `for_team` (the department of the leader of the run about it: the run's lead task's member), `asked_by_team` and `asked_by` (the run's `part_id` → that part's leader task → its member and department; for an order made by a press, `asked_by` is the owner), `title` (the enquiry's text), `state` (the stage words the order card uses), `asked_on`. No new column (D278); a run chain that cannot be read gives "asked by another team".
 2. **Route** (pack blueprint, owner only, no amounts): `GET /companies/<id>/internal-orders?department_id=…`. Isolation test.

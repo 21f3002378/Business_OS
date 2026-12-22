@@ -1,0 +1,21 @@
+{
+  "key": "social_media",
+  "version": 1,
+  "title": "Social media team",
+  "about": "Plans and writes what the business posts, and finds out what worked.",
+  "department": "marketing",
+  "aliases": ["social media", "marketing team", "instagram team", "सोशल मीडिया", "मार्केटिंग"],
+  "posts": [
+    {"post": "marketing_lead", "required": true},
+    {"post": "social_writer"}
+  ],
+  "workflows": [],
+  "rules": [],
+  "needs": {"packs": [], "lines": [], "machine": []},
+  "runs_a_month": {},
+  "first_week": [
+    "{marketing_lead} lists the five things the business wants people to know.",
+    "{social_writer} takes photos of three finished pieces of work.",
+    "{marketing_lead} and {social_writer} choose two days a week for posting."
+  ]
+}

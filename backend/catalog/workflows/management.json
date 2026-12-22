@@ -1,0 +1,13 @@
+{
+  "key": "management",
+  "version": 1,
+  "title": "The weekly look at the company",
+  "lead": {"role": "ceo", "task_type": "org.manage"},
+  "settings": {"most_proposals": 3},
+  "schedules": [{"key": "weekly", "label": "Every Monday at 10:00", "cron": "0 10 * * 1"}],
+  "steps": [
+    {"kind": "job", "key": "numbers", "job": "management.numbers"},
+    {"kind": "job", "key": "health", "job": "management.health"},
+    {"kind": "work", "key": "propose", "role": "ceo", "task_type": "ab.propose.management", "after": ["numbers", "health"]}
+  ]
+}

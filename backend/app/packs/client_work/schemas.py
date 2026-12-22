@@ -161,11 +161,44 @@ class MessageOut(BaseModel):
     written_on: date
 
 
+class WhoOut(BaseModel):
+    member_id: uuid.UUID | None
+    name: str | None
+    title: str | None
+    team_id: uuid.UUID | None = Field(description="The department")
+    team: str | None
+
+
+class AskedOut(BaseModel):
+    """Who asked for an internal order, and of which team (S45-12, D278). No amount."""
+
+    for_team: WhoOut = Field(description="The leader of the work and their department")
+    asked_by: WhoOut = Field(description="The leader who asked; empty when it is not known")
+    by_owner: bool = Field(description="The owner's press started the work")
+    known: bool = Field(description="False: asked by another team that cannot be read")
+
+
+class BetweenOut(AskedOut):
+    enquiry_id: uuid.UUID
+    title: str
+    stage: Literal[STAGES]
+    asked_on: date
+
+
+class BetweenIn(_In):
+    department_id: uuid.UUID | None = Field(default=None, description="Asked of it or by it")
+
+
+class BetweenListOut(BaseModel):
+    orders: list[BetweenOut]
+
+
 class EnquiryOut(BaseModel):
     id: uuid.UUID
     contact_id: uuid.UUID
     client: str
     internal: bool = Field(default=False, description="One team asked another for it")
+    asked: AskedOut | None = Field(default=None, description="Only for an internal order")
     text: str
     received_on: date
     created_at: datetime

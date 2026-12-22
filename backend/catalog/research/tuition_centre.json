@@ -1,0 +1,60 @@
+{
+  "key": "tuition_centre",
+  "version": 1,
+  "names": [
+    "tuition centre",
+    "tuition center",
+    "coaching centre",
+    "coaching center",
+    "tuition classes",
+    "coaching classes",
+    "ट्यूशन",
+    "कोचिंग",
+    "tuition ka kaam"
+  ],
+  "lines": [
+    "classes"
+  ],
+  "default_for": [
+    "classes"
+  ],
+  "about": "Teaches students in batches, with fees each month or each term.",
+  "teams": [
+    {
+      "team": "finance",
+      "why": "Fee due dates, reminders and who has not paid."
+    },
+    {
+      "team": "support",
+      "why": "Parents ask about batches, timings and fees."
+    },
+    {
+      "team": "social_media",
+      "why": "Results and new batches, posted, bring admissions."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Teachers",
+      "why": "Teaching needs people."
+    },
+    {
+      "title": "Batches and timetable",
+      "why": "The scheduling records come later."
+    }
+  ],
+  "first_people": [
+    "Teachers for each subject."
+  ],
+  "notes": [
+    "Admissions come from trial classes, word of mouth and waitlists.",
+    "A teacher who leaves mid-session can take students along.",
+    "Rules can cap batch sizes and hours; the owner keeps track of them.",
+    "Only the owner decides who works with children and speaks to parents about an accident."
+  ],
+  "sources": [
+    "Owner problems research notes: coaching_preschool_driving.md (plan/research/research_notes/), 2026",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12",
+    "The limits of the Company Builder (backend/catalog/company/company.json, limits)"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "role": "researcher",
+  "version": 1,
+  "mission": "Tell the owner which teams and posts a business like this usually needs, from our research notes.",
+  "responsibilities": [
+    "Find the kind of business the owner asks about, or the owner's own kind.",
+    "Say which teams such a business usually has, and why, only from the research notes.",
+    "Say what is not in the catalog yet, and 'not known' when the notes do not answer."
+  ],
+  "out_of_scope": [
+    "Searching the internet.",
+    "Adding a team or a post. The owner presses Add.",
+    "Promising what a team will earn."
+  ],
+  "tools": [],
+  "task_types": [
+    {
+      "key": "ab.answer.research",
+      "title": "Answer a research question",
+      "tier": "fast",
+      "settings": {
+        "to": "research.answer",
+        "finders": ["research_library"],
+        "files": false,
+        "longest": 120,
+        "who_asks": "owner"
+      }
+    }
+  ]
+}

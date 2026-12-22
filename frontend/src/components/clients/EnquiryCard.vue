@@ -25,7 +25,7 @@ import QuoteSheet from '@/components/clients/QuoteSheet.vue'
 import CopyText from '@/components/common/CopyText.vue'
 import MoneyCameIn from '@/components/money/MoneyCameIn.vue'
 import WhatsAppButton from '@/components/common/WhatsAppButton.vue'
-import { PART_LABELS, stageOf } from '@/lib/clientWork.js'
+import { PART_LABELS, askedLine, stageOf } from '@/lib/clientWork.js'
 import { formatDay, formatMoney } from '@/lib/format.js'
 
 /** One client from the enquiry to the last payment, with the next step as a button. */
@@ -142,6 +142,7 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
 
 <template>
   <article
+    :id="`enquiry-${enquiry.id}`"
     class="panel enquiry"
     :aria-label="`Enquiry of ${enquiry.client}`"
   >
@@ -152,6 +153,10 @@ const doneLabel = { middle: 'Half of the work is done', end: 'The work is finish
           {{ formatDay(enquiry.received_on) }}
           <template v-if="quote"> · Quote {{ quote.number }} · {{ money(quote.total_minor) }}</template>
         </small>
+        <small
+          v-if="enquiry.internal && enquiry.asked"
+          class="muted asked"
+        >{{ askedLine(enquiry.asked) }}</small>
       </div>
       <div class="tags">
         <Tag
@@ -550,6 +555,11 @@ header {
 
 h3 {
   overflow-wrap: anywhere;
+}
+
+/* Who asked for an internal order, under the day */
+.asked {
+  display: block;
 }
 
 header .tags {

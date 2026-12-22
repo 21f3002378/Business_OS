@@ -22,6 +22,7 @@ from app.packs.client_work.delivery_receivers import RECEIVERS as DELIVERY_RECEI
 from app.packs.client_work.drafting import WRITE_QUOTE_KIND
 from app.packs.client_work.enquiries import make_internal_order
 from app.packs.client_work.following_up import ask_after_quotes
+from app.packs.client_work.health import READERS as HEALTH_READERS
 from app.packs.client_work.invoices import INVOICE_KIND, SEND_INVOICE_ACTION
 from app.packs.client_work.job_view import keep_ticks, view_of
 from app.packs.client_work.jobs import notice_late_start_money
@@ -87,4 +88,5 @@ PACK = Pack(
     urgent=looks.URGENT,
     subject_makers={"internal_order": make_internal_order},
     datasets=DATASETS,
+    health=HEALTH_READERS,
 )

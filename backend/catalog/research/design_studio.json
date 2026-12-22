@@ -1,0 +1,55 @@
+{
+  "key": "design_studio",
+  "version": 1,
+  "names": [
+    "design studio",
+    "graphic design",
+    "graphic designer",
+    "logo design",
+    "branding studio",
+    "डिज़ाइन स्टूडियो",
+    "ग्राफिक डिज़ाइन",
+    "designing ka kaam"
+  ],
+  "lines": [
+    "studio"
+  ],
+  "about": "Designs logos, posts, packaging and brand material for clients and sends the files.",
+  "teams": [
+    {
+      "team": "sales",
+      "why": "Each job starts with a brief and a quote."
+    },
+    {
+      "team": "social_media",
+      "why": "The studio's own posts show its work to new clients."
+    },
+    {
+      "team": "finance",
+      "why": "Stage payments and chasing late clients."
+    },
+    {
+      "team": "support",
+      "why": "Clients ask for files again and for small changes."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Designer",
+      "why": "The design work itself needs a person; no AI designer is in the catalog yet."
+    }
+  ],
+  "first_people": [
+    "A designer who does the creative work and judges the taste."
+  ],
+  "notes": [
+    "Agencies lose money on free extra work; a charge for out-of-scope work helps.",
+    "Billing only at the end of a project slows the money; stage payments help.",
+    "One client contact for decisions saves rounds of changes."
+  ],
+  "sources": [
+    "BusinessOS research atlas (plan/research/company-roles-agent-plugin-atlas.md), 2026-12",
+    "Owner problems research notes: agency_and_clinic.md (plan/research/research_notes/), 2026",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12"
+  ]
+}

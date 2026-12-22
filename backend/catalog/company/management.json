@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "about": "The weekly look at the company (S45-03, S45-04): the words of each fact, the thresholds, and the rules that make the candidates the CEO chooses from. Code counts every number and writes every fact; no fact names a client, a person or an amount of money.",
+  "most_facts": 12,
+  "most_candidates": 8,
+  "not_now_weeks": 4,
+  "wait_hours": 48,
+  "rounds_over": 1,
+  "late_days": 0,
+  "unanswered_days": 2,
+  "records_days": 90,
+  "last_week": {"en": " (last week: {before})", "hi": " (पिछले हफ़्ते: {before})"},
+  "company": {"en": "The company", "hi": "कंपनी"},
+  "signals": {
+    "needs_help": {
+      "kind": "bad",
+      "en": "{team}: {count} pieces of work needed help this week.",
+      "hi": "{team}: इस हफ़्ते {count} काम में मदद चाहिए थी।"
+    },
+    "waiting_owner": {
+      "kind": "owner",
+      "en": "{team}: {count} things have waited for you longer than {hours} hours.",
+      "hi": "{team}: {count} चीज़ें {hours} घंटे से ज़्यादा आपका इंतज़ार कर रही हैं।"
+    },
+    "credits_plan": {
+      "kind": "info",
+      "en": "{team} used {count} of about {of} credits planned this month.",
+      "hi": "{team} ने इस महीने लगभग {of} में से {count} क्रेडिट इस्तेमाल किए।",
+      "without_of": {
+        "en": "{team} used {count} credits this month.",
+        "hi": "{team} ने इस महीने {count} क्रेडिट इस्तेमाल किए।"
+      }
+    },
+    "credits_budget": {
+      "kind": "owner_when_near",
+      "en": "The company used {count} of its budget of {of} credits this month.",
+      "hi": "कंपनी ने इस महीने {of} क्रेडिट के बजट में से {count} इस्तेमाल किए।"
+    },
+    "late_pieces": {
+      "kind": "bad",
+      "department": "service",
+      "with_before": true,
+      "en": "{team}: {count} of {of} pieces of work were late this week.",
+      "hi": "{team}: इस हफ़्ते {of} में से {count} काम देर से हुए।"
+    },
+    "unanswered": {
+      "kind": "bad",
+      "department": "sales",
+      "with_before": true,
+      "en": "{team}: {count} of {of} enquiries had no answer within {days} days.",
+      "hi": "{team}: {of} में से {count} पूछताछ का {days} दिन में जवाब नहीं गया।"
+    },
+    "rounds_over": {
+      "kind": "bad",
+      "department": "service",
+      "with_before": true,
+      "en": "{team}: {count} of {of} deliveries went beyond the rounds of changes in the quote.",
+      "hi": "{team}: {of} में से {count} डिलीवरी कोटेशन के बदलावों से आगे गईं।"
+    },
+    "quotes_expired": {
+      "kind": "bad",
+      "department": "sales",
+      "with_before": true,
+      "en": "{team}: {count} quotes ran out without an answer this week.",
+      "hi": "{team}: इस हफ़्ते {count} कोटेशन बिना जवाब के ख़त्म हो गए।"
+    },
+    "red_checks": {
+      "kind": "bad",
+      "department": "service",
+      "with_before": true,
+      "en": "{team}: {count} of {of} checked pieces had a check that failed this week.",
+      "hi": "{team}: इस हफ़्ते जाँचे गए {of} में से {count} की कोई जाँच फ़ेल हुई।"
+    },
+    "machine_waits": {
+      "kind": "bad",
+      "department": "service",
+      "en": "{team}: {count} machine steps wait for a machine that can do them.",
+      "hi": "{team}: {count} मशीन के काम ऐसी मशीन का इंतज़ार कर रहे हैं जो उन्हें कर सके।"
+    },
+    "low_stock": {
+      "kind": "bad",
+      "department": "inventory",
+      "en": "{team}: {count} of {of} items are at or under their reorder level.",
+      "hi": "{team}: {of} में से {count} चीज़ें दोबारा मँगाने के स्तर पर या उससे कम हैं।"
+    },
+    "restock_waiting": {
+      "kind": "owner",
+      "department": "inventory",
+      "en": "{team}: {count} restock plans wait for your answer.",
+      "hi": "{team}: {count} दोबारा मँगाने की योजनाएँ आपके जवाब का इंतज़ार कर रही हैं।"
+    },
+    "finished_90d": {
+      "kind": "team",
+      "en": "Orders finished in the last {days} days: {count}.",
+      "hi": "पिछले {days} दिनों में पूरे हुए ऑर्डर: {count}।"
+    },
+    "records_90d": {
+      "kind": "team",
+      "en": "Records written down in the last {days} days: {count}.",
+      "hi": "पिछले {days} दिनों में लिखे गए रिकॉर्ड: {count}।"
+    },
+    "has_department": {
+      "kind": "team",
+      "only_when": "missing",
+      "en": "The company has no {department} department.",
+      "hi": "कंपनी में कोई {department} विभाग नहीं है।"
+    },
+    "switched_off": {
+      "kind": "info",
+      "en": "“{label}” is switched off, and it would have started {count} times in the last {days} days.",
+      "hi": "“{label}” बंद है, और पिछले {days} दिनों में यह {count} बार शुरू होता।"
+    },
+    "help_streak": {
+      "kind": "bad",
+      "en": "“{label}”: the last {count} times it ran, the work needed help.",
+      "hi": "“{label}”: पिछली {count} बार जब यह चला, काम में मदद चाहिए थी।"
+    },
+    "quotes_late_answer": {
+      "kind": "info",
+      "department": "sales",
+      "en": "{team}: {count} of {of} quotes of the last 30 days were answered only after the follow-up.",
+      "hi": "{team}: पिछले 30 दिनों के {of} में से {count} कोटेशन का जवाब फ़ॉलो-अप के बाद ही आया।"
+    }
+  },
+  "numbers": {
+    "money.trend": {
+      "worse_when": "less",
+      "more": {"en": "Money in last week was {percent}% more than the week before.", "hi": "पिछले हफ़्ते आया पैसा उससे पहले के हफ़्ते से {percent}% ज़्यादा था।"},
+      "less": {"en": "Money in last week was {percent}% less than the week before.", "hi": "पिछले हफ़्ते आया पैसा उससे पहले के हफ़्ते से {percent}% कम था।"},
+      "same": {"en": "Money in last week was the same as the week before.", "hi": "पिछले हफ़्ते आया पैसा उससे पहले के हफ़्ते जितना ही था।"}
+    },
+    "sales.trend": {
+      "worse_when": "less",
+      "more": {"en": "Sales last week were {percent}% more than the week before.", "hi": "पिछले हफ़्ते की बिक्री उससे पहले के हफ़्ते से {percent}% ज़्यादा थी।"},
+      "less": {"en": "Sales last week were {percent}% less than the week before.", "hi": "पिछले हफ़्ते की बिक्री उससे पहले के हफ़्ते से {percent}% कम थी।"},
+      "same": {"en": "Sales last week were the same as the week before.", "hi": "पिछले हफ़्ते की बिक्री उससे पहले के हफ़्ते जितनी ही थी।"}
+    },
+    "ai_work.total": {
+      "total": {"en": "The AI employees used {total} credits in the last 7 days.", "hi": "AI कर्मचारियों ने पिछले 7 दिनों में {total} क्रेडिट इस्तेमाल किए।"}
+    }
+  },
+  "rules": [
+    {
+      "kind": "add_team",
+      "team": "social_media",
+      "title": {"en": "Add the social media team", "hi": "सोशल मीडिया टीम जोड़ें"},
+      "about": {"en": "Two posts for people who plan and write what the business posts.", "hi": "दो पद, जो तय करें और लिखें कि बिज़नेस क्या पोस्ट करे।"},
+      "when": [{"fact": "finished_90d", "above": 4}, {"fact": "has_department", "equals": false}]
+    },
+    {
+      "kind": "add_team",
+      "team": "support",
+      "title": {"en": "Add the support team", "hi": "सपोर्ट टीम जोड़ें"},
+      "about": {"en": "Answers what clients write after the work started.", "hi": "काम शुरू होने के बाद ग्राहक जो लिखते हैं, उसका जवाब देती है।"},
+      "when": [{"fact": "unanswered", "above": 2}, {"fact": "has_department", "equals": false}]
+    },
+    {
+      "kind": "add_post",
+      "post": "analyst",
+      "title": {"en": "Add an Analyst", "hi": "एक एनालिस्ट जोड़ें"},
+      "about": {"en": "Looks at the numbers every week and answers questions about them.", "hi": "हर हफ़्ते आँकड़े देखता है और उनके सवालों के जवाब देता है।"},
+      "when": [{"fact": "records_90d", "above": 30}, {"fact": "has_post", "equals": false}]
+    },
+    {
+      "kind": "add_post",
+      "post": "editor",
+      "title": {"en": "Add an Editor (a person)", "hi": "एक एडिटर जोड़ें (एक व्यक्ति)"},
+      "about": {"en": "A person who finishes what the AI editor prepares.", "hi": "एक व्यक्ति जो AI एडिटर का तैयार किया काम पूरा करे।"},
+      "when": [{"fact": "late_pieces", "above": 2}, {"fact": "late_pieces_before", "above": 2}]
+    },
+    {
+      "kind": "switch_on",
+      "title": {"en": "Switch on: {label}", "hi": "चालू करें: {label}"},
+      "about": {"en": "It was switched off, and what starts it keeps coming.", "hi": "यह बंद किया गया था, और जो इसे शुरू करता है वह आता रहता है।"},
+      "off_weeks": 4,
+      "events_above": 2,
+      "days": 30,
+      "when": [{"fact": "switched_off", "above": 2}]
+    },
+    {
+      "kind": "switch_off",
+      "title": {"en": "Switch off: {label}", "hi": "बंद करें: {label}"},
+      "about": {"en": "Each of its last runs needed help, so it only gives you more to look at.", "hi": "इसके पिछले हर बार के काम में मदद चाहिए थी।"},
+      "tasks": 4,
+      "when": [{"fact": "help_streak", "above": 3}]
+    },
+    {
+      "kind": "change_setting",
+      "setting": "quote.follow_up_after_days",
+      "title": {"en": "Follow up quotes after {after} days instead of {before}", "hi": "कोटेशन का फ़ॉलो-अप {before} की जगह {after} दिन बाद करें"},
+      "about": {"en": "Most clients answered only after the follow-up.", "hi": "ज़्यादातर ग्राहकों ने फ़ॉलो-अप के बाद ही जवाब दिया।"},
+      "days": 30,
+      "default": 7,
+      "when": [{"fact": "quotes_late_answer_percent", "above": 50}]
+    }
+  ]
+}

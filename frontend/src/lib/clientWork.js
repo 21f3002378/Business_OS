@@ -34,6 +34,22 @@ export function stageOf({ stage, quote }) {
 }
 
 /**
+ * Who asked for an internal order and for which team, in one line (S45-12). The names come from
+ * the API; a chain that cannot be read is "another team".
+ * @param {import('@/api/clientWork.js').Asked} asked
+ */
+export function askedLine({ for_team: forTeam, asked_by: by, by_owner: byOwner, known }) {
+  const who = byOwner
+    ? 'you'
+    : known && by.name
+      ? by.team
+        ? `${by.name} (${by.team})`
+        : by.name
+      : 'another team'
+  return forTeam.team ? `Asked by ${who} for the ${forTeam.team} team` : `Asked by ${who}`
+}
+
+/**
  * How often to look again: quickly while employees work, slowly while something waits for
  * somebody. Null when nothing changes by itself.
  * @param {import('@/api/clientWork.js').Enquiry[] | null} enquiries

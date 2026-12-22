@@ -7,6 +7,7 @@ import { useRoute, useRouter } from 'vue-router'
 import FillWithRecords from '@/components/builder/FillWithRecords.vue'
 import ConversationList from '@/components/conversation/ConversationList.vue'
 import ConversationView from '@/components/conversation/ConversationView.vue'
+import BetweenTeams from '@/components/office/BetweenTeams.vue'
 import EmployeePanel from '@/components/office/EmployeePanel.vue'
 import HireBox from '@/components/office/HireBox.vue'
 import DeskCard from '@/components/office/DeskCard.vue'
@@ -483,6 +484,11 @@ const chartNow = computed(
       :title="`${roomName}: conversations`"
       @close="query({ room: undefined })"
     >
+      <BetweenTeams
+        v-if="session.isOwner && session.hasPack('client_work')"
+        :company-id="session.currentCompanyId"
+        :department-id="roomId"
+      />
       <ConversationList
         :company-id="session.currentCompanyId"
         :department-id="roomId"

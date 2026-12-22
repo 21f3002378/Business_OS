@@ -15,6 +15,7 @@ from app.core.history import Actor, audit, emit_event
 from app.core.task_kinds import get_task_kind
 from app.core.transaction import transaction
 from app.engine.catalog.workflow_doc import CallStep, JobStep, WorkflowDoc
+from app.engine.dispatcher import next_due
 from app.engine.packs import registered_packs
 from app.engine.tools.jobs import facts_keys, job_keys, maker_keys
 from app.engine.workflows import members_by_role, missing_roles
@@ -23,6 +24,7 @@ from app.models.company import Company
 from app.models.work import Trigger, Workflow
 from app.services.company.specs import get_job
 from app.services.company.templates import CompanyTemplate
+from app.services.work.tasks import now_utc
 
 
 class WorkflowError(ValueError):
@@ -153,6 +155,25 @@ def install_workflow(company: Company, doc: WorkflowDoc, *, actor: Actor, data_o
                     filter=rule.filter,
                     action="start_playbook",
                     target=target,
+                    enabled=ready,
+                    data_origin=data_origin,
+                )
+            )
+        for clock in doc.schedules:
+            # By the clock (S45-02, D271): the dispatcher's schedule.due starts the workflow
+            db.session.add(
+                Trigger(
+                    company_id=company.id,
+                    key=f"{doc.key}.{clock.key}",
+                    kind="schedule",
+                    cron=clock.cron,
+                    next_run_at=next_due(clock.cron, company.timezone, now_utc()),
+                    action="start_playbook",
+                    target={
+                        "workflow": doc.key,
+                        "member_id": str(lead.id) if lead else None,
+                        "label": clock.label,
+                    },
                     enabled=ready,
                     data_origin=data_origin,
                 )
