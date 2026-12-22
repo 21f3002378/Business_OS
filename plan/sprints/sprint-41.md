@@ -109,7 +109,7 @@
    - a wrong sha256 means no `reframe`;
    - the family of a font file comes from `fonts.json`.
 
-### S41-02 The ability "pick moments" (`ab.pick_moments`) (P0, 8 h, Opus helper for the exam)
+### S41-02 The ability "pick moments" (`ab.pick_moments`) (P0, 8 h, Opus helper for the exam) — done 2026-12-22
 
 **How it differs from `ab.pick_parts`:** `pick_parts` decides about **every** part (keep or cut) and covers all kept parts with sections. `pick_moments` picks **a few separate spans** of parts that each stand alone, and ignores the rest. Nothing is "cut"; the rest is just not used.
 
