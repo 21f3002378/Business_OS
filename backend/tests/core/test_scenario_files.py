@@ -217,3 +217,19 @@ def test_the_description_does_not_give_away_the_expected_answer(raw):
 def test_an_unknown_scenario_names_the_ones_that_exist(app):
     with app.app_context(), pytest.raises(ValidationFailedError, match="candle_studio"):
         load_spec("../../.env")
+
+
+def test_the_media_code_holds_no_trade_words_of_video_work():
+    """Short clips are data (kinds.json, forms, rules): the Python of the engine and the video
+    pack never names the trade (D194). The keys of data (`shorts_count`, `shorts_editor`) do not
+    match, because a word must stand alone."""
+    words = re.compile(r"\b(reels?|footage|shorts)\b", re.IGNORECASE)
+    found = [
+        f"{path.name}:{number}"
+        for folder in ("engine", "packs/video")
+        for path in sorted((BACKEND / "app" / folder).rglob("*.py"))
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if words.search(line)
+    ]
+    assert found == []
+    assert not words.search("shorts_count") and not words.search("shorts_editor")

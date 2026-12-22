@@ -64,6 +64,28 @@ class TitlesOut(BaseModel):
     chapters: list[SectionOut]
 
 
+class MomentOut(BaseModel):
+    """One short clip in the plan: where it comes from in the talk, and its first words."""
+
+    number: int
+    title: str
+    hook: str
+    start: float | None
+    end: float | None
+    seconds: float
+    first_words: str
+
+
+class ClipOut(BaseModel):
+    number: int
+    title: str
+    seconds: float
+    state: str
+    checks: list[CheckOut]
+    # The clip's own file, after the final render
+    file_id: uuid.UUID | None
+
+
 class CutOut(BaseModel):
     id: uuid.UUID
     round: int
@@ -71,6 +93,9 @@ class CutOut(BaseModel):
     plan_text: str | None
     change: str | None
     sections: list[SectionOut]
+    # Short clips: the moments of the plan and the clips made from them (empty for other cuts)
+    moments: list[MomentOut]
+    clips: list[ClipOut]
     total: float | None
     checks: list[CheckOut]
     titles: TitlesOut | None
@@ -94,6 +119,41 @@ def _actor() -> Actor:
     return Actor.for_user(current_user)
 
 
+def _moments(cut: VideoCut, phrases: list[Any]) -> list[MomentOut]:
+    by_id = {each.id: each for each in phrases}
+    made = []
+    for number, each in enumerate(cut.choice.get("moments") or [], 1):
+        first, last = by_id.get(each["first"]), by_id.get(each["last"])
+        made.append(
+            MomentOut(
+                number=number,
+                title=each["title"],
+                hook=each.get("hook", ""),
+                start=first.start if first else None,
+                end=last.end if last else None,
+                seconds=each["seconds"],
+                first_words=" ".join(first.text.split()[:12]) if first else "",
+            )
+        )
+    return made
+
+
+def _clips(cut: VideoCut) -> list[ClipOut]:
+    from app.packs.video.clip_jobs import clips_of
+
+    return [
+        ClipOut(
+            number=each.number,
+            title=each.title,
+            seconds=each.seconds,
+            state=each.state,
+            checks=[CheckOut(**line) for line in each.checks or []],
+            file_id=each.final_file_id,
+        )
+        for each in clips_of(cut.company_id, cut.id)
+    ]
+
+
 def _out(cut: VideoCut) -> CutOut:
     built = cut.edit_list or {}
     sections = built.get("sections") or [
@@ -108,6 +168,10 @@ def _out(cut: VideoCut) -> CutOut:
         plan_text=(cut.plan or {}).get("text"),
         change=(cut.plan or {}).get("change"),
         sections=[SectionOut(**each) for each in sections],
+        moments=_moments(cut, cutting.phrases_of_main(cut.company_id, cut.enquiry_id))
+        if cut.choice.get("moments")
+        else [],
+        clips=_clips(cut) if cut.choice.get("moments") else [],
         total=built.get("total"),
         checks=[CheckOut(**each) for each in cut.checks or []],
         titles=TitlesOut(**titles) if titles.get("title") else None,

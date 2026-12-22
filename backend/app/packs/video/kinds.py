@@ -47,7 +47,7 @@ class VideoKind(BaseModel):
     sections: tuple[Key, ...]
     # The sprint that builds the workflow (for the owner's page); none for a person's work
     built_in: int | None
-    # Only for a kind that makes clips (shorts); Python asks "is it there", never for a name
+    # Only for a kind that makes clips (short clips); Python asks "is it there", never for a name
     clips: ClipSettings | None = None
 
 
@@ -68,7 +68,7 @@ def all_kinds() -> dict[str, VideoKind]:
 
 
 def get_kind(key: str | None) -> VideoKind | None:
-    """The kind of a key, or of an old value of the first video form ("reel" is shorts)."""
+    """The kind of a key, or of an old value of the first video form (an old word for short clips)."""
     if not key:
         return None
     found = all_kinds().get(key)

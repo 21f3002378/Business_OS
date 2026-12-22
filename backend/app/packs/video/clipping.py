@@ -1,6 +1,6 @@
 """The moments of a long talk, for short clips (S41-03).
 
-The Shorts editor picks moments (``ab.pick_moments``); code gathers what she reads, checks what
+The clips editor picks moments (``ab.pick_moments``); code gathers what she reads, checks what
 she gave, writes the plan card from a line in data and keeps the cut. The card is facts only: no
 model writes it (D31). The owner presses Approve or Change (D81)."""
 
@@ -71,8 +71,8 @@ def wanted_spans(text: str, phrases: list[Any]) -> list[list[str]]:
 
 
 def round_two(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> tuple[list[dict[str, Any]], int]:
-    """Round 2: the shorts that stay as they were (put back by code, unchanged) and how many
-    shorts change. A short stays unless the client's notes asked to change what it holds (cut
+    """Round 2: the clips that stay as they were (put back by code, unchanged) and how many
+    clips change. A clip stays unless the client's notes asked to change what it holds (cut
     this, keep more, another wish)."""
     from app.packs.video import reviewing
 
@@ -115,7 +115,7 @@ def given_for_moments(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> dict[str,
     )
     kept, changed = round_two(company_id, enquiry_id)
     if kept:
-        # Round 2: the good shorts are taken already; Riya picks only the others
+        # Round 2: the good clips are taken already; Riya picks only the others
         given.update(fixed=[[each["first"], each["last"]] for each in kept], count=changed)
     return given
 

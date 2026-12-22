@@ -59,6 +59,27 @@ export const doubtsNoteSent = (companyId, orderId) =>
  */
 
 /**
+ * @typedef {object} CutMoment
+ * @property {number} number
+ * @property {string} title
+ * @property {string} hook
+ * @property {number | null} start seconds in the talk
+ * @property {number | null} end
+ * @property {number} seconds
+ * @property {string} first_words
+ */
+
+/**
+ * @typedef {object} CutClip
+ * @property {number} number
+ * @property {string} title
+ * @property {number} seconds
+ * @property {string} state
+ * @property {CutCheck[]} checks
+ * @property {string | null} file_id the clip's own file, after the final render
+ */
+
+/**
  * @typedef {object} CutCheck
  * @property {string} key
  * @property {boolean} ok
@@ -73,6 +94,8 @@ export const doubtsNoteSent = (companyId, orderId) =>
  * @property {string | null} plan_text Ishaan's plan in plain sentences
  * @property {string | null} change what the owner asked to change, if anything
  * @property {CutSection[]} sections
+ * @property {CutMoment[]} moments the short clips of the plan (empty for other cuts)
+ * @property {CutClip[]} clips the clips made from them
  * @property {number | null} total seconds of the made video
  * @property {CutCheck[]} checks
  * @property {{ title: string, description: string, thumbnails: string[], chapters: CutSection[] } | null} titles

@@ -370,7 +370,7 @@ def _option_is(option: str, value: object) -> bool:
 
 
 def _same_words(expected: str, got: str) -> bool:
-    """The client's words for a field, a little shorter or longer: "reels" for "3 reels"."""
+    """The client's words for a field, a little shorter or longer: "clips" for "3 clips"."""
     return words_stand_in(expected, got) or words_stand_in(got, expected)
 
 
