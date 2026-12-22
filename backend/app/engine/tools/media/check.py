@@ -83,6 +83,16 @@ def check_pieces(edit: dict[str, Any]) -> dict[str, Any]:
     return _line("pieces", True, f"All {count} pieces are at least {SHORTEST_PIECE} seconds.")
 
 
+def simple_caption_line(
+    edit: dict[str, Any], settings: EditSettings | None = None
+) -> dict[str, Any]:
+    """The simple-caption rule, unless the edit list has word-by-word cards (S41-11): cards are
+    short by design, and the ``word_cards`` line judges them."""
+    if edit.get("caption_style"):
+        return _line("captions", True, "The captions are word-by-word cards, checked on their own.")
+    return check_captions(edit, settings or edit_settings())
+
+
 def check_captions(edit: dict[str, Any], settings: EditSettings) -> dict[str, Any]:
     """At most two lines of at most 42 characters, each shown one to seven seconds, in order."""
     captions = edit.get("captions") or []
@@ -233,7 +243,11 @@ def checklist(
     settings = settings or edit_settings()
     pace = str(edit.get("pace") or "normal")
     longest = settings.longest_pause.get(pace, max(settings.longest_pause.values()))
-    from_list = [check_words(edit, words or {}), check_pieces(edit), check_captions(edit, settings)]
+    from_list = [
+        check_words(edit, words or {}),
+        check_pieces(edit),
+        simple_caption_line(edit, settings),
+    ]
     found, problem = _probe(path)
     streams = (found or {}).get("streams", [])
     video = next((each for each in streams if each.get("codec_type") == "video"), None)

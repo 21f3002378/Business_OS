@@ -176,3 +176,14 @@ def test_the_checks_of_the_clips_make_the_cut_final_only_when_all_are_green(orde
     clips = db.session.scalars(db.select(VideoClip).order_by(VideoClip.number)).all()
     assert [each.state for each in clips] == ["final", "final"]
     assert {line["key"] for line in clips[0].checks} >= {"clip_shape", "hook", "face_in_frame"}
+
+
+def test_word_cards_are_not_judged_as_simple_captions():
+    """Cards of a word or two are shown for less than a second by design: the simple-caption rule
+    (one to seven seconds) must not turn them red; the word_cards line covers them."""
+    from app.engine.tools.media import check
+
+    cards = [{"start": 0.0, "end": 0.4, "text": "one two"}]
+    assert not check.check_captions({"captions": cards}, check.edit_settings())["ok"]
+    word_by_word = {"captions": cards, "caption_style": "big_word"}
+    assert check.simple_caption_line(word_by_word)["ok"]

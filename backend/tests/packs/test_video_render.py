@@ -304,3 +304,30 @@ def test_the_bold_font_is_noto_when_it_is_here_and_the_family_comes_from_the_dat
     chosen = render.find_font("Hello", [tmp_path], bold=True)
     assert not chosen.wanted and render.family_of(chosen.path) == "Arial"
     assert "Noto Sans was not found" in chosen.note
+
+
+def test_the_peak_limit_leaves_room_for_the_aac_encoder():
+    """S41-11: a clip at -14 LUFS came out at -0.9 dBTP after the AAC step, over the -1 that the
+    check allows. The loudness filter aims lower than the check, so the encoded file stays under."""
+    assert render.TRUE_PEAK <= check.HIGHEST_PEAK - 1.0
+    assert f"TP={render.TRUE_PEAK}" in render._loudnorm(-14.0)
+
+
+def test_peaks_that_would_stop_the_gain_are_limited_a_little_first():
+    """S41-11: at -14 LUFS the speech peaks hit the peak limit before the level was reached (the
+    clip came out at -15.1). A talk that can take the gain is left alone; one whose peaks are a
+    little over gets a short limiter first; one far over gets the dynamic way."""
+    roomy = {"input_i": "-24.0", "input_tp": "-12.0", "input_lra": "5", "input_thresh": "-35",
+             "target_offset": "0.1"}  # fmt: skip
+    over = {**roomy, "input_i": "-15.0", "input_tp": "-1.7"}  # 1.0 dB gain, 1.3 dB too high
+    far = {**roomy, "input_i": "-30.0", "input_tp": "-1.0"}  # 16 dB gain: peaks 13 dB over
+    assert "alimiter" not in render._second_pass(roomy, -14.0)
+    assert "linear=true" in render._second_pass(roomy, -14.0)
+    limited = render._second_pass(over, -14.0)
+    assert limited.startswith("alimiter=limit=") and "linear=true" in limited
+    ceiling = float(limited.split("limit=")[1].split(":")[0])
+    assert 20 * __import__("math").log10(ceiling) == pytest.approx(-1.7 - 1.3, abs=0.1)
+    assert "alimiter" not in render._second_pass(far, -14.0)
+    assert "linear=false" in render._second_pass(far, -14.0)
+    # A quieter target needs less gain: the same talk is left alone
+    assert "alimiter" not in render._second_pass(over, -23.0)

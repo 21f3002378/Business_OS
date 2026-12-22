@@ -57,8 +57,10 @@ QUALITIES = {
     "final": Quality(height=None, preset="medium", crf=20, cq=21),
 }
 AUDIO_RATE = 48000
-TRUE_PEAK = -1.5
+TRUE_PEAK = -2.0  # leaves room for the AAC step, which adds up to 1 dB (check.HIGHEST_PEAK is -1)
 LOUDNESS_RANGE = 11
+# The most that the limiter may take off the highest peaks before the gain (dB)
+LIMIT_AT_MOST = 6.0
 MUSIC_FADE_SECONDS = 2.0
 FONT_SUFFIXES = (".ttf", ".otf", ".ttc")
 # Noto Sans (SIL Open Font License) first; a font the system has when Noto is not installed
@@ -440,11 +442,26 @@ def _second_pass(measured: dict[str, str], target: float) -> str | None:
         return None
     if level == float("-inf") or level < -70:  # nothing to hear: nothing to even out
         return None
+    # The straight gain keeps the sound as it is, but the peaks must stay under the limit after
+    # the gain. When they would not, a short limiter takes the few dB off the highest peaks first
+    # (S41-11); when that would be a lot, the dynamic way of the filter is used instead.
+    limiter = ""
+    way = "true"
+    try:
+        excess = float(measured["input_tp"]) + (target - level) - TRUE_PEAK
+    except (KeyError, ValueError):
+        excess = 0.0
+    if excess > 0:
+        if excess <= LIMIT_AT_MOST:
+            ceiling = 10 ** ((float(measured["input_tp"]) - excess) / 20)
+            limiter = f"alimiter=limit={ceiling:.3f}:attack=5:release=50:level=disabled,"
+        else:
+            way = "false"
     return (
-        f"{_loudnorm(target)}:measured_I={measured['input_i']}"
+        f"{limiter}{_loudnorm(target)}:measured_I={measured['input_i']}"
         f":measured_TP={measured['input_tp']}:measured_LRA={measured['input_lra']}"
         f":measured_thresh={measured['input_thresh']}:offset={measured['target_offset']}"
-        f":linear=true,aresample={AUDIO_RATE}"
+        f":linear={way},aresample={AUDIO_RATE}"
     )
 
 
