@@ -427,3 +427,8 @@ Later, one by one, after the stop named or when Mohit asks:
 - Sprint 42: a talking-head video is made at −14 LUFS and a talk at −16 (kinds.json); one number for both may be better.
 - Sprint 42: the whole-run test with fake jobs for `video_podcast` (to the final, then the child clips) was replaced by the real run of the checkpoint; add the fake-job test when the workflow tests get a shared helper.
 - Sprint 42: a studio made before this sprint does not get `video_podcast` and `video_podcast_round` by itself (as in sprint 41).
+- Sprint 42: the Studio lead's job has no task type `video.edit`; the sample company needed `owner_contact` to start a podcast order. Give the lead the type.
+- Sprint 42: a company made before a sprint gets the new job versions only by hand (`install_spec`, `keep_triggers`); an upgrade step for hired members is needed (with the new workflows).
+- Sprint 42: a silence inside a long transcript word (1.4 s inside "walked") made a clip check red; measure the sound for clips, not only the word edges (D238).
+- Sprint 42: the daily cost cap of one employee ($0.25) stops a 20-case measuring run in two halves; a measuring run could use its own cap (D75 says it may use more).
+- Sprint 42: the sample company is flagged `being_made`, so the tick never dispatches its events; checkpoints need a pump script. A flag that only silences the demo, not the tests, is better.
