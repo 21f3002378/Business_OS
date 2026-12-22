@@ -41,6 +41,24 @@ describe('OrderFiles', () => {
     expect(view.text()).toContain('Video · 3:05 · 1920x1080 · 150 MB')
   })
 
+  it("asks who it is for one person's sound and for a camera, and sends the name", async () => {
+    changeRole.mockResolvedValue({ role: 'camera', who: 'Asha' })
+    listMedia.mockResolvedValue({
+      files: [{ ...file, role: 'camera', who: null }],
+      roles: ['unknown', 'main', 'track', 'camera'],
+    })
+    const view = mount(OrderFiles, {
+      props: { companyId: 'c1', orderId: 'o1' },
+      global: { plugins: [PrimeVue] },
+    })
+    await flushPromises()
+    expect(view.text()).toContain('A camera')
+    const who = view.find('input[maxlength="40"]')
+    await who.setValue('Asha')
+    await who.trigger('change')
+    expect(changeRole).toHaveBeenLastCalledWith('c1', 'f1', 'camera', 'Asha')
+  })
+
   it('lets the owner say what a file is', async () => {
     changeRole.mockResolvedValue({ role: 'main' })
     const view = await open()

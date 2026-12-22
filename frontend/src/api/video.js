@@ -105,6 +105,19 @@ export const doubtsNoteSent = (companyId, orderId) =>
  * @property {{ key: string, label: string }[]} downloads
  * @property {boolean} may_make_final
  * @property {boolean} final_pressed
+ * @property {Talk | null} [talk] a talk of several people: who speaks, cameras, notes, clips
+ */
+
+/**
+ * @typedef {object} Talk
+ * @property {string} how how the speakers were found
+ * @property {{ key: string, name: string, share: number }[]} speakers
+ * @property {number} overlap_seconds
+ * @property {boolean} may_swap names can change while the plan waits
+ * @property {{ file_id: string, who: string, in_step: boolean, starts_at: number | null }[]} cameras
+ * @property {{ summary: string, points: string[] } | null} notes
+ * @property {boolean} sound_only
+ * @property {string | null} clip_order_id
  */
 
 const cutBase = (companyId, orderId) =>
@@ -119,6 +132,10 @@ export const approveCut = (companyId, orderId) => api.post(`${cutBase(companyId,
 /** One sentence: Ishaan plans again. It approves nothing. */
 export const changeCut = (companyId, orderId, text) =>
   api.post(`${cutBase(companyId, orderId)}/change`, { text })
+
+/** Say who is who in a talk, while the plan waits. It approves nothing. */
+export const nameSpeakers = (companyId, orderId, names) =>
+  api.put(`${cutBase(companyId, orderId)}/speakers`, { names })
 
 /** "Make the final file". */
 export const makeFinal = (companyId, orderId) => api.post(`${cutBase(companyId, orderId)}/final`)

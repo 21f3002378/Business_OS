@@ -11,8 +11,10 @@ import {
   cutDownloadUrl,
   getCut,
   makeFinal,
+  nameSpeakers,
 } from "@/api/video.js";
 import { contentUrl } from "@/api/media.js";
+import TalkBlock from "@/components/clients/TalkBlock.vue";
 import CopyText from "@/components/common/CopyText.vue";
 
 /** The cut of a video order: Ishaan's plan, the made video with its checks, the words for it. */
@@ -61,6 +63,8 @@ async function act(call) {
 
 const approve = () => act(() => approveCut(props.companyId, props.orderId));
 const final = () => act(() => makeFinal(props.companyId, props.orderId));
+const rename = (names) =>
+  act(() => nameSpeakers(props.companyId, props.orderId, names));
 
 async function sendChange() {
   const text = change.value.trim();
@@ -211,6 +215,13 @@ const links = computed(() =>
           />
         </template>
       </template>
+
+      <TalkBlock
+        v-if="cut.talk"
+        :talk="cut.talk"
+        :busy="busy"
+        @rename="rename"
+      />
 
       <p v-if="cut.state === 'approved'">
         The plan is approved. The cut is being made...

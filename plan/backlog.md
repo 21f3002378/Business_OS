@@ -416,3 +416,14 @@ Later, one by one, after the stop named or when Mohit asks:
 - Sprint 41: a very dark video gives "No frame was light and sharp enough for a thumbnail" (`thumbs.choose`, `light_least` 0.25). Fixed in sprint 41: it now falls back to the sharpest frames with the note "The video is dark".
 - Sprint 41: safe-area numbers (`safe_areas.json`) are estimates, not checked against platform help pages. Cropping a 1080p talk to portrait is soft. The YuNet face model's data terms were not read.
 - Sprint 41: the Machines page shows a machine only after its heartbeat (beat running); the abilities `reframe` and `big_captions` are derived (checked by `derive_can`).
+
+## From building sprint 42 (2026-12-22)
+
+- Sprint 42: the local speaker engine (pyannote, `SPEAKERS_PYTHON`) was cut; a mixed file with several people needs ElevenLabs (key and the owner's yes) or one file for each person.
+- Sprint 42: the sound alone (MP3) of a talk of sound only (S42-07 point 2, P1).
+- Sprint 42: fillers ("uh", "um") on a tight pace need Scribe and a pace field for talks in the form (S42-06 point 5).
+- Sprint 42: a sample "Talk of two" order in `catalog/scenarios/made_up/orders/studio.json`: the sample studio uses the old form `order_video_v1` that has no talk fields; it needs a sample on the form `order_video` version 2 first.
+- Sprint 42: the page shows a link text "Open Clients" for the clip order of a talk; a link straight to that order needs a route for one order.
+- Sprint 42: a talking-head video is made at −14 LUFS and a talk at −16 (kinds.json); one number for both may be better.
+- Sprint 42: the whole-run test with fake jobs for `video_podcast` (to the final, then the child clips) was replaced by the real run of the checkpoint; add the fake-job test when the workflow tests get a shared helper.
+- Sprint 42: a studio made before this sprint does not get `video_podcast` and `video_podcast_round` by itself (as in sprint 41).

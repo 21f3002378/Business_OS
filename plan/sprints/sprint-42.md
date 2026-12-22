@@ -456,7 +456,7 @@ New pack module **`app/packs/video/talks.py`** (the word "talk" is plain; no tra
    - `test_video_round_and_shorts_round_do_not_start_for_a_podcast`;
    - `test_delivery_sent_closes_the_clip_order_files`.
 
-### S42-10 Pages, the rules and the sample studio (P0, 3.5 h)
+### S42-10 Pages, the rules and the sample studio (P0, 3.5 h) — done 2026-12-22 (the sample studio order goes to the backlog: the sample uses form v1)
 
 1. **The order's files** (`frontend/src/components/clients/OrderFiles.vue`): the new roles with plain labels ("One person's sound", "A camera"), and a **Who** select next to them (the brief's names, and "Wide shot" for a camera). Each camera and track shows "in step" or why not, after `video.talk_files`.
 2. **The order's cut** (`OrderCut.vue`), for a cut with `talk`:

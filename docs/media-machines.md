@@ -69,6 +69,16 @@ Two more things a machine may have. The Machines page shows each one and the fix
 - **Burn big captions** (`big_captions`) needs an ffmpeg built with libass (the full builds for Windows, the Ubuntu package). `ffmpeg -filters` must list `ass`.
 - **Fonts.** Install Noto Sans and Noto Sans Devanagari (OFL) into a folder and set `MEDIA_FONT_DIR`. Without them the render uses a system font and says so.
 
+## Podcasts (sprint 42)
+
+A talk of two or more people (kind "A talk of two or more people").
+
+- **One sound file for each person** needs only ffmpeg and numpy (`pip install -e ".[media]"`). Add each file with the role "One person's sound" and write who it is. Code mixes them into one main file once, puts them in step, and finds who speaks from the loudness of each file.
+- **One mixed sound file with several people** needs the speech engine that tells voices apart: ElevenLabs Scribe, with Mohit's key and the owner's yes (D187). Without it the order asks for one file for each person, or says "one voice" (the doubts say which).
+- **A local speaker engine** (`SPEAKERS_PYTHON`, pyannote) was cut from sprint 42 and is in `plan/backlog.md`.
+- **Cameras** need their own sound, so that code can put them in step with the main sound. A camera without sound is not used and the owner is told. Give each camera the name of the person it shows, or `wide` for a wide shot.
+- **Sound only** makes a video of one plain picture with the chapter titles. The sound alone (MP3) is in `plan/backlog.md`.
+
 ## What a machine can do (sprint 41)
 
 Besides `probe`, `render`, `words:*`, `shots`, `pictures` and `voice_copy`, a machine reports:
