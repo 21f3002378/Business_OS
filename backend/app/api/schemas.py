@@ -846,6 +846,8 @@ class TermsOut(BaseModel):
     company: str
     promises: list[str]
     links: list[TermsLinkOut]
+    # What is sent besides text (version 2: single pictures from videos, S41-09)
+    also_sends: list[str] = []
 
 
 class AgreementOut(BaseModel):

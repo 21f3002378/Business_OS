@@ -108,7 +108,7 @@ def workflows_of(template: CompanyTemplate, *, need_all: bool = True) -> list[Wo
         for job in (doc.lead, *doc.work_steps):
             member = members.get(job.role)
             if member is None or member.role is None:
-                if not need_all:
+                if not need_all or getattr(job, "optional", False):
                     continue
                 raise WorkflowError(f"{key}: nobody in {template.key} works as {job.role!r}")
             kind = get_task_kind(job.task_type)

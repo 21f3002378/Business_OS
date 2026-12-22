@@ -405,7 +405,9 @@ def keep_titles(
     lines, _ = layout_of(plan, text)
     sections = (cut.edit_list or {}).get("sections") or []
     with transaction():
-        cut.titles = {
+        # The thumbnail's frames and picture (S41-09) may be there already: they stay
+        kept = {key: value for key, value in (cut.titles or {}).items() if key == "thumbnail"}
+        cut.titles = kept | {
             "title": lines.get("Title", ""),
             "description": lines.get("Description", ""),
             "thumbnails": [

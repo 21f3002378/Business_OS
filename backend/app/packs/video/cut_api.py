@@ -64,6 +64,16 @@ class TitlesOut(BaseModel):
     chapters: list[SectionOut]
 
 
+class ThumbnailOut(BaseModel):
+    """The made thumbnail: its file, its words, who picked the frame, what code checked."""
+
+    file_id: uuid.UUID
+    text: str
+    by_model: bool
+    notes: list[str]
+    checks: list[CheckOut]
+
+
 class MomentOut(BaseModel):
     """One short clip in the plan: where it comes from in the talk, and its first words."""
 
@@ -96,6 +106,7 @@ class CutOut(BaseModel):
     # Short clips: the moments of the plan and the clips made from them (empty for other cuts)
     moments: list[MomentOut]
     clips: list[ClipOut]
+    thumbnail: ThumbnailOut | None
     total: float | None
     checks: list[CheckOut]
     titles: TitlesOut | None
@@ -138,6 +149,19 @@ def _moments(cut: VideoCut, phrases: list[Any]) -> list[MomentOut]:
     return made
 
 
+def _thumbnail(cut: VideoCut) -> ThumbnailOut | None:
+    made = (cut.titles or {}).get("thumbnail") or {}
+    if not made.get("file_id"):
+        return None
+    return ThumbnailOut(
+        file_id=made["file_id"],
+        text=made.get("text", ""),
+        by_model=bool(made.get("by_model")),
+        notes=list(made.get("notes") or []),
+        checks=[CheckOut(**line) for line in made.get("checks") or []],
+    )
+
+
 def _clips(cut: VideoCut) -> list[ClipOut]:
     from app.packs.video.clip_jobs import clips_of
 
@@ -172,6 +196,7 @@ def _out(cut: VideoCut) -> CutOut:
         if cut.choice.get("moments")
         else [],
         clips=_clips(cut) if cut.choice.get("moments") else [],
+        thumbnail=_thumbnail(cut),
         total=built.get("total"),
         checks=[CheckOut(**each) for each in cut.checks or []],
         titles=TitlesOut(**titles) if titles.get("title") else None,

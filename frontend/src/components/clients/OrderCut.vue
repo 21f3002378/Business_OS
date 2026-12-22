@@ -326,6 +326,24 @@ const links = computed(() =>
           </ul>
         </template>
 
+        <template v-if="cut.thumbnail">
+          <h3>The thumbnail</h3>
+          <img
+            class="thumb"
+            :src="contentUrl(companyId, cut.thumbnail.file_id)"
+            alt="The thumbnail"
+          >
+          <p
+            v-if="cut.thumbnail.text"
+            class="muted"
+          >
+            {{ cut.thumbnail.text }}
+          </p>
+          <p class="muted">
+            {{ cut.thumbnail.by_model ? 'Picked by Riya' : 'Picked by code' }}
+          </p>
+        </template>
+
         <template v-if="cut.titles">
           <h3>Title and words</h3>
           <CopyText
@@ -386,6 +404,12 @@ const links = computed(() =>
   max-width: 640px;
   border-radius: 8px;
   background: #000;
+}
+
+.thumb {
+  width: 100%;
+  max-width: 480px;
+  border-radius: 8px;
 }
 
 .player.portrait {

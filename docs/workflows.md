@@ -45,6 +45,8 @@ and `when` (see Conditions).
   `subject` is `same`, or a subject maker a pack registered (for example `internal_order`: an
   order from one team to another, with no quote, invoice or payment).
 - Parts of the machine kinds have no member (D205). Only `work` has a post.
+- A `work` step with `"optional": true` may name a post the company does not hold: the step is
+  then skipped, and the workflow still runs (the picture picker of `video_talking_head`).
 
 ## Conditions and facts
 

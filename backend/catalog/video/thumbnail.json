@@ -1,0 +1,40 @@
+{
+  "about": "The thumbnail of a video, made from a real frame (S41-09). Code finds the candidates, the AI or code picks one, ffmpeg draws it.",
+  "brief": {
+    "field": "extras",
+    "option": "thumbnail",
+    "colour_field": "brand_colours"
+  },
+  "look_every": 1.0,
+  "edge_seconds": 0.5,
+  "look_width": 640,
+  "light_least": 0.25,
+  "light_most": 0.85,
+  "parts": 6,
+  "pictures": {
+    "width": 480,
+    "height": 270,
+    "quality": 80,
+    "most": 6
+  },
+  "size": {
+    "width": 1280,
+    "height": 720
+  },
+  "cover_size": {
+    "width": 1080,
+    "height": 1920
+  },
+  "band_share": 0.3333,
+  "band_alpha": 0.85,
+  "most_words": 4,
+  "text_size": 0.12,
+  "text_width": 0.9,
+  "notes": {
+    "picked_by_code": "Picked by code: the sharpest frame with a face.",
+    "not_allowed": "The AI may not look at pictures of this company yet, so code picked the frame.",
+    "no_post": "Nobody in the company picks pictures, so code picked the frame.",
+    "no_faces": "Faces were not looked for on this machine.",
+    "no_words": "No thumbnail text was ready, so the picture has no words."
+  }
+}

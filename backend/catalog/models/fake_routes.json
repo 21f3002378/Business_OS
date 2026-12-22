@@ -1,7 +1,8 @@
 {
   "providers": {
     "fake": {
-      "adapter": "fake"
+      "adapter": "fake",
+      "sees_pictures": true
     }
   },
   "models": {

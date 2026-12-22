@@ -22,6 +22,9 @@ from app.core.local import LOCAL_PREFIX
 from app.engine.catalog.employee_spec import Tier
 from app.engine.gateway.types import Usage
 
+# The adapters that know how to send a picture. Gemini and LM Studio never get one (S41-09)
+PICTURE_ADAPTERS = ("claude", "fake")
+
 # The record of each call keeps the provider's name, so it also tells which calls were free
 Name = Annotated[str, StringConstraints(min_length=1, max_length=100)]
 
@@ -74,6 +77,11 @@ class Terms(_Strict):
     # What the company behind the service promises, in simple words
     promises: list[Annotated[str, StringConstraints(min_length=1, max_length=300)]]
     links: list[Link]
+    # What is sent besides text, each in one line (version 2: single pictures from videos).
+    # Pictures of a real company go only after a yes to a text that has such a line (D166)
+    also_sends: list[Annotated[str, StringConstraints(min_length=1, max_length=300)]] = Field(
+        default_factory=list
+    )
     # Filled in by the gateway
     provider: str = ""
 
@@ -88,12 +96,16 @@ class Provider(_Strict):
     # One call may take this long; a task's own deadline can make it shorter
     call_seconds: int = Field(default=60, ge=5, le=540)
     terms: Terms | None = None
+    # It may be sent pictures (S41-09). Only adapters that can send them may say so
+    sees_pictures: bool = False
 
     @model_validator(mode="after")
     def check(self) -> Self:
         ZoneInfo(self.quota_timezone)
         if self.local and not _is_near(self.url):
             raise ValueError(f"{self.url!r} is not an address on our own computer or network")
+        if self.sees_pictures and self.adapter not in PICTURE_ADAPTERS:
+            raise ValueError(f"the adapter {self.adapter!r} cannot send pictures")
         return self
 
 

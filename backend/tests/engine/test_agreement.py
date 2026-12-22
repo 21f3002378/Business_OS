@@ -213,7 +213,8 @@ def test_the_owner_agrees_and_takes_it_back(owner_client, owned):
     path = f"/api/v1/companies/{owned}/ai-agreement"
     headers = csrf_headers(owner_client)
     shown = owner_client.get(path).get_json()
-    assert (shown["needed"], shown["agreed"], shown["terms"]) == (True, False, TERMS)
+    assert (shown["needed"], shown["agreed"]) == (True, False)
+    assert shown["terms"] == TERMS | {"also_sends": []}
 
     for agreed in (True, False):
         answer = owner_client.put(path, json={"agreed": agreed, "version": 1}, headers=headers)

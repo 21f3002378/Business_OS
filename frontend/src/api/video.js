@@ -96,6 +96,7 @@ export const doubtsNoteSent = (companyId, orderId) =>
  * @property {CutSection[]} sections
  * @property {CutMoment[]} moments the short clips of the plan (empty for other cuts)
  * @property {CutClip[]} clips the clips made from them
+ * @property {{ file_id: string, text: string, by_model: boolean, notes: string[], checks: CutCheck[] } | null} thumbnail
  * @property {number | null} total seconds of the made video
  * @property {CutCheck[]} checks
  * @property {{ title: string, description: string, thumbnails: string[], chapters: CutSection[] } | null} titles

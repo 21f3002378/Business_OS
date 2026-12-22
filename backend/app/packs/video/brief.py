@@ -9,7 +9,10 @@ import uuid
 from collections.abc import Mapping
 from typing import Any
 
+from app.engine.abilities.pick_picture import KEY as PICK_PICTURE
 from app.engine.tools.jobs import Fact
+from app.engine.tools.media.thumbs import thumb_data
+from app.engine.workflows import holds_ability
 from app.packs.client_work.orders import order_of
 from app.packs.video.kinds import get_kind
 
@@ -58,4 +61,15 @@ def brief_facts(company_id: uuid.UUID, subject: Mapping[str, str]) -> dict[str, 
         if value in (None, "", []):
             continue
         facts[key] = value if isinstance(value, (bool, int, str, list)) else str(value)
+    # The thumbnail (S41-09): always known, so a condition on them never needs help
+    facts["wants_thumbnail"] = wants_thumbnail(details)
+    facts["picture_picker_held"] = holds_ability(company_id, PICK_PICTURE)
     return facts
+
+
+def wants_thumbnail(details: Mapping[str, Any]) -> bool:
+    """The brief's field of extras (named in ``thumbnail.json``) holds the thumbnail."""
+    brief = thumb_data()["brief"]
+    value = (details.get(brief["field"]) or {}).get("value")
+    chosen = value if isinstance(value, list) else str(value or "").replace(",", " ").split()
+    return brief["option"] in [str(each).strip() for each in chosen]

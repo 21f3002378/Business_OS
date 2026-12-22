@@ -28,6 +28,7 @@ const cut = (more = {}) => ({
   sections: [{ title: "Welcome" }, { title: "Cooking" }],
   moments: [],
   clips: [],
+  thumbnail: null,
   total: null,
   checks: [],
   titles: null,
@@ -207,4 +208,25 @@ describe("the cut of a video order (S39-09)", () => {
       again.findAll("a").some((a) => a.attributes("href")?.includes("f2")),
     ).toBe(true);
   });
+
+  it('shows the thumbnail with its words and who picked it (S41-10)', async () => {
+    video.getCut.mockResolvedValue({
+      cut: cut({
+        state: 'checked',
+        preview_file_id: 'f1',
+        thumbnail: {
+          file_id: 'f9',
+          text: 'Wash first',
+          by_model: false,
+          notes: [],
+          checks: [],
+        },
+      }),
+    })
+    const wrapper = mountIt()
+    await flushPromises()
+    expect(wrapper.text()).toContain('The thumbnail')
+    expect(wrapper.text()).toContain('Picked by code')
+    expect(wrapper.find('img.thumb').attributes('src')).toContain('f9')
+  })
 });

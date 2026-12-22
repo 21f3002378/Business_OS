@@ -20,7 +20,16 @@ from app.core.task_kinds import NeedsHelp, TaskContext, work_of
 from app.engine import gateway
 from app.engine.catalog.employee_spec import EmployeeSpecDoc
 from app.engine.gate import allowed_tools, describe, use_tool
-from app.engine.gateway.types import Message, ModelRequest, ToolCall, ToolResult, ToolSpec, UserText
+from app.engine.gateway.types import (
+    Message,
+    ModelRequest,
+    Picture,
+    ToolCall,
+    ToolResult,
+    ToolSpec,
+    UserPictures,
+    UserText,
+)
 from app.engine.steps import record
 
 # The same for every employee. Nothing the owner or a customer typed can change it
@@ -68,22 +77,34 @@ def run_agent(context: TaskContext, brief: Brief) -> dict[str, Any] | None:
 
 
 def answer_from_facts(
-    context: TaskContext, brief: Brief, facts: dict[str, Any], *, preamble: str | None = None
+    context: TaskContext,
+    brief: Brief,
+    facts: dict[str, Any],
+    *,
+    preamble: str | None = None,
+    pictures: tuple[Picture, ...] = (),
 ) -> dict[str, Any] | None:
     """One question, with everything needed to answer it. The model can use no tools.
 
-    ``facts`` come from ``look_up`` or from what colleagues found.
+    ``facts`` come from ``look_up`` or from what colleagues found. ``pictures`` follow the text,
+    each after its label; they go only to a model that may see pictures of this company.
     """
     data = json.dumps(to_jsonable_python(facts), ensure_ascii=False, indent=1)
     question = f"{brief.instructions}\n\nThe facts:\n{data}"
     system = system_prompt(context.spec, preamble or PREAMBLE_WITH_FACTS)
-    return _ask(context, brief, question, system, ())
+    return _ask(context, brief, question, system, (), pictures)
 
 
 def may_ask(context: TaskContext) -> bool:
     """Whether any model may read what belongs to this company (decision D68)."""
     tier = work_of(context.spec, context.type).tier
     return gateway.some_model_may_read(context.company_id, tier, gateway.level_of(context))
+
+
+def may_show_pictures(context: TaskContext) -> bool:
+    """Whether any model may be sent pictures of this company (S41-09, D68, D166)."""
+    tier = work_of(context.spec, context.type).tier
+    return gateway.some_model_may_see_pictures(context.company_id, tier, gateway.level_of(context))
 
 
 def look_up(
@@ -97,10 +118,21 @@ def look_up(
 
 
 def _ask(
-    context: TaskContext, brief: Brief, question: str, system: str, tools: tuple[ToolSpec, ...]
+    context: TaskContext,
+    brief: Brief,
+    question: str,
+    system: str,
+    tools: tuple[ToolSpec, ...],
+    pictures: tuple[Picture, ...] = (),
 ) -> dict[str, Any] | None:
     tier = work_of(context.spec, context.type).tier
-    if not gateway.some_model_may_read(context.company_id, tier, gateway.level_of(context)):
+    level = gateway.level_of(context)
+    allowed = (
+        gateway.some_model_may_see_pictures(context.company_id, tier, level)
+        if pictures
+        else gateway.some_model_may_read(context.company_id, tier, level)
+    )
+    if not allowed:
         # A real company whose owner has not allowed it (decision D68). The work goes on in the
         # plain words that every kind of work has for an answer that is wrong
         with record(context, "code", "no_ai"):
@@ -111,7 +143,8 @@ def _ask(
         "tools": tools,
         "output_schema": brief.output_schema,
     }
-    messages: list[Message] = [UserText(question)]
+    first: Message = UserPictures(question, pictures) if pictures else UserText(question)
+    messages: list[Message] = [first]
     corrections = 0
     while True:
         answer = gateway.complete(ModelRequest(messages=tuple(messages), **request), context)

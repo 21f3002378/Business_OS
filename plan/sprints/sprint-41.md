@@ -383,7 +383,7 @@
    - `video_round` does not start for shorts;
    - a parent workflow asks for clips: an internal order with details, the linked file, mapped words, no quote and no bill.
 
-### S41-09 Thumbnails from real frames (P0, 7 h, Opus helper for the picture gate)
+### S41-09 Thumbnails from real frames (P0, 7 h, Opus helper for the picture gate) — done 2026-12-22 (covers for each short: cut, backlog)
 
 **1. Candidates by code** (`app/engine/tools/media/thumbs.py`, job `media.thumb_candidates`, media queue, needs `pictures`):
 - **Where:** talking-head: inside the kept ranges of the newest cut, at least 0.5 s from a range edge (no frame at a cut). A clip: inside its own range.
@@ -445,7 +445,7 @@
 - the made thumbnail is 1280x720, with the brand colour read from "#E11D48" and from "red";
 - 5 words are refused.
 
-### S41-10 The pages, the rules and the sample (P0, 4 h)
+### S41-10 The pages, the rules and the sample (P0, 4 h) — done 2026-12-22 (stand-in answers for Riya in the sample: later, see the report)
 
 1. **The order page** (`frontend/src/components/clients/OrderCut.vue`), for a cut whose choice has moments:
    - the moments card (number, title, hook, from–to, seconds, first words; Approve and Change);

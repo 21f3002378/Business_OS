@@ -38,7 +38,7 @@ from app.engine.tools.media import captions_ass, ffmpeg, store
 from app.engine.tools.media.edit_list import to_srt
 from app.engine.tools.media.reframe import crop_x, reframe_settings
 from app.extensions import db
-from app.models.media import MediaFile
+from app.models.media import MEDIA_KINDS, MediaFile
 from app.services.company.companies import get_company, origin_for
 
 
@@ -658,9 +658,13 @@ def keep_made(
     name: str,
     role: str,
     actor: Actor,
+    kind: str = "video",
 ) -> MediaFile:
     """Keep a file a job made, beside the files of its owner. ``keep_until`` stays empty: the
-    pack sets it when the order is closed. Joins the caller's transaction when there is one."""
+    pack sets it when the order is closed. Joins the caller's transaction when there is one.
+    ``kind`` is one of ``MEDIA_KINDS``: a thumbnail is a "picture" (S41-09)."""
+    if kind not in MEDIA_KINDS:
+        raise JobFailed(f"A made file cannot be of the kind {kind!r}.")
     size = path.stat().st_size
     try:
         store.check_limits(company_id, size)
@@ -671,7 +675,7 @@ def keep_made(
         while block := handle.read(store.MB):
             digest.update(block)
     found = _wrapped(ffmpeg.probe_json, path)
-    duration = float(found.get("format", {}).get("duration") or 0) or None
+    duration = None if kind == "picture" else float(found.get("format", {}).get("duration") or 0)
     with transaction():
         company = get_company(company_id)
         media = MediaFile(
@@ -683,8 +687,8 @@ def keep_made(
             role=role,
             size=size,
             sha256=digest.hexdigest(),
-            kind="video",
-            duration=duration,
+            kind=kind,
+            duration=duration or None,
             probe=found,
             state="ready",
             keep_until=None,
@@ -701,7 +705,7 @@ def keep_made(
             actor=actor,
             target_type="media_file",
             target_id=media.id,
-            details={"kind": "video", "size": size, "owner_type": owner_type},
+            details={"kind": kind, "size": size, "owner_type": owner_type},
         )
     return media
 

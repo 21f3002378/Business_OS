@@ -307,7 +307,7 @@ def test_the_talking_head_workflow_goes_from_the_doubts_to_the_final_file():
     doc = WorkflowDoc.model_validate_json(
         catalog_file("workflows", "video_talking_head.json").read_text("utf-8")
     )
-    assert doc.version == 2
+    assert doc.version == 3
     order = [each.key for each in doc.steps]
     assert order == [
         "prepare",
@@ -318,6 +318,9 @@ def test_the_talking_head_workflow_goes_from_the_doubts_to_the_final_file():
         "build",
         "preview",
         "check",
+        "thumb_candidates",
+        "thumb_pick",
+        "thumb_make",
         "final_ok",
         "final",
     ]

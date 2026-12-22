@@ -42,7 +42,7 @@ backend/
     core/              small shared helpers; security/ holds logins and guards
     api/ cli/ models/ scenarios/ worker/
   catalog/             every definition as data (see catalog/README.md)
-  evals/               exam cases and scores
+  evals/               exam cases and scores; evals/pictures/<role>/ holds small made-up drawings for picture exams (made by scripts/samples/make_picture_cases.py, never real footage)
   migrations/
   tests/               engine/ services/<area>/ packs/ api/ cli/ core/ workforce/
 frontend/src/          views, layouts, components by area, api, stores (see its README.md)

@@ -17,7 +17,7 @@ from app.core.errors import AppError, NotFoundError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
 from app.core.live import announce
 from app.core.scope import scoped
-from app.core.task_kinds import NeedsHelp, Part, TaskContext
+from app.core.task_kinds import NeedsHelp, Part, TaskContext, ability_key
 from app.core.transaction import transaction
 from app.engine.catalog.workflow_doc import (
     JobStep,
@@ -254,7 +254,12 @@ def next_parts(context: TaskContext) -> list[Part]:
         skip = bool(step.when) and not _holds(step.when, facts, step.key)
         after = tuple(key for key in step.after if key in keys)
         if isinstance(step, WorkStep):
-            member = members[step.role]
+            member = members.get(step.role)
+            if member is None:
+                # Only an optional step's post may be missing: the step is skipped
+                title = step.task_type
+                parts.append(Part(step.key, None, step.task_type, title, common, after, skip=True))
+                continue
             title = _title(member, step.task_type)
             parts.append(Part(step.key, member.id, step.task_type, title, common, after, skip=skip))
         elif isinstance(step, JobStep):
@@ -392,9 +397,20 @@ def members_by_role(company_id: uuid.UUID) -> dict[str, Member]:
     }
 
 
+def holds_ability(company_id: uuid.UUID, ability: str) -> bool:
+    """Whether an AI employee of the company does work of this ability (``ab.pick_picture``),
+    whatever their post is called. For the facts of a workflow (S41-09)."""
+    for member in members_by_role(company_id).values():
+        spec = tasks.spec_doc(member)
+        if spec and any(ability_key(each.key) == ability for each in spec.task_types):
+            return True
+    return False
+
+
 def missing_roles(doc: WorkflowDoc, members: dict[str, Member]) -> list[str]:
-    """The posts of this process that no AI employee holds."""
-    roles = [doc.lead.role, *(step.role for step in doc.work_steps)]
+    """The posts of this process that no AI employee holds. An optional step's post does not
+    count: without it that step is skipped."""
+    roles = [doc.lead.role, *(step.role for step in doc.needed_work_steps)]
     return list(dict.fromkeys(role for role in roles if role not in members))
 
 

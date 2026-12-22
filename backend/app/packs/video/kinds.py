@@ -68,7 +68,7 @@ def all_kinds() -> dict[str, VideoKind]:
 
 
 def get_kind(key: str | None) -> VideoKind | None:
-    """The kind of a key, or of an old value of the first video form (an old word for short clips)."""
+    """The kind of a key, or of an old value of the first video form (the old word for clips)."""
     if not key:
         return None
     found = all_kinds().get(key)

@@ -14,6 +14,7 @@ def load_abilities() -> None:
         fill_form,
         pick_moments,
         pick_parts,
+        pick_picture,
         plan_steps,
         register_abilities,
         sort,
@@ -31,6 +32,7 @@ def load_abilities() -> None:
         choose.register_ability,
         pick_parts.register_ability,
         pick_moments.register_ability,
+        pick_picture.register_ability,
     )
 
 
