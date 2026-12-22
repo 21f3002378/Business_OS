@@ -341,7 +341,18 @@ def test_no_model_is_called_in_a_web_request():
                 parts = path.relative_to(BACKEND_DIR / "app").parts
                 users.add(parts[1].removesuffix(".py") if parts[0] == "engine" else parts[0])
     # The gateway itself, the agent loop and its helpers (once the "runtime"), the command line.
-    assert users <= {"gateway", "agent", "data_rule", "gate", "model_list", "steps", "cli"}
+    # ``abilities`` (pick_picture) only names the ``Picture`` type that a request carries (S41-09).
+    allowed = {
+        "gateway",
+        "agent",
+        "data_rule",
+        "gate",
+        "model_list",
+        "steps",
+        "cli",
+        "pick_picture",
+    }
+    assert users <= allowed
 
 
 # --- S3-14: tools and the gate ----------------------------------------------------------------
