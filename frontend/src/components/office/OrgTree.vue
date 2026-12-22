@@ -9,7 +9,7 @@
 </script>
 
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import OrgTreeNode from '@/components/office/OrgTreeNode.vue'
 
@@ -37,6 +37,79 @@ const canvas = ref(null)
 /** One line from each card to the words above the card of who was asked. */
 const arrows = ref([])
 
+// The camera: how big the chart is drawn (the buttons, Ctrl and the wheel, the keys)
+const LEAST = 0.3
+const MOST = 2.5
+const STEP = 1.25
+const scale = ref(1)
+const natural = ref({ width: 0, height: 0 })
+/** @type {import('vue').Ref<HTMLElement | null>} */
+const frame = ref(null)
+const percent = computed(() => `${Math.round(scale.value * 100)}%`)
+
+/** @param {number} value */
+function zoomTo(value) {
+  scale.value = Math.min(MOST, Math.max(LEAST, Math.round(value * 100) / 100))
+  nextTick(draw)
+}
+const zoomIn = () => zoomTo(scale.value * STEP)
+const zoomOut = () => zoomTo(scale.value / STEP)
+
+/** Everything in view; on a phone the names stay readable (80% at least), the head in the middle. */
+function fit() {
+  if (!frame.value || !natural.value.width) return
+  const narrow = frame.value.clientWidth < 600
+  const wanted = Math.min(1, frame.value.clientWidth / natural.value.width)
+  zoomTo(Math.max(wanted, narrow ? 0.8 : LEAST))
+  nextTick(() => {
+    frame.value.scrollLeft = (frame.value.scrollWidth - frame.value.clientWidth) / 2
+    frame.value.scrollTop = 0
+  })
+}
+
+/** @param {WheelEvent} event */
+function wheel(event) {
+  if (!event.ctrlKey) return
+  event.preventDefault()
+  zoomTo(scale.value * (event.deltaY < 0 ? STEP : 1 / STEP))
+}
+
+const MOVE = 80
+/** @param {KeyboardEvent} event */
+function key(event) {
+  if (event.target !== frame.value) return
+  const keys = {
+    '+': zoomIn,
+    '=': zoomIn,
+    '-': zoomOut,
+    0: fit,
+    ArrowLeft: () => (frame.value.scrollLeft -= MOVE),
+    ArrowRight: () => (frame.value.scrollLeft += MOVE),
+    ArrowUp: () => (frame.value.scrollTop -= MOVE),
+    ArrowDown: () => (frame.value.scrollTop += MOVE),
+  }
+  if (!keys[event.key]) return
+  event.preventDefault()
+  keys[event.key]()
+}
+
+// Dragging the chart moves it (the cards stay buttons: a press without a move still selects)
+let drag = null
+/** @param {PointerEvent} event */
+function dragStart(event) {
+  if (event.button !== 0 || event.target.closest('button, a, input')) return
+  drag = { x: event.clientX, y: event.clientY, left: frame.value.scrollLeft, top: frame.value.scrollTop }
+}
+/** @param {PointerEvent} event */
+function dragMove(event) {
+  if (!drag) return
+  frame.value.scrollLeft = drag.left - (event.clientX - drag.x)
+  frame.value.scrollTop = drag.top - (event.clientY - drag.y)
+}
+const dragEnd = () => {
+  drag = null
+}
+
 function draw() {
   if (!canvas.value) return
   const origin = canvas.value.getBoundingClientRect()
@@ -46,10 +119,12 @@ function draw() {
     const from = card.getBoundingClientRect()
     const to = ask.getBoundingClientRect()
     const below = to.top >= from.bottom
-    const x1 = from.left + from.width / 2 - origin.left
-    const y1 = (below ? from.bottom : from.top) - origin.top
-    const x2 = to.left + to.width / 2 - origin.left
-    const y2 = to.top - origin.top
+    // The boxes are measured on the screen, the lines are drawn in the chart's own size
+    const k = scale.value
+    const x1 = (from.left + from.width / 2 - origin.left) / k
+    const y1 = ((below ? from.bottom : from.top) - origin.top) / k
+    const x2 = (to.left + to.width / 2 - origin.left) / k
+    const y2 = (to.top - origin.top) / k
     // Down to somebody below; over the top to somebody beside or above
     const bend = below ? (y2 - y1) / 2 : -40
     const path = `M ${x1} ${y1} C ${x1} ${y1 + bend}, ${x2} ${y2 - Math.abs(bend)}, ${x2} ${y2 - 3}`
@@ -62,60 +137,114 @@ watch(
   () => [props.roots, props.live, props.parts],
   () => nextTick(draw),
 )
-const observer = new ResizeObserver(draw)
+const observer = new ResizeObserver(() => {
+  natural.value = { width: canvas.value.offsetWidth, height: canvas.value.offsetHeight }
+  draw()
+})
 onMounted(() => {
   observer.observe(canvas.value)
   draw()
+  natural.value = { width: canvas.value.offsetWidth, height: canvas.value.offsetHeight }
   // A chart that is wider than the page starts with whoever is at the top, in the middle
-  const frame = canvas.value.parentElement
-  frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2
+  frame.value.scrollLeft = (frame.value.scrollWidth - frame.value.clientWidth) / 2
 })
 onBeforeUnmount(() => observer.disconnect())
 </script>
 
 <template>
-  <div class="org-chart">
+  <div class="org-wrap">
     <div
-      ref="canvas"
-      class="org-canvas"
+      class="org-bar"
+      role="group"
+      aria-label="Zoom the chart"
     >
-      <ul class="org-roots">
-        <OrgTreeNode
-          v-for="node in roots"
-          :key="node.member.id"
-          :node="node"
-          :live="live"
-          :parts="parts"
-          @select="emit('select', $event)"
-          @open="emit('open', $event)"
-        />
-      </ul>
-      <!-- The words say it already, so a screen reader can skip the lines -->
-      <svg
-        v-if="arrows.length"
-        class="org-arrows"
-        aria-hidden="true"
+      <button
+        type="button"
+        aria-label="Zoom out"
+        :disabled="scale <= LEAST"
+        @click="zoomOut"
       >
-        <defs>
-          <marker
-            id="org-arrow"
-            viewBox="0 0 8 8"
-            refX="6"
-            refY="4"
-            markerWidth="7"
-            markerHeight="7"
-            orient="auto"
+        −
+      </button>
+      <span
+        class="org-percent"
+        aria-live="polite"
+      >{{ percent }}</span>
+      <button
+        type="button"
+        aria-label="Zoom in"
+        :disabled="scale >= MOST"
+        @click="zoomIn"
+      >
+        +
+      </button>
+      <button
+        type="button"
+        @click="fit"
+      >
+        Fit
+      </button>
+    </div>
+    <div
+      ref="frame"
+      class="org-chart"
+      tabindex="0"
+      aria-label="Chart of who leads whom. Plus and minus zoom, arrows move, 0 fits all."
+      @wheel="wheel"
+      @keydown="key"
+      @pointerdown="dragStart"
+      @pointermove="dragMove"
+      @pointerup="dragEnd"
+      @pointerleave="dragEnd"
+    >
+      <div
+        class="org-sizer"
+        :style="{ width: natural.width * scale + 'px', height: natural.height * scale + 'px' }"
+      >
+        <div
+          ref="canvas"
+          class="org-canvas"
+          :style="{ transform: `scale(${scale})`, transformOrigin: '0 0' }"
+        >
+          <ul class="org-roots">
+            <OrgTreeNode
+              v-for="node in roots"
+              :key="node.member.id"
+              :node="node"
+              :live="live"
+              :parts="parts"
+              @select="emit('select', $event)"
+              @open="emit('open', $event)"
+            />
+          </ul>
+          <!-- The words say it already, so a screen reader can skip the lines -->
+          <svg
+            v-if="arrows.length"
+            class="org-arrows"
+            aria-hidden="true"
           >
-            <path d="M 0 0 L 8 4 L 0 8 z" />
-          </marker>
-        </defs>
-        <path
-          v-for="arrow in arrows"
-          :key="arrow.key"
-          :d="arrow.path"
-          marker-end="url(#org-arrow)"
-        />
-      </svg>
+            <defs>
+              <marker
+                id="org-arrow"
+                viewBox="0 0 8 8"
+                refX="6"
+                refY="4"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto"
+              >
+                <path d="M 0 0 L 8 4 L 0 8 z" />
+              </marker>
+            </defs>
+            <path
+              v-for="arrow in arrows"
+              :key="arrow.key"
+              :d="arrow.path"
+              marker-end="url(#org-arrow)"
+            />
+          </svg>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -126,8 +255,43 @@ onBeforeUnmount(() => observer.disconnect())
   --org-line: var(--p-surface-300);
   --org-gap: 2rem;
 
-  overflow-x: auto;
+  overflow: auto;
   padding: 0.5rem 0 1rem;
+  cursor: grab;
+}
+
+.org-chart:focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: 2px;
+}
+
+.org-wrap .org-bar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 0.25rem;
+}
+
+.org-wrap .org-bar button {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  border: 1px solid var(--p-surface-300);
+  border-radius: 0.5rem;
+  background: var(--p-content-background, #fff);
+  font: inherit;
+  cursor: pointer;
+}
+
+.org-wrap .org-bar button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.org-wrap .org-percent {
+  min-width: 3rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .org-chart .org-canvas {

@@ -394,7 +394,7 @@ Each exam is written from a table in a script (`scripts/samples/make_management_
 
 **Done when:** in the browser a team dragged onto a room opens its card, the keyboard and the phone width do the same by presses, and **Add** works.
 
-### S45-11 The chart: zoom, and each box opens the post (P1, 1.5 h)
+### S45-11 The chart: zoom, and each box opens the post (P1, 1.5 h) — done 2026-12-22 (chart zoom with buttons, wheel, keys, fit)
 
 1. **`OrgTree.vue`**: a camera as in the drafts (`scale` 0.3 to 2.5, `translate`), the buttons **−**, the percent, **+**, **Fit** in the chart's bar; Ctrl and the wheel zoom, dragging moves, the keyboard (`+`, `-`, `0`, arrows) when the chart has focus (`tabindex="0"`, an `aria-label` that says so); **Fit** shows all, and on a phone keeps the names readable (at least 80%) and puts the CEO in the middle. The boxes stay buttons: a press still emits `select` → `openMember` (the employee's panel), so "each box opens the post" is kept, not new.
 2. Who leads whom is already right (S29-06: people under the head of their department); the new HR and Marketing rooms appear under the CEO, the `hr_person` under Pooja.
