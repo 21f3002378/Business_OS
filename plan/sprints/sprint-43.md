@@ -297,7 +297,7 @@ In `voice.py`, pure numpy on the 10 ms curve of `speakers.envelope` (the file de
 5. Job **`media.voice_sample`** (media queue, needs `render`), started by `video.consent_recorded`; it also writes the words of the recording when the machine can (`words:small`) and stores `words_heard` (the share of the sentence's words found, by `list_words`).
 6. **Tests:** `test_the_clean_window_is_picked_over_a_noisy_one`, `test_a_clipped_window_is_never_picked`, `test_music_without_gaps_is_not_clean`, `test_a_short_recording_is_refused_with_a_sentence`, `test_words_heard_counts_the_sentences_words` (all with sound made by numpy, decoded by the real ffmpeg; skipped only without ffmpeg).
 
-### S43-06 The voice job and the narration (P0, 5 h)
+### S43-06 The voice job and the narration (P0, 5 h) — done 2026-12-22 (the heard-check of each line (point 3.4) and the cache by hash (3.3, P1) are not built; the `narration` block, the form v3 and the five doubts of S43-10 came with it)
 
 New pack module **`app/packs/video/stories.py`** (the word "story" never in it; it reads `kind.narration`).
 

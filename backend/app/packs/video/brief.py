@@ -31,6 +31,7 @@ BRIEF_FIELDS = (
     "track_per_person",
     "clips_count",
     "narrator",
+    "narration_language",
     "rights_ok",
     "music",
     "length",

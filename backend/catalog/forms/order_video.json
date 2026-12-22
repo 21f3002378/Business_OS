@@ -2,7 +2,7 @@
   "key": "order_video",
   "title": "Video order",
   "about": "A client orders a video from a studio.",
-  "version": 2,
+  "version": 3,
   "words": "video reel film edit footage shoot youtube wedding ad shorts podcast",
   "sections": [
     {
@@ -366,6 +366,22 @@
         "client_records"
       ],
       "hint": "Sets the voice. Default: the client records it.",
+      "section": "story"
+    },
+    {
+      "key": "narrator_name",
+      "label": "Whose voice is copied",
+      "kind": "text",
+      "hint": "The name of the person who agreed to the copy. Only a person with a recorded consent can be chosen.",
+      "section": "story",
+      "show_when": {"field": "narrator", "in": ["copy_of_own_voice"]}
+    },
+    {
+      "key": "narration_language",
+      "label": "The language of the narration",
+      "kind": "choice",
+      "options": ["en", "hi"],
+      "hint": "Sets the language the voice speaks. Default: the language of the story.",
       "section": "story"
     },
     {

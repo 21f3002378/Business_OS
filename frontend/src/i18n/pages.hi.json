@@ -1471,5 +1471,11 @@
  "Read this sentence aloud:": "यह वाक्य ज़ोर से पढ़ें:",
  "Recording needs this page on this computer (localhost) or https. You can upload a recording from the phone instead.": "रिकॉर्डिंग के लिए यह पेज इसी कंप्यूटर (localhost) या https पर खुला होना चाहिए। आप फ़ोन से रिकॉर्डिंग अपलोड कर सकते हैं।",
  "I heard it: this is {speaker}, reading the sentence": "मैंने सुना: यह {speaker} हैं, जो वाक्य पढ़ रहे हैं",
- "The recording says the sentence: {share}% of the words": "रिकॉर्डिंग में वाक्य है: {share}% शब्द"
+ "The recording says the sentence: {share}% of the words": "रिकॉर्डिंग में वाक्य है: {share}% शब्द",
+ "Whose voice is copied": "किसकी आवाज़ की कॉपी बनेगी",
+ "The name of the person who agreed to the copy. Only a person with a recorded consent can be chosen.": "उस व्यक्ति का नाम जिसने कॉपी के लिए सहमति दी। सिर्फ़ रिकॉर्ड की हुई सहमति वाला व्यक्ति चुना जा सकता है।",
+ "The language of the narration": "नरेशन की भाषा",
+ "Sets the language the voice speaks. Default: the language of the story.": "आवाज़ किस भाषा में बोलेगी, यह तय करता है। डिफ़ॉल्ट: कहानी की भाषा।",
+ "en": "अंग्रेज़ी",
+ "hi": "हिंदी"
 }

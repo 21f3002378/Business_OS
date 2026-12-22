@@ -79,7 +79,16 @@
       "loudness": -16,
       "needs": ["probe", "render", "words:small"],
       "sections": ["story"],
-      "built_in": 43
+      "built_in": 43,
+      "narration": {
+        "narrator_field": "narrator", "name_field": "narrator_name", "language_field": "narration_language",
+        "script_field": "story_or_script", "rights_field": "rights_ok", "music_field": "music",
+        "copy_value": "copy_of_own_voice", "standard_value": "standard_ai_voice", "recorded_value": "client_records",
+        "lines_least": 6, "lines_most": 10, "words_a_second": 2.4,
+        "pause_between": 0.35, "pause_after_section": 0.7, "lead_in": 0.5, "tail": 1.0,
+        "shot_least": 1.5, "photo_most": 8.0, "photo_zoom": 1.06,
+        "frame": [1920, 1080], "fps": 25
+      }
     },
     {
       "key": "promo",
