@@ -270,7 +270,7 @@
     - the talking-head strings stay the same;
     - an upright source is not cropped.
 
-### S41-05 Big word-by-word captions (P0, 5 h)
+### S41-05 Big word-by-word captions (P0, 5 h) — done 2026-12-22 (item 9, the talking-head cards, goes with the edit lists in S41-06)
 
 1. **Words in output time:** `edit_list.words_out(words, ranges)` (the first loop of `make_captions`, which then uses it; its output does not change).
 2. **Cards** (`app/engine/tools/media/captions_ass.py`, pure code): the words in groups of at most `max_words` and `max_chars` a line, at most `max_lines` lines; a new card after a pause over `break_gap` or a sentence end. A card is shown from its first word's start to its last word's end, held until the next card when the gap is under 0.3 s (no flicker).

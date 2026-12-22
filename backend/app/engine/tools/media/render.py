@@ -34,7 +34,7 @@ from app.core.history import Actor, audit
 from app.core.transaction import transaction
 from app.engine.catalog.paths import catalog_file
 from app.engine.tools.jobs import JobFailed
-from app.engine.tools.media import ffmpeg, store
+from app.engine.tools.media import captions_ass, ffmpeg, store
 from app.engine.tools.media.edit_list import to_srt
 from app.engine.tools.media.reframe import crop_x, reframe_settings
 from app.extensions import db
@@ -501,6 +501,9 @@ def render(
 
     # 3. the name line, the music, then the captions
     texts, fonts = text_filters(edit, work, font_folders_)
+    burn = big_captions_filter(edit, work, size, font_folders_)
+    if burn:
+        texts.append(burn["filter"])
     graph: list[str] = []
     args = ["-i", str(joined)]
     if music is not None and edit.get("music"):
@@ -520,7 +523,9 @@ def render(
         args += ["-filter_complex", ";".join(graph)]
     args += ["-map", video_map, "-map", audio_map, *video_codec, "-c:a", "pcm_s16le"]
     args += ["-t", f"{total:.3f}", str(mixed)]
-    _wrapped(ffmpeg.run_ffmpeg, args)
+    # libass says which fonts it really used when it is asked for the verbose log
+    done = _wrapped(ffmpeg.run_ffmpeg, ["-v", "verbose", *args], cwd=work if burn else None)
+    used = captions_ass.families_used(done.stderr) if burn else []
 
     # 4. the loudness, in two passes
     goal = float(edit.get("loudness") or -14)
@@ -544,11 +549,79 @@ def render(
         "encoder": encoder,
         "pieces": len(pieces),
         "fonts": fonts,
-        "font_note": " ".join(each["note"] for each in fonts if each["note"]) or None,
+        "font_note": " ".join(
+            each["note"] for each in [*fonts, *(burn["fonts"] if burn else [])] if each["note"]
+        )
+        or None,
+        "caption_fonts_used": used,
+        "caption_font_note": _caption_font_note(burn, used),
         "loudness_before": _number(measured.get("input_i")),
         "loudness_target": goal,
         "evened_out": second is not None,
     }
+
+
+def big_captions_filter(
+    edit: dict[str, Any], work: Path, size: tuple[int, int], folders: list[Path] | None
+) -> dict[str, Any] | None:
+    """The big word-by-word captions (S41-05): ``captions.ass`` and the fonts go into the work
+    folder; the filter is the last one of the picture. None when the edit list has none."""
+    style = edit.get("caption_style")
+    words = [
+        (str(each["text"]), float(each["start"]), float(each["end"]))
+        for each in edit.get("caption_words") or []
+    ]
+    hook = edit.get("hook")
+    if not style or not (words or hook):
+        return None
+    if not ffmpeg.has_filter("ass"):
+        raise JobFailed("This machine cannot burn in big captions: ffmpeg has no libass.")
+    spoken = " ".join(each[0] for each in words) or str((hook or {}).get("text") or "")
+    caption_font = find_font(spoken, folders, bold=True)
+    hook_font = find_font(str((hook or {}).get("text") or spoken), folders, bold=True)
+    margins = _margins(edit, size)
+    text = captions_ass.build_ass(
+        words,
+        frame=size,
+        margins=margins,
+        families={"caption": family_of(caption_font.path), "hook": family_of(hook_font.path)},
+        hook=hook,
+        style_name=str(style),
+    )
+    found = {caption_font.path, hook_font.path}
+    return {
+        "filter": captions_ass.prepare_burn(work, text, sorted(found)),
+        "paths": sorted(found),
+        "fonts": [
+            {"path": str(each.path), "wanted": each.wanted, "note": each.note}
+            for each in (caption_font, hook_font)
+        ],
+    }
+
+
+def _margins(edit: dict[str, Any], size: tuple[int, int]) -> dict[str, float]:
+    """The safe area as shares of the frame: from pixels in the edit list, else the default."""
+    given = edit.get("safe_area")
+    if not given:
+        return captions_ass.safe_margins(None)
+    width, height = size
+    return {
+        "top": float(given["top"]) / height,
+        "bottom": float(given["bottom"]) / height,
+        "left": float(given["left"]) / width,
+        "right": float(given["right"]) / width,
+    }
+
+
+def _caption_font_note(burn: dict[str, Any] | None, used: list[str]) -> str | None:
+    """A note when libass did not use the font that code found (it fell back to another)."""
+    if not burn or not used:
+        return None
+    seen = " ".join(used).lower()
+    missing = [each.stem for each in burn["paths"] if each.stem.lower() not in seen]
+    if not missing:
+        return None
+    return "The big captions used another font than " + ", ".join(missing) + "."
 
 
 def _number(text: Any) -> float | None:

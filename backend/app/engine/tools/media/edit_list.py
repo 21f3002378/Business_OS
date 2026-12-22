@@ -218,11 +218,11 @@ def build(
     return result
 
 
-def make_captions(
-    words: list[Word], ranges: list[dict[str, Any]], settings: EditSettings
-) -> list[dict[str, Any]]:
-    """Caption blocks in output time: lines of at most N characters, at most M lines, each shown
-    for at least one and at most seven seconds. A jump between ranges or a long gap starts one."""
+def words_out(
+    words: list[Word], ranges: list[dict[str, Any]]
+) -> list[tuple[str, float, float, int]]:
+    """The spoken words that stay, with their times in the output video and the number of the
+    range they are in: (text, start, end, range)."""
     timed: list[tuple[str, float, float, int]] = []
     for number, each in enumerate(ranges):
         for word in words:
@@ -230,6 +230,15 @@ def make_captions(
             if each["start"] <= middle <= each["end"] and word.text:
                 shift = each["out_start"] - each["start"]
                 timed.append((word.text, word.start + shift, word.end + shift, number))
+    return timed
+
+
+def make_captions(
+    words: list[Word], ranges: list[dict[str, Any]], settings: EditSettings
+) -> list[dict[str, Any]]:
+    """Caption blocks in output time: lines of at most N characters, at most M lines, each shown
+    for at least one and at most seven seconds. A jump between ranges or a long gap starts one."""
+    timed = words_out(words, ranges)
     limit = settings.caption_line_chars * settings.caption_lines
     blocks: list[list[tuple[str, float, float, int]]] = []
     for word in timed:

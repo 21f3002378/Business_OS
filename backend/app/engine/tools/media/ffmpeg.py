@@ -88,10 +88,14 @@ def has_filter(name: str) -> bool:
     return any(line.split()[1:2] == [name] for line in out.stdout.splitlines())
 
 
-def run_ffmpeg(args: list[str], *, timeout: int = 3600) -> subprocess.CompletedProcess:
+def run_ffmpeg(
+    args: list[str], *, timeout: int = 3600, cwd: Path | None = None
+) -> subprocess.CompletedProcess:
     """ffmpeg without questions and without a banner. A failure says what ffmpeg said last."""
     command = [ffmpeg_path(), "-hide_banner", "-nostdin", "-y", *args]
-    done = subprocess.run(command, capture_output=True, text=True, timeout=timeout, check=False)
+    done = subprocess.run(
+        command, capture_output=True, text=True, timeout=timeout, check=False, cwd=cwd
+    )
     if done.returncode != 0:
         last = (done.stderr.strip().splitlines() or ["ffmpeg stopped"])[-1]
         raise AppError(f"ffmpeg could not do this: {last}", code="ffmpeg_failed", status=422)
