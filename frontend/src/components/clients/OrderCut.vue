@@ -8,13 +8,16 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import {
   approveCut,
   changeCut,
+  chooseVoice,
   cutDownloadUrl,
+  editScriptLine,
   getCut,
   makeFinal,
   nameSpeakers,
 } from "@/api/video.js";
 import { contentUrl } from "@/api/media.js";
 import TalkBlock from "@/components/clients/TalkBlock.vue";
+import ToldBlock from "@/components/clients/ToldBlock.vue";
 import CopyText from "@/components/common/CopyText.vue";
 
 /** The cut of a video order: Ishaan's plan, the made video with its checks, the words for it. */
@@ -63,6 +66,10 @@ async function act(call) {
 
 const approve = () => act(() => approveCut(props.companyId, props.orderId));
 const final = () => act(() => makeFinal(props.companyId, props.orderId));
+const editLine = (lineId, text) =>
+  act(() => editScriptLine(props.companyId, props.orderId, lineId, text));
+const pickVoice = (consentId) =>
+  act(() => chooseVoice(props.companyId, props.orderId, consentId));
 const rename = (names) =>
   act(() => nameSpeakers(props.companyId, props.orderId, names));
 
@@ -215,6 +222,16 @@ const links = computed(() =>
           />
         </template>
       </template>
+
+      <ToldBlock
+        v-if="cut.told"
+        :told="cut.told"
+        :company-id="companyId"
+        :order-id="orderId"
+        :busy="busy"
+        @edit-line="editLine"
+        @choose-voice="pickVoice"
+      />
 
       <TalkBlock
         v-if="cut.talk"

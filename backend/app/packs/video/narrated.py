@@ -1011,3 +1011,99 @@ def label_checks(company_id: uuid.UUID, cut: Any) -> list[dict[str, Any]]:
             else f"The label of the AI voice is missing from {' and '.join(missing)}.",
         }
     ]
+
+
+# --- What the owner's page shows, and the owner's two choices (S43-12) ---------------------
+
+
+def _contact_of(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> uuid.UUID:
+    from app.packs.client_work.models import Enquiry
+
+    return db.session.get(Enquiry, enquiry_id).contact_id
+
+
+def panel(cut: Any) -> dict[str, Any] | None:
+    """The lines with their times, the pictures each line shows, and the voices the owner may pick
+    (only a valid consent of this client, or a standard voice). Nothing here is a path."""
+    if not (cut.choice or {}).get("lines"):
+        return None
+    company_id, enquiry_id = cut.company_id, cut.enquiry_id
+    heard = {each["id"]: each for each in ((cut.choice.get("narration") or {}).get("lines") or [])}
+    picks = cut.choice.get("picks") or {}
+    shots = {each["id"]: each for each in shots_of(company_id, enquiry_id)}
+    valid = voice_consents.valid_for(company_id, _contact_of(company_id, enquiry_id))
+    options = [{"consent_id": None, "label": "A standard AI voice"}] + [
+        {"consent_id": each.id, "label": f"Copy of {each.speaker_name} ({each.language})"}
+        for each in valid
+    ]
+    return {
+        "mode": (cut.plan or {}).get("voice"),
+        "language": (cut.plan or {}).get("language", "en"),
+        "may_edit": cut.state == "planned",
+        "chosen": (cut.plan or {}).get("consent_id"),
+        "options": options,
+        "narration_file_id": (cut.choice.get("narration") or {}).get("file_id"),
+        "engine": (cut.choice.get("narration") or {}).get("engine"),
+        "picked_by_model": bool(cut.choice.get("picked_by_model")),
+        "lines": [
+            {
+                "id": each["id"],
+                "text": each["text"],
+                "seconds": round(
+                    (heard[each["id"]]["end"] - heard[each["id"]]["start"])
+                    if each["id"] in heard
+                    else each["seconds_expected"],
+                    1,
+                ),
+                "start": heard.get(each["id"], {}).get("start"),
+                "end": heard.get(each["id"], {}).get("end"),
+                "shots": [
+                    {"id": key, "kind": shots[key]["kind"]}
+                    for key in picks.get(each["id"], [])
+                    if key in shots
+                ],
+            }
+            for each in cut.choice["lines"]
+        ],
+    }
+
+
+def choose_voice(
+    company_id: uuid.UUID, enquiry_id: uuid.UUID, consent_id: uuid.UUID | None, *, actor: Actor
+) -> Any:
+    """The owner picks the voice while the script waits: a valid consent of this client, or a
+    standard voice. The guard still checks again when the voice is made (D243)."""
+    from app.core.errors import AppError
+
+    cut = cutting.latest_cut(company_id, enquiry_id)
+    if cut is None or cut.state != "planned" or not (cut.choice or {}).get("lines"):
+        raise AppError("The voice can only change while the script waits.", code="late", status=409)
+    plan = {key: value for key, value in (cut.plan or {}).items() if key != "consent_id"}
+    if consent_id is None:
+        plan["voice"] = "standard"
+    else:
+        valid = voice_consents.valid_for(company_id, _contact_of(company_id, enquiry_id))
+        if consent_id not in {each.id for each in valid}:
+            raise AppError(
+                "That consent is not valid for this client.", code="bad_consent", status=422
+            )
+        plan |= {"voice": "copy", "consent_id": str(consent_id)}
+    with transaction():
+        cut.plan = plan
+        audit(
+            company_id,
+            "video.voice_chosen",
+            actor=actor,
+            target_type="enquiry",
+            target_id=enquiry_id,
+            details={"cut_id": str(cut.id), "voice": plan["voice"]},
+        )
+    return cut
+
+
+def shot_path(company_id: uuid.UUID, enquiry_id: uuid.UUID, shot_id: str) -> Path | None:
+    for each in shots_of(company_id, enquiry_id):
+        if each["id"] == shot_id:
+            found = order_folder(company_id, enquiry_id) / each["frame"]
+            return found if found.exists() else None
+    return None

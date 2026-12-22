@@ -4,6 +4,7 @@
 import json
 
 import pytest
+from flask import g
 from test_video_story_voice import USER, desk  # noqa: F401
 
 from app.core.errors import AppError
@@ -144,3 +145,41 @@ def test_no_shots_yet_asks_for_help(desk):
     )
     with pytest.raises(NeedsHelp):
         narrated.gather_shots(_Context(desk), None)
+
+
+def _api(desk, owner_client):
+    return f"/api/v1/companies/{desk.studio.company_id}/video/orders/{desk.enquiry.id}/cut"
+
+
+def test_the_page_shows_lines_voices_and_pictures_and_the_owner_picks(desk, owner_client):
+    from conftest import csrf_headers
+
+    desk.brief()
+    script_made = narrated.keep_script(
+        _Context(desk), None, {"text": "A shop opened. Tea was ready. People came."}
+    )
+    assert script_made["lines"] == 3
+    row = desk.valid_consent()
+    g.pop("_login_user", None)
+    base = _api(desk, owner_client)
+    got = owner_client.get(base)
+    assert got.status_code == 200, got.get_json()
+    shown = got.get_json()["cut"]["told"]
+    assert [each["id"] for each in shown["lines"]] == ["L01", "L02", "L03"]
+    assert shown["may_edit"] and shown["mode"] == "copy"
+    assert {each["consent_id"] for each in shown["options"]} == {None, str(row.id)}
+    # The owner picks a standard voice, then the copy again, then edits a line
+    head = csrf_headers(owner_client)
+    done = owner_client.put(f"{base}/voice", json={"consent_id": None}, headers=head)
+    assert done.get_json()["cut"]["told"]["mode"] == "standard"
+    done = owner_client.put(f"{base}/voice", json={"consent_id": str(row.id)}, headers=head)
+    assert done.get_json()["cut"]["told"]["chosen"] == str(row.id)
+    bad = owner_client.put(
+        f"{base}/voice",
+        json={"consent_id": "00000000-0000-0000-0000-000000000009"},
+        headers=head,
+    )
+    assert bad.status_code == 422
+    done = owner_client.put(f"{base}/lines/L02", json={"text": "Tea was ready."}, headers=head)
+    assert done.get_json()["cut"]["told"]["lines"][1]["text"] == "Tea was ready."
+    assert owner_client.get(f"{base}/shot/S01").status_code == 404

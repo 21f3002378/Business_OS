@@ -18,7 +18,7 @@ from app.core.history import Actor
 from app.core.scope import company_access
 from app.engine.packs import pack_required
 from app.engine.tools.media import edit_list, timeline
-from app.packs.video import cutting, reviewing, talks
+from app.packs.video import cutting, narrated, reviewing, talks
 from app.packs.video.models import VideoCut
 
 bp = Blueprint("video_cut", __name__)
@@ -152,6 +152,8 @@ class CutOut(BaseModel):
     may_make_final: bool
     final_pressed: bool
     talk: TalkOut | None = None
+    # A video told by a narrated voice: the lines, the voice, the pictures of each line
+    told: dict[str, Any] | None = None
 
 
 class PanelOut(BaseModel):
@@ -160,6 +162,15 @@ class PanelOut(BaseModel):
 
 class SpeakersIn(_In):
     names: dict[str, str] = Field(min_length=1, max_length=12)
+
+
+class LineIn(_In):
+    text: str = Field(min_length=1, max_length=400)
+
+
+class VoiceIn(_In):
+    # A valid consent of the client, or none for a standard voice
+    consent_id: uuid.UUID | None = None
 
 
 class ChangeIn(_In):
@@ -253,6 +264,7 @@ def _out(cut: VideoCut) -> CutOut:
         final_pressed=reached >= _ORDER.index("final")
         or bool((cut.plan or {}).get("final_pressed")),
         talk=found if (found := talks.panel(cut)) else None,
+        told=narrated.panel(cut),
     )
 
 
@@ -310,6 +322,44 @@ def name_speakers(company_id, enquiry_id):
     body: SpeakersIn = request.context.json
     talks.swap_names(g.company_id, enquiry_id, body.names, actor=_actor())
     return _panel(g.company_id, enquiry_id)
+
+
+@bp.put(f"{BASE}/lines/<line_id>")
+@auth_required()
+@company_access(role="owner")
+@pack_required(KEY)
+@spec.validate(json=LineIn, resp=Response(HTTP_200=PanelOut, **_ERRORS), tags=TAGS)
+def edit_line(company_id, enquiry_id, line_id):
+    """The owner edits one line of the script while it waits. It approves nothing."""
+    body: LineIn = request.context.json
+    narrated.edit_line(g.company_id, enquiry_id, line_id, body.text, actor=_actor())
+    return _panel(g.company_id, enquiry_id)
+
+
+@bp.put(f"{BASE}/voice")
+@auth_required()
+@company_access(role="owner")
+@pack_required(KEY)
+@spec.validate(json=VoiceIn, resp=Response(HTTP_200=PanelOut, **_ERRORS), tags=TAGS)
+def choose_voice(company_id, enquiry_id):
+    """The owner picks the voice while the script waits: a valid consent, or a standard voice."""
+    body: VoiceIn = request.context.json
+    narrated.choose_voice(g.company_id, enquiry_id, body.consent_id, actor=_actor())
+    return _panel(g.company_id, enquiry_id)
+
+
+@bp.get(f"{BASE}/shot/<shot_id>")
+@auth_required()
+@company_access(role="owner")
+@pack_required(KEY)
+def shot_picture(company_id, enquiry_id, shot_id):
+    """The small picture of one shot, for the page."""
+    from flask import send_file
+
+    found = narrated.shot_path(g.company_id, enquiry_id, shot_id)
+    if found is None:
+        raise AppError("There is no such picture.", code="no_shot", status=404)
+    return send_file(found, mimetype="image/jpeg")
 
 
 @bp.post(f"{BASE}/final")

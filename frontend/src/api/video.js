@@ -106,6 +106,7 @@ export const doubtsNoteSent = (companyId, orderId) =>
  * @property {boolean} may_make_final
  * @property {boolean} final_pressed
  * @property {Talk | null} [talk] a talk of several people: who speaks, cameras, notes, clips
+ * @property {Told | null} [told] a video told by a narrated voice: the lines, the voice, the pictures
  */
 
 /**
@@ -143,3 +144,28 @@ export const makeFinal = (companyId, orderId) => api.post(`${cutBase(companyId, 
 /** The address of a download of the cut: subtitles, timeline files. */
 export const cutDownloadUrl = (companyId, orderId, kind) =>
   `/api/v1${cutBase(companyId, orderId)}/download/${encodeURIComponent(kind)}`
+
+/** The owner edits one line of the script while it waits. It approves nothing. */
+export const editScriptLine = (companyId, orderId, lineId, text) =>
+  api.put(`${cutBase(companyId, orderId)}/lines/${encodeURIComponent(lineId)}`, { text })
+
+/** The owner picks the voice while the script waits: a valid consent id, or null for a standard voice. */
+export const chooseVoice = (companyId, orderId, consentId) =>
+  api.put(`${cutBase(companyId, orderId)}/voice`, { consent_id: consentId })
+
+/** The address of the small picture of one shot. */
+export const shotPictureUrl = (companyId, orderId, shotId) =>
+  `/api/v1${cutBase(companyId, orderId)}/shot/${encodeURIComponent(shotId)}`
+
+/**
+ * @typedef {object} Told A video told by a narrated voice
+ * @property {'copy' | 'standard' | 'recorded' | null} mode
+ * @property {string} language
+ * @property {boolean} may_edit the script still waits for Approve
+ * @property {string | null} chosen the consent of the copy
+ * @property {{ consent_id: string | null, label: string }[]} options
+ * @property {string | null} narration_file_id
+ * @property {string | null} engine
+ * @property {boolean} picked_by_model
+ * @property {{ id: string, text: string, seconds: number, start: number | null, end: number | null, shots: { id: string, kind: string }[] }[]} lines
+ */

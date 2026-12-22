@@ -432,3 +432,7 @@ Later, one by one, after the stop named or when Mohit asks:
 - Sprint 42: a silence inside a long transcript word (1.4 s inside "walked") made a clip check red; measure the sound for clips, not only the word edges (D238).
 - Sprint 42: the daily cost cap of one employee ($0.25) stops a 20-case measuring run in two halves; a measuring run could use its own cap (D75 says it may use more).
 - Sprint 42: the sample company is flagged `being_made`, so the tick never dispatches its events; checkpoints need a pump script. A flag that only silences the demo, not the tests, is better.
+- Sprint 43: a file's "do not use" switch for pictures and clips of a narrated video (the code honours `left_out`, the page has no switch for it yet).
+- Sprint 43: the photo's slow zoom (`photo_zoom`) and the rounds of a narrated video (`video_story_round`) are not built; a photo is a still.
+- Sprint 43: the heard-check of each voice line and the cache of lines by hash are not built; `voice_lines` says "not checked" and stays green.
+- Sprint 43: a narrator who records the voice (`client_records`) is not built; the order says "a person puts this one together".

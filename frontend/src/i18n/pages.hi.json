@@ -1477,5 +1477,16 @@
  "The language of the narration": "नरेशन की भाषा",
  "Sets the language the voice speaks. Default: the language of the story.": "आवाज़ किस भाषा में बोलेगी, यह तय करता है। डिफ़ॉल्ट: कहानी की भाषा।",
  "en": "अंग्रेज़ी",
- "hi": "हिंदी"
+ "hi": "हिंदी",
+ "The script": "स्क्रिप्ट",
+ "The voice is a copy of a voice that agreed.": "आवाज़ उस व्यक्ति की कॉपी है जिसने सहमति दी।",
+ "The voice is a standard AI voice.": "आवाज़ एक सामान्य AI आवाज़ है।",
+ "The client records the voice.": "क्लाइंट खुद आवाज़ रिकॉर्ड करता है।",
+ "Whose voice": "किसकी आवाज़",
+ "Made with {}.": "{} से बनी।",
+ "Play": "चलाएँ",
+ "Playing": "चल रही है",
+ "Save the line": "लाइन सहेजें",
+ "The pictures were chosen by Naina, who looked at them": "तस्वीरें नैना ने देखकर चुनीं",
+ "The pictures were chosen by code, in order": "तस्वीरें कोड ने क्रम से चुनीं"
 }
