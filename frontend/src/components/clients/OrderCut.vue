@@ -374,7 +374,7 @@ const links = computed(() =>
           :disabled="busy"
           @click="final"
         />
-        <p v-else-if="cut.final_pressed && !cut.final_file_id">
+        <p v-else-if="cut.final_pressed && !cut.final_file_id && cut.state !== 'final'">
           The final file is being made...
         </p>
       </template>

@@ -462,7 +462,7 @@
    - stand-in answers for Riya (moments and the picture pick) written in that file, so `demo-fresh --template studio` costs nothing;
    - Riya is held, and the shorts workflows are switched on.
 
-### S41-11 Measuring, checks, the checkpoint and the report (P0, 4 h)
+### S41-11 Measuring, checks, the checkpoint and the report (P0, 4 h) — done 2026-12-22
 
 1. **Measure** Riya with Haiku, at most 3 runs a kind of work: `flask check-post shorts_editor --runs 1 --save` for `ab.pick_moments.moments` and `ab.pick_picture.thumbnail`. About $0.05 in all; stop and ask if the group's $1 would be passed (D199). **Below 19 of 20 after 3 runs: stop and ask Mohit** (D199); the question names the price of a stronger model for each order. Between runs only the instructions, checks and settings change, never the cases (post recipe).
 2. **All checks** as in S34-12: backend `ruff check . && ruff format --check . && pytest -n 4`; frontend `npm run lint && npm test && npm run build`; migrations from an empty database and one step down and up.

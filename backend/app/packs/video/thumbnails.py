@@ -124,6 +124,8 @@ def thumb_candidates(
             details={"candidates": len(made), "looks": len(looks)},
         )
     notes = [] if finder else [thumbs.thumb_data()["notes"]["no_faces"]]
+    if thumbs.dark_video(looks, wanted):
+        notes.append(thumbs.thumb_data()["notes"]["dark"])
     return {
         "headline": f"{len(made)} frames to choose from, out of {len(looks)} looks.",
         "candidates": [each["id"] for each in made],

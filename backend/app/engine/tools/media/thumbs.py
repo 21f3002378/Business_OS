@@ -152,6 +152,13 @@ def look_at(
     return looks
 
 
+def dark_video(looks: list[Look], settings: ThumbSettings) -> bool:
+    """True when no look of the video is lit as the settings ask."""
+    return bool(looks) and not any(
+        settings.light_least <= each.light <= settings.light_most for each in looks
+    )
+
+
 def choose(looks: list[Look], settings: ThumbSettings) -> tuple[list[Look], float]:
     """At most ``parts`` candidates, spread over the looks, and the median sharpness of all."""
     if not looks:
@@ -159,11 +166,10 @@ def choose(looks: list[Look], settings: ThumbSettings) -> tuple[list[Look], floa
     median = statistics.median(each.sharpness for each in looks)
     # The top half: above the median (all of the sharpest when every look is as sharp)
     bar = median if any(each.sharpness > median for each in looks) else median - 1
-    good = [
-        each
-        for each in looks
-        if settings.light_least <= each.light <= settings.light_most and each.sharpness > bar
-    ]
+    sharp = [each for each in looks if each.sharpness > bar]
+    good = [each for each in sharp if settings.light_least <= each.light <= settings.light_most]
+    if not good and dark_video(looks, settings):
+        good = sharp  # a dark video: the sharpest looks, and the page says so
     if any(each.face for each in good):
         good = [each for each in good if each.face]
     spot = {id(each): number for number, each in enumerate(looks)}

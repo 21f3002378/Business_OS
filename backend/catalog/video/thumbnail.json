@@ -35,6 +35,7 @@
     "not_allowed": "The AI may not look at pictures of this company yet, so code picked the frame.",
     "no_post": "Nobody in the company picks pictures, so code picked the frame.",
     "no_faces": "Faces were not looked for on this machine.",
+    "dark": "The video is dark, so these are its sharpest frames.",
     "no_words": "No thumbnail text was ready, so the picture has no words."
   }
 }

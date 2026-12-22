@@ -68,3 +68,12 @@ Two more things a machine may have. The Machines page shows each one and the fix
 - **Make a wide video narrow** (`reframe`) needs OpenCV (from `.[media]`) **and** the YuNet face model, a free MIT file of 230 KB. Download `face_detection_yunet_2026may.onnx` from `opencv_zoo/models/face_detection_yunet`, keep it outside the repository (for example `%LOCALAPPDATA%\BusinessOS\models`) and set `MEDIA_FACE_MODEL` to its full path. The code checks the sha256 in `catalog/video/reframe.json`; another file is not used.
 - **Burn big captions** (`big_captions`) needs an ffmpeg built with libass (the full builds for Windows, the Ubuntu package). `ffmpeg -filters` must list `ass`.
 - **Fonts.** Install Noto Sans and Noto Sans Devanagari (OFL) into a folder and set `MEDIA_FONT_DIR`. Without them the render uses a system font and says so.
+
+## What a machine can do (sprint 41)
+
+Besides `probe`, `render`, `words:*`, `shots`, `pictures` and `voice_copy`, a machine reports:
+
+- `reframe`: OpenCV and the face model are there; the machine can cut a portrait frame around a face (`media.reframe_clips`).
+- `big_captions`: ffmpeg has the `ass` filter (libass); the machine can burn word-by-word cards.
+
+Code reads the facts and decides (`derive_can` in `tools/media/machines.py`); nobody types this in. A machine shows on the Machines page after its first heartbeat.

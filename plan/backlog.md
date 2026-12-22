@@ -411,3 +411,8 @@ Later, one by one, after the stop named or when Mohit asks:
 - Sprint 40: a comment pasted by the owner about a heading becomes the kind "other"; reading the new heading words out of the message needs a second step (`ab.fill_form`) and an exam.
 - Sprint 40: the Delivery manager is offered as an AI post only when every one of its kinds of work has a saved score; the new `ab.sort.review_note` needs its exam (r01-r20) measured with `check-post delivery_manager --save`.
 - Sprint 39: after the edit list is built the owner cannot change the plan any more ("There is no plan to change yet"); round 2 comes from the client review. Say so in the words of the page.
+- Sprint 41: covers for each short; "from another order" (`clip_order`, needed by sprint 42); big captions for talking-head videos; stand-in answers for Riya in the demo-fresh sample.
+- Sprint 41: Riya and the two shorts workflows exist only in new sample companies; existing companies get neither by themselves.
+- Sprint 41: a very dark video gives "No frame was light and sharp enough for a thumbnail" (`thumbs.choose`, `light_least` 0.25). Fixed in sprint 41: it now falls back to the sharpest frames with the note "The video is dark".
+- Sprint 41: safe-area numbers (`safe_areas.json`) are estimates, not checked against platform help pages. Cropping a 1080p talk to portrait is soft. The YuNet face model's data terms were not read.
+- Sprint 41: the Machines page shows a machine only after its heartbeat (beat running); the abilities `reframe` and `big_captions` are derived (checked by `derive_can`).

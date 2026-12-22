@@ -192,3 +192,11 @@ def test_words_are_drawn_and_five_words_are_refused(inside, tmp_path):
         make("One two three four five", "five.jpg")
     lines = thumbs.check_picture(tmp_path / "words.jpg", (1280, 720), "a b c d e", 5, 4, wanted)
     assert [each["ok"] for each in lines] == [True, False, True]
+
+
+def test_a_dark_video_still_gives_candidates_from_its_sharpest_looks(inside):
+    looks = [_look(n, 100 + (n % 2) * 50, light=0.1) for n in range(12)]
+    chosen, _ = thumbs.choose(looks, settings())
+    assert [each.t for each in chosen] == [1, 3, 5, 7, 9, 11]
+    assert thumbs.dark_video(looks, settings()) is True
+    assert thumbs.dark_video([_look(0, 100)], settings()) is False

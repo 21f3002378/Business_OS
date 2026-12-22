@@ -64,7 +64,8 @@ Each folder with code has a `README.md` that says what is in it: `app/engine/`,
 | Post | `backend/catalog/agents/<role>.json` | its exam `backend/evals/posts/<role>.json`; follow `plan/post-recipe.md` |
 | Ability | `backend/app/engine/abilities/<name>.py` | its settings in the catalog; measure it once; a test in `tests/engine/` |
 | Tool | `backend/app/engine/tools/` and the registry | the gate decides who may use it |
-| Job (machine work) | `backend/app/engine/tools/media/` | run on a worker queue; never calls a model |
+| Job (machine work) | `backend/app/engine/tools/media/` | run on a worker queue; never calls a model. Sprint 41 added `captions_ass.py`, `clip_checks.py`, `reframe.py`, `thumbs.py`; the video pack added `clipping.py`, `clip_jobs.py`, `thumbnails.py` |
+| Video data files (shorts, captions, thumbnails) | `backend/catalog/video/` | `clips.json`, `caption_styles.json`, `safe_areas.json`, `reframe.json`, `fonts.json`, `thumbnail.json`, `colours.json`, `rules/shorts.json`, `rules/thumbnail.json`; drawn exam pictures in `backend/evals/pictures/` |
 | Workflow | `backend/catalog/workflows/<key>.json` | steps and checks as data |
 | Form, text, step list, checklist | `backend/catalog/forms/`, `texts/`, `steps/`, `checklists/` | read through `app/engine/catalog/paths.py` |
 | Template (kind of business) | `backend/catalog/templates/` | |
