@@ -313,3 +313,35 @@ def remove_copies(company_id: uuid.UUID, today: Any = None, *, now: datetime | N
             else:
                 row.attributes = {**row.attributes, "copy_remove_failed_on": _now().isoformat()}
     return gone
+
+
+def ensure_sample(company_id: uuid.UUID, consent_id: uuid.UUID) -> VoiceConsent:
+    """The sample for the copy: the cleanest 10 to 20 s of the recording, made once, by code. It
+    is made when a voice is first needed, on the machine that makes the voice (D250)."""
+    from app.engine.tools.media import render, voice
+
+    row = get(company_id, consent_id)
+    if row.sample_file_id is not None or row.recording_file_id is None:
+        return row
+    media = store.get_media(company_id, row.recording_file_id)
+    source = store.path_of(media)
+    levels, peaks = voice.levels_and_peaks(source)
+    pick = voice.pick_sample(levels, peaks)
+    target = store.derived_dir(media) / "sample.wav"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    voice.cut_sample(source, pick, target)
+    with transaction():
+        made = render.keep_made(
+            company_id,
+            target,
+            owner_type=OWNER_TYPE,
+            owner_id=row.contact_id,
+            name="sample.wav",
+            role="voice",
+            actor=Actor.system(),
+            kind="audio",
+        )
+        row.sample_file_id = made.id
+        if pick.note:
+            row.attributes = {**row.attributes, "sample_note": pick.note}
+    return row

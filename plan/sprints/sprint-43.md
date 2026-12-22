@@ -286,7 +286,7 @@ New engine module **`app/engine/tools/media/voice.py`** (industry-free; it knows
    - `test_voice_local_needs_the_package_and_the_weights` (a fake cache folder);
    - `test_standard_voice_passes_no_sample`.
 
-### S43-05 The sample for the copy (P0, 2 h)
+### S43-05 The sample for the copy (P0, 2 h) — done 2026-12-22 (lazy, D250; `words_heard` not built)
 
 In `voice.py`, pure numpy on the 10 ms curve of `speakers.envelope` (the file decoded to 16 kHz mono by ffmpeg):
 

@@ -229,3 +229,43 @@ def test_a_copy_at_a_service_is_removed_again_after_a_failure(desk, monkeypatch)
     monkeypatch.setattr(voice, "remove_elevenlabs_copy", lambda voice_id: True)
     assert voice_consents.remove_copies(company) == 1
     assert "copy_to_remove" not in db.session.get(VoiceConsent, row.id).attributes
+
+
+@needs_ffmpeg
+def test_the_sample_is_made_once_from_the_recording_and_kept_with_the_consent(desk):
+    import wave
+
+    import numpy as np
+
+    rng = np.random.default_rng(3)
+    rate = 16000
+    samples = np.zeros(int(16 * rate))
+    at = int(0.3 * rate)
+    while at < len(samples) - rate:
+        burst = int(rng.uniform(0.4, 1.2) * rate)
+        samples[at : at + burst] = rng.normal(0, 0.15, burst)
+        at += burst + int(rng.uniform(0.15, 0.4) * rate)
+    path = desk.tmp / "say.wav"
+    with wave.open(str(path), "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(rate)
+        out.writeframes((samples * 32767).astype("<i2").tobytes())
+    made = uploads.add_local(
+        desk.studio.company_id,
+        path,
+        owner_type=voice_consents.OWNER_TYPE,
+        owner_id=desk.contact_id,
+        role="voice",
+        actor=USER,
+    )
+    row = voice_consents.recorded(
+        desk.studio.company_id, desk.contact_id, made.id, "Asha", "en", actor=USER
+    )
+    voice_consents.check(desk.studio.company_id, row.id, actor=USER)
+    first = voice_consents.ensure_sample(desk.studio.company_id, row.id)
+    assert first.sample_file_id is not None
+    again = voice_consents.ensure_sample(desk.studio.company_id, row.id)
+    assert again.sample_file_id == first.sample_file_id
+    sample = voice_consents.require_valid(desk.studio.company_id, row.id, desk.enquiry.id)
+    assert sample.path.name.endswith(".wav") and sample.path.exists()

@@ -312,3 +312,101 @@ def choose(company_id: uuid.UUID, *, wanted_copy: bool = True) -> VoiceEngine:
             standard_voice_id=config.get("ELEVENLABS_STANDARD_VOICE_ID") or "",
         )
     raise JobFailed(NOTHING_HERE)
+
+
+# --- The sample for a copy: the cleanest 10 to 20 seconds of the speaker -------------------------
+
+ANALYSIS_RATE = 16000
+FRAME_SECONDS = 0.01
+ACTIVE_ABOVE_FLOOR_DB = 10.0
+EDGE_FRAMES = 5
+NOT_CLEAN = "The sample is not clean: a quieter room gives a better copy."
+TOO_SHORT = "The recording is too short or too loud to make a voice from. Please record it again."
+
+
+@dataclass(frozen=True)
+class SamplePick:
+    start: float
+    end: float
+    clean: bool
+    note: str | None = None
+
+
+def levels_and_peaks(path: Path) -> tuple[Any, Any]:
+    """The loudness (RMS, dBFS) and the highest peak of each 10 ms of a file's sound."""
+    import numpy as np
+
+    size = round(ANALYSIS_RATE * FRAME_SECONDS)
+    command = [
+        ffmpeg.ffmpeg_path(), "-hide_banner", "-nostdin", "-v", "error", "-i", str(path),
+        "-vn", "-ac", "1", "-ar", str(ANALYSIS_RATE), "-f", "s16le", "-",
+    ]  # fmt: skip
+    done = subprocess.run(command, capture_output=True, check=False)
+    if done.returncode != 0:
+        raise JobFailed("The sound of this recording could not be read.")
+    samples = np.frombuffer(done.stdout, dtype="<i2").astype(np.float64) / 32768.0
+    frames = len(samples) // size
+    blocks = samples[: frames * size].reshape(frames, size)
+    levels = 20 * np.log10(np.sqrt((blocks**2).mean(axis=1)) + 1e-9)
+    peaks = 20 * np.log10(np.abs(blocks).max(axis=1) + 1e-9)
+    return levels, peaks
+
+
+def pick_sample(levels: Any, peaks: Any) -> SamplePick:
+    """The cleanest window of ``least_seconds`` to ``most_seconds``: speech well above its own quiet
+    room, no clipping, mostly speech with small pauses (music and noise have almost none), and
+    starting and ending in a pause. Pure numpy; no model."""
+    import numpy as np
+
+    rules = voice_settings().sample
+    frames = len(levels)
+    seconds = frames * FRAME_SECONDS
+    if seconds < rules.least_seconds:
+        raise JobFailed(TOO_SHORT)
+    step = max(1, round(rules.step_seconds / FRAME_SECONDS))
+    shortest = round(rules.least_seconds / FRAME_SECONDS)
+    longest = round(rules.most_seconds / FRAME_SECONDS)
+    best: tuple[float, int, int] | None = None
+    for first in range(0, frames - shortest + 1, step):
+        for length in range(shortest, min(longest, frames - first) + 1, step):
+            window = levels[first : first + length]
+            floor = float(np.percentile(window, 5))
+            speech = float(np.percentile(window, 90))
+            if speech < rules.speech_least_db or speech - floor < rules.above_floor_least_db:
+                continue
+            if float(peaks[first : first + length].max()) > rules.peak_most_db:
+                continue
+            active = window > floor + ACTIVE_ABOVE_FLOOR_DB
+            share = float(active.mean())
+            quiet = 1 - share
+            if (
+                share < rules.speech_share_least
+                or not rules.gap_share[0] <= quiet <= rules.gap_share[1]
+            ):
+                continue
+            if active[:EDGE_FRAMES].any() or active[-EDGE_FRAMES:].any():
+                continue
+            score = float((window[active] - floor).sum())
+            if best is None or score > best[0] or (score == best[0] and length > best[2]):
+                best = (score, first, length)
+    if best is not None:
+        return SamplePick(best[1] * FRAME_SECONDS, (best[1] + best[2]) * FRAME_SECONDS, True)
+    # No clean window: the whole recording, when it has no clipping and is long enough
+    if float(peaks.max()) <= rules.peak_most_db:
+        end = min(seconds, rules.most_seconds * 3)
+        return SamplePick(0.0, end, False, NOT_CLEAN)
+    raise JobFailed(TOO_SHORT)
+
+
+def cut_sample(source: Path, pick: SamplePick, target: Path) -> Path:
+    """The window as 24 kHz mono WAV with a short fade at both ends."""
+    length = pick.end - pick.start
+    fade = 0.02
+    ffmpeg.run_ffmpeg(
+        [
+            "-ss", f"{pick.start:.3f}", "-t", f"{length:.3f}", "-i", str(source), "-vn",
+            "-af", f"afade=t=in:d={fade},afade=t=out:st={max(0.0, length - fade):.3f}:d={fade}",
+            "-ar", str(RATE), "-ac", "1", str(target),
+        ]
+    )  # fmt: skip
+    return target

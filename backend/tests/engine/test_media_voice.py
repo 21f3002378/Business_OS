@@ -175,3 +175,102 @@ def test_voice_local_needs_the_package_and_the_weights(app, ctx, tmp_path, monke
     assert "voice_copy" not in machines.derive_can(
         {"voice_local": True, "ffmpeg": "x", "voice_engine": "off"}
     )
+
+
+# --- The sample for a copy (S43-05) ----------------------------------------
+
+
+def _speechlike(seconds, seed, level=0.15, gaps=True):
+    import numpy as np
+
+    rng = np.random.default_rng(seed)
+    rate = voice.ANALYSIS_RATE
+    out = np.zeros(int(seconds * rate))
+    at = int(0.3 * rate)
+    while at < len(out) - rate:
+        burst = int(rng.uniform(0.4, 1.2) * rate)
+        out[at : at + burst] = rng.normal(0, level, burst)
+        at += burst + (int(rng.uniform(0.15, 0.4) * rate) if gaps else 0)
+    return out
+
+
+def _levels(samples):
+    import numpy as np
+
+    size = round(voice.ANALYSIS_RATE * voice.FRAME_SECONDS)
+    frames = len(samples) // size
+    blocks = samples[: frames * size].reshape(frames, size)
+    return (
+        20 * np.log10(np.sqrt((blocks**2).mean(axis=1)) + 1e-9),
+        20 * np.log10(np.abs(blocks).max(axis=1) + 1e-9),
+    )
+
+
+def test_the_clean_window_is_picked_over_a_noisy_one():
+    import numpy as np
+
+    clean = _speechlike(14, 1)
+    # A noisy room: the same speech on top of steady noise that fills the pauses
+    noise = np.random.default_rng(9).normal(0, 0.05, 16000 * 14)
+    noisy = _speechlike(14, 2) * 0.5 + noise
+    samples = np.concatenate([noisy, clean])
+    levels, peaks = _levels(samples)
+    pick = voice.pick_sample(levels, peaks)
+    assert pick.clean and pick.start >= 13.5
+    assert voice_least() <= pick.end - pick.start <= voice_most() + 0.01
+
+
+def voice_least():
+    from app.engine.tools.media.voice_settings import voice_settings
+
+    return voice_settings().sample.least_seconds
+
+
+def voice_most():
+    from app.engine.tools.media.voice_settings import voice_settings
+
+    return voice_settings().sample.most_seconds
+
+
+def test_a_clipped_window_is_never_picked():
+    samples = _speechlike(14, 3)
+    samples[8000:8100] = 1.0
+    levels, peaks = _levels(samples)
+    pick = None
+    try:
+        pick = voice.pick_sample(levels, peaks)
+    except JobFailed:
+        return  # refused with a sentence: also right
+    assert not (pick.start <= 0.5 <= pick.end and pick.clean)
+
+
+def test_music_without_gaps_is_not_clean():
+    import numpy as np
+
+    steady = 0.3 * np.sin(2 * np.pi * 220 * np.arange(16000 * 14) / 16000)
+    levels, peaks = _levels(steady)
+    pick = voice.pick_sample(levels, peaks)
+    assert not pick.clean and pick.note == voice.NOT_CLEAN
+
+
+def test_a_short_recording_is_refused_with_a_sentence():
+    levels, peaks = _levels(_speechlike(4, 4))
+    with pytest.raises(JobFailed, match="too short"):
+        voice.pick_sample(levels, peaks)
+
+
+@needs_ffmpeg
+def test_a_sample_is_cut_from_a_real_file(ctx, tmp_path):
+    import numpy as np
+
+    source = tmp_path / "say.wav"
+    samples = (_speechlike(16, 5) * 32767).astype("<i2")
+    with wave.open(str(source), "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(voice.ANALYSIS_RATE)
+        out.writeframes(np.asarray(samples).tobytes())
+    levels, peaks = voice.levels_and_peaks(source)
+    pick = voice.pick_sample(levels, peaks)
+    made = voice.cut_sample(source, pick, tmp_path / "sample.wav")
+    assert made.exists() and abs(voice._seconds_of(made) - (pick.end - pick.start)) < 0.1
