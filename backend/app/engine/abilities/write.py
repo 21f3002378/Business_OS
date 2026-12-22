@@ -227,6 +227,8 @@ def run(context: TaskContext, settings: WriteSettings, given: dict[str, Any]) ->
 
 
 def ideal(case: dict[str, Any]) -> dict[str, Any]:
+    if case["expect"].get("text"):  # a text with a fixed layout cannot be made from the facts
+        return {"text": case["expect"]["text"]}
     plan = get_plan(case["settings"]["plan"])
     assert plan is not None
     gone = {*plan.leave_out, *case["expect"].get("leaves_out", [])}

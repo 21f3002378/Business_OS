@@ -1,0 +1,14 @@
+{
+  "unnamed": "Speaker {number}",
+  "chapter_line": "{number}. {title} ({start}, {minutes} min)",
+  "speakers_line": "Who speaks: {shares}. Found {how}.",
+  "how": {
+    "tracks": "from the loudness of each person's sound file",
+    "engine": "by the speech engine",
+    "local engine": "by the speaker engine on the machine",
+    "one voice": "not told apart: one voice"
+  },
+  "pauses_line": "Pauses longer than {pause} s are made shorter: {count} places, {seconds} s in all. Moments when two speak at once are kept.",
+  "cameras_line": "The picture follows who speaks: {cameras}.",
+  "no_wide_line": "There is no wide camera, so the picture only follows who speaks."
+}

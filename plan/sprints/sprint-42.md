@@ -248,7 +248,7 @@ In `speakers.py`, all pure functions on arrays and lists:
    - `test_generated_two_voice_sound_gives_over_95_percent_of_words` (tones shaped like syllables, with bleed and noise, decoded by ffmpeg);
    - `test_local_engine_script_contract` (P2, fake script).
 
-### S42-05 The talk's files and speakers in the video pack, and the doubts (P0, 4 h)
+### S42-05 The talk's files and speakers in the video pack, and the doubts (P0, 4 h) — done 2026-12-22 (the speakers job remaps the doubts' phrase numbers by time, because phrases split at each change of speaker)
 
 New pack module **`app/packs/video/talks.py`** (the word "talk" is plain; no trade word).
 
