@@ -350,7 +350,7 @@ def test_no_model_is_called_in_a_web_request():
         "model_list",
         "steps",
         "cli",
-        "pick_picture",
+        "abilities",
     }
     assert users <= allowed
 
