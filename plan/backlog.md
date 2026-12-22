@@ -405,7 +405,7 @@ Later, one by one, after the stop named or when Mohit asks:
 - Sprint 38: the Receptionist's 20 video cases reached 19 of 20 once and 17 of 20 on the last run (the model fills `files_note` or `story_or_script` by itself, which the case counts as dangerous). Next time: take `files_note` out of the Receptionist's reach (the files are on the Files of the order), then measure once more. The cases stay as they are.
 - Sprint 38: the sample studio's orders still use the first video form (`order_video_v1`, D209); move them to the new form.
 - Sprint 39: a red check of a cut does not yet go back to Ishaan once and then to Dev as "needs help". Now it only blocks "Make the final file" and shows the red lines. Add it with the client review (sprint 40).
-- Sprint 39: `MEDIA_FONT_DIR` is read from the environment only; add it to `app/config.py` and `.env.example`.
+- Sprint 39: `MEDIA_FONT_DIR` is now in `app/config.py` and `.env.example` (done in sprint 41).
 - Sprint 39: render does not write progress into the task (the jobs have no way to do it yet).
 - Sprint 40: the public link of the review is built and off (`VIDEO_REVIEW_LINK_ON`, D191); the limit of requests is kept in the process, so with several web processes use Redis when the app goes online (sprint 48).
 - Sprint 40: a comment pasted by the owner about a heading becomes the kind "other"; reading the new heading words out of the message needs a second step (`ab.fill_form`) and an exam.

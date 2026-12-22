@@ -26,7 +26,11 @@
     },
     "reframe": {
       "label": "Make a wide video narrow (for phones)",
-      "fix": "pip install -e .[media] on this machine."
+      "fix": "pip install -e .[media] on this machine, then put the YuNet face model on it and set MEDIA_FACE_MODEL in .env (see docs/media-machines.md)."
+    },
+    "big_captions": {
+      "label": "Burn big word-by-word captions into a video",
+      "fix": "Use an ffmpeg built with libass: a full build for Windows, or the ffmpeg package of Ubuntu."
     },
     "voice_copy": {
       "label": "Make a voice copy",

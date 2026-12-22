@@ -1,0 +1,17 @@
+{
+  "families": {
+    "NotoSans-Regular.ttf": "Noto Sans",
+    "NotoSans-Bold.ttf": "Noto Sans",
+    "NotoSansDevanagari-Regular.ttf": "Noto Sans Devanagari",
+    "NotoSansDevanagari-Bold.ttf": "Noto Sans Devanagari",
+    "DejaVuSans-Bold.ttf": "DejaVu Sans",
+    "DejaVuSans.ttf": "DejaVu Sans",
+    "arialbd.ttf": "Arial",
+    "arial.ttf": "Arial",
+    "Arial.ttf": "Arial",
+    "Nirmala.ttc": "Nirmala UI",
+    "Nirmala.ttf": "Nirmala UI",
+    "LiberationSans-Bold.ttf": "Liberation Sans",
+    "segoeui.ttf": "Segoe UI"
+  }
+}

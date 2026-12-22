@@ -22,7 +22,7 @@
       "platforms": ["instagram", "youtube", "facebook"],
       "lengths": ["under_30_s", "thirty_to_sixty_s", "sixty_to_ninety_s"],
       "loudness": -14,
-      "needs": ["probe", "render", "words:small", "reframe"],
+      "needs": ["probe", "render", "words:small", "reframe", "big_captions"],
       "sections": ["shorts"],
       "built_in": 41
     },

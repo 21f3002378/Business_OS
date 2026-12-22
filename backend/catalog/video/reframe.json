@@ -1,0 +1,10 @@
+{
+  "face_model": {
+    "file": "face_detection_yunet_2026may.onnx",
+    "sha256": "ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2020 Shiqi Yu",
+    "source": "https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet",
+    "about": "Finds faces in a picture. A free file of about 230 KB; it is not in the repository."
+  }
+}

@@ -19,7 +19,7 @@ we use or took an idea from, and under which licence.
 | [CTranslate2](https://opennmt.net), [tokenizers](https://github.com/huggingface/tokenizers), [onnxruntime](https://onnxruntime.ai), [PyAV](https://pyav.basswood.io) (needed by faster-whisper) | MIT, Apache 2.0, MIT, BSD-3-Clause | Running the model |
 | [huggingface_hub](https://github.com/huggingface/huggingface_hub) | Apache 2.0 | Fetching the model once |
 | [PySceneDetect](https://www.scenedetect.com) | BSD-3-Clause | Finding the shots of a video |
-| [opencv-python-headless](https://github.com/opencv/opencv-python) | Apache 2.0 (the wheel carries FFmpeg under the LGPL) | Pictures of a video |
+| [opencv-python-headless](https://github.com/opencv/opencv-python) | Apache 2.0 (the wheel carries FFmpeg under the LGPL) | Pictures of a video, faces and sharpness (S41) |
 | [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) | BSD-2-Clause | Only a development fallback when ffmpeg is not installed. Its ffmpeg binary is a separate program and is not part of our code or our image |
 
 ## Programs we run, not link
@@ -34,3 +34,11 @@ we use or took an idea from, and under which licence.
 | --- | --- |
 | faster-whisper models (`small`, `large-v3`) | Downloaded once to the machine that uses them (MIT, from the OpenAI Whisper release). Never put in this repository |
 | ElevenLabs (speech to text) | A paid service. Built from its public API reference, off without a key, and never used for a real company without the owner's yes (D187) |
+
+## Added in sprint 41 (shorts and thumbnails)
+
+| What | Licence | Use |
+| --- | --- | --- |
+| YuNet face model (`face_detection_yunet_2026may.onnx`, [opencv_zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)) | MIT, Copyright (c) 2020 Shiqi Yu | Finds faces to make a wide video narrow. A downloaded file of 230 KB, **not in the repository**; the sha256 is in `catalog/video/reframe.json`. The model was trained on the WIDER FACE pictures, whose own terms were not read |
+| Noto Sans and Noto Sans Devanagari | SIL Open Font License 1.1 | Captions. Installed in a folder outside the repository (`MEDIA_FONT_DIR`) |
+| libass (inside the ffmpeg of the machine) | ISC | Burns the word-by-word captions. A separate program, not linked |

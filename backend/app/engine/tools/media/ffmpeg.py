@@ -73,6 +73,21 @@ def version() -> str | None:
     return out.stdout.splitlines()[0] if out.stdout else None
 
 
+def has_filter(name: str) -> bool:
+    """Whether this ffmpeg has a filter (the ``ass`` filter needs libass)."""
+    try:
+        out = subprocess.run(
+            [ffmpeg_path(), "-hide_banner", "-filters"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    except (MediaToolMissing, OSError, subprocess.TimeoutExpired):
+        return False
+    return any(line.split()[1:2] == [name] for line in out.stdout.splitlines())
+
+
 def run_ffmpeg(args: list[str], *, timeout: int = 3600) -> subprocess.CompletedProcess:
     """ffmpeg without questions and without a banner. A failure says what ffmpeg said last."""
     command = [ffmpeg_path(), "-hide_banner", "-nostdin", "-y", *args]

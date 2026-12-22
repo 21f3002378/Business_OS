@@ -85,7 +85,7 @@
 
 ## Tasks
 
-### S41-01 Machines, settings, fonts and the face model (P0, 3 h)
+### S41-01 Machines, settings, fonts and the face model (P0, 3 h) — done 2026-12-22
 
 1. **Settings** in `app/config.py` and `.env.example` (and the backlog line of sprint 39 is done):
    - `MEDIA_FONT_DIR` (read from config first, as `render.font_folders` line 92 already tries);

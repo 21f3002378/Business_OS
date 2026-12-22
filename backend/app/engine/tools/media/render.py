@@ -32,6 +32,7 @@ from flask import current_app
 from app.core.errors import AppError
 from app.core.history import Actor, audit
 from app.core.transaction import transaction
+from app.engine.catalog.paths import catalog_file
 from app.engine.tools.jobs import JobFailed
 from app.engine.tools.media import ffmpeg, store
 from app.engine.tools.media.edit_list import to_srt
@@ -72,6 +73,15 @@ FALLBACK_FONTS = {
         "Helvetica.ttc",
         "segoeui.ttf",
     ),
+    "devanagari": ("Nirmala.ttc", "Nirmala.ttf", "mangal.ttf", "Lohit-Devanagari.ttf"),
+}
+# The bold fonts of the big captions: Noto first, then what systems have
+WANTED_BOLD = {
+    "latin": ("NotoSans-Bold.ttf",),
+    "devanagari": ("NotoSansDevanagari-Bold.ttf",),
+}
+FALLBACK_BOLD = {
+    "latin": ("DejaVuSans-Bold.ttf", "LiberationSans-Bold.ttf", "arialbd.ttf", "segoeui.ttf"),
     "devanagari": ("Nirmala.ttc", "Nirmala.ttf", "mangal.ttf", "Lohit-Devanagari.ttf"),
 }
 
@@ -123,14 +133,22 @@ def script_of(text: str) -> str:
     return "devanagari" if any("\u0900" <= each <= "\u097f" for each in text) else "latin"
 
 
-def find_font(text: str, folders: list[Path] | None = None) -> FontChoice:
+def family_of(path: Path) -> str:
+    """The family name that libass asks for, from the data file (``catalog/video/fonts.json``)."""
+    families = json.loads(catalog_file("video", "fonts.json").read_text(encoding="utf-8"))
+    return str(families["families"].get(path.name, path.stem))
+
+
+def find_font(text: str, folders: list[Path] | None = None, *, bold: bool = False) -> FontChoice:
     """The font for this text. Noto Sans when it is here, else a system font, which is said."""
     script = script_of(text)
     known = _fonts_in(font_folders() if folders is None else folders)
-    for name in WANTED_FONTS[script]:
+    wanted = (WANTED_BOLD if bold else WANTED_FONTS)[script]
+    fallback = (FALLBACK_BOLD if bold else FALLBACK_FONTS)[script]
+    for name in wanted:
         if name.lower() in known:
             return FontChoice(known[name.lower()], True, None)
-    for name in FALLBACK_FONTS[script]:
+    for name in fallback:
         if name.lower() in known:
             return FontChoice(
                 known[name.lower()],

@@ -293,3 +293,14 @@ def test_a_caption_block_never_needs_three_lines(ctx):
         sections=[{"title": "All of it", "first": "P001", "last": "P003"}],
     )
     assert all(each["text"].count("\n") <= 1 for each in edit["captions"])
+
+
+def test_the_bold_font_is_noto_when_it_is_here_and_the_family_comes_from_the_data_file(tmp_path):
+    (tmp_path / "NotoSans-Bold.ttf").write_bytes(b"x")
+    chosen = render.find_font("Hello", [tmp_path], bold=True)
+    assert chosen.wanted and render.family_of(chosen.path) == "Noto Sans"
+    (tmp_path / "NotoSans-Bold.ttf").unlink()
+    (tmp_path / "arialbd.ttf").write_bytes(b"x")
+    chosen = render.find_font("Hello", [tmp_path], bold=True)
+    assert not chosen.wanted and render.family_of(chosen.path) == "Arial"
+    assert "Noto Sans was not found" in chosen.note

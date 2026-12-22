@@ -9,6 +9,7 @@ it is never skipped quietly (D185).
 from __future__ import annotations
 
 import ctypes
+import hashlib
 import importlib.util
 import json
 import os
@@ -41,9 +42,20 @@ ABILITIES = (
     "shots",
     "pictures",
     "reframe",
+    "big_captions",
     "voice_copy",
     "speakers",
 )
+
+
+def face_model_path() -> Path | None:
+    """The face model, when the setting names a file whose sha256 is the one in the data file."""
+    chosen = current_app.config.get("MEDIA_FACE_MODEL") or ""
+    if not chosen or not Path(chosen).is_file():
+        return None
+    wanted = json.loads(catalog_file("video", "reframe.json").read_text(encoding="utf-8"))
+    digest = hashlib.sha256(Path(chosen).read_bytes()).hexdigest()
+    return Path(chosen) if digest == wanted["face_model"]["sha256"] else None
 
 
 def words() -> dict[str, Any]:
@@ -158,6 +170,8 @@ def gather_info() -> dict[str, Any]:
         "voice_local": bool(voice_python) and Path(voice_python).exists(),
         "scenedetect": _module("scenedetect"),
         "opencv": _module("cv2"),
+        "face_model": face_model_path() is not None,
+        "libass": ffmpeg.has_filter("ass"),
         "elevenlabs_key": bool(config.get("ELEVENLABS_API_KEY")),
     }
 
@@ -175,8 +189,10 @@ def derive_can(info: dict[str, Any]) -> list[str]:
             can.append("words:large")
     if ffmpeg_here and info.get("scenedetect") and info.get("opencv"):
         can.append("shots")
-    if ffmpeg_here and info.get("opencv"):
+    if ffmpeg_here and info.get("opencv") and info.get("face_model"):
         can.append("reframe")
+    if ffmpeg_here and info.get("libass"):
+        can.append("big_captions")
     if info.get("voice_local") or info.get("elevenlabs_key"):
         can.append("voice_copy")
     if info.get("elevenlabs_key"):

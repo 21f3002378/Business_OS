@@ -60,3 +60,11 @@ Two jobs of the video pack run on a media machine that can `render` (ffmpeg on t
 and Noto Sans Devanagari (OFL), or put them in a folder named by `MEDIA_FONT_DIR`. Without them,
 a font of the system is used (DejaVu Sans, Arial ...) and the result of the render says so; with
 no font at all the render stops with a sentence.
+
+## Shorts (sprint 41)
+
+Two more things a machine may have. The Machines page shows each one and the fix when it is missing.
+
+- **Make a wide video narrow** (`reframe`) needs OpenCV (from `.[media]`) **and** the YuNet face model, a free MIT file of 230 KB. Download `face_detection_yunet_2026may.onnx` from `opencv_zoo/models/face_detection_yunet`, keep it outside the repository (for example `%LOCALAPPDATA%\BusinessOS\models`) and set `MEDIA_FACE_MODEL` to its full path. The code checks the sha256 in `catalog/video/reframe.json`; another file is not used.
+- **Burn big captions** (`big_captions`) needs an ffmpeg built with libass (the full builds for Windows, the Ubuntu package). `ffmpeg -filters` must list `ass`.
+- **Fonts.** Install Noto Sans and Noto Sans Devanagari (OFL) into a folder and set `MEDIA_FONT_DIR`. Without them the render uses a system font and says so.
