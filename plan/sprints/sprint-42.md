@@ -220,7 +220,7 @@ New engine module **`app/engine/tools/media/speakers.py`** (pure code where it c
    - `test_drift_between_start_and_end_is_found` (the copy is stretched by 0.2%);
    - `test_mix_levels_a_quiet_track` (one track 12 dB quieter: both voices within 1 LU in the mix).
 
-### S42-04 Who speaks when (P0, 5 h, Opus helper)
+### S42-04 Who speaks when (P0, 5 h, Opus helper) — done 2026-12-22 (on the sample 99.7% of speech time is right; the strict line-window score 74% is silence inside lines; the 0.6 s overlap is not in the sound; point 7 cut)
 
 In `speakers.py`, all pure functions on arrays and lists:
 

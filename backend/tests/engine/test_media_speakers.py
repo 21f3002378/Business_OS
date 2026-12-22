@@ -188,3 +188,233 @@ def test_mix_levels_a_quiet_track(tmp_path):
     heard = [speakers.loudness_of(loud), speakers.loudness_of(quiet)]
     levelled = [each + gain for each, gain in zip(heard, gains, strict=True)]
     assert abs(levelled[0] - levelled[1]) < 1.0
+
+
+# --- S42-04: who speaks when ------------------------------------------------------------------
+
+FRAME = 0.01
+
+
+def _talk(seconds, parts, count=None, bleed=-20.0, quieter=None, seed=5):
+    """One loudness curve (dB each 10 ms) per track from (track, start, end) parts: each person's
+    own voice at -20 dBFS, the others' at ``bleed`` under it, a quiet room at -70 dBFS."""
+    rng = np.random.default_rng(seed)
+    count = count or max(part[0] for part in parts) + 1
+    frames = int(round(seconds / FRAME))
+    curves = []
+    for track in range(count):
+        power = np.full(frames, 1e-7)
+        for who, start, end in parts:
+            level = -20.0 if who == track else -20.0 + bleed
+            power[int(round(start / FRAME)) : int(round(end / FRAME))] += 10 ** (level / 10)
+        curve = 10 * np.log10(power) + rng.normal(0, 1.5, frames)
+        curves.append(curve - (quieter or {}).get(track, 0.0))
+    return curves
+
+
+def _plain(found):
+    return [(turn["speaker"], turn["start"], turn["end"]) for turn in found["turns"]]
+
+
+def _same_turns(found, wanted, within=0.1):
+    got = _plain(found)
+    assert [each[0] for each in got] == [each[0] for each in wanted], got
+    for (_, start, end), (_, want_start, want_end) in zip(got, wanted, strict=True):
+        assert abs(start - want_start) <= within and abs(end - want_end) <= within, got
+
+
+ROUND = [(0, 0, 2), (1, 2, 4), (0, 4, 6), (1, 6, 8)]
+ROUND_TURNS = [("T1", 0, 2), ("T2", 2, 4), ("T1", 4, 6), ("T2", 6, 8)]
+
+
+def test_two_tracks_with_bleed_give_the_right_turns():
+    found = speakers.find_turns(_talk(9, ROUND), speakers.speaker_settings())
+    _same_turns(found, ROUND_TURNS)
+    assert all(turn["with"] == [] for turn in found["turns"])
+    assert found["keys"] == ["T1", "T2"] and found["left_out"] == []
+    assert abs(found["shares"]["T1"] - 0.5) < 0.02 and found["overlap_seconds"] == 0
+
+
+def test_a_quiet_microphone_is_not_lost():
+    found = speakers.find_turns(_talk(9, ROUND, quieter={1: 12}), speakers.speaker_settings())
+    _same_turns(found, ROUND_TURNS)
+
+
+def test_two_at_once_is_an_overlap():
+    found = speakers.find_turns(_talk(7, [(0, 0, 4), (1, 3, 6)]), speakers.speaker_settings())
+    assert abs(found["overlap_seconds"] - 1.0) <= 0.15, found["turns"]
+    turns = found["turns"]
+    assert turns[0]["speaker"] == "T1" and turns[-1]["speaker"] == "T2"
+    middle = [turn for turn in turns if turn["start"] <= 3.5 < turn["end"]]
+    assert middle and middle[0]["with"], turns
+    assert all(not turn["with"] for turn in turns if turn["end"] < 2.9 or turn["start"] > 4.1)
+
+
+def test_a_short_hm_is_a_back_channel_not_a_turn():
+    settings = speakers.speaker_settings()
+    parts = [(0, 0, 3), (1, 3.3, 3.6), (0, 3.9, 6), (1, 6.5, 9.5)]
+    found = speakers.find_turns(_talk(10.5, parts), settings)
+    first = [turn for turn in found["turns"] if turn["start"] < 6.2]
+    assert {turn["speaker"] for turn in first} == {"T1"}, found["turns"]
+    hm = [turn for turn in found["turns"] if turn["with"]]
+    assert len(hm) == 1 and hm[0]["with"] == ["T2"] and abs(hm[0]["start"] - 3.3) <= 0.1
+    assert first[0]["start"] < 0.1 and abs(first[-1]["end"] - 6) <= 0.1
+    assert _plain(found)[-1][0] == "T2" and len(found["turns"]) == len(first) + 1
+    words = [{"text": "Mm", "start": 3.32, "end": 3.58}]
+    labelled = speakers.label_words(words, found["turns"], settings, found["spoken"])
+    assert labelled[0]["speaker"] == "T2" and labelled[0]["overlap"] is True
+
+
+def test_a_track_without_own_speech_is_left_out_and_said():
+    curves = _talk(9, ROUND, count=3, bleed=-24)
+    found = speakers.find_turns(
+        curves, speakers.speaker_settings(), names=["a.wav", "b.wav", "c.wav"]
+    )
+    assert found["left_out"] == [
+        {"key": "T3", "name": "c.wav", "says": "c.wav has almost no speech of its own"}
+    ]
+    assert found["keys"] == ["T1", "T2"]
+    _same_turns(found, ROUND_TURNS)
+
+
+def test_late_track_is_shifted_by_its_start():
+    settings = speakers.speaker_settings()
+    first, second = _talk(9, ROUND)
+    late = second[150:]  # this track's second 0 was second 1.5 of the main file
+    _same_turns(speakers.find_turns([first, late], settings, starts=[0.0, 1.5]), ROUND_TURNS)
+    early = np.concatenate([np.full(200, -70.0), second])  # started 2 s before the main
+    _same_turns(speakers.find_turns([first, early], settings, starts=[0.0, -2.0]), ROUND_TURNS)
+
+
+def test_words_take_the_active_speaker_and_overlap_is_marked():
+    settings = speakers.speaker_settings()
+    found = speakers.find_turns(_talk(7, [(0, 0, 4), (1, 3, 6)]), settings)
+    words = [
+        {"text": "one", "start": 0.5, "end": 0.8},
+        {"text": "both", "start": 3.4, "end": 3.6},
+        {"text": "two", "start": 4.5, "end": 4.8},
+        {"text": "late", "start": 6.2, "end": 6.4},  # after the last turn, within 0.5 s
+        {"text": "far", "start": 20.0, "end": 20.3},
+    ]
+    labelled = speakers.label_words(words, found["turns"], settings, found["spoken"])
+    said = [each["speaker"] for each in labelled]
+    assert said[0] == "T1" and said[2:] == ["T2", "T2", None], said
+    assert said[1] in {"T1", "T2"} and labelled[1]["overlap"] is True  # both speak: the louder
+    assert not any(each.get("overlap") for each in [labelled[0], *labelled[2:]])
+    assert "speaker" not in words[0]  # the words given are not changed
+    # Without the spoken times, the turns and their ``with`` are used
+    again = speakers.label_words(words, found["turns"], settings)
+    assert [each["speaker"] for each in again][::2] == ["T1", "T2", None]
+
+
+def test_engine_speaker_ids_become_turns():
+    def word(text, start, end, speaker):
+        return {"text": text, "start": start, "end": end, "speaker": speaker}
+
+    words = [
+        word("So", 0.0, 0.4, "speaker_0"),
+        word("the", 0.5, 0.9, "speaker_0"),
+        word("plan", 1.0, 1.4, "speaker_0"),
+        word("mm", 1.5, 1.7, "speaker_1"),
+        word("is", 1.8, 2.2, "speaker_0"),
+        word("simple", 2.3, 2.8, "speaker_0"),
+        word("Yes", 3.2, 3.6, "speaker_1"),
+        word("it", 3.7, 4.2, "speaker_1"),
+        word("noise", 5.0, 5.2, None),
+    ]
+    found = speakers.from_engine_words(words, speakers.speaker_settings())
+    assert [(t["speaker"], t["start"], t["end"], t["with"]) for t in found["turns"]] == [
+        ("speaker_0", 0.0, 1.5, []),
+        ("speaker_0", 1.5, 1.7, ["speaker_1"]),
+        ("speaker_0", 1.7, 2.8, []),
+        ("speaker_1", 3.2, 4.2, []),
+    ]
+    assert found["keys"] == ["speaker_0", "speaker_1"] and found["left_out"] == []
+    assert found["shares"] == {"speaker_0": 0.7, "speaker_1": 0.3}
+    assert found["overlap_seconds"] == 0.2
+
+
+@pytest.mark.parametrize("count", [3, 4])
+def test_three_and_four_tracks(count):
+    parts, wanted, at = [], [], 0.2
+    for turn in range(3 * count):
+        who = turn % count
+        parts.append((who, at, at + 1.5))
+        wanted.append((f"T{who + 1}", at, at + 1.5))
+        at += 1.7
+    found = speakers.find_turns(_talk(at + 1, parts), speakers.speaker_settings())
+    _same_turns(found, wanted)
+
+
+def _syllables(out, at, count, pitch, rng, most=3, length=(0.08, 0.22)):
+    """``count`` words of 1 to ``most`` tone syllables (a few harmonics under a soft bell) from
+    ``at``, added to ``out``; returns their (start, end) and the time after them."""
+    made = []
+    for _ in range(count):
+        start = end = at
+        for _ in range(int(rng.integers(1, most + 1))):
+            size = int(rng.uniform(*length) * RATE)
+            time = np.arange(size) / RATE
+            tone = sum(
+                np.sin(2 * np.pi * pitch * rng.uniform(0.95, 1.05) * part * time) / part
+                for part in range(1, 6)
+            )
+            first = int(at * RATE)
+            out[first : first + size] += 0.25 * np.hanning(size) * tone
+            end = at + size / RATE
+            at = end + rng.uniform(0.02, 0.05)
+        made.append((start, end))
+        at = end + rng.uniform(0.05, 0.25)
+    return made, at
+
+
+@needs_ffmpeg
+def test_generated_two_voice_sound_gives_over_95_percent_of_words(tmp_path):
+    settings = speakers.speaker_settings()
+    rng = np.random.default_rng(11)
+    seconds = 70
+    voices = [np.zeros(seconds * RATE), np.zeros(seconds * RATE)]
+    pitches = (120.0, 210.0)
+    words = []  # (start, end, who)
+    at, who, turn, hm, cross = 0.3, 0, 0, None, None
+    while at < seconds - 8:
+        count = int(rng.integers(3, 12))
+        made, at = _syllables(voices[who], at, count, pitches[who], rng)
+        words += [(start, end, who) for start, end in made]
+        turn += 1
+        if turn == 5:  # a back-channel: the other says "hm" in a pause, then this one goes on
+            made, _ = _syllables(
+                voices[1 - who], at + 0.45, 1, pitches[1 - who], rng, most=1, length=(0.25, 0.3)
+            )
+            hm = len(words)
+            words += [(start, end, 1 - who) for start, end in made]
+            at += 1.2
+            continue
+        at += -0.5 if turn == 9 else rng.uniform(0.3, 0.6)  # the next one comes in 0.5 s early
+        cross = at if turn == 9 else cross
+        who = 1 - who
+    tracks = [  # each other's voice as bleed (-24 and -20 dB), a quiet room at -70 dBFS
+        voices[0] + voices[1] * 10 ** (-24 / 20),
+        0.5 * (voices[1] + voices[0] * 10 ** (-20 / 20)),  # this microphone is 6 dB quieter
+    ]
+    curves = [
+        speakers.envelope(
+            _write(
+                tmp_path / f"t{number}.wav", track + rng.normal(0, 10 ** (-70 / 20), len(track))
+            ),
+            FRAME,
+        )
+        for number, track in enumerate(tracks)
+    ]
+    found = speakers.find_turns(curves, settings)
+    given = [{"text": "w", "start": start, "end": end} for start, end, _ in words]
+    labelled = speakers.label_words(given, found["turns"], settings, found["spoken"])
+    right = sum(
+        each["speaker"] == f"T{who + 1}" for each, (*_, who) in zip(labelled, words, strict=True)
+    )
+    assert right / len(words) > 0.95, (right, len(words))
+    assert labelled[hm]["speaker"] == f"T{words[hm][2] + 1}" and labelled[hm]["overlap"] is True
+    assert any(
+        each["with"] and each["start"] < cross + 0.5 and each["end"] > cross
+        for each in found["turns"]
+    )
