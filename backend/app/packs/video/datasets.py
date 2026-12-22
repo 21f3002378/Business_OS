@@ -24,7 +24,7 @@ from app.packs.video.models import VideoClip, VideoCut
 from app.services.records.contacts import contact_names
 
 PACK = "video"
-# The files that come in with an order; the rest (music, logo, voice) are not the footage
+# The files that come in with an order; the rest (music, logo, voice) are not material to cut
 IN_ROLES = ("main", "extra", "track", "camera")
 
 

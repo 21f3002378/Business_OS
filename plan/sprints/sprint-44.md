@@ -196,7 +196,7 @@ A question counts as right when the dataset and function match and the settings 
 
 **Done when:** each dataset gives the right rows in tests, and a person can write hours at hand-in.
 
-### S44-04 The functions (P0, 6 h)
+### S44-04 The functions (P0, 6 h) — done 2026-12-22 (12 functions, words in English and Hindi)
 
 **`app/engine/tools/analysis/functions.py`**, pure pandas and numpy, tested with fixed tables. No database, no model.
 
