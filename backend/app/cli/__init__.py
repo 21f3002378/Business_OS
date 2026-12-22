@@ -16,7 +16,7 @@ from app.cli.demo import demo_fresh_command
 from app.cli.enquiries import check_enquiries_command
 from app.cli.hiring import check_hiring_command
 from app.cli.load_test import load_test_companies_command
-from app.cli.media import media_add_command
+from app.cli.media import media_add_command, media_speakers_score_command
 from app.cli.posts import check_post_command, export_wrong_command
 from app.cli.restock import check_restock_command
 from app.cli.scenarios import load_scenario_command, reconcile_command
@@ -100,6 +100,7 @@ def register_cli(app: Flask) -> None:
     app.cli.add_command(export_wrong_command)
     app.cli.add_command(check_talk_command)
     app.cli.add_command(media_add_command)
+    app.cli.add_command(media_speakers_score_command)
     app.cli.add_command(check_all_command)
     app.cli.add_command(check_splits_command)
     app.cli.add_command(backup_db_command)

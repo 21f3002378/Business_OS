@@ -44,3 +44,24 @@ def media_add_command(
         click.echo(f"{media.name}: {media.kind}{seconds}, {media.size} bytes, id {media.id}")
     if failed:
         raise SystemExit(1)
+
+
+@click.command("media-speakers-score")
+@click.option("--company", "company_id", required=True, type=click.UUID, help="The company id.")
+@click.option("--file", "file_id", required=True, type=click.UUID, help="The main file's id.")
+@click.option("--expected", required=True, type=click.Path(exists=True, dir_okay=False))
+@with_appcontext
+def media_speakers_score_command(company_id: uuid.UUID, file_id: uuid.UUID, expected: str) -> None:
+    """Score the speakers of the newest words of a file against a made-up sample's expected.json."""
+    import json
+
+    from app.engine.tools.media import store, transcribe
+    from app.engine.tools.media.phrases import phrase_list
+    from app.engine.tools.media.speakers import score_speakers
+
+    lines = json.loads(Path(expected).read_text(encoding="utf-8"))["lines"]
+    transcript = transcribe.latest(company_id, store.get_media(company_id, file_id))
+    if transcript is None or not transcript.phrases:
+        raise SystemExit("This file has no words yet.")
+    right, counted = score_speakers(phrase_list(transcript), lines)
+    click.echo(f"{right} of {counted} phrases right ({100 * right / max(counted, 1):.0f}%)")

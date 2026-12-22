@@ -1,0 +1,243 @@
+{
+ "voices": {
+  "A": "Microsoft David Desktop",
+  "B": "Microsoft Zira Desktop"
+ },
+ "names": {
+  "A": "Vikram",
+  "B": "Asha"
+ },
+ "title": "A first trip to the hills",
+ "topics": [
+  "the plan",
+  "packing",
+  "food and rooms",
+  "the way home"
+ ],
+ "items": [
+  {
+   "who": "A",
+   "say": "Welcome back to the show. Today Asha and I talk about a first trip to the hills, from the plan to the way home."
+  },
+  {
+   "who": "B",
+   "say": "Thank you, Vikram. I have done this trip twice, and I made most of the mistakes you can make."
+  },
+  {
+   "who": "A",
+   "say": "Good, then people can learn from them. Let us start with the plan. How early should somebody book?"
+  },
+  {
+   "who": "B",
+   "say": "For a small group, about six weeks. Rooms near the road go first, and the cheap buses fill up in the last two weeks."
+  },
+  {
+   "who": "A",
+   "say": "And how many days is right for a first trip? I always think more is better."
+  },
+  {
+   "who": "A",
+   "say": "Four days is enough, I think. The first day you only travel, and the last day you only come back. That leaves two full days."
+  },
+  {
+   "who": "B",
+   "say": "Yes, exactly. Two real days, and you still enjoy them.",
+   "overlap": 0.6,
+   "planted": "overlap"
+  },
+  {
+   "who": "B",
+   "say": "People try to see five places in two days. Then they see the inside of a car."
+  },
+  {
+   "who": "A",
+   "say": "So the plan has one big thing for each day, and nothing else is a must."
+  },
+  {
+   "who": "B",
+   "say": "That is how I do it now. One big thing, and the rest is a bonus."
+  },
+  {
+   "who": "A",
+   "say": "Let me tell you about my first trip, because it shows the problem very well. We had a list of nine places, and a driver who was very kind but very fast.",
+   "gap": 0.35
+  },
+  {
+   "who": "A",
+   "say": "By noon on the first day we were tired, we had seen three places, and nobody could remember the name of the second one.",
+   "gap": 0.4
+  },
+  {
+   "who": "A",
+   "say": "The next morning we threw away the list, took the one thing we liked best, and walked there slowly.",
+   "gap": 0.4
+  },
+  {
+   "who": "A",
+   "say": "That walk was the best part of the whole trip. We talked to a woman who sold tea, and she told us where to eat.",
+   "gap": 0.4
+  },
+  {
+   "who": "A",
+   "say": "We sat there for an hour. She showed us how she makes the tea with ginger and a little salt, and she laughed at how slowly we drank it.",
+   "gap": 0.4
+  },
+  {
+   "who": "A",
+   "say": "Then her son drew a small map on a paper bag, with the path to a tea garden that no list of ours had ever heard of.",
+   "gap": 0.4
+  },
+  {
+   "who": "A",
+   "say": "We walked there in the afternoon. There was nobody. Only the wind, a dog, and rows of green, and I remember it better than all nine places together.",
+   "gap": 0.4,
+   "planted": "back_channel_next"
+  },
+  {
+   "who": "B",
+   "say": "Mm hm.",
+   "gap": 0.5,
+   "planted": "back_channel",
+   "back_channel": true
+  },
+  {
+   "who": "A",
+   "say": "So my own rule is, if the list is longer than the days, the list is wrong.",
+   "gap": 0.9
+  },
+  {
+   "who": "B",
+   "say": "I will put that on a card. Now, packing.",
+   "pause_after": 3.0,
+   "planted_pause": "long_pause_3"
+  },
+  {
+   "who": "A",
+   "say": "Packing is the part where I always carry too much. What is the one thing people forget?"
+  },
+  {
+   "who": "B",
+   "say": "A second pair of shoes. The path is wet in the morning, and wet shoes stay wet for the whole day."
+  },
+  {
+   "who": "A",
+   "say": "Right. And warm clothes. People think of the hills as cool, but at night it is cold."
+  },
+  {
+   "who": "B",
+   "say": "Three thin layers are better than one thick coat. You can take one off at noon and put it back at six."
+  },
+  {
+   "who": "A",
+   "say": "What about the bag itself? I have seen people with a hard suitcase on a mountain road."
+  },
+  {
+   "who": "B",
+   "say": "A soft bag, with a strap you can carry on your back. Wheels do not help when the road is stones."
+  },
+  {
+   "who": "A",
+   "say": "Medicines?"
+  },
+  {
+   "who": "B",
+   "say": "A small box. Something for the stomach, something for a headache, and plasters. Ask your own doctor for the rest."
+  },
+  {
+   "who": "A",
+   "say": "And the phone. Download the map before you leave, because the signal goes away in the valleys."
+  },
+  {
+   "who": "B",
+   "say": "Yes, and write the number of the room on paper. My phone number is nine eight seven six five four three two one zero, if the group needs to reach me.",
+   "planted": "phone_number"
+  },
+  {
+   "who": "A",
+   "say": "Maybe we should not say that on the show.",
+   "gap": 0.4
+  },
+  {
+   "who": "B",
+   "say": "You are right. The cut will take it away.",
+   "pause_after": 2.4,
+   "planted_pause": "long_pause_2"
+  },
+  {
+   "who": "A",
+   "say": "Let us talk about food and where to stay. This is the part where plans meet money."
+  },
+  {
+   "who": "B",
+   "say": "Small family places are the best. The food is plain, hot, and made while you wait."
+  },
+  {
+   "who": "A",
+   "say": "Do you eat the local food, or do you carry your own?"
+  },
+  {
+   "who": "B",
+   "say": "Both. I carry dry fruit and biscuits for the road, and I eat whatever the house cooks in the evening."
+  },
+  {
+   "who": "A",
+   "say": "What do you pay for a room on the hills? People ask me every week."
+  },
+  {
+   "who": "B",
+   "say": "It changes with the season. I will not give a number, because it will be wrong next month. Ask two places and compare."
+  },
+  {
+   "who": "A",
+   "say": "That is honest. And what about the water?"
+  },
+  {
+   "who": "B",
+   "say": "Boiled or bottled. Never take a risk with the water on the first day, because a sick stomach ends the trip."
+  },
+  {
+   "who": "A",
+   "say": "One more thing about the rooms. Look at the window before you book. A good window is worth more than a big bed."
+  },
+  {
+   "who": "B",
+   "say": "I agree. I woke up to a whole valley once, and I did not need anything else that morning."
+  },
+  {
+   "who": "A",
+   "say": "Last topic. The way home. What do you do on the final day?"
+  },
+  {
+   "who": "B",
+   "say": "I leave early. The road down is slower than the road up, and nobody wants to arrive at midnight."
+  },
+  {
+   "who": "A",
+   "say": "And do you buy gifts?"
+  },
+  {
+   "who": "B",
+   "say": "Only small ones, and only from the person who made them. A scarf or a jar of honey is plenty."
+  },
+  {
+   "who": "A",
+   "say": "I think the best gift is a photo you took yourself, and a story to go with it."
+  },
+  {
+   "who": "B",
+   "say": "Then write the story the same night, while it is still fresh. In a month you will forget the names."
+  },
+  {
+   "who": "A",
+   "say": "So to finish, what is the one idea you want people to take from this talk?"
+  },
+  {
+   "who": "B",
+   "say": "Go slowly, carry less, and let one good thing fill the day."
+  },
+  {
+   "who": "A",
+   "say": "Thank you, Asha. That is all for today. See you in the next episode."
+  }
+ ]
+}

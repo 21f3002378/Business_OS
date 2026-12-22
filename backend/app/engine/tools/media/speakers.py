@@ -48,3 +48,25 @@ class SpeakerSettings(BaseModel):
 def speaker_settings() -> SpeakerSettings:
     text = catalog_file("video", "speakers.json").read_text(encoding="utf-8")
     return SpeakerSettings.model_validate(json.loads(text))
+
+
+def expected_speaker(start: float, end: float, lines: list[dict]) -> str | None:
+    """Who the made-up talk says spoke most of ``start``..``end`` (by the time that overlaps)."""
+    share: dict[str, float] = {}
+    for line in lines:
+        covered = min(end, line["end"]) - max(start, line["start"])
+        if covered > 0:
+            share[line["name"]] = share.get(line["name"], 0.0) + covered
+    return max(share, key=lambda name: share[name]) if share else None
+
+
+def score_speakers(phrases: list, lines: list[dict]) -> tuple[int, int]:
+    """(right, counted): a phrase counts when the made-up talk has speech in its time."""
+    right = counted = 0
+    for each in phrases:
+        want = expected_speaker(each.start, each.end, lines)
+        if want is None:
+            continue
+        counted += 1
+        right += int(each.speaker == want)
+    return right, counted

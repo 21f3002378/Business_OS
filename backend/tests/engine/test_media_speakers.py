@@ -39,3 +39,23 @@ def test_every_role_of_a_file_has_a_place_in_the_order_of_a_talk():
 
     assert set(ROLE_ORDER) == set(MEDIA_ROLES)
     assert ROLE_ORDER.index("track") < ROLE_ORDER.index("music")
+
+
+def test_speakers_score_counts_by_time_overlap():
+    from types import SimpleNamespace as P
+
+    from app.engine.tools.media.speakers import expected_speaker, score_speakers
+
+    lines = [
+        {"name": "Vikram", "start": 0.0, "end": 5.0},
+        {"name": "Asha", "start": 4.4, "end": 9.0},
+    ]
+    assert expected_speaker(0.0, 4.0, lines) == "Vikram"
+    assert expected_speaker(4.0, 9.0, lines) == "Asha"
+    assert expected_speaker(20.0, 21.0, lines) is None
+    phrases = [
+        P(start=0, end=4, speaker="Vikram"),
+        P(start=5, end=9, speaker="Vikram"),
+        P(start=30, end=31, speaker="x"),
+    ]
+    assert score_speakers(phrases, lines) == (1, 2)

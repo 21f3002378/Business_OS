@@ -182,7 +182,7 @@ The last point is the proof that one workflow can call another.
    - `test_derive_can_speakers_from_a_local_engine` (P2);
    - the media route isolation test covers the new field.
 
-### S42-02 The sample: a talk of two (P0, 2.5 h)
+### S42-02 The sample: a talk of two (P0, 2.5 h) — done 2026-12-22 (a separate script `make_talk_of_two_sample.py` instead of a `--two` switch; 51 lines, 355 s)
 
 1. **`scripts/samples/talk_of_two_sample.json`** (made-up words, no real person):
    - `voices`: `{"A": "Microsoft David Desktop", "B": "Microsoft Zira Desktop"}`, `names`: `{"A": "Vikram", "B": "Asha"}`;
