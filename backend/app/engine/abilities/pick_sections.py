@@ -38,7 +38,18 @@ a good section. Pick where each section starts, and write a title for it.
   - first: the id of the part where the section starts, copied from "parts", in the order of the
     talk. The first section starts at the first part;
   - title: a plain title, at most "title_most_chars" characters, in the language of the talk.
-- Give from "least" to "most" sections. Each section is at least "section_least_seconds" long;
+- A section starts at the part that OPENS the topic: often a question, or words like "next",
+  "last thing", "let us talk about". It does not start at the answer to that question, and it does
+  not start in the middle of the old topic. Look at the part just before the one you picked: if it
+  is the question or the opening line of the same topic, pick that one.
+- Work in this order: (1) list the subjects of the talk in order, each with the id of the part
+  where it is opened; (2) a quick follow-up question inside the same subject ("You walk on it with
+  your feet?", "Is that your father's way?") or a question answered in one or two short parts is
+  NOT a new subject: keep it in the section it belongs to; (3) when the host moves to a really
+  different subject, that is a new section: do not join two different subjects just to give fewer
+  sections; (4) a subject shorter than "section_least_seconds" joins the section before it.
+- Give from "least" to "most" sections: count them before you answer. When "least" and "most" are
+  the same number, give exactly that many. Each section is at least "section_least_seconds" long;
   code adds up the seconds of its parts.
 - "must_start": ids where a section must start (the client asked for it).
 - A number in a title is said in its section. A name in a title is said in its section or is one

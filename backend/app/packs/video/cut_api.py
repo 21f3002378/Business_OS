@@ -259,7 +259,7 @@ def _out(cut: VideoCut) -> CutOut:
 def _holds(cut, what: str) -> bool:
     if what == "notes":
         return bool((cut.titles or {}).get("notes"))
-    return bool((cut.choice or {}).get("sections"))
+    return bool((cut.edit_list or {}).get("talk") and (cut.choice or {}).get("sections"))
 
 
 def _panel(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> PanelOut:
