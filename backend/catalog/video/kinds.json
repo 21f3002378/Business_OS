@@ -24,7 +24,17 @@
       "loudness": -14,
       "needs": ["probe", "render", "words:small", "reframe", "big_captions"],
       "sections": ["shorts"],
-      "built_in": 41
+      "built_in": 41,
+      "clips": {
+        "count_field": "shorts_count",
+        "counts": {"one": 1, "three": 3, "five": 5, "ten": 10},
+        "own_field": "own_moments",
+        "hook_field": "hook_line",
+        "from_field": "shorts_from",
+        "captions_default": "big_word_by_word",
+        "frame": [1080, 1920],
+        "most_seconds": 60
+      }
     },
     {
       "key": "podcast",

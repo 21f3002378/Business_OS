@@ -10,6 +10,7 @@ from app.packs.video.leading import EDIT_KIND
 from app.packs.video.receivers import (
     ANSWER_RECEIVER,
     CUT_RECEIVER,
+    MOMENTS_RECEIVER,
     NOTE_RECEIVER,
     PLAN_RECEIVER,
     TITLES_RECEIVER,
@@ -63,6 +64,7 @@ PACK = Pack(
         PLAN_RECEIVER,
         TITLES_RECEIVER,
         NOTE_RECEIVER,
+        MOMENTS_RECEIVER,
     ),
     daily=(apply_defaults,),
     fact_readers={"video_brief": brief_facts},

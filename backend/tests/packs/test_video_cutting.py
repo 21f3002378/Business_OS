@@ -1,5 +1,6 @@
 """S39-03: the cut of a video order: choose, plan, approve, edit list, titles."""
 
+import json
 import uuid
 
 import pytest
@@ -8,6 +9,7 @@ from studio import USER
 
 from app.core.errors import AppError, ValidationFailedError
 from app.core.history import Actor
+from app.engine.catalog.paths import catalog_file
 from app.extensions import db
 from app.models.history import Event
 from app.models.media import MediaFile, MediaTranscript
@@ -326,3 +328,132 @@ def test_the_talking_head_workflow_goes_from_the_doubts_to_the_final_file():
     assert by_key["preview"].settings == {"quality": "preview"}
     assert by_key["final"].settings == {"quality": "final"}
     assert by_key["final"].after == ["final_ok"] and by_key["build"].after == ["plan_ok"]
+
+
+# --- S41-03: Riya, the moments card, and who hears which event --------------------------------
+
+
+def _moments_result(seconds=20.0):
+    return {
+        "moments": [
+            {
+                "first": "P002",
+                "last": "P003",
+                "drop": [],
+                "ids": ["P002", "P003"],
+                "title": "Wash the lentils",
+                "hook": "Start with the lentils",
+                "seconds": seconds,
+            }
+        ],
+        "fewer_because": "not_enough_points",
+    }
+
+
+def test_riya_job_file_loads_and_wrong_settings_are_refused():
+    from app.engine.abilities import settings_of
+    from app.engine.abilities.pick_moments import ABILITY
+    from app.engine.catalog.employee_spec import EmployeeSpecDoc
+
+    def load_spec(role):
+        return EmployeeSpecDoc.model_validate(
+            json.loads(catalog_file("agents", f"{role}.json").read_text("utf-8"))
+        )
+
+    spec = load_spec("shorts_editor")
+    task = spec.task_types[0]
+    assert task.key == "ab.pick_moments.moments" and task.settings["to"] == "video.moments"
+    assert settings_of(ABILITY, task).rules == "shorts"
+    bad = task.model_copy(update={"settings": {**task.settings, "rules": "nothing"}})
+    with pytest.raises(ValueError):
+        ABILITY.check_settings(settings_of(ABILITY, bad))
+    ABILITY.check_settings(settings_of(ABILITY, task))
+
+
+def test_each_post_hears_only_its_own_kind_of_order():
+    from app.engine.catalog.employee_spec import EmployeeSpecDoc
+
+    def load_spec(role):
+        return EmployeeSpecDoc.model_validate(
+            json.loads(catalog_file("agents", f"{role}.json").read_text("utf-8"))
+        )
+
+    def listens(role, event, kind):
+        rules = [each for each in load_spec(role).event_subscriptions if each.event_type == event]
+        return [each.task_type for each in rules if each.filter.items() <= {"kind": kind}.items()]
+
+    assert listens("video_editor", "video.cut_chosen", "talking_head") == ["ab.write.plan"]
+    assert listens("video_editor", "video.cut_chosen", "shorts") == []
+    assert listens("video_editor", "video.plan_changed", "shorts") == []
+    assert listens("video_editor", "video.cut_built", "shorts") == []
+    assert listens("shorts_editor", "video.plan_changed", "shorts") == ["ab.pick_moments.moments"]
+    assert listens("shorts_editor", "video.plan_changed", "talking_head") == []
+
+
+def test_the_events_of_a_cut_carry_the_kind(studio, monkeypatch, order):
+    from app.packs.video import clipping
+
+    monkeypatch.setattr(cutting, "kind_key", lambda *_: "shorts")
+    clipping.keep_moments(studio.company_id, order.id, _moments_result(), actor=Actor.system())
+    db.session.commit()
+    chosen = db.session.scalars(select(Event).where(Event.type == cutting.CHOSEN)).all()
+    assert chosen and chosen[-1].payload["kind"] == "shorts"
+
+
+def test_the_card_is_written_by_code_with_every_moment_and_no_amounts(studio, monkeypatch, order):
+    from app.packs.video import clipping
+
+    monkeypatch.setattr(cutting, "kind_key", lambda *_: "shorts")
+    cut = clipping.keep_moments(
+        studio.company_id, order.id, _moments_result(), actor=Actor.system()
+    )
+    text = cut.plan["text"]
+    assert cut.state == "planned" and cut.choice["sections"][0]["title"] == "Wash the lentils"
+    assert "1. Wash the lentils (0:" in text and "Hook: Start with the lentils" in text
+    assert "₹" not in text and "Rs" not in text
+    assert cut.choice["keep"] == ["P002", "P003"] and cut.choice["cut"] == {}
+    # The card can be approved as it is: it has its text already
+    approved = cutting.approve_plan(studio.company_id, order.id, actor=Actor.system())
+    assert approved.state == "approved"
+
+
+def test_a_missing_moment_is_said_on_the_card_with_its_reason():
+    from app.packs.video import clipping
+
+    class Phrase:
+        def __init__(self, id, start, end):
+            self.id, self.start, self.end = id, start, end
+
+    choice = _moments_result()
+    choice["moments"][0]["seconds"] = 20
+    text = clipping.card_text(choice, [Phrase("P002", 12, 14), Phrase("P003", 18, 22)], asked=3)
+    assert "You asked for 3, and we found 1" in text and "does not have more points" in text
+
+
+def test_the_count_comes_from_the_brief_and_the_clients_times_become_spans():
+    from app.packs.video import clipping
+    from app.packs.video.kinds import get_kind
+
+    clips = get_kind("shorts").clips
+    assert clips is not None and get_kind("talking_head").clips is None
+
+    class Material:
+        def __init__(self, **values):
+            self.values = values
+
+        def value(self, key):
+            return self.values.get(key)
+
+    assert clipping.count_asked(Material(shorts_count="five"), clips) == 5
+    assert clipping.count_asked(Material(), clips) == 1
+    least, most = clipping.seconds_wanted(Material(length="thirty_to_sixty_s"), clips)
+    assert most <= 60 and least >= 15
+
+    class Phrase:
+        def __init__(self, id, start, end):
+            self.id, self.start, self.end = id, start, end
+
+    phrases = [Phrase(f"P{n}", n * 10, n * 10 + 9) for n in range(5, 12)]
+    assert clipping.wanted_spans("1:10 to 1:40", phrases) == [["P7", "P9"]]
+    assert clipping.wanted_spans("about 0:52", phrases) == [["P5", "P5"]]
+    assert clipping.wanted_spans("the funny bit", phrases) == []

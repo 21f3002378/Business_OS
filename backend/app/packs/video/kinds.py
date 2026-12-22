@@ -16,6 +16,21 @@ from app.engine.catalog.paths import catalog_file
 Key = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$", max_length=40)]
 
 
+class ClipSettings(BaseModel):
+    """What a kind that makes several short clips from one talk needs (S41-03)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    count_field: Key
+    counts: dict[Key, int]
+    own_field: Key
+    hook_field: Key
+    from_field: Key
+    captions_default: Key
+    frame: tuple[int, int]
+    most_seconds: int
+
+
 class VideoKind(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -32,6 +47,8 @@ class VideoKind(BaseModel):
     sections: tuple[Key, ...]
     # The sprint that builds the workflow (for the owner's page); none for a person's work
     built_in: int | None
+    # Only for a kind that makes clips (shorts); Python asks "is it there", never for a name
+    clips: ClipSettings | None = None
 
 
 class Kinds(BaseModel):

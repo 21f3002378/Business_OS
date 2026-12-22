@@ -225,6 +225,14 @@
       "jobs": [{"role": "video_editor", "needs": ["service"]}]
     },
     {
+      "key": "shorts_editor",
+      "name": "Riya",
+      "title": "Shorts editor",
+      "department": "service",
+      "lines": ["studio"],
+      "jobs": [{"role": "shorts_editor", "needs": ["service"]}]
+    },
+    {
       "key": "delivery_manager",
       "name": "Sana",
       "title": "Delivery manager",

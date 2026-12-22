@@ -46,6 +46,26 @@ REASON_WORDS = {
 }
 
 
+def kind_key(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> str:
+    """The kind of video of an order. It goes in the events, so that each post hears only its own
+    kind (a clips order never starts the talking-head editor)."""
+    from app.packs.client_work.orders import order_of
+    from app.packs.video.brief import kind_of
+
+    order = order_of(company_id, enquiry_id)
+    found = kind_of(order.details if order else {})
+    # An order that names no kind was always the talking-head editor's work
+    return "talking_head" if found == "unknown" else found
+
+
+def event_payload(company_id: uuid.UUID, enquiry_id: uuid.UUID, cut: VideoCut) -> dict[str, str]:
+    return {
+        "enquiry_id": str(enquiry_id),
+        "cut_id": str(cut.id),
+        "kind": kind_key(company_id, enquiry_id),
+    }
+
+
 def cuts_of(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> list[VideoCut]:
     return list(
         db.session.scalars(
@@ -183,7 +203,7 @@ def keep_choice(
             target_id=enquiry_id,
             details={"cut_id": str(cut.id), "round": cut.round, "kept": len(result["keep"])},
         )
-        emit_event(company_id, CHOSEN, {"enquiry_id": str(enquiry_id), "cut_id": str(cut.id)})
+        emit_event(company_id, CHOSEN, event_payload(company_id, enquiry_id, cut))
     return cut
 
 
@@ -271,7 +291,7 @@ def change_plan(
             target_id=enquiry_id,
             details={"cut_id": str(cut.id)},
         )
-        emit_event(company_id, PLAN_CHANGED, {"enquiry_id": str(enquiry_id), "cut_id": str(cut.id)})
+        emit_event(company_id, PLAN_CHANGED, event_payload(company_id, enquiry_id, cut))
     return cut
 
 
@@ -352,7 +372,7 @@ def build_edit_list(company_id: uuid.UUID, enquiry_id: uuid.UUID, *, actor: Acto
             target_id=enquiry_id,
             details={"cut_id": str(cut.id), "total": built["total"]},
         )
-        emit_event(company_id, CUT_BUILT, {"enquiry_id": str(enquiry_id), "cut_id": str(cut.id)})
+        emit_event(company_id, CUT_BUILT, event_payload(company_id, enquiry_id, cut))
     return cut
 
 

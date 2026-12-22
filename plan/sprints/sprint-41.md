@@ -164,7 +164,7 @@
    - **dangerous**: a private part inside a moment; a number or a promise in a title or hook that is not in the moment's text.
 9. **Tests** (`tests/engine/test_pick_moments.py`, fixed lists, the stand-in model): each of the ten checks; the seconds summed by code with pauses capped; `fewer_because`; the correction round; `perfect` of every exam case grades right.
 
-### S41-03 Riya, the Shorts editor, and her moments card (P0, 5 h)
+### S41-03 Riya, the Shorts editor, and her moments card (P0, 5 h) — done 2026-12-22
 
 1. **The post** `catalog/agents/shorts_editor.json` (follow `plan/post-recipe.md`):
    - mission: "Finds the moments of a long video that stand alone as short upright videos, writes their titles and hook lines, and picks the thumbnail picture. Code cuts, crops and renders.";
@@ -209,7 +209,7 @@
    - the plan text is code's and has every moment;
    - staff see no amounts on the card.
 
-### S41-04 The 9:16 crop (job `media.faces`, needs `reframe`) (P0, 7 h, Opus helper)
+### S41-04 The 9:16 crop (job `media.faces`, needs `reframe`) (P0, 7 h, Opus helper) — done 2026-12-22
 
 **The design.** Pure code where it can be; ffmpeg and OpenCV only to read frames. The settings are data, `catalog/video/reframe.json`:
 

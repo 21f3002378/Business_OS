@@ -21,6 +21,7 @@ from app.core.errors import AppError, ValidationFailedError
 from app.core.history import Actor, audit, emit_event
 from app.core.scope import scoped
 from app.core.transaction import transaction
+from app.engine.tools.media import captions_ass
 from app.engine.tools.media.phrases import Phrase
 from app.extensions import db
 from app.packs.video import cutting
@@ -481,7 +482,11 @@ def give_round(
             target_id=enquiry_id,
             details={"review_id": str(review.id), "round": review.round + 1, "notes": len(rows)},
         )
-        emit_event(company_id, ROUND_GIVEN, {"enquiry_id": str(enquiry_id)})
+        emit_event(
+            company_id,
+            ROUND_GIVEN,
+            {"enquiry_id": str(enquiry_id), "kind": cutting.kind_key(company_id, enquiry_id)},
+        )
     return review
 
 
@@ -528,6 +533,12 @@ def apply_corrections(company_id: uuid.UUID, enquiry_id: uuid.UUID, built: dict[
             if old in flat:
                 caption["text"] = flat.replace(old, note.heading_new)
                 changed += 1
+        # Big word-by-word captions: the card's words are corrected too, sharing the time.
+        if built.get("caption_words"):
+            built["caption_words"], done = captions_ass.replace_words(
+                built["caption_words"], old, note.heading_new
+            )
+            changed += int(done)
     return changed
 
 

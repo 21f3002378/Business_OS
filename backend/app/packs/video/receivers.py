@@ -307,3 +307,33 @@ def _keep_note(context: TaskContext, settings: Any, result: dict[str, Any]) -> d
 
 
 NOTE_RECEIVER = Receiver(NOTE, _gather_note, _keep_note)
+
+
+# --- The moments of a talk, for short clips (S41-03) -----------------------------------------
+
+MOMENTS = "video.moments"
+
+
+def _gather_moments(context: TaskContext, settings: Any) -> dict[str, Any] | None:
+    from app.core.task_kinds import NeedsHelp
+    from app.packs.video import clipping
+
+    given = clipping.given_for_moments(context.company_id, _enquiry_of(context))
+    if given is None:
+        raise NeedsHelp("The words of the main talk are not ready, so nothing can be chosen.")
+    return given
+
+
+def _keep_moments(context: TaskContext, settings: Any, result: dict[str, Any]) -> dict[str, Any]:
+    from app.core.task_kinds import NeedsHelp
+    from app.packs.video import clipping
+
+    if result.get("problems"):
+        raise NeedsHelp("The moments were not right: " + " ".join(result["problems"][:3]))
+    cut = clipping.keep_moments(
+        context.company_id, _enquiry_of(context), result, actor=_actor(context)
+    )
+    return {"cut_id": str(cut.id), "round": cut.round, "moments": len(result["moments"])}
+
+
+MOMENTS_RECEIVER = Receiver(MOMENTS, _gather_moments, _keep_moments)
