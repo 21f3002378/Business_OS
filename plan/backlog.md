@@ -436,3 +436,5 @@ Later, one by one, after the stop named or when Mohit asks:
 - Sprint 43: the photo's slow zoom (`photo_zoom`) and the rounds of a narrated video (`video_story_round`) are not built; a photo is a still.
 - Sprint 43: the heard-check of each voice line and the cache of lines by hash are not built; `voice_lines` says "not checked" and stays green.
 - Sprint 43: a narrator who records the voice (`client_records`) is not built; the order says "a person puts this one together".
+
+- Sprint 43 (Mohit, 2026-12-22): Naina's picture picking (`ab.pick_shots.shots`) stays at 14 of 20 on Claude Haiku 5.5 after three runs. To do later: ask Mohit about a stronger model with its price, or build better small pictures/labels for the model; the exam cases stay as they are. Mohit reviews all of group 6 at once after sprint 47.
