@@ -7,7 +7,7 @@ You try three things on your own company: short clips, a talk of two people, and
 1. Stop the old backend, worker and media worker. Start them again: PostgreSQL, Redis (WSL), the backend, one worker, one beat, and the media worker (`-P solo -Q media -c 1 -n media@%h`). Run `flask --app wsgi db upgrade` once (new: the table of voice consents).
 2. If your video company was made before this sprint, switch on the new workflows (`video_shorts`, `video_podcast`, `video_story` and the rounds) the way sprint 36 did, and hire Naina (Story writer) the same way. Say yes to using AI for it (D68), pictures too (D166). If you added an ElevenLabs key, the owner's yes has a new text (version 2 names voice copies); the AI agreement is version 2 as well.
 3. The voice engine is already on this laptop (see the report: `VOICE_PYTHON` in `.env` must point to `%LOCALAPPDATA%\BusinessOS\voice-env\Scripts\python.exe`). Restart the media worker after you set it. The Machines page must show "Make a voice".
-4. A post that says "not tested yet" waits for its measuring. The report says which.
+4. Measuring (see the sprint 43 report): Naina's script 20 of 20 and titles 20 of 20; her picture picks (`ab.pick_shots.shots`) stay at 14 of 20 after three runs, below the bar of 19. Listen and look at the pictures chosen for each line, and say if you want a stronger model for it. Ishaan's chapters (13 of 20) and notes are not yet at the bar. Cost of the group so far: about $0.50 of $1.
 
 ## Shorts (10 minutes)
 

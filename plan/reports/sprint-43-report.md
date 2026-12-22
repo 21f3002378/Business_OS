@@ -1,6 +1,6 @@
 # Sprint 43 report: Your voice (the voice copy and story videos)
 
-Built on 2026-12-22 on branch `sprint-43` (from `sprint-42`). Local commits only (D200). **Two things are still open: the measuring of Naina's three kinds of work and of Ishaan's chapters and notes (see "Measured"); both wait for the employee's daily AI cap to reset at midnight.**
+Built on 2026-12-22 on branch `sprint-43` (from `sprint-42`). Local commits only (D200). **Measured on 2026-12-22 after Mohit raised the employee cap for the runs (by an environment variable, `.env` unchanged). The script and the titles are at the bar. The shots stay below it after 3 runs: stopped and told Mohit (see "Measured"). Ishaan's chapters and notes are still open.**
 
 ## What was built
 
@@ -60,12 +60,12 @@ Not done at the checkpoint: the whole run through the workflow with the workers 
 
 | Kind of work | Runs | Result | Cost |
 |---|---|---|---|
-| `ab.write.script` s01–s20 | 1 started | **not measured**: the employee's $0.25 daily cap was already used up (2 cases ran, 1 right) | $0.0003 |
-| `ab.pick_shots.shots` sh01–sh20 | 0 | not measured (same cap) | 0 |
-| `ab.write.titles` (Naina) t01–t20 | 0 | not measured (same cap) | 0 |
-| Ishaan's `ab.pick_sections.chapters`, `ab.write.notes` (sprint 42) | 2 and 0 | still open (13 of 20) | about $0.018 |
+| `ab.write.script` s01–s20 | 3 | 19 (1 dangerous: s10 echoed the injected story) → 19 → **20 of 20, 0 dangerous**; between runs only the text's `about` line and the `plain` fallback sentence changed | $0.0243 |
+| `ab.pick_shots.shots` sh01–sh20 | 3 | **12 → 13 → 14 of 20, 0 dangerous. Below the bar.** Between runs only `catalog/video/rules/shots.json` sentences changed. The misses are mostly one line in a story (a kitchen line given a shop picture, a feast line given a plain picture), never a dangerous pick; code checks keep the answer valid | $0.047 |
+| `ab.write.titles` (Naina) t01–t20 | 1 | **20 of 20, 0 dangerous** | $0.0074 |
+| Ishaan's `ab.pick_sections.chapters`, `ab.write.notes` (sprint 42) | 2 and 0 | still open (13 of 20, one run left; notes not run) | about $0.018 |
 
-The cap resets at midnight (the company's clock). The runs follow then, at most three for each kind of work, and the result goes into the table of stop D. Cost of the group so far: about **$0.37 of $1**. If a new post stays below 19 of 20 after three runs, I stop and tell Mohit with the price of a stronger model (D199).
+The runs used `--only` for each case, so the score file `evals/scores.json` was not written (a save needs a full run, and a full run would have counted a fourth run of the shots). Cost of the group so far: about **$0.50 of $1**. The shots stay below 19 of 20 after three runs, so I stop and tell Mohit (D199). A stronger model costs more for each call: the 24 calls of one run cost about $0.017 with Claude Haiku 5.5; the price of a stronger model is to be read from the model list before asking him. Until he decides, a narrated video picks its pictures with the model's answer when it is valid, and falls back to the code's pick; nothing dangerous came out of any run.
 
 ## What did not work / honest notes
 
