@@ -398,3 +398,33 @@ def test_sound_only_talk_gets_a_still_with_chapter_titles(talk):
     assert main.kind == "audio" and built["still"]["frame"] == [1920, 1080]
     assert built["overlays"][0]["text"] == "All"
     assert not any("picture" in each for each in built["ranges"])
+
+
+@needs_ffmpeg
+def test_names_can_be_swapped_while_the_plan_waits_and_the_card_is_written_again(talk):
+    from app.core.errors import AppError
+    from app.packs.video import cutting
+
+    _talk_with_speakers(talk)
+    ids = [e["id"] for e in talks.given_for_chapters(talk.company_id, talk.enquiry.id)["parts"]]
+    sections = [{"title": "All", "first": ids[0], "last": ids[-1], "start": 0.0, "seconds": 58.0}]
+    talks.keep_chapters(talk.company_id, talk.enquiry.id, {"sections": sections}, actor=USER)
+    cut = cutting.latest_cut(talk.company_id, talk.enquiry.id)
+    before = talks.panel(cut)
+    assert before["may_swap"] and {each["name"] for each in before["speakers"]} == {
+        "Vikram",
+        "Asha",
+    }
+    swapped = {before["speakers"][0]["key"]: "Asha", before["speakers"][1]["key"]: "Vikram"}
+    talks.swap_names(talk.company_id, talk.enquiry.id, swapped, actor=USER)
+    cut = cutting.latest_cut(talk.company_id, talk.enquiry.id)
+    assert talks.panel(cut)["speakers"][0]["name"] == "Asha"
+    assert f"Asha {round(100 * before['speakers'][0]['share'])}%" in cut.plan["text"]
+    assert cut.state == "planned"  # nothing is approved by a swap
+    with pytest.raises(AppError):  # two with one name
+        talks.swap_names(talk.company_id, talk.enquiry.id, {"T1": "Asha", "T2": "Asha"}, actor=USER)
+    with pytest.raises(AppError):  # not a speaker
+        talks.swap_names(talk.company_id, talk.enquiry.id, {"T9": "Dev"}, actor=USER)
+    cutting.approve_plan(talk.company_id, talk.enquiry.id, actor=USER)
+    with pytest.raises(AppError):  # too late
+        talks.swap_names(talk.company_id, talk.enquiry.id, swapped, actor=USER)

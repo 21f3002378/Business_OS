@@ -443,7 +443,13 @@ def keep_chapters(
     phrases = cutting.phrases_of_main(company_id, enquiry_id)
     gone = _removed(phrases, plain)
     sections = [
-        {"title": each["title"], "first": each["first"], "last": each["last"]}
+        {
+            "title": each["title"],
+            "first": each["first"],
+            "last": each["last"],
+            "start": each["start"],
+            "seconds": each["seconds"],
+        }
         for each in result["sections"]
     ]
     kept = [each for each in phrases if each.id not in gone]
@@ -459,17 +465,103 @@ def keep_chapters(
         "seconds": round(sum(each.end - each.start for each in kept), 1),
     }
     cut = cutting.keep_choice(company_id, enquiry_id, chosen, actor=actor)
-    text = "\n".join(chapter_lines(result["sections"]))
     main = finding.main_file(store.files_of(company_id, "order", enquiry_id))
     summary = ((main.attributes or {}).get("speakers") or {}) if main else {}
+    text = card_text(result["sections"], summary)
+    return cutting.keep_plan(company_id, enquiry_id, text, actor=actor) or cut
+
+
+def card_text(sections: list[dict[str, Any]], summary: Mapping[str, Any]) -> str:
+    """The plan of a talk, written by code: the chapters and who speaks."""
+    text = "\n".join(chapter_lines(sections))
     if summary.get("shares"):
+        names = summary.get("names") or {}
         shares = ", ".join(
-            f"{summary['names'].get(key, key)} {round(100 * share)}%"
+            f"{names.get(key, key)} {round(100 * share)}%"
             for key, share in summary["shares"].items()
         )
         how = _lines()["how"].get(summary.get("how", ""), "")
         text += "\n" + _lines()["speakers_line"].format(shares=shares, how=how)
-    return cutting.keep_plan(company_id, enquiry_id, text, actor=actor) or cut
+    return text
+
+
+def swap_names(
+    company_id: uuid.UUID, enquiry_id: uuid.UUID, names: Mapping[str, str], *, actor: Actor
+) -> Any:
+    """The owner says who is who: only for a plan that waits. The card is written again by code;
+    nothing is approved by it (D81)."""
+    from app.core.errors import AppError
+    from app.packs.video import cutting
+
+    cut = cutting.latest_cut(company_id, enquiry_id)
+    main = finding.main_file(store.files_of(company_id, "order", enquiry_id))
+    summary = ((main.attributes or {}).get("speakers") or {}) if main else {}
+    if cut is None or main is None or not summary.get("names"):
+        raise AppError("Nobody is told apart in this talk.", code="no_speakers", status=409)
+    if cut.state != "planned":
+        raise AppError("The names can only change while the plan waits.", code="late", status=409)
+    wrong = [key for key in names if key not in summary["names"]]
+    if wrong:
+        raise AppError("That is not one of the speakers.", code="no_such_speaker", status=422)
+    chosen = {key: str(value).strip()[:40] for key, value in names.items() if str(value).strip()}
+    if len(
+        set(chosen.values()) | {v for k, v in summary["names"].items() if k not in chosen}
+    ) < len(summary["names"]):
+        raise AppError("Two speakers cannot have the same name.", code="same_name", status=422)
+    with transaction():
+        main.attributes = {
+            **(main.attributes or {}),
+            "speakers": {**summary, "names": {**summary["names"], **chosen}},
+        }
+        sections = (cut.choice or {}).get("sections") or []
+        if sections and (cut.plan or {}).get("text") and "start" in sections[0]:
+            cut.plan = {**cut.plan, "text": card_text(sections, main.attributes["speakers"])}
+        audit(
+            company_id,
+            "video.speakers_named",
+            actor=actor,
+            target_type="enquiry",
+            target_id=enquiry_id,
+            details={"cut_id": str(cut.id)},
+        )
+    return cut
+
+
+def panel(cut: Any) -> dict[str, Any] | None:
+    """What the owner's page shows of a talk: who speaks, the cameras, the notes, the clips."""
+    from app.packs.video import clip_orders
+
+    built = cut.edit_list or {}
+    talk = built.get("talk")
+    main = finding.main_file(store.files_of(cut.company_id, "order", cut.enquiry_id))
+    summary = ((main.attributes or {}).get("speakers") or {}) if main else {}
+    if not talk and not summary:
+        return None
+    names = summary.get("names") or {}
+    cameras = [
+        {
+            "file_id": each.id,
+            "who": (each.attributes or {}).get("who") or "",
+            "in_step": bool((each.attributes or {}).get("in_step")),
+            "starts_at": (each.attributes or {}).get("starts_at"),
+        }
+        for each in store.files_of(cut.company_id, "order", cut.enquiry_id)
+        if each.role == "camera"
+    ]
+    asked = clip_orders.clip_order_of(cut.company_id, cut.enquiry_id)
+    return {
+        "how": summary.get("how", ""),
+        "speakers": [
+            {"key": key, "name": name, "share": (summary.get("shares") or {}).get(key, 0.0)}
+            for key, name in names.items()
+        ],
+        "overlap_seconds": float(summary.get("overlap_seconds") or 0.0),
+        "may_swap": cut.state == "planned" and bool(names),
+        "cameras": cameras,
+        "notes": (cut.titles or {}).get("notes"),
+        "sound_only": bool(built.get("still")),
+        "clip_order_id": asked.id if asked else None,
+    }
 
 
 def _clock(seconds: float) -> str:

@@ -100,6 +100,37 @@ class ClipOut(BaseModel):
     file_id: uuid.UUID | None
 
 
+class SpeakerOut(BaseModel):
+    key: str
+    name: str
+    share: float
+
+
+class CameraOut(BaseModel):
+    file_id: uuid.UUID
+    who: str
+    in_step: bool
+    starts_at: float | None
+
+
+class NotesOut(BaseModel):
+    summary: str
+    points: list[str]
+
+
+class TalkOut(BaseModel):
+    """A talk of several people: who speaks, the cameras, the notes, the clip order."""
+
+    how: str
+    speakers: list[SpeakerOut]
+    overlap_seconds: float
+    may_swap: bool
+    cameras: list[CameraOut]
+    notes: NotesOut | None
+    sound_only: bool
+    clip_order_id: uuid.UUID | None
+
+
 class CutOut(BaseModel):
     id: uuid.UUID
     round: int
@@ -120,10 +151,15 @@ class CutOut(BaseModel):
     # The owner may press "Make the final file" (the client review of sprint 40 comes first)
     may_make_final: bool
     final_pressed: bool
+    talk: TalkOut | None = None
 
 
 class PanelOut(BaseModel):
     cut: CutOut | None
+
+
+class SpeakersIn(_In):
+    names: dict[str, str] = Field(min_length=1, max_length=12)
 
 
 class ChangeIn(_In):
@@ -216,6 +252,7 @@ def _out(cut: VideoCut) -> CutOut:
         may_make_final=cut.state == "checked" and not cut.final_file_id,
         final_pressed=reached >= _ORDER.index("final")
         or bool((cut.plan or {}).get("final_pressed")),
+        talk=found if (found := talks.panel(cut)) else None,
     )
 
 
@@ -260,6 +297,18 @@ def change(company_id, enquiry_id):
     """One sentence from the owner: Ishaan plans again with it. It approves nothing."""
     body: ChangeIn = request.context.json
     cutting.change_plan(g.company_id, enquiry_id, body.text, actor=_actor())
+    return _panel(g.company_id, enquiry_id)
+
+
+@bp.put(f"{BASE}/speakers")
+@auth_required()
+@company_access(role="owner")
+@pack_required(KEY)
+@spec.validate(json=SpeakersIn, resp=Response(HTTP_200=PanelOut, **_ERRORS), tags=TAGS)
+def name_speakers(company_id, enquiry_id):
+    """The owner says who is who, while the plan waits. It approves nothing."""
+    body: SpeakersIn = request.context.json
+    talks.swap_names(g.company_id, enquiry_id, body.names, actor=_actor())
     return _panel(g.company_id, enquiry_id)
 
 
