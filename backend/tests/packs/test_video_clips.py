@@ -132,7 +132,7 @@ def test_the_preview_is_the_review_video_the_finals_are_clip_files(order, monkey
     clip_jobs.render_clips(order.company_id, None, {**settings, "quality": "final"})
     db.session.expire_all()
     clips = db.session.scalars(db.select(VideoClip).order_by(VideoClip.number)).all()
-    assert [each.state for each in clips] == ["final", "final"]
+    assert [each.state for each in clips] == ["rendered", "rendered"]
     assert db.session.get_one(VideoCut, cut.id).final_file_id is None
     for each in clips:
         path = store.path_of(store.get_media(order.company_id, each.final_file_id))
@@ -140,3 +140,39 @@ def test_the_preview_is_the_review_video_the_finals_are_clip_files(order, monkey
         assert (info.width, info.height) == (1080, 1920)
         measured = render.measure_loudness(path, -14.0)
         assert abs(float(measured["input_i"]) + 14) < 2.5
+
+
+@needs_ffmpeg
+def test_the_checks_of_the_clips_make_the_cut_final_only_when_all_are_green(order, monkeypatch):  # noqa: F811
+    from app.engine.tools.media import check, clip_checks
+    from app.models.history import Event
+
+    if not ffmpeg.has_filter("ass") or machines.face_model_path() is None:
+        pytest.skip("this machine has no libass or no face model")
+    cut = _approved(order, monkeypatch)
+    clip_jobs.build_clips(order.company_id, cut.enquiry_id, actor=Actor.system())
+    settings = {"enquiry_id": str(cut.enquiry_id)}
+    clip_jobs.reframe_clips(order.company_id, None, settings)
+    clip_jobs.render_clips(order.company_id, None, {**settings, "quality": "preview"})
+    clip_jobs.render_clips(order.company_id, None, {**settings, "quality": "final"})
+    # The sample clips are shorter than a real one: the length check is red, and says so
+    red = clip_jobs.check_clips(order.company_id, None, {**settings, "quality": "final"})
+    assert not red["ok"] and "clip1.clip_length" in red["red"]
+    db.session.expire_all()
+    assert db.session.get_one(VideoCut, cut.id).state == "rendered"
+    assert not db.session.scalars(db.select(Event).where(Event.type == "video.final_ready")).all()
+    # With the lengths allowed (and the sound checks of the tiny sample made green) it is final
+    data = dict(clip_checks._data(), least_seconds=1)
+    monkeypatch.setattr(clip_checks, "_data", lambda: data)
+    green = {"key": "plays", "ok": True, "reason": "The file plays."}
+    monkeypatch.setattr(check, "checklist", lambda *args, **more: [green])
+    done = clip_jobs.check_clips(order.company_id, None, {**settings, "quality": "preview"})
+    assert done["ok"] and db.session.get_one(VideoCut, cut.id).state == "checked"
+    done = clip_jobs.check_clips(order.company_id, None, {**settings, "quality": "final"})
+    assert done["ok"], done["red"]
+    db.session.expire_all()
+    assert db.session.get_one(VideoCut, cut.id).state == "final"
+    assert db.session.scalars(db.select(Event).where(Event.type == "video.final_ready")).all()
+    clips = db.session.scalars(db.select(VideoClip).order_by(VideoClip.number)).all()
+    assert [each.state for each in clips] == ["final", "final"]
+    assert {line["key"] for line in clips[0].checks} >= {"clip_shape", "hook", "face_in_frame"}

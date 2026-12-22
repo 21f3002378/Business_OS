@@ -326,7 +326,7 @@
    - `build_clip`: the dropped part is not in the ranges; the length equals what `pick_moments` summed (±0.3 s);
    - a render of two tiny clips (ffmpeg-made, a green box, a sine tone): each final is 1080x1920 and about −14 LUFS; the review video has two sections.
 
-### S41-07 Checks for clips (P0, 4 h)
+### S41-07 Checks for clips (P0, 4 h) — done 2026-12-22
 
 1. **The job** `media.check_clips` (media queue, needs `render`), settings `{enquiry_id, quality}`:
    - after `preview`: checks the review video as a whole (plays, loudness, black, silence) **and each clip's part of it** by its section times;

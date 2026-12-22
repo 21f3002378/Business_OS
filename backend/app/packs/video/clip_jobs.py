@@ -19,6 +19,8 @@ from app.core.transaction import transaction
 from app.engine.tools.jobs import Job, JobFailed
 from app.engine.tools.media import (
     captions_ass,
+    check,
+    clip_checks,
     edit_list,
     prepare,
     reframe,
@@ -31,7 +33,7 @@ from app.extensions import db
 from app.packs.video import clipping, cutting, finding
 from app.packs.video.kinds import get_kind
 from app.packs.video.models import VideoClip, VideoCut
-from app.packs.video.rendering import MEDIA, ROLE_MADE, _media, _on_disk
+from app.packs.video.rendering import MEDIA, ROLE_MADE, _media, _on_disk, _words_of
 
 NO_CAPTIONS = ("none", "no")
 
@@ -235,8 +237,8 @@ def render_clips(
                     row = db.session.get_one(VideoCut, cut.id)
                     row.preview_file_id, row.state = made.id, "rendered"
                 else:
-                    db.session.get_one(VideoClip, clip.id).final_file_id = made.id
-                    db.session.get_one(VideoClip, clip.id).state = "final"
+                    row = db.session.get_one(VideoClip, clip.id)
+                    row.final_file_id, row.state = made.id, "rendered"
                 audit(
                     company_id,
                     "video.clip_rendered",
@@ -255,8 +257,106 @@ def render_clips(
     }
 
 
+def _lines_with(prefix: str, lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [{**each, "key": f"{prefix}.{each['key']}"} for each in lines]
+
+
+def check_clips(
+    company_id: uuid.UUID, task_id: uuid.UUID, settings: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Settings ``{enquiry_id, quality}``. ``preview``: the review video as a whole, and each
+    clip's own lines. ``final``: each clip's own file; when all are green the cut is final and the
+    delivery follows."""
+    cut = _latest(company_id, settings)
+    quality = str(settings.get("quality") or "preview")
+    if quality not in render.QUALITIES:
+        raise JobFailed("The quality must be preview or final.")
+    clips = clips_of(company_id, cut.id)
+    if not clips:
+        raise JobFailed("This order has no clips yet.")
+    edits = [_clip_edit(each) for each in clips]
+    sources = {str(r["source"]) for one in edits for r in one["ranges"]}
+    words = _words_of(company_id, sources)
+    frame = edits[0]["frame"]
+    per_clip: list[list[dict[str, Any]]] = []
+    whole: list[dict[str, Any]] = []
+    if quality == "preview":
+        if cut.preview_file_id is None:
+            raise JobFailed("This cut has no review video yet, so there is nothing to check.")
+        path = _on_disk(_media(company_id, cut.preview_file_id, "review video"))
+        review = edit_list.join_clips(edits)
+        whole = check.checklist(path, review, words=words, shape=_ratio(frame))
+        size = render.source_info(path)
+        for one, clip in zip(edits, clips, strict=True):
+            per_clip.append(
+                clip_checks.clip_lines(one, clip.seconds, (size.width, size.height), "preview")
+            )
+    else:
+        for one, clip in zip(edits, clips, strict=True):
+            if clip.final_file_id is None:
+                raise JobFailed(f"Clip {clip.number} has no file yet, so it cannot be checked.")
+            path = _on_disk(_media(company_id, clip.final_file_id, "clip"))
+            size = render.source_info(path)
+            lines = check.checklist(
+                path, one, words=words, shape=_ratio(frame), height=int(frame["height"])
+            )
+            lines += clip_checks.clip_lines(
+                one, size_seconds(path), (size.width, size.height), "final"
+            )
+            per_clip.append(lines)
+    green = all(each["ok"] for each in whole) and all(
+        each["ok"] for lines in per_clip for each in lines
+    )
+    with transaction():
+        row = db.session.get_one(VideoCut, cut.id)
+        flat = list(whole)
+        for clip, lines in zip(clips, per_clip, strict=True):
+            mine = db.session.get_one(VideoClip, clip.id)
+            mine.checks = lines
+            flat += _lines_with(f"clip{clip.number}", lines)
+            if quality == "final" and all(each["ok"] for each in lines):
+                mine.state = "final" if green else "checked"
+        row.checks = flat
+        if green and quality == "preview":
+            row.state = "checked"
+        if green and quality == "final":
+            row.state = "final"
+        audit(
+            company_id,
+            "video.cut_checked",
+            actor=Actor.system(),
+            target_type="video_cut",
+            target_id=row.id,
+            details={
+                "ok": green,
+                "quality": quality,
+                "red": [e["key"] for e in flat if not e["ok"]],
+            },
+        )
+        if green and quality == "final":
+            emit_event(company_id, "video.final_ready", {"enquiry_id": str(row.enquiry_id)})
+    red = [each for each in flat if not each["ok"]]
+    return {
+        "ok": green,
+        "checks": flat,
+        "red": [each["key"] for each in red],
+        "headline": "Every check is green."
+        if green
+        else f"{len(red)} of {len(flat)} checks are red: {red[0]['reason']}",
+    }
+
+
+def _ratio(frame: Mapping[str, int]) -> str:
+    return f"{frame['width']}:{frame['height']}"
+
+
+def size_seconds(path: Any) -> float:
+    return render.source_duration(path)
+
+
 JOBS = (
     Job("video.build_clips", queue="background", run=build_clips_job),
     Job("media.reframe_clips", queue=MEDIA, run=reframe_clips, needs=("reframe",)),
     Job("media.render_clips", queue=MEDIA, run=render_clips, needs=("render", "big_captions")),
+    Job("media.check_clips", queue=MEDIA, run=check_clips, needs=("render",)),
 )
