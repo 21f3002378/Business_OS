@@ -87,7 +87,7 @@ To make the voice environment (only with at least 10 GB free; about 5 to 6 GB in
 
 1. Make an environment outside the repository, for example `py -3.13 -m venv %LOCALAPPDATA%\BusinessOS\voice-env`.
 2. `voice-env\Scripts\pip install --no-deps chatterbox-tts==0.1.7`, then `voice-env\Scripts\pip install -r backend/voice-requirements.txt`. The GPL package `pykakasi` is never installed.
-3. Fetch the weights once (about 3.2 GB, into the Hugging Face cache): `voice-env\Scripts\python backend/app/engine/tools/media/voice_script.py --fetch`.
+3. Fetch the weights once (about 3.2 GB, into the Hugging Face cache), with the repo, revision and files of `backend/catalog/video/voice.json`: `voice-env\Scripts\python backend/app/engine/tools/media/voice_script.py --fetch ResembleAI/chatterbox main ve.pt t3_mtl23ls_v2.safetensors s3gen.pt grapheme_mtl_merged_expanded_v1.json conds.pt Cangjie5_TC.json`. If an old Hugging Face token on the machine has expired, the fetch says 401: set `HF_HUB_DISABLE_IMPLICIT_TOKEN=1` for that one command (the repository is public).
 4. Set `VOICE_PYTHON` in `.env` to that Python, restart the media worker. The Machines page shows "Make a voice".
 5. A machine with an NVIDIA card needs torch with CUDA from pytorch.org instead of PyPI's. On the CPU it works, but slowly.
 

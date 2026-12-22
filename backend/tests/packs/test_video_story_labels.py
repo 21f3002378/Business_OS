@@ -55,6 +55,8 @@ def test_description_gets_the_label_line_by_code(desk):
 def test_the_check_labels_is_red_when_the_description_lacks_the_line(desk):
     row = desk.valid_consent()
     cut = _built(desk, voice="copy", consent_id=str(row.id))
+    # No description yet: nothing to check, code adds the line when it is written
+    assert narrated.label_checks(desk.studio.company_id, cut)[0]["ok"]
     cut.titles = {"description": "A short film."}
     red = narrated.label_checks(desk.studio.company_id, cut)[0]
     assert red["key"] == "labels" and not red["ok"] and "description" in red["reason"]

@@ -1000,13 +1000,17 @@ def label_checks(company_id: uuid.UUID, cut: Any) -> list[dict[str, Any]]:
     if not all(each in notes for each in delivery_lines(company_id, cut)):
         missing.append("the delivery notes")
     wanted = description_label(company_id, cut)
-    if wanted and wanted not in str((cut.titles or {}).get("description") or ""):
+    written = str((cut.titles or {}).get("description") or "")
+    # The description is written after the checks (the workflow's last step before Final): until
+    # then there is nothing to check, and code adds the line when it is written
+    if wanted and written and wanted not in written:
         missing.append("the description")
     return [
         {
             "key": "labels",
             "ok": not missing,
-            "reason": "The narration is labelled as an AI copy in the notes and the description."
+            "reason": "The narration is labelled as an AI copy in the notes"
+            + (" and the description." if written else "; the description is not written yet.")
             if not missing
             else f"The label of the AI voice is missing from {' and '.join(missing)}.",
         }

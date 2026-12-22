@@ -142,6 +142,8 @@ class LocalVoice:
             "folder": str(folder),
             "device": self.device,
             "repo": local.repo,
+            "revision": local.revision,
+            "files": local.files,
             "t3_model": local.t3_model,
             "exaggeration": local.exaggeration,
             "cfg_weight": local.cfg_weight,

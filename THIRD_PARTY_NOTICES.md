@@ -59,6 +59,7 @@ All of this runs as a separate program in its own Python (`VOICE_PYTHON`); nothi
 | Pillow | MIT-CMU | Imported by diffusers; never used in our own code (D223) |
 | certifi, tqdm | MPL-2.0 (tqdm also MIT) | Helpers |
 | safetensors, conformer, s3tokenizer, omegaconf, pyloudnorm, einops, huggingface_hub, tokenizers, numpy, scipy, soundfile | MIT, Apache 2.0, BSD | Helpers |
+| setuptools (below version 81) | MIT | resemble-perth imports `pkg_resources` from it; without it the watermark cannot load and Chatterbox stops |
 | ElevenLabs (text to speech, voice copy) | A paid service | Built from its public API reference, off without a key, never used for a real company without the owner's yes (D187, D244) |
 
 pykakasi (GPL-3.0) is never installed.

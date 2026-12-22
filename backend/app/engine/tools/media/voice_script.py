@@ -40,7 +40,18 @@ def speak(job: dict) -> dict:
     device = job.get("device", "auto")
     if device == "auto":
         device = "cuda" if torch.cuda.is_available() else "cpu"
-    model = ChatterboxMultilingualTTS.from_pretrained(device=device)
+    # The weights were fetched once (``--fetch``); a run never goes to the network
+    from huggingface_hub import snapshot_download
+
+    weights = Path(
+        snapshot_download(
+            job["repo"],
+            revision=job["revision"],
+            allow_patterns=job["files"],
+            local_files_only=True,
+        )
+    )
+    model = ChatterboxMultilingualTTS.from_local(weights, device)
     torch.manual_seed(int(job.get("seed", 0)))
     folder = Path(job["folder"])
     made = []
