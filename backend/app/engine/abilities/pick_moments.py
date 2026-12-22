@@ -54,7 +54,9 @@ Rules that code checks after you:
 - the first words of "first" are not one of "starts_badly"; the text of "last" ends with one of
   "ends_with" (when the talk has sentence ends at all);
 - each span of "wanted" (the client's own moments) is covered by one moment for at least half;
-- no id of "must_cut" inside a moment; every id of "must_keep" inside one;
+- no id of "must_cut" inside a moment: a must_cut part must not be first or last, and when it lies
+  between first and last it must be in "drop" (or choose another span); every id of "must_keep"
+  inside one;
 - every number in a title or a hook is said in that moment; no promise, price or discount.
 "hidden" text is private and was hidden from you on purpose.
 
