@@ -36,6 +36,7 @@ from app.engine.catalog.paths import catalog_file
 from app.engine.tools.jobs import JobFailed
 from app.engine.tools.media import ffmpeg, store
 from app.engine.tools.media.edit_list import to_srt
+from app.engine.tools.media.reframe import crop_x, reframe_settings
 from app.extensions import db
 from app.models.media import MediaFile
 from app.services.company.companies import get_company, origin_for
@@ -218,7 +219,16 @@ def source_info(path: Path) -> SourceInfo:
     )
 
 
-def output_size(info: SourceInfo, quality: Quality) -> tuple[int, int]:
+def output_size(
+    info: SourceInfo, quality: Quality, frame: dict[str, Any] | None = None
+) -> tuple[int, int]:
+    """The size of the video made. With a ``frame`` (an upright clip): ``final`` is the frame,
+    ``preview`` keeps its shape with the short side at the preview height (720x1280)."""
+    if frame:
+        width, height = int(frame["width"]), int(frame["height"])
+        short = min(width, height)
+        scale = min(1.0, quality.height / short) if quality.height else 1.0
+        return _even(width * scale), _even(height * scale)
     height = min(quality.height, info.height) if quality.height else info.height
     return _even(info.width * height / info.height), _even(height)
 
@@ -246,24 +256,50 @@ def piece_filters(
     """The picture and the sound filters of one range."""
     width, height = size
     video: list[str] = []
-    if each.get("zoom") and edit.get("zoom_percent"):
-        keep = 1 - float(edit["zoom_percent"]) / 100
-        video.append(f"crop=trunc(iw*{keep:.4f}/2)*2:trunc(ih*{keep:.4f}/2)*2")
-    video += [
-        f"scale={width}:{height}:force_original_aspect_ratio=decrease",
-        f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2",
-    ]
+    if each.get("reframe") and edit.get("frame"):
+        # An upright clip: the crop (or the blurred fit) gives the frame; no zoom here
+        video.append(reframe_filter(each["reframe"], float(each["start"]), size))
+    else:
+        if each.get("zoom") and edit.get("zoom_percent"):
+            keep = 1 - float(edit["zoom_percent"]) / 100
+            video.append(f"crop=trunc(iw*{keep:.4f}/2)*2:trunc(ih*{keep:.4f}/2)*2")
+        video += [
+            f"scale={width}:{height}:force_original_aspect_ratio=decrease",
+            f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2",
+        ]
     if edit.get("grade_filter"):
         video.append(str(edit["grade_filter"]))
     video += [f"fps={fps}", "setsar=1", "format=yuv420p"]
     fade = min(float(edit.get("fade_seconds") or 0), length / 4)
     sound = [f"aresample={AUDIO_RATE}", "aformat=channel_layouts=stereo"]
     if fade > 0:
-        sound += [
-            f"afade=t=in:st=0:d={fade:.3f}",
-            f"afade=t=out:st={length - fade:.3f}:d={fade:.3f}",
-        ]
+        # A range split by the crop goes on without a break: no fade at that edge
+        if not each.get("split_before"):
+            sound.append(f"afade=t=in:st=0:d={fade:.3f}")
+        if not each.get("split_after"):
+            sound.append(f"afade=t=out:st={length - fade:.3f}:d={fade:.3f}")
     return ",".join(video), ",".join(sound)
+
+
+def reframe_filter(plan: dict[str, Any], start: float, size: tuple[int, int]) -> str:
+    """The picture of an upright clip from a wide source (S41-04). ``crop``: a 9:16 window whose
+    left edge follows the plan in time (the piece starts at t = 0), scaled to the frame.
+    ``blur``: the whole picture fitted, on a blurred copy that fills the frame."""
+    width, height = size
+    if plan.get("mode") == "blur":
+        strength = reframe_settings().blur
+        return (
+            f"split=2[back][front];[back]scale={width}:{height}:force_original_aspect_ratio=increase,"
+            f"crop={width}:{height},boxblur={strength}:2[blurred];"
+            f"[front]scale={width}:{height}:force_original_aspect_ratio=decrease[fitted];"
+            "[blurred][fitted]overlay=(main_w-overlay_w)/2:(main_h-overlay_h)/2"
+        )
+    crop_w, crop_h = (int(each) for each in plan["size"])
+    edge = crop_x(plan.get("crop") or [], start) if plan.get("crop") else f"(iw-{crop_w})/2"
+    return (
+        f"setpts=PTS-STARTPTS,crop=w={crop_w}:h={crop_h}:x='{edge}':y='(ih-{crop_h})/2',"
+        f"scale={width}:{height}"
+    )
 
 
 def _piece(
@@ -437,7 +473,7 @@ def render(
     chosen = QUALITIES[quality]
     infos = {key: source_info(path) for key, path in sources.items()}
     first = infos[str(ranges[0]["source"])]
-    size = output_size(first, chosen)
+    size = output_size(first, chosen, edit.get("frame"))
     fps = first.fps
     encoder = _encoder()
     codec = _video_codec(encoder, chosen)

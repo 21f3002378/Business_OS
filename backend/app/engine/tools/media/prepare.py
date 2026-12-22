@@ -8,6 +8,7 @@ THIRD_PARTY_NOTICES.md). Words that a client reads are not here (D194).
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -20,7 +21,7 @@ from app.core.task_kinds import HandOut, TaskContext, TaskKind, register_task_ki
 from app.core.transaction import transaction
 from app.engine.catalog.employee_spec import TaskType
 from app.engine.tools.jobs import JobFailed, register_facts, register_job
-from app.engine.tools.media import ffmpeg, phrases, store, transcribe
+from app.engine.tools.media import ffmpeg, machines, phrases, reframe, store, transcribe
 from app.engine.tools.media.settings import video_settings
 from app.engine.workflows import next_parts
 from app.extensions import db
@@ -329,6 +330,62 @@ def pictures(company_id: uuid.UUID, task_id: uuid.UUID, settings: dict[str, Any]
     return {"picture": target.name, "times": times_in(start, end, count)}
 
 
+# --- faces, for an upright crop -----------------------------------------------------------------
+
+
+def spans_of(settings: dict[str, Any], duration: float | None) -> list[tuple[float, float]]:
+    """The parts of the file to look at: ``spans`` [{start, end}], or one ``start`` and ``end``."""
+    raw = settings.get("spans")
+    if raw is None and settings.get("end") is not None:
+        raw = [{"start": settings.get("start") or 0, "end": settings["end"]}]
+    try:
+        spans = [(float(each["start"]), float(each["end"])) for each in raw or []]
+    except (KeyError, TypeError, ValueError) as error:
+        raise JobFailed("The parts to look at must each have a start and an end.") from error
+    if duration:
+        spans = [(max(0.0, start), min(end, duration)) for start, end in spans]
+    spans = sorted((start, end) for start, end in spans if end > start)
+    if not spans:
+        raise JobFailed("This step was not told which parts of the video to look at.")
+    return spans
+
+
+def faces(company_id: uuid.UUID, task_id: uuid.UUID, settings: dict[str, Any]) -> dict[str, Any]:
+    """Where to crop the file to an upright frame, from the faces inside the given spans only
+    (S41-04). The plan is kept beside the file; the answer is a short summary of it."""
+    model = machines.face_model_path()
+    if model is None:
+        raise JobFailed(
+            "The face model is not on this machine, so it cannot make a wide video narrow."
+        )
+    media = _file(company_id, settings)
+    try:
+        import cv2  # noqa: F401
+    except ImportError as error:
+        raise JobFailed("OpenCV is not installed here: pip install -e .[media].") from error
+    source = _source(media)
+    summary = summarize(_wrapped(ffmpeg.probe_json, source))
+    width, height = int(summary.get("width") or 0), int(summary.get("height") or 0)
+    if not width or not height:
+        raise JobFailed(f"The file {media.name} has no picture, so it cannot be cropped.")
+    if summary.get("rotation") in (90, 270):  # ffmpeg turns the picture upright when it reads it
+        width, height = height, width
+    spans = spans_of(settings, summary.get("duration"))
+    wanted = reframe.reframe_settings()
+    folder = _derived(media)
+    smaller = folder / "proxy.mp4"
+    reader = reframe.frame_reader(
+        smaller if smaller.exists() else source, (width, height), wanted.detect_width
+    )
+    plan = _wrapped(
+        reframe.look_at, spans, (width, height), reframe.yunet_finder(model, wanted), reader, wanted
+    )
+    key = hashlib.sha256(json.dumps(plan["spans"]).encode()).hexdigest()[:12]
+    target = folder / f"faces-{key}.json"
+    target.write_text(json.dumps(plan), encoding="utf-8")
+    return {"plan_file": target.name, **reframe.summary(plan)}
+
+
 # --- the workflow that prepares a file ---------------------------------------------------------
 
 # Files with these roles have something said in them: their words and pauses are worked out
@@ -375,3 +432,4 @@ def register_media_jobs() -> None:
     register_job("media.pauses", queue=MEDIA, run=pauses, needs=("render",))
     register_job("media.shots", queue=MEDIA, run=shots, needs=("shots",))
     register_job("media.pictures", queue=MEDIA, run=pictures, needs=("pictures",))
+    register_job("media.faces", queue=MEDIA, run=faces, needs=("reframe",))
