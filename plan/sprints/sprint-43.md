@@ -201,7 +201,7 @@ In YouTube Studio, at upload, the creator answers "AI use" (or "altered content"
 5. **`.env.example`**: `VOICE_DEVICE=auto` (`auto`, `cpu`, `cuda`), `ELEVENLABS_TTS_MODEL=` (empty: the API's default), comments.
 6. **Tests:** `test_voice_settings_load_and_refuse_a_wrong_value`; `test_voice_requirements_never_name_a_gpl_package` (reads the file: no `pykakasi`, no `gradio`).
 
-### S43-02 Consent records (P0, 4.5 h)
+### S43-02 Consent records (P0, 4.5 h) — done 2026-12-22 (table `video_voice_consents`, D249; the test "withdraw stops an open story order" comes with the workflow in S43-10)
 
 1. **Model** `VoiceConsent` in `app/packs/video/models.py` (table `voice_consents`, `CompanyScoped`):
 

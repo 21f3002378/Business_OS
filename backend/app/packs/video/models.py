@@ -191,3 +191,39 @@ class VideoReviewNote(CompanyScoped, db.Model):
     state: Mapped[str] = mapped_column(
         check_enum("video_note_state", *NOTE_STATES), nullable=False, default="new"
     )
+
+
+CONSENT_STATES = ("recorded", "valid", "withdrawn")
+CONSENT_LANGUAGES = ("en", "hi")
+
+
+class VoiceConsent(CompanyScoped, db.Model):
+    """A speaker's consent to a copy of their voice, for one client's videos (D188, D241).
+    Never deleted: a withdrawal is a state, and the row stays as the proof."""
+
+    __tablename__ = "video_voice_consents"
+    __table_args__ = (Index("ix_video_voice_consents_contact", "company_id", "contact_id"),)
+
+    seq: Mapped[int] = sequence_column()
+    contact_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("contacts.id"), nullable=False)
+    speaker_name: Mapped[str] = mapped_column(String(80), nullable=False)
+    language: Mapped[str] = mapped_column(check_enum("video_consent_language", *CONSENT_LANGUAGES))
+    text_version: Mapped[int] = mapped_column(nullable=False)
+    # The sentence as it was shown and read, with the names filled in
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    scope: Mapped[str] = mapped_column(
+        check_enum("video_consent_scope", "client_videos"),
+        nullable=False,
+        default="client_videos",
+    )
+    # recorded: waiting for the owner's press; valid: the owner listened and pressed; withdrawn
+    state: Mapped[str] = mapped_column(
+        check_enum("video_consent_state", *CONSENT_STATES), nullable=False, default="recorded"
+    )
+    recording_file_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media_files.id"))
+    sample_file_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media_files.id"))
+    # The share of the sentence's words found in the recording, when a machine could write words
+    words_heard: Mapped[float | None] = mapped_column()
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    withdrawn_why: Mapped[str | None] = mapped_column(Text)

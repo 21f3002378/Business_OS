@@ -28,7 +28,7 @@ TAGS = ["Media"]
 BASE = "/companies/<uuid:company_id>/media"
 _ERRORS = {"HTTP_403": ErrorOut, "HTTP_404": ErrorOut, "HTTP_409": ErrorOut, "HTTP_422": ErrorOut}
 # What an order is called in the url and in the files table
-OWNER_TYPES = ("order",)
+OWNER_TYPES = ("order", "voice_consent")
 
 
 class StartIn(BaseModel):

@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 import shutil
 import uuid
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -133,6 +134,20 @@ def _delete(media: MediaFile, actor: Actor, why: str) -> None:
     db.session.delete(media)
 
 
+# A pack can say that a file of its own kind of owner is still needed, so the daily clean-up does
+# not warn about it or delete it for being "open too long" (a consent's recording, D241).
+_KEEPERS: dict[str, Callable[[MediaFile], bool]] = {}
+
+
+def register_keeper(owner_type: str, still_needed: Callable[[MediaFile], bool]) -> None:
+    _KEEPERS[owner_type] = still_needed
+
+
+def _kept(media: MediaFile) -> bool:
+    reader = _KEEPERS.get(media.owner_type)
+    return bool(reader and reader(media))
+
+
 def clean_up(now: datetime, *, actor: Actor | None = None) -> dict[str, int]:
     """Once a day: files past ``keep_until``, files of things open too long, and orphans."""
     actor = actor or Actor.system()
@@ -145,6 +160,8 @@ def clean_up(now: datetime, *, actor: Actor | None = None) -> dict[str, int]:
         for media in db.session.scalars(
             select(MediaFile).where(MediaFile.keep_until.is_(None), MediaFile.created_at <= oldest)
         ):
+            if _kept(media):
+                continue
             # Never deleted by surprise: the owner is told first, and the file waits a week more
             warned = media.attributes.get("warned_on")
             if warned is None:

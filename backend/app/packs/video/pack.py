@@ -6,6 +6,7 @@ from app.packs.video.api import bp
 from app.packs.video.brief import brief_facts
 from app.packs.video.clip_jobs import JOBS as CLIP_JOBS
 from app.packs.video.clip_orders import clip_order
+from app.packs.video.consent_api import bp as consent_bp
 from app.packs.video.cut_api import bp as cut_bp
 from app.packs.video.doubting import apply_defaults, on_doubts_ready
 from app.packs.video.leading import EDIT_KIND
@@ -33,7 +34,7 @@ KEY = "video"
 PACK = Pack(
     key=KEY,
     version=1,
-    blueprints=(bp, cut_bp, review_bp),
+    blueprints=(bp, cut_bp, review_bp, consent_bp),
     event_types=(
         "video.doubts_ready",
         "video.doubts_message_ready",
@@ -54,6 +55,9 @@ PACK = Pack(
         "video.review_approved",
         "video.round_given",
         "video.comment_pasted",
+        "video.consent_recorded",
+        "video.consent_valid",
+        "video.consent_withdrawn",
         ACCEPTED,
     ),
     event_handlers={

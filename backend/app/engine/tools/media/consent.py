@@ -55,7 +55,20 @@ def consent_of(company_id: uuid.UUID) -> Consent:
 
 
 def may_send_sound(company_id: uuid.UUID) -> bool:
-    """The key is set, and the owner agreed (or the company is a made-up sample)."""
+    """The key is set, and the owner agreed (or the company is a made-up sample). The yes of
+    version 1 was about the sound for words and still counts for that."""
+    if not key_is_set():
+        return False
+    company = get_company(company_id)
+    if company.is_sample:
+        return True
+    given = company.settings.get(ELEVENLABS_AGREEMENT) or {}
+    return int(given.get("version") or 0) >= _terms().get("sound_from_version", 1)
+
+
+def may_send_voice(company_id: uuid.UUID) -> bool:
+    """A voice sample may go to ElevenLabs: the key, and the owner's yes to the text that names
+    voice copies (D244), or a made-up sample company."""
     if not key_is_set():
         return False
     company = get_company(company_id)
