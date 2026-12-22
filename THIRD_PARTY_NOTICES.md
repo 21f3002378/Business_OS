@@ -20,6 +20,7 @@ we use or took an idea from, and under which licence.
 | [huggingface_hub](https://github.com/huggingface/huggingface_hub) | Apache 2.0 | Fetching the model once |
 | [PySceneDetect](https://www.scenedetect.com) | BSD-3-Clause | Finding the shots of a video |
 | [opencv-python-headless](https://github.com/opencv/opencv-python) | Apache 2.0 (the wheel carries FFmpeg under the LGPL) | Pictures of a video, faces and sharpness (S41) |
+| [numpy](https://numpy.org) | BSD-3-Clause | Loudness curves of sound files, to tell who speaks and to put files in step (S42) |
 | [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) | BSD-2-Clause | Only a development fallback when ffmpeg is not installed. Its ffmpeg binary is a separate program and is not part of our code or our image |
 
 ## Programs we run, not link

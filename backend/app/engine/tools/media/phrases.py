@@ -27,7 +27,7 @@ from app.extensions import db
 from app.models.media import MediaFile, MediaTranscript
 
 # The files of a thing in this order of their roles: the talk first
-ROLE_ORDER = ("main", "extra", "voice", "music", "other", "logo", "unknown")
+ROLE_ORDER = ("main", "extra", "voice", "track", "camera", "music", "other", "logo", "unknown")
 
 
 @cache

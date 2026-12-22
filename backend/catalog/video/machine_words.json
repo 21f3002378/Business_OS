@@ -38,7 +38,7 @@
     },
     "speakers": {
       "label": "Tell who speaks",
-      "fix": "Add an ElevenLabs key to .env, or use a machine that has a speaker engine."
+      "fix": "One sound file for each person needs nothing more. For one mixed file, add an ElevenLabs key to .env (the owner says yes first)."
     }
   },
   "no_machine": {

@@ -13,7 +13,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.extensions import db
 from app.models.base import CompanyScoped, check_enum, jsonb_column
 
-MEDIA_ROLES = ("unknown", "main", "extra", "music", "voice", "logo", "other")
+MEDIA_ROLES = ("unknown", "main", "extra", "music", "voice", "logo", "other", "track", "camera")
 MEDIA_KINDS = ("video", "audio", "picture")
 MEDIA_STATES = ("ready", "failed")
 

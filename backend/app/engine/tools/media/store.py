@@ -196,18 +196,35 @@ def files_of(company_id: uuid.UUID, owner_type: str, owner_id: uuid.UUID) -> lis
     return list(db.session.scalars(query.order_by(MediaFile.created_at, MediaFile.id)))
 
 
-def change_role(company_id: uuid.UUID, file_id: uuid.UUID, role: str, actor: Actor) -> MediaFile:
+WHO_LONGEST = 40
+
+
+def change_role(
+    company_id: uuid.UUID,
+    file_id: uuid.UUID,
+    role: str,
+    actor: Actor,
+    who: str | None = None,
+) -> MediaFile:
+    """The role of a file and, for a track or a camera, who it is (a name, or ``wide``)."""
     if role not in MEDIA_ROLES:
         raise AppError("This is not a kind of file we know.", code="bad_role", status=422)
+    who = (who or "").strip()
+    if len(who) > WHO_LONGEST:
+        raise AppError("A name may have at most 40 letters.", code="bad_who", status=422)
     with transaction():
         media = get_media(company_id, file_id)
         before, media.role = media.role, role
+        if who:
+            media.attributes = {**media.attributes, "who": who}
+        elif role not in ("track", "camera") and "who" in media.attributes:
+            media.attributes = {k: v for k, v in media.attributes.items() if k != "who"}
         audit(
             company_id,
             "media.role_changed",
             actor=actor,
             target_type="media_file",
             target_id=media.id,
-            details={"from": before, "to": role},
+            details={"from": before, "to": role, **({"who": who} if who else {})},
         )
     return media

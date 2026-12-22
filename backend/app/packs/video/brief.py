@@ -34,6 +34,7 @@ BRIEF_FIELDS = (
     "rights_ok",
     "music",
     "length",
+    "show_notes",
 )
 
 
@@ -61,6 +62,16 @@ def brief_facts(company_id: uuid.UUID, subject: Mapping[str, str]) -> dict[str, 
         if value in (None, "", []):
             continue
         facts[key] = value if isinstance(value, (bool, int, str, list)) else str(value)
+    # A talk of several people (S42): these are always known, so a condition never needs help
+    if chosen and chosen.talk:
+        talk = chosen.talk
+        for key, empty in (
+            (talk.clips_field, 0),
+            (talk.notes_field, False),
+            (talk.tracks_field, False),
+            (talk.sound_only_field, False),
+        ):
+            facts.setdefault(key, empty)
     # The thumbnail (S41-09): always known, so a condition on them never needs help
     facts["wants_thumbnail"] = wants_thumbnail(details)
     facts["picture_picker_held"] = holds_ability(company_id, PICK_PICTURE)

@@ -14,7 +14,7 @@ from typing import Any
 from app.core.history import Actor, audit, emit_event
 from app.core.transaction import transaction
 from app.engine.tools.media import store, transcribe
-from app.engine.tools.media.phrases import Phrase, phrase_list
+from app.engine.tools.media.phrases import ROLE_ORDER, Phrase, phrase_list
 from app.extensions import db
 from app.models.media import MediaFile
 from app.packs.client_work.orders import order_of
@@ -68,7 +68,7 @@ def material_of(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> Material:
     ranked = sorted(
         files,
         key=lambda each: (
-            ("main", "extra", "voice", "music", "other", "logo", "unknown").index(each.role),
+            ROLE_ORDER.index(each.role),
             each.created_at,
         ),
     )

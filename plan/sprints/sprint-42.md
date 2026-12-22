@@ -116,7 +116,7 @@ The last point is the proof that one workflow can call another.
 
 ## Tasks
 
-### S42-01 File roles, the talk settings and the machine facts (P0, 3 h)
+### S42-01 File roles, the talk settings and the machine facts (P0, 3 h) — done 2026-12-22 (the local speaker engine, point 5, is cut: backlog; `attributes` already existed in the base class, so the migration only widens the check)
 
 1. **Roles** (`app/models/media.py`): `MEDIA_ROLES` gets `track` (one person's sound) and `camera` (one camera of a talk with several).
    - Migration: widen the CHECK `media_role` (drop and create it with the new list). Additive; written down in the report that an older version of the code would not read the new roles.

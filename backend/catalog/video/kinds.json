@@ -47,7 +47,26 @@
       "loudness": -16,
       "needs": ["probe", "render", "words:small"],
       "sections": ["podcast"],
-      "built_in": 42
+      "built_in": 42,
+      "talk": {
+        "names_field": "speaker_names",
+        "count_field": "speakers_count",
+        "tracks_field": "track_per_person",
+        "sound_only_field": "sound_only",
+        "notes_field": "show_notes",
+        "clips_field": "clips_count",
+        "longest_pause": 1.2,
+        "switch_at_least": 1.5,
+        "wide_every": 45,
+        "wide_seconds": 3.0,
+        "overlap_to_wide_after": 1.0,
+        "snap_to_pause_within": 0.3,
+        "chapter_least_seconds": 30,
+        "chapters_least": 3,
+        "chapters_most": 12,
+        "still_colour": "111827",
+        "still_frame": [1920, 1080]
+      }
     },
     {
       "key": "story",

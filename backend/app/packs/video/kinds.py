@@ -9,7 +9,7 @@ import json
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.engine.catalog.paths import catalog_file
 
@@ -31,6 +31,30 @@ class ClipSettings(BaseModel):
     most_seconds: int
 
 
+class TalkSettings(BaseModel):
+    """What a kind that edits a talk of several people needs (S42-01)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    names_field: Key
+    count_field: Key
+    tracks_field: Key
+    sound_only_field: Key
+    notes_field: Key
+    clips_field: Key
+    longest_pause: float = Field(gt=0)
+    switch_at_least: float = Field(gt=0)
+    wide_every: float = Field(gt=0)
+    wide_seconds: float = Field(gt=0)
+    overlap_to_wide_after: float = Field(gt=0)
+    snap_to_pause_within: float = Field(ge=0)
+    chapter_least_seconds: float = Field(gt=0)
+    chapters_least: int = Field(ge=1)
+    chapters_most: int = Field(ge=1)
+    still_colour: str = Field(pattern=r"^[0-9a-fA-F]{6}$")
+    still_frame: tuple[int, int]
+
+
 class VideoKind(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -49,6 +73,8 @@ class VideoKind(BaseModel):
     built_in: int | None
     # Only for a kind that makes clips (short clips); Python asks "is it there", never for a name
     clips: ClipSettings | None = None
+    # Only for a kind that edits a talk of several people (the same: Python never names it)
+    talk: TalkSettings | None = None
 
 
 class Kinds(BaseModel):
