@@ -290,3 +290,70 @@ def test_a_kind_without_a_talk_gets_none_of_these_doubts(studio):
     material = finding.material_of(studio.company_id, enquiry.id)
     keys = {each.key for each in finding.find_code_doubts(material)}
     assert not keys & {"one_file_many_voices", "tracks_count", "not_in_step", "no_own_speech"}
+
+
+def _talk_with_speakers(talk):
+    talk.brief(speakers_count=2, speaker_names="Vikram and Asha", track_per_person=True)
+    _tracks(talk)
+    talk.run(talks.talk_files)
+    main = next(
+        e for e in store.files_of(talk.company_id, "order", talk.enquiry.id) if e.role == "main"
+    )
+    _transcript(talk, main, _words_for(main))
+    talk.run(talks.speakers_job)
+    return main
+
+
+@needs_ffmpeg
+def test_chapters_are_given_with_names_and_kept_with_a_code_card(talk):
+    from app.packs.video import cutting
+
+    _talk_with_speakers(talk)
+    given = talks.given_for_chapters(talk.company_id, talk.enquiry.id)
+    assert given["names"] == ["Vikram", "Asha"]
+    assert {each["speaker"] for each in given["parts"] if each["speaker"]} <= {"Vikram", "Asha"}
+    first, middle = given["parts"][0], given["parts"][len(given["parts"]) // 2]
+    result = {
+        "sections": [
+            {"title": "Start", "first": first["id"], "last": middle["id"], "start": 0.0,
+             "seconds": 30.0},
+            {"title": "End", "first": middle["id"], "last": given["parts"][-1]["id"],
+             "start": 30.0, "seconds": 28.0},
+        ]
+    }  # fmt: skip
+    cut = talks.keep_chapters(talk.company_id, talk.enquiry.id, result, actor=USER)
+    assert cut.state == "planned" and [s["title"] for s in cut.choice["sections"]] == [
+        "Start",
+        "End",
+    ]
+    text = cutting.latest_cut(talk.company_id, talk.enquiry.id).plan["text"]
+    assert "1. Start" in text and "Who speaks:" in text and "Vikram" in text
+
+
+@needs_ffmpeg
+def test_notes_keep_the_model_text_and_the_times_come_from_code(talk):
+    from app.packs.video import cutting
+
+    _talk_with_speakers(talk)
+    given = talks.given_for_chapters(talk.company_id, talk.enquiry.id)
+    ids = [each["id"] for each in given["parts"]]
+    talks.keep_chapters(
+        talk.company_id,
+        talk.enquiry.id,
+        {"sections": [{"title": "All", "first": ids[0], "last": ids[-1], "start": 0.0,
+                       "seconds": 58.0}]},
+        actor=USER,
+    )  # fmt: skip
+    cut = cutting.latest_cut(talk.company_id, talk.enquiry.id)
+    cut.edit_list = {"sections": [{"title": "All", "start": 0.0}]}
+    db.session.commit()
+    facts = talks.notes_facts(talk.company_id, talk.enquiry.id)
+    assert facts["chapters"] == "All" and "Vikram" in facts["speakers"]
+    talks.keep_notes(
+        talk.company_id,
+        talk.enquiry.id,
+        "Summary: Vikram and Asha talk. They agree.\nPoints: one | two | three | four",
+        actor=USER,
+    )
+    text = talks.notes_text(cutting.latest_cut(talk.company_id, talk.enquiry.id))
+    assert "- one" in text and "0:00 All" in text

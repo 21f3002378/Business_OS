@@ -243,6 +243,8 @@ def checklist(
     settings = settings or edit_settings()
     pace = str(edit.get("pace") or "normal")
     longest = settings.longest_pause.get(pace, max(settings.longest_pause.values()))
+    if edit.get("longest_pause") is not None:  # a list made for a talk says its own
+        longest = float(edit["longest_pause"])
     from_list = [
         check_words(edit, words or {}),
         check_pieces(edit),

@@ -346,3 +346,60 @@ def _keep_moments(context: TaskContext, settings: Any, result: dict[str, Any]) -
 
 
 MOMENTS_RECEIVER = Receiver(MOMENTS, _gather_moments, _keep_moments)
+
+
+# --- The chapters and the show notes of a talk (S42-08) ---------------------------------------
+
+CHAPTERS = "video.chapters"
+NOTES = "video.notes"
+
+
+def _gather_chapters(context: TaskContext, settings: Any) -> dict[str, Any] | None:
+    from app.core.task_kinds import NeedsHelp
+    from app.packs.video import talks
+
+    given = talks.given_for_chapters(context.company_id, _enquiry_of(context))
+    if given is None:
+        raise NeedsHelp("The words of the main talk are not ready, so nothing can be chosen.")
+    return given
+
+
+def _keep_chapters(context: TaskContext, settings: Any, result: dict[str, Any]) -> dict[str, Any]:
+    from app.core.task_kinds import NeedsHelp
+    from app.packs.video import talks
+
+    if result.get("problems"):
+        raise NeedsHelp("The chapters were not right: " + " ".join(result["problems"][:3]))
+    cut = talks.keep_chapters(
+        context.company_id, _enquiry_of(context), result, actor=_actor(context)
+    )
+    return {
+        "cut_id": str(cut.id),
+        "round": cut.round,
+        "sections": len(result["sections"]),
+    }
+
+
+CHAPTERS_RECEIVER = Receiver(CHAPTERS, _gather_chapters, _keep_chapters)
+
+
+def _gather_notes(context: TaskContext, settings: Any) -> dict[str, Any] | None:
+    from app.packs.video import cutting, talks
+
+    cut = cutting.latest_cut(context.company_id, _enquiry_of(context))
+    if cut is None or (cut.titles or {}).get("notes"):
+        return None
+    facts = talks.notes_facts(context.company_id, _enquiry_of(context))
+    return {"facts": facts, "language": "en"} if facts else None
+
+
+def _keep_notes(context: TaskContext, settings: Any, result: dict[str, Any]) -> dict[str, Any]:
+    from app.packs.video import talks
+
+    cut = talks.keep_notes(
+        context.company_id, _enquiry_of(context), result["text"], actor=_actor(context)
+    )
+    return {"cut_id": str(cut.id)} if cut else {}
+
+
+NOTES_RECEIVER = Receiver(NOTES, _gather_notes, _keep_notes)

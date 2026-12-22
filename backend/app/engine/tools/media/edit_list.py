@@ -101,14 +101,22 @@ def build(
     music: dict[str, Any] | None = None,
     name_line: str | None = None,
     settings: EditSettings | None = None,
+    longest_pause: float | None = None,
+    keep_spans: list[tuple[float, float]] | None = None,
 ) -> dict[str, Any]:
-    """The edit list. ``keep`` are phrase ids; ``sections`` are {title, first, last} of them."""
+    """The edit list. ``keep`` are phrase ids; ``sections`` are {title, first, last} of them.
+
+    ``longest_pause`` (seconds) replaces the pace's; it is written on the list so that the checks
+    read the same number. ``keep_spans`` are times of the source where something is said that no
+    phrase holds (a back-channel, the quieter of two who speak at once): a gap that holds one is
+    never shortened."""
     settings = settings or edit_settings()
     if pace not in settings.longest_pause:
         raise ValueError(f"pace: one of {', '.join(settings.longest_pause)}.")
     if grade not in settings.grades:
         raise ValueError(f"grade: one of {', '.join(settings.grades)}.")
-    longest = settings.longest_pause[pace]
+    longest = settings.longest_pause[pace] if longest_pause is None else longest_pause
+    spans = sorted(keep_spans or [])
     all_words = sorted((Word.of(each) for each in words), key=lambda each: each.start)
     order = [each.id for each in phrases]
     by_id = {each.id: each for each in phrases}
@@ -132,7 +140,8 @@ def build(
         if follows and ranges:
             last = ranges[-1]
             gap = core_start - last.core_end
-            if gap <= longest:
+            speech_between = any(a < core_start and b > last.core_end for a, b in spans)
+            if gap <= longest or speech_between:
                 # Speech that runs on, with a pause the pace allows: one range, nothing cut
                 last.end, last.core_end = end, core_end
                 last.phrases.append(one)
@@ -215,6 +224,8 @@ def build(
         "loudness": settings.loudness_lufs,
         "total": round(cursor, 3),
     }
+    if longest_pause is not None:
+        result["longest_pause"] = longest_pause
     return result
 
 

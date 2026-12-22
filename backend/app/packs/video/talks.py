@@ -23,6 +23,7 @@ from app.engine.tools.media import phrases as phrase_tool
 from app.extensions import db
 from app.models.media import MediaFile, MediaTranscript
 from app.packs.client_work.orders import order_of
+from app.packs.video import finding
 from app.packs.video.brief import kind_of
 from app.packs.video.kinds import TalkSettings, get_kind
 from app.packs.video.models import VideoDoubt
@@ -357,6 +358,275 @@ def _headline(summary: Mapping[str, Any]) -> str:
         f"{summary['names'][key]} {round(100 * share)}%" for key, share in summary["shares"].items()
     )
     return f"Who speaks: {shares}."
+
+
+# --- the chapters of a talk -------------------------------------------------------------------
+
+
+def _lines() -> dict[str, Any]:
+    from app.engine.catalog.paths import catalog_file
+
+    return json.loads(catalog_file("video", "talks.json").read_text("utf-8"))
+
+
+def _removed(phrases: list[Any], plain: Mapping[str, Any]) -> set[str]:
+    """Phrases that never reach the cut: the client's must-cut ones, and private ones that the
+    client did not ask to keep."""
+    keep_private = set(plain.get("keep_private") or [])
+    gone = set(plain.get("must_cut") or [])
+    gone |= {
+        each.id for each in phrases if each.marks.get("private") and each.id not in keep_private
+    }
+    return gone - set(plain.get("must_keep") or [])
+
+
+def given_for_chapters(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> dict[str, Any] | None:
+    """What ``ab.pick_sections`` reads: the parts that stay (private parts and the parts the
+    client wants cut are not given at all), with who speaks, and the brief's names."""
+    from app.packs.video import cutting
+
+    plain = cutting.given_for(company_id, enquiry_id)
+    if plain is None:
+        return None
+    talk, details = talk_of(company_id, enquiry_id)
+    material = finding.material_of(company_id, enquiry_id)
+    main = finding.main_file(material.files)
+    summary = ((main.attributes or {}).get("speakers") or {}) if main else {}
+    names = summary.get("names") or {}
+    phrases = material.by_file.get(str(main.id), []) if main else []
+    gone = _removed(phrases, plain)
+    parts = [
+        {
+            "id": each.id,
+            "start": round(each.start, 2),
+            "seconds": round(each.end - each.start, 2),
+            "speaker": names.get(each.speaker or "", each.speaker or ""),
+            "text": each.text,
+        }
+        for each in phrases
+        if each.id not in gone
+    ]
+    last = cutting.latest_cut(company_id, enquiry_id)
+    language = material.value("captions_language") or "the language of the talk"
+    return {
+        "parts": parts,
+        "names": split_names(_value(details, talk.names_field)),
+        "brief": {"kind": kind_of(details), "language": str(language)},
+        "must_start": plain.get("must_start", []),
+        "change": ((last.plan or {}).get("change") or "") if last else "",
+    }
+
+
+def chapter_lines(sections: list[dict[str, Any]]) -> list[str]:
+    from app.packs.video.finding import clock
+
+    line = _lines()["chapter_line"]
+    return [
+        line.format(
+            number=number,
+            title=each["title"],
+            start=clock(each["start"]),
+            minutes=f"{each['seconds'] / 60:.1f}",
+        )
+        for number, each in enumerate(sections, 1)
+    ]
+
+
+def keep_chapters(
+    company_id: uuid.UUID, enquiry_id: uuid.UUID, result: Mapping[str, Any], *, actor: Actor
+) -> Any:
+    """The chapters become a new round of the cut: every phrase stays except the ones removed, the
+    plan is written by code from the chapters and who speaks, and the owner is asked to approve."""
+    from app.packs.video import cutting
+
+    plain = cutting.given_for(company_id, enquiry_id) or {}
+    phrases = cutting.phrases_of_main(company_id, enquiry_id)
+    gone = _removed(phrases, plain)
+    sections = [
+        {"title": each["title"], "first": each["first"], "last": each["last"]}
+        for each in result["sections"]
+    ]
+    kept = [each for each in phrases if each.id not in gone]
+    reasons = {
+        each.id: ("private" if each.marks.get("private") else "asked_to_cut")
+        for each in phrases
+        if each.id in gone
+    }
+    chosen = {
+        "keep": [each.id for each in kept],
+        "cut": reasons,
+        "sections": sections,
+        "seconds": round(sum(each.end - each.start for each in kept), 1),
+    }
+    cut = cutting.keep_choice(company_id, enquiry_id, chosen, actor=actor)
+    text = "\n".join(chapter_lines(result["sections"]))
+    main = finding.main_file(store.files_of(company_id, "order", enquiry_id))
+    summary = ((main.attributes or {}).get("speakers") or {}) if main else {}
+    if summary.get("shares"):
+        shares = ", ".join(
+            f"{summary['names'].get(key, key)} {round(100 * share)}%"
+            for key, share in summary["shares"].items()
+        )
+        how = _lines()["how"].get(summary.get("how", ""), "")
+        text += "\n" + _lines()["speakers_line"].format(shares=shares, how=how)
+    return cutting.keep_plan(company_id, enquiry_id, text, actor=actor) or cut
+
+
+def _clock(seconds: float) -> str:
+    whole = int(seconds)
+    return f"{whole // 60}:{whole % 60:02d}"
+
+
+def chapters_text(cut: Any) -> str:
+    """The chapter list for the platform: one line per chapter, the times made by code."""
+    from app.engine.tools.media import edit_list
+
+    sections = (cut.edit_list or {}).get("sections") or []
+    if not sections or "start" not in sections[0]:
+        return ""
+    return "\n".join(
+        f"{_clock(each['start'])} {each['title']}" for each in edit_list.chapters(sections)
+    )
+
+
+def notes_text(cut: Any) -> str:
+    """The show notes as a text: the model's summary and points, then code's chapter list."""
+    notes = (cut.titles or {}).get("notes") or {}
+    if not notes:
+        return ""
+    parts = [notes.get("summary", "")]
+    if notes.get("points"):
+        parts.append("\n".join(f"- {each}" for each in notes["points"]))
+    chapters = "\n".join(
+        f"{_clock(each['start'])} {each['title']}" for each in notes.get("chapters") or []
+    )
+    if chapters:
+        parts.append(chapters)
+    return "\n\n".join(each for each in parts if each)
+
+
+# --- the show notes of a talk -------------------------------------------------------------------
+
+SAID_AT_MOST = 12000
+
+
+def notes_facts(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> dict[str, Any] | None:
+    """What the notes are written from, made by code: who speaks, the chapter titles and what was
+    said by the parts that stay. Private text is never given."""
+    from app.packs.video import cutting
+
+    cut = cutting.latest_cut(company_id, enquiry_id)
+    if cut is None or not cut.choice.get("sections"):
+        return None
+    talk, details = talk_of(company_id, enquiry_id)
+    main = finding.main_file(store.files_of(company_id, "order", enquiry_id))
+    summary = ((main.attributes or {}).get("speakers") or {}) if main else {}
+    names = summary.get("names") or {}
+    keep = set(cut.choice["keep"])
+    lines = [
+        f"{names.get(each.speaker or '', each.speaker) or '-'}: {each.text}"
+        for each in cutting.phrases_of_main(company_id, enquiry_id)
+        if each.id in keep and not each.marks.get("private")
+    ]
+    spoken = "\n".join(lines)
+    if len(spoken) > SAID_AT_MOST:  # a long talk: every nth line, so the whole talk is there
+        step = -(-len(spoken) // SAID_AT_MOST)
+        spoken = "\n".join(lines[::step])
+    people = split_names(_value(details, talk.names_field))
+    return {
+        "speakers": " and ".join(people) if people else " and ".join(names.values()),
+        "chapters": "; ".join(each["title"] for each in cut.choice["sections"]),
+        "what_was_said": spoken,
+    }
+
+
+def keep_notes(company_id: uuid.UUID, enquiry_id: uuid.UUID, text: str, *, actor: Actor) -> Any:
+    """Keep the model's Summary and Points; code adds the speakers and the chapter times."""
+    from app.engine.abilities.lists import get_plan
+    from app.engine.abilities.write import layout_of
+    from app.engine.tools.media import edit_list
+    from app.packs.video import cutting
+
+    cut = cutting.latest_cut(company_id, enquiry_id)
+    plan = get_plan("show_notes")
+    if cut is None or plan is None:
+        return None
+    found, _ = layout_of(plan, text)
+    sections = (cut.edit_list or {}).get("sections") or []
+    with transaction():
+        kept = dict(cut.titles or {})
+        kept["notes"] = {
+            "summary": found.get("Summary", ""),
+            "points": [each.strip() for each in found.get("Points", "").split("|") if each.strip()],
+            "chapters": edit_list.chapters(sections) if sections and "start" in sections[0] else [],
+        }
+        cut.titles = kept
+    return cut
+
+
+# --- the edit of a talk -----------------------------------------------------------------------
+
+
+def turns_of(main: MediaFile) -> dict[str, Any]:
+    """What ``video.speakers`` kept beside the main file (empty before it ran or for one voice)."""
+    path = store.derived_dir(main) / "turns.json"
+    return json.loads(path.read_text("utf-8")) if path.exists() else {}
+
+
+def overlap_spans(turns: Mapping[str, Any]) -> list[tuple[float, float]]:
+    """Where two speak at once or someone says a little word while another speaks: a gap that
+    holds one of these is never shortened."""
+    return [
+        (float(each["start"]), float(each["end"]))
+        for each in turns.get("turns") or []
+        if each.get("with")
+    ]
+
+
+def build_talk_edit(
+    *,
+    company_id: uuid.UUID,
+    enquiry_id: uuid.UUID,
+    cut: Any,
+    main: MediaFile,
+    transcript: MediaTranscript,
+    details: Mapping[str, Any],
+    music: MediaFile | None,
+) -> dict[str, Any]:
+    """The edit list of a talk: every kept phrase of the newest words, pauses over the kind's
+    longest shortened, the kind's loudness, the chapters as sections, and the picture that follows
+    who speaks when the order has cameras. Code only."""
+    from app.engine.tools.media import edit_list
+    from app.engine.tools.media.phrases import phrase_list
+
+    talk, _ = talk_of(company_id, enquiry_id)
+    kind = get_kind(kind_of(dict(details)))
+    captions = str(_value(details, "captions") or "simple")
+    turns = turns_of(main)
+    built = edit_list.build(
+        source=str(main.id),
+        words=transcript.words,
+        phrases=phrase_list(transcript),
+        keep=cut.choice["keep"],
+        sections=cut.choice["sections"],
+        pace="normal",
+        captions="none" if captions in ("none", "no") else "simple",
+        burn=captions not in ("none", "no", "srt_only"),
+        music={"file_id": str(music.id)} if music else None,
+        longest_pause=talk.longest_pause,
+        keep_spans=overlap_spans(turns),
+    )
+    built["loudness"] = kind.loudness
+    summary = (main.attributes or {}).get("speakers") or {}
+    built["talk"] = {
+        "switch_at_least": talk.switch_at_least,
+        "wide_every": talk.wide_every,
+        "how": summary.get("how", "one voice"),
+        "names": summary.get("names", {}),
+        "shares": summary.get("shares", {}),
+        "overlap_seconds": summary.get("overlap_seconds", 0.0),
+    }
+    return built
 
 
 JOBS = (

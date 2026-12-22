@@ -10,9 +10,11 @@ from app.packs.video.doubting import apply_defaults, on_doubts_ready
 from app.packs.video.leading import EDIT_KIND
 from app.packs.video.receivers import (
     ANSWER_RECEIVER,
+    CHAPTERS_RECEIVER,
     CUT_RECEIVER,
     MOMENTS_RECEIVER,
     NOTE_RECEIVER,
+    NOTES_RECEIVER,
     PLAN_RECEIVER,
     TITLES_RECEIVER,
 )
@@ -69,6 +71,8 @@ PACK = Pack(
         TITLES_RECEIVER,
         NOTE_RECEIVER,
         MOMENTS_RECEIVER,
+        CHAPTERS_RECEIVER,
+        NOTES_RECEIVER,
         PICK_RECEIVER,
     ),
     daily=(apply_defaults,),

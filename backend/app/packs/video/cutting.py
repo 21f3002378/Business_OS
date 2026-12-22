@@ -346,18 +346,35 @@ def build_edit_list(company_id: uuid.UUID, enquiry_id: uuid.UUID, *, actor: Acto
     music = next((each for each in files if each.role == "music"), None)
     said_pace = str(_brief_value(details, "pace") or "normal")
     pace = said_pace if said_pace in edit_list.PACES else "normal"
-    built = edit_list.build(
-        source=str(main.id),
-        words=transcript.words,
-        phrases=phrase_list(transcript),
-        keep=cut.choice["keep"],
-        sections=cut.choice["sections"],
-        pace=pace,
-        captions="none" if captions in ("none", "no") else "simple",
-        burn=captions not in ("none", "no", "srt_only"),
-        zoom="some" if _brief_value(details, "zoom_on_cuts") in ("some", True) else "none",
-        music={"file_id": str(music.id)} if music else None,
-    )
+    from app.packs.video.brief import kind_of
+    from app.packs.video.kinds import get_kind
+
+    chosen = get_kind(kind_of(details))
+    if chosen is not None and chosen.talk is not None:
+        from app.packs.video import talks
+
+        built = talks.build_talk_edit(
+            company_id=company_id,
+            enquiry_id=enquiry_id,
+            cut=cut,
+            main=main,
+            transcript=transcript,
+            details=details,
+            music=music,
+        )
+    else:
+        built = edit_list.build(
+            source=str(main.id),
+            words=transcript.words,
+            phrases=phrase_list(transcript),
+            keep=cut.choice["keep"],
+            sections=cut.choice["sections"],
+            pace=pace,
+            captions="none" if captions in ("none", "no") else "simple",
+            burn=captions not in ("none", "no", "srt_only"),
+            zoom="some" if _brief_value(details, "zoom_on_cuts") in ("some", True) else "none",
+            music={"file_id": str(music.id)} if music else None,
+        )
     from app.packs.video import reviewing
 
     reviewing.apply_corrections(company_id, enquiry_id, built)

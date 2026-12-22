@@ -18,7 +18,7 @@ from app.core.history import Actor
 from app.core.scope import company_access
 from app.engine.packs import pack_required
 from app.engine.tools.media import edit_list, timeline
-from app.packs.video import cutting, reviewing
+from app.packs.video import cutting, reviewing, talks
 from app.packs.video.models import VideoCut
 
 bp = Blueprint("video_cut", __name__)
@@ -32,7 +32,11 @@ DOWNLOADS = (
     ("srt", "Subtitles (SRT)", ("cut", "rendered", "checked", "final")),
     ("otio", "Timeline for Resolve or Premiere (OTIO)", ("cut", "rendered", "checked", "final")),
     ("edl", "Timeline as a list (EDL)", ("cut", "rendered", "checked", "final")),
+    ("show_notes", "Show notes", ("cut", "rendered", "checked", "final")),
+    ("chapters", "Chapters", ("cut", "rendered", "checked", "final")),
 )
+# Downloads that exist only when the cut holds them (a talk's notes and chapters)
+_ONLY_WITH = {"show_notes": "notes", "chapters": "chapters"}
 _ORDER = ("planned", "approved", "cut", "rendered", "checked", "final")
 
 
@@ -205,12 +209,20 @@ def _out(cut: VideoCut) -> CutOut:
         downloads=[
             DownloadOut(key=key, label=label)
             for key, label, states in DOWNLOADS
-            if cut.state in states and (key != "video" or cut.preview_file_id or cut.final_file_id)
+            if cut.state in states
+            and (key != "video" or cut.preview_file_id or cut.final_file_id)
+            and (key not in _ONLY_WITH or _holds(cut, _ONLY_WITH[key]))
         ],
         may_make_final=cut.state == "checked" and not cut.final_file_id,
         final_pressed=reached >= _ORDER.index("final")
         or bool((cut.plan or {}).get("final_pressed")),
     )
+
+
+def _holds(cut, what: str) -> bool:
+    if what == "notes":
+        return bool((cut.titles or {}).get("notes"))
+    return bool((cut.choice or {}).get("sections"))
 
 
 def _panel(company_id: uuid.UUID, enquiry_id: uuid.UUID) -> PanelOut:
@@ -286,6 +298,11 @@ def download(company_id, enquiry_id, kind):
     built: dict[str, Any] = (cut.edit_list or {}) if cut else {}
     if cut is None or not built.get("ranges"):
         raise AppError("There is no cut to take yet.", code="no_cut", status=404)
+    if kind in ("show_notes", "chapters"):
+        text = talks.notes_text(cut) if kind == "show_notes" else talks.chapters_text(cut)
+        if not text:
+            raise AppError("There is nothing of this to take yet.", code="no_cut", status=404)
+        return _text_file(f"{kind.replace('_', '-')}.txt", text, "text/plain")
     if kind == "srt":
         return _text_file("cut.srt", edit_list.to_srt(built["captions"]), "application/x-subrip")
     if kind == "edl":
