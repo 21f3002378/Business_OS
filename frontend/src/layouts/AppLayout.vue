@@ -183,6 +183,28 @@ main {
   }
 }
 
+/* A round button that does not cover the page; the words show on hover or focus */
+.talk-button span {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.2s;
+}
+
+.talk-button:hover span,
+.talk-button:focus-visible span {
+  max-width: 14rem;
+}
+
+.talk-button {
+  gap: 0;
+}
+
+.talk-button:hover,
+.talk-button:focus-visible {
+  gap: 0.5rem;
+}
+
 @media (max-width: 47.99rem) {
   /* It stands in the middle of the bar at the bottom */
   .talk-button {
