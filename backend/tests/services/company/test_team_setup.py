@@ -167,11 +167,23 @@ def with_pooja(company_id, monkeypatch) -> Member:
 
 
 def test_hr_is_offered_as_ai_only_after_her_exam(studio, monkeypatch):
-    post = posts.get_post(studio.company_id, "hr_manager")
-    assert not post.offered_as_ai and post.department == "people"
-    with pytest.raises(AppError):
-        posts.add_ai_post(studio.company_id, "hr_manager", name=None, actor=USER)
-    db.session.rollback()
+    from app.engine.abilities import scores
+
+    real = scores.read_scores
+
+    def not_tested():
+        found = real()
+        found["posts"].pop("hr_manager", None)
+        return found
+
+    # Not tested yet (her saved exam hidden): the post is for a person
+    with monkeypatch.context() as patch:
+        patch.setattr(scores, "read_scores", not_tested)
+        post = posts.get_post(studio.company_id, "hr_manager")
+        assert not post.offered_as_ai and post.department == "people"
+        with pytest.raises(AppError):
+            posts.add_ai_post(studio.company_id, "hr_manager", name=None, actor=USER)
+        db.session.rollback()
     pooja = with_pooja(studio.company_id, monkeypatch)
     assert pooja.display_name == "Pooja" and pooja.kind == "ai"
 

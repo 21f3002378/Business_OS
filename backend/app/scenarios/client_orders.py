@@ -14,6 +14,8 @@ the records are the same every time. While it is being made, the tick leaves the
 Before today's orders comes a made-up past (``"past"``, S44-14): finished jobs of the last days,
 written through the same services with their own days, as ``made_up`` writes them for any
 business, and with the pieces, the hours and the rounds of the work. No model is asked for it.
+Its last jobs were finished late this week, one with a round beyond the quote (S45-13), so the
+weekly look has something to say; the look itself is never run here: the owner presses Look now.
 """
 
 from __future__ import annotations

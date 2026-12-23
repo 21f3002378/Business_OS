@@ -234,6 +234,10 @@ def write_down_ok(
             jobs.mark_part_done(company_id, part.id, actor=actor, on=on)
             jobs.client_said_yes(company_id, part.id, actor=actor, user_id=user_id, on=on)
         delivery.state = "ok"
+        # The day of the client's yes, also when nothing was pasted: the weekly look counts the
+        # orders finished lately by it (S45-13)
+        if delivery.answered_on is None:
+            delivery.answered_on = on or today_in(get_company(company_id))
         db.session.flush()
         note(company_id, "cw.delivery_ok", DELIVERY, delivery.id, actor, {"round": delivery.round})
     return delivery

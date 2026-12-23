@@ -12,7 +12,9 @@
     "studio_lead",
     "delivery_manager",
     "support_agent",
-    "analyst"
+    "analyst",
+    "researcher",
+    "hr_manager"
   ],
   "people": [
     {
@@ -58,7 +60,7 @@
     }
   ],
   "past": {
-    "about": "Finished jobs of the last 90 days, written through the same services with their own days (S44-14). Every number of days is so many days before today. 'hours' are what the editor wrote at the hand-in; two jobs have none. The long edits earn the least an hour.",
+    "about": "Finished jobs of the last 90 days, written through the same services with their own days (S44-14). Every number of days is so many days before today. 'hours' are what the editor wrote at the hand-in; two jobs have none. The long edits earn the least an hour. The last three were finished only yesterday, after their last day, so the weekly look sees late work; one of them took a round more than the quote has (S45-13).",
     "enquiry": "Hello, could you do this for us: {work}? The files are in our shared folder.",
     "pay_within_days": 7,
     "piece": {
@@ -409,6 +411,57 @@
         ],
         "rounds": 1,
         "hours": 11
+      },
+      {
+        "client": "Bright Path Classes",
+        "email": "hello@brightpath.example.com",
+        "lines": {
+          "talking_head": 1
+        },
+        "asked": 9,
+        "quoted": 8,
+        "accepted": 7,
+        "done": [
+          1
+        ],
+        "paid": [
+          6
+        ],
+        "rounds": 1,
+        "hours": 6
+      },
+      {
+        "client": "Green Spoon Kitchen",
+        "email": "hello@greenspoon.example.com",
+        "lines": {
+          "short_clip": 2
+        },
+        "asked": 8,
+        "quoted": 7,
+        "accepted": 6,
+        "done": [
+          1
+        ],
+        "paid": [
+          5
+        ],
+        "rounds": 3,
+        "hours": 2.5
+      },
+      {
+        "client": "Maple Leaf Tutors",
+        "email": "office@mapleleaftutors.example.com",
+        "lines": {
+          "talking_head": 1
+        },
+        "asked": 9,
+        "quoted": 8,
+        "accepted": 7,
+        "done": [
+          1
+        ],
+        "rounds": 1,
+        "hours": 5
       }
     ]
   },

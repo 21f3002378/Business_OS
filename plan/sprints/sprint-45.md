@@ -413,7 +413,7 @@ Each exam is written from a table in a script (`scripts/samples/make_management_
 
 **Done when:** the clip order of a talk shows in the Studio room as asked by and in the clip team's list as asked of, with who asked.
 
-### S45-13 The sample studio, and Pooja and Vikram in the samples (P0, 2 h)
+### S45-13 The sample studio, and Pooja and Vikram in the samples (P0, 2 h) — done 2026-12-22 (sample studio with late work and a round over)
 
 1. **The sample studio** (`catalog/scenarios/made_up/orders/studio.json`): its past of sprint 44 already has 18 finished jobs (so `finished_90d` above 4) and no Marketing department, so "Add the social media team" comes from the data. Add 3 pieces late this week and 1 round beyond the included rounds (through the real services with `on` days, D202), so the health shows late work and rounds.
 2. `"ai_posts"` gets `"researcher"` and `"hr_manager"` **once their exams are saved** (D268's way: before that the sample adds them as for a person and the tests use a made-up pass from `tests/analysis_data.py`'s pattern).
