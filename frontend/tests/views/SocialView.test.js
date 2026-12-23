@@ -10,7 +10,16 @@ import { useSessionStore } from '@/stores/session.js'
 import SocialView from '@/views/SocialView.vue'
 
 import { ME } from '../helpers.js'
-import { CHOICES, MATERIAL, SETTINGS, monthOf, plan } from '../social.js'
+import {
+  CHOICES,
+  MATERIAL,
+  NUMBERS,
+  SETTINGS,
+  monthOf,
+  packPost,
+  plan,
+  weekOf,
+} from '../social.js'
 
 vi.mock('@/api/social.js', () => ({
   getSettings: vi.fn(),
@@ -21,6 +30,11 @@ vi.mock('@/api/social.js', () => ({
   startPlan: vi.fn(),
   getPlans: vi.fn(),
   acceptPlan: vi.fn(),
+  getCalendar: vi.fn(),
+  getWeek: vi.fn(),
+  startWeek: vi.fn(),
+  getNumbers: vi.fn(),
+  packUrl: () => '/pack.zip',
 }))
 
 beforeEach(() => {
@@ -31,6 +45,10 @@ beforeEach(() => {
   session.memberships = [{ ...ME.memberships[0], packs: ['social'] }]
   api.getMaterial.mockResolvedValue(MATERIAL)
   api.getPlans.mockResolvedValue(monthOf([plan()]))
+  api.getCalendar.mockResolvedValue({ month: '2027-01', posts: [packPost()] })
+  // The week of the day the test runs
+  api.getWeek.mockImplementation(async (_, monday) => weekOf([packPost()], { monday }))
+  api.getNumbers.mockResolvedValue(NUMBERS)
 })
 
 async function open(path = '/social') {
@@ -64,12 +82,19 @@ describe('SocialView', () => {
     expect(wrapper.text()).toContain('Your finished work')
   })
 
-  it('opens the plan when everything is set, with Settings last', async () => {
+  it("opens this week's pack when everything is set, with Settings last", async () => {
     api.getSettings.mockResolvedValue({ settings: SETTINGS, choices: CHOICES })
     const { wrapper } = await open()
-    expect(tabs(wrapper)).toEqual(['Plan', 'Calendar', 'What Zoya may use', 'Settings'])
-    expect(selected(wrapper)).toBe('Plan')
-    expect(wrapper.text()).toContain('Use this plan')
+    expect(tabs(wrapper)).toEqual([
+      'This week',
+      'Plan',
+      'Calendar',
+      'What Zoya may use',
+      'Numbers',
+      'Settings',
+    ])
+    expect(selected(wrapper)).toBe('This week')
+    expect(wrapper.text()).toContain('Download all')
   })
 
   it('opens the tab of the address, and a press on a tab changes it', async () => {
@@ -83,11 +108,27 @@ describe('SocialView', () => {
     expect(router.currentRoute.value.query.tab).toBe('plan')
   })
 
-  it('shows no tab of the second pass yet', async () => {
+  it('opens Numbers, and the first tab for an unknown one', async () => {
     api.getSettings.mockResolvedValue({ settings: SETTINGS, choices: CHOICES })
-    const { wrapper } = await open('/social?tab=week')
-    expect(tabs(wrapper)).not.toContain('This week')
-    expect(tabs(wrapper)).not.toContain('Numbers')
+    let { wrapper } = await open('/social?tab=numbers')
+    expect(selected(wrapper)).toBe('Numbers')
+    expect(wrapper.text()).toContain('Add an export')
+
+    setActivePinia(createPinia())
+    const session = useSessionStore()
+    session.user = ME.user
+    session.memberships = [{ ...ME.memberships[0], packs: ['social'] }]
+    ;({ wrapper } = await open('/social?tab=nothing'))
+    expect(selected(wrapper)).toBe('This week')
+  })
+
+  it('goes from an empty week to the plan', async () => {
+    api.getSettings.mockResolvedValue({ settings: SETTINGS, choices: CHOICES })
+    api.getWeek.mockImplementation(async (_, monday) => weekOf([], { monday }))
+    const { wrapper, router } = await open()
+    await wrapper.findAll('button').find((each) => each.text() === 'Open the plan').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.tab).toBe('plan')
     expect(selected(wrapper)).toBe('Plan')
   })
 
@@ -99,7 +140,7 @@ describe('SocialView', () => {
     expect(wrapper.text()).toContain('BusinessOS cannot be reached.')
     await wrapper.findAll('button').find((each) => each.text() === 'Try again').trigger('click')
     await flushPromises()
-    expect(selected(wrapper)).toBe('Plan')
+    expect(selected(wrapper)).toBe('This week')
   })
 
   it('asks nothing for a staff login', async () => {

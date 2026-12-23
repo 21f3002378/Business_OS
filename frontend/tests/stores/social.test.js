@@ -5,7 +5,7 @@ import { uploadFile } from '@/api/media.js'
 import * as api from '@/api/social.js'
 import { useSocialStore } from '@/stores/social.js'
 
-import { CHOICES, MATERIAL, SETTINGS, monthOf, plan } from '../social.js'
+import { CHOICES, MATERIAL, NUMBERS, SETTINGS, monthOf, packPost, plan, weekOf } from '../social.js'
 
 vi.mock('@/api/social.js', () => ({
   getSettings: vi.fn(),
@@ -16,6 +16,16 @@ vi.mock('@/api/social.js', () => ({
   startPlan: vi.fn(),
   getPlans: vi.fn(),
   acceptPlan: vi.fn(),
+  getCalendar: vi.fn(),
+  getWeek: vi.fn(),
+  startWeek: vi.fn(),
+  markPosted: vi.fn(),
+  skipPost: vi.fn(),
+  writeAgain: vi.fn(),
+  setShowPrice: vi.fn(),
+  getNumbers: vi.fn(),
+  lookAtExport: vi.fn(),
+  saveExport: vi.fn(),
 }))
 vi.mock('@/api/media.js', () => ({ uploadFile: vi.fn() }))
 
@@ -110,5 +120,48 @@ describe('the social store', () => {
     await social.accept('plan1', ['p1', 'p2'])
     expect(api.acceptPlan).toHaveBeenCalledWith('c1', 'plan1', ['p1', 'p2'])
     expect(social.plans.plans.map((each) => each.state)).toEqual(['accepted', 'outdated'])
+  })
+
+  it('puts a pressed post in the week and in the calendar', async () => {
+    await social.load('c1')
+    api.getWeek.mockResolvedValue(weekOf([packPost()], { earlier: [packPost({ id: 'old' })] }))
+    api.getCalendar.mockResolvedValue({ month: '2027-01', posts: [packPost()] })
+    await social.loadWeek('2027-01-11')
+    await social.loadCalendar()
+    expect(api.getWeek).toHaveBeenCalledWith('c1', '2027-01-11')
+    expect(social.month).toBe('2027-01')
+
+    api.markPosted.mockResolvedValue(packPost({ state: 'posted' }))
+    await social.posted('p1', 'https://example.com/p')
+    expect(api.markPosted).toHaveBeenCalledWith('c1', 'p1', 'https://example.com/p')
+    expect(social.week.posts[0].state).toBe('posted')
+    expect(social.calendar.posts[0].state).toBe('posted')
+
+    api.skipPost.mockResolvedValue(packPost({ id: 'old', state: 'skipped' }))
+    await social.skip('old')
+    expect(social.week.earlier[0].state).toBe('skipped')
+
+    api.writeAgain.mockResolvedValue({ asked: true, post: packPost({ state: 'posted', writing: true }) })
+    expect(await social.writeAgain('p1')).toBe(true)
+    expect(social.week.posts[0].writing).toBe(true)
+
+    api.setShowPrice.mockResolvedValue(packPost({ show_price: true }))
+    await social.showPrice('p1', true)
+    expect(api.setShowPrice).toHaveBeenCalledWith('c1', 'p1', true)
+    expect(social.calendar.posts[0].show_price).toBe(true)
+  })
+
+  it('reads the numbers and sends exports for the company on screen', async () => {
+    await social.load('c1')
+    api.getNumbers.mockResolvedValue(NUMBERS)
+    await social.loadNumbers()
+    expect(social.numbers).toEqual(NUMBERS)
+    const body = { file_name: 'a.csv', content_base64: 'QQ==', sheet: null }
+    await social.lookAtExport(body)
+    await social.saveExport(body)
+    expect(api.lookAtExport).toHaveBeenCalledWith('c1', body)
+    expect(api.saveExport).toHaveBeenCalledWith('c1', body)
+    await social.startWeek()
+    expect(api.startWeek).toHaveBeenCalledWith('c1')
   })
 })

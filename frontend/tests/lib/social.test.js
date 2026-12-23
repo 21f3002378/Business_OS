@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { byDay, dayLabel, inDayOrder, monthLabel, weekdayNames, weeksOf } from '@/lib/social.js'
+import {
+  byDay,
+  dayLabel,
+  inDayOrder,
+  mondayOf,
+  monthLabel,
+  weekdayNames,
+  weeksOf,
+} from '@/lib/social.js'
 import { nextMonth, onCalendar, planInUse } from '@/stores/social.js'
 
 describe('the days of the Posts page', () => {
@@ -52,5 +60,12 @@ describe('the days of the Posts page', () => {
     expect(planInUse([])).toBeNull()
     expect(onCalendar({ state: 'skipped' })).toBe(false)
     expect(onCalendar({ state: 'planned' })).toBe(true)
+  })
+
+  it("finds the Monday of a day's week, and the next one", () => {
+    expect(mondayOf(new Date(2027, 0, 13, 10))).toBe('2027-01-11')
+    expect(mondayOf(new Date(2027, 0, 11, 0, 5))).toBe('2027-01-11')
+    expect(mondayOf(new Date(2027, 0, 17, 23))).toBe('2027-01-11')
+    expect(mondayOf(new Date(2026, 11, 30), 1)).toBe('2027-01-04')
   })
 })

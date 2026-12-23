@@ -179,5 +179,146 @@ export const getPlans = (companyId, month) =>
 export const acceptPlan = (companyId, planId, postIds) =>
   api.post(`${base(companyId)}/plans/${encodeURIComponent(planId)}/accept`, { post_ids: postIds })
 
-// The second pass (S46-08 to S46-10) adds here, once their routes exist: the week's pack,
-// Write again, I posted it, Not this one, Download all, and the exports with "What worked".
+// --- The calendar and the week's pack (S46-09) ----------------------------------------------
+
+/**
+ * A post as the week's pack and the calendar show it: a plan's post, with its files in the app,
+ * the link of work delivered outside it, whether Nikhil is writing now and why it waits.
+ * @typedef {SocialPost & {
+ *   files: { id: string, kind: 'video' | 'audio' | 'picture', size: number,
+ *     content_url: string }[],
+ *   link: string | null,
+ *   writing: boolean,
+ *   note: string | null,
+ * }} PackPost
+ */
+
+/**
+ * @typedef {object} WeekPack
+ * @property {string} monday
+ * @property {string} sunday
+ * @property {PackPost[]} posts by day
+ * @property {PackPost[]} earlier earlier posts not marked as posted
+ * @property {number} size_bytes
+ * @property {boolean} too_big Download all is refused: download the files one by one
+ * @property {number} most_mb
+ */
+
+/**
+ * The posts of the month's plan in use, by day.
+ * @param {string} companyId
+ * @param {string} [month] "YYYY-MM"; this month when left out
+ * @returns {Promise<{ month: string, posts: PackPost[] }>}
+ */
+export const getCalendar = (companyId, month) =>
+  api.get(withQuery(`${base(companyId)}/calendar`, { month }))
+
+/**
+ * **Make this week's pack**: the week's run at once, once a day. 409 `no_social_team`.
+ * @param {string} companyId
+ * @returns {Promise<{ task_id: string, started: boolean }>}
+ */
+export const startWeek = (companyId) => api.post(`${base(companyId)}/weeks/start`, {})
+
+/**
+ * @param {string} companyId
+ * @param {string} monday "2027-01-11"; another day answers 422
+ * @returns {Promise<WeekPack>}
+ */
+export const getWeek = (companyId, monday) =>
+  api.get(`${base(companyId)}/weeks/${encodeURIComponent(monday)}`)
+
+/**
+ * **Download all**, opened as a plain link: the session cookie goes with it.
+ * @param {string} companyId
+ * @param {string} monday
+ */
+export const packUrl = (companyId, monday) =>
+  `/api/v1${base(companyId)}/weeks/${encodeURIComponent(monday)}/pack.zip`
+
+/** @param {string} companyId @param {string} postId */
+const postPath = (companyId, postId) => `${base(companyId)}/posts/${encodeURIComponent(postId)}`
+
+/**
+ * **I posted it**, with the link of the post if given. 409 `post_not_ready`; twice is the same.
+ * @param {string} companyId
+ * @param {string} postId
+ * @param {string | null} [link]
+ * @returns {Promise<PackPost>}
+ */
+export const markPosted = (companyId, postId, link = null) =>
+  api.post(`${postPath(companyId, postId)}/posted`, link ? { link } : {})
+
+/**
+ * **Not this one**: the post is skipped.
+ * @param {string} companyId
+ * @param {string} postId
+ * @returns {Promise<PackPost>}
+ */
+export const skipPost = (companyId, postId) => api.post(`${postPath(companyId, postId)}/skip`, {})
+
+/**
+ * **Write again**: Nikhil writes the texts once more. `asked` false: he is at it already.
+ * @param {string} companyId
+ * @param {string} postId
+ * @returns {Promise<{ asked: boolean, post: PackPost }>}
+ */
+export const writeAgain = (companyId, postId) =>
+  api.post(`${postPath(companyId, postId)}/write-again`, {})
+
+/**
+ * **Show the price** of a product's post; its texts are written again. 422 for other posts.
+ * @param {string} companyId
+ * @param {string} postId
+ * @param {boolean} value
+ * @returns {Promise<PackPost>}
+ */
+export const setShowPrice = (companyId, postId, value) =>
+  api.post(`${postPath(companyId, postId)}/show-price`, { value })
+
+// --- The exports and what worked (S46-10) ----------------------------------------------------
+
+/**
+ * @typedef {object} ExportLook
+ * @property {string} platform
+ * @property {string} platform_name
+ * @property {string} file_name
+ * @property {string | null} sheet
+ * @property {string[]} sheet_names
+ * @property {{ key: string, label: string, kind: string }[]} columns
+ * @property {any[][]} rows the first rows, as read
+ * @property {number} row_count
+ * @property {string[]} problems
+ */
+
+/**
+ * @typedef {object} SocialNumbers
+ * @property {string[]} hints how to get each platform's export
+ * @property {{ platform: string, platform_name: string, sheet_id: string, name: string,
+ *   rows: number, matched: number, created_at: string | null }[]} exports
+ * @property {string[]} lines code's lines of what worked
+ * @property {{ result_id: string, question: string, chart: any, columns: any[], rows: any[],
+ *   sentences: string[] }[]} answers
+ */
+
+/**
+ * What would be saved. A file that is no export answers 422 `not_an_export`.
+ * @param {string} companyId
+ * @param {{ file_name: string, content_base64: string, sheet?: string | null }} body
+ * @returns {Promise<ExportLook>}
+ */
+export const lookAtExport = (companyId, body) => api.post(`${base(companyId)}/exports/look`, body)
+
+/**
+ * Keep the export: its rows are read and what worked is worked out, with no AI.
+ * @param {string} companyId
+ * @param {{ file_name: string, content_base64: string, sheet?: string | null }} body
+ * @returns {Promise<{ sheet_id: string, platform: string, name: string, row_count: number }>}
+ */
+export const saveExport = (companyId, body) => api.post(`${base(companyId)}/exports/save`, body)
+
+/**
+ * @param {string} companyId
+ * @returns {Promise<SocialNumbers>}
+ */
+export const getNumbers = (companyId) => api.get(`${base(companyId)}/numbers`)

@@ -38,6 +38,12 @@ export const useSocialStore = defineStore('social', () => {
   const material = shallowRef(null)
   /** @type {import('vue').ShallowRef<import('@/api/social.js').MonthPlans | null>} */
   const plans = shallowRef(null)
+  /** @type {import('vue').ShallowRef<{ month: string, posts: any[] } | null>} */
+  const calendar = shallowRef(null)
+  /** @type {import('vue').ShallowRef<import('@/api/social.js').WeekPack | null>} */
+  const week = shallowRef(null)
+  /** @type {import('vue').ShallowRef<import('@/api/social.js').SocialNumbers | null>} */
+  const numbers = shallowRef(null)
   /** The month asked for, "YYYY-MM"; null: this month, as the server counts it */
   const month = ref(null)
   /** This month, as the server said the first time */
@@ -56,6 +62,7 @@ export const useSocialStore = defineStore('social', () => {
 
   function forget() {
     settings.value = choices.value = material.value = plans.value = null
+    calendar.value = week.value = numbers.value = null
     month.value = thisMonth.value = null
     loaded.value = false
     error.value = null
@@ -181,8 +188,89 @@ export const useSocialStore = defineStore('social', () => {
     return plan
   }
 
+  /** The month's posts in use, for the calendar. @param {string | null} [wanted] */
+  async function loadCalendar(wanted = month.value) {
+    const id = companyId.value
+    const found = await social.getCalendar(id, wanted ?? undefined)
+    if (id !== companyId.value) return found
+    calendar.value = found
+    thisMonth.value ??= found.month
+    month.value ??= found.month
+    return found
+  }
+
+  /** @param {string} monday */
+  async function loadWeek(monday) {
+    const id = companyId.value
+    const found = await social.getWeek(id, monday)
+    if (id === companyId.value) week.value = found
+    return found
+  }
+
+  /** **Make this week's pack**. */
+  const startWeek = () => social.startWeek(companyId.value)
+
+  /** Put a post as the server answered it wherever it is shown. */
+  function putPost(post) {
+    const swap = (list) => list.map((each) => (each.id === post.id ? post : each))
+    if (week.value) {
+      const { posts, earlier } = week.value
+      week.value = { ...week.value, posts: swap(posts), earlier: swap(earlier) }
+    }
+    if (calendar.value) calendar.value = { ...calendar.value, posts: swap(calendar.value.posts) }
+    return post
+  }
+
+  /** **I posted it**. @param {string} postId @param {string | null} [link] */
+  async function posted(postId, link = null) {
+    return putPost(await social.markPosted(companyId.value, postId, link))
+  }
+
+  /** **Not this one**. @param {string} postId */
+  async function skip(postId) {
+    return putPost(await social.skipPost(companyId.value, postId))
+  }
+
+  /** **Write again**: false when Nikhil is writing it already. @param {string} postId */
+  async function writeAgain(postId) {
+    const answer = await social.writeAgain(companyId.value, postId)
+    putPost(answer.post)
+    return answer.asked
+  }
+
+  /** **Show the price**. @param {string} postId @param {boolean} value */
+  async function showPrice(postId, value) {
+    return putPost(await social.setShowPrice(companyId.value, postId, value))
+  }
+
+  async function loadNumbers() {
+    const id = companyId.value
+    const found = await social.getNumbers(id)
+    if (id === companyId.value) numbers.value = found
+    return found
+  }
+
+  /** @param {{ file_name: string, content_base64: string, sheet?: string | null }} body */
+  const lookAtExport = (body) => social.lookAtExport(companyId.value, body)
+  /** @param {{ file_name: string, content_base64: string, sheet?: string | null }} body */
+  const saveExport = (body) => social.saveExport(companyId.value, body)
+
   return {
     companyId,
+    calendar,
+    week,
+    numbers,
+    loadCalendar,
+    loadWeek,
+    startWeek,
+    putPost,
+    posted,
+    skip,
+    writeAgain,
+    showPrice,
+    loadNumbers,
+    lookAtExport,
+    saveExport,
     settings,
     choices,
     material,

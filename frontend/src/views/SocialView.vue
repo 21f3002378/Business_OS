@@ -12,6 +12,8 @@ import MaterialList from '@/components/social/MaterialList.vue'
 import MonthPlan from '@/components/social/MonthPlan.vue'
 import PostCalendar from '@/components/social/PostCalendar.vue'
 import SocialSettings from '@/components/social/SocialSettings.vue'
+import WeekPack from '@/components/social/WeekPack.vue'
+import WhatWorked from '@/components/social/WhatWorked.vue'
 import { useSessionStore } from '@/stores/session.js'
 import { useSocialStore } from '@/stores/social.js'
 
@@ -20,18 +22,13 @@ import { useSocialStore } from '@/stores/social.js'
  * writes, the owner posts: the app never posts by itself (D103).
  */
 
-/**
- * The tabs in their order. `component: null` is a tab whose page comes with the second pass,
- * once its routes exist (S46-09 the week's pack, S46-10 the exports): it is not shown until then.
- */
+/** The tabs in their order. A tab without a component is not shown. */
 const TABS = [
-  // Second pass: WeekPack.vue with PostCard.vue (S46-09), the first tab once it exists
-  { key: 'week', label: 'This week', component: null },
+  { key: 'week', label: 'This week', component: WeekPack },
   { key: 'plan', label: 'Plan', component: MonthPlan },
   { key: 'calendar', label: 'Calendar', component: PostCalendar },
   { key: 'material', label: 'What Zoya may use', component: MaterialList },
-  // Second pass: ExportUpload.vue and WhatWorked.vue (S46-10)
-  { key: 'numbers', label: 'Numbers', component: null },
+  { key: 'numbers', label: 'Numbers', component: WhatWorked },
   { key: 'settings', label: 'Settings', component: SocialSettings },
 ]
 

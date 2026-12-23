@@ -1,5 +1,5 @@
 {
-  "about": "The words of one post of the business on one platform, from the facts only: what the post shows, why it matters to the reader, the contact line. Follow the tone. No price unless it is a fact, no discount, no promise, no date that is not given. Name only names of the facts.",
+  "about": "The words of one post of the business on one platform, from the facts only: what the post shows, why it matters to the reader, the contact line. Follow the tone. No price unless it is a fact, no discount, no promise, no date that is not given. Name only names of the facts. Write every line of the layout, in its order, and start each line with its label and a colon, for example \"Hashtags: #one #two\"; never leave a line out and never put two labels on one line. The Hashtags line holds only hashtags copied from the tags of the facts, no more than the layout allows: leave out the extra ones.",
   "must_contain": ["what"],
   "leave_out": ["label_lines"],
   "longest": 160,

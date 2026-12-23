@@ -167,3 +167,40 @@ export const monthOf = (plans, changes = {}) => ({
   task_id: null,
   ...changes,
 })
+
+/** A post as the week's pack and the calendar send it. */
+export function packPost(changes = {}) {
+  return {
+    ...post({ state: 'ready', state_label: 'Ready' }),
+    texts: { Caption: 'Fractions made easy in one minute.', Hashtags: '#maths #school' },
+    files: [{ id: 'f9', kind: 'video', size: 1000, content_url: '/api/v1/x/f9/content' }],
+    link: null,
+    writing: false,
+    note: null,
+    ...changes,
+  }
+}
+
+export function weekOf(posts, changes = {}) {
+  return {
+    monday: '2027-01-11',
+    sunday: '2027-01-17',
+    posts,
+    earlier: [],
+    size_bytes: 1000,
+    too_big: false,
+    most_mb: 1024,
+    ...changes,
+  }
+}
+
+export const NUMBERS = {
+  hints: [
+    'From YouTube’s zip, upload the file Table data.csv.',
+    'Instagram: export your posts as CSV.',
+    'LinkedIn gives .xls: open it in Excel and save it as .xlsx.',
+  ],
+  exports: [],
+  lines: [],
+  answers: [],
+}

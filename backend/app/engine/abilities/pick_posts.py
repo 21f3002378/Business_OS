@@ -35,7 +35,9 @@ and what it takes. "material" is what may be posted, one line each, written by o
 are what the owner wants the posts to do this month, and "facts" are lines of what worked before.
 
 Fill each slot with the material that serves the goals best, using what worked:
-- posts: one entry for each slot you fill. A slot may stay empty when nothing fits it.
+- posts: one entry for each slot you fill. A slot stays empty only when no material fits it by
+  its kind and shape; whenever a material fits a slot, fill the slot, also when the same material
+  is used on another platform (a link without a file is still finished work).
   - slot: the id of the slot, copied from "slots". Each slot at most once.
   - material: the id of the material, copied from "material".
   - as: "as_is" posts the material as it is: only when the slot takes its kind and its shape.

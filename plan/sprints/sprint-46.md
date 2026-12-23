@@ -313,7 +313,7 @@ The outline's names `social.plan` and `social.write` are these two kinds of work
 
 **Done when:** a made-up YouTube export becomes a sheet, its rows find their posts, and "What worked" shows two charts and code's lines, all with no model call.
 
-### S46-11 The Posts page (P0, 6 h)
+### S46-11 The Posts page (P0, 6 h) — done 2026-12-22 (Posts page, six tabs; browser check later)
 
 1. **Route and menu:** `frontend/src/views/SocialView.vue` at `/social` (`name: 'social'`, owner only, `meta.under` none), the entry `{ name: 'social', label: 'Posts', icon: 'social' }` in `lib/menu.js` when `session.isOwner && session.hasPack('social')`; a drawing `social` in `AppIcon.vue`. Not in the phone bar (`IN_THE_BAR` unchanged): behind "Menu".
 2. **Tabs** (PrimeVue `Tabs`, one main button per tab, D107): **This week** (first), **Plan**, **Calendar**, **What Zoya may use**, **Numbers**, **Settings** (shown first while there are no settings).

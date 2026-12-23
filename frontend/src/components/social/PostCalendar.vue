@@ -1,47 +1,56 @@
 <script setup>
 import Button from 'primevue/button'
 import Message from 'primevue/message'
-import Tag from 'primevue/tag'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import LoadError from '@/components/common/LoadError.vue'
 import MonthPick from '@/components/social/MonthPick.vue'
-import PostPicture from '@/components/social/PostPicture.vue'
+import PostCard from '@/components/social/PostCard.vue'
 import { byDay, dayLabel, inDayOrder, monthLabel, weekdayNames, weeksOf } from '@/lib/social.js'
 import { useSessionStore } from '@/stores/session.js'
-import { onCalendar, planInUse, useSocialStore } from '@/stores/social.js'
+import { onCalendar, useSocialStore } from '@/stores/social.js'
 
 /**
- * **Calendar**: the month in a grid on a wide screen, a list by week on a phone. A press opens
- * the post below. The days are code's (D284): the calendar only shows them.
+ * **Calendar**: the posts of the month's plan in use, in a grid on a wide screen and a list by
+ * week on a phone. A press opens the post below, with its texts and presses. The days are
+ * code's (D284): the calendar only shows them.
  */
 
 const social = useSocialStore()
 const session = useSessionStore()
 const language = computed(() => session.user?.language ?? 'en')
-const companyId = computed(() => social.companyId)
 
 const problem = ref('')
-const opened = ref(null)
+const openedId = ref(null)
 
 async function load() {
   problem.value = ''
   try {
-    await social.loadPlans()
+    await social.loadCalendar()
   } catch (error) {
     problem.value = error.message
   }
 }
-onMounted(() => {
-  if (!social.plans) load()
-})
+watch(
+  () => social.month,
+  (month) => {
+    openedId.value = null
+    if (!social.calendar || social.calendar.month !== month) load()
+  },
+  { immediate: true },
+)
 
-const plan = computed(() => planInUse(social.plans?.plans))
-const posts = computed(() => inDayOrder((plan.value?.posts ?? []).filter(onCalendar)))
+/** The calendar of the month on screen; null while it loads. */
+const shown = computed(() =>
+  social.calendar && (!social.month || social.calendar.month === social.month)
+    ? social.calendar
+    : null,
+)
+const posts = computed(() => inDayOrder((shown.value?.posts ?? []).filter(onCalendar)))
 const days = computed(() => byDay(posts.value))
-const weeks = computed(() => (social.month ? weeksOf(social.month) : []))
+const weeks = computed(() => (shown.value ? weeksOf(shown.value.month) : []))
 const names = computed(() => weekdayNames(language.value))
-const month = computed(() => (social.month ? monthLabel(social.month, language.value) : ''))
+const month = computed(() => (shown.value ? monthLabel(shown.value.month, language.value) : ''))
 /** For the phone: only the weeks with a post, each with its posts in order. */
 const weeksWithPosts = computed(() =>
   weeks.value
@@ -51,20 +60,12 @@ const weeksWithPosts = computed(() =>
     }))
     .filter((week) => week.posts.length),
 )
-
-watch(
-  () => social.month,
-  () => {
-    opened.value = null
-  },
-)
+const opened = computed(() => posts.value.find((post) => post.id === openedId.value) ?? null)
 
 const open = (post) => {
-  opened.value = opened.value?.id === post.id ? null : post
+  openedId.value = openedId.value === post.id ? null : post.id
 }
 const dayNumber = (day) => Number(day.slice(8))
-/** The clip once the video team made it, else the photo or the first frame of the work. */
-const pictureOf = (post) => post.clip_file_id ?? post.material.source.file_ids[0] ?? null
 </script>
 
 <template>
@@ -74,12 +75,12 @@ const pictureOf = (post) => post.clip_file_id ?? post.material.source.file_ids[0
     </div>
 
     <LoadError
-      v-if="problem && !social.plans"
+      v-if="problem && !shown"
       :message="problem"
       @retry="load"
     />
     <p
-      v-else-if="!social.plans"
+      v-else-if="!shown"
       class="muted"
     >
       Loading the calendar...
@@ -90,12 +91,6 @@ const pictureOf = (post) => post.clip_file_id ?? post.material.source.file_ids[0
         class="muted"
       >
         No posts planned for {{ month }}. Plan the month first.
-      </p>
-      <p
-        v-else-if="plan.state === 'proposed'"
-        class="muted"
-      >
-        These posts are proposed. They count once you use the plan.
       </p>
 
       <table
@@ -134,7 +129,7 @@ const pictureOf = (post) => post.clip_file_id ?? post.material.source.file_ids[0
                   type="button"
                   class="post"
                   :class="post.state"
-                  :aria-expanded="opened?.id === post.id"
+                  :aria-expanded="openedId === post.id"
                   @click="open(post)"
                 >
                   <strong>{{ post.platform_name }}</strong>
@@ -161,7 +156,7 @@ const pictureOf = (post) => post.clip_file_id ?? post.material.source.file_ids[0
             type="button"
             class="post"
             :class="post.state"
-            :aria-expanded="opened?.id === post.id"
+            :aria-expanded="openedId === post.id"
             @click="open(post)"
           >
             <span class="when">{{ dayLabel(post.day, language) }}</span>
@@ -171,66 +166,20 @@ const pictureOf = (post) => post.clip_file_id ?? post.material.source.file_ids[0
         </li>
       </ol>
 
-      <article
+      <div
         v-if="opened"
         class="opened"
         aria-live="polite"
       >
-        <PostPicture
-          :company-id="companyId"
-          :kind="opened.new_clip ? 'clip' : opened.material.kind"
-          :file-id="pictureOf(opened)"
-          :has-link="Boolean(opened.material.source.link)"
-          :label="opened.material.title"
+        <PostCard :post="opened" />
+        <Button
+          label="Close"
+          severity="secondary"
+          text
+          size="small"
+          @click="openedId = null"
         />
-        <div class="body">
-          <p>
-            <strong>{{ opened.platform_name }}</strong>
-            <span class="muted"> · {{ opened.format_label }}</span>
-          </p>
-          <p class="when">
-            {{ dayLabel(opened.day, language) }}, {{ opened.at }}
-          </p>
-          <p v-if="opened.new_clip">
-            New short clip from: <span data-own-words>{{ opened.material.title }}</span>
-          </p>
-          <p v-else>
-            From: <span data-own-words>{{ opened.material.title }}</span>
-          </p>
-          <p
-            v-if="opened.because.length"
-            class="muted"
-          >
-            <strong>Why:</strong> {{ opened.because.join(' ') }}
-          </p>
-          <dl
-            v-if="Object.keys(opened.texts).length"
-            class="texts"
-          >
-            <template
-              v-for="(text, label) in opened.texts"
-              :key="label"
-            >
-              <dt>{{ label }}</dt>
-              <dd data-own-words>
-                {{ text }}
-              </dd>
-            </template>
-          </dl>
-          <Tag
-            :value="opened.state_label"
-            severity="info"
-            rounded
-          />
-          <Button
-            label="Close"
-            severity="secondary"
-            text
-            size="small"
-            @click="opened = null"
-          />
-        </div>
-      </article>
+      </div>
 
       <Message
         v-if="problem"
@@ -328,30 +277,14 @@ p {
   margin-bottom: 0.4rem;
 }
 .opened {
-  display: grid;
-  grid-template-columns: minmax(0, 16rem) 1fr;
-  gap: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--p-content-border-color, #e5e5e5);
-  border-radius: 0.75rem;
-}
-.opened .body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.35rem;
-  overflow-wrap: anywhere;
+  gap: 0.4rem;
+  max-width: 34rem;
 }
-.texts {
-  margin: 0.25rem 0;
-}
-.texts dt {
-  font-weight: 600;
-  font-size: 0.85rem;
-}
-.texts dd {
-  margin: 0 0 0.4rem;
-  white-space: pre-line;
+.opened > :first-child {
+  align-self: stretch;
 }
 .visually-hidden {
   position: absolute;
@@ -366,9 +299,6 @@ p {
   }
   .weeks {
     display: flex;
-  }
-  .opened {
-    grid-template-columns: 1fr;
   }
 }
 </style>

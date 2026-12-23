@@ -78,3 +78,15 @@ export function byDay(posts) {
 /** Posts in date order, then by time; the server's order where both are the same. */
 export const inDayOrder = (posts) =>
   [...posts].sort((a, b) => a.day.localeCompare(b.day) || (a.at ?? '').localeCompare(b.at ?? ''))
+
+/**
+ * The Monday of the week of a day, on the user's own clock, as "2027-01-11".
+ * @param {Date} [now]
+ * @param {number} [weeksLater] 1: the Monday after
+ */
+export function mondayOf(now = new Date(), weeksLater = 0) {
+  const back = (now.getDay() + 6) % 7
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back + 7 * weeksLater)
+  const two = (number) => String(number).padStart(2, '0')
+  return `${monday.getFullYear()}-${two(monday.getMonth() + 1)}-${two(monday.getDate())}`
+}
