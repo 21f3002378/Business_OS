@@ -75,6 +75,9 @@ const WORK_NAMES = {
   'an.price_check': 'Price check',
   'ab.propose': 'Proposing a change',
   'org.manage': 'The weekly look',
+  'social.lead': 'The posts of a week or month',
+  'video.edit': 'Leading a video job',
+  'media.prepare': 'Preparing a media file',
   'ab.pick_posts': 'Choosing posts',
   'org.own_exam': 'Test of your own post',
 }

@@ -319,7 +319,7 @@ def next_parts(context: TaskContext) -> list[Part]:
                 "default_after_hours": step.default_after_hours,
                 "default": step.default,
             }
-            title = f"Waiting for {step.event_type}"
+            title = "Waiting for " + step.event_type.split(".")[-1].replace("_", " ")
             parts.append(
                 Part(
                     step.key,
