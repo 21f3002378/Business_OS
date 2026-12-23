@@ -271,9 +271,9 @@ const person = (post) =>
             class="probation"
           >{{ stateOf(post) }}</span>
           <span
-            v-else
+            v-else-if="!post.holder"
             class="muted"
-          >&nbsp;Nobody yet</span>
+          >Nobody yet</span>
         </div>
         <p>{{ post.does }}</p>
         <details
