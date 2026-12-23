@@ -96,7 +96,7 @@ function back() {
       class="wide"
     />
     <small class="muted">
-      Ours are made for other posts and may not fit yours. Choose "Make your own" for a plan that fits.
+      Ours are made for other posts and may not fit yours. Choose Make your own for a plan that fits.
     </small>
     <div
       v-if="making"

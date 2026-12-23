@@ -1929,5 +1929,10 @@
  "Its lines do not say. You answer this one.": "इसकी लाइनों में यह नहीं है। इसका जवाब आप दें।",
  "Still missing: {}": "अभी बाकी: {}",
  "Version {}, in use: version {}.": "वर्ज़न {1}, इस्तेमाल में: वर्ज़न {2}।",
- "Version {}.": "वर्ज़न {}।"
+ "Version {}.": "वर्ज़न {}।",
+ "Back to log in": "लॉग इन पर वापस जाएँ",
+ "Password (at least 10 characters)": "पासवर्ड (कम से कम 10 अक्षर)",
+ "Ours are made for other posts and may not fit yours. Choose Make your own for a plan that fits.": "हमारे प्लान दूसरी पोस्ट के लिए बने हैं और आपकी पोस्ट पर ठीक न बैठें। अपनी पोस्ट के लिए \"खुद बनाएँ\" चुनें।",
+ "The texts are made for the week that is running. Come back on Monday for this week.": "टेक्स्ट उसी हफ़्ते के बनते हैं जो चल रहा है। इस हफ़्ते के लिए सोमवार को आइए।",
+ "For your real company, the AI reads what you write only if you say yes below. Otherwise you tick a few boxes.": "आपकी असली कंपनी के लिए AI आपका लिखा तभी पढ़ता है जब आप नीचे हाँ कहें। नहीं तो आप कुछ बॉक्स चुन लें।"
 }

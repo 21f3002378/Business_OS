@@ -75,7 +75,7 @@ describe('adding a company', () => {
 
     await wrapper.get('textarea').setValue(TEXT)
     await wrapper.get('input[type=checkbox]').setValue(false)
-    expect(wrapper.text()).toContain('no AI reads what you write')
+    expect(wrapper.text()).toContain('the AI reads what you write only if you say yes')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
