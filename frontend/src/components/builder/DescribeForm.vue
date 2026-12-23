@@ -146,7 +146,7 @@ function send(byHand) {
           {{
             isSample
               ? 'It can be filled with made-up records.'
-              : 'For your real company no AI reads what you write. You tick a few boxes instead.'
+              : 'For your real company, the AI reads what you write only if you say yes below. Otherwise you tick a few boxes.'
           }}
         </span>
       </label>

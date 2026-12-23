@@ -81,6 +81,10 @@ const finished = computed(() => found.value?.steps.length && done.value === foun
 </template>
 
 <style scoped>
+.panel {
+  padding: 1rem;
+}
+
 .buttons {
   display: flex;
   flex-wrap: wrap;

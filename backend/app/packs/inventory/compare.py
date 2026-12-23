@@ -86,6 +86,8 @@ def _pieces(quantity: Decimal, unit: str) -> str:
 
 
 def _too_few_sales(count: int, since: date) -> InsightResult:
+    if count == 0:
+        return too_little(f"No sales in the last {WINDOW} days yet. Too little to say.", since)
     sales = "1 sale" if count == 1 else f"{count} sales"
     return too_little(f"Only {sales} in {WINDOW} days. Too little to say.", since)
 
