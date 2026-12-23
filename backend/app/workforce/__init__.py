@@ -82,6 +82,10 @@ def load_workforce() -> None:
     )
     # The weekly look's machine steps: the week's numbers and the health of each team (S45-03)
     management.register_jobs()
+    # The abilities read a company's own lists through the versions service (S47-03)
+    from app.services.company import definitions
+
+    definitions.register()
     register_tools(
         finance.CASH_CHECK_TOOL, money_report.MONEY_SUMMARY_TOOL, reminders.LATE_PAYMENTS_TOOL
     )

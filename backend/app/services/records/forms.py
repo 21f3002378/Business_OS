@@ -13,7 +13,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from app.core.errors import NotFoundError, ValidationFailedError
-from app.core.history import Actor, audit
+from app.core.history import Actor, audit, emit_event
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.engine.abilities.forms import MOST_FIELDS, Form, FormField, all_forms, get_form
@@ -218,3 +218,45 @@ def as_page(company_id: uuid.UUID, key: str) -> dict[str, Any]:
             if file.key.startswith("order_")
         ],
     }
+
+
+def back_to(company_id: uuid.UUID, key: str, version: int, *, actor: Actor) -> dict[str, Any]:
+    """**Go back to version N** of a form (S47-05, D303): a new version with N's fields, title and
+    base. Orders keep the version they were read with. Returns {kind, key, from, to, new}."""
+    with transaction():
+        row = form_row(company_id, key)
+        if row is None:
+            raise NotFoundError("This company has no such form.", code="form_not_found")
+        if version == row.version:
+            raise ValidationFailedError("This is the version in use.", code="version_in_use")
+        old = db.session.scalar(
+            scoped(CompanyForm, company_id).where(
+                CompanyForm.key == key, CompanyForm.version == version
+            )
+        )
+        if old is None:
+            raise NotFoundError("There is no such version.", code="version_not_found")
+        new = CompanyForm(
+            id=uuid.uuid4(),
+            company_id=company_id,
+            key=key,
+            title=old.title,
+            version=row.version + 1,
+            fields=list(old.fields),
+            based_on=old.based_on,
+            data_origin=row.data_origin,
+        )
+        db.session.add(new)
+        db.session.flush()
+        details = {"kind": "form", "key": key, "from": row.version, "to": version}
+        details["new"] = new.version
+        audit(
+            company_id,
+            "definition.went_back",
+            actor=actor,
+            target_type="form",
+            target_id=new.id,
+            details=details,
+        )
+        emit_event(company_id, "definition.went_back", details)
+        return details

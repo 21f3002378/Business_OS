@@ -26,12 +26,12 @@ from app.core.task_kinds import TaskContext
 from app.core.transaction import transaction
 from app.engine.catalog.workflow_doc import When
 from app.engine.tools.receivers import Receiver
-from app.engine.workflows import SETTINGS
+from app.engine.workflows import may_change_of, settings_of
 from app.extensions import db
 from app.models.history import AuditEntry
 from app.models.management import ManagementProposal
 from app.models.org import Department
-from app.models.work import Task, Trigger, Workflow
+from app.models.work import Task, Trigger
 from app.services.company import team_health, team_plan, teams
 from app.services.company.building_blocks import building_blocks
 from app.services.work.tasks import now_utc
@@ -105,10 +105,20 @@ def check_rules(data: dict[str, Any]) -> list[ProposalRule]:
             raise RulesError(f"rule {number}: there is no team {rule.team!r}")
         if rule.post and rule.post not in {block.key for block in building_blocks().members}:
             raise RulesError(f"rule {number}: there is no post {rule.post!r}")
-        if rule.setting and tuple(rule.setting.split(".", 1)) not in SETTINGS:
+        if rule.setting and not _may_change(rule.setting):
             raise RulesError(f"rule {number}: the setting {rule.setting!r} cannot be changed")
         found.append(rule)
     return found
+
+
+def _may_change(setting: str) -> bool:
+    """The rule's setting ("quote.follow_up_after_days") is one its workflow file lets the owner
+    change (``may_change``, S47-04): the bounds are data, not code."""
+    from app.engine.catalog.workflow_files import files
+
+    workflow_key, _, name = setting.partition(".")
+    doc = files().get(workflow_key)
+    return doc is not None and any(each.key == name for each in may_change_of(doc))
 
 
 def rules() -> list[ProposalRule]:
@@ -364,11 +374,12 @@ def _switches(company_id, rule, week, facts, language, about) -> list[dict[str, 
 
 def _setting(company_id, rule, week, facts, language, about) -> list[dict[str, Any]]:
     workflow_key, name = rule.setting.split(".", 1)
-    lowest, highest = SETTINGS[(workflow_key, name)]
-    row = db.session.scalar(scoped(Workflow, company_id).where(Workflow.key == workflow_key))
-    if row is None:
+    # The bounds and the value of the workflow in use (S47-04): data, not code
+    found = settings_of(company_id, workflow_key).get(name)
+    if found is None:
         return []
-    before = (row.definition.get("settings") or {}).get(name, rule.default)
+    changeable, before = found
+    lowest, highest = changeable.lowest, changeable.highest
     entries = week.matching("quotes_late_answer", None, target=rule.setting)
     if not isinstance(before, int) or not entries or entries[0].get("value") is None:
         return []

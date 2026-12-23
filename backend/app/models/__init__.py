@@ -9,6 +9,7 @@ from app.models.company import Company, CompanyPack, CompanyPlan, Membership
 from app.models.contact import Contact
 from app.models.control import Approval, Policy
 from app.models.credits import CreditEntry, CreditPrice, CreditRequest, Wallet
+from app.models.definitions import Definition
 from app.models.errors import ErrorNote
 from app.models.files import CompanyFile, CompanyFilePiece
 from app.models.forms import CompanyForm, WrongResult
@@ -59,6 +60,7 @@ __all__ = [
     "CreditEntry",
     "CreditPrice",
     "CreditRequest",
+    "Definition",
     "Department",
     "EmployeeSpec",
     "ErrorNote",

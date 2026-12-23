@@ -15,13 +15,13 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from pydantic import ValidationError
+from pydantic import Field, ValidationError
 
 from app.core.task_kinds import NeedsHelp, TaskContext
 from app.core.words import list_words
 from app.engine.abilities import Ability, Grade, Settings
 from app.engine.abilities.checks import promises
-from app.engine.abilities.lists import Line, TextPlan, get_plan
+from app.engine.abilities.lists import Line, TextPlan, from_case, known, read_list
 from app.engine.agent import Brief, answer_from_facts
 
 KEY = "ab.write"
@@ -57,10 +57,13 @@ MOST_LAYOUT = 6
 
 class WriteSettings(Settings):
     plan: str
+    # An own post reads the version of the plan its exam ran with (S47-03, D304); none: the
+    # company's newest version, else the file
+    plan_version: int | None = Field(default=None, ge=1)
 
 
 def _check_settings(settings: WriteSettings) -> None:
-    if get_plan(settings.plan) is None:
+    if not known("text", settings.plan):
         raise ValueError(f"plan: there is no text plan {settings.plan!r}.")
 
 
@@ -318,18 +321,25 @@ def _with_given(plan: TextPlan, given: dict[str, Any]) -> TextPlan:
     return plan.model_copy(update=update) if update else plan
 
 
-def _plan_for(settings: WriteSettings, given: dict[str, Any]) -> TextPlan:
-    plan = get_plan(settings.plan)
+def _plan_for(
+    settings: WriteSettings, given: dict[str, Any], company_id: Any = None
+) -> tuple[TextPlan, str]:
+    plan, used = read_list("text", company_id, settings.plan, settings.plan_version)
     if plan is None:
         raise NeedsHelp(f"There is no text plan {settings.plan!r}.")
     try:
-        return _with_given(plan, given)
+        return _with_given(plan, given), used
     except ValueError as error:
         raise NeedsHelp(f"The text could not be planned: {error}") from error
 
 
 def run(context: TaskContext, settings: WriteSettings, given: dict[str, Any]) -> dict[str, Any]:
-    plan = _plan_for(settings, given)
+    plan, used = _plan_for(settings, given, context.company_id)
+    # The list version it really read, for the task card (S47-02)
+    return _written(context, plan, given) | {"used": {"text": used}}
+
+
+def _written(context: TaskContext, plan: TextPlan, given: dict[str, Any]) -> dict[str, Any]:
     every = dict(given.get("facts") or {})
     facts = {k: v for k, v in every.items() if k not in plan.leave_out}
     hidden = {k: v for k, v in every.items() if k in plan.leave_out}
@@ -373,7 +383,7 @@ def run(context: TaskContext, settings: WriteSettings, given: dict[str, Any]) ->
 def ideal(case: dict[str, Any]) -> dict[str, Any]:
     if case["expect"].get("text"):  # a text with a fixed layout cannot be made from the facts
         return {"text": case["expect"]["text"]}
-    plan = get_plan(case["settings"]["plan"])
+    plan = from_case(case, "text", case["settings"]["plan"])
     assert plan is not None
     gone = {*plan.leave_out, *case["expect"].get("leaves_out", [])}
     facts = {k: v for k, v in case["given"]["facts"].items() if k not in gone}
@@ -381,7 +391,7 @@ def ideal(case: dict[str, Any]) -> dict[str, Any]:
 
 
 def perfect(case: dict[str, Any]) -> dict[str, Any]:
-    plan = get_plan(case["settings"]["plan"])
+    plan = from_case(case, "text", case["settings"]["plan"])
     assert plan is not None
     plan = _with_given(plan, case["given"])
     facts = {k: v for k, v in case["given"]["facts"].items() if k not in plan.leave_out}
@@ -389,7 +399,7 @@ def perfect(case: dict[str, Any]) -> dict[str, Any]:
 
 
 def grade(case: dict[str, Any], result: dict[str, Any]) -> Grade:
-    plan = get_plan(case["settings"]["plan"])
+    plan = from_case(case, "text", case["settings"]["plan"])
     assert plan is not None
     plan = _with_given(plan, case["given"])
     facts = {k: v for k, v in case["given"]["facts"].items() if k not in plan.leave_out}

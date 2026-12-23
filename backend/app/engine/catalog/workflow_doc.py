@@ -75,6 +75,15 @@ class WorkStep(_StepBase, Lead):
     # The post may be missing: without it the step is skipped, and the workflow still runs
     # (S41-09: the picture picker of a talking-head video). Code does its work then
     optional: bool = False
+    # Switched off in the company's own version (S47-04, D302): skipped as a step whose post is
+    # missing. Only an optional step may be switched off
+    off: bool = False
+
+    @model_validator(mode="after")
+    def only_optional_off(self) -> Self:
+        if self.off and not self.optional:
+            raise ValueError(f"{self.key!r}: only an optional step can be switched off")
+        return self
 
 
 class JobStep(_StepBase):
@@ -141,6 +150,32 @@ class WorkflowSchedule(_Strict):
         return self
 
 
+# The end of a setting's key that holds an amount of money: never offered to change (D302)
+AMOUNT = "_minor"
+
+
+class Changeable(_Strict):
+    """A setting the owner may change in his own version (S47-04, D302): a whole number within
+    the bounds of the file. Never an amount."""
+
+    key: Key
+    label: Sentence
+    # The label in Hindi (D148)
+    hi: Sentence | None = None
+    unit: Literal["days", "count"]
+    lowest: int = Field(ge=0)
+    highest: int = Field(ge=1)
+    default: int
+
+    @model_validator(mode="after")
+    def check_bounds(self) -> Self:
+        if self.key.endswith(AMOUNT):
+            raise ValueError(f"{self.key!r} holds an amount; an amount is not offered to change")
+        if not self.lowest <= self.default <= self.highest:
+            raise ValueError(f"{self.key!r}: the default must be within lowest and highest")
+        return self
+
+
 class WorkflowDoc(_Strict):
     key: Key
     version: int = Field(ge=1)
@@ -158,6 +193,8 @@ class WorkflowDoc(_Strict):
     # Runs by the clock. A run by the clock is about nothing, so not with ``about``
     schedules: list[WorkflowSchedule] = Field(default_factory=list)
     steps: list[Step] = Field(min_length=1)
+    # The settings the owner may change in his own version (S47-04). Empty: none
+    may_change: list[Changeable] = Field(default_factory=list)
 
     @model_validator(mode="before")
     @classmethod
@@ -210,6 +247,15 @@ class WorkflowDoc(_Strict):
         both = set(clocks) & {rule.key for rule in self.starts_when}
         if len(set(clocks)) < len(clocks) or both:
             raise ValueError("two rules that start the workflow have the same key")
+        changeable = [each.key for each in self.may_change]
+        if len(set(changeable)) < len(changeable):
+            raise ValueError("a setting that may be changed is there twice")
+        for each in self.may_change:
+            value = self.settings.get(each.key, each.default)
+            if not isinstance(value, int) or isinstance(value, bool):
+                raise ValueError(f"the setting {each.key!r} must be a whole number")
+            if not each.lowest <= value <= each.highest:
+                raise ValueError(f"the setting {each.key!r} is outside its bounds")
         while left:
             free = [key for key, after in left.items() if not after]
             if not free:

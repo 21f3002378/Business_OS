@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "about": "The words of versions (sprint 47, S47-01, S47-02, S47-05): each kind of definition, each state, where a version came from, the lines of what changed, and the line a task card shows about the version that did it. Code fills in every value; no word here names a trade.",
+  "most_lines": 12,
+  "kinds": {
+    "post": {"en": "post", "hi": "पद"},
+    "workflow": {"en": "workflow", "hi": "काम का तरीका"},
+    "steps": {"en": "step list", "hi": "कदमों की सूची"},
+    "checklist": {"en": "checklist", "hi": "जाँच सूची"},
+    "text": {"en": "text plan", "hi": "लिखने का ढाँचा"},
+    "form": {"en": "form", "hi": "फ़ॉर्म"}
+  },
+  "states": {
+    "draft": {"en": "Draft", "hi": "ड्राफ़्ट"},
+    "probation": {"en": "On probation", "hi": "परख पर"},
+    "active": {"en": "In use", "hi": "इस्तेमाल में"},
+    "retired": {"en": "Older version", "hi": "पुराना वर्ज़न"}
+  },
+  "origin": {
+    "as_it_came": {"en": "Version {version}, as it came", "hi": "वर्ज़न {version}, जैसा आया था"},
+    "yours": {"en": "Version {version}, yours", "hi": "वर्ज़न {version}, आपका"}
+  },
+  "units": {
+    "days": {"en": "days", "hi": "दिन"},
+    "count": {"en": "", "hi": ""}
+  },
+  "changes": {
+    "first": {"en": "As it came.", "hi": "जैसा आया था।"},
+    "made": {"en": "Made new.", "hi": "नया बनाया।"},
+    "went_back": {"en": "Back to version {version}.", "hi": "वर्ज़न {version} पर वापस।"},
+    "setting": {"en": "{label}: {after} instead of {before}.", "hi": "{label}: {before} की जगह {after}।"},
+    "title": {"en": "Title: {after} instead of {before}.", "hi": "नाम: {before} की जगह {after}।"},
+    "about": {"en": "What it writes changed.", "hi": "क्या लिखना है, यह बदला।"},
+    "step_off": {"en": "Step switched off: {step}.", "hi": "कदम बंद किया: {step}।"},
+    "step_on": {"en": "Step switched on again: {step}.", "hi": "कदम फिर चालू किया: {step}।"},
+    "wait_added": {"en": "{step} also waits for {other}.", "hi": "{step} अब {other} का भी इंतज़ार करता है।"},
+    "wait_removed": {"en": "{step} no longer waits for {other}.", "hi": "{step} अब {other} का इंतज़ार नहीं करता।"},
+    "point_added": {"en": "Point added: {text}.", "hi": "बिंदु जोड़ा: {text}।"},
+    "point_removed": {"en": "Point removed: {text}.", "hi": "बिंदु हटाया: {text}।"},
+    "point_changed": {"en": "Point changed: {text}.", "hi": "बिंदु बदला: {text}।"},
+    "step_added": {"en": "Step added: {text}.", "hi": "कदम जोड़ा: {text}।"},
+    "step_removed": {"en": "Step removed: {text}.", "hi": "कदम हटाया: {text}।"},
+    "step_changed": {"en": "Step changed: {text}.", "hi": "कदम बदला: {text}।"},
+    "never_added": {"en": "Never says: {text}.", "hi": "कभी नहीं कहेगा: {text}।"},
+    "never_removed": {"en": "May say again: {text}.", "hi": "फिर कह सकता है: {text}।"},
+    "department": {"en": "Department: {after} instead of {before}.", "hi": "विभाग: {before} की जगह {after}।"},
+    "does": {"en": "What it does changed.", "hi": "यह क्या करता है, यह बदला।"},
+    "work_added": {"en": "Work added: {text}.", "hi": "काम जोड़ा: {text}।"},
+    "work_removed": {"en": "Work removed: {text}.", "hi": "काम हटाया: {text}।"},
+    "work_changed": {"en": "Settings of {text} changed.", "hi": "{text} की सेटिंग बदली।"},
+    "line_added": {"en": "Line added: {text}.", "hi": "लाइन जोड़ी: {text}।"},
+    "line_removed": {"en": "Line removed: {text}.", "hi": "लाइन हटाई: {text}।"},
+    "example_added": {"en": "Example {number} added.", "hi": "उदाहरण {number} जोड़ा।"},
+    "example_removed": {"en": "Example {number} removed.", "hi": "उदाहरण {number} हटाया।"},
+    "example_changed": {"en": "Example {number} changed.", "hi": "उदाहरण {number} बदला।"},
+    "list_version": {"en": "{text} now uses version {after} instead of {before}.", "hi": "{text} अब वर्ज़न {before} की जगह {after} इस्तेमाल करता है।"},
+    "other": {"en": "{text} changed.", "hi": "{text} बदला।"},
+    "more": {"en": "and {count} more changes", "hi": "और {count} बदलाव"}
+  },
+  "task_line": {
+    "own_post": {"en": "Version {version} of your own post, tested with your {count} examples on {day}", "hi": "आपके अपने पद का वर्ज़न {version}, आपके {count} उदाहरणों से {day} को जाँचा गया"},
+    "own_post_untested": {"en": "Version {version} of your own post", "hi": "आपके अपने पद का वर्ज़न {version}"},
+    "job_card": {"en": "Version {version} of the job card, changed by you", "hi": "जॉब कार्ड का वर्ज़न {version}, आपने बदला"},
+    "as_it_came": {"en": "Version {version}, as it came", "hi": "वर्ज़न {version}, जैसा आया था"},
+    "workflow": {"en": "{title}, version {version}", "hi": "{title}, वर्ज़न {version}"}
+  },
+  "workflow_card": {
+    "work": {"en": "{number}. {name}: {title}", "hi": "{number}. {name}: {title}"},
+    "job": {"en": "{number}. The software: {title}", "hi": "{number}. सॉफ़्टवेयर: {title}"},
+    "wait": {"en": "{number}. Waits for {title}", "hi": "{number}. {title} का इंतज़ार"},
+    "call": {"en": "{number}. {title}: its own workflow does it", "hi": "{number}. {title}: इसका अपना तरीका करता है"},
+    "lead": {"en": "{number}. {name}: {title}, with the result", "hi": "{number}. {name}: {title}, नतीजे के साथ"},
+    "nobody": {"en": "nobody holds this post yet", "hi": "यह पद अभी किसी के पास नहीं"},
+    "off": {"en": "switched off", "hi": "बंद"},
+    "optional": {"en": "may be switched off", "hi": "बंद किया जा सकता है"},
+    "by_hand": {"en": "Started when you ask", "hi": "जब आप कहें तब शुरू"}
+  },
+  "refusals": {
+    "nothing_changed": {"en": "Nothing changed.", "hi": "कुछ नहीं बदला।"},
+    "in_use": {"en": "This is the version in use.", "hi": "यही वर्ज़न इस्तेमाल में है।"},
+    "unknown_version": {"en": "There is no such version.", "hi": "ऐसा कोई वर्ज़न नहीं है।"}
+  }
+}

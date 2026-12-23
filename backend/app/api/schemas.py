@@ -1107,6 +1107,10 @@ class TaskOut(BaseModel):
     last_note: dict | None = Field(
         None, description="Work of a person: the newest words about it, for who may read them"
     )
+    version_line: str | None = Field(
+        None,
+        description="Which version did it, in plain words (S47-02); null in lists",
+    )
 
 
 class TaskListOut(BaseModel):

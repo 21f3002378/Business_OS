@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "about": "What an owner may change in his own copy of a step list, a checklist or a text plan (sprint 47, S47-03, D304), with the labels of the page in English and Hindi. Code checks every bound; a point of a checklist that code checks cannot be changed or removed.",
+  "kinds": {
+    "steps": {"en": "Step list", "hi": "कदमों की सूची"},
+    "checklist": {"en": "Checklist", "hi": "जाँच सूची"},
+    "text": {"en": "Text plan", "hi": "लिखने का ढाँचा"}
+  },
+  "fields": {
+    "title": {"en": "Title", "hi": "नाम"},
+    "step": {"en": "Step", "hi": "कदम"},
+    "days": {"en": "Days", "hi": "दिन"},
+    "skill": {"en": "Who can do it", "hi": "कौन कर सकता है"},
+    "point": {"en": "Point", "hi": "बिंदु"},
+    "about": {"en": "What it writes", "hi": "क्या लिखना है"},
+    "longest": {"en": "Longest, in words", "hi": "ज़्यादा से ज़्यादा शब्द"},
+    "fewest_sentences": {"en": "Fewest sentences", "hi": "कम से कम वाक्य"},
+    "most_sentences": {"en": "Most sentences", "hi": "ज़्यादा से ज़्यादा वाक्य"},
+    "never_say": {"en": "Words it never says", "hi": "शब्द जो यह कभी नहीं कहेगा"}
+  },
+  "locked": {"en": "Checked by the app", "hi": "ऐप जाँचता है"},
+  "bounds": {
+    "title": 200,
+    "step_title": 200,
+    "days": [1, 60],
+    "skill": 40,
+    "steps": [1, 15],
+    "point": 200,
+    "points": [1, 20],
+    "about": 600,
+    "longest": [10, 600],
+    "sentences": [1, 30],
+    "never_say": 10,
+    "never_word": 40,
+    "plan_title": 60
+  },
+  "new_plan": "_own"
+}

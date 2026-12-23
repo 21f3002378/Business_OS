@@ -1,13 +1,18 @@
-"""Step lists, text plans and checklists: data that the owner will change one day (D174).
+"""Step lists, text plans and checklists: data that the owner may change (D174, D304).
 
-Files of the catalogs ``steps``, ``texts`` and ``checklists``. A company's own copies come
-with sprint 36; now only these files. No industry words in this module."""
+Files of the catalogs ``steps``, ``texts`` and ``checklists``, and since sprint 47 a company's own
+versions of them (S47-03). The engine imports no service: the company's versions are read
+through a reader that ``app/services/company/definitions.py`` registers at start
+(``set_company_lists``). ``plan_for``, ``checklist_for`` and ``steps_for`` give the company's
+version (a pinned one, else its newest in use), else the file. No industry words in this module."""
 
 from __future__ import annotations
 
 import json
+import uuid
+from collections.abc import Callable
 from functools import cache, lru_cache
-from typing import Annotated, Self
+from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
@@ -149,3 +154,72 @@ def _forms_map() -> dict[str, str]:
 def steps_for_form(form_key: str) -> str | None:
     """The step list of the order form a company uses (S32-02)."""
     return _forms_map().get(form_key)
+
+
+# --- A company's own versions (S47-03, D304) ---------------------------------------------------
+
+# (company_id, kind, key, version or None) -> (body, version) of the company's row, or None
+ListReader = Callable[[uuid.UUID, str, str, int | None], tuple[dict[str, Any], int] | None]
+KINDS = ("steps", "checklist", "text")
+_MODELS: dict[str, type[BaseModel]] = {"steps": StepList, "checklist": Checklist, "text": TextPlan}
+_FILES: dict[str, Callable[[str], Any]] = {
+    "steps": get_steps,
+    "checklist": get_checklist,
+    "text": get_plan,
+}
+# The start of the key of a list the company made itself; no file has it
+OWN = "own_"
+_reader: list[ListReader] = []
+
+
+def set_company_lists(reader: ListReader) -> None:
+    """Registered once at start by the service that keeps the versions."""
+    _reader[:] = [reader]
+
+
+def file_of(kind: str, key: str) -> Any:
+    return _FILES[kind](key)
+
+
+def known(kind: str, key: str) -> bool:
+    """A key that a job file may name: a file, or a list of the company's own (checked against
+    the company when an own post is saved)."""
+    return file_of(kind, key) is not None or (key.startswith(OWN) and len(key) > len(OWN))
+
+
+def read_list(
+    kind: str, company_id: uuid.UUID | None, key: str, version: int | None = None
+) -> tuple[Any, str]:
+    """The list and the words of what was read: "key@2" for the company's version 2,
+    "key@file" for the file. A pinned ``version`` is read even when it is older."""
+    if company_id is not None and _reader:
+        found = _reader[0](company_id, kind, key, version)
+        if found is not None:
+            body, number = found
+            return _MODELS[kind].model_validate(body), f"{key}@{number}"
+    return file_of(kind, key), f"{key}@file"
+
+
+def plan_for(company_id: uuid.UUID | None, key: str, version: int | None = None) -> TextPlan | None:
+    return read_list("text", company_id, key, version)[0]
+
+
+def checklist_for(
+    company_id: uuid.UUID | None, key: str, version: int | None = None
+) -> Checklist | None:
+    return read_list("checklist", company_id, key, version)[0]
+
+
+def steps_for(
+    company_id: uuid.UUID | None, key: str, version: int | None = None
+) -> StepList | None:
+    return read_list("steps", company_id, key, version)[0]
+
+
+def from_case(case: dict[str, Any], kind: str, key: str) -> Any:
+    """The list of an exam case: the body the in-app exam put into the case (``lists``, by kind
+    and key), else the file. The file exams have no ``lists`` and grade as before."""
+    body = ((case.get("lists") or {}).get(kind) or {}).get(key)
+    if body:
+        return _MODELS[kind].model_validate(body)
+    return file_of(kind, key)

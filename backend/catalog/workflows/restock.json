@@ -12,6 +12,9 @@
       "once_per": "day"
     }
   ],
+  "may_change": [
+    {"key": "cover_days", "label": "Buy enough for", "hi": "इतने दिन का माल खरीदें", "unit": "days", "lowest": 7, "highest": 90, "default": 30}
+  ],
   "steps": [
     {"kind": "work", "key": "stock", "role": "inventory_manager", "task_type": "inv.stock_report", "only_once": true},
     {"kind": "work", "key": "supply", "role": "procurement_manager", "task_type": "inv.restock_plan", "after": ["stock"]},

@@ -104,7 +104,7 @@ The AI only reads, chooses from lists and writes sentences (D122). An owner's po
 
 ## Tasks
 
-### S47-01 The table `definitions` and the versions service (P0, 4 h)
+### S47-01 The table `definitions` and the versions service (P0, 4 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **The model** `app/models/definitions.py` (`CompanyScoped`, never deleted):
    - `seq`; `kind` (check `post`, `workflow`, `steps`, `checklist`, `text`); `key` String(64) (`own_1` for an own post; the workflow key; a list's key, `own_` + a slug for a new list or the file key for a copy); `version` int; `body` JSONB (the document, validated by the kind's model before saving); `state` (check `draft`, `probation`, `active`, `retired`); `based_on` String(100) null (`"file:quote:1"`, `"version:2"`); `change` JSONB (code's lines of what changed against the version before); `exam` JSONB null (posts: `{right, tried, dangerous, on, model, lines: [...]}`); `made_by` int null (the user id; null for the system, D249); `made_on` = `created_at`.
@@ -126,7 +126,7 @@ The AI only reads, chooses from lists and writes sentences (D122). An owner's po
 
 **Done when:** a test company saves a version of a checklist and of a workflow, the history shows "as it came" and "yours", and nothing is ever deleted.
 
-### S47-02 Runs and tasks keep their version (P0, 3 h)
+### S47-02 Runs and tasks keep their version (P0, 3 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **A run reads its own version** (`app/engine/workflows.py` `next_parts` and `_about_key_of`): the body of `definitions(kind="workflow", key, version=run.version)` when it exists, else the workflow row (runs from before this sprint, and workflows never changed, whose row is the file's version 1). A helper `run_doc(company_id, run_id) -> WorkflowDoc`; `process_plans` keeps showing the version in use.
 2. **Every change is a version:** `workflows.set_setting` becomes a thin call of `own_workflows.save_version` (S47-04) with one setting changed: it writes the version, updates the workflow row (`definition`, `version`) and audits `workflow.setting_changed` as today (the old event stays, so the CEO's card and `FollowUpDays.vue` keep working). `management.py`'s `change_setting` press goes through it unchanged.
@@ -144,7 +144,7 @@ The AI only reads, chooses from lists and writes sentences (D122). An owner's po
 
 **Done when:** a quote started before a settings change finishes with the old settings, one started after uses the new ones, and the task card says which version did it.
 
-### S47-03 The company's own step lists, checklists and text plans (group 5 left over) (P0, 4 h)
+### S47-03 The company's own step lists, checklists and text plans (group 5 left over) (P0, 4 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **Reading with a company** (`app/engine/abilities/lists.py`; the engine imports no service, so the lookup is a registered reader, the way `register_extra_lines` works): `set_company_lists(reader)` (registered at start by `app/services/company/definitions.py`); `plan_for(company_id, key, version=None)`, `checklist_for(...)`, `steps_for(...)`: the company's row of that version, else its newest `active` row, else the file (`get_plan` etc., unchanged). The abilities' `run` call these with `context.company_id`; `check_settings` (no company at load time) accepts a key that is a file **or** starts with `own_` (an own list is checked against the company when an own post is saved, S47-06).
 2. **Grading with a company:** `write.grade`, `check.grade`, `plan_steps.grade` read `case.get("lists")` first (the bodies the in-app exam puts into the case, S47-07), else the file, so the file exams run as today.
@@ -164,7 +164,7 @@ The AI only reads, chooses from lists and writes sentences (D122). An owner's po
 
 **Done when:** the owner's copy of the hand-in checklist with one more point is what `ab.check` reads in his company, version 2 in the history, and another company still reads the file.
 
-### S47-04 Your own version of a workflow (P0, 4.5 h)
+### S47-04 Your own version of a workflow (P0, 4.5 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **`may_change` in workflow files** (`workflow_doc.py`): `may_change: list[Changeable] = []`, `Changeable(key, label: Sentence, unit: Literal["days", "count"], lowest, highest, default)`; a key must not hold an amount (`_minor`, refused by the model). Data: `quote.json` gets `follow_up_after_days` ("Follow up after", days, 1 to 60, default 7) and `valid_days` ("A quote is valid for", days, 5 to 90); `restock.json` gets `cover_days` if its file has it (the builder reads the file; bounds 7 to 90). `workflows.SETTINGS` is replaced by `settings_of(company_id, key)` reading `may_change` of the workflow in use, so `management.py` lines 108 and 364 read data (its rule file still names `quote.follow_up_after_days`; a test pins that the rule's setting exists in the data). **A file version bump is not needed**: the field defaults to empty, and stored rows validate.
 2. **Steps that may be switched off:** `WorkStep.off: bool = False`, allowed only with `optional: true` (model check); `next_parts` skips an `off` step as it skips a step whose post is missing.
@@ -186,7 +186,7 @@ The AI only reads, chooses from lists and writes sentences (D122). An owner's po
 
 **Done when:** the quote's own version with 5 days is version 2, the follow-up comes after 5 days, and a crafted body with an unknown step is refused.
 
-### S47-05 History, differences and Go back (P0, 3.5 h)
+### S47-05 History, differences and Go back (P0, 3.5 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **Differences in plain words** (`definitions.differences(kind, before, after) -> list[str]`, code only, words from `versions.json`): for a workflow, each setting, each step switched off or on, each added wait; for a list, each step or item added, removed or changed, the title, the numbers; for a post, the title, the department, each work added or removed, the sorts, the lines added or removed, the examples changed ("Example 3 changed."), the list versions it uses; at most 12 lines, then "and N more changes".
 2. **Go back** `definitions.go_back(company_id, kind, key, version, actor)`: refuses the version in use ("This is the version in use.") and an unknown one; makes a new version with N's body (`based_on "version:N"`, `change` = the differences against the one in use); for a workflow also the row and `refresh_workflows` (S47-04); for a list the new version is what abilities read next; for a post see S47-08 (a post's new version is `draft` with N's exam, and the press **Use this version** follows); audit and event `definition.went_back {kind, key, from, to, new}`; one transaction.

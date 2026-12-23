@@ -14,7 +14,7 @@ from typing import Any
 from app.core.task_kinds import NeedsHelp, TaskContext
 from app.engine.abilities import Ability, Grade, Settings
 from app.engine.abilities.calendar import plan_dates
-from app.engine.abilities.lists import StepList, get_steps, steps_for_form
+from app.engine.abilities.lists import StepList, from_case, known, read_list, steps_for_form
 from app.engine.abilities.values import stands_in
 from app.engine.agent import Brief, answer_from_facts
 
@@ -39,7 +39,7 @@ class PlanStepsSettings(Settings):
 
 
 def _check_settings(settings: PlanStepsSettings) -> None:
-    if settings.steps is not None and get_steps(settings.steps) is None:
+    if settings.steps is not None and not known("steps", settings.steps):
         raise ValueError(f"steps: there is no step list {settings.steps!r}.")
 
 
@@ -131,12 +131,17 @@ def facts_of(steps: StepList, order: dict[str, Any], lines: list[str]) -> dict[s
     }
 
 
-def steps_of(settings: PlanStepsSettings, given: dict[str, Any]) -> StepList | None:
-    return get_steps(settings.steps or steps_for_form(given.get("form", "")) or "general_job")
+def steps_of(
+    settings: PlanStepsSettings, given: dict[str, Any], company_id: Any = None
+) -> tuple[StepList | None, str]:
+    """The step list and the words of what was read: the company's newest version (S47-03),
+    else the file."""
+    key = settings.steps or steps_for_form(given.get("form", "")) or "general_job"
+    return read_list("steps", company_id, key)
 
 
 def run(context: TaskContext, settings: PlanStepsSettings, given: dict[str, Any]) -> dict[str, Any]:
-    steps = steps_of(settings, given)
+    steps, used = steps_of(settings, given, context.company_id)
     if steps is None:
         raise NeedsHelp("There is no step list for this order.")
     order, lines = given.get("order") or {}, list(given.get("lines") or [])
@@ -175,6 +180,8 @@ def run(context: TaskContext, settings: PlanStepsSettings, given: dict[str, Any]
     return schedule(steps, kept, today, due) | {
         "form": given.get("form", ""),
         "by_model": answer is not None,
+        # The list version it really read, for the task card (S47-02)
+        "used": {"steps": used},
     }
 
 
@@ -182,7 +189,7 @@ def run(context: TaskContext, settings: PlanStepsSettings, given: dict[str, Any]
 
 
 def _steps_for_case(case: dict[str, Any]) -> StepList:
-    steps = get_steps(case["settings"]["steps"])
+    steps = from_case(case, "steps", case["settings"]["steps"])
     assert steps is not None
     return steps
 
