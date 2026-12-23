@@ -94,6 +94,11 @@
       "en": "Orders finished in the last {days} days: {count}.",
       "hi": "पिछले {days} दिनों में पूरे हुए ऑर्डर: {count}।"
     },
+    "products_sold_90d": {
+      "kind": "team",
+      "en": "Pieces of products sold in the last {days} days: {count}.",
+      "hi": "पिछले {days} दिनों में बिके प्रोडक्ट के नग: {count}।"
+    },
     "records_90d": {
       "kind": "team",
       "en": "Records written down in the last {days} days: {count}.",
@@ -151,8 +156,15 @@
       "kind": "add_team",
       "team": "social_media",
       "title": {"en": "Add the social media team", "hi": "सोशल मीडिया टीम जोड़ें"},
-      "about": {"en": "Two posts for people who plan and write what the business posts.", "hi": "दो पद, जो तय करें और लिखें कि बिज़नेस क्या पोस्ट करे।"},
-      "when": [{"fact": "finished_90d", "above": 4}, {"fact": "has_department", "equals": false}]
+      "about": {"en": "An AI manager who plans the month's posts and an AI writer who writes them; you post.", "hi": "एक AI मैनेजर जो महीने की पोस्ट की योजना बनाए और एक AI लेखक जो उन्हें लिखे; पोस्ट आप करें।"},
+      "when": [{"fact": "finished_90d", "above": 4}]
+    },
+    {
+      "kind": "add_team",
+      "team": "social_media",
+      "title": {"en": "Add the social media team", "hi": "सोशल मीडिया टीम जोड़ें"},
+      "about": {"en": "An AI manager who plans the month's posts and an AI writer who writes them; you post.", "hi": "एक AI मैनेजर जो महीने की पोस्ट की योजना बनाए और एक AI लेखक जो उन्हें लिखे; पोस्ट आप करें।"},
+      "when": [{"fact": "products_sold_90d", "above": 20}]
     },
     {
       "kind": "add_team",

@@ -1,0 +1,7 @@
+{
+  "about": "The words of one post of the business on one platform, from the facts only: what the post shows, why it matters to the reader, the contact line. Follow the tone. No price unless it is a fact, no discount, no promise, no date that is not given. Name only names of the facts.",
+  "must_contain": ["what"],
+  "longest": 160,
+  "names_from_facts": true,
+  "plain": "{label_lines}"
+}

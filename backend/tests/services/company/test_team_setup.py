@@ -48,7 +48,9 @@ def test_the_card_is_code_and_lists_posts_workflows_rules_needs_and_credits(stud
     assert card["team"]["title"] == "Social media team"
     assert card["team"]["department_there"] is False
     assert [(row["key"], row["kind"], row["ticked"]) for row in card["rows"]] == [
-        ("marketing_lead", "person", True),
+        # Zoya and Nikhil are for a person until their exams are saved (S46-01)
+        ("social_manager", "person", True),
+        ("post_writer", "person", False),
         ("social_writer", "person", False),
     ]
     assert card["needs_met"] and card["missing_need"] is None and card["by"] is None
@@ -74,19 +76,19 @@ def test_add_these_sets_up_posts_workflows_and_rules_in_one_transaction(studio, 
 
     monkeypatch.setattr(team_setup, "emit_event", broken)
     with pytest.raises(RuntimeError):
-        set_up(studio.company_id, "social_media", marketing_lead="Riya")
+        set_up(studio.company_id, "social_media", social_manager="Riya")
     db.session.rollback()
     assert count(Member, Member.company_id == studio.company_id) == before
     assert count(AuditEntry, AuditEntry.action == team_setup.SET_UP) == 0
     monkeypatch.undo()
 
-    done = set_up(studio.company_id, "social_media", marketing_lead="Riya", social_writer="Arjun")
-    assert done["posts"] == ["marketing_lead", "social_writer"] and not done["again"]
+    done = set_up(studio.company_id, "social_media", social_manager="Riya", social_writer="Arjun")
+    assert done["posts"] == ["social_manager", "social_writer"] and not done["again"]
     names = set(
         db.session.scalars(
             select(Member.display_name).where(
                 Member.company_id == studio.company_id,
-                Member.role_key.in_(["marketing_lead", "social_writer"]),
+                Member.role_key.in_(["social_manager", "social_writer"]),
             )
         )
     )
@@ -99,11 +101,11 @@ def test_add_these_sets_up_posts_workflows_and_rules_in_one_transaction(studio, 
 def test_the_same_press_twice_sets_up_once(studio):
     card = team_setup.card_of(studio.company_id, "social_media")
     group = uuid.UUID(card["group_id"])
-    rows = rows_of(card, marketing_lead="Riya")
+    rows = rows_of(card, social_manager="Riya")
     first = team_setup.apply(studio.company_id, "social_media", group, rows, actor=USER)
     again = team_setup.apply(studio.company_id, "social_media", group, rows, actor=USER)
     assert again["again"] and again["member_ids"] == first["member_ids"]
-    assert count(Member, Member.role_key == "marketing_lead") == 1
+    assert count(Member, Member.role_key == "social_manager") == 1
     assert count(AuditEntry, AuditEntry.action == team_setup.SET_UP) == 1
 
 
@@ -151,12 +153,12 @@ def test_without_hr_the_plain_list_is_kept_and_no_model_is_called(studio, monkey
     monkeypatch.setattr(
         FakeAdapter, "script", staticmethod(lambda request, route: asked.append(1) or {})
     )
-    done = set_up(studio.company_id, "social_media", marketing_lead="Riya", social_writer="Arjun")
+    done = set_up(studio.company_id, "social_media", social_manager="Riya", social_writer="Arjun")
     assert done["first_week_by"] is None
     found = team_setup.first_week_of(studio.company_id, "social_media")
     assert found["state"] == "written" and found["plain"] is True
     assert found["text"].startswith("New in the Social media team: Riya and Arjun.")
-    assert "Riya lists the five things" in found["text"]
+    assert "Riya plans the first month" in found["text"]
     assert team_setup.NO_PROBATION in found["text"]
     assert asked == [] and count(Task, Task.type == FIRST_WEEK) == 0
 
@@ -198,7 +200,7 @@ def test_the_first_week_list_is_checked_and_falls_back_to_code(studio, monkeypat
     )
     answers = [{"text": written}]
     monkeypatch.setattr(FakeAdapter, "script", staticmethod(lambda request, route: answers[0]))
-    done = set_up(studio.company_id, "social_media", marketing_lead="Riya", social_writer="Arjun")
+    done = set_up(studio.company_id, "social_media", social_manager="Riya", social_writer="Arjun")
     assert done["first_week_by"] == pooja.display_name
     assert team_setup.first_week_of(studio.company_id, "social_media")["state"] == "writing"
     task = db.session.scalars(select(Task).where(Task.type == FIRST_WEEK)).one()

@@ -34,6 +34,7 @@ FOLDERS = [
     "analysis",
     "teams",
     "research",
+    "social",
 ]
 
 

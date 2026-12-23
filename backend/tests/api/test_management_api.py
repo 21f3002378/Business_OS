@@ -104,11 +104,11 @@ def test_do_a_team_card_opens_it_and_add_these_closes_it(app, client, firm):
     assert status == 200 and body["opens"] == "team" and body["done"] is False
 
     status, team = get(client, "/teams/social_media/card", firm)
-    assert status == 200 and team["needs_met"] and team["rows"][0]["key"] == "marketing_lead"
-    rows = [{"key": "marketing_lead", "kind": "person", "name": "Riya"}]
+    assert status == 200 and team["needs_met"] and team["rows"][0]["key"] == "social_manager"
+    rows = [{"key": "social_manager", "kind": "person", "name": "Riya"}]
     body = {"group_id": team["group_id"], "rows": rows, "proposal_id": str(pid)}
     status, done = post(client, "/teams/social_media/set-up", firm, body)
-    assert status == 200 and done["posts"] == ["marketing_lead"] and done["again"] is False
+    assert status == 200 and done["posts"] == ["social_manager"] and done["again"] is False
     status, again = post(client, "/teams/social_media/set-up", firm, body)
     assert status == 200 and again["again"] is True
     status, listed = get(client, "/management/proposals?state=done", firm)
@@ -215,6 +215,6 @@ def test_another_company_gets_404_for_every_route(app, client, firm):
     with app.app_context():
         assert db.session.get(ManagementProposal, pid).state == "open"
         assert not db.session.scalars(
-            select(Member).where(Member.company_id == firm, Member.role_key == "marketing_lead")
+            select(Member).where(Member.company_id == firm, Member.role_key == "social_manager")
         ).first()
         db.session.remove()

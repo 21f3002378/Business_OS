@@ -2,6 +2,7 @@
 
 from app.engine.packs import Pack
 from app.packs.client_work.deliveries import register_extra_lines
+from app.packs.social.readers import register_material_reader, register_order_details
 from app.packs.video import models  # noqa: F401  (the tables join the metadata)
 from app.packs.video.api import bp
 from app.packs.video.brief import brief_facts
@@ -15,6 +16,7 @@ from app.packs.video.health import READERS as HEALTH_READERS
 from app.packs.video.leading import EDIT_KIND
 from app.packs.video.narrated import JOBS as NARRATED_JOBS
 from app.packs.video.narrated import SCRIPT_RECEIVER, SHOTS_RECEIVER, reminder_for_quote
+from app.packs.video.posts_material import final_clips, order_details
 from app.packs.video.receivers import (
     ANSWER_RECEIVER,
     CHAPTERS_RECEIVER,
@@ -100,3 +102,7 @@ PACK = Pack(
 
 # The message that sends a finished video reminds the owner of the AI label of a voice (S43-11)
 register_extra_lines(reminder_for_quote)
+
+# What the social media team may post from (S46-04): a finished video's details and short clips
+register_order_details(KEY, order_details)
+register_material_reader(KEY, final_clips)

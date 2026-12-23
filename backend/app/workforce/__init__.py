@@ -16,6 +16,7 @@ def load_abilities() -> None:
         pick_moments,
         pick_parts,
         pick_picture,
+        pick_posts,
         pick_sections,
         pick_shots,
         plan_steps,
@@ -41,6 +42,7 @@ def load_abilities() -> None:
         pick_shots.register_ability,
         analyse.register_ability,
         propose.register_ability,
+        pick_posts.register_ability,
     )
 
 

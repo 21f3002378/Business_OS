@@ -220,13 +220,13 @@ def test_an_unknown_scenario_names_the_ones_that_exist(app):
 
 
 def test_the_media_code_holds_no_trade_words_of_video_work():
-    """Short clips are data (kinds.json, forms, rules): the Python of the engine and the video
-    pack never names the trade (D194). The keys of data (`shorts_count`, `shorts_editor`) do not
-    match, because a word must stand alone."""
+    """Short clips are data (kinds.json, forms, rules): the Python of the engine and of the video
+    and social packs never names the trade (D194, S46-01). The keys of data (`shorts_count`,
+    `shorts_editor`) do not match, because a word must stand alone."""
     words = re.compile(r"\b(reels?|footage|shorts|podcasts?|stor(?:y|ies))\b", re.IGNORECASE)
     found = [
         f"{path.name}:{number}"
-        for folder in ("engine", "packs/video")
+        for folder in ("engine", "packs/video", "packs/social")
         for path in sorted((BACKEND / "app" / folder).rglob("*.py"))
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
         if words.search(line)

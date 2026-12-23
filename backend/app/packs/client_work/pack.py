@@ -29,6 +29,7 @@ from app.packs.client_work.jobs import notice_late_start_money
 from app.packs.client_work.leading import QUOTE_KIND
 from app.packs.client_work.morning_list import MORNING_LIST_KIND
 from app.packs.client_work.order_receiver import RECEIVER as ORDER_RECEIVER
+from app.packs.client_work.posts_material import finished_work
 from app.packs.client_work.quotes import PACK as KEY
 from app.packs.client_work.quotes import SEND_QUOTE_ACTION
 from app.packs.client_work.reading import READ_ENQUIRY_KIND
@@ -36,6 +37,7 @@ from app.packs.client_work.repeating import make_due as make_repeating_bills
 from app.packs.client_work.splitting import SPLIT_JOB_KIND
 from app.packs.client_work.studio_receivers import RECEIVERS as STUDIO_RECEIVERS
 from app.packs.client_work.support_receivers import RECEIVERS as SUPPORT_RECEIVERS
+from app.packs.social.readers import register_material_reader
 
 PACK = Pack(
     key=KEY,
@@ -90,3 +92,6 @@ PACK = Pack(
     datasets=DATASETS,
     health=HEALTH_READERS,
 )
+
+# Finished work for the social media team's plan (S46-04): read only for a company with the pack
+register_material_reader(KEY, finished_work)

@@ -74,7 +74,7 @@ def test_studio_sample_candidates_hold_the_social_media_team(app, ctx, owner_id)
     social = next(each for each in found if each.title == SOCIAL_MEDIA)
     assert social.kind == "add_team" and social.target == "social_media"
     cited = {fact["text"] for fact in facts if fact["id"] in social.facts}
-    assert "The company has no Marketing department." in cited
+    # Version 2 asks only for finished work (S46-01)
     assert any(text.startswith("Orders finished in the last 90 days:") for text in cited)
     finished = _signal(team_health.week_signals(company.id), "finished_90d")
     assert finished["count"] > 4

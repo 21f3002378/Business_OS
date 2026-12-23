@@ -312,6 +312,7 @@ def add_ai_post(company_id: uuid.UUID, key: str, *, name: str | None, actor: Act
         job, needs = _job_for(company, block)
         for department in needs:
             _ensure_department(company, department)
+        _ensure_pack(company, block.department)
         name = _free_name(company_id, name or block.name)
         spec = get_job(job.role, job.also)
         origin = origin_for(company, actor)
@@ -386,6 +387,7 @@ def mark_person(company_id: uuid.UUID, key: str, *, name: str, actor: Actor) -> 
         job, needs = _job_for(company, block)
         for department in needs:
             _ensure_department(company, department)
+        _ensure_pack(company, block.department)
         member = people.add_person(
             company_id,
             name=name or block.title,
@@ -479,6 +481,20 @@ def _take_over(company_id: uuid.UUID, lead: Member, block: MemberBlock, actor: A
     head = _head(company_id)
     if lead.id == head.id:
         return
+    # Two posts may lead one department (a marketing lead and the social media manager, S46-01):
+    # the first one held stays the head, and nobody moves to the second
+    lead_keys = [
+        each.key
+        for each in building_blocks().members
+        if each.leads and each.department == block.department and each.key != block.key
+    ]
+    if db.session.scalar(
+        scoped(Member, company_id)
+        .with_only_columns(Member.id)
+        .where(Member.role_key.in_(lead_keys), Member.status != "retired", Member.id != lead.id)
+        .limit(1)
+    ):
+        return
     for member in db.session.scalars(
         scoped(Member, company_id).where(
             Member.department_id == lead.department_id,
@@ -559,6 +575,8 @@ def _ensure_department(company: Company, key: str) -> None:
     if key == building_blocks().leadership.key:
         return
     if _department_id(company.id, key):
+        # The department is there already, perhaps from before it brought a pack (D283)
+        _ensure_pack(company, key)
         return
     block = next(each for each in building_blocks().departments if each.key == key)
     # "Studio" in a studio, "Projects" for projects: the name is fixed by code (D60, D167)
@@ -577,18 +595,40 @@ def _ensure_department(company: Company, key: str) -> None:
             data_origin="generated" if company.is_sample else "system",
         )
     )
-    if block.pack and not db.session.scalar(
-        scoped(CompanyPack, company.id).where(CompanyPack.pack_key == block.pack)
-    ):
-        db.session.add(
-            CompanyPack(
-                company_id=company.id,
-                pack_key=block.pack,
-                version=registered_packs()[block.pack].version,
-                data_origin="generated" if company.is_sample else "system",
-            )
-        )
     db.session.flush()
+    _ensure_pack(company, key)
+
+
+PACK_ADDED = "pack.added"
+
+
+def _ensure_pack(company: Company, department_key: str) -> None:
+    """The pack the department brings, switched on once (D283): also for a department that was
+    there before it brought one. Audited when it is new."""
+    block = next(
+        (each for each in building_blocks().departments if each.key == department_key), None
+    )
+    if block is None or not block.pack:
+        return
+    if db.session.scalar(scoped(CompanyPack, company.id).where(CompanyPack.pack_key == block.pack)):
+        return
+    row = CompanyPack(
+        company_id=company.id,
+        pack_key=block.pack,
+        version=registered_packs()[block.pack].version,
+        data_origin="generated" if company.is_sample else "system",
+    )
+    db.session.add(row)
+    db.session.flush()
+    details = {"pack": block.pack, "department": department_key}
+    audit(
+        company.id,
+        PACK_ADDED,
+        actor=Actor.system(),
+        target_type="company_pack",
+        target_id=row.id,
+        details=details,
+    )
 
 
 def _note(

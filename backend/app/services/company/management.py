@@ -265,6 +265,9 @@ def candidates(
         for made in _from_rule(company_id, rule, week, facts, language):
             if made["target"] in held_back or not made["facts"]:
                 continue
+            # Two rules may point to one team (S46-01): one card for each target, the first rule's
+            if any(each["target"] == made["target"] for each in found):
+                continue
             found.append(made | {"kind": rule.kind, "rank": rank})
     found = found[: int(data["most_candidates"])]
     return [Candidate(id=f"C{number}", **each) for number, each in enumerate(found, 1)]

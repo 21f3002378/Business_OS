@@ -1,0 +1,24 @@
+{
+  "about": "The rules of the month's plan of posts (S46-02, S46-04, D284): how much the model sees, how many new short clips a plan may ask, when the next month is planned, and the goals an owner chooses from.",
+  "most_material": 20,
+  "most_slots": 12,
+  "most_facts": 8,
+  "most_new_clips": 2,
+  "most_clip_sources": 1,
+  "plan_on_day": 25,
+  "fewest_days_ahead": 2,
+  "finished_within_days": 180,
+  "sold_within_days": 30,
+  "per_month": {"fewest": 1, "most": 12},
+  "most_tags": 15,
+  "most_contact_chars": 120,
+  "most_about_chars": 200,
+  "most_posts_a_week": 14,
+  "most_pack_mb": 1024,
+  "goals": [
+    {"key": "new_clients", "en": "Get new clients", "hi": "नए ग्राहक पाना"},
+    {"key": "show_work", "en": "Show finished work", "hi": "पूरा किया काम दिखाना"},
+    {"key": "sell_product", "en": "Sell more of a product", "hi": "किसी प्रोडक्ट को ज़्यादा बेचना"},
+    {"key": "known", "en": "Make the business known", "hi": "बिज़नेस को जाना-पहचाना बनाना"}
+  ]
+}

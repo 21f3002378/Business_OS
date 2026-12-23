@@ -89,7 +89,10 @@ def test_every_choice_of_departments_gives_a_company_that_works(ctx, lines):
         assert ("quote" in template.workflows) == quotes
         assert ("sales_manager" in {m.key for m in template.members}) == quotes
         assert {pack.key for pack in template.packs} == (
-            {"inventory"} & set(kept) | ({"client_work"} if quotes else set())
+            {"inventory"} & set(kept)
+            | ({"client_work"} if quotes else set())
+            # Marketing brings the social pack (S46-01, D283)
+            | ({"social"} if "marketing" in kept else set())
         )
 
 

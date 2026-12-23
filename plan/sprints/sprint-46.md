@@ -99,7 +99,7 @@ The outline's names `social.plan` and `social.write` are these two kinds of work
 
 ## Tasks
 
-### S46-01 The team, version 2, and the social pack (P0, 4 h)
+### S46-01 The team, version 2, and the social pack (P0, 4 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **The posts** (member blocks in `catalog/company/company.json`, `catalog_only: true`, department `marketing`):
    - `{"key": "social_manager", "name": "Zoya", "title": "Social media manager", "department": "marketing", "leads": true, "catalog_only": true, "jobs": [{"role": "social_manager"}]}`;
@@ -123,7 +123,7 @@ The outline's names `social.plan` and `social.write` are these two kinds of work
 
 **Done when:** in a test company the social team's card lists Zoya, Nikhil and the person post with four workflows and five rules, and **Add these** gives the company the `social` pack.
 
-### S46-02 The platforms and the words, as data (P0, 2 h)
+### S46-02 The platforms and the words, as data (P0, 2 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **`catalog/social/platforms.json`** (a new catalog folder `social`: `FOLDERS` in `app/engine/catalog/paths.py` and a line in `catalog/README.md`, "Social: platforms, the plan's rules, the export columns and the words of the Posts page, read by `app/packs/social/`"). One entry each for `youtube`, `instagram`, `linkedin`:
 
@@ -158,7 +158,7 @@ The outline's names `social.plan` and `social.write` are these two kinds of work
 
 **Done when:** the three platforms load, and a wrong limit or kind stops the app with a clear sentence.
 
-### S46-03 The tables (P0, 2.5 h)
+### S46-03 The tables (P0, 2.5 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **`social_plans`** (`app/packs/social/models.py`, `CompanyScoped`, never deleted): `seq`; `task_id` FK `tasks.id` (Zoya's task) null; `month` date (the first day); `goals` JSONB (the goal keys and words copied); `facts` JSONB (the fact lines used, copied); `by_code` bool; `state` (check `proposed`, `accepted`, `outdated`); `decided_by` int null (user ids are numbers, D249); `decided_at`; index `(company_id, created_at)`, `(company_id, state)`.
 2. **`social_posts`**: `seq`; `plan_id` FK `social_plans.id`; `platform` String(30) (a key of `platforms.json`); `format` String(30); `day` date; `at` String(5) (the usual time, shown only); `material` JSONB (code's line and its source `{type: "order" | "clip" | "item", id, file_ids, link}`); `new_clip` bool; `clip_file_id` FK `media_files.id` null; `because` JSONB (the cited goal and fact texts, copied); `texts` JSONB (`{label: text}`) and `texts_plain` bool; `show_price` bool default false; `state` (check `proposed`, `skipped`, `planned`, `waiting_for_clip`, `written`, `ready`, `posted`, `outdated`); `posted_by` int null, `posted_at`, `posted_link` String(300) null; `numbers` JSONB (from the newest export, S46-10); index `(company_id, created_at)`, `(company_id, day)`, `(company_id, state)`.
@@ -168,7 +168,7 @@ The outline's names `social.plan` and `social.write` are these two kinds of work
 
 **Done when:** the migration runs up, down one step and up, and the rule tests stay green.
 
-### S46-04 What Zoya may use, and the slots, by code (P0, 4 h)
+### S46-04 What Zoya may use, and the slots, by code (P0, 4 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **Settings** (`app/packs/social/settings.py`): stored in the `attributes` of the company's `social` pack row (no new table): `platforms` `{key: per_month}`, `goal`, `tags` (up to 15, each `#` and 2 to 30 letters or digits, Hindi allowed), `contact_line` (≤ 120 characters, checked like a text: no number that is not the company's phone, no promise word). `get_settings`, `save_settings(company_id, values, actor)` (owner only, audited `social.settings_saved`). No settings yet: the plan answers "Choose where you post first." (409).
 2. **May be posted** (`app/packs/social/material.py`): `set_may_post(company_id, enquiry_id, value, actor)` writes `attributes["may_post"] = {value, by, on}` of the order (audited `social.may_post_set`); an internal order is "ours" and may be posted unless switched off.
@@ -192,7 +192,7 @@ The outline's names `social.plan` and `social.write` are these two kinds of work
 
 **Done when:** for the sample studio the job gives 8 slots on 3 platforms and the allowed material with no client name; for the sample candle maker it gives photo slots and products.
 
-### S46-05 The ability `ab.pick_posts` (P0, 3.5 h)
+### S46-05 The ability `ab.pick_posts` (P0, 3.5 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **`app/engine/abilities/pick_posts.py`** (industry-free, registered in `app/workforce/__init__.py` as the others):
    - **Settings:** `to` (the receiver), `most_new_clips` (0 to 5, default 2), `most_clip_sources` (1).
@@ -215,7 +215,7 @@ The outline's names `social.plan` and `social.write` are these two kinds of work
 
 **Done when:** a plan of 8 slots is filled, checked and corrected with the stand-in model, and a broken answer gives code's own plan.
 
-### S46-06 The month plan: `social_month`, the leader, **Use this plan** (P0, 4 h)
+### S46-06 The month plan: `social_month`, the leader, **Use this plan** (P0, 4 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **`catalog/workflows/social_month.json`**:
 

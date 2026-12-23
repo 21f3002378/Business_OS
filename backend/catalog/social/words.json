@@ -1,0 +1,78 @@
+{
+  "about": "Every line of the Posts page that comes from the backend (S46-02): states, code's material and slot lines, the leader's headlines, the errors. English and Hindi; {name} stands for a value code fills in.",
+  "plan_states": {
+    "proposed": {"en": "Waits for your OK", "hi": "आपकी मंज़ूरी का इंतज़ार"},
+    "accepted": {"en": "In use", "hi": "इस्तेमाल में"},
+    "outdated": {"en": "Replaced by a newer plan", "hi": "नई योजना ने इसकी जगह ली"}
+  },
+  "post_states": {
+    "proposed": {"en": "Proposed", "hi": "प्रस्तावित"},
+    "skipped": {"en": "Not this one", "hi": "यह नहीं"},
+    "planned": {"en": "Planned", "hi": "तय"},
+    "waiting_for_clip": {"en": "Waits for the video team", "hi": "वीडियो टीम का इंतज़ार"},
+    "written": {"en": "Texts written", "hi": "टेक्स्ट लिखे गए"},
+    "ready": {"en": "Ready to post", "hi": "पोस्ट के लिए तैयार"},
+    "posted": {"en": "Posted", "hi": "पोस्ट हो गया"},
+    "outdated": {"en": "Replaced by a newer plan", "hi": "नई योजना ने इसकी जगह ली"}
+  },
+  "kinds": {
+    "video": {"en": "video", "hi": "वीडियो"},
+    "clip": {"en": "short clip", "hi": "छोटी क्लिप"},
+    "photo": {"en": "photo", "hi": "फ़ोटो"}
+  },
+  "material": {
+    "finished": {"en": "finished work", "hi": "पूरा किया काम"},
+    "minutes": {"en": "{count} min", "hi": "{count} मिनट"},
+    "seconds": {"en": "{count} s", "hi": "{count} सेकंड"},
+    "shapes": {
+      "16:9": {"en": "wide", "hi": "चौड़ा"},
+      "9:16": {"en": "upright", "hi": "खड़ा"},
+      "1:1": {"en": "square", "hi": "चौकोर"},
+      "4:5": {"en": "tall", "hi": "लंबा"}
+    },
+    "as_link": {"en": "delivered as a link", "hi": "लिंक से भेजा गया"},
+    "finished_ago": {"en": "finished {days} days ago", "hi": "{days} दिन पहले पूरा हुआ"},
+    "finished_today": {"en": "finished today", "hi": "आज पूरा हुआ"},
+    "gives_clips": {"en": "can give clips", "hi": "इससे क्लिप बन सकती हैं"},
+    "not_posted": {"en": "not posted yet", "hi": "अभी पोस्ट नहीं हुआ"},
+    "posted_on": {"en": "posted on {platforms}", "hi": "{platforms} पर पोस्ट हुआ"},
+    "sold": {"en": "{count} sold in 30 days", "hi": "30 दिनों में {count} बिके"},
+    "in_stock": {"en": "in stock", "hi": "स्टॉक में"},
+    "hook": {"en": "hook: {hook}", "hi": "शुरुआत: {hook}"}
+  },
+  "slots": {
+    "takes": {"en": "takes {what}", "hi": "{what} लेता है"},
+    "or": {"en": " or ", "hi": " या "}
+  },
+  "goal_product": {"en": "{goal}: {name}", "hi": "{goal}: {name}"},
+  "errors": {
+    "no_settings": {"en": "Choose where you post first.", "hi": "पहले चुनें कि आप कहाँ पोस्ट करते हैं।"},
+    "answered": {"en": "This plan was answered already.", "hi": "इस योजना का जवाब दिया जा चुका है।"},
+    "no_plan": {"en": "We could not find that plan.", "hi": "वह योजना नहीं मिली।"},
+    "no_zoya": {"en": "Add the social media team first: nobody plans the posts yet.", "hi": "पहले सोशल मीडिया टीम जोड़ें: अभी कोई पोस्ट की योजना नहीं बनाता।"},
+    "not_a_post": {"en": "Tick only posts of this plan.", "hi": "सिर्फ़ इसी योजना की पोस्ट चुनें।"},
+    "no_order": {"en": "We could not find that finished work.", "hi": "वह पूरा किया काम नहीं मिला।"},
+    "no_product": {"en": "We could not find that product.", "hi": "वह प्रोडक्ट नहीं मिला।"},
+    "bad_platform": {"en": "There is no platform {key}.", "hi": "{key} नाम का कोई प्लेटफ़ॉर्म नहीं है।"},
+    "per_month": {"en": "Posts a month: from {fewest} to {most}.", "hi": "महीने में पोस्ट: {fewest} से {most} तक।"},
+    "no_platform": {"en": "Tick at least one place where you post.", "hi": "कम से कम एक जगह चुनें जहाँ आप पोस्ट करते हैं।"},
+    "bad_goal": {"en": "Choose a goal of the list.", "hi": "सूची में से एक लक्ष्य चुनें।"},
+    "bad_tag": {"en": "{tag} is not a hashtag: a # and 2 to 30 letters or digits.", "hi": "{tag} हैशटैग नहीं है: एक # और 2 से 30 अक्षर या अंक।"},
+    "many_tags": {"en": "At most {most} hashtags.", "hi": "ज़्यादा से ज़्यादा {most} हैशटैग।"},
+    "tag_twice": {"en": "{tag} is there twice.", "hi": "{tag} दो बार है।"},
+    "long_contact": {"en": "The contact line: at most {most} characters.", "hi": "संपर्क की पंक्ति: ज़्यादा से ज़्यादा {most} अक्षर।"},
+    "contact_number": {"en": "The contact line may have no number but your phone number.", "hi": "संपर्क की पंक्ति में आपके फ़ोन नंबर के सिवा कोई नंबर नहीं हो सकता।"},
+    "contact_promise": {"en": "The contact line may not have a price or a promise: {words}.", "hi": "संपर्क की पंक्ति में कोई दाम या वादा नहीं हो सकता: {words}।"},
+    "long_about": {"en": "About this product: at most {most} characters.", "hi": "इस प्रोडक्ट के बारे में: ज़्यादा से ज़्यादा {most} अक्षर।"},
+    "bad_month": {"en": "Plan this month or a later one.", "hi": "इस महीने की या आगे की योजना बनाएँ।"}
+  },
+  "headlines": {
+    "social_month": {
+      "planned": {"en": "{name} planned {count} posts for {month}. They wait for your OK.", "hi": "{name} ने {month} के लिए {count} पोस्ट की योजना बनाई। वे आपकी मंज़ूरी का इंतज़ार कर रही हैं।"},
+      "planned_one": {"en": "{name} planned 1 post for {month}. It waits for your OK.", "hi": "{name} ने {month} के लिए 1 पोस्ट की योजना बनाई। वह आपकी मंज़ूरी का इंतज़ार कर रही है।"},
+      "nothing": {"en": "Nothing fits this month: allow some finished work to be posted.", "hi": "इस महीने कुछ फ़िट नहीं होता: कुछ पूरा किया काम पोस्ट करने की अनुमति दें।"},
+      "stopped": {"en": "{name} could not plan the month; nothing was kept.", "hi": "{name} महीने की योजना नहीं बना सकीं; कुछ नहीं रखा गया।"}
+    },
+    "done": {"en": "The work is done: {count} steps.", "hi": "काम हो गया: {count} कदम।"}
+  }
+}

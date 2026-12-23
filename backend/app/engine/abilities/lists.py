@@ -60,6 +60,22 @@ class Line(_Strict):
     # A line of several short pieces, "one | two | three"
     pieces: int | None = Field(default=None, ge=2, le=10)
     most_words_each: int | None = Field(default=None, ge=1, le=30)
+    # A line of hashtags, split by spaces, each starting with "#", from ``fewest`` to ``most``
+    # (S46-02). None, not False, when it is no such line: the other plans' layouts read the same
+    tags: bool | None = None
+    fewest: int | None = Field(default=None, ge=1, le=30)
+    most: int | None = Field(default=None, ge=1, le=30)
+
+    @model_validator(mode="after")
+    def _tag_line(self) -> Self:
+        if self.tags:
+            if self.fewest is None or self.most is None or self.fewest > self.most:
+                raise ValueError(f"{self.label}: a hashtag line needs fewest and most, in order")
+            if self.pieces or self.most_words_each or self.fewest_sentences or self.most_sentences:
+                raise ValueError(f"{self.label}: a hashtag line has no pieces and no sentences")
+        elif self.fewest is not None or self.most is not None:
+            raise ValueError(f"{self.label}: fewest and most are for a hashtag line")
+        return self
 
 
 class TextPlan(_Strict):

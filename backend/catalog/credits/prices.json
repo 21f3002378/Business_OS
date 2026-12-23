@@ -22,6 +22,8 @@
     "ab.analyse": 2,
     "an.price_check": 3,
     "ab.propose": 1,
-    "org.manage": 1
+    "org.manage": 1,
+    "ab.pick_posts": 2,
+    "social.lead": 1
   }
 }

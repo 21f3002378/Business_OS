@@ -1,13 +1,18 @@
 """S45-01: teams in the catalog. The loader is strict, the state and the credits are code."""
 
 import json
+import uuid
 
 import pytest
+from studio import USER
 
+from app.core.scope import scoped
 from app.engine.catalog.paths import catalog_dir
 from app.engine.catalog.workflow_files import _cached_workflows
 from app.extensions import db
 from app.models.company import CompanyPack
+from app.models.history import AuditEntry
+from app.models.org import Department
 from app.services.company import posts, teams
 from app.services.company.building_blocks import building_blocks
 from app.services.company.specs import get_role
@@ -45,10 +50,6 @@ def test_every_team_file_loads_and_names_only_real_posts_workflows_and_rules(app
                 assert blocks[key].department == team.department, (team.key, key)
             assert set(team.workflows) <= set(workflows)
             assert set(team.rules) <= teams.rules_of(team, workflows, blocks)
-        # Version 1 of the social media team has its two posts for people (sprint 46: version 2)
-        social = found["social_media"]
-        assert all(blocks[key].person_only for key in social.post_keys)
-        assert social.workflows == []
         # The studio's head work is a real job
         assert get_role("studio_lead").schedules
 
@@ -132,8 +133,92 @@ def test_credits_a_month_is_code_from_schedules_and_runs(app, ctx, owner_id):
     )
     assert one > 0
     assert teams.credits_a_month(company_id, "sales") == sales + 8 * one
-    # A team of posts for people costs nothing by itself
-    assert teams.credits_a_month(company_id, "social_media") == 0
+    # The social media team: one month plan a month, its leader and its work step (S46-01)
+    month = _cached_workflows(app.config["WORKFLOWS_DATA_DIR"])["social_month"]
+    plan = credits.price_for(month.lead.task_type, "normal") + sum(
+        credits.price_for(step.task_type, "normal") for step in month.work_steps
+    )
+    assert plan > 0
+    social = sum(
+        posts.get_post(company_id, key).credits_a_month for key in ("social_manager", "post_writer")
+    )
+    assert teams.credits_a_month(company_id, "social_media") == social + plan
+
+
+def test_social_media_team_version_two_loads_with_its_workflows_and_rules(app):
+    with app.app_context():
+        social = teams.load_teams(catalog_dir("teams"))["social_media"]
+        blocks = {block.key: block for block in building_blocks().members}
+        assert social.version == 2
+        assert social.post_keys == ["social_manager", "post_writer", "social_writer"]
+        assert social.required == ["social_manager"]
+        assert not blocks["social_manager"].person_only and blocks["social_manager"].leads
+        assert not blocks["post_writer"].person_only
+        assert blocks["social_writer"].person_only
+        # marketing_lead left the team; it stays in the catalog for people
+        assert "marketing_lead" in blocks
+        assert "social_month" in social.workflows
+        assert {"social_month.monthly", "post_writer.post_due"} <= set(social.rules)
+        assert social.runs_a_month["social_month"] == 1
+
+
+def _social_rows(company_id):
+    return db.session.scalars(
+        scoped(CompanyPack, company_id).where(CompanyPack.pack_key == "social")
+    ).all()
+
+
+def test_a_company_with_marketing_gets_the_social_pack_with_the_next_post(
+    app, ctx, owner_id, monkeypatch
+):
+    monkeypatch.setattr(posts, "exam_results", lambda role, work: (("ok",), True))
+    company_id = make_company(app, owner_id, name="Banyan Studio", template_key="service_firm")
+    # A company of the time before sprint 46: Marketing is there, and no pack came with it
+    db.session.add(
+        Department(
+            id=uuid.uuid4(), company_id=company_id, key="marketing", name="Marketing",
+            sort_order=9, data_origin="entered",
+        )
+    )  # fmt: skip
+    db.session.commit()
+    assert _social_rows(company_id) == []
+
+    posts.add_ai_post(company_id, "social_manager", name=None, actor=USER)
+    db.session.commit()
+    assert len(_social_rows(company_id)) == 1
+    added = db.session.scalars(
+        scoped(AuditEntry, company_id).where(AuditEntry.action == posts.PACK_ADDED)
+    ).all()
+    assert [each.details for each in added] == [{"pack": "social", "department": "marketing"}]
+    # The next post adds no second row and no second line in the log
+    posts.add_ai_post(company_id, "post_writer", name=None, actor=USER)
+    db.session.commit()
+    assert len(_social_rows(company_id)) == 1
+    assert (
+        len(
+            db.session.scalars(
+                scoped(AuditEntry, company_id).where(AuditEntry.action == posts.PACK_ADDED)
+            ).all()
+        )
+        == 1
+    )
+
+
+def test_with_marketing_lead_and_zoya_held_the_first_lead_stays_the_head(
+    app, ctx, owner_id, monkeypatch
+):
+    monkeypatch.setattr(posts, "exam_results", lambda role, work: (("ok",), True))
+    company_id = make_company(app, owner_id, name="Banyan Studio", template_key="service_firm")
+    meera = posts.mark_person(company_id, "marketing_lead", name="Meera", actor=USER)
+    writer = posts.mark_person(company_id, "social_writer", name="Ravi", actor=USER)
+    zoya = posts.add_ai_post(company_id, "social_manager", name=None, actor=USER)
+    nikhil = posts.add_ai_post(company_id, "post_writer", name=None, actor=USER)
+    db.session.commit()
+    ceo = posts.holder_of(company_id, "ceo")
+    # Both heads report to the CEO; the first one held stays the head of the others
+    assert meera.reports_to_id == ceo.id and zoya.reports_to_id == ceo.id
+    assert writer.reports_to_id == meera.id
+    assert nikhil.reports_to_id == meera.id
 
 
 def call(client, company_id):

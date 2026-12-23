@@ -27,5 +27,6 @@ file here, not a change in Python (D9, D174). The folder is read through one hel
 | `analysis/` | Datasets, functions, the words of fact lines, the weekly charts and the price check rules | `app/engine/tools/analysis/` |
 | `teams/` | Teams: posts, workflows, rules and needs of each team | `app/services/company/teams.py` |
 | `research/` | Research: notes on kinds of business for the Researcher, each file naming its sources | `app/services/company/research.py` |
+| `social/` | Social: platforms, the plan's rules, the export columns and the words of the Posts page | `app/packs/social/` |
 
 Trade words (candle, reel, footage ...) may be used here and nowhere in the Python code (D194).

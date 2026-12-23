@@ -1,0 +1,11 @@
+{
+  "key": "social_month",
+  "version": 1,
+  "title": "The month's posts",
+  "lead": {"role": "social_manager", "task_type": "social.lead"},
+  "schedules": [{"key": "monthly", "label": "On the 25th of each month at 8:00", "cron": "0 8 25 * *"}],
+  "steps": [
+    {"kind": "job", "key": "material", "job": "social.material"},
+    {"kind": "work", "key": "plan", "role": "social_manager", "task_type": "ab.pick_posts.month", "after": ["material"]}
+  ]
+}
