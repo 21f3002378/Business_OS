@@ -1,5 +1,7 @@
 <script setup>
-import { RouterLink, RouterView } from 'vue-router'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
+
+const route = useRoute()
 
 /** Everything the owner decides about the company, on one page with five parts. */
 const PARTS = [
@@ -24,6 +26,7 @@ const PARTS = [
       v-for="part in PARTS"
       :key="part.name"
       :to="{ name: part.name }"
+      :class="{ 'router-link-active': route.meta.under === part.name }"
     >
       {{ part.label }}
     </RouterLink>

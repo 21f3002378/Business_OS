@@ -277,7 +277,7 @@ The AI only reads, chooses from lists and writes sentences (D122). An owner's po
 
 **Done when:** a passed own post is added on probation, does its work on a pasted message, and its job card, desk and catalog card open without an error.
 
-### S47-09 The pages of your own post (P0, 6 h)
+### S47-09 The pages of your own post (P0, 6 h) — done 2026-12-22 (pages of your own post; browser check later)
 
 1. **Route:** `frontend/src/views/OwnPostView.vue` at `/control/team/own/:key?` (`name: 'own-post'`, owner only, `meta.under: 'team'`); on the Team page a part **Your own posts** (each with its state chip, exam line, **Open**) and one button **Make your own post**.
 2. **Components** (`frontend/src/components/control/own/`):
@@ -305,7 +305,7 @@ The AI only reads, chooses from lists and writes sentences (D122). An owner's po
 
 **Done when:** in the browser the quote's own version is made and gone back from, and a checklist copy is saved as a version, on both widths.
 
-### S47-11 Tests across the sprint and the made-up examples (P1, 1 h)
+### S47-11 Tests across the sprint and the made-up examples (P1, 1 h) — done 2026-12-22 (whole path test with the stand-in)
 
 1. **`tests/own_posts_data.py`**: the made-up design and the 5 examples of the checkpoint (a made-up candle shop's messages: "Do you ship to Pune? How many days?", "bhai 6 jar wali candles ka rate kya hai?", "The lid of my order came broken", "Can I get my name on a jar?", "kal tak mil jayega kya?"), their sorts (`price_question`, `order`, `complaint`, `other`), must-say and never-say words ("promise", "free", "guaranteed"); made-up names only. Python test data may hold trade words (the rule covers `app/` only), but the builder keeps them out of `app/`.
 2. **`test_the_whole_own_post_path_with_the_stand_in`**: design → save → exam → add → ask → reply → a new version → exam → use → go back → use, checking the states, the versions on the task cards and that nothing is deleted.

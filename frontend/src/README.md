@@ -21,7 +21,7 @@ screen are in `i18n/` (English, and Hindi for the pages in `pages.hi.json`).
 | `common/` | Used in three areas or more: `LoadError`, `CopyText`, `SpeakButton`, `ListenButton`, `StatTile`, `SidePanel`, `MemberKindTag`, `WhatsAppButton` |
 | `frame/` | The frame: top bar, bottom bar, account menu, icon, brand mark, sample banner |
 | `home/` | The home page and the work drawer: tasks, approvals, the brief, key numbers |
-| `results/` | How a finished job shows its result (funds check, payment reminders, purchase plan ...) |
+| `results/` | How a finished job shows its result (funds check, payment reminders, purchase plan ...); `resultViewOf(type)` also finds the view of an own post's work |
 | `office/` | The office and its people: employee panel, job card, org tree, trust levels, hiring |
 | `people/` | People on the team, skill packs |
 | `talk/`, `conversation/`, `writing/` | Talking with the CEO, the chat rooms, writing help |
@@ -29,7 +29,7 @@ screen are in `i18n/` (English, and Hindi for the pages in `pages.hi.json`).
 | `money/` | Money by way, money that came in, open bills |
 | `stock/` | Goods and stock movements, importing goods |
 | `builder/` | Making a new company |
-| `control/` | The "this company" page: agreements, my data, notices, rules, the order form; the workflow editor and the editors of the company's own lists (sprint 47) |
+| `control/` | The "this company" page: agreements, my data, notices, rules, the order form; the workflow editor and the editors of the company's own lists (sprint 47); `control/own/` the form, test and desk box of your own post (S47-09) |
 | `versions/` | The history of a version with **Go back** (`HistoryPanel`), used by the workflow, list, order form and own post pages (sprint 47) |
 
 A component used by one area lives in that area's folder. When a second and third area use it,

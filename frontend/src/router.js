@@ -150,6 +150,13 @@ export const routes = [
           },
           { path: 'team', name: 'team', component: () => import('@/views/TeamView.vue') },
           {
+            // Make your own post, and the page of one (S47-09)
+            path: 'team/own/:key?',
+            name: 'own-post',
+            component: () => import('@/views/OwnPostView.vue'),
+            meta: { under: 'team' },
+          },
+          {
             path: 'this-company',
             name: 'this-company',
             component: () => import('@/views/ThisCompanyView.vue'),

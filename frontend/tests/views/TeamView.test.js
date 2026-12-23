@@ -2,7 +2,9 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import PrimeVue from 'primevue/config'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 
+import { listOwnPosts } from '@/api/ownPosts.js'
 import { addAiPost, listPosts, removePost, tryPost } from '@/api/posts.js'
 import { getTask } from '@/api/tasks.js'
 import { useOrgStore } from '@/stores/org.js'
@@ -11,6 +13,7 @@ import { useSessionStore } from '@/stores/session.js'
 import TeamView from '@/views/TeamView.vue'
 
 import { ME } from '../helpers.js'
+import { ownLine } from '../ownPosts.js'
 
 vi.mock('@/api/posts.js', () => ({
   listPosts: vi.fn(),
@@ -43,6 +46,7 @@ const CEO = post({
 })
 
 vi.mock('@/api/tasks.js', () => ({ getTask: vi.fn() }))
+vi.mock('@/api/ownPosts.js', () => ({ listOwnPosts: vi.fn() }))
 
 let wrapper
 
@@ -53,11 +57,21 @@ beforeEach(() => {
   const session = useSessionStore()
   session.user = ME.user
   session.memberships = ME.memberships
+  listOwnPosts.mockResolvedValue({ posts: [] })
 })
 afterEach(() => wrapper?.unmount())
 
 async function show() {
-  wrapper = mount(TeamView, { global: { plugins: [PrimeVue] } })
+  const Empty = { template: '<div />' }
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/control/team', name: 'team', component: Empty },
+      { path: '/control/team/own/:key?', name: 'own-post', component: Empty },
+    ],
+  })
+  await router.push('/control/team')
+  wrapper = mount(TeamView, { global: { plugins: [PrimeVue, router] } })
   await flushPromises()
 }
 const button = (label) => wrapper.findAll('button').find((b) => b.text().includes(label))
@@ -223,5 +237,34 @@ describe('the catalog', () => {
     expect(useTalkStore().outbox).toBe('I want to sell online')
     expect(useTalkStore().open).toBe(true)
     expect(addAiPost).not.toHaveBeenCalled()
+  })
+
+  it('shows the owner his own posts in their own part, with Open and one button to make one', async () => {
+    listPosts.mockResolvedValue({
+      posts: [CEO, post(), post({ key: 'own_1', title: 'Instagram reply helper', own: true, version: 1 })],
+    })
+    listOwnPosts.mockResolvedValue({
+      posts: [ownLine({ exam_line: 'Passed: 5 of 5, 23 Dec', state: 'probation', state_label: 'On probation', holder: 'ai', holder_name: 'Zara' })],
+    })
+    await show()
+
+    const own = wrapper.find('[data-own-post="own_1"]')
+    expect(own.text()).toContain('Instagram reply helper')
+    expect(own.text()).toContain('On probation')
+    expect(own.text()).toContain('Passed: 5 of 5, 23 Dec')
+    expect(own.text()).toContain('AI employee: Zara')
+    expect(own.find('a').attributes('href')).toBe('/control/team/own/own_1')
+    expect(wrapper.findAll('a').some((a) => a.text() === 'Make your own post')).toBe(true)
+    // Not twice: the list of posts below leaves it out
+    expect(wrapper.find('[data-post="own_1"]').exists()).toBe(false)
+    expect(wrapper.find('[data-post="finance_manager"]').exists()).toBe(true)
+  })
+
+  it('never shows the part of own posts to staff', async () => {
+    useSessionStore().selectedCompanyId = 'c-real'
+    listPosts.mockResolvedValue({ posts: [CEO] })
+    await show()
+    expect(wrapper.text()).not.toContain('Your own posts')
+    expect(listOwnPosts).not.toHaveBeenCalled()
   })
 })

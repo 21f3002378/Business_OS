@@ -8,7 +8,7 @@ import { computed, ref, watch } from 'vue'
 import { dismissTask, retryTask } from '@/api/tasks.js'
 import ApprovalCard from '@/components/home/ApprovalCard.vue'
 import LoadError from '@/components/common/LoadError.vue'
-import { resultViews } from '@/components/results/index.js'
+import { resultViewOf } from '@/components/results/index.js'
 import TaskLine from '@/components/home/TaskLine.vue'
 import TaskRuns from '@/components/home/TaskRuns.vue'
 import JobFeedback from '@/components/home/JobFeedback.vue'
@@ -64,7 +64,7 @@ useFollowing(
 const who = computed(() => org.nameOf(task.value?.member_id))
 const teller = computed(() => org.nameOf(task.value?.contact_id ?? task.value?.member_id))
 const state = computed(() => (task.value ? taskState(task.value) : null))
-const resultView = computed(() => (task.value?.result ? resultViews[task.value.type] : null))
+const resultView = computed(() => (task.value?.result ? resultViewOf(task.value.type) : null))
 
 /**
  * @param {'retry' | 'dismiss'} name

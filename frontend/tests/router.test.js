@@ -22,6 +22,8 @@ const OWNER_PAGES = [
   ['/control/decisions', 'decisions'],
   ['/control/rules', 'rules'],
   ['/control/workflows', 'workflows'],
+  ['/control/team/own', 'own-post'],
+  ['/control/team/own/own_1', 'own-post'],
   ['/control/this-company', 'this-company'],
 ]
 

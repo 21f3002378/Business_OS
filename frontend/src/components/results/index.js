@@ -5,6 +5,7 @@ import HireAnswer from './HireAnswer.vue'
 import ManagementWeek from './ManagementWeek.vue'
 import MoneyReport from './MoneyReport.vue'
 import MorningBrief from './MorningBrief.vue'
+import OwnResult from './OwnResult.vue'
 import PaymentReminders from './PaymentReminders.vue'
 import PriceCheck from './PriceCheck.vue'
 import PurchasePlan from './PurchasePlan.vue'
@@ -23,3 +24,13 @@ export const resultViews = {
   'org.manage': ManagementWeek,
   'org.morning_brief': MorningBrief,
 }
+
+/** The work of an owner's own post: "ab.sort.own_1_1" (S47-09). */
+const OWN_WORK = /^ab\.[a-z_]+\.own_\d+_\d+$/
+
+/**
+ * How a task of this type shows its result; null: its headline.
+ * @param {string} type
+ * @returns {import('vue').Component | null}
+ */
+export const resultViewOf = (type) => resultViews[type] ?? (OWN_WORK.test(type) ? OwnResult : null)

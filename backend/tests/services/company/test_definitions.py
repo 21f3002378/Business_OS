@@ -176,3 +176,43 @@ def test_every_save_is_audited_with_its_event_in_one_transaction(studio, monkeyp
         )
     db.session.rollback()
     assert [row.version for row in _rows(studio.company_id, "checklist", CHECKLIST)] == [1, 2]
+
+
+def _shown(data, path=""):
+    """Every word the app shows in the user's language: each ``{"en": ..., "hi": ...}``."""
+    if isinstance(data, dict):
+        if "en" in data:
+            yield path, data
+            return
+        for key, value in data.items():
+            yield from _shown(value, f"{path}.{key}" if path else key)
+    elif isinstance(data, list):
+        for number, value in enumerate(data):
+            yield from _shown(value, f"{path}[{number}]")
+
+
+def _holes(text: str) -> list[str]:
+    return sorted(part.split("}")[0] for part in text.split("{")[1:])
+
+
+def test_every_shown_word_of_versions_lists_and_own_posts_has_a_hindi_line():
+    """S47-12: versions.json, own_lists.json and own_posts.json carry Hindi wherever the page
+    shows a word in the user's language, with the same places for code's values. The exam's
+    result lines and the refusals stay in English, as every error of the app does."""
+    from app.services.company import own_posts
+
+    found = [
+        *_shown(definitions.words(), "versions"),
+        *_shown(own_lists.data(), "own_lists"),
+        *_shown(
+            {key: own_posts.data()[key] for key in ("abilities", "schedules", "words")},
+            "own_posts",
+        ),
+    ]
+    assert len(found) > 90
+    for path, entry in found:
+        assert entry.get("hi") or not entry["en"], path
+        assert _holes(entry["en"]) == _holes(entry.get("hi", "")), path
+    labels = [each["label"] for each in own_posts.data()["abilities"]]
+    assert all(each["hi"] for each in labels) and len(labels) == 5
+    assert definitions.said("states", "probation", "hi") == "परख पर"
