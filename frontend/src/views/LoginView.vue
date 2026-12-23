@@ -36,6 +36,10 @@ async function submit() {
     error.value = 'Enter your email and password.'
     return
   }
+  if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) {
+    error.value = 'That does not look like an email address.'
+    return
+  }
   busy.value = true
   try {
     await session.login(email.value.trim(), password.value)

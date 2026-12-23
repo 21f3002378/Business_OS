@@ -110,6 +110,11 @@ async function submit() {
         >
           {{ error }}
         </Message>
+        <p v-if="error && !found">
+          <RouterLink :to="{ name: 'login' }">
+            Back to log in
+          </RouterLink>
+        </p>
         <p v-if="finished">
           Your password is changed.
           <RouterLink :to="{ name: 'login' }">

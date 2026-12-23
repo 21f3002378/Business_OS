@@ -77,7 +77,7 @@ async function submit() {
             />
           </div>
           <div class="field">
-            <label for="register-password">Password</label>
+            <label for="register-password">Password (at least 10 characters)</label>
             <Password
               v-model="password"
               input-id="register-password"
