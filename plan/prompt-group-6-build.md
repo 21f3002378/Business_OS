@@ -56,7 +56,7 @@ plan/README.md; from sprint 35 also docs/structure.md when folders changed. Then
 STOPS (D200). No push and no merge before my yes.
 - Stop C, after sprint 40: S40-08 (the try list plan/reports/stop-c-try.md, the three office-panel drafts in plan/drafts/).
 - Stop D, after sprint 43: its last task (plan/reports/stop-d-try.md).
-- Stop E, after sprint 47: its last task (plan/reports/stop-e-try.md, plan/reports/group-6-review.md).
+- Stop E, after sprint 47: its last task (plan/reports/stop-e-try.md, plan/reports/group-6-report.md).
 At each stop give me three lines (what is new, what did not work, what comes next), the try list (at most 45 minutes), the cost of the measuring so
 far, and the question: "Push all branches of group 6 so far and merge sprint-4x into main when CI is green?" Then stop. After my yes: push, wait
 for CI to be green (read it from the public GitHub API), merge with --no-ff, push main; then go on with the next sprint, starting with my findings.

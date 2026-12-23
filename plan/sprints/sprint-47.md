@@ -312,7 +312,7 @@ The AI only reads, chooses from lists and writes sentences (D122). An owner's po
 
 **Done when:** the whole path passes with the stand-in model in CI.
 
-### S47-12 Hindi, docs and the sprint report (P0, 1.5 h)
+### S47-12 Hindi, docs and the sprint report (P0, 1.5 h) — documents written; checkpoints pending (2026-12-23)
 
 1. **Hindi:** every page line of S47-09 and S47-10 in `i18n/pages.hi.json`; `catalog/company/versions.json`, `own_lists.json`, `catalog/abilities/own_posts.json` en and hi.
 2. **Docs:** `docs/structure.md` (a row "Your own post, versions (sprint 47)": `app/models/definitions.py`; `app/services/company/definitions.py`, `own_posts.py`, `own_workflows.py`, `own_lists.py`; `app/workforce/own_exam.py`; `app/api/definitions.py`; the change of `lists.py`, `workflows.py`, `workflow_doc.py`, `workflow_files.py` (`check_workflow`), `write.py` (`must_say`); data `catalog/company/versions.json`, `own_lists.json`, `catalog/abilities/own_posts.json`, `catalog/texts/_own.json`, `may_change` in `quote.json`; pages `OwnPostView.vue`, `WorkflowsView.vue`, `components/control/own/`, `VersionHistory.vue`, `WorkflowEditor.vue`, `OwnListsPanel.vue` and the list editors; and a line in "Where to put a new …": "A version of a company's own definition → `definitions`, through `definitions.save`"); `docs/workflows.md` (a part "Your own version": `may_change`, `off`, added waits, runs keep their version); `plan/post-recipe.md` ("Who makes posts": the owner's row becomes "Sprint 47: the form, 5 examples, probation"; the part "Posts made by HR or an owner" says what was built); `app/engine/README.md` (`lists.py` reads company lists through a registered reader); `catalog/README.md`.
@@ -355,7 +355,7 @@ On this laptop, sample companies only (the model may read them):
 
 **Done when:** each point above has its result written into the group report (what was seen, the calls and the cost), or a clear reason with the time it waits for.
 
-### S47-15 The whole group, checked (P0, 3.5 h)
+### S47-15 The whole group, checked (P0, 3.5 h) — documents written; checkpoints pending (2026-12-23)
 
 1. **Backend:** `ruff check . && ruff format --check .`; `pytest -n 4` in the background, never two runs at once.
 2. **Frontend:** from `/C/vscoding/...`: `npm run lint && npm test && npm run build`.
@@ -367,7 +367,7 @@ On this laptop, sample companies only (the model may read them):
 
 **Done when:** every check is green, the browser check has a screenshot of each page at both widths, and the errors table has no new row.
 
-### S47-16 The close of group 6, and stop E (P0, 3 h)
+### S47-16 The close of group 6, and stop E (P0, 3 h) — documents written; checkpoints pending (2026-12-23)
 
 1. **`plan/reports/group-6-report.md`** (one file; the build prompt's line "group-6-review.md" is changed to this name in the same commit):
    - **In short** (5 lines): what the group built, from the cleaning out (34, 35) to your own post (47);

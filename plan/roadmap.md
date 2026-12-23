@@ -1,5 +1,9 @@
 # Roadmap: from sprint 9 to the competition
 
+**State of 2026-12-23: group 6 is built** (sprints 34 to 47; 34 to 43 in `main` since stop D, 44 to 47 on local branches). **Stop E waits for
+Mohit:** the [try list](reports/stop-e-try.md) (about 45 minutes), the [group report](reports/group-6-report.md), then his yes to the push and the
+merge. The live checkpoints of sprints 44 to 47 are done on 24 Dec (after the daily AI limit resets) before the stop E message.
+
 **State of 2026-12-21:** group 5 (sprints 30 to 33) is merged into `main`. Its sprints 34 to 36 are replaced by **group 6, sprints 34 to 47**
 ([plan](group-6-plan.md), D176). Mohit looks at three stops:
 - **C** after 40: talking-head videos from start to end;
@@ -23,7 +27,7 @@ The demo date moved four months (D177). Going online comes in the group after gr
 | 44 | The analyst's toolbox: Tara answers questions with charts, Excel in and out, the price check (built 2026-12-23; the live checkpoint is repeated before stop E) | [Board](sprints/sprint-44.md), [report](reports/sprint-44-report.md) |
 | 45 | Management sets up teams: the CEO's weekly look with cards, HR, the Researcher, the catalog panel, chart zoom, orders between teams (built 2026-12-23; the live checkpoint is repeated before stop E) | [Board](sprints/sprint-45.md), [report](reports/sprint-45-report.md) |
 | 46 | The social media team: Zoya plans the month, Nikhil writes the texts, the week's pack, numbers from exports (built 2026-12-23; Nikhil's last exam run and the live checkpoint before stop E) | [Board](sprints/sprint-46.md), [report](reports/sprint-46-report.md) |
-| 47 | Your own agent, and versions, then stop E | [Outline](sprints/sprint-47.md) |
+| 47 | Your own agent, and versions, then stop E (built 2026-12-23; the live checkpoints of 44 to 47 and Nikhil's last exam run on 24 Dec; **stop E waits for Mohit**) | [Board](sprints/sprint-47.md), [report](reports/sprint-47-report.md), [group report](reports/group-6-report.md), [try list](reports/stop-e-try.md) |
 
 **State of 2026-12-15: agreed by Mohit** (D92): the order, going online in the middle of January, and ready on 25 February for the competition at the end
 of that month (D89, D93). After Mohit's review of group 1 (D110 to D117) sprints 14 to 19 got new content. **Group 3 (sprints 16 to 21) is planned again in one go** (D129),

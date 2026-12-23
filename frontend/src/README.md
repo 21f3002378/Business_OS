@@ -31,6 +31,8 @@ screen are in `i18n/` (English, and Hindi for the pages in `pages.hi.json`).
 | `builder/` | Making a new company |
 | `control/` | The "this company" page: agreements, my data, notices, rules, the order form; the workflow editor and the editors of the company's own lists (sprint 47); `control/own/` the form, test and desk box of your own post (S47-09) |
 | `versions/` | The history of a version with **Go back** (`HistoryPanel`), used by the workflow, list, order form and own post pages (sprint 47) |
+| `numbers/` | The Numbers page: Tara's answer card, its chart and its table (sprint 44) |
+| `social/` | The Posts page of the social media team: the week's pack, the plan, the calendar, what Zoya may use, numbers from exports, settings (sprint 46) |
 
 A component used by one area lives in that area's folder. When a second and third area use it,
 it moves to `common/`.
