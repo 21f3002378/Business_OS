@@ -355,6 +355,16 @@ function stateOf(line) {
 </template>
 
 <style scoped>
+.page {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.example,
+.table-text {
+  max-width: 100%;
+}
+
 .kinds {
   display: flex;
   flex-wrap: wrap;

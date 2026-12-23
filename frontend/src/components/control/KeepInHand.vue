@@ -103,6 +103,10 @@ async function save() {
 </template>
 
 <style scoped>
+.panel {
+  padding: 1rem;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

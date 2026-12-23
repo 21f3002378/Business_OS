@@ -129,6 +129,10 @@ async function save() {
 </template>
 
 <style scoped>
+.panel {
+  padding: 1rem;
+}
+
 .version {
   font-size: 0.875rem;
 }

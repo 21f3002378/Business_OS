@@ -53,6 +53,32 @@ const WORDS = {
   booked: 'Work',
   given_back: 'Given back',
 }
+const WORK_NAMES = {
+  'inv.restock': 'Restock plan',
+  'inv.stock_report': 'Stock report',
+  'fin.money_report': 'Money report',
+  'an.weekly_numbers': 'Weekly numbers',
+  'fin.payment_reminders': 'Payment reminders',
+  'cw.quote': 'Quote',
+  'cw.invoice': 'Invoice',
+  'org.hire': 'Hiring',
+  'pm.split_job': 'Splitting a job',
+  'org.job_feedback': 'Job feedback',
+  'ab.fill_form': 'Filling an order form',
+  'ab.write': 'Writing a text',
+  'ab.plan_steps': 'Planning steps',
+  'ab.check': 'Checking work',
+  'ab.chase': 'Reminding a client',
+  'ab.sort': 'Sorting a message',
+  'ab.answer': 'Answering a question',
+  'ab.analyse': 'Looking at the numbers',
+  'an.price_check': 'Price check',
+  'ab.propose': 'Proposing a change',
+  'org.manage': 'The weekly look',
+  'ab.pick_posts': 'Choosing posts',
+  'org.own_exam': 'Test of your own post',
+}
+const nameOf = (kind) => WORK_NAMES[kind] ?? kind
 const kinds = computed(() => Object.entries(credits.state?.prices ?? {}))
 </script>
 
@@ -125,7 +151,7 @@ const kinds = computed(() => Object.entries(credits.state?.prices ?? {}))
           v-for="[kind, price] in kinds"
           :key="kind"
         >
-          {{ kind }}: {{ price }}
+          {{ nameOf(kind) }}: {{ price }}
         </li>
       </ul>
       <p class="muted">

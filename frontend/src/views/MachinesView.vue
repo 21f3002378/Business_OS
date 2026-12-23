@@ -42,7 +42,7 @@ const facts = computed(() =>
 
 <template>
   <section class="machines">
-    <h2>Machines</h2>
+    <h1>Machines</h1>
     <p class="muted">
       The computers that do video work for you. Each one says every minute that it is here, and what it can do.
     </p>
@@ -107,6 +107,10 @@ const facts = computed(() =>
 </template>
 
 <style scoped>
+.panel {
+  padding: 1rem;
+}
+
 .machines {
   display: flex;
   flex-direction: column;

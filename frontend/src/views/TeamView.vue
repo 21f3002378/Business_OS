@@ -273,7 +273,7 @@ const person = (post) =>
           <span
             v-else
             class="muted"
-          >Nobody yet</span>
+          >&nbsp;Nobody yet</span>
         </div>
         <p>{{ post.does }}</p>
         <details

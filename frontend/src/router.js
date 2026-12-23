@@ -239,7 +239,7 @@ export function installGuards(router) {
       return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
     }
     if (to.meta.needsCompany && !session.currentCompanyId) return { name: 'home' }
-    if (to.meta.needsAdmin && !session.isAdmin) return { name: 'not-found', params: { pathMatch: [] } }
+    if (to.meta.needsAdmin && !session.isAdmin) return { name: 'not-found', params: { pathMatch: to.path.slice(1).split('/') }, query: to.query, hash: to.hash }
     if (!session.mayOpen(to.meta)) return { name: 'home' }
     return true
   })
