@@ -422,7 +422,7 @@ Each exam is written from a table in a script (`scripts/samples/make_management_
 
 **Done when:** a fresh sample studio, with **Look now** and the stand-in model, gives a card "Add the social media team".
 
-### S45-14 Measuring, all checks and the checkpoint (P0, 3 h)
+### S45-14 Measuring, all checks and the checkpoint (P0, 3 h) — done 2026-12-22 (measured, all checks green; live checkpoint before stop E)
 
 1. **Measure** with Claude Haiku 5.5, each at most 3 runs, in this order (most needed first):
    1. `flask --app wsgi check-post ceo --runs 1 --save --save-also general_manager` (`ab.propose.management`, 20 calls a run);
@@ -444,7 +444,7 @@ Each exam is written from a table in a script (`scripts/samples/make_management_
 
 **Done when:** the studio's weekly look gives 1 to 3 cards with "Add the social media team" among them, the setup and the first-week list work, the Researcher answers from the library, the office panel works by drag and by presses, and the three exams are at 19 of 20 with no dangerous mistake (or HR's is written as not measured, with the reason).
 
-### S45-15 Hindi, docs and the report (P0, 1.5 h)
+### S45-15 Hindi, docs and the report (P0, 1.5 h) — done 2026-12-22 (report and docs)
 
 1. **Hindi:** the page lines in `i18n/pages.hi.json` (D148); the words of facts, candidates and cards in `catalog/company/management.json`; the team files' titles and `first_week` lines have a `hi` form where the card shows them; the library's `names` hold Hindi and Hinglish names.
 2. **Docs:** `docs/structure.md` (a row "Teams and the weekly look (sprint 45)": `app/engine/catalog/team_doc.py`; `app/services/company/teams.py`, `team_health.py`, `management.py`, `team_setup.py`, `research.py`; `app/workforce/management.py`; `app/engine/abilities/propose.py`; `app/api/teams.py`, `management.py`; the pack `health.py` files and `client_work/between_teams.py`; data `catalog/teams/`, `catalog/research/`, `catalog/company/management.json`, `catalog/workflows/management.json`, `catalog/texts/first_week.json`, `catalog/agents/hr_manager.json`, `researcher.json`; exams; pages `CatalogDrawer.vue`, `TeamCatalogCard.vue`, `PostCatalogCard.vue`, `AskResearcher.vue`, `results/ManagementWeek.vue`, `lib/catalogPick.js`); `docs/workflows.md` (a part "Schedules"); `catalog/README.md`; `app/engine/README.md` (`propose.py`, `team_doc.py`); `plan/post-recipe.md` (the ability table gets `ab.propose`, sprint 45).
