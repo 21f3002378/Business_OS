@@ -16,6 +16,8 @@ written through the same services with their own days, as ``made_up`` writes the
 business, and with the pieces, the hours and the rounds of the work. No model is asked for it.
 Its last jobs were finished late this week, one with a round beyond the quote (S45-13), so the
 weekly look has something to say; the look itself is never run here: the owner presses Look now.
+Some jobs of the past may be posted, and ``"social"`` gives the settings of the Posts page
+(S46-13); no plan is made here: the owner presses Plan the month once the team is there.
 """
 
 from __future__ import annotations
@@ -48,6 +50,8 @@ from app.packs.client_work import jobs as client_jobs
 from app.packs.client_work.enquiries import add_enquiry
 from app.packs.client_work.models import Delivery, Enquiry, PriceItem, Quote
 from app.packs.client_work.prices import add_price_item
+from app.packs.social import material
+from app.packs.social import settings as social_settings
 from app.scenarios.base import Key, Name, Strict, Text
 from app.scenarios.loader import mark_as_old_news
 from app.scenarios.made_up import PastJob, _PastJob
@@ -87,6 +91,8 @@ class SampleJob(PastJob):
 
     rounds: int = Field(ge=1, le=3)
     hours: float | None = Field(default=None, ge=0.25, le=200, multiple_of=0.25)
+    # The owner's **May be posted**: the client agreed that the work may be shown (S46-13)
+    may_post: bool = False
 
     @model_validator(mode="after")
     def finished(self) -> Self:
@@ -295,6 +301,10 @@ class OrdersSample:
         # What happened so far reaches the posts first, as before (the price list, clients)
         self.run()
         self._write_past(Past.model_validate(self.data["past"]))
+        if "social" in self.data:
+            social_settings.sample_settings(
+                self.company_id, self.data["social"]["settings"], actor=self.owner
+            )
         mark_as_old_news(self.company_id)
         db.session.commit()
         if self.kept:
@@ -312,6 +322,7 @@ class OrdersSample:
         }
         until = today_in(get_company(self.company_id))
         plan: list[tuple[date, float, Any]] = []
+        shown: list[_PastJob] = []
         for job in past.jobs:
             happens = _PastJob(
                 self.company_id,
@@ -324,6 +335,8 @@ class OrdersSample:
                 contacts=contacts,
             )
             work = _PastWork(self, happens, job, past)
+            if job.may_post:
+                shown.append(happens)
             accepted = until - timedelta(days=job.accepted or 0)
             done = until - timedelta(days=job.done[-1])
             # After the yes (2) and before the last part is done (3), as in real life
@@ -335,6 +348,8 @@ class OrdersSample:
         # In the order of the days, because quotes and invoices are numbered
         for _, _, step in sorted(plan, key=lambda each: each[:2]):
             step()
+        for happens in shown:
+            material.set_may_post(self.company_id, happens.enquiry_id, True, actor=self.owner)
 
     # --- One order, as far as it goes ---
 

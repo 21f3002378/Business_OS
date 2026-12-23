@@ -10,10 +10,16 @@
     {"post": "post_writer"},
     {"post": "social_writer"}
   ],
-  "workflows": ["social_month"],
-  "rules": ["social_month.monthly", "post_writer.post_due"],
+  "workflows": ["social_month", "social_clips", "social_week", "social_stats"],
+  "rules": [
+    "social_month.monthly",
+    "social_week.weekly",
+    "social_clips.plan_accepted",
+    "social_stats.export_saved",
+    "post_writer.post_due"
+  ],
   "needs": {"packs": [], "lines": [], "machine": []},
-  "runs_a_month": {"social_month": 1},
+  "runs_a_month": {"social_month": 1, "social_week": 4, "social_stats": 2, "social_clips": 1},
   "first_week": [
     "{social_manager} plans the first month from the work you allowed to be posted.",
     "{post_writer} writes the texts of the first week's posts.",

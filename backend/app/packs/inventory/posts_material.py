@@ -108,3 +108,15 @@ def check_photo_owner(company_id: uuid.UUID, item_id: uuid.UUID, role: str) -> N
 def photo_still_needed(media: MediaFile) -> bool:
     """A product's photo stays while the product is for sale: the daily clean-up leaves it."""
     return product_of(media.company_id, media.owner_id) is not None
+
+
+def price_text(company_id: uuid.UUID, item_id: uuid.UUID) -> str | None:
+    """The sale price of an active product as the owner reads it, for a post whose owner ticked
+    "Show the price" (S46-08); None when it has none."""
+    from app.core.money import format_money
+    from app.services.company.companies import get_company
+
+    item = product_of(company_id, item_id)
+    if item is None or item.sale_price_minor is None:
+        return None
+    return format_money(int(item.sale_price_minor), get_company(company_id).currency)

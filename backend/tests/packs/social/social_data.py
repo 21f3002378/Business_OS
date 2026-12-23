@@ -139,3 +139,97 @@ def words_on(company_id: uuid.UUID, file: MediaFile) -> None:
         )
     )
     db.session.flush()
+
+
+def a_plan(company_id: uuid.UUID, rows: list[dict], *, state: str = "accepted", month=None):
+    """A plan with its posts, as the receiver and **Use this plan** leave them. Each row may give
+    platform, format, day, material, new_clip, state, texts, clip_file_id."""
+    from datetime import date
+
+    from app.packs.social.models import SocialPlan, SocialPost
+
+    month = month or date(2026, 12, 1)
+    plan = SocialPlan(
+        id=uuid.uuid4(),
+        company_id=company_id,
+        month=month,
+        goals=[{"id": "G1", "key": "show_work", "text": "Show finished work"}],
+        state=state,
+        data_origin="entered",
+    )
+    db.session.add(plan)
+    db.session.flush()
+    made = []
+    for row in rows:
+        post = SocialPost(
+            id=uuid.uuid4(),
+            company_id=company_id,
+            plan_id=plan.id,
+            platform=row.get("platform", "instagram"),
+            format=row.get("format", "photo"),
+            day=row.get("day", month.replace(day=16)),
+            at=row.get("at", "19:00"),
+            material=row.get(
+                "material",
+                {
+                    "kind": "photo",
+                    "title": "Gift box",
+                    "about": "Three pieces in a paper box.",
+                    "text": "photo, 'Gift box'",
+                    "source": {"type": "item", "id": str(uuid.uuid4()), "file_ids": []},
+                },
+            ),
+            new_clip=row.get("new_clip", False),
+            clip_file_id=row.get("clip_file_id"),
+            texts=row.get("texts", {}),
+            because=["Show finished work"],
+            state=row.get("state", "planned"),
+            data_origin="entered",
+        )
+        db.session.add(post)
+        made.append(post)
+    db.session.commit()
+    return plan, made
+
+
+def with_team(company_id: uuid.UUID, monkeypatch, posts=("social_manager", "post_writer")):
+    """Zoya and Nikhil (and their workflows and rules), as **Add these** sets them up."""
+    from app.services.company import posts as company_posts
+    from app.services.company import team_setup
+
+    monkeypatch.setattr(company_posts, "exam_results", lambda role, work: (("ok",), True))
+    team_setup.apply(
+        company_id, "social_media", uuid.uuid4(), [{"key": key} for key in posts], actor=USER
+    )
+    db.session.commit()
+
+
+def dispatch(studio, *, skip=()) -> list:
+    """Events into tasks, and the tasks done, until nothing is left; tasks of the workflows in
+    ``skip`` are put aside (returned) and not done."""
+    from datetime import UTC, datetime
+
+    from sqlalchemy import select
+
+    from app.engine import dispatcher
+    from app.engine.execution import execute_task
+    from app.models.work import Task, Workflow, WorkflowRun
+
+    aside = []
+    while dispatcher.dispatch_events(datetime.now(UTC), company_id=studio.company_id)[0] or (
+        studio.sent_jobs
+    ):
+        while studio.sent_jobs:
+            task_id = studio.sent_jobs.pop(0)[0]
+            key = db.session.scalar(
+                select(Workflow.key)
+                .join(WorkflowRun, WorkflowRun.workflow_id == Workflow.id)
+                .join(Task, Task.workflow_run_id == WorkflowRun.id)
+                .where(Task.id == task_id)
+            )
+            if key in skip:
+                aside.append(task_id)
+                continue
+            execute_task(task_id)
+    db.session.expire_all()
+    return aside

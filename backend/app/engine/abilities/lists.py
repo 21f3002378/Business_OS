@@ -95,6 +95,11 @@ class TextPlan(_Strict):
     layout: tuple[Line, ...] = ()
     # A name-like word (a capital letter, not the first word of a sentence) must stand in the facts
     names_from_facts: bool = False
+    # Words that may never stand in the text, not even when a fact has them (S46-08); a receiver
+    # adds more from ``given`` (a platform's own words)
+    never_say: tuple[Annotated[str, StringConstraints(min_length=1, max_length=40)], ...] = ()
+    # The fact whose list every hashtag of the text must come from (S46-08)
+    tags_from: Key | None = None
     # What code writes when the model could not: {fact_key} stands for a fact; empty = a list
     plain: str = Field(default="", max_length=600)
 

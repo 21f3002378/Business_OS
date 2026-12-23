@@ -60,7 +60,7 @@
     }
   ],
   "past": {
-    "about": "Finished jobs of the last 90 days, written through the same services with their own days (S44-14). Every number of days is so many days before today. 'hours' are what the editor wrote at the hand-in; two jobs have none. The long edits earn the least an hour. The last three were finished only yesterday, after their last day, so the weekly look sees late work; one of them took a round more than the quote has (S45-13).",
+    "about": "Finished jobs of the last 90 days, written through the same services with their own days (S44-14). Every number of days is so many days before today. 'hours' are what the editor wrote at the hand-in; two jobs have none. The long edits earn the least an hour. The last three were finished only yesterday, after their last day, so the weekly look sees late work; one of them took a round more than the quote has (S45-13). Five finished jobs may be posted (\"may_post\", S46-13): their made-up clients agreed.",
     "enquiry": "Hello, could you do this for us: {work}? The files are in our shared folder.",
     "pay_within_days": 7,
     "piece": {
@@ -261,7 +261,8 @@
           38
         ],
         "rounds": 2,
-        "hours": 5
+        "hours": 5,
+        "may_post": true
       },
       {
         "client": "Nova Dance Academy",
@@ -317,7 +318,8 @@
           26
         ],
         "rounds": 1,
-        "hours": 2.25
+        "hours": 2.25,
+        "may_post": true
       },
       {
         "client": "Green Spoon Kitchen",
@@ -336,7 +338,8 @@
           19
         ],
         "rounds": 3,
-        "hours": 6
+        "hours": 6,
+        "may_post": true
       },
       {
         "client": "Coastal Cycle Club",
@@ -392,7 +395,8 @@
           9
         ],
         "rounds": 1,
-        "hours": 4.5
+        "hours": 4.5,
+        "may_post": true
       },
       {
         "client": "Lotus Home Bakers",
@@ -446,7 +450,8 @@
           5
         ],
         "rounds": 3,
-        "hours": 2.5
+        "hours": 2.5,
+        "may_post": true
       },
       {
         "client": "Maple Leaf Tutors",
@@ -464,6 +469,28 @@
         "hours": 5
       }
     ]
+  },
+  "social": {
+    "about": "The settings of the Posts page (S46-13), as the owner would save them. Zoya and Nikhil are not in ai_posts: the owner adds the social media team through its card, then presses Plan the month. Every hashtag is made up.",
+    "settings": {
+      "platforms": {
+        "youtube": 2,
+        "instagram": 4,
+        "linkedin": 2
+      },
+      "goal": "new_clients",
+      "tags": [
+        "#videoediting",
+        "#reels",
+        "#contentcreator",
+        "#smallbusiness",
+        "#podcast",
+        "#youtubetips",
+        "#editing",
+        "#framesforward"
+      ],
+      "contact_line": "Write to us through the form on our website."
+    }
   },
   "orders": [
     {

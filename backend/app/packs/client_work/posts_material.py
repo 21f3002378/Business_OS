@@ -22,8 +22,10 @@ from app.models.contact import Contact
 from app.packs.client_work.models import Delivery, Enquiry, Quote, QuoteLine
 from app.packs.social.readers import MAY_POST, Material, details_of
 
-# Where a clip order made by a talk remembers that talk (``video/clip_orders.ASKED_BY``)
+# Where a clip order made by a talk remembers that talk (``video/clip_orders.ASKED_BY``), and the
+# talk of a clip order that a plan of posts asked for (``CLIPS_OF``, S46-07)
 ASKED_BY = "asked_by"
+CLIPS_OF = "clips_of"
 
 
 def _own_switch(enquiry: Enquiry) -> bool | None:
@@ -49,7 +51,7 @@ def may_post_of(company_id: uuid.UUID, ids: Iterable[uuid.UUID]) -> dict[uuid.UU
         if own is not None:
             found[key] = own
             continue
-        parent = (row.attributes or {}).get(ASKED_BY)
+        parent = (row.attributes or {}).get(CLIPS_OF) or (row.attributes or {}).get(ASKED_BY)
         if row.internal and parent:
             try:
                 parent_id = uuid.UUID(str(parent))

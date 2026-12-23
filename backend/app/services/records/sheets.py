@@ -266,6 +266,11 @@ def _as_number(value: Any) -> float | None:
         return None
 
 
+# The same reading of a cell for other readers of a saved sheet (the social exports, S46-10)
+as_date = _as_date
+as_number = _as_number
+
+
 def _key_of(label: str, taken: set[str]) -> str:
     key = re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")
     key = re.sub(r"^[0-9_]+", "", key)[:30] or "column"

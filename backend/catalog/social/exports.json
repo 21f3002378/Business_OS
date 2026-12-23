@@ -1,0 +1,38 @@
+{
+  "about": "How code recognises an export of each platform and reads its rows (S46-10, D290). Column names are matched without case. Made-up column lists from general knowledge of 2026-12 (no web search, D169), day_formats are the platform's own way of writing a day (month first in the US way), tried before the sheets' formats; checked once by the builder against the made-up samples of scripts/samples/make_social_exports.py; check each against a real export before going online. A row whose cell is one of total_words is a total, wherever it stands, and is left out.",
+  "total_words": ["total", "totals", "grand total", "कुल"],
+  "exports": [
+    {
+      "platform": "youtube",
+      "recognise": ["content", "video title", "video publish time", "views"],
+      "title": "video title",
+      "day": "video publish time",
+      "day_formats": ["%b %d, %Y"],
+      "id": "content",
+      "numbers": {"views": "views", "watch_hours": "watch time (hours)", "likes": "likes", "comments": "comments", "shares": "shares"},
+      "seconds": "duration",
+      "clip_below_seconds": 61
+    },
+    {
+      "platform": "instagram",
+      "recognise": ["post id", "publish time", "permalink", "post type"],
+      "title": "description",
+      "day": "publish time",
+      "day_formats": ["%m/%d/%Y %H:%M", "%Y-%m-%dT%H:%M:%S%z"],
+      "link": "permalink",
+      "id": "post id",
+      "numbers": {"views": "views", "likes": "likes", "comments": "comments", "shares": "shares", "saves": "saves"},
+      "kind": {"column": "post type", "values": {"ig reel": "clip", "reel": "clip", "ig image": "photo", "image": "photo", "ig carousel": "photo", "carousel": "photo", "ig video": "video"}}
+    },
+    {
+      "platform": "linkedin",
+      "recognise": ["post title", "post link", "created date", "impressions"],
+      "title": "post title",
+      "day": "created date",
+      "day_formats": ["%m/%d/%Y"],
+      "link": "post link",
+      "numbers": {"views": "impressions", "likes": "reactions", "comments": "comments", "shares": "reposts"},
+      "kind": {"column": "post type", "values": {"video": "video", "image": "photo", "photo": "photo", "document": "photo"}}
+    }
+  ]
+}

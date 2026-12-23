@@ -2,7 +2,12 @@
 
 from app.engine.packs import Pack
 from app.packs.client_work.deliveries import register_extra_lines
-from app.packs.social.readers import register_material_reader, register_order_details
+from app.packs.social.readers import (
+    ClipSource,
+    register_clip_source,
+    register_material_reader,
+    register_order_details,
+)
 from app.packs.video import models  # noqa: F401  (the tables join the metadata)
 from app.packs.video.api import bp
 from app.packs.video.brief import brief_facts
@@ -16,7 +21,7 @@ from app.packs.video.health import READERS as HEALTH_READERS
 from app.packs.video.leading import EDIT_KIND
 from app.packs.video.narrated import JOBS as NARRATED_JOBS
 from app.packs.video.narrated import SCRIPT_RECEIVER, SHOTS_RECEIVER, reminder_for_quote
-from app.packs.video.posts_material import final_clips, order_details
+from app.packs.video.posts_material import final_clips, finals_for, order_details, order_for_posts
 from app.packs.video.receivers import (
     ANSWER_RECEIVER,
     CHAPTERS_RECEIVER,
@@ -106,3 +111,5 @@ register_extra_lines(reminder_for_quote)
 # What the social media team may post from (S46-04): a finished video's details and short clips
 register_order_details(KEY, order_details)
 register_material_reader(KEY, final_clips)
+# ... and the short clips a plan of posts asks for (S46-07)
+register_clip_source(KEY, ClipSource(order=order_for_posts, finals=finals_for))

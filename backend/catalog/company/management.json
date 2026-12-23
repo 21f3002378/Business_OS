@@ -94,6 +94,19 @@
       "en": "Orders finished in the last {days} days: {count}.",
       "hi": "पिछले {days} दिनों में पूरे हुए ऑर्डर: {count}।"
     },
+    "posts_not_marked": {
+      "kind": "bad",
+      "department": "marketing",
+      "with_before": true,
+      "en": "{team}: {count} posts of the last 7 days are not marked as posted.",
+      "hi": "{team}: पिछले 7 दिनों की {count} पोस्ट पोस्ट हुई के रूप में नहीं चिह्नित हैं।"
+    },
+    "clips_late": {
+      "kind": "bad",
+      "department": "marketing",
+      "en": "{team}: {count} posts waited for a short clip past their day.",
+      "hi": "{team}: {count} पोस्ट अपने दिन के बाद भी छोटी क्लिप का इंतज़ार कर रही थीं।"
+    },
     "products_sold_90d": {
       "kind": "team",
       "en": "Pieces of products sold in the last {days} days: {count}.",

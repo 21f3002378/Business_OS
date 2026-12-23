@@ -148,6 +148,22 @@ def workflow_of(target: dict) -> str | None:
     return target.get("workflow") or target.get("playbook")
 
 
+def about_from_event(
+    company_id: uuid.UUID, key: str, rule_key: str, payload: dict[str, Any]
+) -> str | None:
+    """What a run started by an event is about: the payload field its rule names
+    (``about_from``). Read from the workflow, so rules installed earlier find it too."""
+    workflow = db.session.scalar(scoped(Workflow, company_id).where(Workflow.key == key))
+    if workflow is None:
+        return None
+    doc = WorkflowDoc.model_validate(workflow.definition)
+    rule = next((rule for rule in doc.starts_when if f"{doc.key}.{rule.key}" == rule_key), None)
+    if rule is None or not rule.about_from:
+        return None
+    value = payload.get(rule.about_from)
+    return str(value) if value else None
+
+
 def start_workflow(
     company_id: uuid.UUID,
     key: str,

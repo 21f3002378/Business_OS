@@ -247,7 +247,7 @@ The outline's names `social.plan` and `social.write` are these two kinds of work
 
 **Done when:** in a test company the month run keeps a plan of 8 proposed posts, and **Use this plan** with 7 ticks gives 7 planned posts and 1 skipped.
 
-### S46-07 Short clips from the video team: `social_clips` (P0, 4 h)
+### S46-07 Short clips from the video team: `social_clips` (P0, 4 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **`make_clip_order`** (`app/packs/video/clip_orders.py`): the body of `clip_order` becomes `make_clip_order(company_id, *, talk_id, asked_by, count, settings, copy_from_order=True)`; `clip_order` (the podcast's maker) calls it with `asked_by = talk_id` and the count from `count_field`, so sprint 42's behaviour and tests stay byte for byte. `clip_order_of(company_id, asked_by)` finds by `asked_by`.
 2. **The subject maker `social_clip_order`** (`app/packs/social/clips.py`, registered in the social pack): `parent = {"plan_id": …}` → the plan's `waiting_for_clip` posts (all from one talk, by S46-05) → `make_clip_order(talk_id, asked_by=plan_id, count=len(posts), settings)`, with `posted_on` set to the plan's platforms; a plan whose talk lost its final cut → `NeedsHelp("The talk has no final file any more, so no clips can be made.")`.
@@ -264,7 +264,7 @@ The outline's names `social.plan` and `social.write` are these two kinds of work
 
 **Done when:** **Use this plan** with 2 new clips from one talk gives one internal order of 2 clips that `video_shorts` makes (with the stand-in model and fake media jobs), and both posts get their clip.
 
-### S46-08 Nikhil's texts: `ab.write` with a platform's rules (P0, 4 h)
+### S46-08 Nikhil's texts: `ab.write` with a platform's rules (P0, 4 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **`ab.write` learns from `given`** (`app/engine/abilities/write.py`, `lists.py`), the way `_with_sentences` works:
    - `lists.Line` gets `tags: bool = False`, `fewest`, `most` (a hashtag line: pieces split by spaces, each starts with `#`); `TextPlan` gets `never_say: tuple[str, ...] = ()` and `tags_from: Key | None` (the fact whose list the hashtags must come from).
@@ -284,7 +284,7 @@ The outline's names `social.plan` and `social.write` are these two kinds of work
 
 **Done when:** for one Instagram clip post and one YouTube video post, Nikhil's texts are kept within the platform's limits with the stand-in model, and a hashtag of his own is refused.
 
-### S46-09 The week's pack: `social_week` (P0, 3 h)
+### S46-09 The week's pack: `social_week` (P0, 3 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **`catalog/workflows/social_week.json`**: lead `social_manager` `social.lead`; `schedules` `{key: "weekly", label: "Every Monday at 8:00", cron: "0 8 * * 1"}`; one step `{"kind": "job", "key": "week", "job": "social.week"}`.
 2. **The job `social.week`**: the accepted posts of the next 7 days; each `planned` post with no texts → `social.post_due {post_id}` (one event each, at most `most_posts_a_week` 14, data); the result lists the week (ready, waits for texts, waits for the video team) for the leader's headline. A post of an earlier week still not `posted` stays in "Earlier, not marked as posted" (no change by itself). The owner's press **Make this week's pack** (`POST .../social/weeks/start`, owner only) starts the same run at once, once a day (idempotency `social_week:owner:<company day>`).
@@ -295,7 +295,7 @@ The outline's names `social.plan` and `social.write` are these two kinds of work
 
 **Done when:** on a Monday (fake clock) the week's posts get their texts asked once, and the zip holds the files and texts of the week.
 
-### S46-10 Numbers from the platforms' exports: `social_stats` (P0, 4.5 h)
+### S46-10 Numbers from the platforms' exports: `social_stats` (P0, 4.5 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **`catalog/social/exports.json`**: for `youtube`, `instagram`, `linkedin` the column names that recognise the export (casefold, en; for example YouTube "Content", "Video title", "Video publish time", "Views", "Watch time (hours)", "Impressions click-through rate (%)"; Instagram "Post ID", "Description", "Publish time", "Permalink", "Post type", "Views", "Reach", "Likes", "Shares", "Comments", "Saves"; LinkedIn "Post title", "Post link", "Created date", "Impressions", "Clicks", "Reactions", "Comments", "Reposts"), which column is the link, the title, the day and each number; the "Total" words; the hint lines ("From YouTube's zip, upload the file Table data.csv.", "LinkedIn gives .xls: open it in Excel and save it as .xlsx."). Made-up column lists checked once by the builder against a made-up sample; the file says so.
 2. **Upload** `POST .../social/exports/look` and `.../save` (owner only): `sheets.look` and `sheets.save` of sprint 44 unchanged (D261 limits); then `exports.recognise(sheet)` → the platform, or 422 "This does not look like an export of YouTube, Instagram or LinkedIn." (the sheet stays a normal sheet); the sheet's `attributes["social"] = {platform}`; event `social.export_saved {sheet_id, platform}`.
@@ -345,7 +345,7 @@ Each exam is written from a table in a script (`scripts/samples/make_social_plan
 
 **Done when:** both exam files exist with 20 cases each and pass with the stand-in model.
 
-### S46-13 The samples: the studio and the candle maker (P0, 2.5 h)
+### S46-13 The samples: the studio and the candle maker (P0, 2.5 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **The sample studio** (`catalog/scenarios/made_up/orders/studio.json`): 5 of the 18 past jobs get `"may_post": true` (made-up clients of the file); `social` settings (YouTube 2, Instagram 4, LinkedIn 2 a month; goal `new_clients`; 8 made-up hashtags; a contact line); no Zoya or Nikhil in `ai_posts` until their exams are saved (D268's way; then both are added and the checkpoint adds them through the card instead). The finished talk that can give clips comes from the checkpoint (S46-14), as in sprint 41: the sample makes no media.
 2. **The sample candle maker** (`catalog/scenarios/specs/candle_studio.json` or its archetype): `social` settings (Instagram 8 a month; goal `sell_product`; made-up hashtags); an "about" line for each product; **photos** drawn by `scripts/samples/make_product_photos.py OUTDIR` (OpenCV, a jar shape and the product's name on a plain colour, 1080x1350, into a scratch folder, never into the repo), uploaded at the checkpoint through the page.

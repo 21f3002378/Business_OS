@@ -1,0 +1,26 @@
+{
+  "key": "social_clips",
+  "version": 1,
+  "title": "Short clips for the posts",
+  "about": "plan_id",
+  "lead": {"role": "social_manager", "task_type": "social.lead"},
+  "starts_when": [
+    {
+      "key": "plan_accepted",
+      "label": "When you use a plan with new short clips",
+      "event_type": "social.plan_accepted",
+      "filter": {"clips": true},
+      "about_from": "plan_id"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "workflow",
+      "key": "order",
+      "workflow": "video_shorts",
+      "subject": "social_clip_order",
+      "settings": {"kind": "shorts", "captions": "big_word_by_word", "title": "Short clips for our posts"}
+    },
+    {"kind": "job", "key": "attach", "job": "social.attach_clips", "after": ["order"]}
+  ]
+}

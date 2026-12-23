@@ -64,7 +64,17 @@
     "contact_number": {"en": "The contact line may have no number but your phone number.", "hi": "संपर्क की पंक्ति में आपके फ़ोन नंबर के सिवा कोई नंबर नहीं हो सकता।"},
     "contact_promise": {"en": "The contact line may not have a price or a promise: {words}.", "hi": "संपर्क की पंक्ति में कोई दाम या वादा नहीं हो सकता: {words}।"},
     "long_about": {"en": "About this product: at most {most} characters.", "hi": "इस प्रोडक्ट के बारे में: ज़्यादा से ज़्यादा {most} अक्षर।"},
-    "bad_month": {"en": "Plan this month or a later one.", "hi": "इस महीने की या आगे की योजना बनाएँ।"}
+    "bad_month": {"en": "Plan this month or a later one.", "hi": "इस महीने की या आगे की योजना बनाएँ।"},
+    "no_post": {"en": "We could not find that post.", "hi": "वह पोस्ट नहीं मिली।"},
+    "not_ready": {"en": "This post has no texts yet: wait for them, or press Not this one.", "hi": "इस पोस्ट के टेक्स्ट अभी नहीं हैं: उनका इंतज़ार करें, या 'यह नहीं' दबाएँ।"},
+    "bad_link": {"en": "The link must be a web address that starts with https:// or http://.", "hi": "लिंक https:// या http:// से शुरू होने वाला वेब पता होना चाहिए।"},
+    "post_over": {"en": "This post is over: it was posted, skipped or replaced.", "hi": "यह पोस्ट ख़त्म हो चुकी है: पोस्ट हुई, छोड़ी गई या बदली गई।"},
+    "bad_week": {"en": "A week starts on a Monday: give its day as YYYY-MM-DD.", "hi": "हफ़्ता सोमवार से शुरू होता है: उसकी तारीख़ YYYY-MM-DD में दें।"},
+    "pack_too_big": {"en": "The files of this week are more than {most} MB together. Download the files one by one.", "hi": "इस हफ़्ते की फ़ाइलें मिलाकर {most} MB से ज़्यादा हैं। फ़ाइलें एक-एक करके डाउनलोड करें।"},
+    "no_week_files": {"en": "This week has no posts yet.", "hi": "इस हफ़्ते अभी कोई पोस्ट नहीं है।"},
+    "not_an_export": {"en": "This does not look like an export of YouTube, Instagram or LinkedIn.", "hi": "यह यूट्यूब, इंस्टाग्राम या लिंक्डइन का एक्सपोर्ट नहीं लगता।"},
+    "no_zoya_week": {"en": "Add the social media team first: nobody makes the week's pack yet.", "hi": "पहले सोशल मीडिया टीम जोड़ें: अभी कोई हफ़्ते का पैक नहीं बनाता।"},
+    "no_price": {"en": "Only a post of a product with a price can show the price.", "hi": "सिर्फ़ दाम वाले प्रोडक्ट की पोस्ट में दाम दिखाया जा सकता है।"}
   },
   "headlines": {
     "social_month": {
@@ -73,6 +83,53 @@
       "nothing": {"en": "Nothing fits this month: allow some finished work to be posted.", "hi": "इस महीने कुछ फ़िट नहीं होता: कुछ पूरा किया काम पोस्ट करने की अनुमति दें।"},
       "stopped": {"en": "{name} could not plan the month; nothing was kept.", "hi": "{name} महीने की योजना नहीं बना सकीं; कुछ नहीं रखा गया।"}
     },
-    "done": {"en": "The work is done: {count} steps.", "hi": "काम हो गया: {count} कदम।"}
+    "done": {"en": "The work is done: {count} steps.", "hi": "काम हो गया: {count} कदम।"},
+    "social_clips": {
+      "asked": {"en": "{name} asked the video team for short clips.", "hi": "{name} ने वीडियो टीम से छोटी क्लिप माँगीं।"},
+      "made": {"en": "The video team made {count} short clips for the plan.", "hi": "वीडियो टीम ने योजना के लिए {count} छोटी क्लिप बनाईं।"},
+      "made_one": {"en": "The video team made 1 short clip for the plan.", "hi": "वीडियो टीम ने योजना के लिए 1 छोटी क्लिप बनाई।"},
+      "fewer": {"en": "The video team made {count} short clips; {missing} posts still wait for one.", "hi": "वीडियो टीम ने {count} छोटी क्लिप बनाईं; {missing} पोस्ट अभी भी इंतज़ार में हैं।"}
+    },
+    "social_week": {
+      "posts": {"en": "{count} posts this week: {ready} ready, {texts} wait for their texts, {clips} wait for the video team.", "hi": "इस हफ़्ते {count} पोस्ट: {ready} तैयार, {texts} टेक्स्ट के इंतज़ार में, {clips} वीडियो टीम के इंतज़ार में।"},
+      "none": {"en": "No post is planned for this week.", "hi": "इस हफ़्ते कोई पोस्ट तय नहीं है।"}
+    },
+    "social_stats": {
+      "read": {"en": "Read {rows} rows of the {platform} export: {matched} are our posts.", "hi": "{platform} एक्सपोर्ट की {rows} पंक्तियाँ पढ़ीं: {matched} हमारी पोस्ट हैं।"},
+      "stopped": {"en": "The export could not be read.", "hi": "एक्सपोर्ट पढ़ा नहीं जा सका।"}
+    }
+  },
+  "clips": {
+    "no_team": {"en": "No team of this company makes short clips, so none can be made.", "hi": "इस कंपनी की कोई टीम छोटी क्लिप नहीं बनाती, इसलिए कोई नहीं बन सकती।"},
+    "not_accepted": {"en": "This plan is not in use, so no clips are asked for it.", "hi": "यह योजना इस्तेमाल में नहीं है, इसलिए इसके लिए क्लिप नहीं माँगी जातीं।"},
+    "none_asked": {"en": "No post of this plan waits for a new short clip.", "hi": "इस योजना की कोई पोस्ट नई छोटी क्लिप का इंतज़ार नहीं कर रही।"},
+    "two_talks": {"en": "The new clips of a plan must all come from one video.", "hi": "एक योजना की सभी नई क्लिप एक ही वीडियो से आनी चाहिए।"},
+    "fewer": {"en": "The video team made fewer clips than asked.", "hi": "वीडियो टीम ने जितनी माँगी थीं उससे कम क्लिप बनाईं।"},
+    "late": {"en": "Waits for the video team.", "hi": "वीडियो टीम का इंतज़ार।"}
+  },
+  "texts": {
+    "skipped": {"en": "This post was skipped.", "hi": "यह पोस्ट छोड़ दी गई।"},
+    "business": {"en": "{name} ({kind})", "hi": "{name} ({kind})"},
+    "shows": {"en": "New {kind}: {title}.", "hi": "नया {kind}: {title}।"}
+  },
+  "week": {
+    "file": {"en": "Texts of the posts from {first} to {last}", "hi": "{first} से {last} तक की पोस्ट के टेक्स्ट"},
+    "outside": {"en": "The work is outside the app: {link}", "hi": "काम ऐप के बाहर है: {link}"},
+    "no_file": {"en": "No file yet.", "hi": "अभी कोई फ़ाइल नहीं।"}
+  },
+  "exports": {
+    "hints": [
+      {"en": "From YouTube's zip, upload the file Table data.csv.", "hi": "यूट्यूब की ज़िप फ़ाइल में से Table data.csv अपलोड करें।"},
+      {"en": "From Instagram, upload the CSV of your posts.", "hi": "इंस्टाग्राम से अपनी पोस्ट की CSV फ़ाइल अपलोड करें।"},
+      {"en": "LinkedIn gives .xls: open it in Excel and save it as .xlsx.", "hi": "लिंक्डइन .xls देता है: उसे Excel में खोलकर .xlsx के रूप में सेव करें।"}
+    ],
+    "sheet_name": {"en": "{platform} export of {day}", "hi": "{platform} एक्सपोर्ट, {day}"},
+    "kinds": {
+      "video": {"en": "Long video", "hi": "लंबा वीडियो"},
+      "clip": {"en": "Short clip", "hi": "छोटी क्लिप"},
+      "photo": {"en": "Photo", "hi": "फ़ोटो"}
+    },
+    "from_plan": {"en": "Our posts", "hi": "हमारी पोस्ट"},
+    "other": {"en": "Other posts", "hi": "दूसरी पोस्ट"}
   }
 }

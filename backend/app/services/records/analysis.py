@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from dataclasses import dataclass
 from functools import cache
 from typing import Any
 
@@ -256,6 +257,51 @@ def keep_scheduled(
         details=details,
         question=question,
         asked_by="schedule",
+        new=True,
+    )
+
+
+@dataclass(frozen=True)
+class _Asker:
+    """What ``_write`` reads of a task, for a machine step that has no task context."""
+
+    company_id: uuid.UUID
+    task_id: uuid.UUID
+    member_id: uuid.UUID | None
+    input: dict[str, Any]
+
+
+def keep_fixed(
+    company_id: uuid.UUID,
+    task_id: uuid.UUID,
+    member_id: uuid.UUID | None,
+    answer: dict[str, Any],
+    *,
+    question: str,
+    details: dict[str, Any],
+) -> AnalysisResult:
+    """One answer of a fixed analysis that a post's machine step ran with no model (the social
+    team's "What worked", S46-10): a new row each time, ``asked_by: post``, with its audit and
+    event. ``answer`` is what ``fixed_answer`` gave."""
+    return _write(
+        _Asker(company_id, task_id, member_id, {}),
+        {
+            "dataset": answer["dataset"],
+            "function": answer["function"],
+            "settings": answer["settings"],
+            "state": "answered",
+            "table_rows": answer["table"],
+            "table_columns": answer["columns"],
+            "chart": answer["chart"],
+            "facts": answer["facts"],
+            "sentences": answer["sentences"],
+            "plain": True,
+            "language": answer["language"],
+        },
+        event="analysis.answered",
+        details=details,
+        question=question,
+        asked_by="post",
         new=True,
     )
 

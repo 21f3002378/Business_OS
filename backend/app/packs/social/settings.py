@@ -151,3 +151,36 @@ def save_settings(company_id: uuid.UUID, values: dict[str, Any], *, actor: Actor
         )
         emit_event(company_id, SAVED, {"first": before is None})
     return kept
+
+
+def sample_settings(
+    company_id: uuid.UUID, values: dict[str, Any], *, actor: Actor
+) -> dict[str, Any]:
+    """The settings a sample's data file gives (S46-13): the pack row is switched on first, as
+    the Marketing department brings it (D283), then the values are saved as by the owner's
+    **Save**. Only in a sample company; nothing is planned or written here."""
+    from app.engine.packs import registered_packs
+    from app.services.company.companies import get_company
+
+    company = get_company(company_id)
+    if not company.is_sample:
+        raise AppError(
+            "Sample data can only be loaded into a sample company.",
+            code="not_a_sample",
+            status=409,
+        )
+    with transaction():
+        there = db.session.scalar(
+            scoped(CompanyPack, company_id).where(CompanyPack.pack_key == KEY)
+        )
+        if there is None:
+            db.session.add(
+                CompanyPack(
+                    company_id=company_id,
+                    pack_key=KEY,
+                    version=registered_packs()[KEY].version,
+                    data_origin="generated",
+                )
+            )
+            db.session.flush()
+        return save_settings(company_id, values, actor=actor)

@@ -1,27 +1,33 @@
-"""The Posts page's routes (S46-04, S46-06, D292): settings, what Zoya may use, the month's plan
-and **Use this plan**. Owner only: a staff login is refused as the routes of sprint 45 are, a
-company that does not use the pack or another company's owner gets 404. Every press calls a
-service directly; nothing is approved by a sentence (D81) and nothing is posted (D103).
+"""The Posts page's routes (S46-04, S46-06, S46-08 to S46-10, D292): settings, what Zoya may
+use, the month's plan and **Use this plan**, the calendar, the week's pack with **I posted it**,
+**Not this one**, **Write again**, **Show the price** and **Download all**, and the exports with
+"What worked". Owner only: a staff login is refused as the routes of sprint 45 are, a company
+that does not use the pack or another company's owner gets 404. Every press calls a service
+directly; nothing is approved by a sentence (D81) and nothing is posted (D103).
 """
 
 from __future__ import annotations
 
+import base64
+import binascii
 import uuid
+from datetime import date
 from typing import Any
 
-from flask import Blueprint, g, request
+from flask import Blueprint, g, request, send_file
 from flask_security import auth_required, current_user
 from pydantic import BaseModel, ConfigDict, Field
 from spectree import Response
 
 from app.api.schemas import ErrorOut
 from app.api.spec import spec
+from app.core.errors import ValidationFailedError
 from app.core.history import Actor
 from app.core.scope import company_access
 from app.engine.packs import pack_required
-from app.packs.social import material, plans
+from app.packs.social import exports, material, pack_files, plans, week
 from app.packs.social import settings as social_settings
-from app.packs.social.platforms import plan_rules, platforms, said, words
+from app.packs.social.platforms import plan_rules, platforms, said, word, words
 
 bp = Blueprint("social", __name__)
 TAGS = ["Posts"]
@@ -251,3 +257,267 @@ def accept_plan(company_id, plan_id):
     body: AcceptIn = request.context.json
     plan = plans.accept(g.company_id, plan_id, body.post_ids, actor=_actor())
     return PlanOut(**plans.plan_out(plan, _language()))
+
+
+# --- The calendar and the week's pack (S46-09) -----------------------------------------------
+
+
+class MonthIn(BaseModel):
+    month: str | None = Field(default=None, description="YYYY-MM; this month by default")
+
+
+class CalendarOut(BaseModel):
+    month: str
+    posts: list[dict[str, Any]] = Field(
+        description="The posts of the month's plan in use, by day: as in a plan, with files"
+    )
+
+
+class WeekOut(BaseModel):
+    monday: str
+    sunday: str
+    posts: list[dict[str, Any]] = Field(
+        description="By day: a plan's post with files [{id, kind, size, content_url}], link "
+        "(work delivered outside the app), writing (Nikhil is at it), note (why it waits)"
+    )
+    earlier: list[dict[str, Any]] = Field(description="Earlier posts not marked as posted")
+    size_bytes: int
+    too_big: bool = Field(description="Download all is refused: download the files one by one")
+    most_mb: int
+
+
+class LinkIn(_In):
+    link: str | None = Field(default=None, max_length=300)
+
+
+class ValueIn(_In):
+    value: bool
+
+
+class PostOut(BaseModel):
+    """One post as the week's pack shows it (the fields of a plan's post, and files, link,
+    writing, note)."""
+
+    model_config = ConfigDict(extra="allow")
+
+    id: str
+    state: str
+    state_label: str
+    texts: dict[str, Any]
+
+
+class AgainOut(BaseModel):
+    asked: bool = Field(description="False: Nikhil is writing it already")
+    post: PostOut
+
+
+def _monday(text: str) -> date:
+    try:
+        day = date.fromisoformat(text)
+    except ValueError:
+        day = None
+    if day is None or day.weekday() != 0:
+        message = word("errors.bad_week")
+        raise ValidationFailedError(message, fields=[{"field": "monday", "message": message}])
+    return day
+
+
+def _post(post) -> PostOut:
+    files = pack_files._files(post.company_id, pack_files.file_ids_of(post))
+    return PostOut(**pack_files.post_in_pack(post, files, _language()))
+
+
+@bp.get(f"{BASE}/calendar")
+@auth_required()
+@company_access(role="owner")
+@pack_required(KEY)
+@spec.validate(query=MonthIn, resp=Response(HTTP_200=CalendarOut, **_ERRORS), tags=TAGS)
+def calendar(company_id):
+    """The month: every post of the plan in use, by day (a grid, or a list by week on a phone)."""
+    query: MonthIn = request.context.query
+    month = plans.month_of_text(_today(), query.month)
+    last = material.month_days(month)[-1]
+    rows = week._week_posts(g.company_id, month, last)
+    files = pack_files._files(
+        g.company_id, [each for row in rows for each in pack_files.file_ids_of(row)]
+    )
+    language = _language()
+    return CalendarOut(
+        month=month.isoformat()[:7],
+        posts=[pack_files.post_in_pack(each, files, language) for each in rows],
+    )
+
+
+@bp.post(f"{BASE}/weeks/start")
+@auth_required()
+@company_access(role="owner")
+@pack_required(KEY)
+@spec.validate(resp=Response(HTTP_200=StartOut, **_ERRORS), tags=TAGS)
+def start_week(company_id):
+    """Make this week's pack: the week's run at once (Nikhil is asked for the texts), once a day."""
+    task, created = week.start(g.company_id, actor=_actor())
+    return StartOut(task_id=task.id, started=created)
+
+
+@bp.get(f"{BASE}/weeks/<monday>")
+@auth_required()
+@company_access(role="owner")
+@pack_required(KEY)
+@spec.validate(resp=Response(HTTP_200=WeekOut, **_ERRORS), tags=TAGS)
+def get_week(company_id, monday):
+    """This week: each post with its file or link and its texts; the earlier ones not marked."""
+    return WeekOut(**pack_files.week_of(g.company_id, _monday(monday), _language()))
+
+
+@bp.get(f"{BASE}/weeks/<monday>/pack.zip")
+@auth_required()
+@company_access(role="owner")
+@pack_required(KEY)
+def week_zip(company_id, monday):
+    """Download all: the week's files in the app and texts.txt, as one zip."""
+    name, content = pack_files.pack_zip(g.company_id, _monday(monday), _language())
+    answer = send_file(content, mimetype="application/zip", as_attachment=True, download_name=name)
+    answer.headers["X-Content-Type-Options"] = "nosniff"
+    return answer
+
+
+@bp.post(f"{BASE}/posts/<uuid:post_id>/posted")
+@auth_required()
+@company_access(role="owner")
+@pack_required(KEY)
+@spec.validate(json=LinkIn, resp=Response(HTTP_200=PostOut, **_ERRORS), tags=TAGS)
+def posted(company_id, post_id):
+    """I posted it: the owner's mark, with the link of the post if given. The app posts nothing."""
+    body: LinkIn = request.context.json
+    return _post(week.mark_posted(g.company_id, post_id, body.link, actor=_actor()))
+
+
+@bp.post(f"{BASE}/posts/<uuid:post_id>/skip")
+@auth_required()
+@company_access(role="owner")
+@pack_required(KEY)
+@spec.validate(resp=Response(HTTP_200=PostOut, **_ERRORS), tags=TAGS)
+def skip_post(company_id, post_id):
+    """Not this one: the post is skipped."""
+    return _post(week.skip(g.company_id, post_id, actor=_actor()))
+
+
+@bp.post(f"{BASE}/posts/<uuid:post_id>/write-again")
+@auth_required()
+@company_access(role="owner")
+@pack_required(KEY)
+@spec.validate(resp=Response(HTTP_200=AgainOut, **_ERRORS), tags=TAGS)
+def write_again(company_id, post_id):
+    """Write again: Nikhil writes the texts once more (once while he is at it)."""
+    asked = week.write_again(g.company_id, post_id, actor=_actor())
+    post = week.post_of(g.company_id, post_id)
+    return AgainOut(asked=asked, post=_post(post))
+
+
+@bp.post(f"{BASE}/posts/<uuid:post_id>/show-price")
+@auth_required()
+@company_access(role="owner")
+@pack_required(KEY)
+@spec.validate(json=ValueIn, resp=Response(HTTP_200=PostOut, **_ERRORS), tags=TAGS)
+def show_price(company_id, post_id):
+    """Show the price: the product's price may stand in the texts, which are written again."""
+    body: ValueIn = request.context.json
+    return _post(week.set_show_price(g.company_id, post_id, body.value, actor=_actor()))
+
+
+# --- The exports and what worked (S46-10) ----------------------------------------------------
+
+# 2 MB of file is a third more as text
+_MOST_TEXT = 2 * 1024 * 1024 * 4 // 3 + 16
+
+
+class ExportIn(_In):
+    file_name: str = Field(min_length=1, max_length=160)
+    content_base64: str = Field(max_length=_MOST_TEXT)
+    sheet: str | None = Field(default=None, max_length=120, description="The sheet of a workbook")
+
+
+class ExportLookOut(BaseModel):
+    platform: str
+    platform_name: str
+    file_name: str
+    sheet: str | None
+    sheet_names: list[str]
+    columns: list[dict[str, Any]] = Field(description="[{key, label, kind}]")
+    rows: list[list[Any]] = Field(description="The first rows, as read")
+    row_count: int
+    problems: list[str]
+
+
+class ExportOut(BaseModel):
+    sheet_id: uuid.UUID
+    platform: str
+    name: str
+    row_count: int
+
+
+class NumbersOut(BaseModel):
+    hints: list[str] = Field(description="How to get each platform's export")
+    exports: list[dict[str, Any]] = Field(
+        description="The newest export read of each platform: {platform, platform_name, "
+        "sheet_id, name, rows, matched, created_at}"
+    )
+    lines: list[str] = Field(description="Code's lines of what worked; Zoya's next plan reads them")
+    answers: list[dict[str, Any]] = Field(
+        description="The kept answers: {result_id, question, chart, columns, rows, sentences}"
+    )
+
+
+def _file(body: ExportIn) -> bytes:
+    try:
+        return base64.b64decode(body.content_base64, validate=True)
+    except binascii.Error:
+        raise ValidationFailedError("The file did not arrive whole. Try again.") from None
+
+
+@bp.post(f"{BASE}/exports/look")
+@auth_required()
+@company_access(role="owner")
+@pack_required(KEY)
+@spec.validate(json=ExportIn, resp=Response(HTTP_200=ExportLookOut, **_ERRORS), tags=TAGS)
+def look_at_export(company_id):
+    """Read an export and say what would be saved. 422 for a file that is no export."""
+    body: ExportIn = request.context.json
+    found, platform = exports.look(g.company_id, body.file_name, _file(body), body.sheet)
+    return ExportLookOut(
+        platform=platform,
+        platform_name=said(platforms()[platform].name.model_dump(), _language()),
+        file_name=found.file_name,
+        sheet=found.sheet,
+        sheet_names=found.sheet_names,
+        columns=[{"key": c.key, "label": c.label, "kind": c.kind} for c in found.columns],
+        rows=found.rows,
+        row_count=found.row_count,
+        problems=found.problems,
+    )
+
+
+@bp.post(f"{BASE}/exports/save")
+@auth_required()
+@company_access(role="owner")
+@pack_required(KEY)
+@spec.validate(json=ExportIn, resp=Response(HTTP_201=ExportOut, **_ERRORS), tags=TAGS)
+def save_export(company_id):
+    """Keep the export: Zoya's team reads its rows and works out what worked, with no AI."""
+    body: ExportIn = request.context.json
+    kept, platform = exports.save(
+        g.company_id, body.file_name, _file(body), body.sheet, actor=_actor()
+    )
+    return ExportOut(
+        sheet_id=kept.id, platform=platform, name=kept.name, row_count=kept.row_count
+    ), 201
+
+
+@bp.get(f"{BASE}/numbers")
+@auth_required()
+@company_access(role="owner")
+@pack_required(KEY)
+@spec.validate(resp=Response(HTTP_200=NumbersOut, **_ERRORS), tags=TAGS)
+def numbers(company_id):
+    """Numbers: the hints, the newest export of each platform and what worked."""
+    return NumbersOut(**exports.numbers_page(g.company_id, _language()))

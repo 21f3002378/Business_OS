@@ -170,6 +170,13 @@ export const routes = [
         meta: { needsCompany: true, needsOwner: true, needsPack: 'client_work' },
       },
       {
+        // The social media team's page (S46-11, D292)
+        path: 'social',
+        name: 'social',
+        component: () => import('@/views/SocialView.vue'),
+        meta: { needsCompany: true, needsOwner: true, needsPack: 'social' },
+      },
+      {
         path: 'import',
         name: 'import',
         component: () => import('@/views/ImportView.vue'),

@@ -273,6 +273,74 @@
           "kind": "number"
         }
       ]
+    },
+    {
+      "key": "social_posts",
+      "label": "Posts on the platforms",
+      "about": "Every post in the newest export of each platform: the day, the platform, its format and kind (long video, short clip, photo), whether it was a post of the plan, and its numbers. No client and no amount.",
+      "date": "day",
+      "columns": [
+        {
+          "key": "day",
+          "label": "Day",
+          "kind": "date"
+        },
+        {
+          "key": "platform",
+          "label": "Platform",
+          "kind": "list"
+        },
+        {
+          "key": "format",
+          "label": "Format",
+          "kind": "list"
+        },
+        {
+          "key": "kind",
+          "label": "Kind of post",
+          "kind": "list"
+        },
+        {
+          "key": "from_plan",
+          "label": "From the plan",
+          "kind": "list"
+        },
+        {
+          "key": "post",
+          "label": "Post",
+          "kind": "list"
+        },
+        {
+          "key": "views",
+          "label": "Views",
+          "kind": "number"
+        },
+        {
+          "key": "likes",
+          "label": "Likes",
+          "kind": "number"
+        },
+        {
+          "key": "comments",
+          "label": "Comments",
+          "kind": "number"
+        },
+        {
+          "key": "shares",
+          "label": "Shares",
+          "kind": "number"
+        },
+        {
+          "key": "saves",
+          "label": "Saves",
+          "kind": "number"
+        },
+        {
+          "key": "watch_hours",
+          "label": "Watch time",
+          "kind": "hours"
+        }
+      ]
     }
   ]
 }

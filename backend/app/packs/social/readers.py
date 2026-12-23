@@ -87,13 +87,30 @@ def shape_of_probe(probe: Mapping[str, Any] | None) -> str | None:
     return None
 
 
+@dataclass(frozen=True)
+class ClipSource:
+    """Short clips that another team makes for a plan of posts (S46-07). The social pack does
+    not know which team or which tables: the pack that cuts clips registers this."""
+
+    # order(company_id, *, talk_id, asked_by, count, settings, platforms) -> {"enquiry_id": ...}:
+    # one internal order of ``count`` clips from the talk, made once for each ``asked_by``
+    order: Callable[..., dict[str, str]]
+    # finals(company_id, asked_by) -> [{"file_id", "title", "hook", "seconds"}] in their order;
+    # [] while none is final. Titles and hooks never name a client
+    finals: Callable[[uuid.UUID, uuid.UUID], list[dict[str, Any]]]
+
+
 # reader(company_id, today, days) -> materials; ``days``: {"finished": 180, "sold": 30}
 MaterialReader = Callable[[uuid.UUID, date, Mapping[str, int]], list[Material]]
 # details(company_id, enquiry_id) -> {"kind", "title", "shape", "seconds", "file_ids",
 # "can_give_clips", "skip"} or None (the pack knows nothing of this order)
 OrderDetails = Callable[[uuid.UUID, uuid.UUID], dict[str, Any] | None]
+# price(company_id, item_id) -> the product's price as the owner reads it ("₹1,200"), or None
+PriceReader = Callable[[uuid.UUID, uuid.UUID], str | None]
 _readers: list[tuple[str, MaterialReader]] = []
 _details: list[tuple[str, OrderDetails]] = []
+_clip_sources: list[tuple[str, ClipSource]] = []
+_prices: list[tuple[str, PriceReader]] = []
 
 
 def register_material_reader(pack: str, reader: MaterialReader) -> None:
@@ -118,3 +135,26 @@ def details_of(company_id: uuid.UUID, enquiry_id: uuid.UUID, packs: set[str]) ->
         if pack in packs:
             found |= details(company_id, enquiry_id) or {}
     return found
+
+
+def register_clip_source(pack: str, source: ClipSource) -> None:
+    if (pack, source) not in _clip_sources:
+        _clip_sources.append((pack, source))
+
+
+def clip_source(packs: set[str]) -> ClipSource | None:
+    """Who makes short clips for this company, if a pack it uses can."""
+    return next((source for pack, source in _clip_sources if pack in packs), None)
+
+
+def register_price_reader(pack: str, reader: PriceReader) -> None:
+    if (pack, reader) not in _prices:
+        _prices.append((pack, reader))
+
+
+def price_of(company_id: uuid.UUID, item_id: uuid.UUID, packs: set[str]) -> str | None:
+    """The price of a product, only for a post whose owner ticked "Show the price" (S46-08)."""
+    for pack, reader in _prices:
+        if pack in packs and (found := reader(company_id, item_id)):
+            return found
+    return None

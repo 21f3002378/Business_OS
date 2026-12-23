@@ -1,0 +1,10 @@
+{
+  "key": "social_week",
+  "version": 1,
+  "title": "The week's posts",
+  "lead": {"role": "social_manager", "task_type": "social.lead"},
+  "schedules": [{"key": "weekly", "label": "Every Monday at 8:00", "cron": "0 8 * * 1"}],
+  "steps": [
+    {"kind": "job", "key": "week", "job": "social.week"}
+  ]
+}

@@ -28,6 +28,7 @@
     {
       "key": "rose_jar", "name": "Rose jar candle", "sale_price_minor": 44900, "popularity": 35,
       "keep_ready": 16, "batch_size": 12, "opening_stock": 14,
+      "about": "Soy wax in a glass jar with a soft rose scent; burns for about 40 hours.",
       "recipe": [
         {"material": "soy_wax", "quantity": "180", "unit": "g"},
         {"material": "rose_fragrance", "quantity": "14", "unit": "ml"},
@@ -40,6 +41,7 @@
     {
       "key": "sandal_jar", "name": "Sandalwood jar candle", "sale_price_minor": 49900, "popularity": 25,
       "keep_ready": 12, "batch_size": 12, "opening_stock": 10,
+      "about": "Soy wax in a glass jar with a warm sandalwood scent; burns for about 40 hours.",
       "recipe": [
         {"material": "soy_wax", "quantity": "180", "unit": "g"},
         {"material": "sandal_fragrance", "quantity": "14", "unit": "ml"},
@@ -52,6 +54,7 @@
     {
       "key": "tealights", "name": "Tealights, pack of 6", "sale_price_minor": 19900, "popularity": 25,
       "keep_ready": 12, "batch_size": 10, "opening_stock": 12,
+      "about": "Six small unscented tealights in a paper box, for lamps and festive evenings.",
       "recipe": [
         {"material": "soy_wax", "quantity": "90", "unit": "g"},
         {"material": "wick", "quantity": "6", "unit": "pcs"},
@@ -62,6 +65,7 @@
     {
       "key": "painted_candle", "name": "Hand-painted candle", "sale_price_minor": 69900, "popularity": 15,
       "keep_ready": 6, "batch_size": 6, "opening_stock": 6,
+      "about": "A pillar candle painted by hand with flowers; each one is a little different.",
       "recipe": [
         {"material": "soy_wax", "quantity": "250", "unit": "g"},
         {"material": "colour", "quantity": "5.5", "unit": "g"},
@@ -142,6 +146,16 @@
     {"kind": "missed_restock", "days_before_end": 18, "material": "soy_wax"},
     {"kind": "advance_order", "days_before_end": 6, "customer": "meera", "product": "painted_candle", "pieces": 30, "advance_percent": 100, "deliver_after_days": 20}
   ],
+  "social": {
+    "about": "The settings of the Posts page (S46-13), as the owner would save them; every hashtag is made up. Photos of the products are drawn by scripts/samples/make_product_photos.py and uploaded at the checkpoint.",
+    "settings": {
+      "platforms": {"instagram": 8},
+      "goal": "sell_product",
+      "tags": ["#handmadecandles", "#soycandles", "#candlelover", "#homedecor", "#giftideas", "#diwalidecor"],
+      "contact_line": "Message us on WhatsApp to order."
+    },
+    "goal_product": "rose_jar"
+  },
   "expectations": {
     "must_exist": ["leadership", "inventory", "procurement", "production", "sales", "finance"],
     "must_not_exist": ["legal_matters", "software_development", "appointments", "patient_records"]

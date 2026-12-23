@@ -316,6 +316,17 @@ def planning(company_id: uuid.UUID) -> Task | None:
 # --- What the page shows ---------------------------------------------------------------------
 
 
+def ordered_texts(post: SocialPost) -> dict[str, str]:
+    """The texts of a post in the order of its platform's layout (JSONB keeps no order)."""
+    found = dict(post.texts or {})
+    platform = platforms().get(post.platform)
+    order = [line.label for line in platform.layout] if platform else []
+    return {
+        **{label: found[label] for label in order if label in found},
+        **{label: text for label, text in found.items() if label not in order},
+    }
+
+
 def post_out(post: SocialPost, language: str = "en") -> dict[str, Any]:
     platform = platforms().get(post.platform)
     form = next((each for each in platform.formats if each.key == post.format), None)
@@ -349,7 +360,7 @@ def post_out(post: SocialPost, language: str = "en") -> dict[str, Any]:
             },
         },
         "because": list(post.because or []),
-        "texts": dict(post.texts or {}),
+        "texts": ordered_texts(post),
         "texts_plain": post.texts_plain,
         "show_price": post.show_price,
         "posted_at": post.posted_at.isoformat() if post.posted_at else None,

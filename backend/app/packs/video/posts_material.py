@@ -14,6 +14,7 @@ from typing import Any
 
 from sqlalchemy import select
 
+from app.core.task_kinds import NeedsHelp
 from app.engine.tools.media import store, transcribe
 from app.extensions import db
 from app.models.media import MediaFile
@@ -21,7 +22,7 @@ from app.packs.client_work.models import Enquiry
 from app.packs.client_work.orders import order_of
 from app.packs.client_work.posts_material import contact_names, may_post_of, without_name
 from app.packs.social.readers import Material, shape_of_probe
-from app.packs.video import cutting, finding
+from app.packs.video import clip_orders, cutting, finding
 from app.packs.video.brief import kind_of
 from app.packs.video.kinds import get_kind
 from app.packs.video.models import VideoClip, VideoCut
@@ -133,3 +134,63 @@ def final_clips(company_id: uuid.UUID, today: date, days: Mapping[str, int]) -> 
             )
         )
     return found
+
+
+# --- Short clips for a plan of posts (S46-07, D286) --------------------------------------------
+
+
+def order_for_posts(
+    company_id: uuid.UUID,
+    *,
+    talk_id: uuid.UUID,
+    asked_by: uuid.UUID,
+    count: int,
+    settings: Mapping[str, Any],
+    platforms: list[str],
+) -> dict[str, str]:
+    """One internal order of ``count`` clips from the talk for the plan ``asked_by``, made once;
+    the clips are for the platforms of the plan's posts."""
+    cut = cutting.latest_cut(company_id, talk_id)
+    if cut is None or cut.final_file_id is None:
+        raise NeedsHelp("The talk has no final file any more, so no clips can be made.")
+    return clip_orders.make_clip_order(
+        company_id,
+        talk_id=talk_id,
+        asked_by=asked_by,
+        count=count,
+        settings=settings,
+        brief_more={"posted_on": list(platforms)},
+    )
+
+
+def finals_for(company_id: uuid.UUID, asked_by: uuid.UUID) -> list[dict[str, Any]]:
+    """The final clips of the order that ``asked_by`` asked for, by their number. A title or a
+    hook that names the talk's client is left empty."""
+    order = clip_orders.clip_order_of(company_id, asked_by)
+    cut = cutting.latest_cut(company_id, order.id) if order is not None else None
+    if cut is None:
+        return []
+    talk_id = (order.attributes or {}).get(clip_orders.CLIPS_OF)
+    talk = db.session.get(Enquiry, uuid.UUID(talk_id)) if talk_id else None
+    hide: list[str] = []
+    if talk is not None and talk.company_id == company_id and not talk.internal:
+        hide = contact_names(company_id, {talk.contact_id}).get(talk.contact_id, [])
+    clips = db.session.scalars(
+        select(VideoClip)
+        .where(
+            VideoClip.company_id == company_id,
+            VideoClip.cut_id == cut.id,
+            VideoClip.state == "final",
+            VideoClip.final_file_id.is_not(None),
+        )
+        .order_by(VideoClip.number)
+    )
+    return [
+        {
+            "file_id": str(clip.final_file_id),
+            "title": without_name(clip.title, hide),
+            "hook": without_name(clip.hook, hide),
+            "seconds": round(float(clip.seconds or 0), 1),
+        }
+        for clip in clips
+    ]

@@ -28,16 +28,18 @@ from app.packs.video import cutting, finding
 from app.services.company.companies import get_company, origin_for
 
 ASKED_BY = "asked_by"
+# The talk a clip order cuts from, when something else asked for it (a plan of posts, S46-07)
+CLIPS_OF = "clips_of"
 ASKED_WORDS = "asked for by the talk"
 # The words of the brief that the clip order takes from the talk's order
 COPIED = ("posted_on", "captions_language")
 
 
-def clip_order_of(company_id: uuid.UUID, parent_id: uuid.UUID) -> Enquiry | None:
-    """The clip order that the talk asked for, if one was made."""
+def clip_order_of(company_id: uuid.UUID, asked_by: uuid.UUID) -> Enquiry | None:
+    """The clip order that the talk (or a plan of posts) asked for, if one was made."""
     return db.session.scalar(
         scoped(Enquiry, company_id)
-        .where(Enquiry.attributes[ASKED_BY].astext == str(parent_id))
+        .where(Enquiry.attributes[ASKED_BY].astext == str(asked_by))
         .order_by(Enquiry.created_at)
         .limit(1)
     )
@@ -90,37 +92,63 @@ def clip_order(
 ) -> dict[str, str]:
     """The subject of the child run: ``{"enquiry_id": ...}``. Made once for each talk."""
     parent_id = uuid.UUID(parent["enquiry_id"])
-    cut = cutting.latest_cut(company_id, parent_id)
+    order = order_of(company_id, parent_id)
+    count = _value(dict(order.details) if order else {}, str(settings["count_field"]))
+    return make_clip_order(
+        company_id, talk_id=parent_id, asked_by=parent_id, count=int(count or 0), settings=settings
+    )
+
+
+def make_clip_order(
+    company_id: uuid.UUID,
+    *,
+    talk_id: uuid.UUID,
+    asked_by: uuid.UUID,
+    count: int,
+    settings: Mapping[str, Any],
+    copy_from_order: bool = True,
+    brief_more: Mapping[str, Any] | None = None,
+) -> dict[str, str]:
+    """An internal order of ``count`` short clips from the final file of a talk, made once for
+    each ``asked_by`` (the talk itself, or a plan of posts that asks for clips, S46-07). The brief
+    copies some words of the talk's own order unless ``copy_from_order`` is off; ``brief_more``
+    gives values that code chose (for example where the clips will be posted)."""
+    cut = cutting.latest_cut(company_id, talk_id)
     if cut is None or cut.final_file_id is None:
         raise NeedsHelp("The talk has no final file yet, so no clips can be made.")
-    found = clip_order_of(company_id, parent_id)
+    found = clip_order_of(company_id, asked_by)
     if found is not None:
         return {"enquiry_id": str(found.id)}
     final = store.get_media(company_id, cut.final_file_id)
-    order = order_of(company_id, parent_id)
+    order = order_of(company_id, talk_id)
     details = dict(order.details) if order else {}
-    main = finding.main_file(store.files_of(company_id, "order", parent_id))
+    main = finding.main_file(store.files_of(company_id, "order", talk_id))
     spoken = transcribe.latest(company_id, main) if main else None
     edit = cut.edit_list or {}
     fps = _fps_of(final)
     made = enquiries.make_internal_order(
-        company_id, {"title": settings.get("title")}, {"enquiry_id": str(parent_id)}
+        company_id, {"title": settings.get("title")}, {"enquiry_id": str(talk_id)}
     )
     clip_id = uuid.UUID(made["enquiry_id"])
     with transaction():
         row = db.session.get(Enquiry, clip_id)
-        row.attributes = {**(row.attributes or {}), ASKED_BY: str(parent_id)}
+        marks = {ASKED_BY: str(asked_by)}
+        if asked_by != talk_id:
+            marks[CLIPS_OF] = str(talk_id)
+        row.attributes = {**(row.attributes or {}), **marks}
         company = get_company(company_id)
         words = ASKED_WORDS
         brief: dict[str, Any] = {
             "kind": {"words": words, "value": str(settings["kind"])},
             "captions": {"words": words, "value": str(settings["captions"])},
         }
-        count = _value(details, str(settings["count_field"]))
         brief["shorts_count"] = {"words": words, "value": int(count or 0)}
-        for key in COPIED:
-            if _value(details, key) not in (None, ""):
-                brief[key] = {"words": words, "value": _value(details, key)}
+        if copy_from_order:
+            for key in COPIED:
+                if _value(details, key) not in (None, ""):
+                    brief[key] = {"words": words, "value": _value(details, key)}
+        for key, value in (brief_more or {}).items():
+            brief[key] = {"words": words, "value": value}
         db.session.add(
             OrderDetail(
                 company_id=company_id,

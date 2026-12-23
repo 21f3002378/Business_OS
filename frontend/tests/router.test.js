@@ -100,6 +100,20 @@ describe('route guards', () => {
     expect((await visitAs({ packs: ['inventory'] })).name).toBe('home')
   })
 
+  it('opens Posts only for the owner of a company with the social team (S46-11)', async () => {
+    const visitAs = (changes) => {
+      setActivePinia(createPinia())
+      authApi.getMe.mockResolvedValue({
+        ...ME,
+        memberships: [{ ...ME.memberships[0], ...changes }],
+      })
+      return visit('/social')
+    }
+    expect((await visitAs({ packs: ['social'] })).name).toBe('social')
+    expect((await visitAs({ packs: ['social'], role: 'staff' })).name).toBe('home')
+    expect((await visitAs({ packs: ['inventory'] })).name).toBe('home')
+  })
+
   it('sends a user without a company to the home page to create one', async () => {
     authApi.getMe.mockResolvedValue({ user: ME.user, memberships: [] })
 

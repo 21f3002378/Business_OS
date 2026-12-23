@@ -133,16 +133,24 @@ def test_credits_a_month_is_code_from_schedules_and_runs(app, ctx, owner_id):
     )
     assert one > 0
     assert teams.credits_a_month(company_id, "sales") == sales + 8 * one
-    # The social media team: one month plan a month, its leader and its work step (S46-01)
-    month = _cached_workflows(app.config["WORKFLOWS_DATA_DIR"])["social_month"]
-    plan = credits.price_for(month.lead.task_type, "normal") + sum(
-        credits.price_for(step.task_type, "normal") for step in month.work_steps
-    )
-    assert plan > 0
+    # The social media team: one month plan, four weeks, two exports and one clip order a
+    # month, each at the price of its leader and its work steps (S46-01, S46-07 to S46-10)
+    runs = teams.get_team("social_media").runs_a_month
+    assert runs == {"social_month": 1, "social_week": 4, "social_stats": 2, "social_clips": 1}
+    files = _cached_workflows(app.config["WORKFLOWS_DATA_DIR"])
+
+    def price(key: str) -> int:
+        workflow = files[key]
+        return credits.price_for(workflow.lead.task_type, "normal") + sum(
+            credits.price_for(step.task_type, "normal") for step in workflow.work_steps
+        )
+
+    assert price("social_month") > 0
     social = sum(
         posts.get_post(company_id, key).credits_a_month for key in ("social_manager", "post_writer")
     )
-    assert teams.credits_a_month(company_id, "social_media") == social + plan
+    expected = social + sum(count * price(key) for key, count in runs.items())
+    assert teams.credits_a_month(company_id, "social_media") == expected
 
 
 def test_social_media_team_version_two_loads_with_its_workflows_and_rules(app):
