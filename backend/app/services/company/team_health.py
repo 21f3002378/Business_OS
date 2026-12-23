@@ -515,7 +515,7 @@ def health_of_week(company_id: uuid.UUID, language: str = "en") -> dict[str, Any
     facts = numbered(health_facts(company_id, entries, language))
     teams_said = sorted({fact["team"] for fact in facts})
     return {
-        "headline": f"{len(facts)} facts about {len(teams_said)} teams.",
+        "headline": f"{_n(len(facts), 'fact')} about {_n(len(teams_said), 'team')}.",
         "week_of": week.monday.isoformat(),
         "signals": entries,
         "facts": facts,
@@ -541,7 +541,7 @@ def numbers_of_week(company_id: uuid.UUID, language: str = "en") -> dict[str, An
         if fact:
             facts.append({"team": COMPANY, "signal": f"number:{dataset}.{function}"} | fact)
     facts = numbered(facts)
-    return {"headline": f"{len(facts)} numbers of the week.", "from": source, "facts": facts}
+    return {"headline": f"{_n(len(facts), 'number')} of the week.", "from": source, "facts": facts}
 
 
 def _kept_charts(company_id: uuid.UUID) -> list[tuple[str, str, list[dict[str, Any]]]]:
@@ -613,3 +613,7 @@ def _number_fact(
         "text": _said(said[way], language).format(percent=percent),
         "rank": 0 if worse else 3,
     }
+
+
+def _n(count: int, word: str) -> str:
+    return f"{count} {word}" if count == 1 else f"{count} {word}s"

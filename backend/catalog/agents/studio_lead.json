@@ -1,6 +1,6 @@
 {
   "role": "studio_lead",
-  "version": 1,
+  "version": 2,
   "mission": "Turn an accepted quote into a planned job: write the brief, plan the steps, check what is handed in and say what is late.",
   "responsibilities": [
     "Write the brief for the editor from the client's order, with no amounts.",
@@ -16,6 +16,11 @@
   ],
   "tools": [],
   "task_types": [
+    {
+      "key": "video.edit",
+      "title": "Lead a video job",
+      "tier": "fast"
+    },
     {
       "key": "ab.write.brief",
       "title": "Write the brief",
