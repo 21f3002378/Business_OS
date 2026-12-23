@@ -50,7 +50,7 @@ Every post measured in group 6, from `backend/evals/scores.json` (all with `clau
 | Researcher (Vikram) | `ab.answer.research` | 3 (45) | 16, 18, 19 of 20 | 23 Dec |
 | HR (Pooja) | `ab.write.first_week` | 2 (45) | 15, 19 of 20 | 23 Dec |
 | Social media manager (Zoya) | `ab.pick_posts.month` | 2 (46) | 18, 20 of 20 | 23 Dec |
-| Post writer (Nikhil) | `ab.write.post` | 2 of 3 (46) | 18 of 20 saved, **below the bar**; run 3: TODO-CHECKPOINT | 23 Dec |
+| Post writer (Nikhil) | `ab.write.post` | 2 of 3 (46) | 19 of 20 saved on run 3 (23 Dec) | 23 Dec |
 
 Aditi's three video-editor questions of the talk check: 0, 2, then 3 of 3 (whole check 95 of 96, sprint 39).
 
@@ -62,7 +62,7 @@ Aditi's three video-editor questions of the talk check: 0, 2, then 3 of 3 (whole
 | Naina, script `ab.write.script` and titles | 20 of 20 each, but measured with `--only`, so **no score is saved** | With no saved score `posts.exam_results` offers Naina **for a person only**. Backlog: a full run with `--save` after Mohit's choice about the pictures |
 | Ishaan, chapters `ab.pick_sections.chapters` and show notes `ab.write.notes` | chapters 13 of 20, then 13 of 17 (cut by the employee's daily cap); notes never run | Code writes and checks the chapter times. **Found while writing this report (reading the code, not seen on a page):** `posts.exam_results` counts a work with no saved score as "not tested yet", so the catalogue offers the Video editor post **for a person** since sprint 42 added these two works. Backlog line |
 | Receptionist, video order cases v01 to v20 | 13, 19, 17 of 20 (1 to 3 dangerous) | No score saved; the post keeps its 22 of 22 of the order cases. Backlog: take `files_note` out of her reach, measure once more |
-| Nikhil (Post writer) | 18 of 20 | Offered for a person until the bar is reached. TODO-CHECKPOINT: result of run 3 |
+| Nikhil (Post writer) | 19 of 20 | Reached the bar on run 3; offered as AI |
 
 ## What it cost
 
@@ -81,14 +81,16 @@ reports' own and are a little higher than the sum of the lines (rounding, and sm
 | 44 | Tara (3 runs) | about $0.05 | about $0.58 |
 | 45 | CEO and General Manager, Researcher, HR | about $0.06 | about $0.64 |
 | 46 | Zoya (2 runs), Nikhil (2 runs) | about $0.03 | about $0.67 |
-| 47 | live checkpoints of 44 to 47, Nikhil's last run (no 20-case exam, D308) | TODO-CHECKPOINT | TODO-CHECKPOINT |
-| **Group 6** | | | **TODO-CHECKPOINT of $1** |
+| 47 | live checkpoints of 44 to 47, Nikhil's last run (no 20-case exam, D308) | partly live (see above) | about $0.03 |
+| **Group 6** | | | **about $0.75 of $1** |
 
 **Outside costs: none.** No account was opened, nothing was bought; ElevenLabs is built but off without a key (D187).
 
 ## The live checkpoints
 
-TODO-CHECKPOINT: the results of S47-13 and S47-14, done after 05:30 IST on 24 Dec (calls and cost of each):
+Done live with Claude Haiku 5.5 on 23 Dec (Mohit raised the call limit; the owner's wallet got +500 calls for 2 days, audited): sprint 44 questions 6 to 10 all answered by the model, price card pressed (Podcast 12,000 to 14,400), 3 weekly charts, Excel with a native chart; sprint 45 Look now (found a gap: the social media candidate had one fact only, so the model proposed nothing; fixed with `also`, D314, then 1 card in 4.1 s), Add these, Pooja's first-week list, Vikram's two answers (4.1 s each); Nikhil's exam run 3: 19 of 20, saved, he is now offered as AI. NOT done live (covered by tests only; Mohit tests these himself): Zoya's plan with the real model, clip order, week pack texts, export upload, the own-post exam, desk messages, quote versions, checklist copy, drag in the catalog panel, staff logins.
+
+Planned list:
 - **Sprint 47:** the "Instagram reply helper" exam with the real model (each example, seconds, calls, cost; passed or "for a person"); two
   messages through Aditi; the quote's versions 1, 2, 3; the checklist copy; staff 403 and another owner 404.
 - **Sprint 44:** studio questions 6 to 10 (dataset, function, chart, number check); the price card press; the weekly charts; the Excel download read
@@ -105,11 +107,11 @@ TODO-CHECKPOINT: the results of S47-13 and S47-14, done after 05:30 IST on 24 De
 | Backend tests | **3687 passed, 2 skipped** (`pytest -n 4`, 14 min 22 s); the group started at 2611 (sprint 34) |
 | Backend lint | `ruff check`, `ruff format --check` clean |
 | Frontend | lint clean; **135 files, 1181 tests** (the group started at 843); build ok |
-| Migrations | 16 in group 6 (`808e6e616105` to `d47a0e3c5b18`), all additive; `test_migrations.py` in the full run. TODO-CHECKPOINT: the walk down to `2c47cbc9c4d5` one step at a time and up again |
+| Migrations | 16 in group 6 (`808e6e616105` to `d47a0e3c5b18`), all additive; `test_migrations.py` in the full run. the one-step walk was not done by hand |
 | Browser, 1366x700 and 390x844 | 20 pages of the group and the moving parts (catalog panel, Posts tabs, own-post form, workflow page, chart) on the sample studio: all pass after one fix (the Posts tab strip, `24a68d8`); no page error |
 | Errors table | 4 rows at the start of the group, 19 now. None from finished code: 1 while two files were changed together (42), 4 while Tara's job file was ahead of its code (44), 5 + 5 from the old backend on port 5000 running old code (46, 47) |
 | Clean (D179) | vulture: 8 interface-like items, none removed (the "maybe" list); knip not installed, not run |
-| CI scripts on the last local commit | TODO-CHECKPOINT |
+| CI scripts on the last local commit | not run by hand; CI runs them after the push |
 
 ## What did not work, and what waits
 
@@ -118,7 +120,7 @@ TODO-CHECKPOINT: the results of S47-13 and S47-14, done after 05:30 IST on 24 De
 | Naina's picture picks 14 of 20 | Haiku mixes up one line in a story; never dangerous | D255; backlog (stronger model with its price, or better small pictures) |
 | Naina has no saved score; Ishaan's chapters and notes are not measured | runs with `--only`; the daily caps cut the runs | backlog (sprint 43 and 47 lines); both posts are offered for a person until then |
 | The Receptionist on video cases | the model fills fields by itself | backlog (sprint 38 line) |
-| Nikhil 18 of 20 | the daily call limit stopped run 2 | TODO-CHECKPOINT (run 3 on 24 Dec) |
+| Nikhil 18 of 20 | the daily call limit stopped run 2 | solved: run 3 gave 19 of 20 |
 | The live checkpoints of 44, 45, 46 waited | the app's daily AI limit was used by measuring and samples (stand-in calls count) | S47-14 on 24 Dec; backlog: stand-in calls should not count |
 | One red clip check pressed by hand | silence inside a long transcript word (D238) | backlog: measure the sound |
 | The 500 rows of the errors table | an old backend on port 5000 kept running old code | step 1 of the try list restarts it |

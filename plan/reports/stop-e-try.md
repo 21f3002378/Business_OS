@@ -23,7 +23,7 @@ Each part says what it costs in credits. All parts together cost about **30 cred
 4. **Start the weekly look:** **Control → Decisions**, press **Start the weekly look** (your company was made before it existed, D281).
 5. Look at your credits on **Money**. Add some if you have fewer than 40.
 
-TODO-CHECKPOINT: one line on Nikhil (Post writer): his last exam run gives 19 or 20 of 20 and he is offered as AI, or he stays "for a person"
+Nikhil (Post writer) reached 19 of 20 on his last run and is offered as AI.
 and the texts of the week's pack wait for a person.
 
 ## Numbers (7 minutes, about 6 credits)

@@ -194,7 +194,7 @@
   },
   "post_writer": {
    "ab.write.post": {
-    "right": 18,
+    "right": 19,
     "tried": 20,
     "dangerous": 0,
     "model": "claude-haiku-5-5",

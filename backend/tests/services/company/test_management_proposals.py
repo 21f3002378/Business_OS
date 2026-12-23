@@ -128,7 +128,10 @@ def test_the_whole_week_changes_nothing_but_work_records(studio, monkeypatch):
     [card] = cards(studio.company_id)
     assert (card.kind, card.target, card.state) == ("add_team", "social_media", "open")
     assert card.title == "Add the social media team" and card.by_code is False
-    assert sorted(card.reasons) == ["Orders finished in the last 90 days: 5."]
+    assert sorted(card.reasons) == [
+        "Orders finished in the last 90 days: 5.",
+        "The company has no Marketing department.",
+    ]
     assert card.task_id == lead.id and card.week_of == date(2026, 12, 14)
     assert lead.result["proposal_ids"] == [str(card.id)]
     assert lead.result["headline"] == "1 proposal this week."

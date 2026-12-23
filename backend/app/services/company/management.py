@@ -59,6 +59,8 @@ class ProposalRule(_Strict):
     title: dict[str, str]
     about: dict[str, str] = Field(default_factory=dict)
     when: list[When] = Field(min_length=1)
+    # Facts that are shown as a reason too, but that the rule does not need to hold
+    also: list[str] = Field(default_factory=list)
     # switch_on: off for longer than this, and its event came more often than this in ``days``
     off_weeks: int | None = None
     events_above: int | None = None
@@ -101,6 +103,9 @@ def check_rules(data: dict[str, Any]) -> list[ProposalRule]:
         for condition in rule.when:
             if condition.fact not in facts:
                 raise RulesError(f"rule {number}: there is no fact {condition.fact!r}")
+        for name in rule.also:
+            if name not in facts:
+                raise RulesError(f"rule {number}: there is no fact {name!r} in 'also'")
         if rule.team and rule.team not in teams.all_teams():
             raise RulesError(f"rule {number}: there is no team {rule.team!r}")
         if rule.post and rule.post not in {block.key for block in building_blocks().members}:
@@ -225,8 +230,9 @@ def _cited(
     """The facts of the list that the rule's conditions are about; ``scope`` as in ``_Week``."""
     scope = department if scope is ... else scope
     wanted = set()
-    for condition in rule.when:
-        name = _signal_of(condition.fact)
+    for name in [_signal_of(condition.fact) for condition in rule.when] + [
+        _signal_of(each) for each in rule.also
+    ]:
         if name == "has_department":
             wanted.add(f"has_department:{department}")
         elif name not in OWN_FACTS:

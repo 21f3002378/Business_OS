@@ -170,7 +170,7 @@
       "team": "social_media",
       "title": {"en": "Add the social media team", "hi": "सोशल मीडिया टीम जोड़ें"},
       "about": {"en": "An AI manager who plans the month's posts and an AI writer who writes them; you post.", "hi": "एक AI मैनेजर जो महीने की पोस्ट की योजना बनाए और एक AI लेखक जो उन्हें लिखे; पोस्ट आप करें।"},
-      "when": [{"fact": "finished_90d", "above": 4}]
+      "when": [{"fact": "finished_90d", "above": 4}], "also": ["has_department"]
     },
     {
       "kind": "add_team",

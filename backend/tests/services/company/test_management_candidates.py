@@ -78,7 +78,10 @@ def test_the_social_media_team_is_a_candidate_for_a_studio_with_finished_work_an
     assert social.credits_a_month == teams.credits_a_month(studio.company_id, "social_media")
     said = {fact["id"]: fact["text"] for fact in week["facts"]}
     # Version 2 asks only for finished work: a set-up team is left out by its state (S46-01)
-    assert sorted(said[key] for key in social.facts) == ["Orders finished in the last 90 days: 5."]
+    assert sorted(said[key] for key in social.facts) == [
+        "Orders finished in the last 90 days: 5.",
+        "The company has no Marketing department.",
+    ]
     assert [each.id for each in found] == [f"C{n}" for n in range(1, len(found) + 1)]
 
 

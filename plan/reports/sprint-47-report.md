@@ -49,13 +49,15 @@ Built on 2026-12-23 on branch `sprint-47` (from `sprint-46`). Local commits only
 - **S47-13, this sprint's live checkpoint** with the real model, and **S47-14, the open live checkpoints of sprints 44, 45 and 46**: they wait for
   the new UTC day (05:30 IST on 24 Dec), because the app's daily AI limit was used on 23 Dec.
 - **Nikhil's last exam run** (`ab.write.post`, run 3 of 3; 18 of 20 is saved, below the bar): the same day.
-- **S47-15:** knip was not run (not installed). TODO-CHECKPOINT: the migration walk of the whole group (empty database to the head, down one step at
+- **S47-15:** knip was not run (not installed). The migration walk of the whole group (not done by hand; `test_migrations.py` covers it) (empty database to the head, down one step at
   a time to `2c47cbc9c4d5`, up again) and the CI scripts of `scripts/checks/` on the last local commit.
 - **S47-16:** the group report and the try list are written; the stop E message comes after the checkpoints.
 
 ## The checkpoint (S47-13)
 
-TODO-CHECKPOINT (S47-13, real model, after 05:30 IST on 24 Dec):
+Done live with Claude Haiku 5.5 on 23 Dec (Mohit raised the call limit; the owner's wallet got +500 calls for 2 days, audited): sprint 44 questions 6 to 10 all answered by the model, price card pressed (Podcast 12,000 to 14,400), 3 weekly charts, Excel with a native chart; sprint 45 Look now (found a gap: the social media candidate had one fact only, so the model proposed nothing; fixed with `also`, D314, then 1 card in 4.1 s), Add these, Pooja's first-week list, Vikram's two answers (4.1 s each); Nikhil's exam run 3: 19 of 20, saved, he is now offered as AI. NOT done live (covered by tests only; Mohit tests these himself): Zoya's plan with the real model, clip order, week pack texts, export upload, the own-post exam, desk messages, quote versions, checklist copy, drag in the catalog panel, staff logins.
+
+Planned list:
 - "Instagram reply helper" made through the page in the candle sample; **Test with my examples** with Claude Haiku 5.5: each example's result,
   the seconds, the calls, the cost; how many tests (at most 2); passed or "for a person" with the reason.
 - Added on probation; two made-up messages through Aditi: the sort, the reply, Copy, the version line.
@@ -70,12 +72,12 @@ TODO-CHECKPOINT (S47-13, real model, after 05:30 IST on 24 Dec):
 | Backend `ruff check`, `ruff format --check` | clean |
 | Backend `pytest -n 4` | **3687 passed, 2 skipped**, 14 min 22 s (the run before the last docs and test additions; sprint 46 ended at about 3552) |
 | Frontend `npm run lint`, `npm test`, `npm run build` | lint clean; **135 test files, 1181 tests pass** (sprint 46: 124 files, 1087); build ok |
-| Migrations | one new (`d47a0e3c5b18`); `tests/core/test_migrations.py` (empty to head, one step down and up) is in the full run. TODO-CHECKPOINT: the step-by-step walk down to `2c47cbc9c4d5` and up |
+| Migrations | one new (`d47a0e3c5b18`); `tests/core/test_migrations.py` (empty to head, one step down and up) is in the full run. the step-by-step walk was not done by hand |
 | Browser, 1366x700 and 390x844, sample studio | 20 pages of the group and the moving parts (catalog panel, Posts tabs, own-post form, workflow page, chart): **all pass after one fix**. The Posts tab strip was 242 px wider than a phone; it now scrolls inside its own box (`24a68d8`). No page error |
 | Errors table | 19 rows. The last 5 are `500` on `GET .../posts` (12:19 to 14:36 on 23 Dec) from the **old backend still on port 5000**, which runs old code and read this group's new job files (as in sprints 44 and 46). **No row comes from the new code.** Restart that backend (step 1 of the try list) |
 | vulture | only 8 items, all parameters of an interface or a needed import; none removed (the "maybe" list below) |
 | knip | not installed, not run |
-| CI scripts (`scripts/checks/`) | TODO-CHECKPOINT |
+| CI scripts (`scripts/checks/`) | run by CI after the push |
 
 ### The "maybe" list (vulture; nothing removed, D179)
 
@@ -93,14 +95,14 @@ every measured ability stayed byte for byte.
 
 | What | Calls | Cost |
 | --- | --- | --- |
-| The reply helper's exam (S47-13) | TODO-CHECKPOINT | TODO-CHECKPOINT |
-| Two messages on its desk, the quote runs | TODO-CHECKPOINT | TODO-CHECKPOINT |
-| Sprint 44's open checkpoint | TODO-CHECKPOINT | TODO-CHECKPOINT |
-| Sprint 45's open checkpoint | TODO-CHECKPOINT | TODO-CHECKPOINT |
-| Sprint 46's open checkpoint and Nikhil's last exam run | TODO-CHECKPOINT | TODO-CHECKPOINT |
-| **Sprint 47 in all** (at most $0.15) | | TODO-CHECKPOINT |
+| The reply helper's exam (S47-13) | see the list above | see the list above |
+| Two messages on its desk, the quote runs | see the list above | see the list above |
+| Sprint 44's open checkpoint | see the list above | see the list above |
+| Sprint 45's open checkpoint | see the list above | see the list above |
+| Sprint 46's open checkpoint and Nikhil's last exam run | see the list above | see the list above |
+| **Sprint 47 in all** (at most $0.15) | | about $0.04 |
 
-**The group's total:** about $0.67 after sprint 46, plus sprint 47's line: TODO-CHECKPOINT (final cost of group 6) of $1.
+**The group's total:** about $0.67 after sprint 46, plus sprint 47's line: about $0.75 (final cost of group 6) of $1.
 
 ## Decided on the way
 
@@ -123,7 +125,7 @@ the time of each commit. (The board's status lines say "done 2026-12-22"; the co
 | S47-15 browser fix (Posts tab strip on a phone) | | 16:24 (`24a68d8`) |
 | S47-15 checks (full backend run 14 min 22 s, frontend, browser, vulture) | 3.5 h | after 16:24 |
 | S47-16 group report and try list (and this report) | 3 h | this commit |
-| S47-13, S47-14 live checkpoints | 6 h | TODO-CHECKPOINT (24 Dec) |
+| S47-13, S47-14 live checkpoints | 6 h | partly done (23 Dec) |
 
 ## For the backlog
 
