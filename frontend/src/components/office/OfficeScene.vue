@@ -7,6 +7,7 @@ import OfficeLines from '@/components/office/OfficeLines.vue'
 import StateSign from '@/components/office/StateSign.vue'
 import { useZoom } from '@/composables/useZoom.js'
 import { deskOf, doorOf, drawOffice, headOf, signOf, UNIT } from '@/lib/drawOffice.js'
+import { carriesItem, itemOfDrop } from '@/lib/catalogPick.js'
 import { boundsOf, cardPlace, levelOf, newNotes } from '@/lib/office.js'
 
 /**
@@ -29,9 +30,32 @@ const props = defineProps({
   /** What just went from desk to desk; a note flies for what is new. */
   recent: { type: Array, default: null },
   chosenId: { type: String, default: null },
+  /** The title of a catalog item that is picked: then a room press puts it there (S45-10). */
+  picking: { type: String, default: null },
 })
 
-const emit = defineEmits(['select', 'room', 'nothing'])
+const emit = defineEmits(['select', 'room', 'nothing', 'drop-item'])
+
+/** A catalog item may be dropped on a room sign, or on the floor for a room of its own. */
+function dragOver(event) {
+  if (!carriesItem(event.dataTransfer)) return
+  event.preventDefault()
+  event.dataTransfer.dropEffect = 'copy'
+}
+function dropped(event, room = null) {
+  const item = itemOfDrop(event.dataTransfer)
+  if (!item) return
+  event.preventDefault()
+  event.stopPropagation()
+  emit('drop-item', {
+    item,
+    target: room ? { kind: 'room', id: room.id, name: room.name } : { kind: 'floor' },
+  })
+}
+const signLabel = (room) =>
+  props.picking
+    ? `${room.name}. Put ${props.picking} here.`
+    : `${room.name}${room.number ? `, ${room.number.value} ${room.number.label}` : ''}. Show its conversations.`
 
 const stage = useTemplateRef('stage')
 const world = useTemplateRef('world')
@@ -200,7 +224,10 @@ defineExpose({
     role="group"
     aria-label="The office. Arrow keys move it, plus and minus come nearer or go further, 0 shows all."
     tabindex="0"
+    :data-picking="picking ? 'true' : null"
     @keydown.esc="chosenId && emit('nothing')"
+    @dragover="dragOver"
+    @drop="dropped($event)"
   >
     <div
       ref="world"
@@ -234,8 +261,10 @@ defineExpose({
           class="room-sign"
           :class="`is-${room.state}`"
           :data-room="room.id"
-          :aria-label="`${room.name}${room.number ? `, ${room.number.value} ${room.number.label}` : ''}. Show its conversations.`"
+          :aria-label="signLabel(room)"
           @click="emit('room', room.id)"
+          @dragover="dragOver"
+          @drop="dropped($event, room)"
         >
           <b class="far-name"><StateSign :state="room.state" />{{ room.name }}</b>
           <span v-if="room.number"><b>{{ room.number.value }}</b> {{ room.number.label }}</span>

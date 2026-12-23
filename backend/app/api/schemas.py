@@ -1081,6 +1081,8 @@ class AskForWorkIn(BaseModel):
 
     member_id: uuid.UUID
     type: str = Field(min_length=1, max_length=64)
+    # A message for the work of the owner's own post (S47-06); other work takes none
+    text: str | None = Field(default=None, min_length=1, max_length=4000)
 
 
 class HeldUpOut(BaseModel):
@@ -1106,6 +1108,10 @@ class TaskOut(BaseModel):
     held_up: HeldUpOut | None = Field(description="The colleague this task waits for, if stuck")
     last_note: dict | None = Field(
         None, description="Work of a person: the newest words about it, for who may read them"
+    )
+    version_line: str | None = Field(
+        None,
+        description="Which version did it, in plain words (S47-02); null in lists",
     )
 
 

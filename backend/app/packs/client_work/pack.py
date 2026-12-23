@@ -16,17 +16,20 @@ from app.packs.client_work.chatting import (
     support_line,
 )
 from app.packs.client_work.client_check import CLIENT_CHECK_KIND
+from app.packs.client_work.datasets import DATASETS
 from app.packs.client_work.deliveries import work_accepted
 from app.packs.client_work.delivery_receivers import RECEIVERS as DELIVERY_RECEIVERS
 from app.packs.client_work.drafting import WRITE_QUOTE_KIND
 from app.packs.client_work.enquiries import make_internal_order
 from app.packs.client_work.following_up import ask_after_quotes
+from app.packs.client_work.health import READERS as HEALTH_READERS
 from app.packs.client_work.invoices import INVOICE_KIND, SEND_INVOICE_ACTION
 from app.packs.client_work.job_view import keep_ticks, view_of
 from app.packs.client_work.jobs import notice_late_start_money
 from app.packs.client_work.leading import QUOTE_KIND
 from app.packs.client_work.morning_list import MORNING_LIST_KIND
 from app.packs.client_work.order_receiver import RECEIVER as ORDER_RECEIVER
+from app.packs.client_work.posts_material import finished_work
 from app.packs.client_work.quotes import PACK as KEY
 from app.packs.client_work.quotes import SEND_QUOTE_ACTION
 from app.packs.client_work.reading import READ_ENQUIRY_KIND
@@ -34,6 +37,7 @@ from app.packs.client_work.repeating import make_due as make_repeating_bills
 from app.packs.client_work.splitting import SPLIT_JOB_KIND
 from app.packs.client_work.studio_receivers import RECEIVERS as STUDIO_RECEIVERS
 from app.packs.client_work.support_receivers import RECEIVERS as SUPPORT_RECEIVERS
+from app.packs.social.readers import register_material_reader
 
 PACK = Pack(
     key=KEY,
@@ -85,4 +89,9 @@ PACK = Pack(
     looks=looks.LOOKS,
     urgent=looks.URGENT,
     subject_makers={"internal_order": make_internal_order},
+    datasets=DATASETS,
+    health=HEALTH_READERS,
 )
+
+# Finished work for the social media team's plan (S46-04): read only for a company with the pack
+register_material_reader(KEY, finished_work)

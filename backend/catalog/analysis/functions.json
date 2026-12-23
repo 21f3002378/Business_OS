@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "vocabulary": {
+    "period": [
+      "all",
+      "last_7_days",
+      "last_30_days",
+      "last_60_days",
+      "last_90_days",
+      "last_8_weeks",
+      "this_month",
+      "last_month",
+      "this_quarter",
+      "last_quarter",
+      "last_12_months"
+    ],
+    "grain": [
+      "day",
+      "week",
+      "month"
+    ],
+    "how": [
+      "sum",
+      "average",
+      "count"
+    ],
+    "against": [
+      "previous_period",
+      "same_period_last_year"
+    ],
+    "ranges": {
+      "n": [
+        1,
+        10
+      ],
+      "window": [
+        2,
+        8
+      ],
+      "ahead": [
+        1,
+        8
+      ],
+      "least_orders": [
+        2,
+        5
+      ]
+    },
+    "measure_kinds": [
+      "number",
+      "money",
+      "hours",
+      "minutes",
+      "percent"
+    ],
+    "by_kinds": [
+      "list",
+      "contact"
+    ]
+  },
+  "functions": [
+    {
+      "key": "total",
+      "label": "Total",
+      "answers": "One number: the total, the average or the count of a column, for all rows or for each value of a list column.",
+      "chart": "bar",
+      "settings": {
+        "how": "optional",
+        "measure": "optional",
+        "by": "optional",
+        "period": "optional",
+        "only": "optional"
+      },
+      "defaults": {
+        "how": "sum",
+        "period": "all"
+      }
+    },
+    {
+      "key": "trend",
+      "label": "Trend",
+      "answers": "How a column changes over time: by day, week or month, and the change from the first full period to the last full one. Use it for 'going up?' and 'how is it doing?'.",
+      "chart": "line",
+      "settings": {
+        "measure": "required",
+        "grain": "optional",
+        "period": "optional",
+        "only": "optional",
+        "how": "optional"
+      },
+      "defaults": {
+        "grain": "week",
+        "period": "last_8_weeks",
+        "how": "sum"
+      }
+    },
+    {
+      "key": "compare_periods",
+      "label": "Compare two periods",
+      "answers": "A column in one period against the period before (or the same one last year): the difference and the change in percent. Use it for 'more than last month?'.",
+      "chart": "bar",
+      "settings": {
+        "measure": "required",
+        "period": "required",
+        "against": "optional",
+        "only": "optional",
+        "how": "optional"
+      },
+      "defaults": {
+        "against": "previous_period",
+        "how": "sum"
+      }
+    },
+    {
+      "key": "top_n",
+      "label": "Top or bottom few",
+      "answers": "The highest (or the lowest) few values of a list column by a measure, with their share of all. Use it for 'which sells most or least?'.",
+      "chart": "bar",
+      "settings": {
+        "by": "required",
+        "measure": "required",
+        "n": "optional",
+        "lowest": "optional",
+        "period": "optional",
+        "only": "optional",
+        "how": "optional"
+      },
+      "defaults": {
+        "n": 5,
+        "lowest": false,
+        "period": "all",
+        "how": "sum"
+      }
+    },
+    {
+      "key": "share",
+      "label": "Share of each",
+      "answers": "The share of each value of a list column in a measure, as parts of a whole. Use it for 'how is it split?' and 'which way brings the most?'.",
+      "chart": "donut",
+      "settings": {
+        "by": "required",
+        "measure": "required",
+        "period": "optional",
+        "only": "optional",
+        "how": "optional"
+      },
+      "defaults": {
+        "period": "all",
+        "how": "sum"
+      }
+    },
+    {
+      "key": "moving_average",
+      "label": "Moving average",
+      "answers": "A column by day, week or month, smoothed over the last few periods so that one odd period does not hide the direction.",
+      "chart": "line",
+      "settings": {
+        "measure": "required",
+        "grain": "optional",
+        "window": "optional",
+        "period": "optional",
+        "only": "optional"
+      },
+      "defaults": {
+        "grain": "week",
+        "window": 4,
+        "period": "last_12_months"
+      }
+    },
+    {
+      "key": "forecast_simple",
+      "label": "A rough guess ahead",
+      "answers": "A rough guess of a column for the next few weeks or months, from its own past. Always called a rough guess; needs at least 4 full weeks or months of records.",
+      "chart": "line",
+      "settings": {
+        "measure": "required",
+        "grain": "optional",
+        "ahead": "optional",
+        "only": "optional"
+      },
+      "defaults": {
+        "grain": "week",
+        "ahead": 4
+      }
+    },
+    {
+      "key": "outliers",
+      "label": "Odd values",
+      "answers": "Values that are far from the usual, among the values of a list column (or among the days).",
+      "chart": "bar",
+      "settings": {
+        "measure": "required",
+        "by": "optional",
+        "period": "optional",
+        "only": "optional"
+      },
+      "defaults": {
+        "period": "all"
+      }
+    },
+    {
+      "key": "pareto",
+      "label": "The few that matter",
+      "answers": "Values sorted by a measure with the running share, and how many of them make 80% of the whole.",
+      "chart": "bar",
+      "settings": {
+        "by": "required",
+        "measure": "required",
+        "period": "optional",
+        "only": "optional"
+      },
+      "defaults": {
+        "period": "all"
+      }
+    },
+    {
+      "key": "funnel",
+      "label": "Funnel",
+      "answers": "How many rows reached each step of a process, and the share that went on from the step before. Only for a dataset that has steps.",
+      "chart": "bar",
+      "settings": {
+        "period": "optional",
+        "only": "optional"
+      },
+      "defaults": {
+        "period": "all"
+      }
+    },
+    {
+      "key": "repeat_customers",
+      "label": "Repeat customers",
+      "answers": "The people who came back: those with at least a few orders in the period, how many orders and how much money, and their share of all the money.",
+      "chart": "table",
+      "settings": {
+        "least_orders": "optional",
+        "period": "optional",
+        "only": "optional"
+      },
+      "defaults": {
+        "least_orders": 2,
+        "period": "all"
+      }
+    },
+    {
+      "key": "earnings_an_hour",
+      "label": "Earnings an hour",
+      "answers": "What each value of a list column earns for every hour of work, from the rows that have hours written; rows without hours are left out and counted.",
+      "chart": "bar",
+      "settings": {
+        "by": "required",
+        "period": "optional",
+        "only": "optional"
+      },
+      "defaults": {
+        "period": "all"
+      }
+    }
+  ]
+}

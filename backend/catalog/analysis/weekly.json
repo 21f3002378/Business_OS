@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "about": "The fixed charts under Tara's weekly numbers. Code runs them; no model chooses. At most 3 a week: those of the company's packs first, then the core ones.",
+  "most": 3,
+  "charts": {
+    "inventory": [
+      {
+        "question": "How are my sales over the last 8 weeks?",
+        "dataset": "sales",
+        "function": "trend",
+        "settings": {"measure": "amount", "grain": "week", "period": "last_8_weeks"}
+      },
+      {
+        "question": "Which products brought the most money in the last 30 days?",
+        "dataset": "sales",
+        "function": "top_n",
+        "settings": {"by": "product", "measure": "amount", "n": 5, "period": "last_30_days"}
+      }
+    ],
+    "client_work": [
+      {
+        "question": "How much money came in over the last 8 weeks?",
+        "dataset": "money",
+        "function": "trend",
+        "settings": {"only": {"direction": "in"}, "measure": "amount", "grain": "week", "period": "last_8_weeks"}
+      },
+      {
+        "question": "Which service earns most per hour?",
+        "dataset": "jobs",
+        "function": "earnings_an_hour",
+        "settings": {"by": "service", "period": "last_90_days"}
+      }
+    ],
+    "core": [
+      {
+        "question": "How many credits did my AI employees use this week?",
+        "dataset": "ai_work",
+        "function": "total",
+        "settings": {"how": "sum", "measure": "credits", "by": "post", "period": "last_7_days"}
+      }
+    ]
+  }
+}

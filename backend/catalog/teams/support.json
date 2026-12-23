@@ -1,0 +1,20 @@
+{
+  "key": "support",
+  "version": 1,
+  "title": "Support team",
+  "about": "Answers what clients write after the work started, and passes on what needs the owner.",
+  "department": "customer_support",
+  "aliases": ["support", "support team", "customer support", "customer care", "सपोर्ट", "ग्राहक सेवा"],
+  "posts": [
+    {"post": "support_agent", "required": true},
+    {"post": "support_person"}
+  ],
+  "workflows": [],
+  "rules": ["support_agent.client_wrote"],
+  "needs": {"packs": ["client_work"], "lines": [], "machine": []},
+  "runs_a_month": {},
+  "first_week": [
+    "{support_agent} reads what clients wrote this week and sorts it.",
+    "{support_person} answers what needs a person and tells {support_agent} how it ended."
+  ]
+}

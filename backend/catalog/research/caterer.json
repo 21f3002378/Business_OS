@@ -1,0 +1,60 @@
+{
+  "key": "caterer",
+  "version": 1,
+  "names": [
+    "caterer",
+    "catering",
+    "tiffin service",
+    "cloud kitchen",
+    "कैटरिंग",
+    "टिफिन सर्विस",
+    "tiffin ka kaam"
+  ],
+  "lines": [
+    "makes",
+    "projects"
+  ],
+  "about": "Cooks for events and daily tiffins, to order.",
+  "teams": [
+    {
+      "team": "sales",
+      "why": "Event enquiries need a menu and a quote quickly."
+    },
+    {
+      "team": "finance",
+      "why": "Advances, the balance after the event and monthly tiffin fees."
+    },
+    {
+      "team": "support",
+      "why": "Customers ask about orders, changes and late deliveries."
+    },
+    {
+      "team": "social_media",
+      "why": "Photos of food and menus bring orders."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Kitchen",
+      "why": "Cooking needs people."
+    },
+    {
+      "title": "Stock and buying",
+      "why": "Ingredients and their price jumps; this comes as a team later."
+    }
+  ],
+  "first_people": [
+    "Cooks and helpers.",
+    "A delivery person."
+  ],
+  "notes": [
+    "Ingredient prices jump; quotes made weeks ahead can lose money.",
+    "Guest counts change late; a written count with a date helps.",
+    "Delivery apps take commissions on daily orders."
+  ],
+  "sources": [
+    "Owner problems research notes: food_and_salon.md (plan/research/research_notes/), 2026",
+    "Owner problems research notes: hotel_travel_events.md (plan/research/research_notes/), 2026",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12"
+  ]
+}

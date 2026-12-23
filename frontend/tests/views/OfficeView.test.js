@@ -10,8 +10,12 @@ import { getOrgGraph } from '@/api/companies.js'
 import { getConversation, listConversations } from '@/api/conversations.js'
 import { askToHire, getHiring } from '@/api/hiring.js'
 import { getLive } from '@/api/live.js'
+import { listInternalOrders } from '@/api/clientWork.js'
 import { getProfile } from '@/api/members.js'
+import { listPosts } from '@/api/posts.js'
+import { listTeams, teamCard } from '@/api/teams.js'
 import { getTask, listTasks } from '@/api/tasks.js'
+import { DRAG_TYPE } from '@/lib/catalogPick.js'
 import { useStreamStore } from '@/stores/live.js'
 import { useSessionStore } from '@/stores/session.js'
 import OfficeView from '@/views/OfficeView.vue'
@@ -25,6 +29,15 @@ vi.mock('@/api/live.js', () => ({ getLive: vi.fn(), openStream: vi.fn() }))
 vi.mock('@/api/conversations.js', () => ({ getConversation: vi.fn(), listConversations: vi.fn() }))
 vi.mock('@/api/hiring.js', () => ({ askToHire: vi.fn(), getHiring: vi.fn() }))
 vi.mock('@/api/members.js', () => ({ getProfile: vi.fn(), takeStep: vi.fn() }))
+vi.mock('@/api/clientWork.js', () => ({ listInternalOrders: vi.fn() }))
+vi.mock('@/api/teams.js', () => ({
+  listTeams: vi.fn(),
+  teamCard: vi.fn(),
+  setUpTeam: vi.fn(),
+  firstWeekOf: vi.fn(),
+}))
+vi.mock('@/api/posts.js', () => ({ listPosts: vi.fn(), addAiPost: vi.fn(), markPerson: vi.fn() }))
+vi.mock('@/api/research.js', () => ({ askVikram: vi.fn(), answerOfTask: vi.fn() }))
 
 const NOTHING = { members: [], handovers: [], processes: [], rooms: [], recent: [] }
 const free = (member_id) => ({
@@ -154,6 +167,7 @@ async function open(path = '/office') {
     routes: [
       { path: '/office', name: 'office', component: OfficeView },
       { path: '/', name: 'home', component: { template: '<p />' } },
+      { path: '/clients', name: 'clients', component: { template: '<p />' } },
     ],
   })
   await router.push(path)
@@ -335,6 +349,46 @@ describe('the office as rooms', () => {
   })
 })
 
+describe('work between teams in a room (S45-12)', () => {
+  const who = (name, team, teamId) => ({ member_id: name, name, title: null, team_id: teamId, team })
+  const ORDER = {
+    enquiry_id: 'e1',
+    title: 'Labels for the new jars',
+    stage: 'job',
+    asked_on: '2026-12-22',
+    for_team: who('Isha', 'Inventory', 'd-inv'),
+    asked_by: who('Aditi', 'Leadership', 'd-lead'),
+    by_owner: false,
+    known: true,
+  }
+
+  it('shows it above the conversations for an owner whose company works for clients', async () => {
+    const session = useSessionStore()
+    session.memberships = [{ ...ME.memberships[0], packs: ['inventory', 'client_work'] }]
+    listInternalOrders.mockResolvedValue({ orders: [ORDER] })
+    await open()
+
+    await wrapper.findAll('.room-sign')[1].trigger('click')
+    await flushPromises()
+
+    expect(listInternalOrders).toHaveBeenCalledWith('c-sample', 'd-inv')
+    const panel = wrapper.get('.side-panel')
+    expect(panel.text()).toContain('Between teams')
+    expect(panel.text()).toContain('Asked of this team')
+    expect(panel.text()).toContain('Asked by Aditi (Leadership) for the Inventory team')
+  })
+
+  it('asks for nothing when the company does not work for clients', async () => {
+    await open()
+
+    await wrapper.findAll('.room-sign')[1].trigger('click')
+    await flushPromises()
+
+    expect(listInternalOrders).not.toHaveBeenCalled()
+    expect(wrapper.get('.side-panel').text()).not.toContain('Between teams')
+  })
+})
+
 describe('the office as a list and as a chart', () => {
   it('lists everybody by room, with the hire box for the owner', async () => {
     await open('/office?view=list')
@@ -494,5 +548,173 @@ describe('hiring with a sentence', () => {
     await open('/office?view=list')
     expect(getHiring).not.toHaveBeenCalled()
     expect(wrapper.find('textarea').exists()).toBe(false)
+  })
+})
+
+describe('the catalog beside the office (S45-10)', () => {
+  const SUPPORT = {
+    key: 'support',
+    version: 1,
+    title: 'Support team',
+    about: 'Answers customers.',
+    department: 'customer_support',
+    department_there: false,
+    set_up: false,
+    needs_met: true,
+    missing_need: null,
+    credits_a_month: 120,
+    posts: [
+      {
+        key: 'support_agent',
+        title: 'Support agent',
+        required: true,
+        offered: true,
+        held: false,
+        holder: null,
+        holder_name: null,
+        person_only: false,
+        offered_as_ai: true,
+        tested: [],
+        credits_a_month: 120,
+      },
+    ],
+    workflows: [],
+    rules: [],
+    needs: [],
+  }
+
+  const CARD = {
+    group_id: 'g1',
+    team: {
+      key: 'support',
+      version: 1,
+      title: 'Support team',
+      about: 'Answers customers.',
+      department: 'customer_support',
+      department_there: false,
+    },
+    set_up: false,
+    rows: [],
+    held: [],
+    workflows: [],
+    rules: [],
+    needs: [],
+    needs_met: true,
+    missing_need: null,
+    credits_a_month: 120,
+    by: null,
+  }
+
+  beforeEach(() => {
+    listTeams.mockResolvedValue({ teams: [SUPPORT] })
+    teamCard.mockResolvedValue(CARD)
+    listPosts.mockResolvedValue({ posts: [] })
+  })
+
+  const catalogButton = () => wrapper.findAll('button').find((b) => b.text() === 'Open catalog')
+  const hint = () => wrapper.get('.pick-hint').element.querySelector('span')?.textContent ?? ''
+  const dialogText = () => document.body.querySelector('.p-dialog')?.textContent ?? ''
+
+  async function openCatalog(path) {
+    await open(path)
+    await catalogButton().trigger('click')
+    await flushPromises()
+  }
+
+  it('is one button for the owner, and none for staff', async () => {
+    await open()
+    expect(catalogButton().exists()).toBe(true)
+    wrapper.unmount()
+    useSessionStore().selectCompany('c-real')
+    await open()
+    expect(wrapper.findAll('button').some((b) => b.text() === 'Open catalog')).toBe(false)
+    expect(wrapper.find('.catalog-drawer').exists()).toBe(false)
+    expect(listTeams).not.toHaveBeenCalled()
+  })
+
+  it('opens the card of a team pressed and then a room pressed, not the room', async () => {
+    await openCatalog()
+    expect(wrapper.find('.catalog-drawer').exists()).toBe(true)
+    await wrapper.get('[data-item="team:support"]').trigger('click')
+    expect(hint()).toBe('Now choose a room for Support team. Press Esc to stop.')
+    const sign = wrapper.findAll('.room-sign')[1]
+    expect(sign.attributes('aria-label')).toBe('Inventory. Put Support team here.')
+    await sign.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('.side-panel').exists()).toBe(false)
+    expect(listConversations).not.toHaveBeenCalled()
+    expect(hint()).toBe('')
+    expect(teamCard).toHaveBeenCalledWith('c-sample', 'support')
+    expect(dialogText()).toContain('Support team')
+    expect(dialogText()).toContain('This team gets a room of its own when you add it.')
+    // The catalog stays open beside it on a wide screen
+    expect(wrapper.find('.catalog-drawer').exists()).toBe(true)
+  })
+
+  it('opens the card of a team dropped on a room', async () => {
+    await openCatalog()
+    const data = { [DRAG_TYPE]: JSON.stringify({ kind: 'team', key: 'support', title: 'Support team' }) }
+    const dataTransfer = { types: Object.keys(data), getData: (type) => data[type] ?? '' }
+    await wrapper.findAll('.room-sign')[2].trigger('drop', { dataTransfer })
+    await flushPromises()
+    expect(dialogText()).toContain('Answers customers.')
+    expect(wrapper.find('.side-panel').exists()).toBe(false)
+  })
+
+  it('ends a pick with Esc, and the keyboard goes back to the item', async () => {
+    await openCatalog()
+    await wrapper.get('[data-item="team:support"]').trigger('click')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+    expect(hint()).toBe('')
+    expect(document.activeElement).toBe(wrapper.get('[data-item="team:support"]').element)
+    // Nothing picked: a room press shows its conversations again
+    await wrapper.findAll('.room-sign')[1].trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.side-panel').attributes('aria-label')).toBe('Inventory: conversations')
+  })
+
+  it('steps aside on a phone after a pick, and comes back with the item at Esc', async () => {
+    const wide = window.matchMedia
+    window.matchMedia = (query) => ({ ...wide(query), matches: true })
+    try {
+      await openCatalog()
+      expect(router.currentRoute.value.query.view).toBeUndefined()
+      expect(wrapper.find('.office-list').exists()).toBe(true)
+      await wrapper.get('[data-item="team:support"]').trigger('click')
+      await flushPromises()
+      expect(wrapper.find('.catalog-drawer').exists()).toBe(false)
+      expect(hint()).toContain('Now choose a room for Support team.')
+
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+      await flushPromises()
+      expect(wrapper.find('.catalog-drawer').exists()).toBe(true)
+      expect(document.activeElement).toBe(wrapper.get('[data-item="team:support"]').element)
+
+      await wrapper.get('[data-item="team:support"]').trigger('click')
+      await flushPromises()
+      const put = wrapper.findAll('.office-list button').find((b) => b.text() === 'Put it here')
+      await put.trigger('click')
+      await flushPromises()
+      expect(dialogText()).toContain('Support team')
+    } finally {
+      window.matchMedia = wide
+    }
+  })
+
+  it('shows the rooms when a pick starts in the chart, and the list puts it on a room too', async () => {
+    await openCatalog('/office?view=chart')
+    await wrapper.get('[data-item="team:support"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.view).toBe('rooms')
+
+    await router.replace({ query: { view: 'list' } })
+    await flushPromises()
+    const put = wrapper.findAll('.office-list button').find((b) => b.text() === 'Put it here')
+    expect(put.attributes('aria-label')).toBe('Put Support team in Leadership')
+    await put.trigger('click')
+    await flushPromises()
+    expect(dialogText()).toContain('Support team')
   })
 })

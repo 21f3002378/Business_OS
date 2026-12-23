@@ -181,6 +181,7 @@ def test_a_new_company_gets_its_employees_first_job_description(ctx, company_id)
     assert [(t.key, t.kind, t.cron, t.event_type) for t in triggers] == [
         ("ceo.morning_brief", "schedule", "0 8 * * *", None),
         ("inventory_manager.weekly_stock_report", "schedule", "0 8 * * 1", None),
+        ("management.weekly", "schedule", "0 10 * * 1", None),
         ("restock.stock_below_threshold", "event", None, "inv.stock_below_threshold"),
     ]
     due = triggers[1].next_run_at.astimezone(UTC)
@@ -191,9 +192,10 @@ def test_a_company_without_packs_has_only_the_work_of_its_head(app, ctx, owner_i
     make_company(app, owner_id, template_key="generic_business")
 
     spec = db.session.scalars(select(EmployeeSpec)).one()
-    assert spec.created_by == "role:general_manager:1"
-    trigger = db.session.scalars(select(Trigger)).one()
-    assert trigger.key == "general_manager.morning_brief"
+    assert spec.created_by == "role:general_manager:2"
+    # The head's morning brief and the weekly look it leads (S45-02)
+    keys = sorted(db.session.scalars(select(Trigger.key)))
+    assert keys == ["general_manager.morning_brief", "management.weekly"]
 
 
 # --- S3-13: the loop ----------------------------------------------------------------------------

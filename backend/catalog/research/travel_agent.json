@@ -1,0 +1,52 @@
+{
+  "key": "travel_agent",
+  "version": 1,
+  "names": [
+    "travel agent",
+    "travel agency",
+    "tour operator",
+    "tours and travels",
+    "ट्रैवल एजेंसी",
+    "travel ka kaam"
+  ],
+  "lines": [
+    "projects"
+  ],
+  "about": "Books trips, tickets and hotels for clients against advances.",
+  "teams": [
+    {
+      "team": "sales",
+      "why": "Each trip starts with an enquiry and a quote."
+    },
+    {
+      "team": "finance",
+      "why": "Advances, refunds owed and money to recover from suppliers."
+    },
+    {
+      "team": "support",
+      "why": "Travellers ask about bookings and changes."
+    },
+    {
+      "team": "social_media",
+      "why": "Trips and offers, posted before the holidays."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Bookings desk",
+      "why": "Booking on airline and hotel sites is done by a person."
+    }
+  ],
+  "first_people": [
+    "A person who books with airlines and hotels."
+  ],
+  "notes": [
+    "When a supplier fails, count per booking what is owed to clients and what can be recovered.",
+    "Advances are the main cash buffer.",
+    "Demand comes in short peaks around the holidays."
+  ],
+  "sources": [
+    "Owner problems research notes: hotel_travel_events.md (plan/research/research_notes/), 2026",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12"
+  ]
+}

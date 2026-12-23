@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from analysis_data import tara_passes_her_exam
 
 from app.core.errors import AppError
 from app.core.history import Actor
@@ -21,7 +22,8 @@ def test_the_analyst_is_a_post_of_every_business_and_works_on_mondays(app, ctx, 
     assert post.credits_a_month >= 8
 
 
-def test_the_report_is_added_up_by_code(app, ctx, owner_id, sent_jobs):
+def test_the_report_is_added_up_by_code(app, ctx, owner_id, sent_jobs, monkeypatch):
+    tara_passes_her_exam(monkeypatch)
     company = make_company(app, owner_id)
     actor = Actor(kind="user", id=str(owner_id))
     member = posts.add_ai_post(company, "analyst", name=None, actor=actor)

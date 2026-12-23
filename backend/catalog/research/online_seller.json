@@ -1,0 +1,62 @@
+{
+  "key": "online_seller",
+  "version": 1,
+  "names": [
+    "online seller",
+    "online store",
+    "online business",
+    "online selling",
+    "e-commerce",
+    "ecommerce",
+    "marketplace seller",
+    "D2C brand",
+    "ऑनलाइन बिज़नेस",
+    "online saman bechna"
+  ],
+  "lines": [
+    "resells",
+    "makes"
+  ],
+  "about": "Sells on marketplaces and its own site, and ships to buyers.",
+  "teams": [
+    {
+      "team": "support",
+      "why": "Buyers ask about orders, returns and refunds."
+    },
+    {
+      "team": "finance",
+      "why": "Settlements, deductions and return claims."
+    },
+    {
+      "team": "social_media",
+      "why": "Posts and ads bring buyers to the shop."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Stock and buying",
+      "why": "Stock that runs out or lies unsold; this comes as a team later."
+    },
+    {
+      "title": "Packing",
+      "why": "Packing and handing parcels to the courier needs a person."
+    },
+    {
+      "title": "Ads analyst",
+      "why": "Checks of the ad spend; not in the catalog yet."
+    }
+  ],
+  "first_people": [
+    "A person who packs and ships."
+  ],
+  "notes": [
+    "Marketplaces can move payouts, reject return claims and freeze accounts.",
+    "Return claims have a short window; checking them on time saves money.",
+    "Ad charges grow when nobody checks them."
+  ],
+  "sources": [
+    "Owner problems research notes: ecommerce_jewellery.md (plan/research/research_notes/), 2026",
+    "BusinessOS research atlas (plan/research/company-roles-agent-plugin-atlas.md), 2026-12",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12"
+  ]
+}

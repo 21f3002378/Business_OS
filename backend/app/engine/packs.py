@@ -25,6 +25,7 @@ from app.core.looks import Look, Urgent, register_looks, register_urgent
 from app.core.task_kinds import TaskKind, register_task_kinds
 from app.core.work_views import register_work_ticks, register_work_views
 from app.core.writing import WriteKind, register_write_kinds
+from app.engine.tools.analysis.datasets import Dataset, register_datasets
 from app.engine.tools.jobs import (
     Fact,
     Job,
@@ -37,6 +38,7 @@ from app.engine.tools.registry import Action, Tool, register_actions, register_t
 from app.extensions import db
 from app.models.company import CompanyPack
 from app.models.history import Event
+from app.services.company.team_health import HealthReader, register_health
 
 
 @dataclass(frozen=True)
@@ -76,6 +78,10 @@ class Pack:
     jobs: tuple[Job, ...] = ()
     fact_readers: Mapping[str, Callable[..., dict[str, Fact]]] = field(default_factory=dict)
     subject_makers: Mapping[str, Callable[..., dict[str, str]]] = field(default_factory=dict)
+    # Tables that a question about the numbers may be asked about (sprint 44)
+    datasets: tuple[Dataset, ...] = ()
+    # Readers of the health of each team, for the weekly look (S45-03)
+    health: tuple[HealthReader, ...] = ()
 
 
 _packs: dict[str, Pack] = {}
@@ -104,6 +110,8 @@ def register_pack(pack: Pack) -> None:
     register_urgent(*pack.urgent)
     register_write_kinds(*pack.write_kinds)
     register_pack_jobs(pack.key, pack.jobs)
+    register_datasets(*pack.datasets)
+    register_health(*pack.health, pack=pack.key)
     for key, reader in pack.fact_readers.items():
         register_facts(key, reader)
     for key, maker in pack.subject_makers.items():

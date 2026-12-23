@@ -72,6 +72,44 @@ two, steps with `only_once: true` are not done again; the others are.
 `version` goes up when the steps change. A run keeps the version it started with, so a change to
 the file does not change work that is going on.
 
+Since sprint 47 (D301) a run reads the body of **its own version** to the end: the row of
+`definitions` with the workflow's key and `playbook_runs.version`, else the company's workflow row
+(runs from before sprint 47, and workflows never changed). `run_doc(company_id, run_id)` in
+`app/engine/workflows.py` gives it. Every change is a new version, also a setting the CEO's card
+or `FollowUpDays.vue` changes (`workflows.set_setting` calls `own_workflows.set_one`).
+
+## Your own version (sprint 47)
+
+An owner never copies a workflow under a new key (both would start on the same events). He makes
+**his own version of the same workflow** (D302), on Control, Workflows. What he may change is
+data in the file:
+
+```json
+"may_change": [
+  {"key": "follow_up_after_days", "label": "Follow up after", "hi": "...", "unit": "days",
+   "lowest": 1, "highest": 60, "default": 7}
+]
+```
+
+- `may_change`: the settings an owner may change, each with its label (and `hi`), `unit` (`days`
+  or `count`), bounds and default. The model (`Changeable` in `workflow_doc.py`) refuses a default
+  outside the bounds and any key that holds an amount (`_minor`): amounts are never offered.
+  `quote.json` offers `follow_up_after_days` and `valid_days`, `restock.json` `cover_days`.
+  `workflows.settings_of(company_id, key)` reads them; a workflow installed before sprint 47
+  takes them from its file.
+- `off`: a step may be switched off only where the file marks it `optional: true`; the run skips
+  it as it skips an optional step whose post is missing.
+- Added waits: the owner may add an earlier step to a step's `after` ("This step also waits for
+  ..."), never remove a key the file set; the model refuses a circle.
+- The new body is checked like a file (`check_workflow(doc)` in
+  `app/engine/catalog/workflow_files.py`: events, work kinds, jobs, subject makers, calls), then
+  kept by `definitions.save` and written into the company's workflow row in one transaction
+  (`app/services/company/own_workflows.py`: `card_of`, `preview`, `save_version`).
+- Numbers: the file's version is kept as the first row and the owner's change is the next (the
+  quote: version 1 as it came, version 2 yours). **Go back to version N**
+  (`definitions.go_back`) makes a new version with N's body (D303); runs started before keep
+  theirs.
+
 ## How a pack registers what a workflow needs
 
 In the pack's `Pack(...)` (see `app/engine/packs.py`):

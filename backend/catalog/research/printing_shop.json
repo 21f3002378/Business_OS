@@ -1,0 +1,54 @@
+{
+  "key": "printing_shop",
+  "version": 1,
+  "names": [
+    "printing shop",
+    "printing press",
+    "print shop",
+    "printing and packaging",
+    "प्रिंटिंग प्रेस",
+    "छपाई",
+    "printing ka kaam"
+  ],
+  "lines": [
+    "makes"
+  ],
+  "about": "Prints cards, flex, books and boxes to order.",
+  "teams": [
+    {
+      "team": "sales",
+      "why": "Each job needs a quick quote from today's paper price."
+    },
+    {
+      "team": "finance",
+      "why": "Advances and business customers who pay late."
+    },
+    {
+      "team": "support",
+      "why": "Customers ask when the job is ready."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Machine operators",
+      "why": "Printing needs people at the machines."
+    },
+    {
+      "title": "Stock and buying",
+      "why": "Paper and board prices jump; this comes as a team later."
+    }
+  ],
+  "first_people": [
+    "Machine operators.",
+    "A designer for the files, if the shop designs too."
+  ],
+  "notes": [
+    "Paper and board prices can rise sharply in a few months; open orders need a new check.",
+    "Large buyers pay late.",
+    "Owners keep the prices and which machine a job runs on."
+  ],
+  "sources": [
+    "Owner problems research notes: furniture_printing_fabrication_solar.md (plan/research/research_notes/), 2026",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12"
+  ]
+}

@@ -5,15 +5,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getOrgGraph } from '@/api/companies.js'
 import { getDesk, getProfile } from '@/api/members.js'
+import { getOwnPost } from '@/api/ownPosts.js'
 import { listTasks } from '@/api/tasks.js'
 import { useSessionStore } from '@/stores/session.js'
 import DeskView from '@/views/DeskView.vue'
 
 import { ME, ORG_GRAPH } from '../helpers.js'
+import { ownCard } from '../ownPosts.js'
 
 vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn() }))
 vi.mock('@/api/members.js', () => ({ getDesk: vi.fn(), getProfile: vi.fn() }))
-vi.mock('@/api/tasks.js', () => ({ listTasks: vi.fn() }))
+vi.mock('@/api/tasks.js', () => ({ listTasks: vi.fn(), askForWork: vi.fn(), getTask: vi.fn() }))
+vi.mock('@/api/ownPosts.js', () => ({ getOwnPost: vi.fn() }))
 const push = vi.fn()
 vi.mock('vue-router', async (original) => ({
   ...(await original()),
@@ -101,5 +104,29 @@ describe('the desk of an employee', () => {
     useSessionStore().selectCompany('c-real')
     await show()
     expect(tab('What the AI did')).toBeUndefined()
+  })
+
+  it('gives an own post a box for a message, asked through the CEO (S47-09)', async () => {
+    // An earlier test may have chosen the company where this login is staff
+    useSessionStore().selectedCompanyId = 'c-sample'
+    getOrgGraph.mockResolvedValue({
+      ...ORG_GRAPH,
+      members: ORG_GRAPH.members.map((each) =>
+        each.id === 'isha' ? { ...each, role_key: 'own_1' } : { ...each, owner_contact: each.id === 'ceo' },
+      ),
+    })
+    getOwnPost.mockResolvedValue(ownCard({ in_use_version: 1 }))
+    await show()
+    // The org chart comes after the desk; the box then reads the post
+    await flushPromises()
+    expect(getOwnPost).toHaveBeenCalledWith('c-sample', 'own_1')
+    expect(wrapper.text()).toContain('Give it a message')
+    expect(wrapper.findAll('button').some((b) => b.text() === 'Ask Aditi to give it this')).toBe(true)
+  })
+
+  it('has no message box on the desk of a post that is not an own post', async () => {
+    await show()
+    expect(wrapper.text()).not.toContain('Give it a message')
+    expect(getOwnPost).not.toHaveBeenCalled()
   })
 })

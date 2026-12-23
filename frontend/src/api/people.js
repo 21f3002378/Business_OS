@@ -126,12 +126,15 @@ export function giveWork(companyId, personId, body) {
  * @param {string} taskId
  * @param {'start' | 'hand_in' | 'accept' | 'send_back' | 'take_back'} step
  * @param {string} [note]
+ * @param {string} [link] With a hand in
+ * @param {number} [hours] With a hand in: hours spent (optional, steps of a quarter)
  * @returns {Promise<PersonWork>}
  */
-export function takeStep(companyId, taskId, step, note, link) {
+export function takeStep(companyId, taskId, step, note, link, hours) {
   return api.post(`${base(companyId)}/person-work/${encodeURIComponent(taskId)}/${step}`, {
     note,
     link,
+    hours,
   })
 }
 

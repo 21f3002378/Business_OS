@@ -25,7 +25,7 @@ from app.packs.client_work.models import Delivery, JobPart, JobPiece, Quote
 from app.packs.client_work.pieces import pieces_of, work_status
 from app.packs.client_work.quotes import get_quote
 from app.services.company import people_work
-from app.services.company.companies import get_company, today_in
+from app.services.company.companies import get_company, origin_for, today_in
 from app.services.talk import chat
 
 QUOTE = "quote"
@@ -123,6 +123,38 @@ def work_accepted(event) -> None:
         job_ready(event.company_id, piece.quote_id, actor=Actor.system())
 
 
+def add_draft(
+    company_id: uuid.UUID, quote_id: uuid.UUID, *, text: str, link: str, plain: bool, actor: Actor
+) -> Delivery | None:
+    """The message of the next round, as the Delivery manager wrote it, with the lines of the
+    packs after it. None while the last round still waits for the client."""
+    with transaction():
+        if not waits_for_delivery(company_id, quote_id):
+            return None
+        last = newest(company_id, quote_id)
+        delivery = Delivery(
+            id=uuid.uuid4(),
+            company_id=company_id,
+            quote_id=quote_id,
+            round=(last.round if last else 0) + 1,
+            link=link,
+            text="\n\n".join([text, *extra_lines(company_id, quote_id)]),
+            plain=plain,
+            data_origin=origin_for(get_company(company_id), actor),
+        )
+        db.session.add(delivery)
+        db.session.flush()
+        note(
+            company_id,
+            "cw.delivery_drafted",
+            DELIVERY,
+            delivery.id,
+            actor,
+            {"round": delivery.round},
+        )
+    return delivery
+
+
 def mark_sent(
     company_id: uuid.UUID,
     delivery_id: uuid.UUID,
@@ -130,8 +162,11 @@ def mark_sent(
     actor: Actor,
     text: str | None = None,
     link: str | None = None,
+    on: date | None = None,
 ) -> Delivery:
-    """The owner sent the message to the client, outside the app. Twice counts once."""
+    """The owner sent the message to the client, outside the app. Twice counts once.
+
+    ``on`` is a day in the past, for made-up records."""
     with transaction():
         delivery = get_delivery(company_id, delivery_id, lock=True)
         if delivery.state != "drafted":
@@ -143,7 +178,7 @@ def mark_sent(
             delivery.text = words[:4000]
         if link is not None:
             delivery.link = link.strip()[:500]
-        delivery.state, delivery.sent_on = "sent", today_in(get_company(company_id))
+        delivery.state, delivery.sent_on = "sent", on or today_in(get_company(company_id))
         db.session.flush()
         note(
             company_id, "cw.delivery_sent", DELIVERY, delivery.id, actor, {"round": delivery.round}
@@ -178,9 +213,16 @@ def _last_part(company_id: uuid.UUID, quote_id: uuid.UUID) -> JobPart | None:
 
 
 def write_down_ok(
-    company_id: uuid.UUID, delivery_id: uuid.UUID, *, actor: Actor, user_id: int
+    company_id: uuid.UUID,
+    delivery_id: uuid.UUID,
+    *,
+    actor: Actor,
+    user_id: int,
+    on: date | None = None,
 ) -> Delivery:
-    """The owner presses "The client said yes": the last part is done and its bill is made."""
+    """The owner presses "The client said yes": the last part is done and its bill is made.
+
+    ``on`` is a day in the past, for made-up records: the bill is then not asked for here."""
     with transaction():
         delivery = get_delivery(company_id, delivery_id, lock=True)
         if delivery.state == "ok":
@@ -189,9 +231,13 @@ def write_down_ok(
             raise AppError("Nothing was sent to the client yet.", code="not_sent", status=409)
         part = _last_part(company_id, delivery.quote_id)
         if part is not None:
-            jobs.mark_part_done(company_id, part.id, actor=actor)
-            jobs.client_said_yes(company_id, part.id, actor=actor, user_id=user_id)
+            jobs.mark_part_done(company_id, part.id, actor=actor, on=on)
+            jobs.client_said_yes(company_id, part.id, actor=actor, user_id=user_id, on=on)
         delivery.state = "ok"
+        # The day of the client's yes, also when nothing was pasted: the weekly look counts the
+        # orders finished lately by it (S45-13)
+        if delivery.answered_on is None:
+            delivery.answered_on = on or today_in(get_company(company_id))
         db.session.flush()
         note(company_id, "cw.delivery_ok", DELIVERY, delivery.id, actor, {"round": delivery.round})
     return delivery
@@ -237,9 +283,12 @@ def give_round(
     user_id: int,
     free: bool = False,
     extra_minor: int | None = None,
+    on: date | None = None,
 ) -> JobPiece:
     """The client wants changes: a new piece of work for the editor, given at once. Beyond the
-    rounds of the quote the owner says first whether it is free or paid for."""
+    rounds of the quote the owner says first whether it is free or paid for.
+
+    ``on`` is a day in the past, for made-up records."""
     with transaction():
         delivery = get_delivery(company_id, delivery_id, lock=True)
         if delivery.state not in ("sent", "no_answer"):
@@ -259,7 +308,7 @@ def give_round(
         number = delivery.round + 1
         pieces = pieces_of(company_id, quote.id)
         person = _editor_of(company_id, quote.id)
-        today = today_in(get_company(company_id))
+        today = on or today_in(get_company(company_id))
         wish = " ".join(delivery.client_words.split())[:600]
         task = people_work.give_work(
             company_id,

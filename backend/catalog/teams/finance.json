@@ -1,0 +1,19 @@
+{
+  "key": "finance",
+  "version": 1,
+  "title": "Finance team",
+  "about": "Sends the bills, reminds clients who pay late and tells the owner where the money stands.",
+  "department": "finance",
+  "aliases": ["finance", "finance team", "accounts", "billing", "फाइनेंस", "हिसाब"],
+  "posts": [
+    {"post": "finance_manager", "required": true}
+  ],
+  "workflows": [],
+  "rules": ["finance_lead.payment_reminders", "finance_lead_with_stock.payment_reminders"],
+  "needs": {"packs": [], "lines": [], "machine": []},
+  "runs_a_month": {},
+  "first_week": [
+    "{finance_manager} lists every bill that is still open.",
+    "{finance_manager} prepares the reminders for the bills that are late."
+  ]
+}

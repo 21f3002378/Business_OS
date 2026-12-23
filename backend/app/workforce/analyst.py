@@ -27,7 +27,13 @@ def run_weekly_numbers(context: TaskContext) -> dict[str, Any]:
             for each in key_numbers(company, with_money=False)
         ]
         step.output = {"key_numbers": numbers}
-    return result | {"key_numbers": numbers}
+    with record(context, "code", "charts") as step:
+        from app.engine.packs import enabled_packs
+        from app.services.records import analysis
+
+        charts = analysis.weekly_charts(context, enabled_packs(context.company_id))
+        step.output = {"charts": len(charts)}
+    return result | {"key_numbers": numbers, "charts": charts}
 
 
 WEEKLY_NUMBERS_KIND = TaskKind(
@@ -36,6 +42,7 @@ WEEKLY_NUMBERS_KIND = TaskKind(
     step_labels={
         "add_up_money": "Added up the money of the week",
         "read_key_numbers": "Read the key numbers of the business",
+        "charts": "Made the charts of the week",
     },
     owner_only=True,
 )

@@ -23,6 +23,8 @@ export function menuOf(session) {
     session.hasPack('inventory') && { name: 'stock', label: 'Stock', icon: 'stock' },
     session.isOwner &&
       session.hasPack('client_work') && { name: 'clients', label: 'Clients', icon: 'clients' },
+    session.isOwner &&
+      session.hasPack('social') && { name: 'social', label: 'Posts', icon: 'social' },
     session.isOwner && { name: 'control', label: 'Control', icon: 'control' },
   ].filter(Boolean)
   const language = session.user?.language

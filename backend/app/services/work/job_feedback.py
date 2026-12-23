@@ -26,7 +26,7 @@ from app.extensions import db
 from app.models.forms import WrongResult
 from app.models.org import Member
 from app.models.work import Task
-from app.services.company.specs import get_job
+from app.services.company.specs import job_for_member
 from app.services.talk import talk
 from app.services.work import job_card, tasks
 
@@ -206,7 +206,7 @@ def apply(company_id: uuid.UUID, task_id: uuid.UUID, *, actor: Actor) -> job_car
         member_id = uuid.UUID(result["member_id"])
         card = job_card.card_of(company_id, member_id)
         member = db.session.get_one(Member, member_id)
-        spec_tools = list(get_job(member.role_key).tools) if member.role_key else []
+        spec_tools = list(job_for_member(member).tools) if member.role_key else []
         plan = apply_to_card(card, spec_tools, result["changes"])
         if not plan.kept:
             raise AppError(

@@ -2,6 +2,7 @@
 import Message from 'primevue/message'
 import { computed } from 'vue'
 
+import AnalysisChart from '@/components/numbers/AnalysisChart.vue'
 import { formatDay, formatMoney } from '@/lib/format.js'
 
 const props = defineProps({
@@ -124,6 +125,26 @@ const now = computed(() =>
         </dl>
       </section>
     </template>
+
+    <section
+      v-for="each in result.charts || []"
+      :key="each.result_id"
+      class="chart"
+    >
+      <h3>{{ each.title }}</h3>
+      <p
+        v-for="(line, at) in each.sentences"
+        :key="at"
+      >
+        {{ line }}
+      </p>
+      <AnalysisChart
+        :spec="each.chart"
+        :columns="each.columns"
+        :rows="each.rows"
+        :currency="result.currency"
+      />
+    </section>
 
     <section v-if="result.key_numbers?.length">
       <h3>Key numbers</h3>

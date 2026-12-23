@@ -63,3 +63,16 @@ All of this runs as a separate program in its own Python (`VOICE_PYTHON`); nothi
 | ElevenLabs (text to speech, voice copy) | A paid service | Built from its public API reference, off without a key, never used for a real company without the owner's yes (D187, D244) |
 
 pykakasi (GPL-3.0) is never installed.
+
+## Added in sprint 44 (the analyst's toolbox)
+
+| What | Licence | Use |
+| --- | --- | --- |
+| [pandas](https://pandas.pydata.org/) | BSD-3-Clause | The tables of the analysis: datasets and functions |
+| [numpy](https://numpy.org/) (now in the main list, it was in the extra `media`) | BSD-3-Clause | Numbers under pandas, the straight line of the rough guess |
+| [openpyxl](https://openpyxl.readthedocs.io/) | MIT | Excel sheets in and out, with a native chart |
+| [et_xmlfile](https://pypi.org/project/et-xmlfile/) | MIT | Used by openpyxl |
+| [chart.js](https://www.chartjs.org/) | MIT | The charts on the Numbers page (loaded by PrimeVue's Chart when a chart is shown) |
+| [@kurkle/color](https://github.com/kurkle/color) | MIT | Used by chart.js |
+
+Sheets are read with Python's own XML reader; no formula or macro of an uploaded file is run. `defusedxml` is not used (its licence is PSF, not on our list); the size limits of an uploaded file do the work (D261).

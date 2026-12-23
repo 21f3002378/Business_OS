@@ -143,6 +143,30 @@ def register_keeper(owner_type: str, still_needed: Callable[[MediaFile], bool]) 
     _KEEPERS[owner_type] = still_needed
 
 
+# More kinds of owner that a pack adds (a product's photos, S46-04), each with its check:
+# check(company_id, owner_id, company_role) raises when files may not be added to or read of it
+_OWNERS: dict[str, Callable[[uuid.UUID, uuid.UUID, str], None]] = {}
+
+
+def register_owner_type(
+    owner_type: str, check: Callable[[uuid.UUID, uuid.UUID, str], None]
+) -> None:
+    if not _PART.match(owner_type):
+        raise ValueError(f"{owner_type!r} cannot be a kind of owner.")
+    _OWNERS[owner_type] = check
+
+
+def owner_types() -> tuple[str, ...]:
+    return tuple(_OWNERS)
+
+
+def check_owner(company_id: uuid.UUID, owner_type: str, owner_id: uuid.UUID, role: str) -> None:
+    """A kind of owner that a pack added: its own check. The core's own kinds need none."""
+    check = _OWNERS.get(owner_type)
+    if check is not None:
+        check(company_id, owner_id, role)
+
+
 def _kept(media: MediaFile) -> bool:
     reader = _KEEPERS.get(media.owner_type)
     return bool(reader and reader(media))

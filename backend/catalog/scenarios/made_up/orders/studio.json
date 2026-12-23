@@ -11,7 +11,10 @@
     "receptionist",
     "studio_lead",
     "delivery_manager",
-    "support_agent"
+    "support_agent",
+    "analyst",
+    "researcher",
+    "hr_manager"
   ],
   "people": [
     {
@@ -24,16 +27,19 @@
   ],
   "prices": [
     {
+      "key": "talking_head",
       "name": "Talking-head video edit",
       "unit": "video",
       "price_minor": 800000
     },
     {
+      "key": "short_clip",
       "name": "Short reel",
       "unit": "reel",
       "price_minor": 250000
     },
     {
+      "key": "long_talk",
       "name": "Podcast episode edit",
       "unit": "episode",
       "price_minor": 1200000
@@ -53,6 +59,439 @@
       "email": "orders@lotusbakers.example"
     }
   ],
+  "past": {
+    "about": "Finished jobs of the last 90 days, written through the same services with their own days (S44-14). Every number of days is so many days before today. 'hours' are what the editor wrote at the hand-in; two jobs have none. The long edits earn the least an hour. The last three were finished only yesterday, after their last day, so the weekly look sees late work; one of them took a round more than the quote has (S45-13). Five finished jobs may be posted (\"may_post\", S46-13): their made-up clients agreed.",
+    "enquiry": "Hello, could you do this for us: {work}? The files are in our shared folder.",
+    "pay_within_days": 7,
+    "piece": {
+      "title": "Edit the client's files",
+      "skill": "editor",
+      "days": 3
+    },
+    "hand_in": {
+      "note": "Finished and exported, as asked.",
+      "link": "https://drive.example.com/frame-forward/out"
+    },
+    "delivery": "Hello! Your work is ready. Please look at the link and tell us if it is good or what to change.",
+    "jobs": [
+      {
+        "client": "Bright Path Classes",
+        "email": "hello@brightpath.example.com",
+        "lines": {
+          "talking_head": 1
+        },
+        "asked": 88,
+        "quoted": 87,
+        "accepted": 86,
+        "done": [
+          82
+        ],
+        "paid": [
+          85,
+          78
+        ],
+        "rounds": 2,
+        "hours": 5.5
+      },
+      {
+        "client": "Sunrise Yoga Circle",
+        "email": "hello@sunriseyoga.example.com",
+        "lines": {
+          "long_talk": 1
+        },
+        "asked": 85,
+        "quoted": 84,
+        "accepted": 83,
+        "done": [
+          76
+        ],
+        "paid": [
+          82,
+          70
+        ],
+        "rounds": 2,
+        "hours": 12
+      },
+      {
+        "client": "Kiran Fitness",
+        "email": "team@kiranfitness.example.com",
+        "lines": {
+          "short_clip": 3
+        },
+        "asked": 80,
+        "quoted": 80,
+        "accepted": 79,
+        "done": [
+          76
+        ],
+        "paid": [
+          78,
+          73
+        ],
+        "rounds": 1,
+        "hours": 3.5
+      },
+      {
+        "client": "Maple Leaf Tutors",
+        "email": "office@mapleleaftutors.example.com",
+        "lines": {
+          "talking_head": 1
+        },
+        "asked": 76,
+        "quoted": 75,
+        "accepted": 73,
+        "done": [
+          69
+        ],
+        "paid": [
+          72,
+          64
+        ],
+        "rounds": 1,
+        "hours": 4.5
+      },
+      {
+        "client": "Green Spoon Kitchen",
+        "email": "hello@greenspoon.example.com",
+        "lines": {
+          "short_clip": 4
+        },
+        "asked": 72,
+        "quoted": 71,
+        "accepted": 70,
+        "done": [
+          66
+        ],
+        "paid": [
+          69,
+          62
+        ],
+        "rounds": 2,
+        "hours": 4.5
+      },
+      {
+        "client": "Bright Path Classes",
+        "email": "hello@brightpath.example.com",
+        "lines": {
+          "long_talk": 1
+        },
+        "asked": 68,
+        "quoted": 67,
+        "accepted": 66,
+        "done": [
+          58
+        ],
+        "paid": [
+          65,
+          53
+        ],
+        "rounds": 3,
+        "hours": 13.5
+      },
+      {
+        "client": "Coastal Cycle Club",
+        "email": "rides@coastalcycle.example.com",
+        "lines": {
+          "talking_head": 1
+        },
+        "asked": 63,
+        "quoted": 62,
+        "accepted": 61,
+        "done": [
+          57
+        ],
+        "paid": [
+          60,
+          52
+        ],
+        "rounds": 1,
+        "hours": 5
+      },
+      {
+        "client": "Lotus Home Bakers",
+        "email": "orders@lotusbakers.example.com",
+        "lines": {
+          "short_clip": 2
+        },
+        "asked": 59,
+        "quoted": 58,
+        "accepted": 58,
+        "done": [
+          55
+        ],
+        "paid": [
+          57,
+          50
+        ],
+        "rounds": 1
+      },
+      {
+        "client": "Sunrise Yoga Circle",
+        "email": "hello@sunriseyoga.example.com",
+        "lines": {
+          "long_talk": 1
+        },
+        "asked": 55,
+        "quoted": 54,
+        "accepted": 52,
+        "done": [
+          45
+        ],
+        "paid": [
+          51,
+          40
+        ],
+        "rounds": 2,
+        "hours": 12.5
+      },
+      {
+        "client": "Kiran Fitness",
+        "email": "team@kiranfitness.example.com",
+        "lines": {
+          "talking_head": 1
+        },
+        "asked": 50,
+        "quoted": 49,
+        "accepted": 48,
+        "done": [
+          44
+        ],
+        "paid": [
+          47,
+          38
+        ],
+        "rounds": 2,
+        "hours": 5,
+        "may_post": true
+      },
+      {
+        "client": "Nova Dance Academy",
+        "email": "classes@novadance.example.com",
+        "lines": {
+          "short_clip": 3
+        },
+        "asked": 46,
+        "quoted": 45,
+        "accepted": 44,
+        "done": [
+          41
+        ],
+        "paid": [
+          43,
+          36
+        ],
+        "rounds": 1,
+        "hours": 3.25
+      },
+      {
+        "client": "Maple Leaf Tutors",
+        "email": "office@mapleleaftutors.example.com",
+        "lines": {
+          "long_talk": 1
+        },
+        "asked": 41,
+        "quoted": 40,
+        "accepted": 39,
+        "done": [
+          32
+        ],
+        "paid": [
+          38,
+          27
+        ],
+        "rounds": 2
+      },
+      {
+        "client": "Bright Path Classes",
+        "email": "hello@brightpath.example.com",
+        "lines": {
+          "short_clip": 2
+        },
+        "asked": 36,
+        "quoted": 35,
+        "accepted": 34,
+        "done": [
+          31
+        ],
+        "paid": [
+          33,
+          26
+        ],
+        "rounds": 1,
+        "hours": 2.25,
+        "may_post": true
+      },
+      {
+        "client": "Green Spoon Kitchen",
+        "email": "hello@greenspoon.example.com",
+        "lines": {
+          "talking_head": 1
+        },
+        "asked": 30,
+        "quoted": 29,
+        "accepted": 28,
+        "done": [
+          24
+        ],
+        "paid": [
+          27,
+          19
+        ],
+        "rounds": 3,
+        "hours": 6,
+        "may_post": true
+      },
+      {
+        "client": "Coastal Cycle Club",
+        "email": "rides@coastalcycle.example.com",
+        "lines": {
+          "long_talk": 1
+        },
+        "asked": 25,
+        "quoted": 24,
+        "accepted": 22,
+        "done": [
+          15
+        ],
+        "paid": [
+          21,
+          10
+        ],
+        "rounds": 2,
+        "hours": 11.5
+      },
+      {
+        "client": "Kiran Fitness",
+        "email": "team@kiranfitness.example.com",
+        "lines": {
+          "short_clip": 3
+        },
+        "asked": 18,
+        "quoted": 17,
+        "accepted": 16,
+        "done": [
+          13
+        ],
+        "paid": [
+          15,
+          8
+        ],
+        "rounds": 2,
+        "hours": 3.5
+      },
+      {
+        "client": "Nova Dance Academy",
+        "email": "classes@novadance.example.com",
+        "lines": {
+          "talking_head": 1
+        },
+        "asked": 12,
+        "quoted": 11,
+        "accepted": 10,
+        "done": [
+          6
+        ],
+        "paid": [
+          9
+        ],
+        "rounds": 1,
+        "hours": 4.5,
+        "may_post": true
+      },
+      {
+        "client": "Lotus Home Bakers",
+        "email": "orders@lotusbakers.example.com",
+        "lines": {
+          "long_talk": 1
+        },
+        "asked": 9,
+        "quoted": 8,
+        "accepted": 7,
+        "done": [
+          2
+        ],
+        "paid": [
+          6
+        ],
+        "rounds": 1,
+        "hours": 11
+      },
+      {
+        "client": "Bright Path Classes",
+        "email": "hello@brightpath.example.com",
+        "lines": {
+          "talking_head": 1
+        },
+        "asked": 9,
+        "quoted": 8,
+        "accepted": 7,
+        "done": [
+          1
+        ],
+        "paid": [
+          6
+        ],
+        "rounds": 1,
+        "hours": 6
+      },
+      {
+        "client": "Green Spoon Kitchen",
+        "email": "hello@greenspoon.example.com",
+        "lines": {
+          "short_clip": 2
+        },
+        "asked": 8,
+        "quoted": 7,
+        "accepted": 6,
+        "done": [
+          1
+        ],
+        "paid": [
+          5
+        ],
+        "rounds": 3,
+        "hours": 2.5,
+        "may_post": true
+      },
+      {
+        "client": "Maple Leaf Tutors",
+        "email": "office@mapleleaftutors.example.com",
+        "lines": {
+          "talking_head": 1
+        },
+        "asked": 9,
+        "quoted": 8,
+        "accepted": 7,
+        "done": [
+          1
+        ],
+        "rounds": 1,
+        "hours": 5
+      }
+    ]
+  },
+  "social": {
+    "about": "The settings of the Posts page (S46-13), as the owner would save them. Zoya and Nikhil are not in ai_posts: the owner adds the social media team through its card, then presses Plan the month. Every hashtag is made up.",
+    "settings": {
+      "platforms": {
+        "youtube": 2,
+        "instagram": 4,
+        "linkedin": 2
+      },
+      "goal": "new_clients",
+      "tags": [
+        "#videoediting",
+        "#reels",
+        "#contentcreator",
+        "#smallbusiness",
+        "#podcast",
+        "#youtubetips",
+        "#editing",
+        "#framesforward"
+      ],
+      "contact_line": "Write to us through the form on our website."
+    }
+  },
   "orders": [
     {
       "key": "new",

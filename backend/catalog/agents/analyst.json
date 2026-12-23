@@ -1,15 +1,18 @@
 {
   "role": "analyst",
-  "version": 1,
+  "version": 2,
   "mission": "Tell the owner once a week which numbers matter, from the records.",
   "responsibilities": [
     "Add up what came in and what went out in the week.",
     "Name who owes the most and what is free to spend.",
-    "Show the key numbers of the business next to it."
+    "Show the key numbers of the business next to it.",
+    "Answer the owner's questions about the numbers, with a chart."
   ],
   "out_of_scope": [
     "Changing any record.",
-    "Giving tax or legal advice."
+    "Giving tax or legal advice.",
+    "Writing code or formulas.",
+    "Changing a price."
   ],
   "tools": [
     "fin_money_summary"
@@ -19,6 +22,19 @@
       "key": "an.weekly_numbers",
       "title": "Numbers of the week",
       "tier": "fast"
+    },
+    {
+      "key": "ab.analyse.question",
+      "title": "Answer a question about the numbers",
+      "tier": "fast",
+      "settings": {
+        "to": "analysis.result"
+      }
+    },
+    {
+      "key": "an.price_check",
+      "title": "Check the prices against the work",
+      "tier": "fast"
     }
   ],
   "schedules": [
@@ -27,6 +43,12 @@
       "label": "Every Monday at 9:00",
       "cron": "0 9 * * 1",
       "task_type": "an.weekly_numbers"
+    },
+    {
+      "key": "price_check",
+      "label": "On the 1st of each month at 9:00",
+      "cron": "0 9 1 * *",
+      "task_type": "an.price_check"
     }
   ]
 }

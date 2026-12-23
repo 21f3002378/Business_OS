@@ -146,6 +146,10 @@ def _why_not(member: Member, step: Step) -> str:
 
 def _end_probation(member: Member, spec: EmployeeSpec, actor: Actor) -> None:
     member.status = spec.status = "active"
+    from app.services.company import own_posts
+
+    # The owner's own post: its version in use is in use for good (S47-08)
+    own_posts.probation_ended(member)
     spec.probation_report = (spec.probation_report or {}) | {
         "ended_on": today_in(get_company(member.company_id)).isoformat(),
         "ended_by": actor.id,

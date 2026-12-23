@@ -21,7 +21,7 @@ from app.models.history import Event
 from app.packs.inventory.reconcile import check_records
 from app.packs.inventory.stock import ZERO, stock_levels
 from app.scenarios.simulator import Simulator, Summary
-from app.scenarios.spec import load_spec
+from app.scenarios.spec import ScenarioSpec, load_spec
 from app.services.company.companies import create_company, get_company, today_in
 from app.services.company.templates import get_template
 from app.services.records import ledger
@@ -108,6 +108,7 @@ def simulate_into(
             company.id, spec, archetype, start=start, end=end, seed=seed, actor=actor
         )
         simulator.run()
+        _social(company.id, spec, simulator.item_ids, actor=actor)
 
         mark_as_old_news(company.id)
         about = {"key": spec.key, "version": spec.version, "seed": seed, "days": days}
@@ -125,6 +126,25 @@ def simulate_into(
         db.session.flush()
         checks = [*compare_with_book(simulator), *check_records(company.id)]
     return Loaded(company, simulator.summary, checks, start, end)
+
+
+def _social(
+    company_id: uuid.UUID, spec: ScenarioSpec, item_ids: dict[str, uuid.UUID], *, actor: Actor
+) -> None:
+    """The lines "About this product" and the settings of the Posts page (S46-13). No plan is
+    made: the owner adds the team and presses Plan the month."""
+    from app.packs.social import material
+    from app.packs.social import settings as social_settings
+
+    if spec.social is None:
+        return
+    for product in spec.products:
+        if product.about:
+            material.set_about(company_id, item_ids[product.key], product.about, actor=actor)
+    values = dict(spec.social.settings)
+    if spec.social.goal_product:
+        values["goal_item_id"] = str(item_ids[spec.social.goal_product])
+    social_settings.sample_settings(company_id, values, actor=actor)
 
 
 def mark_as_old_news(company_id: uuid.UUID) -> None:

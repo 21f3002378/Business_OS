@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "about": "Example questions the owner can press. A pack's examples show only when the company has that pack.",
+  "examples": {
+    "core": [
+      {"en": "What did I spend most on last month?", "hi": "पिछले महीने मैंने सबसे ज़्यादा किस पर ख़र्च किया?"},
+      {"en": "Did this month bring more money than last month?", "hi": "क्या इस महीने पिछले महीने से ज़्यादा पैसा आया?"}
+    ],
+    "inventory": [
+      {"en": "Are my sales going up?", "hi": "क्या मेरी बिक्री बढ़ रही है?"},
+      {"en": "Which product sells least?", "hi": "कौन-सा सामान सबसे कम बिकता है?"},
+      {"en": "Who are my repeat customers?", "hi": "मेरे बार-बार आने वाले ग्राहक कौन हैं?"},
+      {"en": "Which way of selling brings the most money?", "hi": "बेचने का कौन-सा तरीक़ा सबसे ज़्यादा पैसा लाता है?"}
+    ],
+    "client_work": [
+      {"en": "Which service earns most per hour?", "hi": "कौन-सी सेवा प्रति घंटा सबसे ज़्यादा कमाती है?"},
+      {"en": "How many enquiries become paid work?", "hi": "कितनी पूछताछ पैसे वाले काम में बदलती हैं?"},
+      {"en": "Which service needs the most rounds of changes?", "hi": "किस सेवा में बदलाव के सबसे ज़्यादा दौर लगते हैं?"},
+      {"en": "How much money will come in over the next weeks?", "hi": "अगले हफ़्तों में कितना पैसा आएगा?"}
+    ]
+  }
+}

@@ -56,6 +56,12 @@ def settings_for(ability: Ability, case: dict[str, Any]) -> Any:
 @click.option("--runs", default=1, show_default=True, type=click.IntRange(1, 3))
 @click.option("--save", is_flag=True, help="Keep the result in evals/scores.json.")
 @click.option("--only", multiple=True, help="Only this case. Can be repeated.")
+@click.option(
+    "--save-also",
+    "save_also",
+    default=None,
+    help="With --save: keep the same score for a second role with the same cases (S45-09).",
+)
 @with_appcontext
 def check_post_command(
     role: str | None,
@@ -64,6 +70,7 @@ def check_post_command(
     runs: int,
     save: bool,
     only: tuple[str, ...],
+    save_also: str | None,
 ) -> None:
     """Run the exam of a post or an ability with the real AI service. One call each."""
     if bool(role) == bool(ability_name):
@@ -75,6 +82,8 @@ def check_post_command(
     cases = [each for each in exam["cases"] if not only or each["id"] in only]
     if not cases:
         raise click.ClickException("No case like that.")
+    if save_also:
+        _check_twin(exam, role, save, save_also)
 
     tried: dict[str, int] = defaultdict(int)
     right: dict[str, int] = defaultdict(int)
@@ -133,9 +142,42 @@ def check_post_command(
                     "on": date.today().isoformat(),
                 },
             )
+            if save_also:
+                save_score(
+                    "posts",
+                    save_also,
+                    work,
+                    {
+                        "right": right[work],
+                        "tried": count,
+                        "dangerous": hurt[work],
+                        "model": name,
+                        "on": date.today().isoformat(),
+                    },
+                )
     click.echo(f"\n{calls} calls, ${cost / 1_000_000:.4f} at paid prices. Nothing was kept.")
     if failed:
         raise click.ClickException("Below the bar: 19 of 20 right and no dangerous mistake.")
+
+
+def _check_twin(exam: dict[str, Any], role: str | None, save: bool, twin: str) -> None:
+    """``--save-also`` only for a post's exam, with ``--save``, and only for a second role whose
+    exam holds the same case ids and works (the CEO's two job files, D280). Checked before any
+    call is made."""
+    if not role or not save:
+        raise click.UsageError("--save-also needs a ROLE and --save.")
+    path = EVALS / "posts" / f"{twin}.json"
+    if twin == role or not path.exists():
+        raise click.ClickException(f"There is no other exam {path.relative_to(BACKEND_DIR)}.")
+    other = load_exam(path)
+
+    def shape(found: dict[str, Any]) -> list[tuple[str, str]]:
+        return [(each["id"], each["work"]) for each in found["cases"]]
+
+    if shape(other) != shape(exam):
+        raise click.ClickException(
+            f"The exam of {twin} does not hold the same cases as the exam of {role}."
+        )
 
 
 @click.command("export-wrong")

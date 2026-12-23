@@ -112,9 +112,13 @@ def _out(found: MediaFile) -> MediaOut:
     )
 
 
-def _owner_type(value: str) -> str:
-    if value not in OWNER_TYPES:
+def _owner_type(value: str, owner_id: uuid.UUID | None = None) -> str:
+    """One of the core's kinds of owner, or one that a pack added (a product's photos, S46-04),
+    whose own check says whether this login may use it."""
+    if value not in OWNER_TYPES and value not in store.owner_types():
         raise AppError("Files cannot be added to this.", code="bad_owner", status=422)
+    if owner_id is not None:
+        store.check_owner(g.company_id, value, owner_id, g.company_role)
     return value
 
 
@@ -130,7 +134,7 @@ def start(company_id):
             g.company_id,
             name=body.name,
             size=body.size,
-            owner_type=_owner_type(body.owner_type),
+            owner_type=_owner_type(body.owner_type, body.owner_id),
             owner_id=body.owner_id,
             role=body.role,
         )
@@ -178,6 +182,7 @@ def index(company_id):
         owner_id = uuid.UUID(request.args.get("owner_id", ""))
     except ValueError as error:
         raise AppError("Say which order.", code="bad_owner", status=422) from error
+    _owner_type(owner_type, owner_id)
     found = store.files_of(g.company_id, owner_type, owner_id)
     return MediaListOut(files=[_out(each) for each in found], roles=list(MEDIA_ROLES))
 

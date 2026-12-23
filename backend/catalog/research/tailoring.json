@@ -1,0 +1,56 @@
+{
+  "key": "tailoring",
+  "version": 1,
+  "names": [
+    "tailoring",
+    "tailor",
+    "boutique",
+    "stitching",
+    "दर्जी",
+    "सिलाई",
+    "बुटीक",
+    "silai ka kaam"
+  ],
+  "lines": [
+    "makes"
+  ],
+  "about": "Stitches clothes to order against an advance and a promised date.",
+  "teams": [
+    {
+      "team": "finance",
+      "why": "Advances, the balance at pick-up, and who still owes."
+    },
+    {
+      "team": "support",
+      "why": "Customers ask when the garment is ready and come back for changes."
+    },
+    {
+      "team": "social_media",
+      "why": "Photos of finished work bring new customers before weddings and festivals."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Cutting and stitching",
+      "why": "The work itself is done by a cutting master and tailors."
+    },
+    {
+      "title": "Orders and trial dates",
+      "why": "An order slip with the promised and trial dates; not a team in the catalog yet."
+    }
+  ],
+  "first_people": [
+    "A cutting master and tailors, often paid by the piece."
+  ],
+  "notes": [
+    "In a wedding or festival rush, owners stop taking orders after a cut-off date.",
+    "Late or badly stitched garments taken on an advance cause the costliest disputes.",
+    "Orders are kept in notebooks or on WhatsApp; a written order slip settles disputes.",
+    "Owner 1 stitched clothes for neighbours at home."
+  ],
+  "sources": [
+    "Owner problems research notes: tailoring_garment_laundry.md (plan/research/research_notes/), 2026",
+    "Owner interview cards, Owner 1 (plan/research/interviews/owner-interviews.md)",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12"
+  ]
+}

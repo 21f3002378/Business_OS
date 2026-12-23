@@ -41,6 +41,12 @@ dependencies = [
     "pypdf>=6,<7",
     # The nightly copy goes to an S3 bucket (sprint 15)
     "boto3>=1.35,<2",
+    # The tables of the analysis (sprint 44): datasets, functions, uploaded sheets. BSD-3-Clause
+    "pandas>=2.2,<4",
+    # Also used by pandas; moved here from the media extra (sprint 44). BSD-3-Clause
+    "numpy>=1.26",
+    # Excel in and out (sprint 44). MIT; it brings et_xmlfile (MIT)
+    "openpyxl>=3.1,<4",
     # Time zone data for zoneinfo on Windows
     "tzdata",
     # Gunicorn does not run on Windows; use `flask run` there
@@ -65,8 +71,6 @@ media = [
     "scenedetect>=0.6",
     "opentimelineio>=0.17",
     "opencv-python-headless>=4.9",
-    # Loudness curves and putting files in step (S42); installed with OpenCV already
-    "numpy>=1.26",
     # A development fallback when ffmpeg is not on the PATH; never needed on a server
     "imageio-ffmpeg>=0.5",
 ]
@@ -84,6 +88,7 @@ pythonpath = [
     "tests/core",
     "tests/engine",
     "tests/packs",
+    "tests/packs/social",
     "tests/workforce",
     "tests/services/accounts",
     "tests/services/company",

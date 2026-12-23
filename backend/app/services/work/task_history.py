@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, time
+from datetime import date, datetime, time
 from typing import Literal
 from zoneinfo import ZoneInfo
 
@@ -16,7 +16,8 @@ from app.core.task_kinds import get_task_kind, label_of_step, private_kinds
 from app.engine.tools.registry import get_tool
 from app.extensions import db
 from app.models.control import Approval
-from app.models.work import Run, RunStep, Task
+from app.models.work import Run, RunStep, Task, WorkflowRun
+from app.models.workforce import EmployeeSpec
 from app.services.company.companies import get_company, today_in
 from app.services.work.tasks import visible_task
 
@@ -116,3 +117,57 @@ RUNTIME_STEPS = {
         "You can allow it under Control, This company"
     ),
 }
+
+
+def version_line(task: Task, language: str = "en") -> str | None:
+    """Which version did this work, in plain words (S47-02, D301): for the leader's task of a
+    workflow its title and the version its run started with; for the work of a member the
+    version of the job description the task was made with (``tasks.spec_version``)."""
+    from app.engine.workflows import run_doc
+    from app.services.company import definitions
+
+    def said(name: str, **values: object) -> str:
+        return definitions.said("task_line", name, language, **values)
+
+    if task.workflow_run_id is not None:
+        run = db.session.get(WorkflowRun, task.workflow_run_id)
+        if run is not None and run.company_id == task.company_id:
+            doc = run_doc(task.company_id, run.id)
+            if task.type == doc.lead.task_type:
+                return said("workflow", title=doc.title, version=run.version)
+    if task.assignee_id is None or task.spec_version is None:
+        return None
+    spec = db.session.scalar(
+        scoped(EmployeeSpec, task.company_id).where(
+            EmployeeSpec.member_id == task.assignee_id,
+            EmployeeSpec.version == task.spec_version,
+        )
+    )
+    if spec is None:
+        return None
+    by = spec.created_by
+    if by.startswith("own:"):
+        _, key, number = (by.split(":") + ["", ""])[:3]
+        if not number.isdigit():
+            return None
+        row = definitions.version_of(task.company_id, "post", key, int(number))
+        exam = (row.exam if row else None) or {}
+        if exam.get("on") and exam.get("tried"):
+            day = _short_day(str(exam["on"]))
+            return said("own_post", version=int(number), count=exam["tried"], day=day)
+        return said("own_post_untested", version=int(number))
+    if by.startswith("owner:"):
+        return said("job_card", version=spec.version)
+    if by.startswith("role:"):
+        number = by.rsplit(":", 1)[-1]
+        return said("as_it_came", version=int(number) if number.isdigit() else spec.version)
+    return None
+
+
+def _short_day(on: str) -> str:
+    """ "23 Dec" from an ISO date or time."""
+    try:
+        day = date.fromisoformat(on[:10])
+    except ValueError:
+        return on
+    return f"{day.day} {day.strftime('%b')}"

@@ -159,6 +159,12 @@ class TaskKind:
     built_in: TaskType | None = None
     # Nobody sees it in a list of work: it is between the owner and the app
     private: bool = False
+    # More model calls than LIMIT_CALLS_PER_TASK for this kind only, never above
+    # ``MOST_CALLS_OF_A_KIND`` (the exam of an own post asks once for each example, S47-07)
+    most_calls: int | None = None
+
+
+MOST_CALLS_OF_A_KIND = 30
 
 
 _kinds: dict[str, TaskKind] = {}

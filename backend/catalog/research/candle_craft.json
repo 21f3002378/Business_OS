@@ -1,0 +1,62 @@
+{
+  "key": "candle_craft",
+  "version": 1,
+  "names": [
+    "candle maker",
+    "candle business",
+    "candles",
+    "handmade products",
+    "craft maker",
+    "handicraft",
+    "मोमबत्ती",
+    "हस्तशिल्प",
+    "candle ka business",
+    "candle banane ka kaam"
+  ],
+  "lines": [
+    "makes"
+  ],
+  "default_for": [
+    "makes"
+  ],
+  "about": "Makes candles or other crafts by hand and sells them through contacts, markets and online shops.",
+  "teams": [
+    {
+      "team": "social_media",
+      "why": "Photos of new pieces bring buyers, most of all before festivals."
+    },
+    {
+      "team": "finance",
+      "why": "Who has paid, advances, and money tied up in stock."
+    },
+    {
+      "team": "support",
+      "why": "Buyers ask about orders, delivery and broken pieces."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Stock and buying",
+      "why": "Materials run out before the festive peak; the stock and buying posts come as a team later."
+    },
+    {
+      "title": "Workshop helpers",
+      "why": "Making the pieces needs hands; helpers are people."
+    }
+  ],
+  "first_people": [
+    "Helpers who prepare materials and pack orders.",
+    "A person who takes photos of finished pieces."
+  ],
+  "notes": [
+    "Sellers often plan supplies from slow months and run out in the festive peak.",
+    "One marketplace can hold the cash or freeze the shop; a second way to sell helps.",
+    "Heat can spoil candles on the way; packing matters.",
+    "Owner 3 runs classes, commissions and candles as three lines of work."
+  ],
+  "sources": [
+    "Owner problems research notes: handmade_and_3d_printing.md (plan/research/research_notes/), 2026",
+    "Owner interview cards, Owner 3 (plan/research/interviews/owner-interviews.md)",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12"
+  ]
+}

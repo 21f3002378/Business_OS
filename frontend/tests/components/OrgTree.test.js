@@ -108,3 +108,38 @@ describe('OrgTree', () => {
     expect(wrapper.emitted('open')).toEqual([['t-plan']])
   })
 })
+
+describe('OrgTree camera', () => {
+  const press = (wrapper, label) =>
+    wrapper.findAll('button').find((each) => each.attributes('aria-label') === label || each.text() === label)
+
+  it('zooms in and out within the bounds, and Fit goes back', async () => {
+    const wrapper = mountTree()
+    expect(wrapper.get('.org-percent').text()).toBe('100%')
+    await press(wrapper, 'Zoom in').trigger('click')
+    expect(wrapper.get('.org-percent').text()).toBe('125%')
+    for (let at = 0; at < 20; at += 1) await press(wrapper, 'Zoom out').trigger('click')
+    expect(wrapper.get('.org-percent').text()).toBe('30%')
+    expect(press(wrapper, 'Zoom out').element.disabled).toBe(true)
+    for (let at = 0; at < 30; at += 1) await press(wrapper, 'Zoom in').trigger('click')
+    expect(wrapper.get('.org-percent').text()).toBe('250%')
+    expect(press(wrapper, 'Zoom in').element.disabled).toBe(true)
+  })
+
+  it('a card press still selects the member', async () => {
+    const wrapper = mountTree()
+    await wrapper.get('[data-member-id="ravi"]').trigger('click')
+    expect(wrapper.emitted('select')?.[0]).toEqual(['ravi'])
+  })
+
+  it('the keys move the camera only while the chart has the focus', async () => {
+    const wrapper = mountTree()
+    const chart = wrapper.get('.org-chart')
+    await wrapper.get('.org-bar').trigger('keydown', { key: '+' })
+    expect(wrapper.get('.org-percent').text()).toBe('100%')
+    await chart.trigger('keydown', { key: '+' })
+    expect(wrapper.get('.org-percent').text()).toBe('125%')
+    await chart.trigger('keydown', { key: '-' })
+    expect(wrapper.get('.org-percent').text()).toBe('100%')
+  })
+})

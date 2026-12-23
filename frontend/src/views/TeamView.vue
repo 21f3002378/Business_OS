@@ -12,6 +12,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { addAiPost, listPosts, markPerson, removePost, tryPost } from '@/api/posts.js'
 import { getTask } from '@/api/tasks.js'
 import LoadError from '@/components/common/LoadError.vue'
+import OwnPostsPart from '@/components/control/own/OwnPostsPart.vue'
 import { memberStatusLabel } from '@/lib/labels.js'
 import { useOrgStore } from '@/stores/org.js'
 import { useSessionStore } from '@/stores/session.js'
@@ -63,8 +64,10 @@ const filter = ref('all')
 const shown = computed(() => {
   const word = search.value.trim().toLowerCase()
   const fits = FILTERS.find((each) => each.key === filter.value).fits
+  // The owner's own posts have their own part above (S47-09)
   return (posts.value ?? []).filter(
-    (post) => fits(post) && (!word || `${post.title} ${post.does}`.toLowerCase().includes(word)),
+    (post) =>
+      !post.own && fits(post) && (!word || `${post.title} ${post.does}`.toLowerCase().includes(word)),
   )
 })
 
@@ -185,6 +188,11 @@ const person = (post) =>
         Or choose below. Nobody is added before you say so.
       </p>
     </form>
+    <OwnPostsPart
+      v-if="session.isOwner && session.currentCompanyId"
+      :company-id="session.currentCompanyId"
+      @changed="load"
+    />
     <section
       v-if="wishes.length"
       class="panel wishes"

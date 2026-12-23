@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "most_bytes": 2097152,
+  "most_unpacked_bytes": 20971520,
+  "most_rows": 5000,
+  "most_columns": 30,
+  "most_cell_chars": 200,
+  "most_sheets": 20,
+  "most_list_values": 30,
+  "look_rows": 5,
+  "date_share": 0.9,
+  "number_share": 0.9,
+  "money_words": [
+    "amount",
+    "price",
+    "sales",
+    "sale",
+    "revenue",
+    "income",
+    "cost",
+    "spend",
+    "spent",
+    "paid",
+    "₹",
+    "rs",
+    "rupees",
+    "रुपये",
+    "बिक्री",
+    "कमाई",
+    "दाम",
+    "कीमत"
+  ],
+  "total_words": [
+    "total",
+    "grand total",
+    "कुल"
+  ],
+  "hours_words": [
+    "hours",
+    "hrs",
+    "घंटे"
+  ],
+  "minutes_words": [
+    "minutes",
+    "mins",
+    "मिनट"
+  ],
+  "date_formats": [
+    "%d/%m/%Y",
+    "%d-%m-%Y",
+    "%d.%m.%Y",
+    "%Y-%m-%d",
+    "%Y/%m/%d",
+    "%d %b %Y",
+    "%d %B %Y",
+    "%d-%b-%Y",
+    "%d-%b-%y",
+    "%d/%m/%y",
+    "%b %d, %Y",
+    "%B %d, %Y"
+  ],
+  "words": {
+    "en": {
+      "too_big": "This file is too big. Please bring one of at most 2 MB.",
+      "unpacks_too_big": "This file is too big when it is opened. Please bring a smaller one.",
+      "old_excel": "Old Excel files (.xls) and files with macros (.xlsm) cannot be read. Open the file in Excel and save it as a normal Excel file (.xlsx) or as CSV.",
+      "not_a_sheet": "This is not an Excel (.xlsx) or CSV file.",
+      "cannot_read": "This file cannot be read. Please save it again from Excel and try once more.",
+      "empty": "There is nothing in this file to read.",
+      "no_header": "No row with names of columns was found. The first row with at least two filled cells is read as the names.",
+      "too_many_rows": "This sheet has more than {limit} rows. Please bring a shorter one.",
+      "too_many_columns": "This sheet has more than {limit} columns. Please bring a narrower one.",
+      "cells_cut": "Some cells were longer than {limit} characters and were cut.",
+      "formulas": "Some cells are formulas that were never saved in Excel: open and save the file in Excel first.",
+      "total_row": "The last row (\"{label}\") is a total and is left out.",
+      "cp1252": "The file was not in UTF-8; it was read in the Windows way. Check the words.",
+      "no_columns": "No column could be read.",
+      "too_many_sheets": "You have {limit} sheets already. Put one away first.",
+      "name_needed": "Give the sheet a name.",
+      "no_such_sheet": "There is no such sheet.",
+      "kind_not_allowed": "The values of \"{column}\" cannot be read as {kind}.",
+      "dataset_label": "Sheet: {name}"
+    },
+    "hi": {}
+  }
+}

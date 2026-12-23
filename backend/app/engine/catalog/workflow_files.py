@@ -15,6 +15,7 @@ from app.core.history import Actor, audit, emit_event
 from app.core.task_kinds import get_task_kind
 from app.core.transaction import transaction
 from app.engine.catalog.workflow_doc import CallStep, JobStep, WorkflowDoc
+from app.engine.dispatcher import next_due
 from app.engine.packs import registered_packs
 from app.engine.tools.jobs import facts_keys, job_keys, maker_keys
 from app.engine.workflows import members_by_role, missing_roles
@@ -23,6 +24,7 @@ from app.models.company import Company
 from app.models.work import Trigger, Workflow
 from app.services.company.specs import get_job
 from app.services.company.templates import CompanyTemplate
+from app.services.work.tasks import now_utc
 
 
 class WorkflowError(ValueError):
@@ -31,7 +33,6 @@ class WorkflowError(ValueError):
 
 def load_workflows(directory: str | Path) -> dict[str, WorkflowDoc]:
     """Read every ``*.json`` workflow and check that the events and work it names exist."""
-    events = {event for pack in registered_packs().values() for event in pack.event_types}
     found = {}
     for path in sorted(Path(directory).glob("*.json")):
         try:
@@ -40,18 +41,42 @@ def load_workflows(directory: str | Path) -> dict[str, WorkflowDoc]:
             raise WorkflowError(f"{path.name} is not a valid workflow: {error}") from error
         if doc.key != path.stem:
             raise WorkflowError(f"{path.name}: the key {doc.key!r} must match the file name")
-        unknown = [f"event {w.event_type!r}" for w in doc.starts_when if w.event_type not in events]
-        unknown += _unregistered(doc)
-        unknown += [
-            f"work {job.task_type!r}"
-            for job in (doc.lead, *doc.work_steps)
-            if get_task_kind(job.task_type) is None
-        ]
+        unknown = _unknown(doc)
         if unknown:
             raise WorkflowError(f"{path.name}: unknown {', '.join(unknown)}")
         found[doc.key] = doc
     _check_calls(found)
     return found
+
+
+def _unknown(doc: WorkflowDoc) -> list[str]:
+    """The events, machine jobs, facts readers, subject makers and kinds of work a workflow names
+    and nothing has registered."""
+    events = {event for pack in registered_packs().values() for event in pack.event_types}
+    unknown = [f"event {w.event_type!r}" for w in doc.starts_when if w.event_type not in events]
+    unknown += _unregistered(doc)
+    unknown += [
+        f"work {job.task_type!r}"
+        for job in (doc.lead, *doc.work_steps)
+        if get_task_kind(job.task_type) is None
+    ]
+    return unknown
+
+
+def check_workflow(doc: WorkflowDoc, known: dict[str, WorkflowDoc] | None = None) -> None:
+    """The checks of the loader for one document (S47-04): a company's own version is checked
+    like a file. ``known`` are the other workflows (the files by default); a call must name one
+    of them, and never come back to this one. Raises WorkflowError with a sentence."""
+    unknown = _unknown(doc)
+    if unknown:
+        raise WorkflowError(f"{doc.key}: unknown {', '.join(unknown)}")
+    others = dict(known if known is not None else files())
+    _check_calls(others | {doc.key: doc})
+
+
+def files() -> dict[str, WorkflowDoc]:
+    """Every workflow file, read once."""
+    return _cached_workflows(current_app.config["WORKFLOWS_DATA_DIR"])
 
 
 def _unregistered(doc: WorkflowDoc) -> list[str]:
@@ -153,6 +178,25 @@ def install_workflow(company: Company, doc: WorkflowDoc, *, actor: Actor, data_o
                     filter=rule.filter,
                     action="start_playbook",
                     target=target,
+                    enabled=ready,
+                    data_origin=data_origin,
+                )
+            )
+        for clock in doc.schedules:
+            # By the clock (S45-02, D271): the dispatcher's schedule.due starts the workflow
+            db.session.add(
+                Trigger(
+                    company_id=company.id,
+                    key=f"{doc.key}.{clock.key}",
+                    kind="schedule",
+                    cron=clock.cron,
+                    next_run_at=next_due(clock.cron, company.timezone, now_utc()),
+                    action="start_playbook",
+                    target={
+                        "workflow": doc.key,
+                        "member_id": str(lead.id) if lead else None,
+                        "label": clock.label,
+                    },
                     enabled=ready,
                     data_origin=data_origin,
                 )

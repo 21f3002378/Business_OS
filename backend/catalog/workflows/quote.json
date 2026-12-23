@@ -5,6 +5,10 @@
   "about": "enquiry_id",
   "lead": {"role": "ceo", "task_type": "cw.quote"},
   "settings": {"valid_days": 15, "half_and_half_up_to_minor": 5000000},
+  "may_change": [
+    {"key": "follow_up_after_days", "label": "Follow up after", "hi": "इतने दिन बाद याद दिलाएँ", "unit": "days", "lowest": 1, "highest": 60, "default": 7},
+    {"key": "valid_days", "label": "A quote is valid for", "hi": "कोटेशन इतने दिन मान्य", "unit": "days", "lowest": 5, "highest": 90, "default": 15}
+  ],
   "steps": [
     {"kind": "work", "key": "read", "role": "sales_manager", "task_type": "cw.read_enquiry", "only_once": true},
     {"kind": "work", "key": "client", "role": "finance_manager", "task_type": "cw.client_check", "only_once": true},

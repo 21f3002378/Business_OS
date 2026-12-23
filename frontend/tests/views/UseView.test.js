@@ -22,6 +22,8 @@ import UseView from '@/views/UseView.vue'
 import { ME } from '../helpers.js'
 
 vi.mock('@/api/ledger.js', () => ({ getMoneyInWays: vi.fn() }))
+// The version line of the follow-up days is tested in FollowUpDays.test.js
+vi.mock('@/api/definitions.js', () => ({ getHistory: vi.fn(() => new Promise(() => {})) }))
 vi.mock('@/api/use.js', () => ({
   getFollowUpDays: vi.fn(),
   getRecipes: vi.fn(),

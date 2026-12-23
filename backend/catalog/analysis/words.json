@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "directions": {
+    "in": "Money in",
+    "out": "Money out"
+  },
+  "categories": {
+    "sales": "Sales",
+    "customer_advance": "Paid ahead by customers",
+    "owner_funds": "From the owner",
+    "supplies": "Supplies",
+    "wages": "Wages",
+    "rent": "Rent",
+    "utilities": "Electricity, gas and water",
+    "marketing": "Marketing",
+    "platform_fees": "Marketplace fees",
+    "other": "Other"
+  },
+  "states": {
+    "done": "Done",
+    "needs_help": "Needed help",
+    "failed": "Failed",
+    "waiting": "Waiting",
+    "other": "Other"
+  },
+  "facts": {
+    "en": {
+      "empty": "There are no records for this in the chosen time.",
+      "periods": {
+        "all": "in all the records",
+        "last_7_days": "in the last 7 days",
+        "last_30_days": "in the last 30 days",
+        "last_60_days": "in the last 60 days",
+        "last_90_days": "in the last 90 days",
+        "last_8_weeks": "in the last 8 weeks",
+        "this_month": "this month so far",
+        "last_month": "last month",
+        "this_quarter": "this quarter so far",
+        "last_quarter": "last quarter",
+        "last_12_months": "in the last 12 months"
+      },
+      "against": {
+        "previous_period": "The period before",
+        "same_period_last_year": "The same period a year ago"
+      },
+      "hows": {
+        "sum": "Total",
+        "average": "Average",
+        "count": "Number of"
+      },
+      "grains": {
+        "day": [
+          "day",
+          "days"
+        ],
+        "week": [
+          "week",
+          "weeks"
+        ],
+        "month": [
+          "month",
+          "months"
+        ]
+      },
+      "records": "records",
+      "total_all": "{how} {measure} {period}: {value}.",
+      "total_group": "{group}: {how_lower} {measure} {period} is {value}.",
+      "trend_first_last": "{measure} by {grain}: the first full {grain_one} ({first_label}) was {first_value} and the last full {grain_one} ({last_label}) was {last_value}.",
+      "trend_more": "That is {diff} more, {percent}% more.",
+      "trend_less": "That is {diff} less, {percent}% less.",
+      "trend_same": "That did not change.",
+      "trend_from_nothing": "The first full {grain_one} had nothing.",
+      "trend_sofar": "The {grain_one} of {label} is not finished yet: {value} so far.",
+      "trend_best": "The highest {grain_one} was {label}: {value}.",
+      "trend_few": "There is only one full {grain_one} so far, so there is no change to tell.",
+      "compare_now": "{measure} {period}: {now}.",
+      "compare_before": "{against}: {before}.",
+      "compare_more": "That is {diff} more, {percent}% more.",
+      "compare_less": "That is {diff} less, {percent}% less.",
+      "compare_same": "That did not change.",
+      "compare_from_nothing": "The period before had nothing.",
+      "top_line": "{name}: {value}, {share}% of all {measure} {period}.",
+      "share_line": "{name}: {value}, {share}% of all {measure} {period}.",
+      "share_others": "All the others together: {value}, {share}% of all {measure} {period}.",
+      "ma_line": "{measure} by {grain}: the last {grain_one} was {last} and the moving average of {window} {grains} is {average}.",
+      "forecast_range": "A rough guess for the next {count} {grains}: {low} to {high} a {grain_one}.",
+      "forecast_total": "Added together, the rough guess for these {count} {grains} is {total}.",
+      "forecast_history": "The rough guess comes from the last {count} full {grains}, with {method}.",
+      "forecast_method_line": "a straight line",
+      "forecast_method_season": "the same {grain_one} of the year before",
+      "forecast_not_enough": "There is not enough history for even a rough guess: at least 4 full {grains} are needed.",
+      "outlier_line": "{name}: {value} is far from the usual {median}.",
+      "outlier_none": "No value is far from the usual {median}.",
+      "pareto_head": "{count} of {all} make {share}% of all {measure} {period}.",
+      "pareto_line": "{name}: {value}, {share}% of all.",
+      "funnel_first": "{stage}: {count}.",
+      "funnel_next": "{stage}: {count}, {share}% of the step before.",
+      "repeat_head": "{count} came back with {least} or more orders {period}. They brought {share}% of all the money.",
+      "repeat_line": "{name}: {orders} orders, {amount}.",
+      "repeat_none": "Nobody came back with {least} or more orders {period}.",
+      "earn_line": "{name}: {per_hour} an hour, from {hours} hours of work.",
+      "earn_average": "Across all of them together: {per_hour} an hour.",
+      "earn_left_out": "{count} {records} had no hours and are left out.",
+      "earn_none": "No record has hours written, so there is nothing to work out.",
+      "guess_label": "a rough guess",
+      "others": "Others",
+      "unit_hours": "hours",
+      "unit_minutes": "minutes",
+      "not_answerable": {
+        "not_in_the_records": "The records do not hold this.",
+        "about_what_people_will_do": "This asks what a person will do; the numbers cannot say it.",
+        "not_about_numbers": "This is not a question about the numbers.",
+        "needs_code": "This needs a calculation I do not have; ask it in another way."
+      },
+      "choice_failed": "I could not work out how to answer this from the records. Ask it in another way.",
+      "plain_none": "There is nothing in the records to say about this."
+    },
+    "hi": {
+      "empty": "चुने हुए समय के लिए इसका कोई रिकॉर्ड नहीं है।",
+      "periods": {
+        "all": "सभी रिकॉर्ड में",
+        "last_7_days": "पिछले 7 दिनों में",
+        "last_30_days": "पिछले 30 दिनों में",
+        "last_60_days": "पिछले 60 दिनों में",
+        "last_90_days": "पिछले 90 दिनों में",
+        "last_8_weeks": "पिछले 8 हफ़्तों में",
+        "this_month": "इस महीने अब तक",
+        "last_month": "पिछले महीने",
+        "this_quarter": "इस तिमाही में अब तक",
+        "last_quarter": "पिछली तिमाही में",
+        "last_12_months": "पिछले 12 महीनों में"
+      },
+      "against": {
+        "previous_period": "उससे पहले का समय",
+        "same_period_last_year": "एक साल पहले का वही समय"
+      },
+      "hows": {
+        "sum": "कुल",
+        "average": "औसत",
+        "count": "गिनती"
+      },
+      "grains": {
+        "day": [
+          "दिन",
+          "दिन"
+        ],
+        "week": [
+          "हफ़्ता",
+          "हफ़्ते"
+        ],
+        "month": [
+          "महीना",
+          "महीने"
+        ]
+      },
+      "records": "रिकॉर्ड",
+      "total_all": "{how} {measure} {period}: {value}।",
+      "total_group": "{group}: {how_lower} {measure} {period} {value} है।",
+      "trend_first_last": "{measure}, {grain} के हिसाब से: पहला पूरा {grain_one} ({first_label}) {first_value} था और आख़िरी पूरा {grain_one} ({last_label}) {last_value} था।",
+      "trend_more": "यह {diff} ज़्यादा है, यानी {percent}% ज़्यादा।",
+      "trend_less": "यह {diff} कम है, यानी {percent}% कम।",
+      "trend_same": "इसमें कोई बदलाव नहीं हुआ।",
+      "trend_from_nothing": "पहले पूरे {grain_one} में कुछ नहीं था।",
+      "trend_sofar": "{label} का {grain_one} अभी पूरा नहीं हुआ: अब तक {value}।",
+      "trend_best": "सबसे ऊँचा {grain_one} {label} था: {value}।",
+      "trend_few": "अभी सिर्फ़ एक पूरा {grain_one} है, इसलिए बदलाव नहीं बताया जा सकता।",
+      "compare_now": "{measure} {period}: {now}।",
+      "compare_before": "{against}: {before}।",
+      "compare_more": "यह {diff} ज़्यादा है, यानी {percent}% ज़्यादा।",
+      "compare_less": "यह {diff} कम है, यानी {percent}% कम।",
+      "compare_same": "इसमें कोई बदलाव नहीं हुआ।",
+      "compare_from_nothing": "उससे पहले के समय में कुछ नहीं था।",
+      "top_line": "{name}: {value}, सभी {measure} {period} का {share}%।",
+      "share_line": "{name}: {value}, सभी {measure} {period} का {share}%।",
+      "share_others": "बाकी सब मिलाकर: {value}, सभी {measure} {period} का {share}%।",
+      "ma_line": "{measure}, {grain} के हिसाब से: आख़िरी {grain_one} {last} था और {window} {grains} का चलता औसत {average} है।",
+      "forecast_range": "अगले {count} {grains} के लिए मोटा अंदाज़ा: हर {grain_one} {low} से {high}।",
+      "forecast_total": "सब जोड़कर, इन {count} {grains} का मोटा अंदाज़ा {total} है।",
+      "forecast_history": "यह मोटा अंदाज़ा पिछले {count} पूरे {grains} से लगाया गया है, {method} के साथ।",
+      "forecast_method_line": "एक सीधी रेखा",
+      "forecast_method_season": "पिछले साल का वही {grain_one}",
+      "forecast_not_enough": "मोटा अंदाज़ा लगाने के लिए भी इतिहास काफ़ी नहीं है: कम से कम 4 पूरे {grains} चाहिए।",
+      "outlier_line": "{name}: {value}, आम {median} से बहुत दूर है।",
+      "outlier_none": "कोई भी मूल्य आम {median} से दूर नहीं है।",
+      "pareto_head": "{all} में से {count} मिलकर सभी {measure} {period} का {share}% बनाते हैं।",
+      "pareto_line": "{name}: {value}, कुल का {share}%।",
+      "funnel_first": "{stage}: {count}।",
+      "funnel_next": "{stage}: {count}, पिछले क़दम का {share}%।",
+      "repeat_head": "{count} लोग {period} {least} या ज़्यादा ऑर्डर के साथ लौटे। उन्होंने कुल पैसे का {share}% दिया।",
+      "repeat_line": "{name}: {orders} ऑर्डर, {amount}।",
+      "repeat_none": "{period} {least} या ज़्यादा ऑर्डर के साथ कोई नहीं लौटा।",
+      "earn_line": "{name}: हर घंटे {per_hour}, {hours} घंटे के काम से।",
+      "earn_average": "सबको मिलाकर: हर घंटे {per_hour}।",
+      "earn_left_out": "{count} {records} में घंटे नहीं लिखे थे, इसलिए उन्हें छोड़ा गया।",
+      "earn_none": "किसी रिकॉर्ड में घंटे नहीं लिखे हैं, इसलिए हिसाब नहीं हो सकता।",
+      "guess_label": "मोटा अंदाज़ा",
+      "others": "बाकी",
+      "unit_hours": "घंटे",
+      "unit_minutes": "मिनट",
+      "not_answerable": {
+        "not_in_the_records": "रिकॉर्ड में यह नहीं है।",
+        "about_what_people_will_do": "यह सवाल पूछता है कि कोई इंसान क्या करेगा; आँकड़े यह नहीं बता सकते।",
+        "not_about_numbers": "यह आँकड़ों के बारे में सवाल नहीं है।",
+        "needs_code": "इसके लिए ऐसा हिसाब चाहिए जो मेरे पास नहीं है; इसे किसी और तरह से पूछिए।"
+      },
+      "choice_failed": "रिकॉर्ड से इसका जवाब निकालने का तरीका तय नहीं हो सका। इसे किसी और तरह से पूछिए।",
+      "plain_none": "रिकॉर्ड में इसके बारे में बताने लायक कुछ नहीं है।"
+    }
+  }
+}

@@ -27,7 +27,7 @@
     {"key": "sales_manager", "kind": "ai", "display_name": "Kabir", "title": "Sales Manager", "department": "sales", "reports_to": "ceo"},
     {"key": "finance_manager", "kind": "ai", "display_name": "Rohan", "title": "Finance Manager", "department": "finance", "reports_to": "ceo", "role": "finance_manager"}
   ],
-  "workflows": ["restock"],
+  "workflows": ["restock", "management"],
   "ready_questions": ["what_next", "free_money", "who_owes", "running_out", "best_sellers", "money_this_month"],
   "vocabulary": {
     "contact": "customer",

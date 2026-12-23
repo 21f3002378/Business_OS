@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "about": "The monthly price check of Tara, the Analyst (S44-13). Code reads the jobs of the period, works out the earnings an hour of each active service of the price list and gives the verdict; Tara only says the reason. Nothing here changes a price: only the owner's press does (D81).",
+  "period": "last_90_days",
+  "least_jobs": 3,
+  "low_share": 0.85,
+  "most_rise_share": 0.2,
+  "round_to_minor": 10000,
+  "most_reasons": 8,
+  "reason": {"most_sentences": 2, "fewest_sentences": 1, "longest": 60},
+  "words": {
+    "en": {
+      "question": "Why this verdict for {service}?",
+      "jobs_line": "{service}: {jobs} jobs {period}, at {price} on average.",
+      "rounds_line": "{service}: {rounds} rounds of changes on average.",
+      "days_line": "{service}: {days} days from the yes to the first delivery on average.",
+      "verdict_raise": "{service} earns {per_hour} an hour, less than {share}% of the average of {average}.",
+      "proposal_raise": "Code proposes {proposed} instead of {price}, at most {rise}% more.",
+      "verdict_keep": "{service} earns {per_hour} an hour, and the average is {average}, so the price of {price} can stay.",
+      "verdict_few": "There are only {jobs} jobs of {service} {period}, and at least {least} are needed to judge the price.",
+      "verdict_no_hours": "No hours are written for the jobs of {service}, so its earnings an hour cannot be worked out.",
+      "verdicts": {
+        "raise": "Raise it to {proposed}",
+        "keep": "Keep the price",
+        "not_enough": "Not enough work to judge yet"
+      },
+      "button": "Change the price to {proposed}",
+      "changed": "Changed to {price} on {day}",
+      "tiles": {
+        "jobs": "Jobs",
+        "average_price": "Average price",
+        "rounds": "Rounds",
+        "days": "Days",
+        "hours": "Hours",
+        "an_hour": "Earnings an hour",
+        "average": "Your average an hour"
+      },
+      "no_pack": "The price check reads the jobs of a price list, and this company keeps none.",
+      "no_jobs": "No job with a service of the price list was accepted {period}, so there is nothing to check.",
+      "most_reasons": "Tara wrote the reason for the {most} busiest services; the others have code's plain reason."
+    },
+    "hi": {
+      "question": "{service} के लिए यह फ़ैसला क्यों?",
+      "jobs_line": "{service}: {period} {jobs} काम, औसत {price}।",
+      "rounds_line": "{service}: औसत {rounds} बार बदलाव।",
+      "days_line": "{service}: हाँ से पहली डिलीवरी तक औसत {days} दिन।",
+      "verdict_raise": "{service} से हर घंटे {per_hour} मिलते हैं, जो औसत {average} के {share}% से कम है।",
+      "proposal_raise": "कोड {price} की जगह {proposed} सुझाता है, ज़्यादा से ज़्यादा {rise}% अधिक।",
+      "verdict_keep": "{service} से हर घंटे {per_hour} मिलते हैं और औसत {average} है, इसलिए {price} का दाम ठीक है।",
+      "verdict_few": "{period} {service} के सिर्फ़ {jobs} काम हैं, दाम परखने के लिए कम से कम {least} चाहिए।",
+      "verdict_no_hours": "{service} के कामों में घंटे नहीं लिखे हैं, इसलिए हर घंटे की कमाई नहीं निकल सकती।",
+      "verdicts": {
+        "raise": "इसे {proposed} करें",
+        "keep": "दाम वही रखें",
+        "not_enough": "परखने के लिए अभी काम कम है"
+      },
+      "button": "दाम {proposed} करें",
+      "changed": "{day} को {price} किया गया",
+      "tiles": {
+        "jobs": "काम",
+        "average_price": "औसत दाम",
+        "rounds": "बदलाव",
+        "days": "दिन",
+        "hours": "घंटे",
+        "an_hour": "हर घंटे की कमाई",
+        "average": "आपका हर घंटे का औसत"
+      },
+      "no_pack": "दामों की जाँच दाम-सूची के कामों को पढ़ती है, और इस कंपनी में ऐसी कोई सूची नहीं है।",
+      "no_jobs": "{period} दाम-सूची की किसी सेवा का कोई काम नहीं मिला, इसलिए जाँचने को कुछ नहीं है।",
+      "most_reasons": "तारा ने सबसे ज़्यादा काम वाली {most} सेवाओं की वजह लिखी है; बाकी में कोड की सीधी वजह है।"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "key": "gym",
+  "version": 1,
+  "names": [
+    "gym",
+    "fitness studio",
+    "yoga studio",
+    "fitness centre",
+    "जिम",
+    "योगा स्टूडियो",
+    "gym ka business"
+  ],
+  "lines": [
+    "classes",
+    "visits"
+  ],
+  "about": "Runs memberships, classes and personal training.",
+  "teams": [
+    {
+      "team": "finance",
+      "why": "Renewals, fees and refunds."
+    },
+    {
+      "team": "support",
+      "why": "Members ask about timings, freezes and fees."
+    },
+    {
+      "team": "social_media",
+      "why": "Classes and results, posted, bring the January sign-ups."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Trainers",
+      "why": "Training needs people; members often follow one trainer."
+    },
+    {
+      "title": "Memberships",
+      "why": "Membership and renewal records come later."
+    }
+  ],
+  "first_people": [
+    "Trainers.",
+    "A front desk person for renewals."
+  ],
+  "notes": [
+    "Most sign-ups come in January.",
+    "Members tied to one trainer leave when the trainer leaves.",
+    "Freezes and refunds are the owner's decision."
+  ],
+  "sources": [
+    "Owner problems research notes: gym_cleaning_photography.md (plan/research/research_notes/), 2026",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12"
+  ]
+}

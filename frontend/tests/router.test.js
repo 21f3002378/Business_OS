@@ -18,8 +18,12 @@ beforeEach(() => {
 
 const OWNER_PAGES = [
   ['/money', 'money'],
+  ['/money/numbers', 'numbers'],
   ['/control/decisions', 'decisions'],
   ['/control/rules', 'rules'],
+  ['/control/workflows', 'workflows'],
+  ['/control/team/own', 'own-post'],
+  ['/control/team/own/own_1', 'own-post'],
   ['/control/this-company', 'this-company'],
 ]
 
@@ -96,6 +100,20 @@ describe('route guards', () => {
     }
     expect((await visitAs({ packs: ['client_work'] })).name).toBe('clients')
     expect((await visitAs({ packs: ['client_work'], role: 'staff' })).name).toBe('home')
+    expect((await visitAs({ packs: ['inventory'] })).name).toBe('home')
+  })
+
+  it('opens Posts only for the owner of a company with the social team (S46-11)', async () => {
+    const visitAs = (changes) => {
+      setActivePinia(createPinia())
+      authApi.getMe.mockResolvedValue({
+        ...ME,
+        memberships: [{ ...ME.memberships[0], ...changes }],
+      })
+      return visit('/social')
+    }
+    expect((await visitAs({ packs: ['social'] })).name).toBe('social')
+    expect((await visitAs({ packs: ['social'], role: 'staff' })).name).toBe('home')
     expect((await visitAs({ packs: ['inventory'] })).name).toBe('home')
   })
 

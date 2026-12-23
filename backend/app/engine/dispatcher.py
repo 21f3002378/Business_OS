@@ -25,7 +25,7 @@ from app.engine.catalog.employee_spec import (
     Schedule,
 )
 from app.engine.packs import enabled_packs, registered_packs
-from app.engine.workflows import start_workflow, workflow_of
+from app.engine.workflows import about_from_event, start_workflow, workflow_of
 from app.extensions import db
 from app.models.company import Company
 from app.models.history import Event
@@ -243,13 +243,15 @@ def _fire(trigger: Trigger, event: Event) -> bool:
     else:
         occasion = str(event.id)
     if trigger.action == "start_playbook":
+        key = workflow_of(target)
         _, created = start_workflow(
             trigger.company_id,
-            workflow_of(target),
+            key,
             actor=Actor.system(),
             because=target["label"],
             event=event.payload,
             idempotency_key=f"trigger:{trigger.key}:{occasion}",
+            about=about_from_event(trigger.company_id, key, trigger.key, event.payload),
         )
         return created
     # A deadline the event carries, for example when a permit expires

@@ -1,0 +1,55 @@
+{
+  "key": "clinic_reception",
+  "version": 1,
+  "names": [
+    "clinic",
+    "clinic reception",
+    "doctor's clinic",
+    "dental clinic",
+    "क्लिनिक",
+    "डॉक्टर की क्लिनिक",
+    "clinic ka kaam"
+  ],
+  "lines": [
+    "visits"
+  ],
+  "about": "A doctor's or dentist's practice; the app helps only the front desk, the bills and the reminders, never the treatment.",
+  "teams": [
+    {
+      "team": "finance",
+      "why": "Bills, payments and follow-up on what is owed."
+    },
+    {
+      "team": "support",
+      "why": "Patients ask about timings, appointments and bills; never about an illness or a medicine."
+    },
+    {
+      "team": "social_media",
+      "why": "Timings, holidays and health camps, posted for patients."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Front desk and appointments",
+      "why": "Bookings, no-shows and reminders need the scheduling records, which come later."
+    },
+    {
+      "title": "Doctor",
+      "why": "Every clinical question goes to the licensed person."
+    }
+  ],
+  "first_people": [
+    "The doctor and the nurses: every clinical decision is theirs.",
+    "A front desk person for calls and messages."
+  ],
+  "notes": [
+    "No AI employee answers about an illness, a treatment, a medicine or a test report.",
+    "No-shows and cancellations cost the most; reminders help.",
+    "Many patients write on WhatsApp, which makes a lot of front desk work."
+  ],
+  "sources": [
+    "Owner problems research notes: agency_and_clinic.md (plan/research/research_notes/), 2026",
+    "The limits of the Company Builder (backend/catalog/company/company.json, limits)",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12"
+  ]
+}

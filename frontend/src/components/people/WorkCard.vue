@@ -28,6 +28,7 @@ const lastNote = computed(() => props.work.notes.at(-1))
 /** A piece of a job: the brief, the details and the person's own list (S32-04) */
 const job = computed(() => props.work.job ?? null)
 const link = ref('')
+const hours = ref('')
 const canHandIn = computed(() => props.work.may.includes('hand_in'))
 const ticks = ref(Object.fromEntries((props.work.job?.checklist ?? []).map((c) => [c.key, c.ticked])))
 
@@ -47,13 +48,17 @@ async function press(step) {
   busy.value = true
   try {
     const words = note.value.trim() || undefined
-    if (step === 'hand_in' && link.value.trim()) {
+    const spent = step === 'hand_in' && hours.value !== '' ? Number(hours.value) : undefined
+    if (step === 'hand_in' && spent !== undefined) {
+      await takeStep(props.companyId, props.work.id, step, words, link.value.trim() || undefined, spent)
+    } else if (step === 'hand_in' && link.value.trim()) {
       await takeStep(props.companyId, props.work.id, step, words, link.value.trim())
     } else {
       await takeStep(props.companyId, props.work.id, step, words)
     }
     note.value = ''
     link.value = ''
+    hours.value = ''
     emit('changed')
   } catch (e) {
     error.value = e.message
@@ -150,6 +155,17 @@ async function press(step) {
           maxlength="500"
           autocomplete="off"
           placeholder="https://"
+        >
+        <label :for="`${id}-hours`">{{ t('work.hours_label') }}</label>
+        <input
+          :id="`${id}-hours`"
+          v-model="hours"
+          type="number"
+          inputmode="decimal"
+          min="0.25"
+          max="200"
+          step="0.25"
+          placeholder="2.5"
         >
       </template>
     </section>

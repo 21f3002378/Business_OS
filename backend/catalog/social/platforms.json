@@ -1,0 +1,61 @@
+{
+  "about": "Where a business posts (S46-02, D287). Our limits are style, not the platform's maximum: each is shorter than what the platform allows. From general knowledge of 2026-12, no web search (D169); check each before going online. The app never posts: the owner does (D103).",
+  "platforms": [
+    {
+      "key": "youtube",
+      "name": {"en": "YouTube", "hi": "यूट्यूब"},
+      "formats": [
+        {"key": "video", "label": {"en": "Video", "hi": "वीडियो"}, "kinds": ["video"], "shapes": ["16:9"]},
+        {"key": "clip", "label": {"en": "Short", "hi": "शॉर्ट"}, "kinds": ["clip"], "shapes": ["9:16"], "longest_seconds": 60}
+      ],
+      "usual_days": ["wed", "sat"],
+      "usual_time": "18:00",
+      "layout": [
+        {"label": "Title", "most_chars": 70},
+        {"label": "Description", "most_chars": 500, "fewest_sentences": 2, "most_sentences": 4},
+        {"label": "Hashtags", "tags": true, "fewest": 1, "most": 3}
+      ],
+      "tone": "Clear and helpful, like a good teacher.",
+      "never_say": ["guaranteed", "best in", "number one", "cheapest", "100%", "free", "today only", "limited time"],
+      "export": "youtube",
+      "source": "Our own limits, shorter than the platform's (a title up to 100 characters, a description up to 5,000); general knowledge 2026-12; check each before going online"
+    },
+    {
+      "key": "instagram",
+      "name": {"en": "Instagram", "hi": "इंस्टाग्राम"},
+      "formats": [
+        {"key": "clip", "label": {"en": "Reel", "hi": "रील"}, "kinds": ["clip"], "shapes": ["9:16"], "longest_seconds": 90},
+        {"key": "photo", "label": {"en": "Photo post", "hi": "फ़ोटो पोस्ट"}, "kinds": ["photo"], "shapes": ["1:1", "4:5", "9:16"]}
+      ],
+      "usual_days": ["tue", "thu", "sat"],
+      "usual_time": "19:00",
+      "layout": [
+        {"label": "Caption", "most_chars": 300, "fewest_sentences": 1, "most_sentences": 3},
+        {"label": "Hashtags", "tags": true, "fewest": 3, "most": 5}
+      ],
+      "tone": "Warm and short, like a friendly shop.",
+      "never_say": ["guaranteed", "best in", "number one", "cheapest", "100%", "free", "today only", "limited time"],
+      "export": "instagram",
+      "source": "Our own limits, shorter than the platform's (a caption up to 2,200 characters, up to 30 hashtags); general knowledge 2026-12; check each before going online"
+    },
+    {
+      "key": "linkedin",
+      "name": {"en": "LinkedIn", "hi": "लिंक्डइन"},
+      "formats": [
+        {"key": "video", "label": {"en": "Video", "hi": "वीडियो"}, "kinds": ["video"], "shapes": ["16:9", "1:1"]},
+        {"key": "clip", "label": {"en": "Short video", "hi": "छोटा वीडियो"}, "kinds": ["clip"], "shapes": ["9:16"], "longest_seconds": 90},
+        {"key": "photo", "label": {"en": "Photo post", "hi": "फ़ोटो पोस्ट"}, "kinds": ["photo"], "shapes": ["1:1", "4:5", "16:9"]}
+      ],
+      "usual_days": ["tue", "thu"],
+      "usual_time": "10:00",
+      "layout": [
+        {"label": "Post", "most_chars": 600, "fewest_sentences": 2, "most_sentences": 4},
+        {"label": "Hashtags", "tags": true, "fewest": 1, "most": 3}
+      ],
+      "tone": "Plain and professional.",
+      "never_say": ["guaranteed", "best in", "number one", "cheapest", "100%", "free", "today only", "limited time"],
+      "export": "linkedin",
+      "source": "Our own limits, shorter than the platform's (a post up to 3,000 characters); general knowledge 2026-12; check each before going online"
+    }
+  ]
+}

@@ -105,7 +105,8 @@
     ]
   },
   "workflows": [
-    "quote"
+    "quote",
+    "management"
   ],
   "ready_questions": [
     "what_next",

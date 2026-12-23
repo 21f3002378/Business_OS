@@ -18,6 +18,13 @@
     "ab.check": 1,
     "ab.chase": 1,
     "ab.sort": 1,
-    "ab.answer": 1
+    "ab.answer": 1,
+    "ab.analyse": 2,
+    "an.price_check": 3,
+    "ab.propose": 1,
+    "org.manage": 1,
+    "ab.pick_posts": 2,
+    "social.lead": 1,
+    "org.own_exam": 10
   }
 }

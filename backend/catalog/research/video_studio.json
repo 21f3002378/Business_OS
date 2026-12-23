@@ -1,0 +1,64 @@
+{
+  "key": "video_studio",
+  "version": 1,
+  "names": [
+    "video studio",
+    "video editing",
+    "video editor",
+    "video agency",
+    "वीडियो स्टूडियो",
+    "वीडियो एडिटिंग",
+    "video editing ka kaam"
+  ],
+  "lines": [
+    "studio"
+  ],
+  "default_for": [
+    "studio"
+  ],
+  "about": "Edits videos for clients: talks, short clips, podcasts and told stories.",
+  "teams": [
+    {
+      "team": "sales",
+      "why": "Enquiries need an answer and a quote the same day."
+    },
+    {
+      "team": "studio",
+      "why": "The editing itself, with rounds of changes and a check before hand-in."
+    },
+    {
+      "team": "social_media",
+      "why": "Posting finished work brings the next clients."
+    },
+    {
+      "team": "finance",
+      "why": "Bills, advances and late payments."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Colourist",
+      "why": "Large studios grade colour by hand."
+    },
+    {
+      "title": "Camera crew",
+      "why": "Shoots happen at a place, with a person and a camera."
+    }
+  ],
+  "first_people": [
+    "An editor who finishes what the AI editor prepares.",
+    "A person who shoots, if the studio also films."
+  ],
+  "notes": [
+    "Most small studios have 1 to 5 people.",
+    "Files move from card to computer to editor; a second copy before each hand-off prevents lost work.",
+    "Delivery promises slip when nobody tells the client how far the work is.",
+    "Rounds of changes cost the most when the quote does not count them."
+  ],
+  "sources": [
+    "BusinessOS research atlas (plan/research/company-roles-agent-plugin-atlas.md), 2026-12",
+    "Video agents and data (plan/research/video-agents-and-data.md), 2026-12",
+    "Owner problems research notes: gym_cleaning_photography.md (plan/research/research_notes/), 2026",
+    "General knowledge of small businesses in India, written by the BusinessOS team, 2026-12"
+  ]
+}

@@ -21,7 +21,7 @@ from app.models.org import Member
 from app.models.workforce import EmployeeSpec
 from app.services.accounts.profile import get_member
 from app.services.company.companies import get_company
-from app.services.company.specs import get_job, install_spec, with_limits
+from app.services.company.specs import install_spec, job_named, with_limits
 from app.workforce.talk_plain import tokens, words
 
 MOST_DUTIES = 15
@@ -53,8 +53,18 @@ def _current(company_id: uuid.UUID, member: Member) -> EmployeeSpec:
 
 
 def _locked(company_id: uuid.UUID, doc: EmployeeSpecDoc) -> list[str]:
-    """What the app set: the role file's own limits and the hard limits of the company."""
-    return with_limits(get_job(doc.role), get_company(company_id)).out_of_scope
+    """What the app set: the role file's own limits and the hard limits of the company. For an
+    own post: our fixed lines, the owner's "never" lines and the company's limits (S47-08)."""
+    return with_limits(
+        job_named(company_id, doc.role, _own_version(doc)), get_company(company_id)
+    ).out_of_scope
+
+
+def _own_version(doc: EmployeeSpecDoc) -> int | None:
+    """An own post's job description carries the version of its design."""
+    from app.services.company.own_posts import OWN
+
+    return doc.version if doc.role.startswith(OWN) else None
 
 
 def _before(company_id: uuid.UUID, row: EmployeeSpec) -> EmployeeSpec | None:
@@ -215,7 +225,8 @@ def back_to_default(company_id: uuid.UUID, member_id: uuid.UUID, *, actor: Actor
         member = _locked_member(company_id, member_id)
         row = _current(company_id, member)
         doc = EmployeeSpecDoc.model_validate(row.spec)
-        fresh = get_job(doc.role).model_copy(
+        # An own post goes back to the job of its version in use (S47-08)
+        fresh = job_named(company_id, doc.role).model_copy(
             update={
                 "tools": doc.tools,
                 "task_types": doc.task_types,

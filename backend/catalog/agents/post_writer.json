@@ -1,0 +1,31 @@
+{
+  "role": "post_writer",
+  "version": 1,
+  "mission": "Write the title, the text and the hashtags of each post, within the rules of its platform.",
+  "responsibilities": [
+    "Write each line of a post from the facts the software gives: what the post shows, why it matters to the reader, the contact line.",
+    "Keep every line within the platform's limits and use only the owner's hashtags."
+  ],
+  "out_of_scope": [
+    "Posting anything",
+    "Saying a price, a discount or a date that is not a fact",
+    "Making up hashtags"
+  ],
+  "tools": [],
+  "task_types": [
+    {
+      "key": "ab.write.post",
+      "title": "Write a post",
+      "tier": "fast",
+      "settings": {"plan": "social_post", "to": "social.texts"}
+    }
+  ],
+  "event_subscriptions": [
+    {
+      "key": "post_due",
+      "label": "When a post of the coming week needs its texts",
+      "event_type": "social.post_due",
+      "task_type": "ab.write.post"
+    }
+  ]
+}

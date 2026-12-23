@@ -13,13 +13,13 @@ from typing import Any
 
 from sqlalchemy import select, update
 
-from app.core.errors import AppError, NotFoundError, ValidationFailedError
-from app.core.history import Actor, audit, emit_event
-from app.core.live import announce
+from app.core.errors import AppError, NotFoundError
+from app.core.history import Actor
 from app.core.scope import scoped
 from app.core.task_kinds import NeedsHelp, Part, TaskContext, ability_key
 from app.core.transaction import transaction
 from app.engine.catalog.workflow_doc import (
+    Changeable,
     JobStep,
     WaitStep,
     When,
@@ -28,6 +28,7 @@ from app.engine.catalog.workflow_doc import (
 )
 from app.engine.tools.jobs import facts_reader
 from app.extensions import db
+from app.models.definitions import Definition
 from app.models.org import Member
 from app.models.work import Task, Workflow, WorkflowRun
 from app.services.work import tasks
@@ -62,11 +63,17 @@ def process_plans(company_id: uuid.UUID) -> list[ProcessPlan]:
         doc = WorkflowDoc.model_validate(workflow.definition)
         numbers: dict[str, int] = {}
         left = list(doc.work_steps)
+        work = {step.key for step in left}
         while left:
-            # The file was checked: every step waits only for steps that exist, without a circle
-            ready = [step for step in left if all(key in numbers for key in step.after)]
+            # The file was checked: every step waits only for steps that exist, without a circle.
+            # A machine step, a wait or a call is nobody's: only the work steps are counted
+            ready = [
+                step for step in left if all(key in numbers for key in step.after if key in work)
+            ]
             for step in ready:
-                numbers[step.key] = 1 + max((numbers[key] for key in step.after), default=0)
+                numbers[step.key] = 1 + max(
+                    (numbers[key] for key in step.after if key in work), default=0
+                )
             left = [step for step in left if step.key not in numbers]
         jobs = [(numbers[step.key], step.role, step.task_type) for step in doc.work_steps]
         jobs.append((1 + max(numbers.values(), default=0), doc.lead.role, doc.lead.task_type))
@@ -84,39 +91,37 @@ def process_plans(company_id: uuid.UUID) -> list[ProcessPlan]:
     return found
 
 
-# The settings of a process an owner may change, with the smallest and largest value
-SETTINGS = {("quote", "follow_up_after_days"): (1, 60)}
+def may_change_of(doc: WorkflowDoc) -> list[Changeable]:
+    """The settings an owner may change (S47-04, D302): from the workflow in use, else from its
+    file (a workflow installed before sprint 47 has no ``may_change`` in its row)."""
+    if doc.may_change:
+        return list(doc.may_change)
+    from app.engine.catalog.workflow_files import files
+
+    file = files().get(doc.key)
+    return list(file.may_change) if file else []
+
+
+def settings_of(company_id: uuid.UUID, key: str) -> dict[str, tuple[Changeable, int]]:
+    """Each setting of the workflow in use that the owner may change, with its value now."""
+    row = db.session.scalar(scoped(Workflow, company_id).where(Workflow.key == key))
+    if row is None:
+        return {}
+    doc = WorkflowDoc.model_validate(row.definition)
+    return {
+        each.key: (each, int(doc.settings.get(each.key, each.default)))
+        for each in may_change_of(doc)
+    }
 
 
 def set_setting(
     company_id: uuid.UUID, workflow_key: str, name: str, value: int, *, actor: Actor
 ) -> None:
-    bounds = SETTINGS.get((workflow_key, name))
-    if bounds is None:
-        raise NotFoundError("We could not find that.", code="setting_not_found")
-    lowest, highest = bounds
-    if not lowest <= value <= highest:
-        raise ValidationFailedError(f"Choose a number from {lowest} to {highest}.")
-    with transaction():
-        row = db.session.scalar(
-            scoped(Workflow, company_id).where(Workflow.key == workflow_key).with_for_update()
-        )
-        if row is None:
-            raise NotFoundError("We could not find that.", code="setting_not_found")
-        settings = dict(row.definition.get("settings") or {})
-        before = settings.get(name)
-        row.definition = row.definition | {"settings": settings | {name: value}}
-        details = {"setting": f"{workflow_key}.{name}", "before": before, "after": value}
-        audit(
-            company_id,
-            "workflow.setting_changed",
-            actor=actor,
-            target_type="workflow",
-            target_id=row.id,
-            details=details,
-        )
-        emit_event(company_id, "workflow.setting_changed", details)
-        announce(company_id, "workflow.setting_changed")
+    """One setting changed: a new version of the workflow (S47-02, D301), with the old event
+    ``workflow.setting_changed`` so the CEO's card and the follow-up page keep working."""
+    from app.services.company import own_workflows
+
+    own_workflows.set_one(company_id, workflow_key, name, value, actor=actor)
 
 
 def workflow_led_by(
@@ -140,6 +145,22 @@ def workflow_led_by(
 def workflow_of(target: dict) -> str | None:
     """The key of the workflow a rule starts. Rules written before sprint 36 say "playbook"."""
     return target.get("workflow") or target.get("playbook")
+
+
+def about_from_event(
+    company_id: uuid.UUID, key: str, rule_key: str, payload: dict[str, Any]
+) -> str | None:
+    """What a run started by an event is about: the payload field its rule names
+    (``about_from``). Read from the workflow, so rules installed earlier find it too."""
+    workflow = db.session.scalar(scoped(Workflow, company_id).where(Workflow.key == key))
+    if workflow is None:
+        return None
+    doc = WorkflowDoc.model_validate(workflow.definition)
+    rule = next((rule for rule in doc.starts_when if f"{doc.key}.{rule.key}" == rule_key), None)
+    if rule is None or not rule.about_from:
+        return None
+    value = payload.get(rule.about_from)
+    return str(value) if value else None
 
 
 def start_workflow(
@@ -227,17 +248,30 @@ def ask_again(company_id: uuid.UUID, task: Task, *, actor: Actor) -> Task:
     return tasks.get_task(company_id, task.id)
 
 
-def next_parts(context: TaskContext) -> list[Part]:
-    """What the leader hands out in this round, in the company's own workflow."""
-    definition = db.session.scalars(
-        select(Workflow.definition)
-        .join(WorkflowRun, WorkflowRun.workflow_id == Workflow.id)
-        .where(
-            WorkflowRun.company_id == context.company_id,
-            WorkflowRun.id == context.workflow_run_id,
-        )
+def run_doc(company_id: uuid.UUID, run_id: uuid.UUID) -> WorkflowDoc:
+    """The workflow a run started with, to its end (S47-02, D301): the body of its version, else
+    the company's workflow row (runs from before sprint 47, and workflows never changed, whose row
+    is the version the run recorded)."""
+    run, row = db.session.execute(
+        select(WorkflowRun, Workflow)
+        .join(Workflow, Workflow.id == WorkflowRun.workflow_id)
+        .where(WorkflowRun.company_id == company_id, WorkflowRun.id == run_id)
     ).one()
-    doc = WorkflowDoc.model_validate(definition)
+    body = db.session.scalar(
+        select(Definition.body).where(
+            Definition.company_id == company_id,
+            Definition.kind == "workflow",
+            Definition.key == row.key,
+            Definition.version == run.version,
+        )
+    )
+    return WorkflowDoc.model_validate(body if body is not None else row.definition)
+
+
+def next_parts(context: TaskContext) -> list[Part]:
+    """What the leader hands out in this round, in the version of the workflow its run started
+    with."""
+    doc = run_doc(context.company_id, context.workflow_run_id)
     members = members_by_role(context.company_id)
     missing = missing_roles(doc, members)
     if missing:
@@ -255,8 +289,9 @@ def next_parts(context: TaskContext) -> list[Part]:
         after = tuple(key for key in step.after if key in keys)
         if isinstance(step, WorkStep):
             member = members.get(step.role)
-            if member is None:
-                # Only an optional step's post may be missing: the step is skipped
+            if member is None or step.off:
+                # Only an optional step's post may be missing, and only an optional step may be
+                # switched off (S47-04): the step is skipped
                 title = step.task_type
                 parts.append(Part(step.key, None, step.task_type, title, common, after, skip=True))
                 continue

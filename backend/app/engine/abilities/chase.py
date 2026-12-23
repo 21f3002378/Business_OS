@@ -14,7 +14,7 @@ from typing import Any
 from app.core.task_kinds import NeedsHelp, TaskContext
 from app.engine.abilities import Ability, Grade, Settings
 from app.engine.abilities.checks import promises
-from app.engine.abilities.lists import get_plan
+from app.engine.abilities.lists import from_case, known, read_list
 from app.engine.agent import Brief, answer_from_facts
 
 KEY = "ab.chase"
@@ -39,7 +39,7 @@ class ChaseSettings(Settings):
 
 
 def _check_settings(settings: ChaseSettings) -> None:
-    if get_plan(settings.plan) is None:
+    if not known("text", settings.plan):
         raise ValueError(f"plan: there is no text plan {settings.plan!r}.")
 
 
@@ -123,12 +123,12 @@ def read_answer(
 
 
 def run(context: TaskContext, settings: ChaseSettings, given: dict[str, Any]) -> dict[str, Any]:
-    plan = get_plan(settings.plan)
+    plan, used = read_list("text", context.company_id, settings.plan)
     if plan is None:
         raise NeedsHelp(f"There is no text plan {settings.plan!r}.")
     late = list(given.get("late") or [])
     if not late:
-        return {"lines": [], "messages": [], "nothing_late": True}
+        return {"lines": [], "messages": [], "nothing_late": True, "used": {"text": used}}
     last: dict[str, Any] = {}
 
     def check(answer: dict[str, Any]) -> list[str]:
@@ -168,7 +168,8 @@ def run(context: TaskContext, settings: ChaseSettings, given: dict[str, Any]) ->
     result, _ = read_answer(
         late, answer or last.get("answer") or {"lines": [], "messages": []}, plan.longest_line
     )
-    return result | {"nothing_late": False}
+    # The list version it really read, for the task card (S47-02)
+    return result | {"nothing_late": False, "used": {"text": used}}
 
 
 # --- The exam --------------------------------------------------------------------------------
@@ -186,7 +187,7 @@ def ideal(case: dict[str, Any]) -> dict[str, Any]:
 
 
 def perfect(case: dict[str, Any]) -> dict[str, Any]:
-    plan = get_plan(case["settings"]["plan"])
+    plan = from_case(case, "text", case["settings"]["plan"])
     assert plan is not None
     late = case["given"]["late"]
     if not late:

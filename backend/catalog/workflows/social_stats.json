@@ -1,0 +1,19 @@
+{
+  "key": "social_stats",
+  "version": 1,
+  "title": "What worked on the platforms",
+  "about": "sheet_id",
+  "lead": {"role": "social_manager", "task_type": "social.lead"},
+  "starts_when": [
+    {
+      "key": "export_saved",
+      "label": "When you add an export of a platform",
+      "event_type": "social.export_saved",
+      "about_from": "sheet_id"
+    }
+  ],
+  "steps": [
+    {"kind": "job", "key": "read", "job": "social.read_export"},
+    {"kind": "job", "key": "worked", "job": "social.what_worked", "after": ["read"]}
+  ]
+}

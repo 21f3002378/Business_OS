@@ -89,13 +89,14 @@ export function getTask(companyId, taskId) {
 
 /**
  * Ask the CEO, or another contact, for something now. The task may go to somebody below. While
- * they are at it, this is that task.
+ * they are at it, this is that task. A `text` (1 to 4,000 characters) is a message for the work
+ * of an own post (S47-06); with a text a new task is made every time.
  * @param {string} companyId
- * @param {{ memberId: string, type: string }} work
+ * @param {{ memberId: string, type: string, text?: string }} work
  * @returns {Promise<Task>}
  */
-export function askForWork(companyId, { memberId, type }) {
-  return api.post(base(companyId), { member_id: memberId, type })
+export function askForWork(companyId, { memberId, type, text }) {
+  return api.post(base(companyId), { member_id: memberId, type, ...(text ? { text } : {}) })
 }
 
 /**

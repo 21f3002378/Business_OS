@@ -50,6 +50,8 @@ class Product(Strict):
     batch_size: int = Field(ge=1, le=500)
     opening_stock: int = Field(ge=0)
     recipe: list[RecipePart] = Field(min_length=1)
+    # "About this product" of the Posts page (S46-13): one short line the texts may use
+    about: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] | None = None
 
 
 class Material(Strict):
@@ -183,6 +185,15 @@ class Expectations(Strict):
     must_not_exist: list[Key] = Field(min_length=1)
 
 
+class SocialSettings(Strict):
+    """The settings of the Posts page, as the owner would save them (S46-13); the social pack
+    checks the values. ``goal_product`` is the key of the product the goal is about."""
+
+    about: Text | None = None
+    settings: dict[str, object]
+    goal_product: Key | None = None
+
+
 class ScenarioSpec(Strict):
     key: Key
     version: int = Field(ge=1)
@@ -204,6 +215,7 @@ class ScenarioSpec(Strict):
     monthly_costs: list[MonthlyCost] = Field(default_factory=list)
     incidents: list[Incident] = Field(default_factory=list)
     expectations: Expectations
+    social: SocialSettings | None = None
 
 
 def recipe_quantity(part: RecipePart, material: Material) -> Decimal:
@@ -295,6 +307,9 @@ def problems_with(spec: ScenarioSpec, archetype: Archetype) -> list[str]:
             within(payment.held_payout_days, incident.for_days, "how long payouts are held")
         if isinstance(incident, AdvanceOrder):
             within(archetype.payment.advance_percent, incident.advance_percent, "the advance")
+
+    if spec.social is not None and spec.social.goal_product is not None:
+        known("product", spec.social.goal_product, "the social settings")
 
     both = set(spec.expectations.must_exist) & set(spec.expectations.must_not_exist)
     problems += [f"{key!r} is both expected and forbidden" for key in sorted(both)]

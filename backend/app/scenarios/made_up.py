@@ -595,7 +595,15 @@ def write_jobs(
     }
     plan: list[tuple[date, int, Any]] = []
     for job in data.projects.jobs:
-        plan += _PastJob(company_id, data, job, items, until, actor).plan()
+        plan += _PastJob(
+            company_id,
+            job,
+            items,
+            until,
+            actor,
+            enquiry=data.projects.enquiry,
+            pay_within_days=data.late.agreed_days,
+        ).plan()
     # In the order of the days, because quotes and invoices are numbered
     for _, _, happens in sorted(plan, key=lambda each: each[:2]):
         happens()
@@ -620,14 +628,21 @@ class _PastJob:
     def __init__(
         self,
         company_id: uuid.UUID,
-        data: MadeUp,
         job: PastJob,
         items: dict[str, PriceItem],
         until: date,
         actor: Actor,
+        *,
+        enquiry: str,
+        pay_within_days: int,
+        contacts: dict[str, uuid.UUID] | None = None,
     ) -> None:
-        self.company_id, self.data, self.job, self.items = company_id, data, job, items
+        """``enquiry``: the client's words, {work} becomes the lines. ``contacts``: clients that
+        are there already, by name; a client who is not there is added to it."""
+        self.company_id, self.job, self.items = company_id, job, items
         self.until, self.actor = until, actor
+        self.enquiry, self.pay_within_days = enquiry, pay_within_days
+        self.contacts = {} if contacts is None else contacts
         self.enquiry_id: uuid.UUID | None = None
         self.quote_id: uuid.UUID | None = None
 
@@ -655,18 +670,19 @@ class _PastJob:
             f"{self.items[key].name} ({count_of(Decimal(number), self.items[key].unit)})"
             for key, number in self.job.lines.items()
         )
-        contact = create_contact(
-            self.company_id,
-            kind="client",
-            name=self.job.client,
-            email=self.job.email,
-            actor=self.actor,
-            extra={"pay_within_days": self.data.late.agreed_days},
-        )
+        if self.job.client not in self.contacts:
+            self.contacts[self.job.client] = create_contact(
+                self.company_id,
+                kind="client",
+                name=self.job.client,
+                email=self.job.email,
+                actor=self.actor,
+                extra={"pay_within_days": self.pay_within_days},
+            ).id
         enquiry, _ = add_enquiry(
             self.company_id,
-            client=contact.id,
-            text=self.data.projects.enquiry.format(work=work),
+            client=self.contacts[self.job.client],
+            text=self.enquiry.format(work=work),
             actor=self.actor,
             on=on,
         )

@@ -1,0 +1,59 @@
+{
+  "key": "retail_shop",
+  "version": 1,
+  "names": [
+    "retail shop",
+    "kirana",
+    "general store",
+    "grocery store",
+    "shop",
+    "किराना",
+    "दुकान",
+    "kirana ki dukaan"
+  ],
+  "lines": [
+    "resells"
+  ],
+  "default_for": [
+    "resells"
+  ],
+  "about": "Buys goods ready-made and sells them over the counter, on credit to known customers and on WhatsApp.",
+  "teams": [
+    {
+      "team": "finance",
+      "why": "Khata balances, credit given and reminders to pay."
+    },
+    {
+      "team": "support",
+      "why": "Customers order and ask on WhatsApp."
+    },
+    {
+      "team": "social_media",
+      "why": "Offers and new stock, posted, bring customers back."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Stock and buying",
+      "why": "Reorders and expiry dates; this comes as a team later."
+    },
+    {
+      "title": "Delivery",
+      "why": "Home delivery needs a person."
+    }
+  ],
+  "first_people": [
+    "A person at the counter.",
+    "A delivery person, if the shop delivers."
+  ],
+  "notes": [
+    "Quick-commerce apps take small, frequent orders; some shops answer with their own delivery.",
+    "Credit to known customers keeps them loyal but ties up cash.",
+    "WhatsApp is often the order book and the customer list."
+  ],
+  "sources": [
+    "Owner problems research notes: retail_and_wholesale.md (plan/research/research_notes/), 2026",
+    "BusinessOS research atlas (plan/research/company-roles-agent-plugin-atlas.md), 2026-12",
+    "Industry by industry (plan/research/reports/Industry by industry.md), 2026-12"
+  ]
+}

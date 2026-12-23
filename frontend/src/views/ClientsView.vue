@@ -2,7 +2,7 @@
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import { computed, nextTick, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 
 import EnquiryCard from '@/components/clients/EnquiryCard.vue'
 import NewEnquiry from '@/components/clients/NewEnquiry.vue'
@@ -50,6 +50,21 @@ watch(openTaskId, (id) => {
   if (!id && companyId.value) load()
 })
 usePolling(load, () => (companyId.value ? lookAgainIn(enquiries.data?.enquiries) : null))
+
+// An order opened from the office (S45-12): its card comes into view once it is loaded
+const route = useRoute()
+let shown = ''
+watch(
+  () => enquiries.data,
+  async () => {
+    if (!route.hash || route.hash === shown) return
+    await nextTick()
+    const card = document.getElementById(route.hash.slice(1))
+    if (!card) return
+    shown = route.hash
+    card.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  },
+)
 
 function added() {
   writing.value = false

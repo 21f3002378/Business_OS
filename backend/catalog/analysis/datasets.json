@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "datasets": [
+    {
+      "key": "money",
+      "label": "Money",
+      "about": "Every rupee that came in or went out: the day, which way, what for, who, and how much. Promises and what people owe are left out; no cash moved.",
+      "date": "day",
+      "columns": [
+        {
+          "key": "day",
+          "label": "Day",
+          "kind": "date"
+        },
+        {
+          "key": "direction",
+          "label": "Way",
+          "kind": "list"
+        },
+        {
+          "key": "category",
+          "label": "What for",
+          "kind": "list"
+        },
+        {
+          "key": "customer",
+          "label": "Who",
+          "kind": "contact"
+        },
+        {
+          "key": "amount",
+          "label": "Amount",
+          "kind": "money"
+        }
+      ]
+    },
+    {
+      "key": "ai_work",
+      "label": "AI work",
+      "about": "Every piece of work the AI employees did: the day, who did it, what kind of work, how it ended, and the credits it took.",
+      "date": "day",
+      "columns": [
+        {
+          "key": "day",
+          "label": "Day",
+          "kind": "date"
+        },
+        {
+          "key": "post",
+          "label": "Who",
+          "kind": "list"
+        },
+        {
+          "key": "work",
+          "label": "Kind of work",
+          "kind": "list"
+        },
+        {
+          "key": "state",
+          "label": "How it ended",
+          "kind": "list"
+        },
+        {
+          "key": "credits",
+          "label": "Credits",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "key": "sales",
+      "label": "Sales",
+      "about": "Every line of every sales order: the day, the customer, how it was sold, the product, how many and for how much.",
+      "date": "day",
+      "columns": [
+        {
+          "key": "day",
+          "label": "Day",
+          "kind": "date"
+        },
+        {
+          "key": "customer",
+          "label": "Customer",
+          "kind": "contact"
+        },
+        {
+          "key": "channel",
+          "label": "How it was sold",
+          "kind": "list"
+        },
+        {
+          "key": "product",
+          "label": "Product",
+          "kind": "list"
+        },
+        {
+          "key": "quantity",
+          "label": "Pieces",
+          "kind": "number"
+        },
+        {
+          "key": "amount",
+          "label": "Amount",
+          "kind": "money"
+        }
+      ]
+    },
+    {
+      "key": "stock",
+      "label": "Stock",
+      "about": "Every move of stock: the day, the item, why it moved, and how many came in (plus) or went out (minus).",
+      "date": "day",
+      "columns": [
+        {
+          "key": "day",
+          "label": "Day",
+          "kind": "date"
+        },
+        {
+          "key": "item",
+          "label": "Item",
+          "kind": "list"
+        },
+        {
+          "key": "reason",
+          "label": "Why",
+          "kind": "list"
+        },
+        {
+          "key": "quantity",
+          "label": "Quantity",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "key": "orders",
+      "label": "Orders",
+      "about": "Every enquiry from a client with the day it reached each stage (asked, quoted, accepted, delivered, paid). A stage not reached is empty.",
+      "date": "day",
+      "stages": [
+        "asked",
+        "quoted",
+        "accepted",
+        "delivered",
+        "paid"
+      ],
+      "columns": [
+        {
+          "key": "day",
+          "label": "Day",
+          "kind": "date"
+        },
+        {
+          "key": "client",
+          "label": "Client",
+          "kind": "contact"
+        },
+        {
+          "key": "asked",
+          "label": "Asked",
+          "kind": "date"
+        },
+        {
+          "key": "quoted",
+          "label": "Quoted",
+          "kind": "date"
+        },
+        {
+          "key": "accepted",
+          "label": "Accepted",
+          "kind": "date"
+        },
+        {
+          "key": "delivered",
+          "label": "Delivered",
+          "kind": "date"
+        },
+        {
+          "key": "paid",
+          "label": "Paid",
+          "kind": "date"
+        }
+      ]
+    },
+    {
+      "key": "jobs",
+      "label": "Jobs",
+      "about": "Every line of an accepted quote: the service, how much it earned, how many days it took, how many rounds of changes, and the hours people wrote down (when they did).",
+      "date": "day",
+      "columns": [
+        {
+          "key": "day",
+          "label": "Day accepted",
+          "kind": "date"
+        },
+        {
+          "key": "client",
+          "label": "Client",
+          "kind": "contact"
+        },
+        {
+          "key": "service",
+          "label": "Service",
+          "kind": "list"
+        },
+        {
+          "key": "quantity",
+          "label": "Quantity",
+          "kind": "number"
+        },
+        {
+          "key": "amount",
+          "label": "Amount",
+          "kind": "money"
+        },
+        {
+          "key": "days",
+          "label": "Days",
+          "kind": "number"
+        },
+        {
+          "key": "rounds",
+          "label": "Rounds",
+          "kind": "number"
+        },
+        {
+          "key": "hours",
+          "label": "Hours",
+          "kind": "hours"
+        }
+      ]
+    },
+    {
+      "key": "video_work",
+      "label": "Video work",
+      "about": "Every video order that has files: the day, the client, the kind of video, the minutes that came in and went out, the rounds and the days.",
+      "date": "day",
+      "columns": [
+        {
+          "key": "day",
+          "label": "Day",
+          "kind": "date"
+        },
+        {
+          "key": "client",
+          "label": "Client",
+          "kind": "contact"
+        },
+        {
+          "key": "kind",
+          "label": "Kind of video",
+          "kind": "list"
+        },
+        {
+          "key": "minutes_in",
+          "label": "Minutes in",
+          "kind": "minutes"
+        },
+        {
+          "key": "minutes_out",
+          "label": "Minutes out",
+          "kind": "minutes"
+        },
+        {
+          "key": "rounds",
+          "label": "Rounds",
+          "kind": "number"
+        },
+        {
+          "key": "days",
+          "label": "Days",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "key": "social_posts",
+      "label": "Posts on the platforms",
+      "about": "Every post in the newest export of each platform: the day, the platform, its format and kind (long video, short clip, photo), whether it was a post of the plan, and its numbers. No client and no amount.",
+      "date": "day",
+      "columns": [
+        {
+          "key": "day",
+          "label": "Day",
+          "kind": "date"
+        },
+        {
+          "key": "platform",
+          "label": "Platform",
+          "kind": "list"
+        },
+        {
+          "key": "format",
+          "label": "Format",
+          "kind": "list"
+        },
+        {
+          "key": "kind",
+          "label": "Kind of post",
+          "kind": "list"
+        },
+        {
+          "key": "from_plan",
+          "label": "From the plan",
+          "kind": "list"
+        },
+        {
+          "key": "post",
+          "label": "Post",
+          "kind": "list"
+        },
+        {
+          "key": "views",
+          "label": "Views",
+          "kind": "number"
+        },
+        {
+          "key": "likes",
+          "label": "Likes",
+          "kind": "number"
+        },
+        {
+          "key": "comments",
+          "label": "Comments",
+          "kind": "number"
+        },
+        {
+          "key": "shares",
+          "label": "Shares",
+          "kind": "number"
+        },
+        {
+          "key": "saves",
+          "label": "Saves",
+          "kind": "number"
+        },
+        {
+          "key": "watch_hours",
+          "label": "Watch time",
+          "kind": "hours"
+        }
+      ]
+    }
+  ]
+}

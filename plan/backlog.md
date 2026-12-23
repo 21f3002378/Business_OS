@@ -438,3 +438,36 @@ Later, one by one, after the stop named or when Mohit asks:
 - Sprint 43: a narrator who records the voice (`client_records`) is not built; the order says "a person puts this one together".
 
 - Sprint 43 (Mohit, 2026-12-22): Naina's picture picking (`ab.pick_shots.shots`) stays at 14 of 20 on Claude Haiku 5.5 after three runs. To do later: ask Mohit about a stronger model with its price, or build better small pictures/labels for the model; the exam cases stay as they are. Mohit reviews all of group 6 at once after sprint 47.
+- Sprint 44 (builder, 2026-12-23): the price check matches a service to its price item by name; give the `jobs` dataset the price item id so a renamed item still matches. Today's accepted orders show in `jobs` without hours: leave jobs that are not finished out of the "no hours" count. Cards of the price check speak English unless the task input says Hindi: read the owner's language setting. A model that is stronger than Haiku would likely answer "How is my business doing?" more broadly (19 of 20 now).
+- Sprint 45 (builder, 2026-12-23): a piece finished in a made-up past counts as late by the time the task last changed (the sample's making time); read the day the piece was handed in instead. Aditi could pass a research question to Vikram from the chat. The catalog panel could offer whole teams from a talk's card (sprint 25).
+- Sprint 46 (builder, 2026-12-23): check the made-up export columns of YouTube Studio, Instagram and LinkedIn against real exports before going online. Posting by itself, photos for client work and a second plan in a month wait for going online.
+
+## From building sprint 47 and the close of group 6 (2026-12-23)
+
+The board's "For the backlog" (not built):
+
+| Idea | Why later | When |
+| --- | --- | --- |
+| A sixth example from "This was wrong": a wrong result of an own post becomes an example with one press, and the post is tested again | Own posts are new; first see how owners use them | After stop E |
+| Own posts that work on a pack's records (new enquiries, late work), through receivers the owner chooses from a list | An own post has no receiver but its task card today (D305) | Later |
+| An own post shared between the companies of one owner, or offered to other owners in the catalog after our own 20-case exam | Companies are closed to each other (D62) | After sub-companies |
+| A workflow made from scratch by the owner from steps that exist (only from parts, checked like a file) | First see how own versions are used (D302) | Later |
+| Settings with amounts in an own workflow version ("half and half up to"), the lower amount always counting | No amounts in `may_change` today (D302) | Later |
+| The job card's versions (`employee_specs`) in the same history panel, with **Go back** there too | The job card has its own undo (D125) | Later |
+| A "compare" view of two versions side by side | The change lines say what changed | Later |
+| An own post's exam run again when a list it uses changes (price shown, still the owner's press) | Pinned list versions keep it safe (D304) | Later |
+| HR (Pooja) proposing an own post when the Researcher finds a missing role, still the owner's press | HR's model work is only the first-week list (D275) | Later |
+
+Left over from group 6:
+
+- Group 6 (found while writing the group report): `posts.exam_results` counts a work with no saved score as "not tested yet", so the catalogue offers
+  the **Video editor** (its chapters `ab.pick_sections.chapters` and show notes `ab.write.notes` were never saved, sprint 42) and **Naina** (her
+  script and titles were measured with `--only`, sprint 43) **for a person**. Measure chapters (third run) and notes, and run Naina's exam once
+  with `--save` after Mohit's choice about the picture picks.
+- Group 6: Nikhil's `ab.write.post` is saved at 18 of 20 (below the bar); run 3 of 3 on 24 Dec (S47-14). If it stays below: stop and tell Mohit.
+- Group 6: knip was not run in sprint 47 (not installed); run it once over the frontend of the group. The vulture "maybe" list of sprint 47 (8 items)
+  is in `plan/reports/group-6-report.md`.
+- Group 6: the errors table holds 10 rows of `500` on `GET .../posts` from an old backend that kept running old code (sprints 46, 47). A check at
+  start that the running backend is at the code's head (or a warning in the control room) would make this plain.
+- Group 6: the daily AI limit was used by measuring and by stand-in calls of the samples, so the live checkpoints of sprints 44, 45 and 46 moved to
+  24 Dec. Stand-in calls should not count against the day (sprint 35 line).

@@ -1,0 +1,65 @@
+{
+  "key": "it_startup",
+  "version": 1,
+  "names": [
+    "IT start-up",
+    "IT startup",
+    "software company",
+    "software firm",
+    "app development",
+    "web development",
+    "IT services",
+    "आईटी कंपनी",
+    "सॉफ्टवेयर कंपनी",
+    "software ka kaam"
+  ],
+  "lines": [
+    "software"
+  ],
+  "default_for": [
+    "software"
+  ],
+  "about": "Builds apps, websites and systems for clients, or its own software product.",
+  "teams": [
+    {
+      "team": "sales",
+      "why": "Enquiries, scoping and a quote for each project."
+    },
+    {
+      "team": "finance",
+      "why": "Milestone bills, and clients who pay 30 to 90 days late."
+    },
+    {
+      "team": "support",
+      "why": "Users report problems and ask questions after launch."
+    },
+    {
+      "team": "social_media",
+      "why": "Posts about finished projects bring enquiries."
+    }
+  ],
+  "not_in_catalog": [
+    {
+      "title": "Technology team",
+      "why": "Product manager, scrum master and developers; not a team in the catalog yet."
+    },
+    {
+      "title": "Tester",
+      "why": "Every piece is tried by a person before the client sees it."
+    }
+  ],
+  "first_people": [
+    "Developers who write and review the code.",
+    "A tester who tries each piece before the client sees it."
+  ],
+  "notes": [
+    "Small IT firms are often paid late; deposits and milestones protect the cash.",
+    "Out-of-scope hours are lost when nobody writes them down.",
+    "Owners keep pricing, discounts and the choice of clients."
+  ],
+  "sources": [
+    "BusinessOS research atlas (plan/research/company-roles-agent-plugin-atlas.md), 2026-12",
+    "Owner problems research notes: it_services_and_saas.md (plan/research/research_notes/), 2026",
+    "Owner interview cards, Owner 2 (plan/research/interviews/owner-interviews.md)"
+  ]
+}

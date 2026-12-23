@@ -67,6 +67,8 @@ def test_creation_is_recorded_with_the_employees_who_can_work(ctx, owner_id):
     assert [e.type for e in events] == [
         "company.created",
         *["employee.spec_installed"] * 4,
+        # The restock and the weekly look (S45-02)
+        "workflow.installed",
         "workflow.installed",
     ]
     assert events[0].payload["company_id"] == str(company.id)

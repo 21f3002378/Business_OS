@@ -1,0 +1,34 @@
+{
+  "about": "What worked (S46-10, D290): fixed analyses of the Analyst's functions on the dataset social_posts, run by code with no model (D122) after each export, like analysis/weekly.json. Each is kept as an answer asked by the post; its code-written sentences go into Zoya's next plan as fact lines.",
+  "most": 3,
+  "analyses": [
+    {
+      "key": "average_by_kind",
+      "question": "How many views did each kind of post get on average in the last 30 days?",
+      "dataset": "social_posts",
+      "function": "total",
+      "settings": {"how": "average", "measure": "views", "by": "kind", "period": "last_30_days"}
+    },
+    {
+      "key": "share_by_platform",
+      "question": "Where did our posts get their views in the last 30 days?",
+      "dataset": "social_posts",
+      "function": "share",
+      "settings": {"by": "platform", "measure": "views", "period": "last_30_days"}
+    },
+    {
+      "key": "top_posts",
+      "question": "Which posts got the most views in the last 30 days?",
+      "dataset": "social_posts",
+      "function": "top_n",
+      "settings": {"by": "post", "measure": "views", "n": 5, "period": "last_30_days"}
+    },
+    {
+      "key": "this_month",
+      "question": "Did our posts get more views this month than last month?",
+      "dataset": "social_posts",
+      "function": "compare_periods",
+      "settings": {"measure": "views", "period": "this_month"}
+    }
+  ]
+}

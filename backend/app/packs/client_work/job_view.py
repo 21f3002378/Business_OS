@@ -10,7 +10,7 @@ from app.core.errors import ForbiddenError, NotFoundError, ValidationFailedError
 from app.core.scope import scoped
 from app.core.transaction import transaction
 from app.engine.abilities.check import points_of
-from app.engine.abilities.lists import get_checklist
+from app.engine.abilities.lists import checklist_for
 from app.extensions import db
 from app.models.org import Member
 from app.models.work import Task
@@ -31,7 +31,8 @@ def piece_of_task(company_id: uuid.UUID, task_id: uuid.UUID) -> JobPiece | None:
 
 
 def _points(company_id: uuid.UUID, piece: JobPiece) -> list[Any]:
-    checklist = get_checklist(CHECKLIST)
+    # The company's own version when it has one (S47-03), else the file
+    checklist = checklist_for(company_id, CHECKLIST)
     brief = brief_of(company_id, piece.quote_id)
     if checklist is None:
         return []

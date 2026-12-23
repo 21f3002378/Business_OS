@@ -68,6 +68,7 @@ import { api, withQuery } from './client.js'
  * @property {string} contact_id
  * @property {string} client
  * @property {boolean} internal
+ * @property {Asked | null} [asked] who asked for an internal order, and of which team
  * @property {string} text
  * @property {string} received_on
  * @property {Stage} stage
@@ -76,6 +77,29 @@ import { api, withQuery } from './client.js'
  * @property {Quote | null} quote the newest one
  * @property {Order | null} order what the Receptionist read from the texts
  * @property {{ id: string, by: 'client' | 'business', text: string, written_on: string }[]} messages
+ */
+
+/**
+ * @typedef {object} Who
+ * @property {string | null} member_id
+ * @property {string | null} name
+ * @property {string | null} title
+ * @property {string | null} team_id the department
+ * @property {string | null} team
+ */
+
+/**
+ * Who asked for an internal order, read from the run chain (S45-12). No amount.
+ * @typedef {object} Asked
+ * @property {Who} for_team the leader of the work and their department
+ * @property {Who} asked_by the leader who asked; empty when it is not known
+ * @property {boolean} by_owner the owner's press started the work
+ * @property {boolean} known false: asked by another team that cannot be read
+ */
+
+/**
+ * @typedef {Asked & { enquiry_id: string, title: string, stage: Stage, asked_on: string }}
+ *   Between one internal order in the rooms of the office
  */
 
 /**
@@ -508,4 +532,15 @@ export function addSupport(companyId, contactId, text) {
  */
 export function markSupport(companyId, id, state) {
   return api.post(`${base(companyId)}/support/${encodeURIComponent(id)}/mark`, { state })
+}
+
+/**
+ * Work one team asked of another; with a department only what was asked of it or by it.
+ * @param {string} companyId
+ * @param {string | null} [departmentId]
+ * @returns {Promise<{ orders: Between[] }>}
+ */
+export function listInternalOrders(companyId, departmentId = null) {
+  const path = `/companies/${encodeURIComponent(companyId)}/internal-orders`
+  return api.get(withQuery(path, { department_id: departmentId }))
 }

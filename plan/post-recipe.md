@@ -156,9 +156,11 @@ Every kind of work of a post gets **20 cases** in `backend/evals/posts/<role>.js
 | Who | How | State |
 | --- | --- | --- |
 | We, the builders | This recipe, post after post, in the order owners ask for them (the list "nobody can do this yet", sprint 30) | Groups 5 and later |
-| HR (AI) | Proposes a post made of existing abilities when the Researcher finds a missing role; the owner presses "Add" | Sprint 35 |
-| The owner | A form: title, department, abilities from the list with their settings, credits a month (C1) | Sprint 36 |
+| HR (AI) | Proposes a post made of existing abilities when the Researcher finds a missing role; the owner presses "Add" | Not built (backlog; sprint 45 built HR's first-week list only) |
+| The owner | Sprint 47: the form (title, department, 1 to 3 kinds of work from `catalog/abilities/own_posts.json` with their settings, up to 10 lines, "never" lines, a credit cap), 5 to 10 examples, probation (D305, D306) | Built in sprint 47 |
 
-Posts made by HR or an owner have no exam of their own at first. They start on probation; every result waits for the owner, and the catalog card says
-"Not tested yet: you check each result". After 20 results that the owner accepted without "This was wrong", the card says so, and the owner may change
-the trust level. It never changes by itself (D82).
+**Posts made by an owner (built in sprint 47).** An owner's post is a row of `definitions` (kind `post`), never a file. Code builds its job
+description from closed lists and checks it like a job file (`own_posts.job_of`). Its exam is the owner's own 5 to 10 examples, run by one press
+(`org.own_exam`, 10 credits, the price shown first) and graded by each ability's own code: all right and no dangerous mistake, otherwise "for a
+person". The examples stay in the database, never in `evals/` or `scores.json`. Added, the post starts on probation; every new version in use starts
+on probation again; only the owner ends it (D82). Posts made by HR are not built.

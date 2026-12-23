@@ -124,6 +124,12 @@ export const routes = [
         meta: { needsCompany: true, needsOwner: true, under: 'money' },
       },
       {
+        path: 'money/numbers',
+        name: 'numbers',
+        component: () => import('@/views/NumbersView.vue'),
+        meta: { needsCompany: true, needsOwner: true, under: 'money' },
+      },
+      {
         path: 'control',
         name: 'control',
         component: () => import('@/views/ControlView.vue'),
@@ -136,7 +142,20 @@ export const routes = [
             component: () => import('@/views/DecisionsView.vue'),
           },
           { path: 'rules', name: 'rules', component: () => import('@/views/RulesView.vue') },
+          {
+            // Your own versions of the company's workflows (S47-10)
+            path: 'workflows',
+            name: 'workflows',
+            component: () => import('@/views/WorkflowsView.vue'),
+          },
           { path: 'team', name: 'team', component: () => import('@/views/TeamView.vue') },
+          {
+            // Make your own post, and the page of one (S47-09)
+            path: 'team/own/:key?',
+            name: 'own-post',
+            component: () => import('@/views/OwnPostView.vue'),
+            meta: { under: 'team' },
+          },
           {
             path: 'this-company',
             name: 'this-company',
@@ -162,6 +181,13 @@ export const routes = [
         name: 'clients',
         component: () => import('@/views/ClientsView.vue'),
         meta: { needsCompany: true, needsOwner: true, needsPack: 'client_work' },
+      },
+      {
+        // The social media team's page (S46-11, D292)
+        path: 'social',
+        name: 'social',
+        component: () => import('@/views/SocialView.vue'),
+        meta: { needsCompany: true, needsOwner: true, needsPack: 'social' },
       },
       {
         path: 'import',

@@ -57,6 +57,23 @@ describe('WorkCard of a piece of a job', () => {
     expect(takeStep).toHaveBeenCalledWith('c', 't1', 'hand_in', undefined, 'https://drive.example.com/out')
   })
 
+  it('hands in with the hours spent', async () => {
+    takeStep.mockResolvedValue({})
+    const wrapper = show()
+    await wrapper.get('input[type=number]').setValue('2.5')
+    await wrapper.findAll('button').find((b) => b.text().length).trigger('click')
+    await flushPromises()
+    expect(takeStep).toHaveBeenCalledWith('c', 't1', 'hand_in', undefined, undefined, 2.5)
+  })
+
+  it('hands in with no hours when none are written', async () => {
+    takeStep.mockResolvedValue({})
+    const wrapper = show()
+    await wrapper.findAll('button').find((b) => b.text().length).trigger('click')
+    await flushPromises()
+    expect(takeStep).toHaveBeenCalledWith('c', 't1', 'hand_in', undefined)
+  })
+
   it('shows no brief for other work', () => {
     const wrapper = show(work({ job: null }))
     expect(wrapper.text()).not.toContain('The brief')

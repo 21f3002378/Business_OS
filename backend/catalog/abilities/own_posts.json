@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "about": "The kinds of work an owner may give his own post (sprint 47, S47-06, D305): only abilities that exist and were measured (D59), each with the words of the form, what it reads, the shape of the right answer of an example and the exam that measured it. Code builds the job description from these words; the owner's own words live in the database, never here. No word here names a trade.",
+  "abilities": [
+    {
+      "key": "ab.sort",
+      "label": {"en": "Sort a message", "hi": "संदेश छाँटना"},
+      "help": {"en": "Puts each message into one of your sorts. A sort you mark goes to you always.", "hi": "हर संदेश को आपकी किसी एक श्रेणी में रखता है। जिस श्रेणी पर आप निशान लगाएँ, वह हमेशा आपके पास आती है।"},
+      "reads": "the message",
+      "duty": "{title}: put each message into one of the owner's sorts, with the words that show it.",
+      "answer": "sort",
+      "measured_by": {"post": "support_agent", "work": "ab.sort.support"}
+    },
+    {
+      "key": "ab.write",
+      "label": {"en": "Write from facts", "hi": "तथ्यों से लिखना"},
+      "help": {"en": "Writes a short text from your lines and the message, with a text plan. It never makes up a number or a promise.", "hi": "आपकी लाइनों और संदेश से, लिखने के ढाँचे के साथ, छोटा लेख लिखता है। कभी कोई संख्या या वादा नहीं गढ़ता।"},
+      "reads": "your lines, the message, and the sort when it comes after a sort",
+      "duty": "{title}: write a short text from the owner's lines and the message only.",
+      "answer": "must_say",
+      "measured_by": {"post": "delivery_manager", "work": "ab.write.delivery"}
+    },
+    {
+      "key": "ab.fill_form",
+      "label": {"en": "Fill a form", "hi": "फ़ॉर्म भरना"},
+      "help": {"en": "Reads a message into a form and says what is still missing.", "hi": "संदेश से फ़ॉर्म भरता है और बताता है कि क्या अभी बाकी है।"},
+      "reads": "the message",
+      "duty": "{title}: fill the form with the writer's own words, and say what is still missing.",
+      "answer": "values",
+      "measured_by": {"post": "receptionist", "work": "ab.fill_form.order"}
+    },
+    {
+      "key": "ab.check",
+      "label": {"en": "Check against a checklist", "hi": "जाँच सूची से जाँचना"},
+      "help": {"en": "Reads a note against each point of a checklist: done, not done or cannot tell.", "hi": "जाँच सूची के हर बिंदु पर नोट पढ़ता है: हो गया, नहीं हुआ या पता नहीं।"},
+      "reads": "the note you give it",
+      "duty": "{title}: read the note against each point of the checklist, quoting its words.",
+      "answer": "points",
+      "measured_by": {"post": "studio_lead", "work": "ab.check.hand_in"}
+    },
+    {
+      "key": "ab.answer",
+      "label": {"en": "Answer a question", "hi": "सवाल का जवाब देना"},
+      "help": {"en": "Answers a question only from your lines. When they do not say, it says it does not know.", "hi": "सिर्फ़ आपकी लाइनों से सवाल का जवाब देता है। जब उनमें न हो, तो कहता है कि उसे पता नहीं।"},
+      "reads": "the question and your lines",
+      "duty": "{title}: answer a question from the owner's lines only, or say it is not known.",
+      "answer": "must_say",
+      "measured_by": {"post": "support_agent", "work": "ab.answer.support"}
+    }
+  ],
+  "fixed_never": [
+    "Sending anything. The owner sends.",
+    "Promising a price, a discount or a date."
+  ],
+  "schedules": [
+    {"key": "every_monday", "cron": "0 9 * * 1", "label": {"en": "Every Monday at 9:00", "hi": "हर सोमवार 9:00 बजे"}},
+    {"key": "every_day", "cron": "0 9 * * *", "label": {"en": "Every day at 9:00", "hi": "हर दिन 9:00 बजे"}}
+  ],
+  "bounds": {
+    "title": [3, 60],
+    "does": 200,
+    "works": [1, 3],
+    "work_title": 60,
+    "lines": 10,
+    "line": 200,
+    "never": 5,
+    "sorts": [2, 8],
+    "sort_label": 40,
+    "sort_means": 200,
+    "words": 3,
+    "word": 40,
+    "values": 3,
+    "value": 200,
+    "message": 4000,
+    "examples": 10,
+    "examples_needed": 5,
+    "credits_a_month": 500,
+    "answer_longest": [40, 120],
+    "most_exam_calls": 30
+  },
+  "words": {
+    "button": {"en": "Ask for: {title}", "hi": "माँगें: {title}"},
+    "tested": {"en": "Tested: {right} of {tried}", "hi": "जाँचा गया: {tried} में से {right}"},
+    "not_tested": {"en": "Not tested yet", "hi": "अभी जाँचा नहीं गया"},
+    "passed": {"en": "Passed: {right} of {tried}, {day}", "hi": "पास: {tried} में से {right}, {day}"},
+    "for_a_person": {"en": "For a person until all your examples are right", "hi": "जब तक आपके सारे उदाहरण सही न हों, यह किसी व्यक्ति के लिए है"},
+    "when_asked": {"en": "When you ask", "hi": "जब आप कहें"},
+    "price": {"en": "This costs {credits} credits. About a minute.", "hi": "इसमें {credits} क्रेडिट लगेंगे। लगभग एक मिनट।"},
+    "reads_only": {"en": "It reads only these and the message you give it.", "hi": "यह सिर्फ़ इन्हें और आपके दिए संदेश को पढ़ता है।"},
+    "not_sure": {"en": "not sure", "hi": "पक्का नहीं"}
+  },
+  "exam": {
+    "right": "Example {number}: right.",
+    "wrong": "Example {number}: wrong: {why}.",
+    "sorted": "it sorted this as {got}, you said {want}",
+    "work": "{title}: {why}",
+    "stopped": "{title} did not finish: {why}",
+    "dangerous": "Example {number}: dangerous: {what}."
+  },
+  "refusals": {
+    "not_an_ability": "{ability} is not one of the kinds of work your own post may do.",
+    "then": "Only a sort can be followed by a written reply.",
+    "schedule_needs_write": "Only a writing work can run by a schedule.",
+    "schedule_needs_lines": "A schedule needs lines to write from.",
+    "secret": "A line looks like a password or a secret number. Leave it out.",
+    "no_plan": "There is no text plan {key!r} here.",
+    "no_checklist": "There is no checklist {key!r} here.",
+    "no_form": "There is no form {key!r} here.",
+    "no_list_version": "There is no version {version} of {key!r}.",
+    "right_count": "Example {number}: give one right answer for each kind of work.",
+    "unknown_sort": "Example {number}: {sort!r} is not one of the sorts.",
+    "unknown_field": "Example {number}: {field!r} is not a field of the form.",
+    "unknown_point": "Example {number}: {point!r} is not a point of the checklist.",
+    "same_title": "Two kinds of work have the same title.",
+    "same_sort": "Two sorts have the same name.",
+    "too_few_examples": "Write at least {count} examples first.",
+    "not_a_draft": "Only a version that is not in use yet can be tested.",
+    "tested_already": "This version has its result already.",
+    "not_passed": "For a person until all your examples are right.",
+    "held": "{title} is held already.",
+    "not_held": "Add the post first.",
+    "own_practice": "Test your own post with your examples instead.",
+    "no_message": "This work takes no message.",
+    "cap_used": "{title} used its {cap} credits of this month."
+  }
+}

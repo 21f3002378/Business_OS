@@ -119,6 +119,22 @@ def _plain(fields: dict[str, list]) -> dict[str, list]:
     }
 
 
+def job_named(company_id: uuid.UUID, role: str, version: int | None = None) -> EmployeeSpecDoc:
+    """The job a role starts from: its role file, or for the owner's own post (S47-08) the job
+    description of a version of its design (the one in use when none is given)."""
+    from app.services.company import own_posts
+
+    if role.startswith(own_posts.OWN):
+        return own_posts.job_in_use(company_id, role, version)
+    return get_job(role)
+
+
+def job_for_member(member: Member) -> EmployeeSpecDoc:
+    """The job of a member's post, by its post key: a role file or an own post's version in use.
+    Every place that read ``get_job(member.role_key)`` reads this (S47-08)."""
+    return job_named(member.company_id, member.role_key or "")
+
+
 def with_limits(spec: EmployeeSpecDoc, company: Company) -> EmployeeSpecDoc:
     """What nobody in this company may do is in every job description (decision D63)."""
     limits = company.settings.get("limits", [])

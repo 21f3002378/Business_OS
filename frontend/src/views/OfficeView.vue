@@ -1,25 +1,30 @@
 <script setup>
 import Button from 'primevue/button'
 import Message from 'primevue/message'
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import FillWithRecords from '@/components/builder/FillWithRecords.vue'
 import ConversationList from '@/components/conversation/ConversationList.vue'
 import ConversationView from '@/components/conversation/ConversationView.vue'
+import BetweenTeams from '@/components/office/BetweenTeams.vue'
+import CatalogDrawer from '@/components/office/CatalogDrawer.vue'
 import EmployeePanel from '@/components/office/EmployeePanel.vue'
 import HireBox from '@/components/office/HireBox.vue'
 import DeskCard from '@/components/office/DeskCard.vue'
 import OfficeList from '@/components/office/OfficeList.vue'
 import OfficeScene from '@/components/office/OfficeScene.vue'
 import OrgTree from '@/components/office/OrgTree.vue'
+import PostCatalogCard from '@/components/office/PostCatalogCard.vue'
 import ProcessLens from '@/components/office/ProcessLens.vue'
 import RunningProcesses from '@/components/office/RunningProcesses.vue'
+import TeamCatalogCard from '@/components/office/TeamCatalogCard.vue'
 import SidePanel from '@/components/common/SidePanel.vue'
 import { useFollowing } from '@/composables/useFollowing.js'
 import { useOpenTask } from '@/composables/useOpenTask.js'
 import { useRemembered } from '@/composables/useRemembered.js'
 import { useSelectedMember } from '@/composables/useSelectedMember.js'
+import { dropOn, hintOf, NOTHING, pick, unpick } from '@/lib/catalogPick.js'
 import { lookOf } from '@/lib/figures.js'
 import { formatCount, formatDays, formatMoney, formatMoment } from '@/lib/format.js'
 import { deskWords, livePollDelay, nowSentence, pairsOf, stateWord } from '@/lib/live.js'
@@ -226,6 +231,80 @@ watch(selectedMemberId, (id) => id && scene.value?.reveal(id), { flush: 'post' }
 
 const roomName = computed(() => org.departmentsById.get(roomId.value)?.name ?? 'Room')
 
+// --- The catalog (S45-10, draft B): one button, a panel beside the office, a card -------------
+
+const catalog = useTemplateRef('catalog')
+const catalogButton = useTemplateRef('catalogButton')
+const catalogOpen = ref(false)
+const picking = ref(NOTHING)
+/** The card that is open: { item, target }. */
+const catalogCard = ref(null)
+const hint = computed(() => hintOf(picking.value))
+
+watch(
+  () => session.currentCompanyId,
+  () => {
+    catalogOpen.value = false
+    picking.value = NOTHING
+    catalogCard.value = null
+  },
+)
+
+function toggleCatalog() {
+  catalogOpen.value = !catalogOpen.value
+  if (catalogOpen.value) nextTick(() => catalog.value?.focusHeading())
+  else picking.value = NOTHING
+}
+function catalogShown(open) {
+  catalogOpen.value = open
+  // Closed by its own button or Esc: the keyboard goes back to "Open catalog"
+  if (!open && !picking.value.item) nextTick(() => catalogButton.value?.$el?.focus())
+}
+function pickItem(item) {
+  picking.value = pick(picking.value, item)
+  // The chart has no rooms: the rooms (or on a phone the list) are shown to choose from
+  if (picking.value.item && view.value === 'chart') showView(narrow.matches ? 'list' : 'rooms')
+}
+function openCatalogCard(found) {
+  if (!found) return
+  catalogCard.value = found
+}
+function stopPicking() {
+  const item = picking.value.item
+  if (!item) return
+  picking.value = unpick()
+  catalogOpen.value = true
+  nextTick(() => catalog.value?.focusItem(item))
+}
+function onKey(event) {
+  if (event.key === 'Escape' && picking.value.item && !catalogCard.value) stopPicking()
+}
+onMounted(() => window.addEventListener('keydown', onKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+
+/** A room press puts the picked item there; with nothing picked it shows its conversations. */
+function pressRoom(id) {
+  const { state, card } = dropOn(picking.value, {
+    kind: 'room',
+    id,
+    name: org.departmentsById.get(id)?.name ?? '',
+  })
+  if (!card) return showRoom(id)
+  picking.value = state
+  openCatalogCard(card)
+}
+function droppedItem({ item, target }) {
+  const { state, card } = dropOn(picking.value, target, item)
+  picking.value = state
+  openCatalogCard(card)
+}
+function closeCatalogCard() {
+  catalogCard.value = null
+}
+function catalogAdded() {
+  catalog.value?.reload()
+}
+
 // --- What the strip at the bottom says ----------------------------------------------------------
 
 /** What needs the owner comes first; an office without work says what comes next. */
@@ -292,6 +371,14 @@ const chartNow = computed(
             {{ each.label }}
           </button>
         </div>
+        <Button
+          v-if="session.isOwner && org.graph"
+          ref="catalogButton"
+          :label="catalogOpen ? 'Close catalog' : 'Open catalog'"
+          class="catalog-button"
+          :aria-expanded="catalogOpen"
+          @click="toggleCatalog"
+        />
         <div
           v-if="view === 'rooms' && plan"
           class="zoom-buttons"
@@ -360,9 +447,11 @@ const chartNow = computed(
         :pairs="pairs"
         :recent="live.data?.recent ?? null"
         :chosen-id="selectedMemberId"
+        :picking="picking.item?.title ?? null"
         @select="select"
-        @room="showRoom"
+        @room="pressRoom"
         @nothing="closeMember"
+        @drop-item="droppedItem"
       >
         <template #card>
           <DeskCard
@@ -393,8 +482,9 @@ const chartNow = computed(
             :rooms="rooms"
             :looks="looks"
             :chosen-id="selectedMemberId"
+            :picking="picking.item?.title ?? null"
             @select="openMember"
-            @room="showRoom"
+            @room="pressRoom"
           />
           <HireBox
             v-if="session.isOwner"
@@ -447,6 +537,33 @@ const chartNow = computed(
       </div>
 
       <div
+        class="pick-hint"
+        :class="{ shown: hint }"
+        role="status"
+      >
+        <template v-if="hint">
+          <span>{{ hint }}</span>
+          <Button
+            label="Stop"
+            size="small"
+            severity="secondary"
+            @click="stopPicking"
+          />
+        </template>
+      </div>
+
+      <CatalogDrawer
+        v-if="session.isOwner && session.currentCompanyId"
+        ref="catalog"
+        :open="catalogOpen"
+        :company-id="session.currentCompanyId"
+        :picked="picking.item"
+        @update:open="catalogShown"
+        @pick="pickItem"
+        @show="openCatalogCard({ item: $event, target: null })"
+      />
+
+      <div
         v-if="view === 'rooms' && strip && !showsCard"
         class="strip"
         :class="{ asks: strip.asks }"
@@ -468,6 +585,23 @@ const chartNow = computed(
       </div>
     </div>
 
+    <template v-if="session.isOwner && session.currentCompanyId">
+      <TeamCatalogCard
+        :company-id="session.currentCompanyId"
+        :team-key="catalogCard?.item.kind === 'team' ? catalogCard.item.key : null"
+        :target="catalogCard?.target ?? null"
+        @close="closeCatalogCard"
+        @added="catalogAdded"
+      />
+      <PostCatalogCard
+        :company-id="session.currentCompanyId"
+        :post-key="catalogCard?.item.kind === 'post' ? catalogCard.item.key : null"
+        :target="catalogCard?.target ?? null"
+        @close="closeCatalogCard"
+        @added="catalogAdded"
+      />
+    </template>
+
     <SidePanel
       v-if="conversationId"
       title="Conversation"
@@ -483,6 +617,11 @@ const chartNow = computed(
       :title="`${roomName}: conversations`"
       @close="query({ room: undefined })"
     >
+      <BetweenTeams
+        v-if="session.isOwner && session.hasPack('client_work')"
+        :company-id="session.currentCompanyId"
+        :department-id="roomId"
+      />
       <ConversationList
         :company-id="session.currentCompanyId"
         :department-id="roomId"
@@ -545,6 +684,46 @@ const chartNow = computed(
 .zoom-buttons {
   flex-direction: column;
   height: max-content;
+}
+
+.catalog-button {
+  flex: none;
+  margin-right: auto;
+  margin-left: 0.5rem;
+  box-shadow: 0 4px 18px #17352b24;
+  pointer-events: auto;
+}
+
+@media (max-width: 47.99rem) {
+  .views button {
+    padding: 0 0.625rem;
+  }
+}
+
+/* Always there, so a reader hears the hint when it comes; empty and flat while nothing is picked */
+.pick-hint {
+  position: absolute;
+  z-index: 7;
+  top: 4rem;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.pick-hint.shown {
+  padding: 0.625rem 1rem;
+  border-radius: 13px;
+  background: var(--p-primary-700);
+  box-shadow: 0 4px 18px #17352b33;
+  color: #fff;
+  font-weight: 600;
+  pointer-events: auto;
 }
 
 .views button {

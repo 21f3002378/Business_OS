@@ -7,6 +7,7 @@ import { getDesk, getProfile } from '@/api/members.js'
 import { listTasks } from '@/api/tasks.js'
 import LoadError from '@/components/common/LoadError.vue'
 import MemberKindTag from '@/components/common/MemberKindTag.vue'
+import OwnPostAsk from '@/components/control/own/OwnPostAsk.vue'
 import TaskLine from '@/components/home/TaskLine.vue'
 import { useOpenTask } from '@/composables/useOpenTask.js'
 import PeopleOpenWork from '@/components/people/PeopleOpenWork.vue'
@@ -35,6 +36,11 @@ const search = ref('')
 const tasks = ref([])
 const cursor = ref(null)
 const memberId = computed(() => String(route.params.memberId ?? ''))
+/** The owner's own post this employee holds, if any: its desk takes a message (S47-09). */
+const ownKey = computed(() => {
+  const key = org.membersById.get(memberId.value)?.role_key ?? ''
+  return key.startsWith('own_') ? key : null
+})
 
 const OPEN = (task) => !['done', 'cancelled', 'failed'].includes(task.status)
 const open = computed(() => tasks.value.filter(OPEN))
@@ -179,6 +185,15 @@ function talkTo() {
         v-if="part === 'work'"
         data-part="work"
       >
+        <OwnPostAsk
+          v-if="session.isOwner && desk.kind === 'ai' && ownKey"
+          :key="`${desk.member_id}/${ownKey}`"
+          :company-id="session.currentCompanyId"
+          :member-id="desk.member_id"
+          :post-key="ownKey"
+          @open="openTask"
+          @asked="find"
+        />
         <PeopleOpenWork
           v-if="desk.kind === 'human'"
           :key="desk.member_id"

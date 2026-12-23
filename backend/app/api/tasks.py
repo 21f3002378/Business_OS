@@ -71,7 +71,12 @@ def _all_fields(tasks: list[Task]) -> list[dict[str, Any]]:
 
 
 def task_out(task: Task) -> TaskOut:
-    return TaskOut(**_all_fields([task])[0])
+    return TaskOut(**_all_fields([task])[0], version_line=_version_line(task))
+
+
+def _version_line(task: Task) -> str | None:
+    """Which version did it (S47-02): read for one task only, never for a list."""
+    return task_history.version_line(task, getattr(current_user, "language", None) or "en")
 
 
 def _last_note(task: Task) -> dict[str, str] | None:
@@ -182,7 +187,11 @@ def ask_for_work(company_id):
     while that employee is at it, you get the task that is already there (200)."""
     body: AskForWorkIn = request.context.json
     task, is_new = asking.ask(
-        g.company_id, body.member_id, body.type, actor=Actor.for_user(current_user)
+        g.company_id,
+        body.member_id,
+        body.type,
+        actor=Actor.for_user(current_user),
+        text=body.text,
     )
     return task_out(task), 201 if is_new else 200
 
@@ -200,6 +209,7 @@ def get_task(company_id, task_id):
     approval = approvals.latest_for(task) if g.company_role == "owner" else None
     return TaskDetailOut(
         **_all_fields([task])[0],
+        version_line=_version_line(task),
         result=None if is_hidden(task) else task.result,
         approval=ApprovalOut.model_validate(approval) if approval else None,
         parts=[TaskOut(**fields) for fields in _all_fields(parts_of(g.company_id, task.id))],

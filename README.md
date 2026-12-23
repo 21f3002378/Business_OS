@@ -11,6 +11,14 @@ approved design, roadmap and sprint boards are in [`plan/`](plan/README.md).
 | [`infra/`](infra/) | Local database setup and [deploy steps](infra/deploy.md) |
 | [`plan/`](plan/README.md) | Design, decisions, roadmap and the current sprint board |
 
+## What it does now (group 6, December 2026)
+
+1. A video team of AI posts and machines: the brief and the client's doubts, the edit of a talk, the client review, shorts, talks of two people, and a story in a copy of a voice that agreed.
+2. Tara, the Analyst, answers questions about the numbers with a chart, a table and an Excel file; code works out every number.
+3. Aditi, the CEO, looks at the company every week and proposes teams and changes as cards; HR sets a team up after the owner's press.
+4. The social media team plans the month and writes the posts; the owner posts them himself (the app sends nothing).
+5. An owner makes a post of his own from tested parts and tests it with his own five examples; workflows and lists get his own versions, and every change can go back.
+
 ## Run it locally on Windows
 
 You need Python 3.13 (3.12 also works), Node 22 (22.22 or newer avoids npm "EBADENGINE"

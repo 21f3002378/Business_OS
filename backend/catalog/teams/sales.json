@@ -1,0 +1,21 @@
+{
+  "key": "sales",
+  "version": 1,
+  "title": "Sales team",
+  "about": "Answers every enquiry, prepares the quote and follows it up until the client says yes or no.",
+  "department": "sales",
+  "aliases": ["sales", "sales team", "quotes", "enquiries", "सेल्स", "बिक्री"],
+  "posts": [
+    {"post": "sales_manager", "required": true},
+    {"post": "receptionist"}
+  ],
+  "workflows": ["quote"],
+  "rules": ["receptionist.new_order", "receptionist.client_answer"],
+  "needs": {"packs": ["client_work"], "lines": ["projects", "software", "studio"], "machine": []},
+  "runs_a_month": {"quote": 8},
+  "first_week": [
+    "{receptionist} reads each new enquiry and writes down what the client wants.",
+    "{sales_manager} prepares a quote from the price list for each enquiry.",
+    "{sales_manager} follows up the quotes that have no answer yet."
+  ]
+}
