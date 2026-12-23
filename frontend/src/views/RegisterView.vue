@@ -83,7 +83,7 @@ async function submit() {
               input-id="register-password"
               :feedback="false"
               toggle-mask
-              autocomplete="new-password"
+              :input-props="{ autocomplete: 'new-password' }"
               fluid
             />
           </div>
@@ -94,7 +94,7 @@ async function submit() {
               input-id="register-again"
               :feedback="false"
               toggle-mask
-              autocomplete="new-password"
+              :input-props="{ autocomplete: 'new-password' }"
               fluid
             />
           </div>

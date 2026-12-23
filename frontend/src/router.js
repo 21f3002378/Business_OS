@@ -230,6 +230,7 @@ export function installGuards(router) {
       return { name: 'unavailable', query: { redirect: to.fullPath } }
     }
 
+    if (to.name === 'register' && session.isLoggedIn) return { name: 'home' }
     if (to.name === 'login') {
       return session.isLoggedIn ? safeRedirect(to.query.redirect) : true
     }

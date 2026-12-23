@@ -78,6 +78,7 @@ function send(words) {
 
 <style scoped>
 .write {
+  padding: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;

@@ -97,7 +97,7 @@ async function submit() {
               input-id="login-password"
               :feedback="false"
               toggle-mask
-              autocomplete="current-password"
+              :input-props="{ autocomplete: 'current-password' }"
               fluid
             />
           </div>
