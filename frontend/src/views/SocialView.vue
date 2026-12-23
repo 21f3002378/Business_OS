@@ -146,6 +146,17 @@ const retry = () => social.load(companyId.value)
   padding: 1.25rem 0 0;
   background: transparent;
 }
+section.page {
+  min-width: 0;
+  max-width: 100%;
+}
+:deep(.p-tabs) {
+  min-width: 0;
+  max-width: 100%;
+}
+:deep(.p-tablist) {
+  max-width: 100%;
+}
 :deep(.p-tab) {
   white-space: nowrap;
 }
