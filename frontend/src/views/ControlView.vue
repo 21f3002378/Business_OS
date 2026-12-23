@@ -5,6 +5,7 @@ import { RouterLink, RouterView } from 'vue-router'
 const PARTS = [
   { name: 'decisions', label: 'Decisions' },
   { name: 'rules', label: 'Rules' },
+  { name: 'workflows', label: 'Workflows' },
   { name: 'team', label: 'Team' },
   { name: 'this-company', label: 'This company' },
   { name: 'use', label: 'Use' },

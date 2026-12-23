@@ -142,6 +142,12 @@ export const routes = [
             component: () => import('@/views/DecisionsView.vue'),
           },
           { path: 'rules', name: 'rules', component: () => import('@/views/RulesView.vue') },
+          {
+            // Your own versions of the company's workflows (S47-10)
+            path: 'workflows',
+            name: 'workflows',
+            component: () => import('@/views/WorkflowsView.vue'),
+          },
           { path: 'team', name: 'team', component: () => import('@/views/TeamView.vue') },
           {
             path: 'this-company',

@@ -37,6 +37,8 @@ class PostOut(BaseModel):
     credits_a_month: int = Field(default=0, description="For what runs by itself")
     tested: list[str] = Field(default=[], description="The exam of each work, in words")
     offered_as_ai: bool = Field(default=True, description="False until the exams are passed")
+    own: bool = Field(default=False, description="The owner's own post (S47-08)")
+    version: int | None = Field(default=None, description="Own posts: the version shown")
 
 
 class PracticeOut(BaseModel):
@@ -90,6 +92,8 @@ def _out(post: posts.Post) -> PostOut:
         credits_a_month=post.credits_a_month,
         tested=list(post.tested),
         offered_as_ai=post.offered_as_ai,
+        own=post.own,
+        version=post.version,
     )
 
 

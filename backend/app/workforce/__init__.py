@@ -57,6 +57,7 @@ def load_workforce() -> None:
         job_feedback,
         management,
         money_report,
+        own_exam,
         post_practice,
         price_check,
         reminders,
@@ -79,6 +80,7 @@ def load_workforce() -> None:
         price_check.PRICE_CHECK_KIND,
         tool_maker.DESIGN_LIST_KIND,
         management.MANAGE_KIND,
+        own_exam.OWN_EXAM_KIND,
     )
     # The weekly look's machine steps: the week's numbers and the health of each team (S45-03)
     management.register_jobs()
@@ -86,6 +88,10 @@ def load_workforce() -> None:
     from app.services.company import definitions
 
     definitions.register()
+    # The owner's own posts: the strict check of a design and the receiver ``own.result`` (S47-06)
+    from app.services.company import own_posts
+
+    own_posts.register()
     register_tools(
         finance.CASH_CHECK_TOOL, money_report.MONEY_SUMMARY_TOOL, reminders.LATE_PAYMENTS_TOOL
     )

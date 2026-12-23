@@ -27,8 +27,13 @@ ADDED = "team.planned"
 
 
 def open_posts(company_id: uuid.UUID) -> list[posts.Post]:
-    """The posts nobody holds yet: what a team card can propose."""
-    return [post for post in posts.catalogue(company_id) if not post.holder and not post.must]
+    """The posts nobody holds yet: what a team card can propose. The owner's own posts are his
+    to add, never proposed (S47-08)."""
+    return [
+        post
+        for post in posts.catalogue(company_id)
+        if not post.holder and not post.must and not post.own
+    ]
 
 
 def card_of(company_id: uuid.UUID, keys: Any, titles: Any) -> dict[str, Any] | None:

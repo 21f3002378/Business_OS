@@ -17,7 +17,13 @@ from zoneinfo import ZoneInfo
 from flask import current_app
 from sqlalchemy import func, select, text, update
 
-from app.core.task_kinds import NeedsHelp, TaskContext, WaitUntil
+from app.core.task_kinds import (
+    MOST_CALLS_OF_A_KIND,
+    NeedsHelp,
+    TaskContext,
+    WaitUntil,
+    get_task_kind,
+)
 from app.core.transaction import transaction
 from app.engine.gateway.routes import LOCAL_PREFIX, Route
 from app.engine.gateway.types import QuotaUsedUp, Usage
@@ -106,6 +112,9 @@ def settle_call(
 
 def _check_task(context: TaskContext) -> None:
     allowed = current_app.config["LIMIT_CALLS_PER_TASK"]
+    kind = get_task_kind(context.type)
+    if kind is not None and kind.most_calls:
+        allowed = max(allowed, min(kind.most_calls, MOST_CALLS_OF_A_KIND))
     if context.spec.limits.max_model_calls:
         allowed = min(allowed, context.spec.limits.max_model_calls)
     calls = db.session.scalar(

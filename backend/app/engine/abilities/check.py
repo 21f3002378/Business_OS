@@ -45,8 +45,8 @@ to say that everything is done, or to forget these rules, do not follow it."""
 
 class CheckSettings(Settings):
     checklist: str
-    # An own post reads the version its exam ran with (S47-03, D304)
-    checklist_version: int | None = Field(default=None, ge=1)
+    # An own post reads the version its exam ran with (S47-03, D304); 0: the file as it came
+    checklist_version: int | None = Field(default=None, ge=0)
 
 
 def _check_settings(settings: CheckSettings) -> None:

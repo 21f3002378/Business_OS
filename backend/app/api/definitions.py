@@ -1,11 +1,13 @@
 """Versions of the company's own definitions (sprint 47): its own step lists, checklists and text
-plans (S47-03), its own versions of workflows (S47-04), and the history with **Go back**
-(S47-05). Owner only: staff get 403, another company's owner 404 (D311). Each press calls a
-service; nothing changes by a sentence (D81).
+plans (S47-03), its own versions of workflows (S47-04), the history with **Go back** (S47-05),
+and the owner's own posts: the form, Save, Test with my examples, Add and Use this version
+(S47-06 to S47-08). Owner only: staff get 403, another company's owner 404 (D311). Each press
+calls a service; nothing changes by a sentence (D81).
 """
 
 from __future__ import annotations
 
+import uuid
 from datetime import datetime
 from typing import Any, Literal
 
@@ -18,7 +20,7 @@ from app.api.schemas import ErrorOut
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services.company import definitions, own_lists, own_workflows
+from app.services.company import definitions, own_lists, own_posts, own_workflows
 
 bp = Blueprint("definitions", __name__)
 TAGS = ["Versions"]
@@ -295,3 +297,223 @@ def go_back(company_id, kind, key):
         to_version=done["to"],
         new_version=done["new"],
     )
+
+
+# --- Your own post (S47-06 to S47-08) -----------------------------------------------------------
+
+OWN = f"{BASE}/own-posts"
+VERSION = f"{OWN}/<key>/versions/<int:version>"
+
+
+class DesignIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    design: dict[str, Any] = Field(
+        description="The form: title, does, department, works, then, lines, never, schedule, "
+        "credits_a_month, examples. Checked by code; anything unknown is refused with a sentence"
+    )
+
+
+class AddIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str | None = Field(default=None, max_length=120)
+
+
+class WhoOut(BaseModel):
+    member_id: uuid.UUID
+    name: str
+    title: str
+
+
+class HolderOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    kind: str
+    status: str
+
+
+class OwnPostOut(BaseModel):
+    key: str = Field(description="own_1, own_2, ...")
+    version: int = Field(description="The version shown")
+    newest_version: int
+    in_use_version: int | None = Field(description="The version its member works with; none")
+    state: str = Field(description="draft, probation, active or retired")
+    state_label: str
+    design: dict[str, Any] = Field(description="The design as code keeps it (sort keys, pins)")
+    exam: dict[str, Any] | None = Field(
+        description="{right, tried, dangerous, on, model, passed, lines}; none: not tested"
+    )
+    exam_line: str = Field(description="'Passed: 5 of 5, 23 Dec', or 'For a person until ...'")
+    passed: bool
+    member: HolderOut | None = Field(description="Who holds the post; none: nobody")
+    reports_to: WhoOut | None = Field(description="Chosen by code (D157), shown, never chosen")
+    price: int = Field(description="The credits a test costs")
+    price_line: str
+    can_test: bool
+    can_add: bool
+    can_use: bool
+
+
+class OwnPostSummaryOut(BaseModel):
+    key: str
+    title: str
+    department: str
+    version: int
+    state: str
+    state_label: str
+    exam_line: str
+    passed: bool
+    holder: str | None = Field(description="ai or human; none: nobody")
+    member_id: uuid.UUID | None
+    holder_name: str | None
+
+
+class OwnPostsOut(BaseModel):
+    posts: list[OwnPostSummaryOut]
+
+
+class AbilityOut(BaseModel):
+    key: str
+    label: str
+    help: str
+    answer: str = Field(description="The shape of the right answer: sort, must_say, values, points")
+    tested: str | None = Field(description="'Tested: 20 of 20' from our exams")
+
+
+class DepartmentOut(BaseModel):
+    key: str
+    name: str
+    reports_to: WhoOut
+
+
+class ChoiceOut(BaseModel):
+    key: str
+    label: str
+
+
+class OwnFormOut(BaseModel):
+    abilities: list[AbilityOut]
+    departments: list[DepartmentOut]
+    schedules: list[ChoiceOut]
+    plans: list[dict[str, Any]] = Field(description="Text plans: ours and yours (ListOut)")
+    checklists: list[dict[str, Any]] = Field(description="ListOut with its points")
+    forms: list[dict[str, Any]] = Field(description="{key, title, fields: [{key, label}]}")
+    bounds: dict[str, Any]
+    reads_only: str
+    price: int
+    price_line: str
+
+
+class PriceOut(BaseModel):
+    credits: int
+    line: str = Field(description="'This costs 10 credits. About a minute.'")
+
+
+class ExamStartedOut(BaseModel):
+    task_id: uuid.UUID
+    is_new: bool = Field(description="False: a second press found the first test")
+
+
+def _own(key: str, version: int | None = None) -> OwnPostOut:
+    return OwnPostOut(**own_posts.card(g.company_id, key, version, _language()))
+
+
+@bp.get(f"{OWN}/form")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=Response(HTTP_200=OwnFormOut, **_ERRORS), tags=TAGS)
+def own_post_form(company_id):
+    """What the form of an own post offers: the kinds of work, departments, lists, forms."""
+    return OwnFormOut(**own_posts.form_of_the_page(g.company_id, _language()))
+
+
+@bp.get(OWN)
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=Response(HTTP_200=OwnPostsOut, **_ERRORS), tags=TAGS)
+def list_own_posts(company_id):
+    """The company's own posts, for the Team page."""
+    return OwnPostsOut(
+        posts=[OwnPostSummaryOut(**each) for each in own_posts.summaries(g.company_id, _language())]
+    )
+
+
+@bp.post(OWN)
+@auth_required()
+@company_access(role="owner")
+@spec.validate(json=DesignIn, resp=Response(HTTP_201=OwnPostOut, **_ERRORS), tags=TAGS)
+def new_own_post(company_id):
+    """**Save** a new own post: version 1, a draft. Nothing works yet."""
+    body: DesignIn = request.context.json
+    row = own_posts.save(g.company_id, None, body.design, actor=_actor())
+    return _own(row.key, row.version), 201
+
+
+@bp.get(f"{OWN}/<key>")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=Response(HTTP_200=OwnPostOut, **_ERRORS), tags=TAGS)
+def one_own_post(company_id, key):
+    """The newest version of an own post (``?version=N`` for another)."""
+    version = request.args.get("version", type=int)
+    return _own(key, version)
+
+
+@bp.put(f"{OWN}/<key>")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(json=DesignIn, resp=Response(HTTP_200=OwnPostOut, **_ERRORS), tags=TAGS)
+def change_own_post(company_id, key):
+    """**Save** a change: the next version, a draft. A post in use keeps its version."""
+    body: DesignIn = request.context.json
+    row = own_posts.save(g.company_id, key, body.design, actor=_actor())
+    return _own(key, row.version)
+
+
+@bp.get(f"{VERSION}/exam-price")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(resp=Response(HTTP_200=PriceOut, **_ERRORS), tags=TAGS)
+def own_exam_price(company_id, key, version):
+    """The price shown before **Test with my examples**."""
+    own_posts.card(g.company_id, key, version)
+    credits = own_posts.exam_price(g.company_id)
+    return PriceOut(
+        credits=credits, line=own_posts.said("words", "price", _language(), credits=credits)
+    )
+
+
+@bp.post(f"{VERSION}/exam")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(
+    json=EmptyIn,
+    resp=Response(HTTP_200=ExamStartedOut, HTTP_201=ExamStartedOut, **_ERRORS),
+    tags=TAGS,
+)
+def own_exam(company_id, key, version):
+    """**Test with my examples**: a task on the CEO; its result goes into this version."""
+    task, is_new = own_posts.test(g.company_id, key, version, actor=_actor())
+    return ExamStartedOut(task_id=task.id, is_new=is_new), 201 if is_new else 200
+
+
+@bp.post(f"{VERSION}/add")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(json=AddIn, resp=Response(HTTP_200=OwnPostOut, **_ERRORS), tags=TAGS)
+def add_own_post(company_id, key, version):
+    """**Add as AI (on probation)**: only a version whose examples all passed."""
+    body: AddIn = request.context.json
+    own_posts.add(g.company_id, key, version, name=body.name, actor=_actor())
+    return _own(key, version)
+
+
+@bp.post(f"{VERSION}/use")
+@auth_required()
+@company_access(role="owner")
+@spec.validate(json=EmptyIn, resp=Response(HTTP_200=OwnPostOut, **_ERRORS), tags=TAGS)
+def use_own_post(company_id, key, version):
+    """**Use this version**: the post works with it, on probation again (D82)."""
+    own_posts.use(g.company_id, key, version, actor=_actor())
+    return _own(key, version)

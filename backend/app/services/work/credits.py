@@ -159,11 +159,16 @@ def hold(
     wallet = _lock(owner)
     if _spent_on(task_id) < 0:
         return True  # tried again: it was paid already
+    from app.services.company import own_posts
+
     reason = None
     if not budgets.allows(company_id, price):
         reason = budgets.USED_UP
     elif balance(wallet.id) < price:
         reason = NOT_ENOUGH
+    else:
+        # An own post with a cap of its own waits as for an empty wallet (D310)
+        reason = own_posts.cap_reason(company_id, task_id, price)
     if reason:
         db.session.execute(
             Task.__table__.update()

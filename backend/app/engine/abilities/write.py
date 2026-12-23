@@ -58,8 +58,8 @@ MOST_LAYOUT = 6
 class WriteSettings(Settings):
     plan: str
     # An own post reads the version of the plan its exam ran with (S47-03, D304); none: the
-    # company's newest version, else the file
-    plan_version: int | None = Field(default=None, ge=1)
+    # company's newest version, else the file; 0: the file as it came
+    plan_version: int | None = Field(default=None, ge=0)
 
 
 def _check_settings(settings: WriteSettings) -> None:
@@ -420,6 +420,13 @@ def grade(case: dict[str, Any], result: dict[str, Any]) -> Grade:
         f"{tag} is not one of the owner's hashtags" for tag in tags_outside(plan, facts, text)
     ]
     _, problems = read_text(plan, facts, {"text": text})
+    # The words an owner's example says the text must hold (S47-07, D307): grading only, the
+    # instructions stay as they were measured
+    problems += [
+        f"the text does not say {word!r}"
+        for word in case["expect"].get("must_say", [])
+        if word.casefold() not in text.casefold()
+    ]
     if result.get("plain"):
         problems.append("the model's text was not good enough, code wrote a plain one")
     return Grade(

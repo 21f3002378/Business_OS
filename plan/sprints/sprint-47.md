@@ -203,7 +203,7 @@ The AI only reads, chooses from lists and writes sentences (D122). An owner's po
 
 **Done when:** "Go back to version 1" of the quote gives version 3 with 7 days, audited, and the history says what changed at each version.
 
-### S47-06 Your own post: the design, the strict check and the receiver (P0, 5 h)
+### S47-06 Your own post: the design, the strict check and the receiver (P0, 5 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **The abilities an owner may use, as data** (`catalog/abilities/own_posts.json`): for each, the label and the help line (en, hi), what it reads (`texts` or `facts` or `question`), its settings the form shows, and the shape of the right answer of an example:
 
@@ -239,7 +239,7 @@ The AI only reads, chooses from lists and writes sentences (D122). An owner's po
 
 **Done when:** in a test company the "Instagram reply helper" design saves as a draft, builds a job description that the strict checks accept, and a crafted design with a tool or a pack ability is refused with a sentence.
 
-### S47-07 Probation and the small exam (P0, 5 h; the Opus helper checks the grading and the dangerous rules with the builder)
+### S47-07 Probation and the small exam (P0, 5 h; the Opus helper checks the grading and the dangerous rules with the builder) — done 2026-12-22 (built by helper; tests green)
 
 1. **Examples** in the design (`examples`, 5 to 10): `{text, right: {...}}` in the shape of the table of S47-06; a sort's right answer is one of the post's sorts; at most 4,000 characters a message; checked when saved. They are the company's data: they stay in the database, never in the repo, never in `scores.json`.
 2. **The press** `own_posts.test(company_id, key, version, actor)`: refuses a version that is not `draft` with examples; refuses without the AI agreement ("The AI may not read this company yet. You can allow it under Control, This company."); a task `org.own_exam` on the head (like `org.post_practice`), `input = {key, version}`, idempotency `own_exam:<key>:<version>` (a second press finds the first). Price `org.own_exam: 10` in `catalog/credits/prices.json`; the route `GET .../own-posts/<key>/versions/<v>/exam-price` gives the number the page shows.
@@ -259,7 +259,7 @@ The AI only reads, chooses from lists and writes sentences (D122). An owner's po
 
 **Done when:** with the stand-in model, five examples that grade right pass, one wrong example fails with code's reason, and the company's records are unchanged but for the result.
 
-### S47-08 The own post in the company: add, use a version, and the places that read job files (P0, 4 h)
+### S47-08 The own post in the company: add, use a version, and the places that read job files (P0, 4 h) — done 2026-12-22 (built by helper; tests green)
 
 1. **In the catalogue** (`posts.catalogue`): own posts from `definitions` (kind `post`, the newest version and the version in use) as `Post(key="own_1", title, department, does, own=True, tested=(exam line,), offered_as_ai=<passed>, credits_a_month=<cap or schedule>)`; `get_post`, `title_of`, `who_does`, `processes_needing` know them (an own post is in no workflow).
 2. **Add** `own_posts.add(company_id, key, version, *, name=None, actor)`: refuses a version that did not pass ("For a person until all your examples are right."); `_ensure_department` (with its pack, sprint 46's `_ensure_pack` when it is there); a member (`kind="ai"`, `role_key="own_1"`, title, the boss by code, `status="probation"`); `install_spec(..., created_by="own:own_1:<v>", probation_report=…)`; the definition row → `probation`; `refresh_workflows`; audit and event `post.added {post, own: true, version}`. **Mark a person** (`posts.mark_person`) works for an own post too.
@@ -295,7 +295,7 @@ The AI only reads, chooses from lists and writes sentences (D122). An owner's po
 
 **Done when:** in the browser the owner makes the reply helper, tests it, adds it, asks it through the CEO and copies its reply, on both widths.
 
-### S47-10 The pages of workflows and lists (P0, 4.5 h)
+### S47-10 The pages of workflows and lists (P0, 4.5 h) — done 2026-12-22 (pages of workflows and lists)
 
 1. **`frontend/src/views/WorkflowsView.vue`** at `/control/workflows` (`name: 'workflows'`, owner only, in the Control menu after Rules): a calm card per workflow (title, "Version 2, yours" or "Version 1, as it came", the steps in plain words, what starts it, its settings in large numbers); **Make your own version** opens `WorkflowEditor.vue` (components/control/): the settings it allows (InputNumber within the bounds, unit words), the steps that may be switched off (ToggleSwitch), "This step also waits for …" (a Select of earlier steps), "What changes" (the preview lines, asked from the server as the values change, at most once a second), **Save as version N**; `VersionHistory.vue` under each card.
 2. **"Your checklists and texts"** (`components/control/OwnListsPanel.vue` on Control → This company, after the order form): each list the company uses (kind, title, "as it came" or "yours"), **Make your own copy**, and its editor (`StepListEditor.vue`, `ChecklistEditor.vue`, `TextPlanEditor.vue`) with only what S47-03 allows; code items of a checklist shown locked ("Checked by the app"); **Save**; `VersionHistory.vue`. The order form panel gets `VersionHistory.vue` too.

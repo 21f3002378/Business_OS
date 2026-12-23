@@ -9,7 +9,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
-from app.core.errors import AppError, NotFoundError, PostMissingError
+from app.core.errors import AppError, NotFoundError, PostMissingError, ValidationFailedError
 from app.core.history import Actor
 from app.core.scope import scoped
 from app.engine.catalog.employee_spec import EmployeeSpecDoc, TaskType
@@ -36,9 +36,15 @@ class Request:
 
 
 def ask(
-    company_id: uuid.UUID, member_id: uuid.UUID, type: str, *, actor: Actor
+    company_id: uuid.UUID,
+    member_id: uuid.UUID,
+    type: str,
+    *,
+    actor: Actor,
+    text: str | None = None,
 ) -> tuple[Task, bool]:
-    """Give the work to whoever does it. Returns the task and whether it is new."""
+    """Give the work to whoever does it. Returns the task and whether it is new. A ``text`` is
+    a message for the work of an own post (S47-06); other work takes none."""
     contact = db.session.scalar(scoped(Member, company_id).where(Member.id == member_id))
     if contact is None:
         raise NotFoundError("We could not find that employee.", code="member_not_found")
@@ -51,7 +57,7 @@ def ask(
             status=409,
         )
     workflow = workflow_led_by(contact, type)
-    if workflow:
+    if workflow and text is None:
         task, is_new = start_workflow(company_id, workflow.key, actor=actor)
         return (task, True) if is_new else (ask_again(company_id, task, actor=actor), False)
     waiting = workflow_led_by(contact, type, enabled=None)
@@ -76,11 +82,32 @@ def ask(
             code="cannot_run",
             status=409,
         )
-    return tasks.ask_for_work(company_id, request.done_by.id, type, actor=actor)
+    return tasks.ask_for_work(
+        company_id, request.done_by.id, type, actor=actor, input=_message(request.work, text)
+    )
+
+
+def _message(work: TaskType, text: str | None) -> dict[str, str] | None:
+    """The owner's message as the task's input; only the work of an own post reads one."""
+    if text is None:
+        return None
+    from app.services.company import own_posts
+
+    if not own_posts.takes_text(work):
+        raise ValidationFailedError(own_posts.said("refusals", "no_message"))
+    text = text.strip()
+    if not 1 <= len(text) <= own_posts.data()["bounds"]["message"]:
+        raise ValidationFailedError("Write a message of 1 to 4,000 characters.")
+    return {"text": text}
 
 
 def ask_member(
-    company_id: uuid.UUID, member_id: uuid.UUID, type: str, *, actor: Actor
+    company_id: uuid.UUID,
+    member_id: uuid.UUID,
+    type: str,
+    *,
+    actor: Actor,
+    text: str | None = None,
 ) -> tuple[Task, bool]:
     """Give an employee below the top one of its own kinds of work. It goes through that
     employee's contact, as if the contact had been asked (D43): nothing new can be asked."""
@@ -88,7 +115,7 @@ def ask_member(
     if member is None:
         raise NotFoundError("We could not find that employee.", code="member_not_found")
     if member.owner_contact:
-        return ask(company_id, member.id, type, actor=actor)
+        return ask(company_id, member.id, type, actor=actor, text=text)
     contact = contacts(company_id).get(member.id)
     mine = [
         each
@@ -101,9 +128,11 @@ def ask_member(
             code="cannot_run",
             status=409,
         )
-    if workflow_led_by(contact, type):
+    if workflow_led_by(contact, type) and text is None:
         return ask(company_id, contact.id, type, actor=actor)
-    return tasks.ask_for_work(company_id, member.id, type, actor=actor)
+    return tasks.ask_for_work(
+        company_id, member.id, type, actor=actor, input=_message(mine[0].work, text)
+    )
 
 
 def requests_to(contact: Member) -> list[Request]:

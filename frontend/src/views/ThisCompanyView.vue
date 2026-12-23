@@ -9,6 +9,7 @@ import KeepInHand from '@/components/control/KeepInHand.vue'
 import MyData from '@/components/control/MyData.vue'
 import NoticeSwitch from '@/components/control/NoticeSwitch.vue'
 import OrderFormPanel from '@/components/control/OrderFormPanel.vue'
+import OwnListsPanel from '@/components/control/OwnListsPanel.vue'
 import PeoplePanel from '@/components/people/PeoplePanel.vue'
 import SpeechAgreement from '@/components/control/SpeechAgreement.vue'
 import { useOrgStore } from '@/stores/org.js'
@@ -60,6 +61,12 @@ watch(
     <OrderFormPanel
       v-if="session.isOwner && session.hasPack('client_work')"
       :key="`form-${session.currentCompanyId}`"
+      :company-id="session.currentCompanyId"
+    />
+
+    <OwnListsPanel
+      v-if="session.isOwner"
+      :key="`lists-${session.currentCompanyId}`"
       :company-id="session.currentCompanyId"
     />
 

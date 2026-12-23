@@ -21,6 +21,7 @@ const OWNER_PAGES = [
   ['/money/numbers', 'numbers'],
   ['/control/decisions', 'decisions'],
   ['/control/rules', 'rules'],
+  ['/control/workflows', 'workflows'],
   ['/control/this-company', 'this-company'],
 ]
 

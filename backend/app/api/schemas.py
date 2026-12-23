@@ -1081,6 +1081,8 @@ class AskForWorkIn(BaseModel):
 
     member_id: uuid.UUID
     type: str = Field(min_length=1, max_length=64)
+    # A message for the work of the owner's own post (S47-06); other work takes none
+    text: str | None = Field(default=None, min_length=1, max_length=4000)
 
 
 class HeldUpOut(BaseModel):

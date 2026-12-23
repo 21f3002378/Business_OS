@@ -69,6 +69,9 @@ class Post:
     tested: tuple[str, ...] = ()
     # False while a work made of an ability has not passed its exam: for a person until then
     offered_as_ai: bool = True
+    # The owner's own post (S47-08): its words come from ``definitions``, the version shown
+    own: bool = False
+    version: int | None = None
 
 
 def _lines_of(company: Company) -> set[str]:
@@ -139,7 +142,16 @@ def catalogue(company_id: uuid.UUID) -> list[Post]:
                 **_card(company, block, workflows),
             )
         )
-    return found
+    from app.services.company import own_posts
+
+    return found + own_posts.catalogue_posts(company_id)
+
+
+def is_own(key: str) -> bool:
+    """A post the owner made himself (S47-06): a key of ``definitions``, not of a block."""
+    from app.services.company.own_posts import OWN
+
+    return key.startswith(OWN)
 
 
 def _card(company: Company, block: MemberBlock, workflows: list[str]) -> dict[str, Any]:
@@ -222,7 +234,7 @@ def get_post(company_id: uuid.UUID, key: str) -> Post:
 def who_does(company_id: uuid.UUID, task_type: str) -> Post | None:
     """The empty post whose job does this kind of work, if there is one (S18-11)."""
     for post in catalogue(company_id):
-        if post.holder:
+        if post.holder or post.own:
             continue
         block = next(each for each in building_blocks().members if each.key == post.key)
         for job in block.jobs:
@@ -289,6 +301,10 @@ def refresh_workflows(company_id: uuid.UUID, *, actor: Actor) -> None:
 def add_ai_post(company_id: uuid.UUID, key: str, *, name: str | None, actor: Actor) -> Member:
     """An AI employee takes the post. It works at once, on probation: it asks before every
     change until the owner ends the probation (D48, sprint 25)."""
+    if is_own(key):
+        from app.services.company import own_posts
+
+        return own_posts.add(company_id, key, name=name, actor=actor)
     with transaction():
         company = _locked(company_id)
         post = get_post(company_id, key)
@@ -346,6 +362,10 @@ def add_ai_post(company_id: uuid.UUID, key: str, *, name: str | None, actor: Act
 def practice(company_id: uuid.UUID, key: str, *, actor: Actor) -> uuid.UUID:
     """ "Try it first": the CEO does the post's work once on the records and saves nothing.
     The id of the piece of work in which it happens."""
+    if is_own(key):
+        from app.services.company.own_posts import said
+
+        raise AppError(said("refusals", "own_practice"), code="post_own", status=422)
     with transaction():
         _locked(company_id)
         post = get_post(company_id, key)
@@ -369,6 +389,10 @@ def practice(company_id: uuid.UUID, key: str, *, actor: Actor) -> uuid.UUID:
 
 def job_of(company_id: uuid.UUID, key: str):
     """The job an AI employee in this post would get, without changing anything."""
+    if is_own(key):
+        from app.services.company import own_posts
+
+        return own_posts.job_in_use(company_id, key)
     block = next(each for each in building_blocks().members if each.key == key)
     job, _ = _job_for(get_company(company_id), block)
     return get_job(job.role, job.also)
@@ -376,6 +400,10 @@ def job_of(company_id: uuid.UUID, key: str):
 
 def mark_person(company_id: uuid.UUID, key: str, *, name: str, actor: Actor) -> Member:
     """A person already does this post: the business has them, so no AI takes it."""
+    if is_own(key):
+        from app.services.company import own_posts
+
+        return own_posts.mark_person(company_id, key, name=name, actor=actor)
     with transaction():
         company = _locked(company_id)
         post = get_post(company_id, key)
@@ -457,13 +485,21 @@ def _a(title: str) -> str:
 def _boss_for(company_id: uuid.UUID, block: MemberBlock) -> Member:
     """The holder of the post that leads this department, if there is one at work; else the
     head of the company. A post that leads reports to the head itself."""
-    head = _head(company_id)
     if block.leads:
-        return head
+        return _head(company_id)
+    return boss_of_department(company_id, block.department, but_not=block.key)
+
+
+def boss_of_department(
+    company_id: uuid.UUID, department: str, *, but_not: str | None = None
+) -> Member:
+    """The first held lead of a department, else the head of the company (D157). Never asked of
+    the owner: code chooses it, also for an own post (S47-06)."""
+    head = _head(company_id)
     lead_keys = [
         each.key
         for each in building_blocks().members
-        if each.leads and each.department == block.department and each.key != block.key
+        if each.leads and each.department == department and each.key != but_not
     ]
     lead = db.session.scalars(
         scoped(Member, company_id)
@@ -639,3 +675,14 @@ def _note(
         company_id, action, actor=actor, target_type="member", target_id=member.id, details=details
     )
     emit_event(company_id, action, details)
+
+
+# What the owner's own posts use of the team's code (S47-08), under names that say so
+head_of = _head
+lock_company = _locked
+ensure_department = _ensure_department
+free_name = _free_name
+department_id = _department_id
+next_order = _next_order
+note = _note
+runs_a_month = _runs_a_month

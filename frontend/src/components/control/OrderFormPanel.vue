@@ -3,6 +3,7 @@ import Message from 'primevue/message'
 import { ref, useId, watch } from 'vue'
 
 import { getOrderForm } from '@/api/forms.js'
+import HistoryPanel from '@/components/versions/HistoryPanel.vue'
 
 /** The questions a client is asked when they order, in their order (S34-04). Read only. */
 
@@ -34,19 +35,23 @@ function rows() {
   })
 }
 
+async function load(companyId) {
+  error.value = ''
+  missing.value = false
+  try {
+    form.value = await getOrderForm(companyId)
+  } catch (e) {
+    // A company gets its form when a post that reads orders is added
+    if (e.status === 404) missing.value = true
+    else error.value = e.message
+  }
+}
+
 watch(
   () => props.companyId,
-  async (companyId) => {
-    error.value = ''
+  (companyId) => {
     form.value = null
-    missing.value = false
-    try {
-      form.value = await getOrderForm(companyId)
-    } catch (e) {
-      // A company gets its form when a post that reads orders is added
-      if (e.status === 404) missing.value = true
-      else error.value = e.message
-    }
+    load(companyId)
   },
   { immediate: true },
 )
@@ -114,6 +119,13 @@ watch(
           </span>
         </li>
       </ol>
+      <HistoryPanel
+        :company-id="companyId"
+        kind="form"
+        :item-key="form.key"
+        class="form-history"
+        @went-back="load(companyId)"
+      />
     </template>
   </section>
 </template>
@@ -148,6 +160,10 @@ watch(
 .section {
   flex-basis: 100%;
   margin-top: 0.75rem;
+}
+
+.form-history {
+  margin-top: 0.5rem;
 }
 
 .options,

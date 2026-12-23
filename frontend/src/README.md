@@ -29,7 +29,8 @@ screen are in `i18n/` (English, and Hindi for the pages in `pages.hi.json`).
 | `money/` | Money by way, money that came in, open bills |
 | `stock/` | Goods and stock movements, importing goods |
 | `builder/` | Making a new company |
-| `control/` | The "this company" page: agreements, my data, notices, rules, the order form |
+| `control/` | The "this company" page: agreements, my data, notices, rules, the order form; the workflow editor and the editors of the company's own lists (sprint 47) |
+| `versions/` | The history of a version with **Go back** (`HistoryPanel`), used by the workflow, list, order form and own post pages (sprint 47) |
 
 A component used by one area lives in that area's folder. When a second and third area use it,
 it moves to `common/`.

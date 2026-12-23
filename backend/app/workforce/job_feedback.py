@@ -14,7 +14,7 @@ from app.engine.agent import Brief, answer_from_facts, may_ask
 from app.engine.catalog.employee_spec import TaskType
 from app.extensions import db
 from app.models.org import Member
-from app.services.company.specs import get_job
+from app.services.company.specs import job_for_member
 from app.services.records.contacts import without_people
 from app.services.work import job_card, job_feedback, task_history
 
@@ -82,7 +82,7 @@ def run_job_feedback(context: TaskContext) -> dict[str, Any]:
         Brief(instructions=INSTRUCTIONS, output_schema=SCHEMA, check=lambda answer: []),
         facts,
     )
-    tools = list(get_job(member.role_key).tools) if member.role_key else []
+    tools = list(job_for_member(member).tools) if member.role_key else []
     plan = job_feedback.apply_to_card(card, tools, (answer or {}).get("changes", []))
     if not plan.kept:
         raise NeedsHelp(

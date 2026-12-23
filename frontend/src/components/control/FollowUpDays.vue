@@ -2,10 +2,19 @@
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import { ref, useId, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 
+import { getHistory } from '@/api/definitions.js'
 import { getFollowUpDays, putFollowUpDays } from '@/api/use.js'
 
-/** After how many days without an answer the owner is asked to write to the client. */
+/**
+ * After how many days without an answer the owner is asked to write to the client. Since sprint
+ * 47 each save is a version of the quote workflow (D301): the panel names the version in use and
+ * leads to Control → Workflows.
+ */
+
+/** The workflow whose setting this is */
+const WORKFLOW = 'quote'
 
 const props = defineProps({ companyId: { type: String, required: true } })
 
@@ -14,10 +23,25 @@ const text = ref('')
 const note = ref('')
 const error = ref('')
 const busy = ref(false)
+/** The version of the workflow in use; null while not known */
+const version = ref(null)
+
+async function readVersion(companyId) {
+  try {
+    const found = await getHistory(companyId, 'workflow', WORKFLOW)
+    if (companyId === props.companyId) {
+      version.value = found.history.find((line) => line.in_use)?.version ?? null
+    }
+  } catch {
+    // Only a line on the side: the days work without it
+    version.value = null
+  }
+}
 
 watch(
   () => props.companyId,
   async (companyId) => {
+    readVersion(companyId)
     try {
       text.value = String((await getFollowUpDays(companyId)).days)
     } catch (e) {
@@ -42,6 +66,7 @@ async function save() {
       found.days === 1
         ? 'Saved. You are asked after 1 day without an answer.'
         : `Saved. You are asked after ${found.days} days without an answer.`
+    readVersion(props.companyId)
   } catch (e) {
     error.value = e.message
   } finally {
@@ -85,6 +110,15 @@ async function save() {
     >
       {{ note }}
     </p>
+    <p
+      v-if="version"
+      class="muted version"
+    >
+      Version {{ version }} of this workflow.
+      <RouterLink :to="{ name: 'workflows', query: { open: WORKFLOW } }">
+        See it in Workflows
+      </RouterLink>
+    </p>
     <Message
       v-if="error"
       severity="error"
@@ -95,6 +129,9 @@ async function save() {
 </template>
 
 <style scoped>
+.version {
+  font-size: 0.875rem;
+}
 .row {
   display: flex;
   flex-wrap: wrap;

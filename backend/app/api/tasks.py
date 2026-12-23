@@ -187,7 +187,11 @@ def ask_for_work(company_id):
     while that employee is at it, you get the task that is already there (200)."""
     body: AskForWorkIn = request.context.json
     task, is_new = asking.ask(
-        g.company_id, body.member_id, body.type, actor=Actor.for_user(current_user)
+        g.company_id,
+        body.member_id,
+        body.type,
+        actor=Actor.for_user(current_user),
+        text=body.text,
     )
     return task_out(task), 201 if is_new else 200
 

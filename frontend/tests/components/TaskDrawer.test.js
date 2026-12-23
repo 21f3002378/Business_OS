@@ -84,6 +84,18 @@ describe('a finished report', () => {
     expect(button('Try again')).toBeUndefined()
   })
 
+  it('says which version of the post did it, under the title (S47-02)', async () => {
+    await open(detail({ version_line: 'Version 1 of your own post, tested with your 5 examples on 23 Dec' }))
+    expect(document.querySelector('.p-drawer .version-line').textContent.trim()).toBe(
+      'Version 1 of your own post, tested with your 5 examples on 23 Dec',
+    )
+  })
+
+  it('shows no version line when the task has none', async () => {
+    await open(detail({ version_line: null }))
+    expect(document.querySelector('.p-drawer .version-line')).toBeNull()
+  })
+
   it('says when the words are not the AI’s', async () => {
     await open(detail({ result: { ...REPORT, words_by: 'code' } }))
     expect(text()).toContain('you see a plain summary instead')

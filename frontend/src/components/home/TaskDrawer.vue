@@ -124,6 +124,13 @@ const visible = computed({
       v-if="task"
       class="task"
     >
+      <p
+        v-if="task.version_line"
+        class="version-line"
+        data-own-words
+      >
+        {{ task.version_line }}
+      </p>
       <div class="about">
         <Tag
           :value="state.label"
@@ -251,6 +258,13 @@ const visible = computed({
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+}
+
+/* Which version of the post or the workflow did it (S47-02): small and calm, under the title */
+.version-line {
+  margin-bottom: -0.75rem;
+  color: var(--p-text-muted-color);
+  font-size: 0.8125rem;
 }
 
 .about {
