@@ -160,7 +160,11 @@ ROUTES = [
 ]
 
 
-@pytest.mark.parametrize(("method", "path", "body"), ROUTES, ids=lambda each: str(each)[:30])
+@pytest.mark.parametrize(
+    ("method", "path", "body"),
+    ROUTES,
+    ids=[f"{each[0]} {each[1].split('/')[1]} {n}" for n, each in enumerate(ROUTES)],
+)
 def test_staff_are_refused_and_another_company_sees_nothing(app, client, firm, method, path, body):
     more = {"json": body} if body is not None else {}
     client.post("/api/v1/auth/logout", headers=csrf_headers(client))

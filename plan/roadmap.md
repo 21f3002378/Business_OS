@@ -22,7 +22,7 @@ The demo date moved four months (D177). Going online comes in the group after gr
 | 43 | Your voice: the voice copy and story videos, then stop D (built 2026-12-22; measuring of Naina open; stop D waits for Mohit) | [Board](sprints/sprint-43.md), [report](reports/sprint-43-report.md), [try list](reports/stop-d-try.md) |
 | 44 | The analyst's toolbox: Tara answers questions with charts, Excel in and out, the price check (built 2026-12-23; the live checkpoint is repeated before stop E) | [Board](sprints/sprint-44.md), [report](reports/sprint-44-report.md) |
 | 45 | Management sets up teams: the CEO's weekly look with cards, HR, the Researcher, the catalog panel, chart zoom, orders between teams (built 2026-12-23; the live checkpoint is repeated before stop E) | [Board](sprints/sprint-45.md), [report](reports/sprint-45-report.md) |
-| 46 | The social media team | [Outline](sprints/sprint-46.md) |
+| 46 | The social media team: Zoya plans the month, Nikhil writes the texts, the week's pack, numbers from exports (built 2026-12-23; Nikhil's last exam run and the live checkpoint before stop E) | [Board](sprints/sprint-46.md), [report](reports/sprint-46-report.md) |
 | 47 | Your own agent, and versions, then stop E | [Outline](sprints/sprint-47.md) |
 
 **State of 2026-12-15: agreed by Mohit** (D92): the order, going online in the middle of January, and ready on 25 February for the competition at the end

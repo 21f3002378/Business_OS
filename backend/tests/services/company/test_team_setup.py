@@ -43,7 +43,23 @@ def count(model, *where) -> int:
     return db.session.scalar(select(func.count()).select_from(model).where(*where))
 
 
-def test_the_card_is_code_and_lists_posts_workflows_rules_needs_and_credits(studio):
+def not_measured(monkeypatch, *roles) -> None:
+    """Hide the saved scores of these posts: until the exam is saved the post is for a person."""
+    from app.engine.abilities import scores
+
+    real = scores.read_scores
+
+    def read():
+        found = real()
+        for role in roles:
+            found.get("posts", {}).pop(role, None)
+        return found
+
+    monkeypatch.setattr(scores, "read_scores", read)
+
+
+def test_the_card_is_code_and_lists_posts_workflows_rules_needs_and_credits(studio, monkeypatch):
+    not_measured(monkeypatch, "social_manager", "post_writer")
     card = team_setup.card_of(studio.company_id, "social_media")
     assert card["team"]["title"] == "Social media team"
     assert card["team"]["department_there"] is False
@@ -149,6 +165,7 @@ def test_a_rule_the_owner_switched_off_is_shown_before_and_switched_on_only_by_t
 
 
 def test_without_hr_the_plain_list_is_kept_and_no_model_is_called(studio, monkeypatch):
+    not_measured(monkeypatch, "social_manager", "post_writer")
     asked = []
     monkeypatch.setattr(
         FakeAdapter, "script", staticmethod(lambda request, route: asked.append(1) or {})

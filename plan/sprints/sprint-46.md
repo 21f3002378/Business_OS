@@ -331,7 +331,7 @@ The outline's names `social.plan` and `social.write` are these two kinds of work
 
 **Done when:** in the browser the owner saves settings, allows two finished works, plans the month, uses the plan, and sees the week's pack and the calendar, on both widths.
 
-### S46-12 The two exams (P0, 3.5 h, written **before** any measuring)
+### S46-12 The two exams (P0, 3.5 h, written **before** any measuring) — done 2026-12-22 (Zoya 20/20 saved; Nikhil's last run waits for the daily limit)
 
 Each exam is written from a table in a script (`scripts/samples/make_social_plan_cases.py`, `make_post_text_cases.py`, like `make_management_cases.py`), so the cases are the same every time; each script writes its JSON once. Every company, client, product and person in them is made up.
 
@@ -355,7 +355,7 @@ Each exam is written from a table in a script (`scripts/samples/make_social_plan
 
 **Done when:** a fresh sample studio with **Plan the month** and the stand-in model gives 8 posts on 3 platforms, and the candle maker gives photo posts.
 
-### S46-14 Measuring, all checks and the checkpoint (P0, 3.5 h)
+### S46-14 Measuring, all checks and the checkpoint (P0, 3.5 h) — done 2026-12-22 (checks green; Nikhil's last run and the live checkpoint before stop E)
 
 1. **Measure** with Claude Haiku 5.5, each at most 3 runs, in this order (most needed first):
    1. `flask --app wsgi check-post social_manager --runs 1 --save` (`ab.pick_posts.month`, 20 calls a run, the longest inputs);
@@ -376,7 +376,7 @@ Each exam is written from a table in a script (`scripts/samples/make_social_plan
 
 **Done when:** the studio's plan has 8 posts on 3 platforms, one internal order makes 2 clips, the week's pack and **I posted it** work, an export gives "What worked", the candle maker plans photo posts, and both exams are at 19 of 20 with no dangerous mistake (or Nikhil's is written as not measured, with the reason).
 
-### S46-15 Hindi, docs and the report (P0, 1.5 h)
+### S46-15 Hindi, docs and the report (P0, 1.5 h) — done 2026-12-22 (report, docs, decisions D284-D296)
 
 1. **Hindi:** the page lines in `i18n/pages.hi.json` (D148); every line of `catalog/social/words.json`, `platforms.json` names and labels, `plan.json` goals, the management rule's words; the job files' titles where the office shows them.
 2. **Docs:** `docs/structure.md` (a row "The social media team (sprint 46)": `app/packs/social/` (`pack.py`, `models.py`, `settings.py`, `material.py`, `plans.py`, `clips.py`, `texts.py`, `pack_files.py`, `exports.py`, `datasets.py`, `health.py`, `leading.py`, `platforms.py`, `api.py`); `app/engine/abilities/pick_posts.py`; the change of `write.py`/`lists.py`; `clip_orders.make_clip_order`; data `catalog/social/`, `catalog/teams/social_media.json` v2, `catalog/workflows/social_*.json`, `catalog/texts/social_post.json`, `catalog/agents/social_manager.json`, `post_writer.json`; exams; pages `SocialView.vue`, `components/social/`, `api/social.js`); `docs/workflows.md` (an example of a workflow about a plan that calls another team's workflow); `catalog/README.md` (`social/`); `app/engine/README.md` (`pick_posts.py`); `plan/post-recipe.md` (the ability table gets `ab.pick_posts`, sprint 46; `ab.write`'s layout from `given`); `THIRD_PARTY_NOTICES.md` (nothing new; a line that Postiz was not used, AGPL).
