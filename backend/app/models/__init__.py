@@ -17,6 +17,7 @@ from app.models.imports import ImportBatch
 from app.models.invitation import Invitation
 from app.models.ledger import LedgerEntry
 from app.models.lists import CustomList, CustomRow
+from app.models.management import ManagementProposal
 from app.models.media import MediaFile, MediaMachine, MediaTranscript
 from app.models.org import Department, Member
 from app.models.push import PushSubscription
@@ -63,6 +64,7 @@ __all__ = [
     "ErrorNote",
     "Event",
     "LedgerEntry",
+    "ManagementProposal",
     "Member",
     "Membership",
     "Workflow",

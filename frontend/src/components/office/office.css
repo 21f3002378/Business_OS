@@ -343,6 +343,22 @@
   font-size: 12.5px;
 }
 
+/* A catalog item is picked (S45-10): every room sign shows its name and can be pressed */
+.stage[data-picking='true'] .room-sign .far-name {
+  display: flex;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 11px;
+  background: var(--p-primary-700);
+  box-shadow: 0 0 0 3px #ffffffd9;
+  color: #fff;
+  font-size: 14px;
+}
+
+.stage[data-picking='true'] .room-sign > span {
+  display: none;
+}
+
 .stage[data-level='far'] .room-sign.is-waits_for_you .far-name {
   background: var(--p-amber-400);
   color: var(--p-amber-950);

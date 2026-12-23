@@ -315,7 +315,10 @@ def test_the_profile_says_what_the_employee_does_and_when(api):
 
 
 def test_the_ceos_profile_says_what_starts_its_work(api):
-    brief, event = api.get(f"/members/{api.ceo_id}")["works_when"]
+    found = api.get(f"/members/{api.ceo_id}")["works_when"]
+    brief, event = (each for each in found if each["label"] != "Every Monday at 10:00")
+    # The weekly look, which the CEO leads (S45-02)
+    assert len(found) == 3
 
     assert brief["label"] == "Every day at 8:00"
     assert event["label"].startswith("When a material drops to its reorder level")

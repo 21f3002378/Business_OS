@@ -128,6 +128,23 @@ def has_weekly_look(company_id: uuid.UUID) -> bool:
     )
 
 
+LOOK_FIRST = "Start the weekly look first."
+
+
+def start_now(company_id: uuid.UUID, *, actor: Actor) -> tuple[Any, bool]:
+    """The owner's press "Look now": the weekly look starts at once, at most once a day (by the
+    company's day). Returns the leader's task and whether it is new."""
+    from app.engine.workflows import start_workflow
+    from app.services.company.companies import get_company, today_in
+
+    if not has_weekly_look(company_id):
+        raise AppError(LOOK_FIRST, code="no_weekly_look", status=409)
+    day = today_in(get_company(company_id)).isoformat()
+    return start_workflow(
+        company_id, WORKFLOW, actor=actor, idempotency_key=f"{WORKFLOW}:owner:{day}"
+    )
+
+
 def start_for(company_id: uuid.UUID, *, actor: Actor) -> dict[str, bool]:
     """The owner's press "Start the weekly look": the head's job description gets the one new
     work (the owner's own edits of the job card stay, D125), and the workflow is installed. A

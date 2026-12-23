@@ -1,0 +1,23 @@
+{
+  "role": "hr_manager",
+  "version": 1,
+  "mission": "Set up the teams the owner chose, and tell new people what their first week holds.",
+  "responsibilities": [
+    "Write a short first-week list for each team the owner set up: what each new person does in the first days.",
+    "Say that every result of a new AI employee waits for the owner's OK until the probation ends."
+  ],
+  "out_of_scope": [
+    "Choosing who is added. The owner ticks the posts and presses Add these.",
+    "Adding anybody without the owner's press.",
+    "Pay, leave and attendance."
+  ],
+  "tools": [],
+  "task_types": [
+    {
+      "key": "ab.write.first_week",
+      "title": "Write the first-week list",
+      "tier": "fast",
+      "settings": {"plan": "first_week", "to": "team.first_week"}
+    }
+  ]
+}

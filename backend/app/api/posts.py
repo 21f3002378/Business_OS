@@ -12,7 +12,7 @@ from app.api.schemas import ErrorOut
 from app.api.spec import spec
 from app.core.history import Actor
 from app.core.scope import company_access
-from app.services.company import posts, team_plan
+from app.services.company import management, posts, team_plan
 from app.services.talk import wishes
 
 bp = Blueprint("posts", __name__)
@@ -57,12 +57,15 @@ class AiIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str | None = Field(default=None, max_length=120)
+    # The weekly look's card this comes from: it is done with the same press (S45-06)
+    proposal_id: uuid.UUID | None = None
 
 
 class PersonIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1, max_length=120)
+    proposal_id: uuid.UUID | None = None
 
 
 class EmptyIn(BaseModel):
@@ -117,7 +120,17 @@ def list_posts(company_id):
 def add_ai(company_id, key):
     """An AI employee takes this post, at work at once."""
     body: AiIn = request.context.json
-    posts.add_ai_post(g.company_id, key, name=body.name, actor=_actor())
+    if body.proposal_id:
+        management.add_post(
+            g.company_id,
+            key,
+            kind="ai",
+            name=body.name,
+            proposal_id=body.proposal_id,
+            actor=_actor(),
+        )
+    else:
+        posts.add_ai_post(g.company_id, key, name=body.name, actor=_actor())
     return _out(posts.get_post(g.company_id, key))
 
 
@@ -145,7 +158,17 @@ def try_first(company_id, key):
 def a_person(company_id, key):
     """A person who already does this is marked as the one who holds the post."""
     body: PersonIn = request.context.json
-    posts.mark_person(g.company_id, key, name=body.name, actor=_actor())
+    if body.proposal_id:
+        management.add_post(
+            g.company_id,
+            key,
+            kind="person",
+            name=body.name,
+            proposal_id=body.proposal_id,
+            actor=_actor(),
+        )
+    else:
+        posts.mark_person(g.company_id, key, name=body.name, actor=_actor())
     return _out(posts.get_post(g.company_id, key))
 
 

@@ -111,9 +111,16 @@ def test_a_workflow_needs_people_who_can_do_it(app, tmp_path, change, message):
         app.config["WORKFLOWS_DATA_DIR"] = before
 
 
+def restock_rule():
+    """The rule that starts the restock (the weekly look has a rule of its own, S45-02)."""
+    return db.session.scalars(
+        select(Trigger).where(Trigger.action == "start_playbook", Trigger.kind == "event")
+    ).one()
+
+
 def test_it_is_copied_into_the_company_with_its_rule(street):
-    workflow = db.session.scalars(select(Workflow)).one()
-    rule = db.session.scalars(select(Trigger).where(Trigger.action == "start_playbook")).one()
+    workflow = db.session.scalars(select(Workflow).where(Workflow.key != "management")).one()
+    rule = restock_rule()
 
     assert (workflow.key, workflow.version, workflow.enabled) == ("restock", 1, True)
     assert (rule.event_type, workflow_of(rule.target)) == ("inv.stock_below_threshold", "restock")
@@ -121,7 +128,7 @@ def test_it_is_copied_into_the_company_with_its_rule(street):
 
 def test_a_rule_written_before_sprint_36_still_starts_its_workflow(street):
     """Old rows say "playbook" in the rule's target and "start_playbook" as its action (S36-01)."""
-    rule = db.session.scalars(select(Trigger).where(Trigger.action == "start_playbook")).one()
+    rule = restock_rule()
     old = {k: v for k, v in rule.target.items() if k != "workflow"} | {"playbook": "restock"}
     rule.target = old
     db.session.commit()
@@ -370,4 +377,5 @@ def test_the_chart_knows_how_a_process_goes(app, ctx, owner_id, template, name, 
 def test_a_company_without_processes_has_none(app, ctx, owner_id):
     company_id = make_company(app, owner_id, template_key="generic_business")
 
-    assert get_org_graph(company_id).processes == []
+    # Only the weekly look, which every company has (S45-02)
+    assert [each.key for each in get_org_graph(company_id).processes] == ["management"]

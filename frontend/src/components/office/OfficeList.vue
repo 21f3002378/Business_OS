@@ -12,6 +12,8 @@ defineProps({
   rooms: { type: Array, required: true },
   looks: { type: Object, required: true },
   chosenId: { type: String, default: null },
+  /** The title of a catalog item that is picked: then a room press puts it there (S45-10). */
+  picking: { type: String, default: null },
 })
 
 const emit = defineEmits(['select', 'room'])
@@ -33,9 +35,11 @@ const emit = defineEmits(['select', 'room'])
         <button
           type="button"
           class="link-button"
+          :class="{ 'put-here': picking }"
+          :aria-label="picking ? `Put ${picking} in ${room.name}` : undefined"
           @click="emit('room', room.id)"
         >
-          Conversations
+          {{ picking ? 'Put it here' : 'Conversations' }}
         </button>
       </header>
       <ul>
@@ -103,6 +107,14 @@ header {
 header .link-button {
   margin-left: auto;
   font-size: 0.875rem;
+}
+
+header .link-button.put-here {
+  padding: 0.375rem 0.75rem;
+  border-radius: 9px;
+  background: var(--p-primary-700);
+  color: #fff;
+  font-weight: 600;
 }
 
 ul {

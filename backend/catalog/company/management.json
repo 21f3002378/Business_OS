@@ -139,6 +139,13 @@
       "total": {"en": "The AI employees used {total} credits in the last 7 days.", "hi": "AI कर्मचारियों ने पिछले 7 दिनों में {total} क्रेडिट इस्तेमाल किए।"}
     }
   },
+  "buttons": {
+    "add_team": {"en": "{title}", "hi": "{title}"},
+    "add_post": {"en": "{title}", "hi": "{title}"},
+    "switch_on": {"en": "Switch it on", "hi": "चालू करें"},
+    "switch_off": {"en": "Switch it off", "hi": "बंद करें"},
+    "change_setting": {"en": "Change it to {after}", "hi": "{after} करें"}
+  },
   "rules": [
     {
       "kind": "add_team",

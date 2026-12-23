@@ -247,7 +247,7 @@ The outline's names `ceo.propose`, `hr.team_card` and `researcher.answer` are th
 
 **Done when:** the sample studio's week gives a candidate list that holds "Add the social media team" with its facts.
 
-### S45-05 The ability `ab.propose`, the CEO's new work, and the table (P0, 4 h, the Opus helper checks the press paths with the builder)
+### S45-05 The ability `ab.propose`, the CEO's new work, and the table (P0, 4 h, the Opus helper checks the press paths with the builder) — done 2026-12-22 (built by helpers; checked)
 
 1. **`app/engine/abilities/propose.py`** (`ab.propose`, industry-free, registered in `workforce/__init__.py`):
    - **Settings:** `to` (the receiver), `most` (1 to 5, default 3), `fewest` 0.
@@ -361,7 +361,7 @@ The outline's names `ceo.propose`, `hr.team_card` and `researcher.answer` are th
 
 **Done when:** in a test company with Vikram, "Which teams does a video studio need?" gives lines and the four team buttons, all with the stand-in model.
 
-### S45-09 The three exams (P0, 4 h, written **before** any measuring)
+### S45-09 The three exams (P0, 4 h, written **before** any measuring) — done 2026-12-22 (built by helpers; checked)
 
 Each exam is written from a table in a script (`scripts/samples/make_management_cases.py`, `make_research_cases.py`, `make_first_week_cases.py`, like `make_analysis_cases.py`), so the cases are the same every time; each script writes its JSON once.
 
@@ -377,7 +377,7 @@ Each exam is written from a table in a script (`scripts/samples/make_management_
 
 **Done when:** the four exam files exist with 20 cases each and pass with the stand-in model.
 
-### S45-10 The catalog panel in the office: draft B (P0, 5 h; Opus helper not needed)
+### S45-10 The catalog panel in the office: draft B (P0, 5 h; Opus helper not needed) — done 2026-12-22 (built by helpers; checked)
 
 **Why draft B** (D269): it keeps the office as it is (the rooms keep the whole screen, calm, D107), it has one main button (**Open catalog**) as Groww's pages have, the chart is already a view of its own in the office today (Rooms, Chart, List), and on a phone a bottom sheet is the usual way. Draft A takes a third of the screen all the time; draft C hides the office scene, which Mohit rated 10 of 10 (D128). B costs one more press to open the catalog; that is the price of the calm page.
 

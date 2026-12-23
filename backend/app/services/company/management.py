@@ -13,18 +13,25 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import asdict, dataclass
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import update
 
+from app.core.errors import AppError, NotFoundError
+from app.core.history import Actor, audit, emit_event
 from app.core.scope import scoped
+from app.core.task_kinds import TaskContext
+from app.core.transaction import transaction
 from app.engine.catalog.workflow_doc import When
+from app.engine.tools.receivers import Receiver
 from app.engine.workflows import SETTINGS
 from app.extensions import db
 from app.models.history import AuditEntry
+from app.models.management import ManagementProposal
 from app.models.org import Department
-from app.models.work import Trigger, Workflow
+from app.models.work import Task, Trigger, Workflow
 from app.services.company import team_health, team_plan, teams
 from app.services.company.building_blocks import building_blocks
 from app.services.work.tasks import now_utc
@@ -391,3 +398,359 @@ def not_now_targets(company_id: uuid.UUID, weeks: int) -> set[str]:
         )
         if details and details.get("target")
     }
+
+
+# --- The cards: kept by the receiver, answered by the owner (S45-05, S45-06, D274) -----------
+
+KEY = "management.proposals"
+PROPOSED = "management.proposed"
+DONE = "management.done"
+LATER = "management.later"
+ANSWERED = "This was answered already."
+# What the press of each kind of card does: opens a card, or does it at once
+OPENS = {"add_team": "team", "add_post": "post"}
+
+
+def _part(context: TaskContext, key: str) -> dict[str, Any]:
+    part = context.parts.get(key)
+    return dict(part.result or {}) if part is not None else {}
+
+
+def _monday(company_id: uuid.UUID, health: dict[str, Any]) -> date:
+    said = health.get("week_of")
+    return date.fromisoformat(said) if said else team_health.week_of(company_id).monday
+
+
+def open_targets(company_id: uuid.UUID, week: date) -> set[str]:
+    """The targets with an open card of this week: the same week's look does not propose them
+    again. An open card of an earlier week is proposed afresh, and the old one is outdated."""
+    return set(
+        db.session.scalars(
+            scoped(ManagementProposal, company_id)
+            .with_only_columns(ManagementProposal.target)
+            .where(ManagementProposal.state == "open", ManagementProposal.week_of == week)
+        )
+    )
+
+
+def _week_of_parts(
+    context: TaskContext,
+) -> tuple[date, list[dict[str, Any]], list[Candidate]]:
+    """The facts and the candidates of the week, from the results of the two machine steps."""
+    numbers, health = _part(context, "numbers"), _part(context, "health")
+    week = _monday(context.company_id, health)
+    facts = team_health.facts_of_week(numbers.get("facts") or [], health.get("facts") or [])
+    found = candidates(
+        context.company_id,
+        facts,
+        health.get("signals") or [],
+        open_targets=open_targets(context.company_id, week),
+    )
+    return week, facts, found
+
+
+def gather(context: TaskContext, settings: Any) -> dict[str, Any]:
+    """What the CEO's ``ab.propose`` reads: code's numbered facts and code's candidates. Counts,
+    days, credits and names of teams, posts and rules only: no client, no person, no amount."""
+    _, facts, found = _week_of_parts(context)
+    return {
+        "facts": [{"id": each["id"], "text": each["text"]} for each in facts],
+        "candidates": [
+            {
+                "id": each.id,
+                "title": each.title,
+                "about": each.about,
+                "facts": list(each.facts),
+                "credits_a_month": each.credits_a_month,
+            }
+            for each in found
+        ],
+        "language": "en",
+    }
+
+
+def _by_code(found: list[Candidate], most: int) -> list[dict[str, Any]]:
+    """Code's own choice when the model's answer stayed wrong: the best rules first."""
+    ranked = sorted(found, key=lambda each: (each.rank, int(each.id[1:])))
+    return [{"candidate": each.id, "because": list(each.facts)} for each in ranked[:most]]
+
+
+def keep(context: TaskContext, settings: Any, result: dict[str, Any]) -> dict[str, Any]:
+    """One open card for each pick, with code's title and the cited facts' sentences. Older open
+    cards of the same target become ``outdated``. Nothing else in the company changes."""
+    task = db.session.scalar(scoped(Task, context.company_id).where(Task.id == context.task_id))
+    lead_id = task.parent_id if task is not None else None
+    if lead_id is not None:
+        made = list(
+            db.session.scalars(
+                scoped(ManagementProposal, context.company_id)
+                .where(ManagementProposal.task_id == lead_id)
+                .order_by(ManagementProposal.seq)
+            )
+        )
+        if made:
+            # The same step done again (a retry): the cards of the first time stay
+            return {
+                "proposal_ids": [str(each.id) for each in made],
+                "by_code": any(each.by_code for each in made),
+            }
+    week, facts, found = _week_of_parts(context)
+    by_id = {each.id: each for each in found}
+    texts = {each["id"]: each["text"] for each in facts}
+    picks = [each for each in result.get("picks") or [] if each.get("candidate") in by_id]
+    by_code = bool(result.get("problems")) and bool(found)
+    if by_code:
+        picks = _by_code(found, int(getattr(settings, "most", 3)))
+    from app.services.company.companies import get_company, origin_for
+
+    actor = Actor(kind="member", id=str(context.member_id))
+    with transaction():
+        origin = origin_for(get_company(context.company_id), actor)
+        rows = []
+        for pick in picks:
+            candidate = by_id[pick["candidate"]]
+            db.session.execute(
+                update(ManagementProposal)
+                .where(
+                    ManagementProposal.company_id == context.company_id,
+                    ManagementProposal.target == candidate.target,
+                    ManagementProposal.state == "open",
+                )
+                .values(state="outdated")
+            )
+            row = ManagementProposal(
+                id=uuid.uuid4(),
+                company_id=context.company_id,
+                task_id=lead_id,
+                week_of=week,
+                kind=candidate.kind,
+                target=candidate.target,
+                value=candidate.value,
+                title=candidate.title[:200],
+                reasons=[texts[each] for each in pick["because"] if each in texts],
+                credits_a_month=candidate.credits_a_month,
+                by_code=by_code,
+                state="open",
+                data_origin=origin,
+            )
+            db.session.add(row)
+            rows.append(row)
+        db.session.flush()
+        if rows:
+            details = {
+                "proposal_ids": [str(each.id) for each in rows],
+                "targets": [each.target for each in rows],
+                "by_code": by_code,
+                "week_of": week.isoformat(),
+            }
+            audit(
+                context.company_id,
+                PROPOSED,
+                actor=actor,
+                target_type="task",
+                target_id=lead_id or context.task_id,
+                details=details,
+            )
+            emit_event(context.company_id, PROPOSED, details)
+    return {"proposal_ids": [str(each.id) for each in rows], "by_code": by_code}
+
+
+def stopped(context: TaskContext, settings: Any, reason: str) -> None:
+    """The CEO could not choose (for example the AI may not read this company yet): no card is
+    kept, and the leader says so with the week's health."""
+    return None
+
+
+RECEIVER = Receiver(KEY, gather, keep, stopped)
+
+
+# --- The owner's answers --------------------------------------------------------------------
+
+
+def _user_of(actor: Actor) -> int | None:
+    return int(actor.id) if actor.kind == "user" and actor.id and actor.id.isdigit() else None
+
+
+def _locked(company_id: uuid.UUID, proposal_id: uuid.UUID) -> ManagementProposal:
+    row = db.session.scalar(
+        scoped(ManagementProposal, company_id)
+        .where(ManagementProposal.id == proposal_id)
+        .with_for_update()
+    )
+    if row is None:
+        raise NotFoundError("We could not find that card.", code="proposal_not_found")
+    if row.state != "open":
+        raise AppError(ANSWERED, code="proposal_answered", status=409)
+    return row
+
+
+def _close(row: ManagementProposal, state: str, actor: Actor, outcome: dict[str, Any]) -> None:
+    row.state = state
+    row.decided_by = _user_of(actor)
+    row.decided_at = now_utc()
+    row.outcome = outcome
+
+
+def button_of(row: ManagementProposal, language: str = "en") -> str:
+    """The words of the card's one main button, from data."""
+    words = team_health.words()["buttons"][row.kind]
+    value = row.value or {}
+    return _said(words, language, title=row.title, after=value.get("after", ""))
+
+
+def as_card(row: ManagementProposal) -> dict[str, Any]:
+    """A card as the owner sees it: code's title, reasons and credits. No amount of money."""
+    return {
+        "id": row.id,
+        "kind": row.kind,
+        "target": row.target,
+        "title": row.title,
+        "reasons": list(row.reasons or []),
+        "credits_a_month": row.credits_a_month,
+        "value": row.value,
+        "by_code": row.by_code,
+        "week_of": row.week_of,
+        "state": row.state,
+        "later": bool((row.attributes or {}).get("later_on")),
+        "button": button_of(row),
+        "opens": OPENS.get(row.kind),
+        "created_at": row.created_at,
+    }
+
+
+def open_cards(company_id: uuid.UUID, state: str = "open") -> list[dict[str, Any]]:
+    """The cards in this state, newest first; those put aside for later come last."""
+    rows = db.session.scalars(
+        scoped(ManagementProposal, company_id)
+        .where(ManagementProposal.state == state)
+        .order_by(ManagementProposal.seq.desc())
+    )
+    cards = [as_card(row) for row in rows]
+    return sorted(cards, key=lambda card: card["later"])
+
+
+def _answered(company_id: uuid.UUID, action: str, row: ManagementProposal, actor: Actor) -> None:
+    details = {"proposal_id": str(row.id), "kind": row.kind, "target": row.target}
+    audit(
+        company_id,
+        action,
+        actor=actor,
+        target_type="management_proposal",
+        target_id=row.id,
+        details=details | {"outcome": row.outcome},
+    )
+    emit_event(company_id, action, details)
+
+
+def do(company_id: uuid.UUID, proposal_id: uuid.UUID, *, actor: Actor) -> dict[str, Any]:
+    """The owner's press of the card's main button. A switch or a setting is done at once by its
+    own service; a team or a post only opens its card, and the card is done when that card's
+    **Add** succeeds (``finish``). Nothing is approved by a sentence (D81)."""
+    from app.engine import recipes, workflows
+
+    with transaction():
+        row = _locked(company_id, proposal_id)
+        opens = OPENS.get(row.kind)
+        if opens:
+            return {"card": as_card(row), "opens": opens, "target": row.target, "done": False}
+        if row.kind in ("switch_on", "switch_off"):
+            enabled = row.kind == "switch_on"
+            recipes.switch(company_id, row.target, enabled, actor=actor)
+            outcome = {"rule": row.target, "enabled": enabled}
+        else:
+            workflow_key, name = row.target.split(".", 1)
+            after = int((row.value or {})["after"])
+            workflows.set_setting(company_id, workflow_key, name, after, actor=actor)
+            outcome = {"setting": row.target, "before": (row.value or {}).get("before")}
+            outcome["after"] = after
+        _close(row, "done", actor, outcome)
+        _answered(company_id, DONE, row, actor)
+        return {"card": as_card(row), "opens": None, "target": row.target, "done": True}
+
+
+def finish(
+    company_id: uuid.UUID,
+    proposal_id: uuid.UUID,
+    *,
+    kind: str,
+    target: str,
+    outcome: dict[str, Any],
+    actor: Actor,
+) -> None:
+    """A team's or a post's card was added from this proposal: in the add's own transaction."""
+    with transaction():
+        row = _locked(company_id, proposal_id)
+        if row.kind != kind or row.target != target:
+            raise AppError(
+                "This card is about something else.", code="proposal_mismatch", status=409
+            )
+        _close(row, "done", actor, outcome)
+        _answered(company_id, DONE, row, actor)
+
+
+def not_now(company_id: uuid.UUID, proposal_id: uuid.UUID, *, actor: Actor) -> dict[str, Any]:
+    """ "Not now": the card is put away and its target stays out for ``not_now_weeks`` weeks."""
+    with transaction():
+        row = _locked(company_id, proposal_id)
+        _close(row, "not_now", actor, {"weeks": int(team_health.words()["not_now_weeks"])})
+        details = {"proposal_id": str(row.id), "kind": row.kind, "target": row.target}
+        audit(
+            company_id,
+            NOT_NOW,
+            actor=actor,
+            target_type="management_proposal",
+            target_id=row.id,
+            details=details,
+        )
+        emit_event(company_id, NOT_NOW, details)
+        return as_card(row)
+
+
+def later(company_id: uuid.UUID, proposal_id: uuid.UUID, *, actor: Actor) -> dict[str, Any]:
+    """ "Later": the card stays open, put aside under the others. Nothing is kept out: the next
+    week's look may propose the same again, and then this card is outdated."""
+    from app.services.company.companies import get_company, today_in
+
+    with transaction():
+        row = _locked(company_id, proposal_id)
+        day = today_in(get_company(company_id)).isoformat()
+        row.attributes = dict(row.attributes or {}) | {"later_on": day}
+        details = {"proposal_id": str(row.id), "kind": row.kind, "target": row.target}
+        audit(
+            company_id,
+            LATER,
+            actor=actor,
+            target_type="management_proposal",
+            target_id=row.id,
+            details=details,
+        )
+        return as_card(row)
+
+
+def add_post(
+    company_id: uuid.UUID,
+    key: str,
+    *,
+    kind: str,
+    name: str | None,
+    proposal_id: uuid.UUID,
+    actor: Actor,
+):
+    """The post card's **Add** from a proposal: the post is added and the card is done, all or
+    nothing."""
+    from app.services.company import posts
+
+    with transaction():
+        if kind == "ai":
+            member = posts.add_ai_post(company_id, key, name=name, actor=actor)
+        else:
+            member = posts.mark_person(company_id, key, name=name or "", actor=actor)
+        finish(
+            company_id,
+            proposal_id,
+            kind="add_post",
+            target=key,
+            outcome={"member_id": str(member.id), "post": key},
+            actor=actor,
+        )
+    return member

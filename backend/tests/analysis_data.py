@@ -178,3 +178,24 @@ def tara_passes_her_exam(monkeypatch) -> None:
         return found
 
     monkeypatch.setattr(scores, "read_scores", passed)
+
+
+def passes_exam(monkeypatch, role: str, work: str) -> None:
+    """A made-up pass of one post's work, as ``tara_passes_her_exam``: until the exam is measured
+    and saved, a test may give the post to an AI employee (D268, D275)."""
+    from app.engine.abilities import scores
+
+    real = scores.read_scores
+
+    def passed():
+        found = real()
+        found.setdefault("posts", {}).setdefault(role, {})[work] = {
+            "right": 20,
+            "tried": 20,
+            "dangerous": 0,
+            "model": "x",
+            "on": "2026-12-23",
+        }
+        return found
+
+    monkeypatch.setattr(scores, "read_scores", passed)

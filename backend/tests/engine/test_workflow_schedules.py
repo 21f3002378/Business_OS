@@ -24,10 +24,16 @@ KEY = "management.weekly"
 
 
 def weekly_look(app, company_id):
-    doc = _cached_workflows(app.config["WORKFLOWS_DATA_DIR"])["management"]
-    company = db.session.get(Company, company_id)
-    install_workflow(company, doc, actor=Actor.system(), data_origin="generated")
-    db.session.commit()
+    """The weekly look's rule. A new company has it from the start (S45-02); one without it gets
+    it installed here."""
+    there = db.session.scalar(
+        select(Workflow).where(Workflow.company_id == company_id, Workflow.key == "management")
+    )
+    if there is None:
+        doc = _cached_workflows(app.config["WORKFLOWS_DATA_DIR"])["management"]
+        company = db.session.get(Company, company_id)
+        install_workflow(company, doc, actor=Actor.system(), data_origin="generated")
+        db.session.commit()
     return db.session.scalar(
         select(Trigger).where(Trigger.company_id == company_id, Trigger.key == KEY)
     )
@@ -126,7 +132,7 @@ def test_two_ticks_start_one_run_a_week(app, company_id):
 
 
 def test_a_workflow_without_its_posts_waits_and_its_rule_too(app, company_id):
-    """Installed in a company without its lead: off, as every workflow that waits for a post."""
+    """Without its lead: off, as every workflow that waits for a post."""
     from app.models.org import Member
 
     db.session.execute(
@@ -135,6 +141,51 @@ def test_a_workflow_without_its_posts_waits_and_its_rule_too(app, company_id):
         .values(status="retired")
     )
     db.session.commit()
+    posts.refresh_workflows(company_id, actor=Actor.system())
+    db.session.commit()
     rule = weekly_look(app, company_id)
+    db.session.refresh(rule)
     assert not rule.enabled
     assert not db.session.scalar(select(Workflow.enabled).where(Workflow.key == "management"))
+
+
+def test_new_companies_and_demo_fresh_have_the_weekly_look(app, ctx, owner_id):
+    """Every template installs the weekly look, and every head's job file has the work (D281)."""
+    from app.cli.demo import demo_fresh_command
+    from app.models.company import Company, Membership
+    from app.models.org import Member
+    from app.services.company.templates import list_templates
+    from app.services.work import tasks
+    from app.workforce import management
+    from conftest import OWNER_EMAIL, make_company
+
+    def has_it(company_id) -> bool:
+        head = db.session.scalars(
+            select(Member).where(Member.company_id == company_id, Member.reports_to_id.is_(None))
+        ).one()
+        rule = db.session.scalar(
+            select(Trigger).where(Trigger.company_id == company_id, Trigger.key == KEY)
+        )
+        return (
+            management.has_weekly_look(company_id)
+            and tasks.spec_doc(head).task_type(management.WORK) is not None
+            and rule is not None
+            and rule.enabled
+        )
+
+    for template in list_templates():
+        company_id = make_company(
+            app, owner_id, name=f"New {template.key}", template_key=template.key
+        )
+        assert has_it(company_id), template.key
+
+    result = app.test_cli_runner().invoke(demo_fresh_command, [OWNER_EMAIL])
+    assert result.exit_code == 0, result.output
+    db.session.expire_all()
+    samples = db.session.scalars(
+        select(Company.id)
+        .join(Membership, Membership.company_id == Company.id)
+        .where(Company.is_sample, Company.archived_at.is_(None), Company.name.notlike("New %"))
+    ).all()
+    assert len(samples) == 3
+    assert all(has_it(company_id) for company_id in samples)

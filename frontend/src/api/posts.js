@@ -14,6 +14,10 @@ import { api } from './client.js'
  * @property {'ai' | 'human' | null} holder
  * @property {string | null} member_id
  * @property {string | null} holder_name
+ * @property {boolean} [person_only] only a person can hold it
+ * @property {string[]} [tested] the exam of each work, in words
+ * @property {number} [credits_a_month] for what runs by itself
+ * @property {boolean} [offered_as_ai] false until its exams are passed
  */
 
 /** @param {string} companyId */
@@ -25,23 +29,34 @@ const base = (companyId) => `/companies/${encodeURIComponent(companyId)}/posts`
  */
 export const listPosts = (companyId) => api.get(base(companyId))
 
+/** A proposal of the CEO's weekly look that this press answers (S45-06), only when there is one. */
+const answering = (proposalId) => (proposalId ? { proposal_id: proposalId } : {})
+
 /**
  * @param {string} companyId
  * @param {string} key
  * @param {string} [name]
+ * @param {string} [proposalId]
  * @returns {Promise<Post>}
  */
-export const addAiPost = (companyId, key, name) =>
-  api.post(`${base(companyId)}/${encodeURIComponent(key)}/ai`, { name: name || null })
+export const addAiPost = (companyId, key, name, proposalId) =>
+  api.post(`${base(companyId)}/${encodeURIComponent(key)}/ai`, {
+    name: name || null,
+    ...answering(proposalId),
+  })
 
 /**
  * @param {string} companyId
  * @param {string} key
  * @param {string} name the person's name
+ * @param {string} [proposalId]
  * @returns {Promise<Post>}
  */
-export const markPerson = (companyId, key, name) =>
-  api.post(`${base(companyId)}/${encodeURIComponent(key)}/person`, { name })
+export const markPerson = (companyId, key, name, proposalId) =>
+  api.post(`${base(companyId)}/${encodeURIComponent(key)}/person`, {
+    name,
+    ...answering(proposalId),
+  })
 
 /**
  * @param {string} companyId

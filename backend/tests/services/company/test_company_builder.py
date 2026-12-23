@@ -455,7 +455,8 @@ def test_without_procurement_there_is_no_restock(aditi):
     kept = included(seen.proposal) - {"procurement"}
     company = aditi.create(seen, departments=sorted(kept))
 
-    assert count(Workflow, company.id) == 0
+    # Only the weekly look, which every company has (S45-02)
+    assert count(Workflow, company.id) == 1
     assert set(team(company.id)) >= {"ceo", "inventory_manager", "finance_manager"}
     assert "procurement_manager" not in team(company.id)
     assert spec_doc(team(company.id)["ceo"]).task_type("inv.restock") is None
@@ -502,8 +503,10 @@ def test_a_business_with_projects_gets_quotes_and_somebody_for_them(aditi):
     assert people["sales_manager"].display_name == "Kabir"
     assert [
         each.key
-        for each in db.session.scalars(select(Workflow).where(Workflow.company_id == company.id))
-    ] == ["quote"]
+        for each in db.session.scalars(
+            select(Workflow).where(Workflow.company_id == company.id).order_by(Workflow.key)
+        )
+    ] == ["management", "quote"]
     assert set(enabled_packs(company.id)) == {"client_work"}
     # What they do with quotes comes on top of their usual work
     assert spec_doc(people["ceo"]).task_type("cw.quote")
@@ -581,7 +584,8 @@ def test_creating_at_the_same_moment_gives_one_company(app, aditi):
     assert ended == [False] * 3
     # Aditi, Isha, Neha, Rohan and the helper
     assert len(team(company_id)) == 5
-    assert count(Workflow, company_id) == 1
+    # The restock and the weekly look
+    assert count(Workflow, company_id) == 2
 
 
 def test_nothing_is_created_before_the_questions_are_answered(aditi):
@@ -683,10 +687,11 @@ def test_without_stock_aditi_and_rohan_start_and_nobody_is_there_for_show(aditi)
     assert [member.display_name for member in people.values()] == ["Aditi", "Rohan"]
     work = {key: [w.key for w in spec_doc(member).task_types] for key, member in people.items()}
     assert work == {
-        "ceo": ["org.hire", "org.morning_brief", "org.fill_records"],
+        "ceo": ["ab.propose.management", "org.hire", "org.morning_brief", "org.fill_records"],
         "finance_manager": ["fin.money_report", "fin.payment_reminders"],
     }
-    assert count(Trigger, company.id) == 3
+    # Their schedules and the weekly look (S45-02)
+    assert count(Trigger, company.id) == 4
 
 
 def test_with_stock_the_restock_is_ready(aditi):
@@ -696,7 +701,8 @@ def test_with_stock_the_restock_is_ready(aditi):
     ai = [member.display_name for member in people.values() if member.kind == "ai"]
     assert ai == ["Aditi", "Isha", "Neha", "Rohan"]
     assert spec_doc(people["finance_manager"]).task_type("fin.funds_check")
-    assert count(Workflow, company.id) == 1
+    # The restock and the weekly look
+    assert count(Workflow, company.id) == 2
 
 
 def test_looking_at_the_plan_asks_no_model(aditi):

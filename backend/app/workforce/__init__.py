@@ -97,7 +97,10 @@ def load_workforce() -> None:
 
     sheets.register()
     from app.engine.tools.receivers import register_receivers
-    from app.services.company import research
+    from app.services.company import management as proposals
+    from app.services.company import research, team_setup
     from app.services.records import analysis
 
-    register_receivers(analysis.RECEIVER, research.RECEIVER)
+    register_receivers(
+        analysis.RECEIVER, research.RECEIVER, proposals.RECEIVER, team_setup.RECEIVER
+    )

@@ -44,7 +44,8 @@ def test_a_company_with_the_ceo_only(aditi):
     enabled = db.session.scalars(
         select(Workflow).where(Workflow.company_id == company.id, Workflow.enabled.is_(True))
     ).all()
-    assert enabled == []
+    # Only the weekly look, which the CEO leads alone (S45-02)
+    assert [row.key for row in enabled] == ["management"]
 
 
 def test_a_person_can_hold_a_post(aditi):

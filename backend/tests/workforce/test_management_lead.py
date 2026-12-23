@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from app.core.history import Actor
 from app.core.task_kinds import PartResult, TaskContext
-from app.engine.catalog.employee_spec import EmployeeSpecDoc, TaskType
+from app.engine.catalog.employee_spec import EmployeeSpecDoc
 from app.engine.execution import execute_task
 from app.engine.gateway.adapters.fake import FakeAdapter
 from app.engine.tools import receivers
@@ -26,12 +26,6 @@ from app.services.work import tasks
 from app.workforce import management
 
 OWNER = Actor(kind="user", id="1")
-WORK = TaskType(
-    key=management.WORK,
-    title="Look at the week",
-    tier="fast",
-    settings={"to": "management.proposals", "most": 3},
-)
 
 
 def head(company_id) -> Member:
@@ -41,11 +35,43 @@ def head(company_id) -> Member:
 
 
 def with_weekly_look(company_id, monkeypatch) -> dict:
-    # The CEO's job files get the work in S45-05; here the test gives it
-    monkeypatch.setattr(management, "head_work", lambda role: WORK)
     done = management.start_for(company_id, actor=OWNER)
     db.session.commit()
     return done
+
+
+def old_company(app, owner_id, monkeypatch, edit=None):
+    """A company made before sprint 45: no weekly look, and a head without its work. ``edit``
+    changes the head's job card as an owner would have."""
+    from app.engine.catalog import workflow_files
+    from conftest import make_company
+
+    real = workflow_files.workflows_of
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            workflow_files,
+            "workflows_of",
+            lambda template, **kw: [d for d in real(template, **kw) if d.key != "management"],
+        )
+        company_id = make_company(app, owner_id, name="Old Candles")
+    ceo = head(company_id)
+    spec = tasks.spec_doc(ceo)
+    older = spec.model_copy(
+        update={"task_types": [each for each in spec.task_types if each.key != management.WORK]}
+    )
+    if edit:
+        older = older.model_copy(update=edit)
+    install_spec(
+        get_company(company_id),
+        ceo,
+        EmployeeSpecDoc.model_validate(older.model_dump()),
+        actor=OWNER,
+        data_origin="generated",
+        created_by="owner",
+        keep_triggers=True,
+    )
+    db.session.commit()
+    return company_id
 
 
 def work_all(sent_jobs) -> list[str]:
@@ -56,23 +82,12 @@ def work_all(sent_jobs) -> list[str]:
 
 
 def test_start_the_weekly_look_keeps_the_owners_job_card_edits_and_runs_once(
-    company_id, monkeypatch
+    app, ctx, owner_id, monkeypatch
 ):
-    ceo = head(company_id)
-    row = tasks.current_spec(ceo)
-    edited = EmployeeSpecDoc.model_validate(row.spec).model_copy(
-        update={"mission": "Run the shop the way the owner likes it."}
+    company_id = old_company(
+        app, owner_id, monkeypatch, {"mission": "Run the shop the way the owner likes it."}
     )
-    install_spec(
-        get_company(company_id),
-        ceo,
-        edited,
-        actor=OWNER,
-        data_origin="generated",
-        created_by="owner",
-        keep_triggers=True,
-    )
-    db.session.commit()
+    assert not management.has_weekly_look(company_id)
     rules_before = db.session.scalar(
         select(db.func.count()).select_from(Trigger).where(Trigger.company_id == company_id)
     )
@@ -100,7 +115,8 @@ def test_start_the_weekly_look_keeps_the_owners_job_card_edits_and_runs_once(
 
 
 def test_the_lead_hands_out_then_keeps_the_cards(company_id, monkeypatch, sent_jobs):
-    with_weekly_look(company_id, monkeypatch)
+    # A new company has the weekly look already
+    assert with_weekly_look(company_id, monkeypatch) == {"work_added": False, "installed": False}
     seen: dict = {}
 
     def gather(context, settings):
