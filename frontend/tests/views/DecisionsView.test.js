@@ -7,12 +7,21 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError } from '@/api/client.js'
 import { getOrgGraph } from '@/api/companies.js'
 import { listDecisions } from '@/api/control.js'
+import { doProposal, listProposals } from '@/api/management.js'
 import { useSessionStore } from '@/stores/session.js'
 import DecisionsView from '@/views/DecisionsView.vue'
 
 import { makeApproval, makeHire, ME, ORG_GRAPH } from '../helpers.js'
 
 vi.mock('@/api/companies.js', () => ({ getOrgGraph: vi.fn() }))
+vi.mock('@/api/management.js', () => ({
+  listProposals: vi.fn(),
+  doProposal: vi.fn(),
+  notNow: vi.fn(),
+  later: vi.fn(),
+  lookNow: vi.fn(),
+  startWeeklyLook: vi.fn(),
+}))
 vi.mock('@/api/control.js', () => ({
   getRules: vi.fn(),
   listDecisions: vi.fn(),
@@ -29,6 +38,7 @@ beforeEach(() => {
   session.user = ME.user
   session.memberships = ME.memberships
   getOrgGraph.mockResolvedValue(ORG_GRAPH)
+  listProposals.mockResolvedValue({ proposals: [], has_weekly_look: true })
 })
 
 afterEach(() => wrapper?.unmount())
@@ -108,5 +118,53 @@ describe('past decisions', () => {
     listDecisions.mockRejectedValue(new ApiError(0, 'network_error', 'Cannot be reached.'))
     await show()
     expect(text()).toContain('Cannot be reached.')
+  })
+})
+
+describe('the CEO’s cards (S45-06)', () => {
+  const SWITCH = {
+    id: 'p2',
+    kind: 'switch_on',
+    target: 'sales.follow_up',
+    title: 'Switch on the follow-up of open quotes',
+    reasons: ['4 quotes waited more than 3 days this week.'],
+    credits_a_month: null,
+    value: null,
+    by_code: false,
+    week_of: '2026-12-21',
+    state: 'open',
+    later: false,
+    button: 'Switch it on',
+    opens: null,
+    created_at: '2026-12-21T04:30:00Z',
+  }
+
+  it('shows the open cards at the top as "From Aditi this week", and a switch switches', async () => {
+    listDecisions.mockResolvedValue({ items: [], nextCursor: null })
+    getOrgGraph.mockResolvedValue({
+      ...ORG_GRAPH,
+      members: ORG_GRAPH.members.map((each) =>
+        each.id === 'ceo' ? { ...each, owner_contact: true } : each,
+      ),
+    })
+    listProposals.mockResolvedValue({ proposals: [SWITCH], has_weekly_look: true })
+    doProposal.mockResolvedValue({ proposal: SWITCH, done: true, opens: null, target: SWITCH.target })
+    await show()
+    expect(text()).toContain('From Aditi this week')
+    expect(text()).toContain('Switch on the follow-up of open quotes')
+
+    await button('Switch it on').trigger('click')
+    await flushPromises()
+    expect(doProposal).toHaveBeenCalledWith('c-sample', 'p2')
+    expect(text()).toContain('Nothing open from Aditi this week.')
+  })
+
+  it('shows nothing of them to staff', async () => {
+    listDecisions.mockResolvedValue({ items: [], nextCursor: null })
+    useSessionStore().selectCompany('c-real')
+    await show()
+    expect(listProposals).not.toHaveBeenCalled()
+    expect(text()).not.toContain('this week')
+    expect(button('Look now')).toBeUndefined()
   })
 })

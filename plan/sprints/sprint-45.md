@@ -273,7 +273,7 @@ The outline's names `ceo.propose`, `hr.team_card` and `researcher.answer` are th
 
 **Done when:** a weekly run in a test company keeps 1 to 3 open cards with code's reasons, all with the stand-in model, and nothing else in the company changed.
 
-### S45-06 Proposal cards and the owner's press (P0, 4.5 h)
+### S45-06 Proposal cards and the owner's press (P0, 4.5 h) — done 2026-12-22 (built; cards on Decisions and in the result)
 
 1. **Service** (`management.py`): `open_cards(company_id)`, `do(company_id, proposal_id, actor)`, `not_now(company_id, proposal_id, actor)`, `start_now(company_id, actor)`:
    - `do` locks the row (`with_for_update`), refuses one that is not `open` (409 "This was answered already."), and for `switch_on`, `switch_off`, `change_setting` calls the service and sets `done` with the outcome, in one transaction; for `add_team` and `add_post` it changes nothing and answers the card to open (the team card of S45-07, or the post's catalog card): the proposal becomes `done` only when that card's **Add** succeeds (the add routes take an optional `proposal_id`).
@@ -289,7 +289,7 @@ The outline's names `ceo.propose`, `hr.team_card` and `researcher.answer` are th
 
 **Done when:** in the browser the owner sees Aditi's cards on Decisions, a switch card switches the rule, and **Not now** puts a card away.
 
-### S45-07 HR (Pooja): the team card and the setup (P0, 5 h)
+### S45-07 HR (Pooja): the team card and the setup (P0, 5 h) — done 2026-12-22 (built; cards on Decisions and in the result)
 
 1. **The post:** a member block in `company.json`: `{"key": "hr_manager", "name": "Pooja", "title": "HR manager", "department": "people", "leads": true, "catalog_only": true, "jobs": [{"role": "hr_manager"}]}` (under the CEO; the `hr_person` of People reports to her, S29-06's way). `catalog/agents/hr_manager.json` version 1: mission "Set up the teams the owner chose, and tell new people what their first week holds."; work `ab.write.first_week` `{plan: "first_week", to: "team.first_week"}` tier fast; out of scope "Choosing who is added", "Adding anybody without the owner's press", "Pay, leave and attendance" (D59: those wait for the records). A research card `plan/research/posts/hr_manager.md` (post recipe step 1).
 2. **The team card** `app/services/company/team_setup.py` `card_of(company_id, team_key) -> dict`: `group_id`; `team` (title, about, department and whether its room exists); `rows` (each post of the team that nobody holds: key, title, name, AI or person as `team_plan.card_of` does, `offered_as_ai`, `tested`, `credits_a_month`, ticked by default when `required`); `held` (posts already there); `workflows` (title, "on when added" or "waits for X", or "comes from the X team"); `rules` (label, "will run by itself", or "you switched it off before: it will be switched on again"); `needs` (met, or the reason, and then **no Add**); `credits_a_month`; `by` = Pooja's name when HR is held by an AI employee, else none (the card is code either way).

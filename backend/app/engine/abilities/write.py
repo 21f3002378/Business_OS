@@ -60,7 +60,7 @@ def _named(value: str, text: str) -> bool:
     """The fact is in the text: its numbers, and most of its words (not letter by letter)."""
     if not _numbers(value) <= _numbers(text):
         return False
-    wanted = [word for word in list_words(value) if not word.isdigit()]
+    wanted = [word for word in list_words(value) if not word.isdigit() and word != "and"]
     seen = set(list_words(text))
     return not wanted or sum(word in seen for word in wanted) >= max(1, -(-len(wanted) * 7 // 10))
 

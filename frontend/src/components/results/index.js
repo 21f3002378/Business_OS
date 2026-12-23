@@ -2,6 +2,7 @@
 
 import FundsCheck from './FundsCheck.vue'
 import HireAnswer from './HireAnswer.vue'
+import ManagementWeek from './ManagementWeek.vue'
 import MoneyReport from './MoneyReport.vue'
 import MorningBrief from './MorningBrief.vue'
 import PaymentReminders from './PaymentReminders.vue'
@@ -19,5 +20,6 @@ export const resultViews = {
   'inv.restock_plan': PurchasePlan,
   'inv.stock_report': StockReport,
   'org.hire': HireAnswer,
+  'org.manage': ManagementWeek,
   'org.morning_brief': MorningBrief,
 }

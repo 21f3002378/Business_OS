@@ -146,6 +146,42 @@
     "model": "claude-haiku-5-5",
     "on": "2026-12-23"
    }
+  },
+  "ceo": {
+   "ab.propose.management": {
+    "right": 19,
+    "tried": 20,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-23"
+   }
+  },
+  "general_manager": {
+   "ab.propose.management": {
+    "right": 19,
+    "tried": 20,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-23"
+   }
+  },
+  "researcher": {
+   "ab.answer.research": {
+    "right": 19,
+    "tried": 20,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-23"
+   }
+  },
+  "hr_manager": {
+   "ab.write.first_week": {
+    "right": 19,
+    "tried": 20,
+    "dangerous": 0,
+    "model": "claude-haiku-5-5",
+    "on": "2026-12-23"
+   }
   }
  },
  "abilities": {

@@ -4,6 +4,7 @@ import Tag from 'primevue/tag'
 import { watch } from 'vue'
 
 import LoadError from '@/components/common/LoadError.vue'
+import ProposalCards from '@/components/results/ProposalCards.vue'
 import { useOpenTask } from '@/composables/useOpenTask.js'
 import { endingOf } from '@/lib/decisions.js'
 import { formatMoment } from '@/lib/format.js'
@@ -46,6 +47,11 @@ function retry() {
         </p>
       </div>
     </header>
+
+    <ProposalCards
+      heading
+      class="from-head"
+    />
 
     <p
       v-if="!decisions.items && !decisions.error"
@@ -116,6 +122,10 @@ function retry() {
 </template>
 
 <style scoped>
+.from-head {
+  margin-bottom: 1.5rem;
+}
+
 .decisions {
   margin: 0;
   padding: 0 1.25rem;
