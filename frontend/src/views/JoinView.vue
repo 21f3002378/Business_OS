@@ -150,7 +150,7 @@ async function submit() {
             />
           </div>
           <div class="field">
-            <label for="join-password">{{ found.kind === 'staff' ? 'Password' : 'New password' }}</label>
+            <label for="join-password">{{ found.kind === 'staff' ? 'Password' : 'New password' }} (at least 10 characters)</label>
             <Password
               v-model="password"
               input-id="join-password"

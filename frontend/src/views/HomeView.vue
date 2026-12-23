@@ -162,7 +162,7 @@ const news = computed(() => {
           {{ session.currentMembership.company_name }}
         </h1>
         <p class="muted">
-          {{ t('home.sub') }}
+          {{ session.isOwner ? t('home.sub') : 'Your work, and what waits for you.' }}
         </p>
       </div>
     </header>
