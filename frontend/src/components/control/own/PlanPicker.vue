@@ -95,6 +95,9 @@ function back() {
       placeholder="Choose a text plan"
       class="wide"
     />
+    <small class="muted">
+      Ours are made for other posts and may not fit yours. Choose "Make your own" for a plan that fits.
+    </small>
     <div
       v-if="making"
       class="maker"

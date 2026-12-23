@@ -152,8 +152,14 @@ const range = computed(() =>
             The files are larger than {{ pack.most_mb }} MB together. Download the files one by
             one.
           </p>
+          <p
+            v-if="needsTexts && which !== 0"
+            class="muted"
+          >
+            The texts are made for the week that is running. Come back on Monday for this week.
+          </p>
           <Button
-            v-if="needsTexts"
+            v-else-if="needsTexts"
             label="Make this week's pack"
             severity="secondary"
             outlined

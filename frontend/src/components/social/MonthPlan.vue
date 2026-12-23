@@ -147,6 +147,11 @@ const pictureOf = (post) =>
     ? (post.material.source.file_ids[0] ?? null)
     : (post.clip_file_id ?? post.material.source.file_ids[0] ?? null)
 const kindOf = (post) => (post.new_clip ? 'video' : post.material.kind)
+
+const PROBLEM_WORDS = {
+  no_material: 'There was nothing to post from yet: no finished work or product that may be used.',
+  no_slots: 'No posts were wanted this month. Check the settings.',
+}
 </script>
 
 <template>
@@ -327,7 +332,7 @@ const kindOf = (post) => (post.new_clip ? 'video' : post.material.kind)
               :key="line"
               class="muted"
             >
-              {{ line }}
+              {{ PROBLEM_WORDS[line] ?? line }}
             </li>
           </ul>
         </details>
